@@ -1037,6 +1037,23 @@ fn parse_deferred_body(p: Program&, function_node: i64) {
     if c.failed { p.nodes[function_node].flags |= F_BROKEN; }
     if c.has_expansion { var bindings: ExpansionBinding[>..] = []; expansion_walk(p, function_node, bindings); }
 }
+// Re-parse a top-level `{ ... }` function body into a scratch node pool on demand
+// when specialization needs pristine syntax for an already-checked function.
+fn parse_reparse_function_body(p: Program&, open: i64, namespace_token: i64) -> i64 {
+    let source = p.tokens[open].source;
+    let start = open + 1;
+    let end = p.sources[source].token_end;
+    let body = parse_node(p, N_BLOCK, open);
+    var c = ParseCursor { source: source, at: start, end: end, tokens: p.tokens[..end],
+                          namespace_token: namespace_token, function: -1 };
+    parse_refresh(c);
+    parse_block_body(p, c, body);
+    if c.has_expansion {
+        var bindings: ExpansionBinding[>..] = [];
+        expansion_walk(p, body, bindings);
+    }
+    return body;
+}
 // `defer { ... }` or `defer statement;`: the body is a block either way.
 recursive fn parse_defer(p: Program&, c: ParseCursor&) -> i64 {
     let token = parse_next(c); let id = parse_node(p, N_DEFER, token);

@@ -386,7 +386,8 @@ struct CacheProbe {
 struct Program {
     text: u8[>..]&, messages: u8[>..]&, sources: Source[>..]&,
     tokens: Token[>..]&, nodes: Node[>..]&, types: Type[>..]&,
-    node_extra_slots: i32[>..]&, node_extras: NodeExtra[>..]&,
+    node_extra_slots: i32[>..]&, node_extra_direct: i32[>..]&, node_extras: NodeExtra[>..]&,
+    node_extra_neg: i64 = 0,
     token_columns: TokenColumn[>..]&,
     symbols: Symbol[>..]&, diagnostics: Diagnostic[>..]&, warnings: Diagnostic[>..]&,
     // Memoized type properties (type * 8 + property, value + 1; 0 unknown)
@@ -547,6 +548,13 @@ inline fn token_hash(p: Program&, token: i64) -> i64 {
     let t: const Token& = p.tokens[token];
     if t.kind == T_IDENT && t.text_start > 0 { return t.integer; }
     return bytes_hash(p.text[t.start..t.end]);
+}
+// Negative key = exact canonical interned T_IDENT id (-text_start); non-negative = fallback hash.
+inline fn token_ident_key(p: Program&, token: i64) -> i64 {
+    if token < 0 || token >= p.tokens.len { return 2166136261 & 0x7fffffff; }
+    let t: const Token& = p.tokens[token];
+    if t.kind == T_IDENT && t.text_start > 0 { return -(t.text_start as i64); }
+    return bytes_hash(p.text[t.start..t.end]) & 0x7fffffff;
 }
 inline fn same_bytes(a: u8[:], b: u8[:]) -> bool {
     if a.len != b.len { return false; }
@@ -862,24 +870,50 @@ fn node_extra_slot(p: const Program&, id: i64) -> i64 {
     }
 }
 fn node_extra_get(p: const Program&, id: i64) -> const NodeExtra& {
+    if id >= 0 && id < p.node_extra_direct.len {
+        let entry = p.node_extra_direct[id];
+        if entry != 0 { return p.node_extras[entry - 1]; }
+    }
     return p.node_extras[p.node_extra_slots[node_extra_slot(p, id)] - 1];
 }
 fn node_extra_index(p: Program&, id: i64) -> i64 {
+    if id >= 0 {
+        if id < p.node_extra_direct.len {
+            let entry = p.node_extra_direct[id];
+            if entry != 0 { return entry - 1; }
+        } else {
+            var cap = p.nodes.len;
+            if cap <= id { cap = id + 1; }
+            if cap < p.node_extra_direct.len * 2 { cap = p.node_extra_direct.len * 2; }
+            if cap < 64 { cap = 64; }
+            var zeros: i32[1024] = [0; 1024];
+            while p.node_extra_direct.len < cap {
+                var chunk = cap - p.node_extra_direct.len;
+                if chunk > 1024 { chunk = 1024; }
+                p.node_extra_direct.append(zeros[..chunk]);
+            }
+        }
+        let index = p.node_extras.len;
+        p.node_extra_direct[id] = (index + 1) as i32;
+        p.node_extras.push(NodeExtra { node: id as i32 });
+        return index;
+    }
     if p.node_extra_slots.len > 0 {
         let entry = p.node_extra_slots[node_extra_slot(p, id)];
         if entry != 0 { return entry - 1; }
     }
-    if p.node_extras.len * 2 >= p.node_extra_slots.len {
+    if p.node_extra_neg * 2 >= p.node_extra_slots.len {
         let size = if p.node_extra_slots.len == 0 { 32 } else { p.node_extra_slots.len * 2 };
         for i in 0..p.node_extra_slots.len { p.node_extra_slots[i] = 0; }
         while p.node_extra_slots.len < size { p.node_extra_slots.push(0); }
         for extra, i in p.node_extras {
-            p.node_extra_slots[node_extra_slot(p, extra.node)] = (i + 1) as i32;
+            if extra.node < 0 { p.node_extra_slots[node_extra_slot(p, extra.node)] = (i + 1) as i32; }
         }
     }
     let index = p.node_extras.len;
     p.node_extra_slots[node_extra_slot(p, id)] = (index + 1) as i32;
     p.node_extras.push(NodeExtra { node: id as i32 });
+    p.node_extra_neg += 1;
     return index;
 }
 fn node_extra_put(p: Program&, id: i64, extra: NodeExtra) {

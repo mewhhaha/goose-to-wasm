@@ -634,12 +634,12 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var w_type_scan_marks: i64[>..] = []; var w_type_holds: i64[>..] = []; var w_enum_fixed_cache: i8[>..] = [];
     var w_inline_sites: InlineSite[>..] = []; var w_instantiation_stack: InstantiationSite[>..] = [];
     var w_region_profile: i64[>..] = []; var w_ident_table: i32[>..] = [];
-    var w_extra_slots: i32[>..] = []; var w_extras: NodeExtra[>..] = [];
+    var w_extra_slots: i32[>..] = []; var w_extra_direct: i32[>..] = []; var w_extras: NodeExtra[>..] = [];
     var w_token_columns: TokenColumn[>..] = [];
     var w_cache_probes: CacheProbe[>..] = []; var w_cache_probe_text: u8[>..] = [];
     var local = Program {
         text: w_text, messages: w_messages, sources: w_sources, tokens: w_tokens, nodes: w_nodes,
-        node_extra_slots: w_extra_slots, node_extras: w_extras, token_columns: w_token_columns,
+        node_extra_slots: w_extra_slots, node_extra_direct: w_extra_direct, node_extras: w_extras, token_columns: w_token_columns,
         diagnostics: w_diagnostics, warnings: w_warnings, types: w_types, symbols: w_symbols,
         type_properties: w_type_properties, builtin_symbols: w_builtin_symbols,
         type_buckets: w_type_buckets, type_links: w_type_links,

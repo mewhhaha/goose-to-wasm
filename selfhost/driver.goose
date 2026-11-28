@@ -887,7 +887,7 @@ fn driver_main() -> i64 {
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = []; var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = [];
     var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
     var ident_table: i32[>..] = [];
-    var node_extra_slots: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
+    var node_extra_slots: i32[>..] = []; var node_extra_direct: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
     var token_columns: TokenColumn[>..] = [];
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var profile_hex: u8[>..] = [];
@@ -939,7 +939,7 @@ fn driver_main() -> i64 {
         }
     }
     var p = Program { text: text, messages: messages, sources: sources, tokens: tokens,
-                      nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extras: node_extras,
+                      nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct, node_extras: node_extras,
                       token_columns: token_columns, symbols: symbols, diagnostics: diagnostics, warnings: warnings,
                       type_properties: type_properties, builtin_symbols: builtin_symbols,
                       type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks, type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,

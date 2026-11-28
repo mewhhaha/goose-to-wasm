@@ -100,9 +100,12 @@ inline fn cache_sp_u8(s: CacheSponge256&, v: u8) {
 
 fn cache_sp_bytes(s: CacheSponge256&, data: const u8[:]) {
     cache_sp_i64(s, data.len);
+    var v0 = s.v0; var v1 = s.v1; var v2 = s.v2; var v3 = s.v3;
+    var words = s.words;
     var pos: i64 = 0;
-    while pos + 8 <= data.len {
-        let w: u64 = (data[pos] as u64) |
+    let limit = data.len - 8;
+    while pos <= limit {
+        let m: u64 = (data[pos] as u64) |
                      ((data[pos + 1] as u64) << 8) |
                      ((data[pos + 2] as u64) << 16) |
                      ((data[pos + 3] as u64) << 24) |
@@ -110,9 +113,16 @@ fn cache_sp_bytes(s: CacheSponge256&, data: const u8[:]) {
                      ((data[pos + 5] as u64) << 40) |
                      ((data[pos + 6] as u64) << 48) |
                      ((data[pos + 7] as u64) << 56);
-        cache_sp_i64(s, w as! i64);
+        v3 ^= m;
+        v0 += v1; v1 = cache_rotl64(v1, 13) ^ v0; v0 = cache_rotl64(v0, 32);
+        v2 += v3; v3 = cache_rotl64(v3, 16) ^ v2;
+        v0 += v3; v3 = cache_rotl64(v3, 21) ^ v0;
+        v2 += v1; v1 = cache_rotl64(v1, 17) ^ v2; v2 = cache_rotl64(v2, 32);
+        v0 ^= m;
+        words += 1;
         pos += 8;
     }
+    s.v0 = v0; s.v1 = v1; s.v2 = v2; s.v3 = v3; s.words = words;
     if pos < data.len {
         var tail: u64 = 0;
         var sh: u64 = 0;
@@ -123,6 +133,12 @@ fn cache_sp_bytes(s: CacheSponge256&, data: const u8[:]) {
         }
         cache_sp_i64(s, tail as! i64);
     }
+}
+
+fn cache_sponge_hex(data: const u8[:], hex_out: u8[>..]&) {
+    var sp = CacheSponge256 {};
+    cache_sp_bytes(sp, data);
+    cache_sp_finish_hex(sp, hex_out);
 }
 
 fn cache_sp_finish_hex(s: CacheSponge256&, hex_out: u8[>..]&) {
@@ -173,12 +189,12 @@ fn cache_sha256_hex(data: const u8[:], hex_out: u8[>..]&) {
 fn cache_compiler_identity(argv0: const u8[:], win: bool, hex_out: u8[>..]&) -> bool {
     var exe_bytes: u8[>..] = [];
     if !win && read_file("/proc/self/exe", exe_bytes) && exe_bytes.len > 0 {
-        cache_sha256_hex(exe_bytes, hex_out);
+        cache_sponge_hex(exe_bytes, hex_out);
         return true;
     }
     exe_bytes.clear();
     if argv0.len > 0 && read_file(argv0, exe_bytes) && exe_bytes.len > 0 {
-        cache_sha256_hex(exe_bytes, hex_out);
+        cache_sponge_hex(exe_bytes, hex_out);
         return true;
     }
     exe_bytes.clear();
@@ -188,7 +204,7 @@ fn cache_compiler_identity(argv0: const u8[:], win: bool, hex_out: u8[>..]&) -> 
         cand.append(rdir);
         if win { cand.append("goosew.exe"); } else { cand.append("goosew"); }
         if read_file(cand, exe_bytes) && exe_bytes.len > 0 {
-            cache_sha256_hex(exe_bytes, hex_out);
+            cache_sponge_hex(exe_bytes, hex_out);
             return true;
         }
     }
@@ -222,7 +238,7 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
                    source_path: const u8[:], stdlib_path: const u8[:], profile_hex: const u8[:],
                    key_hex: u8[>..]&) {
     var raw: u8[>..] = [];
-    raw.append("GOOSEW_CACHE_KEY_V1\n");
+    raw.append("GOOSEW_CACHE_KEY_V2\n");
     cache_append_field(raw, "compiler", compiler_hex);
     cache_append_int_field(raw, "mode", mode);
     cache_append_int_field(raw, "target", target);
@@ -326,7 +342,7 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
 
     let body = mtext[..footer_start];
     var pos: i64 = 0;
-    if !cache_expect(body, pos, "GOOSEW_CACHE_V1\nkey ") { return 0; }
+    if !cache_expect(body, pos, "GOOSEW_CACHE_V2\nkey ") { return 0; }
     if pos + 65 > body.len { return 0; }
     if !same_bytes(body[pos..pos + 64], key_hex) || body[pos + 64] != '\n' { return 0; }
     pos += 65;
@@ -386,7 +402,7 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
             if !read_file(fpath, file_buf) { return 0; }
             if file_buf.len != flen { return 0; }
             file_hex.clear();
-            cache_sha256_hex(file_buf, file_hex);
+            cache_sponge_hex(file_buf, file_hex);
             if !same_bytes(file_hex, fhex) { return 0; }
         } else if kind == 'A' {
             let plen, ok_pl = cache_parse_uint(body, pos);
@@ -475,7 +491,7 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
         let spath = p.text[s.path_start..s.path_start + s.path_len];
         let sdata = p.text[s.text_start..s.text_start + s.text_len];
         tmp_hex.clear();
-        cache_sha256_hex(sdata, tmp_hex);
+        cache_sponge_hex(sdata, tmp_hex);
         var dup = false;
         for e in entries {
             if e.kind == 0 && same_bytes(path_pool[e.path_start..e.path_start + e.path_len], spath) {
@@ -500,7 +516,7 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
         if pr.kind == CACHE_PROBE_FILE {
             let pdata = p.cache_probe_text[pr.data_start..pr.data_start + pr.data_len];
             tmp_hex.clear();
-            cache_sha256_hex(pdata, tmp_hex);
+            cache_sponge_hex(pdata, tmp_hex);
             var dup = false;
             for e in entries {
                 if same_bytes(path_pool[e.path_start..e.path_start + e.path_len], ppath) {
@@ -571,7 +587,7 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
         }
     }
     var mbody: u8[>..] = [];
-    mbody.append("GOOSEW_CACHE_V1\nkey "); mbody.append(key_hex); mbody.push('\n');
+    mbody.append("GOOSEW_CACHE_V2\nkey "); mbody.append(key_hex); mbody.push('\n');
     mbody.append("mode "); cache_append_int(mbody, mode); mbody.push('\n');
     mbody.append("blob "); mbody.append(blob_hex); mbody.push(' ');
     cache_append_int(mbody, if mode == 2 { 0 } else { output.len }); mbody.push('\n');
