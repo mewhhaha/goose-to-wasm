@@ -558,6 +558,229 @@ class IncrementalCache(unittest.TestCase):
         self.assertFalse(stc.get("cache_hit", False))
         self.assertTrue(stc["life_cache_hit"])
 
+    def _write_isl_program(self, root_dir: Path, *, top_extra: str = "", helper_body: str = "",
+                           closure_body: str = "", call_alias: bool = False, glob_escape: bool = False):
+        # >260 distinct ref-bearing helpers so class-keyed islands (> LIFE_CONCRETE_FRAMES=256) engage.
+        helpers = [
+            "namespace isl_h;\n",
+            "var G_HOLD: const u8[:] = \"init\";\n",
+            "var G_BUF: i64[>..] = [1, 2];\n",
+        ]
+        for i in range(280):
+            helpers.append(
+                f"fn h_{i}(a: i64[>..<]&, b: const i64[>..<]&) -> i64 {{\n"
+                f"    a.push({i});\n"
+                f"    let r: i64& = a[0];\n"
+                f"    let v = r + b[0];\n"
+                f"    a.pop();\n"
+                f"    return v;\n"
+                f"}}\n"
+            )
+        if not helper_body:
+            helper_body = (
+                "fn pair_shrink(a: i64[>..<]&, b: i64[>..<]&) -> i64 {\n"
+                "    let r: i64& = a[0];\n"
+                "    b.pop();\n"
+                "    return r;\n"
+                "}\n"
+            )
+        helpers.append(helper_body)
+        if not closure_body:
+            closure_body = (
+                "fn with_nested(a: i64[>..<]&) -> i64 {\n"
+                "    a.push(7);\n"
+                "    fn inner(x: i64) -> i64 { return a[0] + x; }\n"
+                "    let res = inner(3);\n"
+                "    a.pop();\n"
+                "    return res;\n"
+                "}\n"
+            )
+        helpers.append(closure_body)
+        helpers.append(
+            "fn read_glob(tag: const u8[:]) -> i64 {\n"
+            "    return G_HOLD.len + G_BUF[0] + tag.len;\n"
+            "}\n"
+        )
+        (root_dir / "isl_h.goose").write_text("".join(helpers))
+
+        calls = []
+        for i in range(280):
+            calls.append(f"    acc += isl_h::h_{i}(a, b);\n")
+        if call_alias:
+            calls.append("    acc += isl_h::pair_shrink(a, a);\n")
+        else:
+            calls.append("    acc += isl_h::pair_shrink(a, b);\n")
+        calls.append("    acc += isl_h::with_nested(a);\n")
+        if glob_escape:
+            calls.append("    var tmp_s: u8[>..<] = [65, 66];\n    isl_h::G_HOLD = tmp_s[..];\n")
+        calls.append('    acc += isl_h::read_glob("ok");\n')
+        main_src = (
+            "import isl_h;\n"
+            "fn run_top(a: i64[>..<]&, b: i64[>..<]&) -> i64 {\n"
+            "    var acc: i64 = 0;\n"
+            + top_extra
+            + "".join(calls)
+            + "    return acc;\n"
+            "}\n"
+            "fn main() {\n"
+            "    var x: i64[>..<] = [1, 2, 3];\n"
+            "    var y: i64[>..<] = [4, 5, 6];\n"
+            "    print(run_top(x, y));\n"
+            "}\n"
+        )
+        (root_dir / "isl_main.goose").write_text(main_src)
+
+    def test_life_isl_partial_hit_bit_identical_and_corrupt_recovery(self):
+        out_plain = self.work / "isl_plain.wasm"
+        out_cached = self.work / "isl_cached.wasm"
+        out_c_plain = self.work / "isl_plain.c"
+        out_c_cached = self.work / "isl_cached.c"
+        stats = self.work / "isl_st.json"
+
+        self._write_isl_program(self.work)
+        r0 = self.run_goose("isl_main.goose", "-O0", "--jobs", "4", "-o", str(out_plain))
+        self.assertEqual(r0.returncode, 0, r0.stderr)
+
+        # Cold build writes an is_*.isl per-island summary cache.
+        r1 = self.run_goose(
+            "isl_main.goose", "-O0", "--jobs", "4", "-o", str(out_cached),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(r1.returncode, 0, r1.stderr)
+        self.assertEqual(out_cached.read_bytes(), out_plain.read_bytes())
+        st1 = json.loads(stats.read_text())
+        self.assertFalse(st1["life_cache_hit"])
+        isl_files = list(self.cache.glob("is_*.isl"))
+        self.assertEqual(len(isl_files), 1, "cold build must write is_*.isl")
+
+        # Real structural ref-bearing edit to run_top() -> misses .life, hits .isl, bit-exact!
+        probe = (
+            "    var __p: i64[>..<] = [10, 20];\n"
+            "    let __r: i64& = __p[0];\n"
+            "    acc += __r;\n"
+            "    __p.pop();\n"
+        )
+        self._write_isl_program(self.work, top_extra=probe)
+        rp = self.run_goose("isl_main.goose", "-O0", "--jobs", "1", "-o", str(out_plain))
+        self.assertEqual(rp.returncode, 0, rp.stderr)
+        r2 = self.run_goose(
+            "isl_main.goose", "-O0", "--jobs", "4", "-o", str(out_cached),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        st2 = json.loads(stats.read_text())
+        self.assertFalse(st2["cache_hit"])
+        self.assertFalse(st2["life_cache_hit"])
+        self.assertGreater(st2.get("life_isl_hits", 0), 0, f"expected .isl hits: {st2}")
+        self.assertEqual(out_cached.read_bytes(), out_plain.read_bytes())
+
+        # Native C target with structural edit also populates and hits .isl bit-identically.
+        rc0 = self.run_goose("isl_main.goose", "--target", "c", "-O0", "-o", str(out_c_plain))
+        self.assertEqual(rc0.returncode, 0, rc0.stderr)
+        rc1 = self.run_goose(
+            "isl_main.goose", "--target", "c", "-O0", "-o", str(out_c_cached),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(rc1.returncode, 0, rc1.stderr)
+        self.assertEqual(out_c_cached.read_bytes(), out_c_plain.read_bytes())
+        probe2 = probe + "    var __q: i64[>..<] = [30]; acc += __q[0]; __q.pop();\n"
+        self._write_isl_program(self.work, top_extra=probe2)
+        rcp2 = self.run_goose("isl_main.goose", "--target", "c", "-O0", "-o", str(out_c_plain))
+        self.assertEqual(rcp2.returncode, 0, rcp2.stderr)
+        rc2 = self.run_goose(
+            "isl_main.goose", "--target", "c", "-O0", "-o", str(out_c_cached),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(rc2.returncode, 0, rc2.stderr)
+        stc2 = json.loads(stats.read_text())
+        self.assertFalse(stc2["life_cache_hit"])
+        self.assertGreater(stc2.get("life_isl_hits", 0), 0, f"expected C .isl hits: {stc2}")
+        self.assertEqual(out_c_cached.read_bytes(), out_c_plain.read_bytes())
+
+        # Corrupt all is_*.isl files -> must recover cleanly and produce bit-exact output!
+        for p in self.cache.glob("is_*.isl"):
+            raw = p.read_bytes()
+            p.write_bytes(raw[:len(raw) // 2] + b"\xff\x00corrupt")
+        probe3 = probe2 + "    var __z: i64[>..<] = [40]; acc += __z[0]; __z.pop();\n"
+        self._write_isl_program(self.work, top_extra=probe3)
+        rp3 = self.run_goose("isl_main.goose", "-O0", "-o", str(out_plain))
+        self.assertEqual(rp3.returncode, 0, rp3.stderr)
+        r3 = self.run_goose(
+            "isl_main.goose", "-O0", "-o", str(out_cached),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(r3.returncode, 0, r3.stderr)
+        self.assertEqual(json.loads(stats.read_text()).get("life_isl_hits", 0), 0)
+        self.assertEqual(out_cached.read_bytes(), out_plain.read_bytes())
+
+    def test_life_isl_soundness_rejects_hostile_edits(self):
+        stats = self.work / "isl_sound_st.json"
+        out = self.work / "isl_sound.wasm"
+        self._write_isl_program(self.work)
+        r0 = self.run_goose(
+            "isl_main.goose", "-O0", "-o", str(out),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(r0.returncode, 0, r0.stderr)
+        self.assertEqual(len(list(self.cache.glob("is_*.isl"))), 1)
+
+        # Attack 1: dangling ref after pop in edited caller while callees are cached in .isl.
+        bad_top = (
+            "    var __bad: i64[>..<] = [1, 2];\n"
+            "    let __dr: i64& = __bad[0];\n"
+            "    __bad.pop();\n"
+            "    acc += __dr;\n"
+        )
+        self._write_isl_program(self.work, top_extra=bad_top)
+        ra = self.run_goose("isl_main.goose", "--check", "--cache-dir", str(self.cache))
+        self.assertNotEqual(ra.returncode, 0, "Attack 1 (dangling ref in caller) must be rejected")
+
+        # Attack 2: aliasing assumption flip — pair_shrink(a, a) violates disjointness assumed in .isl!
+        self._write_isl_program(self.work, call_alias=True)
+        rb = self.run_goose("isl_main.goose", "--check", "--cache-dir", str(self.cache))
+        self.assertNotEqual(rb.returncode, 0, "Attack 2 (aliasing assumption flip) must be rejected")
+
+        # Attack 3: nested capturing closure edited to dangle after pop!
+        bad_nested = (
+            "fn with_nested(a: i64[>..<]&) -> i64 {\n"
+            "    a.push(7);\n"
+            "    let r: i64& = a[0];\n"
+            "    fn inner(x: i64) -> i64 { a.pop(); return x; }\n"
+            "    let res = inner(3);\n"
+            "    return res + r;\n"
+            "}\n"
+        )
+        self._write_isl_program(self.work, closure_body=bad_nested)
+        rc = self.run_goose("isl_main.goose", "--check", "--cache-dir", str(self.cache))
+        self.assertNotEqual(rc.returncode, 0, "Attack 3 (nested closure shrink invalidation) must be rejected")
+
+        # Attack 4: local slice escaping to global variable!
+        self._write_isl_program(self.work, glob_escape=True)
+        rd = self.run_goose("isl_main.goose", "--check", "--cache-dir", str(self.cache))
+        self.assertNotEqual(rd.returncode, 0, "Attack 4 (local slice escape into global) must be rejected")
+
+        # Attack 5: cached helper edited to shrink before dereferencing its own ref!
+        bad_helper = (
+            "fn pair_shrink(a: i64[>..<]&, b: i64[>..<]&) -> i64 {\n"
+            "    let r: i64& = a[0];\n"
+            "    a.pop();\n"
+            "    return r + b[0];\n"
+            "}\n"
+        )
+        self._write_isl_program(self.work, helper_body=bad_helper)
+        re_ = self.run_goose("isl_main.goose", "--check", "--cache-dir", str(self.cache))
+        self.assertNotEqual(re_.returncode, 0, "Attack 5 (edited cached callee dangling ref) must be rejected")
+
+        # Valid structural edit after hostile attacks still succeeds cleanly and hits .isl!
+        good_edit = "    var __ok: i64[>..<] = [9]; acc += __ok[0]; __ok.pop();\n"
+        self._write_isl_program(self.work, top_extra=good_edit)
+        rok = self.run_goose(
+            "isl_main.goose", "--check",
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(rok.returncode, 0, rok.stderr)
+        self.assertGreater(json.loads(stats.read_text()).get("life_isl_hits", 0), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

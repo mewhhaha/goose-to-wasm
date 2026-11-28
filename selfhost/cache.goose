@@ -315,7 +315,7 @@ fn cache_write_hit_stats(stats_path: const u8[:], mode: i64, functions: i64, mod
     out.append(",\"nodes\":"); cache_append_int(out, nodes);
     out.append(",\"types\":"); cache_append_int(out, types);
     out.append(",\"parse_ns\":0,\"typecheck_ns\":0,\"lifetime_ns\":0,\"optimize_ns\":0,\"backend_ns\":0");
-    out.append(",\"function_info\":[],\"function_names\":[],\"cache_complete\":true,\"cache_hit\":true,\"life_cache_hit\":false}\n");
+    out.append(",\"function_info\":[],\"function_names\":[],\"cache_complete\":true,\"cache_hit\":true,\"life_cache_hit\":false,\"life_isl_hits\":0,\"life_isl_total\":0}\n");
     return write_file(stats_path, out);
 }
 
@@ -766,4 +766,82 @@ fn cache_write_life_cert(cache_dir: const u8[:], fp_hex: const u8[:], cert_bytes
     var lpath: u8[>..] = [];
     cache_join_path(cache_dir, "l_", fp_hex, ".life", lpath);
     return write_file(lpath, cert_bytes);
+}
+
+inline fn cache_put_u8(out: u8[>..]&, v: i64) {
+    out.push((v & 255) as u8);
+}
+inline fn cache_put_u32(out: u8[>..]&, v: u32) {
+    out.push((v & 255) as u8);
+    out.push(((v >> 8) & 255) as u8);
+    out.push(((v >> 16) & 255) as u8);
+    out.push(((v >> 24) & 255) as u8);
+}
+inline fn cache_put_i32(out: u8[>..]&, v: i64) {
+    cache_put_u32(out, (v as i32) as! u32);
+}
+inline fn cache_put_u64(out: u8[>..]&, v: u64) {
+    cache_put_u32(out, (v & 0xffffffff) as u32);
+    cache_put_u32(out, ((v >> 32) & 0xffffffff) as u32);
+}
+inline fn cache_get_u8(data: const u8[:], pos: i64&) -> i64, bool {
+    if pos >= data.len { return 0, false; }
+    let v = data[pos] as i64;
+    pos += 1;
+    return v, true;
+}
+inline fn cache_get_u32(data: const u8[:], pos: i64&) -> u32, bool {
+    if pos + 4 > data.len { return 0, false; }
+    let v: u32 = (data[pos] as u32) | ((data[pos + 1] as u32) << 8) | ((data[pos + 2] as u32) << 16) | ((data[pos + 3] as u32) << 24);
+    pos += 4;
+    return v, true;
+}
+inline fn cache_get_i32(data: const u8[:], pos: i64&) -> i64, bool {
+    let v, ok = cache_get_u32(data, pos);
+    if !ok { return 0, false; }
+    return (v as! i32) as i64, true;
+}
+inline fn cache_get_u64(data: const u8[:], pos: i64&) -> u64, bool {
+    let lo, ok0 = cache_get_u32(data, pos);
+    if !ok0 { return 0, false; }
+    let hi, ok1 = cache_get_u32(data, pos);
+    if !ok1 { return 0, false; }
+    return (lo as u64) | ((hi as u64) << 32), true;
+}
+
+// Content-addressed per-island lifetime summary store (is_<ctx_hex>.isl).
+// Verified by magic, ctx_hex header, and trailing SHA-256 footer before parsing.
+fn cache_try_read_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], body_out: u8[>..]&) -> bool {
+    body_out.clear();
+    if !is_dir(cache_dir) || !cache_is_hex64(ctx_hex) { return false; }
+    var ipath: u8[>..] = [];
+    cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
+    var raw: u8[>..] = [];
+    if !read_file(ipath, raw) || raw.len < 9 + 64 + 69 { return false; }
+    if raw[raw.len - 1] != '\n' { return false; }
+    let footer_start = raw.len - 69;
+    if footer_start < 73 { return false; }
+    if !same_bytes(raw[footer_start..footer_start + 4], "END ") { return false; }
+    let footer_hex = raw[footer_start + 4..footer_start + 68];
+    if !cache_is_hex64(footer_hex) { return false; }
+    if !same_bytes(raw[0..9], "GOOSEISL1") { return false; }
+    if !same_bytes(raw[9..73], ctx_hex) { return false; }
+    var actual_hex: u8[>..] = [];
+    cache_sha256_hex(raw[..footer_start], actual_hex);
+    if !same_bytes(actual_hex, footer_hex) { return false; }
+    body_out.append(raw[73..footer_start]);
+    return true;
+}
+
+fn cache_finalize_life_isl(out: u8[>..]&) {
+    var hex: u8[>..] = [];
+    cache_sha256_hex(out, hex);
+    out.append("END "); out.append(hex); out.push('\n');
+}
+
+fn cache_write_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], isl_bytes: const u8[:]) -> bool {
+    if !is_dir(cache_dir) || !cache_is_hex64(ctx_hex) || isl_bytes.len < 9 + 64 + 69 { return false; }
+    var ipath: u8[>..] = [];
+    cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
+    return write_file(ipath, isl_bytes);
 }

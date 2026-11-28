@@ -605,11 +605,14 @@ fn driver_stats(p: Program&, path: const u8[:], bytes: i64, parsing: i64, checki
         out.append("],\"cache_complete\":true,\"cache_hit\":");
         if cache_hit { out.append("true"); } else { out.append("false"); }
         out.append(",\"life_cache_hit\":");
-        if p.life_cache_hit { out.append("true}\n"); } else { out.append("false}\n"); }
+        if p.life_cache_hit { out.append("true"); } else { out.append("false"); }
     } else {
         out.append("],\"cache_complete\":false,\"life_cache_hit\":");
-        if p.life_cache_hit { out.append("true}\n"); } else { out.append("false}\n"); }
+        if p.life_cache_hit { out.append("true"); } else { out.append("false"); }
     }
+    out.append(",\"life_isl_hits\":"); driver_integer(out, p.life_isl_hits);
+    out.append(",\"life_isl_total\":"); driver_integer(out, p.life_isl_total);
+    out.append("}\n");
     return write_file(path, out);
 }
 fn driver_is_windows() -> bool {
@@ -1003,6 +1006,13 @@ fn driver_main() -> i64 {
                     p.cache_probe_text[p.life_cert_data_start..p.life_cert_data_start + p.life_cert_data_len],
                 );
             }
+            if !p.life_cache_hit && p.life_isl_hex_len == 64 && p.life_isl_data_len > 0 {
+                cache_write_life_isl(
+                    cdir,
+                    p.cache_probe_text[p.life_isl_hex_start..p.life_isl_hex_start + p.life_isl_hex_len],
+                    p.cache_probe_text[p.life_isl_data_start..p.life_isl_data_start + p.life_isl_data_len],
+                );
+            }
             if p.warnings.len == 0 {
                 stored_check = cache_store_entry(p, cdir, cache_key, 2, "");
             }
@@ -1090,6 +1100,13 @@ fn driver_main() -> i64 {
                 cdir,
                 p.cache_probe_text[p.life_cert_hex_start..p.life_cert_hex_start + p.life_cert_hex_len],
                 p.cache_probe_text[p.life_cert_data_start..p.life_cert_data_start + p.life_cert_data_len],
+            );
+        }
+        if !p.life_cache_hit && p.life_isl_hex_len == 64 && p.life_isl_data_len > 0 {
+            cache_write_life_isl(
+                cdir,
+                p.cache_probe_text[p.life_isl_hex_start..p.life_isl_hex_start + p.life_isl_hex_len],
+                p.cache_probe_text[p.life_isl_data_start..p.life_isl_data_start + p.life_isl_data_len],
             );
         }
         if p.warnings.len == 0 {

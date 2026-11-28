@@ -456,7 +456,10 @@ struct Program {
     cache_compiler_start: i64 = 0, cache_compiler_len: i64 = 0,
     life_cert_hex_start: i64 = 0, life_cert_hex_len: i64 = 0,
     life_cert_data_start: i64 = 0, life_cert_data_len: i64 = 0,
+    life_isl_hex_start: i64 = 0, life_isl_hex_len: i64 = 0,
+    life_isl_data_start: i64 = 0, life_isl_data_len: i64 = 0,
     life_cache_hit: bool = false,
+    life_isl_hits: i64 = 0, life_isl_total: i64 = 0,
 }
 fn program_note_cache_probe(p: Program&, kind: i64, path: const u8[:], data: const u8[:] = "") {
     if !p.record_cache_deps { return; }

@@ -125,7 +125,16 @@ Combining `--jobs`, `--cache-dir` (whole-build + `.life` lifetime certificates),
 
 Blot2 emits **`8.08 MiB`** at `-O0` (`1.65 s` / `1.59 s` PGO\* cold) and **`12.45 MiB`** at `-O2`; `goose-wtime-aot --inc-cache` recompiles a 1-function edit across 7,961 functions in **`60–81 ms`** (`3.7–117 KB` `.delta`).
 
-On `main` post-`v2026.4-8`, the [2026-11-28 compile-time performance batch](bench/results/2026-11-28/compile-time-perf/README.md) (matched unprofiled Clang 23 `-O2`, 5 alternating rounds, `0 / 10,061` equivalence diffs) cuts warm `--cache-dir` hits on `selfhost/` by **`-55.6%`** (`53.4 → 23.7 ms`), edited `selfhost/` `.life` builds by **`-21.8%` to `-23.4%`** (`322.5 → 252.1 ms` `-O0`, `262.0 → 200.6 ms` `--check`), and edited Blot2 builds by **`-14.1%` to `-21.7%`** (`729.6 → 571.6 ms` `compile.goose -O0`, `600.9 → 496.7 ms` `check.goose --check`, `-25%` to `-28%` `.life` phase and `-13%` to `-19%` pure typecheck):
+On `main` post-`v2026.4-8`, two compile-time campaigns further accelerate incremental development (matched unprofiled Clang 23 `-O2`, 5 alternating rounds, `0 / 10,061` equivalence diffs):
+
+- **[Compile-time perf (2026-11-28)](bench/results/2026-11-28/compile-time-perf/README.md):** Cuts warm `--cache-dir` hits on `selfhost/` by **`-55.6%`** (`53.4 → 23.7 ms`), edited `selfhost/` `.life` builds by **`-21.8%` to `-23.4%`** (`322.5 → 252.1 ms` `-O0`, `262.0 → 200.6 ms` `--check`), and edited Blot2 builds by **`-14.1%` to `-21.7%`** (`729.6 → 571.6 ms` `compile.goose -O0`, `600.9 → 496.7 ms` `check.goose --check`, `-25%` to `-28%` `.life` phase and `-13%` to `-19%` pure typecheck).
+- **[Per-island incremental lifetime cache `is_*.isl` (2026-11-28)](bench/results/2026-11-28/arch-parallel-incremental/README.md):** For **real structural ref-bearing edits** that miss the whole-program `.life` certificate, caches settled per-island / per-SCC lifetime summaries on disk (`5.01 MiB` Blot2, `832 KiB` `selfhost/`), cutting Blot2 structural-edit lifetime analysis by **`4.87×–5.29×`** (`1,657 → 340 ms` `compile.goose`, `1,968 → 372 ms` `check.goose`) and total compile time by **`-61.1%` to `-64.6%`** (**`2,172 → 845 ms`** / **`2,535 → 909 ms`** `-O0`, **`1.13–1.30 s`** end-to-end with `goose-wtime-aot --inc-cache`), and cutting `selfhost/` structural edits by **`-45.7%` to `-49.8%`** (`574.6 → 288.2 ms` `--check`, `664.4 → 360.9 ms` `-O0`, `100%` island coverage).
+
+![Blot2 structural ref-bearing edits with per-island .isl cache](bench/results/2026-11-28/arch-parallel-incremental/blot2_structural_isl_perf.svg)
+
+![Blot2 end-to-end structural edit to O2 native x64 run](bench/results/2026-11-28/arch-parallel-incremental/blot2_structural_e2e.svg)
+
+![selfhost structural .isl hit and cold/warm stability](bench/results/2026-11-28/arch-parallel-incremental/selfhost_isl_and_regression.svg)
 
 ![Blot2 frontend and .life hit compile-time speedup](bench/results/2026-11-28/compile-time-perf/blot2_compile_perf.svg)
 
@@ -165,7 +174,7 @@ Fast dev builds do not trade away production speed. Native `-O2` binaries match 
 
 ![Direct Wasm codegen and BCE: -O2 binary sizes and wtime-aot x64 cold builds](bench/results/2026-11-28/wtime-aot-and-codegen/wasm_size_and_aot_build.svg)
 
-*\*Separate fresh Clang-23 PGO reference runs are labeled explicitly. Full methodology, pinned SHAs, raw JSON, and preserved rejected experiments live in the [2026-11-28 compile-time perf report](bench/results/2026-11-28/compile-time-perf/README.md), [2026-11-28 sub-second Blot2 & `wtime-aot` report](bench/results/2026-11-28/blot2-subsecond-and-wtime-aot/README.md), [2026-11-28 `wtime-aot` & codegen report](bench/results/2026-11-28/wtime-aot-and-codegen/README.md), [2026-11-27 four-levers report](bench/results/2026-11-27/four-levers-campaign/README.md), [compiler throughput study](bench/results/2026-11-26/compiler-throughput/README.md), and the [archive](#benchmark--evidence-archive) below.*
+*\*Separate fresh Clang-23 PGO reference runs are labeled explicitly. Full methodology, pinned SHAs, raw JSON, and preserved rejected experiments live in the [2026-11-28 per-island `.isl` report](bench/results/2026-11-28/arch-parallel-incremental/README.md), [2026-11-28 compile-time perf report](bench/results/2026-11-28/compile-time-perf/README.md), [2026-11-28 sub-second Blot2 & `wtime-aot` report](bench/results/2026-11-28/blot2-subsecond-and-wtime-aot/README.md), [2026-11-28 `wtime-aot` & codegen report](bench/results/2026-11-28/wtime-aot-and-codegen/README.md), [2026-11-27 four-levers report](bench/results/2026-11-27/four-levers-campaign/README.md), [compiler throughput study](bench/results/2026-11-26/compiler-throughput/README.md), and the [archive](#benchmark--evidence-archive) below.*
 
 ---
 
@@ -238,6 +247,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-8`**) an
 
 <details><summary>All dated compiler, runtime, and Blot2 studies under <code>bench/results/</code></summary>
 
+- [Per-island incremental lifetime cache (`is_*.isl`) & architecture study: `4.87×–5.29×` faster Blot2 (`-61%` to `-65%` total) and `3.92×–4.16×` faster `selfhost/` (`-46%` to `-50%` total) on structural ref-bearing edits, plus preserved negative findings (2026-11-28)](bench/results/2026-11-28/arch-parallel-incremental/README.md)
 - [Compile-time perf (post-`v2026.4-8`): `-55.6%` warm `--cache-dir` hits, `-21.8%` to `-23.4%` edited `selfhost/` & `-14.1%` to `-21.7%` edited Blot2 via ARX cache identity, parallel `.life` hit, O(1) extras/specializations & scratch body re-parse (2026-11-28)](bench/results/2026-11-28/compile-time-perf/README.md)
 - [Sub-second Blot2 turnaround & `wtime-aot x64` codegen (`v2026.4-7`) — `0.74–0.86 s` edited Blot2 → O2 native x64 run (`.life` + `--inc-cache`), `-24.1%` `sorting` & `-18.8%` `mandelbrot` (2026-11-28)](bench/results/2026-11-28/blot2-subsecond-and-wtime-aot/README.md)
 - [`wtime-aot` integration & Direct Wasm codegen / BCE — `-33%` to `-69%` smaller `-O2` `.wasm`, `-10%` to `-27%` faster AOT builds, `-6%` `sudoku` & `-2.7%` standalone Wasm64 self-compile (2026-11-28)](bench/results/2026-11-28/wtime-aot-and-codegen/README.md)
