@@ -236,9 +236,9 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
                    memory64: bool, bundled_host: bool, region_stats: bool, reachable_program: bool,
                    initial_pages: i64, maximum_pages: i64, expansion_limit: i64, stack_reserve: i64,
                    source_path: const u8[:], stdlib_path: const u8[:], profile_hex: const u8[:],
-                   key_hex: u8[>..]&) {
+                   error_format: i64, color: bool, key_hex: u8[>..]&) {
     var raw: u8[>..] = [];
-    raw.append("GOOSEW_CACHE_KEY_V2\n");
+    raw.append("GOOSEW_CACHE_KEY_V3\n");
     cache_append_field(raw, "compiler", compiler_hex);
     cache_append_int_field(raw, "mode", mode);
     cache_append_int_field(raw, "target", target);
@@ -256,6 +256,8 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
     cache_append_field(raw, "source", source_path);
     cache_append_field(raw, "stdlib", stdlib_path);
     cache_append_field(raw, "profile", profile_hex);
+    cache_append_int_field(raw, "diagnostics", error_format);
+    cache_append_int_field(raw, "color", if color { 1 } else { 0 });
     cache_sha256_hex(raw, key_hex);
 }
 
@@ -342,7 +344,7 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
 
     let body = mtext[..footer_start];
     var pos: i64 = 0;
-    if !cache_expect(body, pos, "GOOSEW_CACHE_V2\nkey ") { return 0; }
+    if !cache_expect(body, pos, "GOOSEW_CACHE_V3\nkey ") { return 0; }
     if pos + 65 > body.len { return 0; }
     if !same_bytes(body[pos..pos + 64], key_hex) || body[pos + 64] != '\n' { return 0; }
     pos += 65;
@@ -432,7 +434,10 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
             return 0;
         }
     }
-    if pos != body.len { return 0; }
+    if !cache_expect(body, pos, "warnings ") { return 0; }
+    let warning_len, ok_len = cache_parse_uint(body, pos);
+    if !ok_len || !cache_expect(body, pos, "\n") || warning_len != body.len - pos { return 0; }
+    let warnings = body[pos..];
 
     if mode != 2 {
         var already_ok = false;
@@ -465,6 +470,7 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
             return -1;
         }
     }
+    if warnings.len > 0 { write_stderr(warnings); }
     return 1;
 }
 
@@ -476,7 +482,7 @@ struct CacheEntryRec {
 }
 
 fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], mode: i64,
-                     output: const u8[:]) -> bool {
+                     output: const u8[:], warnings: const u8[:]) -> bool {
     if !is_dir(cache_dir) { return false; }
 
     var path_pool: u8[>..] = [];
@@ -587,7 +593,7 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
         }
     }
     var mbody: u8[>..] = [];
-    mbody.append("GOOSEW_CACHE_V2\nkey "); mbody.append(key_hex); mbody.push('\n');
+    mbody.append("GOOSEW_CACHE_V3\nkey "); mbody.append(key_hex); mbody.push('\n');
     mbody.append("mode "); cache_append_int(mbody, mode); mbody.push('\n');
     mbody.append("blob "); mbody.append(blob_hex); mbody.push(' ');
     cache_append_int(mbody, if mode == 2 { 0 } else { output.len }); mbody.push('\n');
@@ -613,6 +619,8 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
             mbody.append(ep); mbody.push('\n');
         }
     }
+    mbody.append("warnings "); cache_append_int(mbody, warnings.len); mbody.push('\n');
+    mbody.append(warnings);
     var mhex: u8[>..] = [];
     cache_sha256_hex(mbody, mhex);
     mbody.append("END "); mbody.append(mhex); mbody.push('\n');

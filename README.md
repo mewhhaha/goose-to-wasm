@@ -15,7 +15,8 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 | **Everyday `-O2` dev builds** | **`2–7 ms`** (Direct Wasm) | `51–177 ms` (**23×–26× slower**) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
 | **Self-compilation (`selfhost/`, 47.4k–57.5k LOC)** | **`0.26–0.28 s`** (`0.23–0.26 s` PGO) · `0.67 s` PGO Wasm64 | `4.38–4.71 s` (**17×–19× slower**) |
-| **Blot2 turnaround (`79.0k LOC`, edit → O2 x64 run)** | **`0.76–0.86 s`** unprof. · **`0.74–0.84 s`** PGO\* (`.life` + `--inc-cache`) | `30.6 s` Clang `-O0` · `98.8 s` `-O2` |
+| **Blot2 Wasm64 build (79.0k LOC, released v2026.4-9 PGO)** | **2.05 s** cold `-O0` · **2.06 s** cold `-O2` · **655 ms** scalar edit · **811 ms** structural edit | — |
+| **Blot2 turnaround (edit → Fibonacci build on O2 x64)** | **0.90 s** scalar edit · **1.06 s** structural edit (v2026.4-9 PGO, shared host) | Earlier reference: 30.6 s Clang `-O0` · 98.8 s `-O2` |
 | **Zero-Clang AOT (`wtime-aot x64`)** | **`5.7–19.3 ms`** builds · beats Clang `-O2` on **4/6** kernels (`sorting` `-24%`, `mandelbrot` `-19%`) | Requires Clang + linker |
 | **Upstream conformance** | **`10,790 / 10,801`** (`0` unexpected · `6` post-pin upstream deltas) | Sole language reference (no dialect fork) |
 
@@ -106,6 +107,10 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 ![Everyday dev loop: Goose to Wasm Direct Wasm vs upstream C++ Goose](bench/results/2026-11-25/release-v2026.4-5/everyday_dev_loop.svg)
 
 ### 2. Large real-world codebases
+
+The November 29 release measurements above use five runs on the frozen Blot2 input. On the development compiler, an unchanged rebuild with four warnings took 121 ms, down from 1,582 ms in a separate paired run on a busier host. Both runs and their machine loads are in the [Blot2 rebuild report](bench/results/2026-11-29/blot2-rebuilds/README.md).
+
+![Median unchanged Blot2 rebuild time with four compiler warnings](bench/results/2026-11-29/blot2-rebuilds/warnings.svg)
 
 Combining `--jobs`, `--cache-dir` (whole-build + `.life` lifetime certificates), compacted Direct Wasm64 (`8.08 MiB`), and [`goose-wtime-aot --inc-cache`](host/wtime-aot/README.md) (per-function incremental O2 x64 AOT — automatically wired when passing `--cache-dir --runner wtime-aot --run`) turns half-minute to minute-and-a-half C rebuilds into **sub-second edit → native x64 execution** (`0.74–0.86 s` on 79.0k-LOC Blot2, beating Winch `--fast-jit` by `100–165 ms` while running full O2 native machine code):
 

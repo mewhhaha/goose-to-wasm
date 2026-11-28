@@ -532,7 +532,17 @@ class IncrementalCache(unittest.TestCase):
         st1 = json.loads(stats.read_text())
         self.assertFalse(st1.get("cache_hit", False))
         self.assertFalse(st1["life_cache_hit"])
-        self.assertFalse(st1.get("cache_complete", False))
+        self.assertTrue(st1["cache_complete"])
+        for mode in (["--check"], ["-O0", "-o", str(out)]):
+            for style in (["--color=always"], ["--error-format=json"], ["--color=never"]):
+                args = ["warn_life.goose", *mode, *style]
+                plain = self.run_goose(*args)
+                cached = [*args, "--cache-dir", str(self.cache), "--wasm-stats", str(stats)]
+                self.run_goose(*cached)
+                hit = self.run_goose(*cached)
+                self.assertEqual(hit.returncode, 0, hit.stderr)
+                self.assertTrue(json.loads(stats.read_text())["cache_hit"])
+                self.assertEqual(hit.stderr, plain.stderr)
         self.assertEqual(len(list(self.cache.glob("l_*.life"))), 1)
 
         # Second run (and edited-comment run) must still emit warning AND hit .life cert!

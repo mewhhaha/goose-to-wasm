@@ -436,8 +436,7 @@ fn driver_emit_diag_json(p: Program&, out: u8[>..]&, d: const Diagnostic&) {
     }
     out.append("]}");
 }
-fn driver_diagnostics_json(p: Program&) {
-    var out: u8[>..] = [];
+fn driver_diagnostics_json(p: Program&, out: u8[>..]&) {
     out.push('[');
     var emitted: i64 = 0;
     for d in p.warnings {
@@ -451,10 +450,8 @@ fn driver_diagnostics_json(p: Program&) {
         emitted += 1;
     }
     out.append("]\n");
-    write_stderr(out);
 }
-fn driver_emit_diag_text(p: Program&, d: const Diagnostic&, color: bool) {
-    var line: u8[>..] = [];
+fn driver_emit_diag_text(p: Program&, d: const Diagnostic&, color: bool, line: u8[>..]&) {
     driver_ansi(line, color, "1");
     if d.source >= 0 && d.source < p.sources.len {
         let s: const Source& = p.sources[d.source]; line.append(p.text[s.path_start..s.path_start + s.path_len]);
@@ -490,13 +487,24 @@ fn driver_emit_diag_text(p: Program&, d: const Diagnostic&, color: bool) {
         line.push('\n');
         driver_diag_snippet(p, d, line, color);
     }
-    write_stderr(line);
+}
+
+// Use the same renderer when publishing a manifest and reporting a fresh build.
+fn driver_render_diagnostics(p: Program&, o: const DriverOptions&, out: u8[>..]&) {
+    if o.error_format == 1 { driver_diagnostics_json(p, out); return; }
+    let color = driver_use_color(o);
+    for d in p.warnings { driver_emit_diag_text(p, d, color, out); }
+    for d in p.diagnostics { driver_emit_diag_text(p, d, color, out); }
 }
 fn driver_diagnostics(p: Program&, o: const DriverOptions&) {
-    if o.error_format == 1 { driver_diagnostics_json(p); return; }
-    let color = driver_use_color(o);
-    for d in p.warnings { driver_emit_diag_text(p, d, color); }
-    for d in p.diagnostics { driver_emit_diag_text(p, d, color); }
+    var out: u8[>..] = [];
+    driver_render_diagnostics(p, o, out);
+    write_stderr(out);
+}
+fn driver_store_entry(p: Program&, o: const DriverOptions&, dir: const u8[:], key: const u8[:], mode: i64, output: const u8[:]) -> bool {
+    var warnings: u8[>..] = [];
+    if p.warnings.len > 0 { driver_render_diagnostics(p, o, warnings); }
+    return cache_store_entry(p, dir, key, mode, output, warnings);
 }
 fn driver_dependencies(p: Program&, path: const u8[:]) -> bool {
     var out: u8[>..] = []; out.push('[');
@@ -927,7 +935,7 @@ fn driver_main() -> i64 {
                             o.bundled_host, o.region_stats, o.reachable_program,
                             o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                             paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
-                            cache_key);
+                            o.error_format, driver_use_color(o), cache_key);
             cache_active = true;
             let hit_out: const u8[:] = if cache_mode == 2 { "" } else { paths[output_start..output_end] };
             let hit = cache_try_hit(paths[cache_start..cache_end], cache_key, cache_mode,
@@ -1013,9 +1021,7 @@ fn driver_main() -> i64 {
                     p.cache_probe_text[p.life_isl_data_start..p.life_isl_data_start + p.life_isl_data_len],
                 );
             }
-            if p.warnings.len == 0 {
-                stored_check = cache_store_entry(p, cdir, cache_key, 2, "");
-            }
+            stored_check = driver_store_entry(p, o, cdir, cache_key, 2, "");
         }
         if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], 0, parsed - started, checked - parsed, 0, 0, stored_check, false) {
             driver_error("cannot write statistics"); return 1;
@@ -1109,9 +1115,7 @@ fn driver_main() -> i64 {
                 p.cache_probe_text[p.life_isl_data_start..p.life_isl_data_start + p.life_isl_data_len],
             );
         }
-        if p.warnings.len == 0 {
-            stored_artifact = cache_store_entry(p, cdir, cache_key, cache_mode, output);
-        }
+        stored_artifact = driver_store_entry(p, o, cdir, cache_key, cache_mode, output);
     }
     if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], output.len, parsed - started, checked - parsed, optimized - checked, generated - optimized, stored_artifact, false) {
         driver_error("cannot write statistics"); return 1;
