@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -474,6 +475,107 @@ class WtimeAotHostExecutionTests(unittest.TestCase):
         r2 = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
         self.assertEqual(r2.returncode, 0, r2.stderr)
         self.assertEqual(r2.stdout.strip(), "41")
+
+
+@unittest.skipUnless(COMPILER.is_file(), "bootstrap the compiler first")
+@unittest.skipIf(os.name == "nt", "gs_os_realpath POSIX host parity test")
+class GsOsRealpathTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.work = Path(directory.name)
+
+    def test_gs_os_realpath_all_targets_and_hosts(self):
+        target = self.work / "real_dir" / "hello.txt"
+        target.parent.mkdir(parents=True)
+        target.write_text("hi")
+        link = self.work / "link_to_hello.txt"
+        link.symlink_to(target)
+        missing = self.work / "does_not_exist.txt"
+        expected = os.path.realpath(str(link), strict=True)
+        expected_len = len(expected.encode())
+
+        src = self.work / "realpath_probe.goose"
+        src.write_text(
+            'extern fn gs_os_realpath(path: const u8[:], out: u8[:]) -> i64 = "gs_os_realpath";\n'
+            "import os;\n"
+            "fn main() {\n"
+            "    var buf: u8[4096] = [0; 4096];\n"
+            "    var tiny: u8[4] = [0; 4];\n"
+            f"    var exact: u8[{expected_len}] = [0; {expected_len}];\n"
+            f"    var exact_plus1: u8[{expected_len + 1}] = [0; {expected_len + 1}];\n"
+            f'    let n_ok = gs_os_realpath("{link}", buf[..]);\n'
+            "    print(n_ok);\n"
+            "    if n_ok > 0 { write_stdout(buf[..n_ok]); write_stdout(\"\\n\"); }\n"
+            f'    let n_miss = gs_os_realpath("{missing}", buf[..]);\n'
+            f'    let n_tiny = gs_os_realpath("{link}", tiny[..]);\n'
+            f'    let n_exact = gs_os_realpath("{link}", exact[..]);\n'
+            f'    let n_plus1 = gs_os_realpath("{link}", exact_plus1[..]);\n'
+            '    var nul_path: u8[>..] = [];\n'
+            f'    nul_path.append("{link}");\n'
+            "    nul_path.push(0);\n"
+            "    let n_nul = gs_os_realpath(nul_path[..], buf[..]);\n"
+            '    print(n_miss, " ", n_tiny, " ", n_exact, " ", n_plus1, " ", n_nul);\n'
+            "}\n"
+        )
+        expected_out = f"{expected_len}\n{expected}\n-1 -1 -1 {expected_len} -1\n"
+
+        # 1. Native C single-unit (-O0 and -O2) and split-unit (--jobs 3).
+        for tag, extra in [("native-O0", ["-O0"]), ("native-O2", ["-O2"])]:
+            c_out = self.work / f"{tag}.c"
+            res = subprocess.run(
+                [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--target", "native", *extra, "-o", str(c_out), "--run"],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, f"{tag}: {res.stderr}")
+            self.assertEqual(res.stdout, expected_out, tag)
+
+        split_bin = self.work / "native-split"
+        split_build = subprocess.run(
+            [
+                sys.executable, str(ROOT / "scripts/goose_wasm.py"),
+                "build", str(src), "--backend", "native",
+                "--goose", str(COMPILER), "--stdlib", str(STDLIB),
+                "--jobs", "3", "--no-cache", "-o", str(split_bin),
+            ],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True,
+        )
+        self.assertEqual(split_build.returncode, 0, f"native-split build: {split_build.stderr}")
+        split_run = subprocess.run([str(split_bin)], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        self.assertEqual(split_run.returncode, 0, f"native-split run: {split_run.stderr}")
+        self.assertEqual(split_run.stdout, expected_out, "native-split")
+
+        # 2. Direct Wasm32 & Wasm64 across Node, Python Wasmtime, Rust Wasmtime, wtime, and wtime-aot.
+        node_host = ROOT / "scripts/run_wasm.mjs"
+        py_host = ROOT / "scripts/run_wasmtime.py"
+        py_exe = os.environ.get("PYTHON", str(ROOT / ".venv/bin/python"))
+        if not Path(py_exe).is_file():
+            py_exe = sys.executable
+
+        for mode, wflags in [("wasm32", ["-O2"]), ("wasm64", ["--wasm-memory64", "-O2"])]:
+            wasm = self.work / f"rp-{mode}.wasm"
+            comp = subprocess.run(
+                [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--target", "wasm-direct", *wflags, "-o", str(wasm)],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True,
+            )
+            self.assertEqual(comp.returncode, 0, f"{mode}: {comp.stderr}")
+
+            runners = [
+                ("node", ["node", str(node_host), str(wasm)]),
+                ("python-wasmtime", [py_exe, str(py_host), str(wasm)]),
+            ]
+            if RUST_HOST.is_file():
+                runners.append(("goose-wasmtime", [str(RUST_HOST), str(wasm)]))
+            if WTIME_HOST.is_file():
+                runners.append(("goose-wtime", [str(WTIME_HOST), str(wasm)]))
+            if WTIME_AOT_HOST.is_file():
+                runners.append(("goose-wtime-aot", [str(WTIME_AOT_HOST), str(wasm)]))
+
+            for rname, rcmd in runners:
+                with self.subTest(mode=mode, runner=rname):
+                    ran = subprocess.run(rcmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+                    self.assertEqual(ran.returncode, 0, f"{mode}/{rname}: {ran.stderr}")
+                    self.assertEqual(ran.stdout, expected_out, f"{mode}/{rname}")
 
 
 if __name__ == "__main__":

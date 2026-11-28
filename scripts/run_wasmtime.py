@@ -444,6 +444,28 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
         input_position = end
         return 1
 
+    def realpath_host(caller, *rest):
+        if len(rest) > 2:
+            p_ptr, p_len, o_ptr, o_len = rest[0], rest[1], rest[2], rest[3]
+        else:
+            p0 = rest[0] & ((1 << 64) - 1)
+            p1 = rest[1] & ((1 << 64) - 1)
+            p_ptr, p_len = p0 & 0xffffffff, p0 >> 32
+            o_ptr, o_len = p1 & 0xffffffff, p1 >> 32
+        if o_len <= 0:
+            return -1
+        path = memory_bytes(caller, p_ptr, p_len)
+        if b"\x00" in path:
+            return -1
+        try:
+            resolved = os.fsencode(os.path.realpath(os.fsdecode(path), strict=True))
+        except OSError:
+            return -1
+        if len(resolved) >= o_len:
+            return -1
+        write_bytes(caller, o_ptr, resolved)
+        return len(resolved)
+
     def random_bytes_host(caller, *rest):
         if len(rest) > 1:
             ptr, length = rest[0], rest[1]
@@ -643,6 +665,7 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
         ("env", "gs_os_file_exists"): (sliced("s", lambda _c, path: tried(lambda: os.path.isfile(path))), True),
         ("env", "gs_os_remove_file"): (sliced("s", lambda _c, path: tried(lambda: (os.unlink(os.fsdecode(path)), True)[1])), True),
         ("env", "gs_os_rename_file"): (sliced("ss", lambda _c, src, dst: tried(lambda: (os.replace(os.fsdecode(src), os.fsdecode(dst)), True)[1])), True),
+        ("env", "gs_os_realpath"): (realpath_host, True),
         ("env", "gs_os_make_dir"): (sliced("s", make_dir), True),
         ("env", "gs_os_is_dir"): (sliced("s", lambda _c, path: tried(lambda: os.path.isdir(path))), True),
         ("env", "gs_os_remove_dir"): (sliced("s", lambda _c, path: tried(lambda: (os.rmdir(os.fsdecode(path)), True)[1])), True),

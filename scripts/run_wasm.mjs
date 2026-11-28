@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Minimal Node/V8 host for the direct compiler's documented scalar ABI.
-import { readFileSync, writeFileSync, appendFileSync, statSync, unlinkSync, renameSync, mkdirSync, rmdirSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, statSync, unlinkSync, renameSync, realpathSync, mkdirSync, rmdirSync, readdirSync } from "node:fs";
 import { dirname, resolve as resolvePath, sep as pathSep } from "node:path";
 import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -314,6 +314,29 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       gs_os_file_exists: sliced("s", (path) => tried(() => statSync(path.toString("utf8")).isFile())),
       gs_os_remove_file: sliced("s", (path) => tried(() => { unlinkSync(path.toString("utf8")); return true; })),
       gs_os_rename_file: sliced("ss", (from, to) => tried(() => { renameSync(from.toString("utf8"), to.toString("utf8")); return true; })),
+      gs_os_realpath: (...rest) => {
+        const wide = rest.length > 2;
+        let pPtr, pLen, oPtr, oLen;
+        if (wide) {
+          pPtr = rest[0]; pLen = address(rest[1]); oPtr = rest[2]; oLen = address(rest[3]);
+        } else {
+          const p0 = BigInt.asUintN(64, rest[0]);
+          const p1 = BigInt.asUintN(64, rest[1]);
+          pPtr = Number(p0 & 0xffffffffn); pLen = Number(p0 >> 32n);
+          oPtr = Number(p1 & 0xffffffffn); oLen = Number(p1 >> 32n);
+        }
+        if (oLen <= 0) return -1n;
+        const path = memoryBytes(pPtr, pLen);
+        if (path.includes(0)) return -1n;
+        try {
+          const resolved = Buffer.from(realpathSync(path.toString("utf8")));
+          if (resolved.length >= oLen) return -1n;
+          memoryView(oPtr, resolved.length).set(resolved);
+          return BigInt(resolved.length);
+        } catch {
+          return -1n;
+        }
+      },
       gs_os_make_dir: sliced("s", (path) => tried(() => {
         const target = path.toString("utf8");
         try { mkdirSync(target); return true; }

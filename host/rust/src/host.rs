@@ -180,6 +180,7 @@ fn handler_for(module: &str, name: &str) -> Option<Handler> {
         ("env", "gs_os_file_exists") => |caller, values| os_stat(caller, values, |kind| kind.is_file()),
         ("env", "gs_os_remove_file") => os_remove_file,
         ("env", "gs_os_rename_file") => os_rename_file,
+        ("env", "gs_os_realpath") => os_realpath,
         ("env", "gs_os_make_dir") => os_make_dir,
         ("env", "gs_os_is_dir") => |caller, values| os_stat(caller, values, |kind| kind.is_dir()),
         ("env", "gs_os_remove_dir") => os_remove_dir,
@@ -545,6 +546,25 @@ fn os_rename_file(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> 
         return Ok(Out::Integer(0));
     }
     Ok(Out::Integer(fs::rename(OsStr::from_bytes(&src), OsStr::from_bytes(&dst)).is_ok().into()))
+}
+
+fn os_realpath(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let mut arguments = Arguments::new(values, 2);
+    let (pointer, length) = arguments.slice()?;
+    let (out, capacity) = arguments.slice()?;
+    let path = read_bytes(caller, pointer, length)?;
+    if path.contains(&0) {
+        return Ok(Out::Integer(-1));
+    }
+    let Ok(canonical) = fs::canonicalize(OsStr::from_bytes(&path)) else {
+        return Ok(Out::Integer(-1));
+    };
+    let bytes = canonical.into_os_string().into_vec();
+    if bytes.len() as i128 >= capacity {
+        return Ok(Out::Integer(-1));
+    }
+    write_bytes(caller, out, &bytes)?;
+    Ok(Out::Integer(bytes.len() as i64))
 }
 
 fn os_make_dir(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {

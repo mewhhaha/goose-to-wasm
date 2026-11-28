@@ -4196,7 +4196,7 @@ fn cc_is_builtin_extern(p: Program&, function: i64, name: const u8[:]) -> bool {
               "gs_os_read_file", "gs_os_list_dir", "gs_os_getenv",
               "gs_os_write_file", "gs_os_append_file", "gs_os_write_file_atomic",
               "gs_os_file_exists", "gs_os_is_dir", "gs_os_remove_file", "gs_os_remove_dir", "gs_os_make_dir",
-              "gs_os_rename_file", "gs_os_read_line", "gs_os_read_stdin", "gs_os_resource_dir",
+              "gs_os_rename_file", "gs_os_realpath", "gs_os_read_line", "gs_os_read_stdin", "gs_os_resource_dir",
               "gs_os_write_stdout", "gs_os_write_stderr", "gs_os_flush_stdout",
               "gs_os_arg_count", "gs_os_arg", "gs_os_time_ns", "gs_os_clock_ns", "gs_os_sleep_ms",
               "gs_os_random_u64", "gs_trim_memory", "gs_clz", "gs_ctz", "gs_popcount"] {
@@ -4301,6 +4301,9 @@ fn cc_emit_extern(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
     }
     if same_bytes(name, "gs_os_rename_file") {
         cc_text(out, "g_os_rename("); cc_param(p, out, function, 0); cc_text(out, ","); cc_param(p, out, function, 1); cc_text(out, ");\n"); return;
+    }
+    if same_bytes(name, "gs_os_realpath") {
+        cc_text(out, "g_os_realpath("); cc_param(p, out, function, 0); cc_text(out, ","); cc_param(p, out, function, 1); cc_text(out, ");\n"); return;
     }
     if same_bytes(name, "gs_os_read_line") || same_bytes(name, "gs_os_read_stdin") || same_bytes(name, "gs_os_resource_dir") {
         if same_bytes(name, "gs_os_read_line") { cc_text(out, "g_os_line("); }
@@ -5517,6 +5520,7 @@ static GS_INLINE int64_t g_ctz(uint64_t x) { if(!x) return 64; return __builtin_
 #ifdef _WIN32
 static int g_os_path_op(GSlice path,int op) { wchar_t w[4096]; if(g_wpath(path,w)<0) return 0; if(op==0) return DeleteFileW(w)!=0; if(op==1) return RemoveDirectoryW(w)!=0; if(CreateDirectoryW(w,NULL)) return 1; return g_os_kind(path)==2; }
 static int g_os_rename(GSlice from,GSlice to) { wchar_t a[4096],b[4096]; if(g_wpath(from,a)<0 || g_wpath(to,b)<0) return 0; return MoveFileExW(a,b,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0; }
+static int64_t g_os_realpath(GSlice path,GSlice out) { (void)path; (void)out; return -1; }
 static int g_os_resource(GRef out) { wchar_t path[4096]; DWORD n=GetModuleFileNameW(NULL,path,4096); if(!n || n>=4096) return 0; while(n>0 && path[n-1]!=92 && path[n-1]!='/') n--; if(!n) return 0; GArray a; memcpy(&a,g_address(out),sizeof a); int ok=g_wappend(&a,path,(int)n); memcpy(g_address(out),&a,sizeof a); return ok; }
 static int g_trim_memory(void) { return gs_trim_memory(); }
 typedef struct { void *data; int64_t len; } GForeignSlice;
@@ -5538,6 +5542,17 @@ static void *g_external(const char *library,const char *name) {
 #else
 static int g_os_path_op(GSlice path,int op) { char s[4096]; if(!g_path(path,s)) return 0; if(op==0) return unlink(s)==0; if(op==1) return rmdir(s)==0; if(mkdir(s,0777)==0) return 1; return errno==EEXIST && g_os_kind(path)==2; }
 static int g_os_rename(GSlice from,GSlice to) { char a[4096],b[4096]; if(!g_path(from,a) || !g_path(to,b)) return 0; return rename(a,b)==0; }
+static int64_t g_os_realpath(GSlice path,GSlice out) {
+    char buffer[4096];
+    if (!g_path(path,buffer) || out.len<=0) return -1;
+    char *canonical=realpath(buffer,NULL);
+    if (!canonical) return -1;
+    size_t n=strlen(canonical);
+    int64_t result=-1;
+    if (n<(size_t)out.len) { memcpy(g_address(out.base),canonical,n); result=(int64_t)n; }
+    free(canonical);
+    return result;
+}
 static int g_os_resource(GRef out) {
     char path[4096]; ssize_t n=0;
 #ifdef __APPLE__

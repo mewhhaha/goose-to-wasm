@@ -4,13 +4,13 @@
 
 Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler in your dev loop — and compile the exact same code to **native binaries or C libraries** when you ship.
 
-**[Latest release: `v2026.4-8`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-8)** (tracks upstream Goose `v2026.4`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
+**[Latest release: `v2026.4-9`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-9)** (tracks upstream Goose `v2026.4`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
 
 ![Median build time across eight Goose examples at -O2 was 3.4 ms with goosew Direct Wasm and 79.3 ms with upstream native builds.](bench/results/2026-11-28/wtime-aot-and-codegen/readme_overview.svg)
 
 <details><summary>Summary numbers (text table)</summary>
 
-| Metric | `goosew` (`v2026.4-8`, benchmarks on `v2026.4-7`) | Upstream C++ Goose |
+| Metric | `goosew` (`v2026.4-9`; base rows on `v2026.4-7`) | Upstream C++ Goose |
 |---|---|---|
 | **Everyday `-O2` dev builds** | **`2–7 ms`** (Direct Wasm) | `51–177 ms` (**23×–26× slower**) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
@@ -25,36 +25,36 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 
 ## Quick Start
 
-### Option 1: Download a prebuilt release (`v2026.4-8`)
+### Option 1: Download a prebuilt release (`v2026.4-9`)
 
-Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-8) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
+Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-9) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
 
 | Platform | Archive |
 |---|---|
-| Linux x64 | `goose-to-wasm-v2026.4-8-linux-x64.tar.gz` |
-| macOS Apple Silicon | `goose-to-wasm-v2026.4-8-macos-arm64.tar.gz` |
-| macOS Intel | `goose-to-wasm-v2026.4-8-macos-x64.tar.gz` |
-| Windows x64 | `goose-to-wasm-v2026.4-8-windows-x64.zip` |
-| Portable Wasm64 | `goose-to-wasm-v2026.4-8-wasm.tar.gz` · `goosew-v2026.4-8-wasm64.wasm` |
+| Linux x64 | `goose-to-wasm-v2026.4-9-linux-x64.tar.gz` |
+| macOS Apple Silicon | `goose-to-wasm-v2026.4-9-macos-arm64.tar.gz` |
+| macOS Intel | `goose-to-wasm-v2026.4-9-macos-x64.tar.gz` |
+| Windows x64 | `goose-to-wasm-v2026.4-9-windows-x64.zip` |
+| Portable Wasm64 | `goose-to-wasm-v2026.4-9-wasm.tar.gz` · `goosew-v2026.4-9-wasm64.wasm` |
 
 ```sh
 # Linux / macOS
-tar -xzf goose-to-wasm-v2026.4-8-linux-x64.tar.gz
-export PATH="$PWD/goose-to-wasm-v2026.4-8-linux-x64/bin:$PATH"
+tar -xzf goose-to-wasm-v2026.4-9-linux-x64.tar.gz
+export PATH="$PWD/goose-to-wasm-v2026.4-9-linux-x64/bin:$PATH"
 goosew --version
-# goose-to-wasm v2026.4-8 (Goose v2026.4)
+# goose-to-wasm v2026.4-9 (Goose v2026.4)
 ```
 
 ```powershell
 # Windows (PowerShell)
-Expand-Archive goose-to-wasm-v2026.4-8-windows-x64.zip -DestinationPath .
-$env:PATH = "$PWD\goose-to-wasm-v2026.4-8-windows-x64\bin;$env:PATH"
+Expand-Archive goose-to-wasm-v2026.4-9-windows-x64.zip -DestinationPath .
+$env:PATH = "$PWD\goose-to-wasm-v2026.4-9-windows-x64\bin;$env:PATH"
 goosew --version
 ```
 
 ```sh
 # Portable Wasm64 compiler (runs anywhere Wasmtime runs)
-python3 scripts/run_wasmtime.py goosew-v2026.4-8-wasm64.wasm -- --version
+python3 scripts/run_wasmtime.py goosew-v2026.4-9-wasm64.wasm -- --version
 ```
 
 > **Binary name (`goosew`):** Named `goosew` so it does not collide with upstream C++ `goose` on your `PATH`. Symlink or rename it if you prefer `goose`.
@@ -125,7 +125,7 @@ Combining `--jobs`, `--cache-dir` (whole-build + `.life` lifetime certificates),
 
 Blot2 emits **`8.08 MiB`** at `-O0` (`1.65 s` / `1.59 s` PGO\* cold) and **`12.45 MiB`** at `-O2`; `goose-wtime-aot --inc-cache` recompiles a 1-function edit across 7,961 functions in **`60–81 ms`** (`3.7–117 KB` `.delta`).
 
-On `main` post-`v2026.4-8`, two compile-time campaigns further accelerate incremental development (matched unprofiled Clang 23 `-O2`, 5 alternating rounds, `0 / 10,061` equivalence diffs):
+In `v2026.4-9`, two compile-time campaigns further accelerate incremental development (matched unprofiled Clang 23 `-O2`, 5 alternating rounds, `0 / 10,061` equivalence diffs):
 
 - **[Compile-time perf (2026-11-28)](bench/results/2026-11-28/compile-time-perf/README.md):** Cuts warm `--cache-dir` hits on `selfhost/` by **`-55.6%`** (`53.4 → 23.7 ms`), edited `selfhost/` `.life` builds by **`-21.8%` to `-23.4%`** (`322.5 → 252.1 ms` `-O0`, `262.0 → 200.6 ms` `--check`), and edited Blot2 builds by **`-14.1%` to `-21.7%`** (`729.6 → 571.6 ms` `compile.goose -O0`, `600.9 → 496.7 ms` `check.goose --check`, `-25%` to `-28%` `.life` phase and `-13%` to `-19%` pure typecheck).
 - **[Per-island incremental lifetime cache `is_*.isl` (2026-11-28)](bench/results/2026-11-28/arch-parallel-incremental/README.md):** For **real structural ref-bearing edits** that miss the whole-program `.life` certificate, caches settled per-island / per-SCC lifetime summaries on disk (`5.01 MiB` Blot2, `832 KiB` `selfhost/`), cutting Blot2 structural-edit lifetime analysis by **`4.87×–5.29×`** (`1,657 → 340 ms` `compile.goose`, `1,968 → 372 ms` `check.goose`) and total compile time by **`-61.1%` to `-64.6%`** (**`2,172 → 845 ms`** / **`2,535 → 909 ms`** `-O0`, **`1.13–1.30 s`** end-to-end with `goose-wtime-aot --inc-cache`), and cutting `selfhost/` structural edits by **`-45.7%` to `-49.8%`** (`574.6 → 288.2 ms` `--check`, `664.4 → 360.9 ms` `-O0`, `100%` island coverage).
@@ -229,7 +229,7 @@ app.goose:3:19: error: no overload matches this call's argument types and count:
 
 ## Compatibility & Documentation
 
-Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-8`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) as the sole language reference (`10,790 / 10,801` conformance rows passing, `0` unexpected failures — all `6` post-pin upstream language/stdlib deltas documented in `tests/conformance/known-gaps.json`).
+Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-9`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) as the sole language reference (`10,790 / 10,801` conformance rows passing, `0` unexpected failures — all `6` post-pin upstream language/stdlib deltas documented in `tests/conformance/known-gaps.json`).
 
 | Topic | Documentation |
 |---|---|
@@ -239,7 +239,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-8`**) an
 | Safe-Rust `wtime` host (`#![forbid(unsafe_code)]`, Wasm32/Wasm64) | [host/wtime/README.md](host/wtime/README.md) |
 | Browser runtime & drop-in `stdlib-web` (WebGL2, Audio, JSPI) | [host/web/README.md](host/web/README.md) · [stdlib-web/README.md](stdlib-web/README.md) |
 | Upstream Goose & Blot2 compatibility tracker | [docs/FEATURES.md](docs/FEATURES.md) |
-| Self-hosted compiler, Snapshot 77 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
+| Self-hosted compiler, Snapshot 78 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
 | Conformance, qualification & runnable examples | [tests/README.md](tests/README.md) · [examples/README.md](examples/README.md) |
 | Contributing, Code of Conduct & Security | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |
 
@@ -247,8 +247,8 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-8`**) an
 
 <details><summary>All dated compiler, runtime, and Blot2 studies under <code>bench/results/</code></summary>
 
-- [Per-island incremental lifetime cache (`is_*.isl`) & architecture study: `4.87×–5.29×` faster Blot2 (`-61%` to `-65%` total) and `3.92×–4.16×` faster `selfhost/` (`-46%` to `-50%` total) on structural ref-bearing edits, plus preserved negative findings (2026-11-28)](bench/results/2026-11-28/arch-parallel-incremental/README.md)
-- [Compile-time perf (post-`v2026.4-8`): `-55.6%` warm `--cache-dir` hits, `-21.8%` to `-23.4%` edited `selfhost/` & `-14.1%` to `-21.7%` edited Blot2 via ARX cache identity, parallel `.life` hit, O(1) extras/specializations & scratch body re-parse (2026-11-28)](bench/results/2026-11-28/compile-time-perf/README.md)
+- [Per-island incremental lifetime cache (`is_*.isl`) & architecture study (`v2026.4-9`): `4.87×–5.29×` faster Blot2 (`-61%` to `-65%` total) and `3.92×–4.16×` faster `selfhost/` (`-46%` to `-50%` total) on structural ref-bearing edits, plus preserved negative findings (2026-11-28)](bench/results/2026-11-28/arch-parallel-incremental/README.md)
+- [Compile-time perf (`v2026.4-9`): `-55.6%` warm `--cache-dir` hits, `-21.8%` to `-23.4%` edited `selfhost/` & `-14.1%` to `-21.7%` edited Blot2 via ARX cache identity, parallel `.life` hit, O(1) extras/specializations & scratch body re-parse (2026-11-28)](bench/results/2026-11-28/compile-time-perf/README.md)
 - [Sub-second Blot2 turnaround & `wtime-aot x64` codegen (`v2026.4-7`) — `0.74–0.86 s` edited Blot2 → O2 native x64 run (`.life` + `--inc-cache`), `-24.1%` `sorting` & `-18.8%` `mandelbrot` (2026-11-28)](bench/results/2026-11-28/blot2-subsecond-and-wtime-aot/README.md)
 - [`wtime-aot` integration & Direct Wasm codegen / BCE — `-33%` to `-69%` smaller `-O2` `.wasm`, `-10%` to `-27%` faster AOT builds, `-6%` `sudoku` & `-2.7%` standalone Wasm64 self-compile (2026-11-28)](bench/results/2026-11-28/wtime-aot-and-codegen/README.md)
 

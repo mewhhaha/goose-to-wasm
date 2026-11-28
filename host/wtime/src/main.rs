@@ -584,6 +584,26 @@ fn dispatch_import(
             let dst = path_from_bytes(&caller.store().read_memory(mem, b_ptr, b_len)?);
             Ok(Out::Int(if fs::rename(&src, &dst).is_ok() { 1 } else { 0 }))
         }
+        ("env", "gs_os_realpath") => {
+            let mem = mem_of(state)?;
+            let wide = args.len() > 2;
+            let (ptr, len) = read_slice_arg(args, 0, wide)?;
+            let (out, capacity) = read_slice_arg(args, if wide { 2 } else { 1 }, wide)?;
+            let path_bytes = caller.store().read_memory(mem, ptr, len)?;
+            if path_bytes.contains(&0) {
+                return Ok(Out::Int(-1));
+            }
+            let path = path_from_bytes(&path_bytes);
+            let Ok(canonical) = fs::canonicalize(path) else {
+                return Ok(Out::Int(-1));
+            };
+            let bytes = canonical.into_os_string().into_vec();
+            if bytes.len() >= capacity {
+                return Ok(Out::Int(-1));
+            }
+            caller.store().write_memory(mem, out, &bytes)?;
+            Ok(Out::Int(bytes.len() as i64))
+        }
         ("env", "gs_os_make_dir") => {
             let mem = mem_of(state)?;
             let (ptr, len) = read_slice_arg(args, 0, args.len() > 1)?;
