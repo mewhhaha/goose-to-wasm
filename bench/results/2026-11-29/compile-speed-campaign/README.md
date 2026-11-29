@@ -54,4 +54,18 @@ To reproduce the phase measurement, apply [type_timer.py](type_timer.py) to each
 
 ## Combined comparison with Snapshot 79
 
+After qualification finished, both unprofiled compilers ran five alternating Blot2 revisions pinned to CPUs 0–7, one hardware thread on each physical core. The one-minute load average moved from 19.5 to 11.6. The final compiler source commit was `caeadd9`. [Raw measurements, binary hashes and inputs](final-pinned.json)
+
+| Eight jobs, frozen Blot2 | Snapshot 79 | Final compiler |
+|---|---:|---:|
+| Cold O0 | 2.362 s | 2.351 s |
+| Cold O2 | 2.506 s | 2.516 s |
+| Unchanged O0 | 20.0 ms | 20.3 ms |
+| Scalar edit O0 | 653 ms | 638 ms |
+| Structural edit O0 | 898 ms | 780 ms |
+| Scalar edit through native AOT and building Fibonacci | 890 ms | 882 ms |
+| Structural edit through native AOT and building Fibonacci | 1,155 ms | 1,033 ms |
+
 Five paired runs against the Snapshot 79 sources overlapped qualification on the shared host. Both compilers were unprofiled Clang 23 builds. Unchanged builds took 22.5 → 22.3 ms, scalar edits 682 → 680 ms and structural edits 979 → 837 ms. Structural edit through the existing incremental native host and building Fibonacci took 1,242 → 1,114 ms. Cold O0 was slower at 2.59 → 3.13 s and cold O2 took 2.71 → 2.72 s. Each revision matched in Wasm, rendered warnings, and Fibonacci output. [Raw paired timings](final-loaded.json)
+
+In the separate five-pair watch run, scalar edits took **610 → 581 ms** and structural edits **929 → 799 ms**. Structural lifetime analysis fell from 362 to 208 ms. The harness resumed each watcher after the same frozen edit and checked Wasm and rendered warnings against a fresh compile at every revision. [Watch timings](final-watch.json)
