@@ -642,8 +642,11 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
 var watch_life_key: u8[>..] = [];
 var watch_life_body: u8[>..] = [];
 var watch_isl_key: u8[>..] = [];
+var watch_isl_base_sha: u8[>..] = [];
 var watch_isl_body: u8[>..] = [];
+var watch_isl_delta: u8[>..] = [];
 var watch_compiler_hex: u8[>..] = [];
+fn cache_watch_active() -> bool { return watch_active; }
 // Content-addressed lifetime certificate (l_<fp_hex>.life):
 // Verified by SHA-256 footer and canonical symbol count before mutating Program.
 fn cache_try_load_life(p: Program&, cache_dir: const u8[:], fp_hex: const u8[:],
@@ -846,13 +849,17 @@ inline fn cache_get_u64(data: const u8[:], pos: i64&) -> u64, bool {
     return (lo as u64) | ((hi as u64) << 32), true;
 }
 
-// Content-addressed per-island lifetime summary store (is_<ctx_hex>.isl).
-// Verified by magic, ctx_hex header, and trailing SHA-256 footer before parsing.
-fn cache_try_read_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], body_out: u8[>..]&) -> bool {
-    body_out.clear();
+// Content-addressed per-island lifetime summary store (is_<ctx_hex>.isl + optional is_<ctx_hex>.isld).
+// Verified by magic, ctx_hex header, base SHA-256 link, and trailing SHA-256 footer before parsing.
+fn cache_try_read_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], body_out: u8[>..]&,
+                           base_sha_out: u8[>..]&, delta_out: u8[>..]&) -> bool {
+    body_out.clear(); base_sha_out.clear(); delta_out.clear();
     if !is_dir(cache_dir) || !cache_is_hex64(ctx_hex) { return false; }
-    if watch_active && same_bytes(watch_isl_key, ctx_hex) {
-        body_out.append(watch_isl_body); return true;
+    if watch_active && same_bytes(watch_isl_key, ctx_hex) && watch_isl_base_sha.len == 64 {
+        body_out.append(watch_isl_body);
+        base_sha_out.append(watch_isl_base_sha);
+        delta_out.append(watch_isl_delta);
+        return true;
     }
     var ipath: u8[>..] = [];
     cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
@@ -870,9 +877,22 @@ fn cache_try_read_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], body_ou
     cache_sha256_hex(raw[..footer_start], actual_hex);
     if !same_bytes(actual_hex, footer_hex) { return false; }
     body_out.append(raw[73..footer_start]);
+    base_sha_out.append(footer_hex);
+    var dpath: u8[>..] = [];
+    cache_join_path(cache_dir, "is_", ctx_hex, ".isld", dpath);
+    var draw: u8[>..] = [];
+    if read_file(dpath, draw) && draw.len >= 141 && same_bytes(draw[0..9], "GOOSEISD1") &&
+       same_bytes(draw[9..73], ctx_hex) && same_bytes(draw[73..137], footer_hex) {
+        delta_out.append(draw);
+    }
     if watch_active {
-        watch_isl_key.clear(); watch_isl_body.clear();
-        if raw.len < 33554432 { watch_isl_key.append(raw[9..73]); watch_isl_body.append(raw[73..footer_start]); }
+        watch_isl_key.clear(); watch_isl_base_sha.clear(); watch_isl_body.clear(); watch_isl_delta.clear();
+        if raw.len < 33554432 {
+            watch_isl_key.append(raw[9..73]);
+            watch_isl_base_sha.append(footer_hex);
+            watch_isl_body.append(raw[73..footer_start]);
+            if delta_out.len < 4194304 { watch_isl_delta.append(delta_out); }
+        }
     }
     return true;
 }
@@ -885,11 +905,33 @@ fn cache_finalize_life_isl(out: u8[>..]&) {
 
 fn cache_write_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], isl_bytes: const u8[:]) -> bool {
     if !is_dir(cache_dir) || !cache_is_hex64(ctx_hex) || isl_bytes.len < 9 + 64 + 69 { return false; }
+    if same_bytes(isl_bytes[0..9], "GOOSEISD1") {
+        if isl_bytes.len < 137 + 69 { return false; }
+        var dpath: u8[>..] = [];
+        cache_join_path(cache_dir, "is_", ctx_hex, ".isld", dpath);
+        var combined: u8[>..] = [];
+        var existing: u8[>..] = [];
+        if read_file(dpath, existing) && existing.len >= 137 && same_bytes(existing[0..137], isl_bytes[0..137]) {
+            combined.append(existing);
+        }
+        combined.append(isl_bytes);
+        if watch_active && same_bytes(watch_isl_key, ctx_hex) && same_bytes(watch_isl_base_sha, isl_bytes[73..137]) {
+            if combined.len < 4194304 {
+                watch_isl_delta.clear();
+                watch_isl_delta.append(combined);
+            }
+        }
+        return write_file(dpath, combined);
+    }
     var ipath: u8[>..] = [];
     cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
     if watch_active {
-        watch_isl_key.clear(); watch_isl_body.clear();
-        if isl_bytes.len < 33554432 { watch_isl_key.append(ctx_hex); watch_isl_body.append(isl_bytes[73..isl_bytes.len - 69]); }
+        watch_isl_key.clear(); watch_isl_base_sha.clear(); watch_isl_body.clear(); watch_isl_delta.clear();
+        if isl_bytes.len < 33554432 {
+            watch_isl_key.append(ctx_hex);
+            watch_isl_base_sha.append(isl_bytes[isl_bytes.len - 65..isl_bytes.len - 1]);
+            watch_isl_body.append(isl_bytes[73..isl_bytes.len - 69]);
+        }
     }
     return write_file(ipath, isl_bytes);
 }

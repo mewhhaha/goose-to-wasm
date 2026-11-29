@@ -852,6 +852,108 @@ class IncrementalCache(unittest.TestCase):
         self.assertEqual(rok.returncode, 0, rok.stderr)
         self.assertGreater(json.loads(stats.read_text()).get("life_isl_hits", 0), 0)
 
+    def test_life_isl_deferred_global_shrink_soundness_and_delta_chunks(self):
+        # 1. Prime .isl with an unchanged helper that shrinks a global array safely.
+        # 2. Structural edit in main() must hydrate the helper (including its deferred
+        #    global-shrink obligation), write a small .isld delta chunk, and match uncached Wasm.
+        # 3. Hostile edit in main() that stores a ref to the global array in another global
+        #    must reject with the exact same diagnostic as an uncached compile!
+        src = self.work / "gshr_main.goose"
+        out_plain = self.work / "gshr_plain.wasm"
+        out_cached = self.work / "gshr_cached.wasm"
+        stats = self.work / "gshr_stats.json"
+
+        def write_prog(main_extra: str) -> None:
+            pad = "".join(
+                f"fn pad_{i}(a: i64[>..<]&) -> i64 {{ let x: i64& = a[0]; return x + {i}; }}\n"
+                for i in range(280)
+            )
+            pad_calls = "".join(f"    acc += pad_{i}(local_a);\n" for i in range(280))
+            src.write_text(
+                "var g_buf: i64[>..] = [1, 2, 3];\n"
+                "var g_other: i64[>..] = [10, 20];\n"
+                "var g_view: i64[:] = g_other[..];\n"
+                + pad
+                + "fn leaf_shrink(a: i64[>..<]&, tag: i64) -> i64 {\n"
+                "    let r: i64& = a[0];\n"
+                "    g_buf.clear();\n"
+                "    g_buf.push(r + tag);\n"
+                "    return g_buf.len;\n"
+                "}\n"
+                "fn wrap_shrink(a: i64[>..<]&, tag: i64) -> i64 {\n"
+                "    let x: i64& = a[0];\n"
+                "    return x + leaf_shrink(a, tag);\n"
+                "}\n"
+                "fn run_top(local_a: i64[>..<]&) -> i64 {\n"
+                "    var acc: i64 = 0;\n"
+                + pad_calls
+                + f"{main_extra}"
+                + "    return acc + wrap_shrink(local_a, 7) + g_view.len;\n"
+                "}\n"
+                "fn main() {\n"
+                "    var local_a: i64[>..<] = [5, 6];\n"
+                "    print(run_top(local_a));\n"
+                "}\n"
+            )
+
+        # Prime .isl
+        write_prog("")
+        r0 = self.run_goose(
+            "gshr_main.goose", "-O0", "-o", str(out_cached),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(r0.returncode, 0, r0.stderr)
+        isl_files = list(self.cache.glob("is_*.isl"))
+        self.assertEqual(len(isl_files), 1)
+
+        # Two consecutive distinct structural edits in run_top(): must hydrate wrap_shrink/leaf_shrink,
+        # emit .isld delta chunks, and produce bit-identical Wasm vs fresh uncached builds.
+        edits = [
+            "    var e1: i64[>..<] = [1, 2]; let r1: i64& = e1[0]; acc += r1; e1.pop();\n",
+            "    var e2: i64[>..<] = [1, 2]; var e2b: i64[>..<] = [3, 4]; let r2: i64& = e2[0]; acc += r2 + e2b[0]; e2.pop(); e2b.pop();\n",
+        ]
+        for extra in edits:
+            write_prog(extra)
+            rp = self.run_goose("gshr_main.goose", "-O0", "-o", str(out_plain))
+            self.assertEqual(rp.returncode, 0, rp.stderr)
+            rc = self.run_goose(
+                "gshr_main.goose", "-O0", "-o", str(out_cached),
+                "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+            )
+            self.assertEqual(rc.returncode, 0, rc.stderr)
+            st = json.loads(stats.read_text())
+            self.assertFalse(st["life_cache_hit"])
+            self.assertGreater(st.get("life_isl_hits", 0), 0)
+            self.assertEqual(out_cached.read_bytes(), out_plain.read_bytes())
+
+        delta_files = list(self.cache.glob("is_*.isld"))
+        self.assertEqual(len(delta_files), 1, "structural edits with unchanged globals should emit a delta .isld")
+
+        # Corrupt .isld -> must recover cleanly and still produce bit-exact Wasm.
+        dpath = delta_files[0]
+        dpath.write_bytes(dpath.read_bytes()[:-8] + b"0000000\n")
+        extra3 = "    var e3: i64[>..<] = [7, 8]; var e3b: i64[>..<] = [9]; var e3c: i64[>..<] = [10]; acc += e3[0] + e3b[0] + e3c[0]; e3.pop();\n"
+        write_prog(extra3)
+        rp3 = self.run_goose("gshr_main.goose", "-O0", "-o", str(out_plain))
+        self.assertEqual(rp3.returncode, 0, rp3.stderr)
+        rc3 = self.run_goose(
+            "gshr_main.goose", "-O0", "-o", str(out_cached),
+            "--cache-dir", str(self.cache), "--wasm-stats", str(stats),
+        )
+        self.assertEqual(rc3.returncode, 0, rc3.stderr)
+        self.assertEqual(out_cached.read_bytes(), out_plain.read_bytes())
+
+        # Hostile edit: store a slice of g_buf into g_view before calling hydrated wrap_shrink ->
+        # deferred global-shrink obligation in .isl MUST detect the aliasing violation and match
+        # the exact uncached diagnostic!
+        write_prog("    g_view = g_buf[..];\n")
+        r_bad_plain = self.run_goose("gshr_main.goose", "--check")
+        self.assertNotEqual(r_bad_plain.returncode, 0)
+        self.assertIn("cannot clear g_buf: global g_view may hold a reference into it", r_bad_plain.stderr)
+        r_bad_cached = self.run_goose("gshr_main.goose", "--check", "--cache-dir", str(self.cache))
+        self.assertNotEqual(r_bad_cached.returncode, 0)
+        self.assertEqual(r_bad_cached.stderr, r_bad_plain.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

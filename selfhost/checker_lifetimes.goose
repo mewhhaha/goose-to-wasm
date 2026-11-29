@@ -124,6 +124,7 @@ struct LifeIslTyped { parent: i32 = 0, pointee: i32 = -1 }
 struct LifeIslProv { sym_ord: i32 = 0, known: u8 = 0, own_first: i32 = 0, own_count: i32 = 0 }
 struct LifeIslCallee { slot_ord: i32 = 0, rec_idx: i32 = 0 }
 struct LifeIslGlobDep { kind: u8 = 0, subj: i32 = 0, s0: i32 = 0, s1: i32 = 0, s2: i32 = 0, s3: i32 = 0 }
+struct LifeIslGShrink { place: i32 = 0, type_id: i32 = -1 }
 struct LifeIslRec {
     trans_h0: u64 = 0, trans_h1: u64 = 0,
     key_h0: u64 = 0, key_h1: u64 = 0,
@@ -135,13 +136,14 @@ struct LifeIslRec {
     veff_first: i32 = 0, veff_count: i32 = 0,
     as_first: i32 = 0, as_count: i32 = 0,
     prov_first: i32 = 0, prov_count: i32 = 0,
+    gshr_first: i32 = 0, gshr_count: i32 = 0,
     cal_first: i32 = 0, cal_count: i32 = 0,
     gdep_first: i32 = 0, gdep_count: i32 = 0,
 }
 struct LifeIslSlot { h0: u64 = 0, rec: i32 = -1 }
 struct LifeIslState {
     enabled: bool = false, loaded: bool = false, needs_retry: bool = false, hydrated_without_unk: bool = false, hits: i64 = 0, misses: i64 = 0,
-    ctx_hex: u8[>..]&,
+    ctx_hex: u8[>..]&, base_sha_hex: u8[>..]&, delta_count: i64 = 0, delta_bytes: i64 = 0,
     ty_h0: u64[>..]&, ty_h1: u64[>..]&,
     glob_ord: i32[>..]&, ord_to_glob: i32[>..]&,
     field_ord: i32[>..]&, field_owner_ty: i32[>..]&,
@@ -152,13 +154,15 @@ struct LifeIslState {
     load_comp_ty: i32[>..]&, load_comp_ord: i32[>..]&, load_comp_map: i32[>..]&,
     load_alts: LifeIslAlt[>..]&, load_sets: LifeIslSet[>..]&, load_tuples: LifeIslVal[>..]&,
     load_effs: LifeIslEff[>..]&, load_assumes: LifeIslAssume[>..]&, load_typed: LifeIslTyped[>..]&,
-    load_provs: LifeIslProv[>..]&, load_prov_owners: i32[>..]&, load_cals: LifeIslCallee[>..]&,
+    load_provs: LifeIslProv[>..]&, load_prov_owners: i32[>..]&, load_gshrs: LifeIslGShrink[>..]&,
+    load_cals: LifeIslCallee[>..]&,
     load_gdeps: LifeIslGlobDep[>..]&,
     load_g_disc_r: i32[>..]&, load_g_disc_c: i32[>..]&, load_g_val_r: i32[>..]&, load_g_val_c: i32[>..]&,
     g_match_ok: u8[>..]&, g_val_r_dec: i32[>..]&, g_val_c_dec: i32[>..]&,
     g_match_epoch: i64 = -1, g_match_stamp: i64 = -1,
     load_raw_keys: i32[>..]&, load_keys: i32[>..]&, load_recs: LifeIslRec[>..]&, load_slots: LifeIslSlot[>..]&,
     edge_from: i32[>..]&, edge_to: i32[>..]&, edge_slots: i32[>..]&,
+    f_gshr_head: i32[>..]&, f_gshr_next: i32[>..]&, f_gshr_place: i32[>..]&, f_gshr_type: i32[>..]&,
     glob_dep_frames: i32[>..]&,
 }
 // The live storage and killed fields are the two mutable inputs of a
@@ -6130,7 +6134,24 @@ fn life_note_global_shrinks(p: Program&, l: Lifetimes&, node: i64, receiver: con
         if !seen {
             l.global_shrinks.push(LifeGlobalShrink { node: node, place: place as i32, type_id: receiver.type_id, frame: l.frame });
         }
-        if l.island > 0 { l.frames[l.island].has_global_shrink = true; }
+        if l.isl.enabled && l.island > 0 {
+            if l.isl.f_gshr_head.len <= l.island { l.isl.f_gshr_head.resize(l.island + 1, -1); }
+            var dup_i = false;
+            var gi = l.isl.f_gshr_head[l.island] as i64;
+            while gi >= 0 {
+                if l.isl.f_gshr_place[gi] == (place as i32) && l.isl.f_gshr_type[gi] == receiver.type_id {
+                    dup_i = true; break;
+                }
+                gi = l.isl.f_gshr_next[gi] as i64;
+            }
+            if !dup_i {
+                let ni = l.isl.f_gshr_place.len as i32;
+                l.isl.f_gshr_place.push(place as i32);
+                l.isl.f_gshr_type.push(receiver.type_id);
+                l.isl.f_gshr_next.push(l.isl.f_gshr_head[l.island]);
+                l.isl.f_gshr_head[l.island] = ni;
+            }
+        }
     }
     return all_global;
 }
@@ -6158,6 +6179,10 @@ fn life_check_global_shrink(p: Program&, l: Lifetimes&, shrink: LifeGlobalShrink
             into = life_held_into(p, l, life_root_set(l, cell.root), ty, shrink.place, array.element, false, false, true);
         }
         if into {
+            if node < 0 {
+                l.isl.needs_retry = true;
+                return;
+            }
             var msg: u8[>..] = [];
             msg.append("cannot ");
             let token = p.nodes[node].token;
@@ -9261,6 +9286,30 @@ fn life_global_captures_match(p: Program&, l: Lifetimes&, recorded: i64, span: L
     }
     return x < 0;
 }
+
+fn life_isl_val_captures_match(p: Program&, l: Lifetimes&, target: i64, span: LifeCaptureSpan) -> bool {
+    let ri = l.frames[target].cached_isl_rec as i64;
+    if ri < 0 { return false; }
+    if (l.isl.load_recs[ri].flags & ISL_REC_USES_GSPAN) == 0 { return false; }
+    let empty_tr: i64[0] = [];
+    for gi in span.first..span.first + span.count {
+        let gc = l.global_read_list[gi];
+        let gsym = l.cells[gc].symbol;
+        let go = l.isl.glob_ord[gsym] as i64;
+        if go < 0 || go >= l.isl.load_g_val_r.len || l.isl.load_g_disc_r[go] < 0 { return false; }
+        let gty = p.symbols[gsym].type_id;
+        if life_is_ref(p, gty) {
+            var d = l.isl.g_val_r_dec[go] as i64;
+            if d < 0 { d = life_isl_decode_set(p, l, l.isl.load_g_val_r[go], 0, 0, empty_tr[..]); l.isl.g_val_r_dec[go] = d as i32; }
+            if !life_equal(l, l.cells[gc].live_refs, d) { return false; }
+        } else if life_tf_holds(p, l, gty) {
+            var d = l.isl.g_val_c_dec[go] as i64;
+            if d < 0 { d = life_isl_decode_set(p, l, l.isl.load_g_val_c[go], 0, 0, empty_tr[..]); l.isl.g_val_c_dec[go] = d as i32; }
+            if !life_equal(l, l.roots[l.cells[gc].root].live_contents, d) { return false; }
+        }
+    }
+    return true;
+}
 fn life_capture_span_snapshot(p: Program&, l: Lifetimes&, span: LifeCaptureSpan) -> i64 {
     var items = LifeItemList {};
     var at = span.first + span.count;
@@ -9526,13 +9575,12 @@ recursive fn life_class_call(p: Program&, l: Lifetimes&, function_node: i64, cal
                 let gc = l.global_read_list[gi];
                 if gc < l.gcell_val_epoch.len && l.gcell_val_epoch[gc] > e0 { g_unchanged = false; break; }
             }
-            if g_unchanged || l.frames[target].capture_inputs != -2 && life_global_captures_match(p, l, l.frames[target].capture_inputs, span) {
+            if g_unchanged || (l.frames[target].capture_inputs != -2 && life_global_captures_match(p, l, l.frames[target].capture_inputs, span)) || life_isl_val_captures_match(p, l, target, span) {
                 if span.count == 0 { l.frames[target].capture_inputs = -1; }
                 l.frames[target].validated_global_epoch = l.gcell_any_val_epoch; evaluate = false;
             } else {
                 let snap = life_capture_span_snapshot(p, l, span);
                 l.frames[target].capture_inputs = snap;
-                if l.frames[target].cached_isl_rec >= 0 { l.isl.needs_retry = true; }
                 life_reset_validation(l.frames[target]);
             }
         }
@@ -17240,14 +17288,153 @@ fn life_isl_write_val(out: u8[>..]&, v: const LifeIslVal&) {
     if (mask & 64) != 0 { cache_put_i32(out, v.element_array as i64); cache_put_i32(out, v.reached as i64); }
 }
 
-fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
+// Resident decoded .isl cache for --watch (skips 5 MiB binary deserialize & SHA-256 on unchanged base).
+var watch_isl_dec_cdir: u8[>..] = [];
+var watch_isl_dec_ctx: u8[>..] = [];
+var watch_isl_dec_base_sha: u8[>..] = [];
+var watch_isl_dec_delta_count: i64 = 0;
+var watch_isl_dec_delta_bytes: i64 = 0;
+var watch_isl_dec_ty_h0: u64[>..] = [];
+var watch_isl_dec_ty_h1: u64[>..] = [];
+var watch_isl_dec_comp_ty: i32[>..] = [];
+var watch_isl_dec_comp_ord: i32[>..] = [];
+var watch_isl_dec_alts: LifeIslAlt[>..] = [];
+var watch_isl_dec_sets: LifeIslSet[>..] = [];
+var watch_isl_dec_tuples: LifeIslVal[>..] = [];
+var watch_isl_dec_effs: LifeIslEff[>..] = [];
+var watch_isl_dec_assumes: LifeIslAssume[>..] = [];
+var watch_isl_dec_typed: LifeIslTyped[>..] = [];
+var watch_isl_dec_provs: LifeIslProv[>..] = [];
+var watch_isl_dec_prov_owners: i32[>..] = [];
+var watch_isl_dec_gshrs: LifeIslGShrink[>..] = [];
+var watch_isl_dec_cals: LifeIslCallee[>..] = [];
+var watch_isl_dec_gdeps: LifeIslGlobDep[>..] = [];
+var watch_isl_dec_g_disc_r: i32[>..] = [];
+var watch_isl_dec_g_disc_c: i32[>..] = [];
+var watch_isl_dec_g_val_r: i32[>..] = [];
+var watch_isl_dec_g_val_c: i32[>..] = [];
+var watch_isl_dec_raw_keys: i32[>..] = [];
+var watch_isl_dec_recs: LifeIslRec[>..] = [];
+
+fn life_isl_watch_save_from_loaded(cdir: const u8[:], l: Lifetimes&) {
+    if !cache_watch_active() || !l.isl.loaded || l.isl.load_recs.len == 0 || l.isl.load_alts.len > 1500000 { return; }
+    var cdir_copy: u8[>..] = []; cdir_copy.append(cdir);
+    watch_isl_dec_cdir.clear(); watch_isl_dec_cdir.append(cdir_copy);
+    watch_isl_dec_ctx.clear(); watch_isl_dec_ctx.append(l.isl.ctx_hex);
+    watch_isl_dec_base_sha.clear(); watch_isl_dec_base_sha.append(l.isl.base_sha_hex);
+    watch_isl_dec_delta_count = l.isl.delta_count;
+    watch_isl_dec_delta_bytes = l.isl.delta_bytes;
+    watch_isl_dec_ty_h0.clear(); watch_isl_dec_ty_h0.append(l.isl.load_ty_h0);
+    watch_isl_dec_ty_h1.clear(); watch_isl_dec_ty_h1.append(l.isl.load_ty_h1);
+    watch_isl_dec_comp_ty.clear(); watch_isl_dec_comp_ty.append(l.isl.load_comp_ty);
+    watch_isl_dec_comp_ord.clear(); watch_isl_dec_comp_ord.append(l.isl.load_comp_ord);
+    watch_isl_dec_alts.clear(); watch_isl_dec_alts.append(l.isl.load_alts);
+    watch_isl_dec_sets.clear(); watch_isl_dec_sets.append(l.isl.load_sets);
+    watch_isl_dec_tuples.clear(); watch_isl_dec_tuples.append(l.isl.load_tuples);
+    watch_isl_dec_effs.clear(); watch_isl_dec_effs.append(l.isl.load_effs);
+    watch_isl_dec_assumes.clear(); watch_isl_dec_assumes.append(l.isl.load_assumes);
+    watch_isl_dec_typed.clear(); watch_isl_dec_typed.append(l.isl.load_typed);
+    watch_isl_dec_provs.clear(); watch_isl_dec_provs.append(l.isl.load_provs);
+    watch_isl_dec_prov_owners.clear(); watch_isl_dec_prov_owners.append(l.isl.load_prov_owners);
+    watch_isl_dec_gshrs.clear(); watch_isl_dec_gshrs.append(l.isl.load_gshrs);
+    watch_isl_dec_cals.clear(); watch_isl_dec_cals.append(l.isl.load_cals);
+    watch_isl_dec_gdeps.clear(); watch_isl_dec_gdeps.append(l.isl.load_gdeps);
+    watch_isl_dec_g_disc_r.clear(); watch_isl_dec_g_disc_r.append(l.isl.load_g_disc_r);
+    watch_isl_dec_g_disc_c.clear(); watch_isl_dec_g_disc_c.append(l.isl.load_g_disc_c);
+    watch_isl_dec_g_val_r.clear(); watch_isl_dec_g_val_r.append(l.isl.load_g_val_r);
+    watch_isl_dec_g_val_c.clear(); watch_isl_dec_g_val_c.append(l.isl.load_g_val_c);
+    watch_isl_dec_raw_keys.clear(); watch_isl_dec_raw_keys.append(l.isl.load_raw_keys);
+    watch_isl_dec_recs.clear(); watch_isl_dec_recs.append(l.isl.load_recs);
+}
+
+fn life_isl_watch_try_restore(cdir: const u8[:], l: Lifetimes&) -> bool {
+    if !cache_watch_active() || watch_isl_dec_recs.len == 0 { return false; }
+    if !same_bytes(watch_isl_dec_cdir, cdir) || !same_bytes(watch_isl_dec_ctx, l.isl.ctx_hex) { return false; }
+    if watch_isl_dec_g_disc_r.len != l.isl.ord_to_glob.len { return false; }
+    l.isl.base_sha_hex.clear(); l.isl.base_sha_hex.append(watch_isl_dec_base_sha);
+    l.isl.delta_count = watch_isl_dec_delta_count;
+    l.isl.delta_bytes = watch_isl_dec_delta_bytes;
+    l.isl.load_ty_h0.clear(); l.isl.load_ty_h0.append(watch_isl_dec_ty_h0);
+    l.isl.load_ty_h1.clear(); l.isl.load_ty_h1.append(watch_isl_dec_ty_h1);
+    l.isl.load_comp_ty.clear(); l.isl.load_comp_ty.append(watch_isl_dec_comp_ty);
+    l.isl.load_comp_ord.clear(); l.isl.load_comp_ord.append(watch_isl_dec_comp_ord);
+    l.isl.load_alts.clear(); l.isl.load_alts.append(watch_isl_dec_alts);
+    l.isl.load_sets.clear(); l.isl.load_sets.append(watch_isl_dec_sets);
+    l.isl.load_tuples.clear(); l.isl.load_tuples.append(watch_isl_dec_tuples);
+    l.isl.load_effs.clear(); l.isl.load_effs.append(watch_isl_dec_effs);
+    l.isl.load_assumes.clear(); l.isl.load_assumes.append(watch_isl_dec_assumes);
+    l.isl.load_typed.clear(); l.isl.load_typed.append(watch_isl_dec_typed);
+    l.isl.load_provs.clear(); l.isl.load_provs.append(watch_isl_dec_provs);
+    l.isl.load_prov_owners.clear(); l.isl.load_prov_owners.append(watch_isl_dec_prov_owners);
+    l.isl.load_gshrs.clear(); l.isl.load_gshrs.append(watch_isl_dec_gshrs);
+    l.isl.load_cals.clear(); l.isl.load_cals.append(watch_isl_dec_cals);
+    l.isl.load_gdeps.clear(); l.isl.load_gdeps.append(watch_isl_dec_gdeps);
+    l.isl.load_g_disc_r.clear(); l.isl.load_g_disc_r.append(watch_isl_dec_g_disc_r);
+    l.isl.load_g_disc_c.clear(); l.isl.load_g_disc_c.append(watch_isl_dec_g_disc_c);
+    l.isl.load_g_val_r.clear(); l.isl.load_g_val_r.append(watch_isl_dec_g_val_r);
+    l.isl.load_g_val_c.clear(); l.isl.load_g_val_c.append(watch_isl_dec_g_val_c);
+    l.isl.load_raw_keys.clear(); l.isl.load_raw_keys.append(watch_isl_dec_raw_keys);
+    l.isl.load_recs.clear(); l.isl.load_recs.append(watch_isl_dec_recs);
+    let gt_len = l.isl.load_g_disc_r.len;
+    l.isl.g_match_ok.clear(); l.isl.g_match_ok.resize(gt_len, 0);
+    l.isl.g_val_r_dec.clear(); l.isl.g_val_r_dec.resize(gt_len, -1);
+    l.isl.g_val_c_dec.clear(); l.isl.g_val_c_dec.resize(gt_len, -1);
+    l.isl.g_match_epoch = -1; l.isl.g_match_stamp = -1;
+    return true;
+}
+
+fn life_isl_shift_val(v: LifeIslVal, ty_off: i32, set_off: i32, tup_off: i32) -> LifeIslVal {
+    var r = v;
+    if r.type_id >= 0 { r.type_id += ty_off; }
+    if r.element_array >= 0 { r.element_array += ty_off; }
+    if r.reached >= 0 { r.reached += ty_off; }
+    if r.place > 0 { r.place += set_off; }
+    if r.refs > 0 { r.refs += set_off; }
+    if r.contents > 0 { r.contents += set_off; }
+    if r.self_pools > 0 { r.self_pools += set_off; }
+    if r.relative_roots > 0 { r.relative_roots += set_off; }
+    if r.tuple_count > 0 { r.tuple_first += tup_off; }
+    return r;
+}
+
+fn life_isl_parse_chunk(l: Lifetimes&, body: const u8[:], is_delta: bool) -> bool {
     var pos: i64 = 0;
     let ver, okv = cache_get_u32(body, pos);
-    if !okv || ver != 4 { return false; }
+    if !okv || ver != 5 { return false; }
+
+    if is_delta {
+        let prev_rc_u, okp = cache_get_u32(body, pos);
+        if !okp || (prev_rc_u as i64) != l.isl.load_recs.len { return false; }
+    } else {
+        l.isl.load_ty_h0.clear(); l.isl.load_ty_h1.clear(); l.isl.load_ty_map.clear();
+        l.isl.load_comp_ty.clear(); l.isl.load_comp_ord.clear(); l.isl.load_comp_map.clear();
+        l.isl.load_alts.clear(); l.isl.load_sets.clear(); l.isl.load_tuples.clear();
+        l.isl.load_effs.clear(); l.isl.load_assumes.clear(); l.isl.load_typed.clear();
+        l.isl.load_provs.clear(); l.isl.load_prov_owners.clear(); l.isl.load_gshrs.clear();
+        l.isl.load_cals.clear(); l.isl.load_gdeps.clear();
+        l.isl.load_g_disc_r.clear(); l.isl.load_g_disc_c.clear();
+        l.isl.load_g_val_r.clear(); l.isl.load_g_val_c.clear();
+        l.isl.load_raw_keys.clear(); l.isl.load_recs.clear();
+    }
+
+    let ty_off = l.isl.load_ty_h0.len as i32;
+    let cp_off = l.isl.load_comp_ty.len as i32;
+    let alt_off = l.isl.load_alts.len as i32;
+    let set_off = l.isl.load_sets.len as i32;
+    let tup_off = l.isl.load_tuples.len as i32;
+    let eff_off = l.isl.load_effs.len as i32;
+    let as_off = l.isl.load_assumes.len as i32;
+    let td_off = l.isl.load_typed.len as i32;
+    let pr_off = l.isl.load_provs.len as i32;
+    let po_off = l.isl.load_prov_owners.len as i32;
+    let gs_off = l.isl.load_gshrs.len as i32;
+    let cl_off = l.isl.load_cals.len as i32;
+    let gd_off = l.isl.load_gdeps.len as i32;
+    let ky_off = l.isl.load_raw_keys.len as i32;
+    let rc_off = l.isl.load_recs.len;
 
     let ty_len_u, okt = cache_get_u32(body, pos); if !okt || (ty_len_u as i64) > 5000000 { return false; }
     let ty_len = ty_len_u as i64;
-    l.isl.load_ty_h0.clear(); l.isl.load_ty_h1.clear(); l.isl.load_ty_map.clear();
     for _ in 0..ty_len {
         let h0, o0 = cache_get_u64(body, pos); if !o0 { return false; }
         let h1, o1 = cache_get_u64(body, pos); if !o1 { return false; }
@@ -17256,16 +17443,14 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
 
     let cp_len_u, okc = cache_get_u32(body, pos); if !okc || (cp_len_u as i64) > 5000000 { return false; }
     let cp_len = cp_len_u as i64;
-    l.isl.load_comp_ty.clear(); l.isl.load_comp_ord.clear(); l.isl.load_comp_map.clear();
     for _ in 0..cp_len {
         let ct, o0 = cache_get_i32(body, pos); if !o0 || ct < 0 || ct >= ty_len { return false; }
         let co, o1 = cache_get_i32(body, pos); if !o1 || co < 0 { return false; }
-        l.isl.load_comp_ty.push(ct as i32); l.isl.load_comp_ord.push(co as i32);
+        l.isl.load_comp_ty.push((ct as i32) + ty_off); l.isl.load_comp_ord.push(co as i32);
     }
 
     let alts_len_u, oka = cache_get_u32(body, pos); if !oka || (alts_len_u as i64) > 50000000 { return false; }
     let alts_len = alts_len_u as i64;
-    l.isl.load_alts.clear();
     for _ in 0..alts_len {
         let r, o0 = cache_get_i32(body, pos); if !o0 { return false; }
         let fr, o1 = cache_get_i32(body, pos); if !o1 { return false; }
@@ -17273,83 +17458,90 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
         let bd, o3 = cache_get_i32(body, pos); if !o3 { return false; }
         let cp, o4 = cache_get_i32(body, pos); if !o4 || cp < -1 || cp >= cp_len { return false; }
         let fl, o5 = cache_get_u8(body, pos); if !o5 { return false; }
-        l.isl.load_alts.push(LifeIslAlt { root: r as i32, from: fr as i32, target_type: tt as i32, bound: bd as i32, component: cp as i32, flags: fl as u8 });
+        let stt: i32 = if tt >= 0 { (tt as i32) + ty_off } else { -1 };
+        let scp: i32 = if cp >= 0 { (cp as i32) + cp_off } else { -1 };
+        l.isl.load_alts.push(LifeIslAlt { root: r as i32, from: fr as i32, target_type: stt, bound: bd as i32, component: scp, flags: fl as u8 });
     }
 
     let sets_len_u, oks = cache_get_u32(body, pos); if !oks || (sets_len_u as i64) < 1 || (sets_len_u as i64) > 50000000 { return false; }
     let sets_len = sets_len_u as i64;
-    l.isl.load_sets.clear();
     for _ in 0..sets_len {
         let f, o0 = cache_get_i32(body, pos); if !o0 || f < 0 || f > alts_len { return false; }
         let c, o1 = cache_get_i32(body, pos); if !o1 || c < 0 || f + c > alts_len { return false; }
-        l.isl.load_sets.push(LifeIslSet { first: f as i32, count: c as i32 });
+        l.isl.load_sets.push(LifeIslSet { first: (f as i32) + alt_off, count: c as i32 });
     }
 
     let tup_len_u, oku = cache_get_u32(body, pos); if !oku || (tup_len_u as i64) > 20000000 { return false; }
     let tup_len = tup_len_u as i64;
-    l.isl.load_tuples.clear();
     for _ in 0..tup_len {
         let v, ov = life_isl_read_val(body, pos); if !ov { return false; }
-        l.isl.load_tuples.push(v);
+        l.isl.load_tuples.push(life_isl_shift_val(v, ty_off, set_off, tup_off));
     }
 
     let eff_len_u, oke = cache_get_u32(body, pos); if !oke || (eff_len_u as i64) > 20000000 { return false; }
     let eff_len = eff_len_u as i64;
-    l.isl.load_effs.clear();
     for _ in 0..eff_len {
         let k, o0 = cache_get_u8(body, pos); if !o0 { return false; }
         let fld, o1 = cache_get_i32(body, pos); if !o1 { return false; }
         let pl, o2 = cache_get_i32(body, pos); if !o2 || pl < 0 || pl >= sets_len { return false; }
         let v, o3 = life_isl_read_val(body, pos); if !o3 { return false; }
-        l.isl.load_effs.push(LifeIslEff { kind: k as u8, field: fld as i32, places: pl as i32, val: v });
+        let sfld: i32 = if k == 7 && fld >= 0 { (fld as i32) + cp_off } else { fld as i32 };
+        let spl: i32 = if pl > 0 { (pl as i32) + set_off } else { 0 };
+        l.isl.load_effs.push(LifeIslEff { kind: k as u8, field: sfld, places: spl, val: life_isl_shift_val(v, ty_off, set_off, tup_off) });
     }
 
     let as_len_u, okas = cache_get_u32(body, pos); if !okas || (as_len_u as i64) > 20000000 { return false; }
     let as_len = as_len_u as i64;
-    l.isl.load_assumes.clear();
     for _ in 0..as_len {
         let q, o0 = cache_get_u8(body, pos); if !o0 || q > 7 { return false; }
         let fl, o1 = cache_get_u8(body, pos); if !o1 { return false; }
         let an, o2 = cache_get_u8(body, pos); if !o2 { return false; }
         let ix, o3 = cache_get_i32(body, pos); if !o3 || ix < 0 { return false; }
         let sb, o4 = cache_get_i32(body, pos); if !o4 { return false; }
-        l.isl.load_assumes.push(LifeIslAssume { query: q as u8, flag: fl as u8, answer: an as u8, index: ix as i32, subject: sb as i32 });
+        let ssb: i32 = if q < 3 && sb >= 0 { (sb as i32) + ty_off } else { sb as i32 };
+        l.isl.load_assumes.push(LifeIslAssume { query: q as u8, flag: fl as u8, answer: an as u8, index: ix as i32, subject: ssb });
     }
 
     let td_len_u, oktd = cache_get_u32(body, pos); if !oktd || (td_len_u as i64) > 20000000 { return false; }
     let td_len = td_len_u as i64;
-    l.isl.load_typed.clear();
     for _ in 0..td_len {
         let pr, o0 = cache_get_i32(body, pos); if !o0 || pr < 0 { return false; }
         let pt, o1 = cache_get_i32(body, pos); if !o1 || pt < 0 || pt >= ty_len { return false; }
-        l.isl.load_typed.push(LifeIslTyped { parent: pr as i32, pointee: pt as i32 });
+        l.isl.load_typed.push(LifeIslTyped { parent: pr as i32, pointee: (pt as i32) + ty_off });
     }
 
     let pr_len_u, okpr = cache_get_u32(body, pos); if !okpr || (pr_len_u as i64) > 20000000 { return false; }
     let pr_len = pr_len_u as i64;
-    l.isl.load_provs.clear();
     for _ in 0..pr_len {
         let so, o0 = cache_get_i32(body, pos); if !o0 || so < 0 { return false; }
         let kn, o1 = cache_get_u8(body, pos); if !o1 { return false; }
         let of, o2 = cache_get_i32(body, pos); if !o2 || of < 0 { return false; }
         let oc, o3 = cache_get_i32(body, pos); if !o3 || oc < 0 { return false; }
-        l.isl.load_provs.push(LifeIslProv { sym_ord: so as i32, known: kn as u8, own_first: of as i32, own_count: oc as i32 });
+        l.isl.load_provs.push(LifeIslProv { sym_ord: so as i32, known: kn as u8, own_first: (of as i32) + po_off, own_count: oc as i32 });
     }
 
     let po_len_u, okpo = cache_get_u32(body, pos); if !okpo || (po_len_u as i64) > 20000000 { return false; }
     let po_len = po_len_u as i64;
-    l.isl.load_prov_owners.clear();
     for _ in 0..po_len {
         let own, o0 = cache_get_i32(body, pos); if !o0 { return false; }
         l.isl.load_prov_owners.push(own as i32);
     }
-    for pr in l.isl.load_provs {
-        if (pr.own_first as i64) + (pr.own_count as i64) > po_len { return false; }
+    let tot_po = l.isl.load_prov_owners.len;
+    for i in (pr_off as i64)..l.isl.load_provs.len {
+        let pr: const LifeIslProv& = l.isl.load_provs[i];
+        if (pr.own_first as i64) + (pr.own_count as i64) > tot_po { return false; }
+    }
+
+    let gs_len_u, okgs = cache_get_u32(body, pos); if !okgs || (gs_len_u as i64) > 20000000 { return false; }
+    let gs_len = gs_len_u as i64;
+    for _ in 0..gs_len {
+        let pl, o0 = cache_get_i32(body, pos); if !o0 || pl <= 0 || pl >= sets_len { return false; }
+        let tid, o1 = cache_get_i32(body, pos); if !o1 || tid < 0 || tid >= ty_len { return false; }
+        l.isl.load_gshrs.push(LifeIslGShrink { place: (pl as i32) + set_off, type_id: (tid as i32) + ty_off });
     }
 
     let cl_len_u, okcl = cache_get_u32(body, pos); if !okcl || (cl_len_u as i64) > 20000000 { return false; }
     let cl_len = cl_len_u as i64;
-    l.isl.load_cals.clear();
     for _ in 0..cl_len {
         let sl, o0 = cache_get_i32(body, pos); if !o0 || sl < 0 { return false; }
         let ri, o1 = cache_get_i32(body, pos); if !o1 || ri < 0 { return false; }
@@ -17358,7 +17550,6 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
 
     let gd_len_u, okgd = cache_get_u32(body, pos); if !okgd || (gd_len_u as i64) > 20000000 { return false; }
     let gd_len = gd_len_u as i64;
-    l.isl.load_gdeps.clear();
     for _ in 0..gd_len {
         let kd, o0 = cache_get_u8(body, pos); if !o0 || kd > 2 { return false; }
         let sb, o1 = cache_get_i32(body, pos); if !o1 { return false; }
@@ -17366,29 +17557,33 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
         let s1, o3 = cache_get_i32(body, pos); if !o3 || s1 < 0 || s1 >= sets_len { return false; }
         let s2, o4 = cache_get_i32(body, pos); if !o4 || s2 < 0 || s2 >= sets_len { return false; }
         let s3, o5 = cache_get_i32(body, pos); if !o5 || s3 < 0 || s3 >= sets_len { return false; }
-        l.isl.load_gdeps.push(LifeIslGlobDep { kind: kd as u8, subj: sb as i32, s0: s0 as i32, s1: s1 as i32, s2: s2 as i32, s3: s3 as i32 });
+        let ssb: i32 = if kd == 2 && sb >= 0 { (sb as i32) + ty_off } else { sb as i32 };
+        let ss0: i32 = if s0 > 0 { (s0 as i32) + set_off } else { 0 };
+        let ss1: i32 = if s1 > 0 { (s1 as i32) + set_off } else { 0 };
+        let ss2: i32 = if s2 > 0 { (s2 as i32) + set_off } else { 0 };
+        let ss3: i32 = if s3 > 0 { (s3 as i32) + set_off } else { 0 };
+        l.isl.load_gdeps.push(LifeIslGlobDep { kind: kd as u8, subj: ssb, s0: ss0, s1: ss1, s2: ss2, s3: ss3 });
     }
 
-    let gt_len_u, okgt = cache_get_u32(body, pos); if !okgt || (gt_len_u as i64) != l.isl.ord_to_glob.len { return false; }
-    let gt_len = gt_len_u as i64;
-    l.isl.load_g_disc_r.clear(); l.isl.load_g_disc_c.clear();
-    l.isl.load_g_val_r.clear(); l.isl.load_g_val_c.clear();
-    for _ in 0..gt_len {
-        let dr, o0 = cache_get_i32(body, pos); if !o0 || dr < -1 || dr >= sets_len { return false; }
-        let dc, o1 = cache_get_i32(body, pos); if !o1 || dc < 0 || dc >= sets_len { return false; }
-        let vr, o2 = cache_get_i32(body, pos); if !o2 || vr < 0 || vr >= sets_len { return false; }
-        let vc, o3 = cache_get_i32(body, pos); if !o3 || vc < 0 || vc >= sets_len { return false; }
-        l.isl.load_g_disc_r.push(dr as i32); l.isl.load_g_disc_c.push(dc as i32);
-        l.isl.load_g_val_r.push(vr as i32); l.isl.load_g_val_c.push(vc as i32);
+    if !is_delta {
+        let gt_len_u, okgt = cache_get_u32(body, pos); if !okgt || (gt_len_u as i64) != l.isl.ord_to_glob.len { return false; }
+        let gt_len = gt_len_u as i64;
+        for _ in 0..gt_len {
+            let dr, o0 = cache_get_i32(body, pos); if !o0 || dr < -1 || dr >= sets_len { return false; }
+            let dc, o1 = cache_get_i32(body, pos); if !o1 || dc < 0 || dc >= sets_len { return false; }
+            let vr, o2 = cache_get_i32(body, pos); if !o2 || vr < 0 || vr >= sets_len { return false; }
+            let vc, o3 = cache_get_i32(body, pos); if !o3 || vc < 0 || vc >= sets_len { return false; }
+            l.isl.load_g_disc_r.push(dr as i32); l.isl.load_g_disc_c.push(dc as i32);
+            l.isl.load_g_val_r.push(vr as i32); l.isl.load_g_val_c.push(vc as i32);
+        }
+        l.isl.g_match_ok.clear(); l.isl.g_match_ok.resize(gt_len, 0);
+        l.isl.g_val_r_dec.clear(); l.isl.g_val_r_dec.resize(gt_len, -1);
+        l.isl.g_val_c_dec.clear(); l.isl.g_val_c_dec.resize(gt_len, -1);
+        l.isl.g_match_epoch = -1; l.isl.g_match_stamp = -1;
     }
-    l.isl.g_match_ok.clear(); l.isl.g_match_ok.resize(gt_len, 0);
-    l.isl.g_val_r_dec.clear(); l.isl.g_val_r_dec.resize(gt_len, -1);
-    l.isl.g_val_c_dec.clear(); l.isl.g_val_c_dec.resize(gt_len, -1);
-    l.isl.g_match_epoch = -1; l.isl.g_match_stamp = -1;
 
     let ky_len_u, okky = cache_get_u32(body, pos); if !okky || (ky_len_u as i64) > 20000000 { return false; }
     let ky_len = ky_len_u as i64;
-    l.isl.load_raw_keys.clear();
     for _ in 0..ky_len {
         let kv, o0 = cache_get_i32(body, pos); if !o0 { return false; }
         l.isl.load_raw_keys.push(kv as i32);
@@ -17396,7 +17591,6 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
 
     let rc_len_u, okrc = cache_get_u32(body, pos); if !okrc || (rc_len_u as i64) > 5000000 { return false; }
     let rc_len = rc_len_u as i64;
-    l.isl.load_recs.clear();
     for _ in 0..rc_len {
         let th0, o0 = cache_get_u64(body, pos); if !o0 { return false; }
         let th1, o1 = cache_get_u64(body, pos); if !o1 { return false; }
@@ -17416,27 +17610,64 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
         let ac, o15 = cache_get_i32(body, pos); if !o15 || ac < 0 || af + ac > as_len { return false; }
         let pf, o16 = cache_get_i32(body, pos); if !o16 || pf < 0 { return false; }
         let pc, o17 = cache_get_i32(body, pos); if !o17 || pc < 0 || pf + pc > pr_len { return false; }
+        let gsf, o22 = cache_get_i32(body, pos); if !o22 || gsf < 0 { return false; }
+        let gsc, o23 = cache_get_i32(body, pos); if !o23 || gsc < 0 || gsf + gsc > gs_len { return false; }
         let clf, o18 = cache_get_i32(body, pos); if !o18 || clf < 0 { return false; }
         let clc, o19 = cache_get_i32(body, pos); if !o19 || clc < 0 || clf + clc > cl_len { return false; }
         let gdf, o20 = cache_get_i32(body, pos); if !o20 || gdf < 0 { return false; }
         let gdc, o21 = cache_get_i32(body, pos); if !o21 || gdc < 0 || gdf + gdc > gd_len { return false; }
+        let skf = (kf as i32) + ky_off;
+        if is_delta && (fl & (ISL_REC_PROV_ONLY as i64)) == 0 && kl > 0 && cb > 0 {
+            let param_end = kl - 1 - cb;
+            if param_end >= 1 {
+                var cur: i64 = 1;
+                while cur < param_end {
+                    let kind = l.isl.load_raw_keys[(skf as i64) + cur] as i64; cur += 1;
+                    if kind != 0 {
+                        if cur >= param_end { return false; }
+                        var cnt = l.isl.load_raw_keys[(skf as i64) + cur] as i64; cur += 1;
+                        if cnt < 0 { cnt = 1; }
+                        if cur + cnt * 5 > param_end { return false; }
+                        for _ in 0..cnt {
+                            let tt = l.isl.load_raw_keys[(skf as i64) + cur + 2];
+                            let cp = l.isl.load_raw_keys[(skf as i64) + cur + 3];
+                            if tt >= 0 { l.isl.load_raw_keys[(skf as i64) + cur + 2] = tt + ty_off; }
+                            if cp >= 0 { l.isl.load_raw_keys[(skf as i64) + cur + 3] = cp + cp_off; }
+                            cur += 5;
+                        }
+                    }
+                }
+            }
+        }
         l.isl.load_recs.push(LifeIslRec {
             trans_h0: th0, trans_h1: th1,
-            key_first: kf as i32, key_len: kl as i32, class_base: cb as i32, flags: fl as u8,
-            typed_first: tf as i32, typed_count: tc as i32,
-            result: res, live_result: lres,
-            seff_first: sf as i32, seff_count: sc as i32,
-            veff_first: vf as i32, veff_count: vc as i32,
-            as_first: af as i32, as_count: ac as i32,
-            prov_first: pf as i32, prov_count: pc as i32,
-            cal_first: clf as i32, cal_count: clc as i32,
-            gdep_first: gdf as i32, gdep_count: gdc as i32,
+            key_first: skf, key_len: kl as i32, class_base: cb as i32, flags: fl as u8,
+            typed_first: (tf as i32) + td_off, typed_count: tc as i32,
+            result: life_isl_shift_val(res, ty_off, set_off, tup_off),
+            live_result: life_isl_shift_val(lres, ty_off, set_off, tup_off),
+            seff_first: (sf as i32) + eff_off, seff_count: sc as i32,
+            veff_first: (vf as i32) + eff_off, veff_count: vc as i32,
+            as_first: (af as i32) + as_off, as_count: ac as i32,
+            prov_first: (pf as i32) + pr_off, prov_count: pc as i32,
+            gshr_first: (gsf as i32) + gs_off, gshr_count: gsc as i32,
+            cal_first: (clf as i32) + cl_off, cal_count: clc as i32,
+            gdep_first: (gdf as i32) + gd_off, gdep_count: gdc as i32,
         });
     }
     if pos != body.len { return false; }
-    for cl in l.isl.load_cals {
-        if (cl.rec_idx as i64) >= rc_len { return false; }
+    let tot_rc = l.isl.load_recs.len;
+    for i in (cl_off as i64)..l.isl.load_cals.len {
+        if (l.isl.load_cals[i].rec_idx as i64) >= tot_rc { return false; }
     }
+    if rc_off == tot_rc && is_delta { return false; }
+    return true;
+}
+
+fn life_isl_index_loaded(p: Program&, l: Lifetimes&) -> bool {
+    let ty_len = l.isl.load_ty_h0.len;
+    let cp_len = l.isl.load_comp_ty.len;
+    let rc_len = l.isl.load_recs.len;
+    if rc_len == 0 { return false; }
 
     // Build lookup map from current program's canonical type hashes -> canonical tid (-2 on collision).
     var tsz: i64 = 128; while tsz < 2 * (p.types.len + 1) { tsz <<= 1; }
@@ -17463,7 +17694,7 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
             slot = (slot + 1) & tmask;
         }
     }
-    l.isl.load_ty_map.resize(ty_len, -1);
+    l.isl.load_ty_map.clear(); l.isl.load_ty_map.resize(ty_len, -1);
     for i in 0..ty_len {
         let h0 = l.isl.load_ty_h0[i]; let h1 = l.isl.load_ty_h1[i];
         var slot = ((h0 ^ (h0 >> 29)) as! i64) & tmask;
@@ -17477,7 +17708,7 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
             slot = (slot + 1) & tmask;
         }
     }
-    l.isl.load_comp_map.resize(cp_len, -1);
+    l.isl.load_comp_map.clear(); l.isl.load_comp_map.resize(cp_len, -1);
     for i in 0..cp_len {
         let tid = l.isl.load_ty_map[l.isl.load_comp_ty[i]] as i64;
         if tid < 0 { continue; }
@@ -17536,6 +17767,59 @@ fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:]) -> bool {
     }
     l.isl.loaded = true;
     return true;
+}
+
+fn life_isl_load(p: Program&, l: Lifetimes&, body: const u8[:], base_sha: const u8[:], delta: const u8[:]) -> bool {
+    if !life_isl_parse_chunk(l, body, false) { return false; }
+    l.isl.base_sha_hex.clear(); l.isl.base_sha_hex.append(base_sha);
+    l.isl.delta_count = 0; l.isl.delta_bytes = 0;
+    // Apply any validated appended GOOSEISD1 delta chunks in order.
+    var dpos: i64 = 0;
+    while dpos + 141 + 69 <= delta.len {
+        if !same_bytes(delta[dpos..dpos + 9], "GOOSEISD1") { break; }
+        if !same_bytes(delta[dpos + 9..dpos + 73], l.isl.ctx_hex) { break; }
+        if !same_bytes(delta[dpos + 73..dpos + 137], base_sha) { break; }
+        var len_pos = dpos + 137;
+        let plen_u, okl = cache_get_u32(delta, len_pos);
+        if !okl { break; }
+        let plen = plen_u as i64;
+        let fstart = dpos + 141 + plen;
+        if plen <= 0 || fstart + 69 > delta.len { break; }
+        if delta[fstart + 68] != '\n' || !same_bytes(delta[fstart..fstart + 4], "END ") { break; }
+        let fhex = delta[fstart + 4..fstart + 68];
+        if !cache_is_hex64(fhex) { break; }
+        var ahex: u8[>..] = [];
+        cache_sha256_hex(delta[dpos..fstart], ahex);
+        if !same_bytes(ahex, fhex) { break; }
+        // Snapshot lengths in case this delta chunk is malformed.
+        let s_ty = l.isl.load_ty_h0.len; let s_cp = l.isl.load_comp_ty.len;
+        let s_al = l.isl.load_alts.len; let s_st = l.isl.load_sets.len;
+        let s_tp = l.isl.load_tuples.len; let s_ef = l.isl.load_effs.len;
+        let s_as = l.isl.load_assumes.len; let s_td = l.isl.load_typed.len;
+        let s_pr = l.isl.load_provs.len; let s_po = l.isl.load_prov_owners.len;
+        let s_gs = l.isl.load_gshrs.len; let s_cl = l.isl.load_cals.len;
+        let s_gd = l.isl.load_gdeps.len; let s_ky = l.isl.load_raw_keys.len;
+        let s_rc = l.isl.load_recs.len;
+        if !life_isl_parse_chunk(l, delta[dpos + 141..fstart], true) {
+            l.isl.load_ty_h0.resize(s_ty); l.isl.load_ty_h1.resize(s_ty);
+            l.isl.load_comp_ty.resize(s_cp); l.isl.load_comp_ord.resize(s_cp);
+            l.isl.load_alts.resize(s_al); l.isl.load_sets.resize(s_st);
+            l.isl.load_tuples.resize(s_tp); l.isl.load_effs.resize(s_ef);
+            l.isl.load_assumes.resize(s_as); l.isl.load_typed.resize(s_td);
+            l.isl.load_provs.resize(s_pr); l.isl.load_prov_owners.resize(s_po);
+            l.isl.load_gshrs.resize(s_gs); l.isl.load_cals.resize(s_cl);
+            l.isl.load_gdeps.resize(s_gd); l.isl.load_raw_keys.resize(s_ky);
+            l.isl.load_recs.resize(s_rc);
+            break;
+        }
+        l.isl.delta_count += 1;
+        l.isl.delta_bytes += (fstart + 69) - dpos;
+        dpos = fstart + 69;
+    }
+    if dpos < delta.len {
+        l.isl.delta_count = 16; // force clean compaction rather than appending past corrupt .isld bytes
+    }
+    return life_isl_index_loaded(p, l);
 }
 
 fn life_isl_prepare_and_load(p: Program&, l: Lifetimes&, all_fns: const i64[:],
@@ -17802,12 +18086,24 @@ fn life_isl_prepare_and_load(p: Program&, l: Lifetimes&, all_fns: const i64[:],
     l.isl.enabled = true;
 
     let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
-    var body: u8[>..] = [];
-    if cache_try_read_life_isl(cdir, l.isl.ctx_hex, body) {
-        if !life_isl_load(p, l, body) {
+    if life_isl_watch_try_restore(cdir, l) {
+        if !life_isl_index_loaded(p, l) {
             l.isl.loaded = false;
             l.isl.load_recs.clear();
             l.isl.load_slots.clear();
+        }
+    } else {
+        var body: u8[>..] = [];
+        var base_sha: u8[>..] = [];
+        var delta: u8[>..] = [];
+        if cache_try_read_life_isl(cdir, l.isl.ctx_hex, body, base_sha, delta) {
+            if !life_isl_load(p, l, body, base_sha, delta) {
+                l.isl.loaded = false;
+                l.isl.load_recs.clear();
+                l.isl.load_slots.clear();
+            } else {
+                life_isl_watch_save_from_loaded(cdir, l);
+            }
         }
     }
 }
@@ -17996,7 +18292,10 @@ fn life_isl_gtable_state(p: Program&, l: Lifetimes&, go: i64) -> u8 {
        !life_isl_can_decode_set(l, l.isl.load_g_val_r[go], 0, 0) || !life_isl_can_decode_set(l, l.isl.load_g_val_c[go], 0, 0) {
         l.isl.g_match_ok[go] = 1; return 1;
     }
-    let is_r = life_is_ref(p, p.symbols[gsym].type_id);
+    let gty = p.symbols[gsym].type_id;
+    let is_r = life_is_ref(p, gty);
+    let is_h = !is_r && life_tf_holds(p, l, gty);
+    if gty >= 0 && !is_r && !is_h { l.isl.g_match_ok[go] = 3; return 3; }
     let gc = l.symbol_cells[gsym] as i64;
     if gc < 0 {
         let st: u8 = if (!is_r || dr_idx == 0) && dc_idx == 0 { 3 } else { 2 };
@@ -18414,6 +18713,63 @@ fn life_isl_try_hydrate(p: Program&, l: Lifetimes&, target: i64, function_node: 
     return true;
 }
 
+fn life_isl_collect_global_shrinks(p: Program&, l: Lifetimes&) {
+    if l.isl.hits == 0 || l.isl.load_recs.len == 0 || l.isl.load_gshrs.len == 0 { return; }
+    var seen_rec: u8[>..] = []; seen_rec.resize(l.isl.load_recs.len, 0);
+    var q: i32[>..] = [];
+    for fid in l.class_list {
+        let ri = l.frames[fid].cached_isl_rec as i64;
+        if ri >= 0 && ri < seen_rec.len && seen_rec[ri] == 0 {
+            seen_rec[ri] = 1; q.push(ri as i32);
+        }
+    }
+    let empty_tr: i64[0] = [];
+    var at: i64 = 0;
+    while at < q.len {
+        let ri = q[at] as i64; at += 1;
+        let rec: const LifeIslRec& = l.isl.load_recs[ri];
+        let gf = rec.gshr_first as i64;
+        let gc = rec.gshr_count as i64;
+        for gi in 0..gc {
+            let gs: const LifeIslGShrink& = l.isl.load_gshrs[gf + gi];
+            if gs.place <= 0 || gs.type_id < 0 || (gs.type_id as i64) >= l.isl.load_ty_map.len ||
+               l.isl.load_ty_map[gs.type_id] < 0 || !life_isl_can_decode_set(l, gs.place, 0, 0) {
+                l.isl.needs_retry = true;
+                return;
+            }
+            let tid = l.isl.load_ty_map[gs.type_id];
+            let place = life_isl_decode_set(p, l, gs.place, 0, 0, empty_tr[..]);
+            if place == 0 { l.isl.needs_retry = true; return; }
+            let alt = l.alts[l.sets[place].first];
+            let gsym = l.roots[alt.root].symbol;
+            if gsym < 0 || gsym >= p.symbols.len { l.isl.needs_retry = true; return; }
+            let sym: const Symbol& = p.symbols[gsym];
+            let arr: const Type& = p.types[tid as i64];
+            if arr.kind == TY_ARRAY && arr.array_kind == A_GROW && sym.node >= 0 &&
+               (p.nodes[sym.node].flags & F_REUSABLE) != 0 &&
+               (alt.byteview || life_same(p, sym.type_id, tid as i64)) {
+                l.isl.needs_retry = true;
+                return;
+            }
+            var dup = false;
+            for old in l.global_shrinks {
+                if old.place == (place as i32) && old.type_id == tid { dup = true; break; }
+            }
+            if !dup {
+                l.global_shrinks.push(LifeGlobalShrink { node: -1, place: place as i32, type_id: tid, frame: 0 });
+            }
+        }
+        let clf = rec.cal_first as i64;
+        let clc = rec.cal_count as i64;
+        for ci in 0..clc {
+            let nxt = l.isl.load_cals[clf + ci].rec_idx as i64;
+            if nxt >= 0 && nxt < seen_rec.len && seen_rec[nxt] == 0 {
+                seen_rec[nxt] = 1; q.push(nxt as i32);
+            }
+        }
+    }
+}
+
 fn life_isl_apply_provenance(p: Program&, l: Lifetimes&) {
     var seen_sym: u8[>..] = []; seen_sym.resize(p.symbols.len, 0);
     var q_rec: i32[>..] = [];
@@ -18524,7 +18880,7 @@ struct LifeIslOut {
     alts: LifeIslAlt[>..]&, sets: LifeIslSet[>..]&, set_hashes: u64[>..]&, set_slots: i32[>..]&,
     tuples: LifeIslVal[>..]&,
     effs: LifeIslEff[>..]&, assumes: LifeIslAssume[>..]&, typed: LifeIslTyped[>..]&,
-    provs: LifeIslProv[>..]&, prov_owners: i32[>..]&, cals: LifeIslCallee[>..]&,
+    provs: LifeIslProv[>..]&, prov_owners: i32[>..]&, gshrs: LifeIslGShrink[>..]&, cals: LifeIslCallee[>..]&,
     gdeps: LifeIslGlobDep[>..]&,
     keys: i32[>..]&, recs: LifeIslRec[>..]&,
 }
@@ -18832,6 +19188,7 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
     var tuples: LifeIslVal[>..] = []; var effs: LifeIslEff[>..] = [];
     var assumes: LifeIslAssume[>..] = []; var typed: LifeIslTyped[>..] = [];
     var provs: LifeIslProv[>..] = []; var prov_owners: i32[>..] = [];
+    var gshrs: LifeIslGShrink[>..] = [];
     var cals: LifeIslCallee[>..] = []; var gdeps: LifeIslGlobDep[>..] = [];
     var keys: i32[>..] = []; var recs: LifeIslRec[>..] = [];
     var o = LifeIslOut {
@@ -18839,7 +19196,7 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         comp_ty: comp_ty, comp_ord: comp_ord, comp_slots: comp_slots,
         alts: alts, sets: sets, set_hashes: set_hashes, set_slots: set_slots,
         tuples: tuples, effs: effs, assumes: assumes, typed: typed,
-        provs: provs, prov_owners: prov_owners, cals: cals, gdeps: gdeps, keys: keys, recs: recs,
+        provs: provs, prov_owners: prov_owners, gshrs: gshrs, cals: cals, gdeps: gdeps, keys: keys, recs: recs,
     };
 
     // 0. Build file-level settled global snapshot table (v3) so gspan-dependent islands share one table.
@@ -18853,6 +19210,10 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
     var old_gtab_all_same = l.isl.loaded && l.isl.load_g_disc_r.len == nglob;
     for go in 0..nglob {
         let gsym = l.isl.ord_to_glob[go] as i64;
+        let gty = p.symbols[gsym].type_id;
+        let is_r = life_is_ref(p, gty);
+        let is_h = !is_r && life_tf_holds(p, l, gty);
+        if gty >= 0 && !is_r && !is_h { g_tab_ok[go] = 1; continue; }
         let gc = if gsym >= 0 && gsym < l.symbol_cells.len { l.symbol_cells[gsym] as i64 } else { -1 };
         if gc < 0 {
             if old_gtab_all_same && l.isl.load_g_disc_r[go] >= 0 &&
@@ -18863,11 +19224,8 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
             continue;
         }
         let gr = l.cells[gc].root;
-        let gty = p.symbols[gsym].type_id;
-        let is_r = life_is_ref(p, gty);
-        let is_h = !is_r && life_tf_holds(p, l, gty);
         let dr, ok0 = life_isl_enc_set(p, l, o, 0, if is_r { l.cells[gc].refs } else { 0 }, empty_tr0[..], false);
-        let dc, ok1 = life_isl_enc_set(p, l, o, 0, l.roots[gr].contents, empty_tr0[..], false);
+        let dc, ok1 = life_isl_enc_set(p, l, o, 0, if is_r || is_h { l.roots[gr].contents } else { 0 }, empty_tr0[..], false);
         let vr, ok2 = life_isl_enc_set(p, l, o, 0, if is_r { l.cells[gc].live_refs } else { 0 }, empty_tr0[..], false);
         let vc, ok3 = life_isl_enc_set(p, l, o, 0, if is_h { l.roots[gr].live_contents } else { 0 }, empty_tr0[..], false);
         if ok0 && ok1 && ok2 && ok3 {
@@ -18958,14 +19316,14 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         if fn_node < 0 || fn_node >= l.isl.fn_to_idx.len { continue; }
         let fn_idx = l.isl.fn_to_idx[fn_node] as i64;
         if fn_idx < 0 || l.isl.fn_ok[fn_idx] == 0 { continue; }
-        if !f.discovered || f.called_concrete || f.has_global_shrink { continue; }
+        if !f.discovered || f.called_concrete { continue; }
         if f.sets_unknown_stores { rec_sets_unk[fid] = 1; }
         let gspan = life_global_capture_span(p, l, fn_node);
 
         let prov_only = f.dep_in_rec || !f.validated || !f.dep_valid || f.first_read >= 0 || f.assume_count >= LIFE_ASSUME_LIMIT;
         let u0 = o.tuples.len;
         let e0 = o.effs.len; let as0 = o.assumes.len; let td0 = o.typed.len;
-        let pr0 = o.provs.len; let po0 = o.prov_owners.len; let gd0 = o.gdeps.len; let k0 = o.keys.len;
+        let pr0 = o.provs.len; let po0 = o.prov_owners.len; let gs0 = o.gshrs.len; let gd0 = o.gdeps.len; let k0 = o.keys.len;
         var ok = true;
 
         var rflags: u8 = 0;
@@ -19059,6 +19417,18 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
                 }
                 o.provs.push(LifeIslProv { sym_ord: prov_syms[pi] as i32, known: prov_known[pi], own_first: of, own_count: oc });
             }
+        }
+        if ok && fid < l.isl.f_gshr_head.len && l.isl.f_gshr_head[fid] >= 0 {
+            rec.gshr_first = o.gshrs.len as i32;
+            var gi = l.isl.f_gshr_head[fid] as i64;
+            while gi >= 0 {
+                let ep, okp = life_isl_enc_set(p, l, o, 0, l.isl.f_gshr_place[gi] as i64, empty_tr0[..], false);
+                let et, okt = life_isl_enc_ty(l, o, l.isl.f_gshr_type[gi] as i64);
+                if !okp || !okt || ep <= 0 || et < 0 { ok = false; break; }
+                o.gshrs.push(LifeIslGShrink { place: ep, type_id: et });
+                gi = l.isl.f_gshr_next[gi] as i64;
+            }
+            if ok { rec.gshr_count = (o.gshrs.len as i32) - rec.gshr_first; }
         }
 
         let prov_ok = ok;
@@ -19335,7 +19705,7 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         } else {
             o.tuples.resize(u0);
             o.effs.resize(e0); o.assumes.resize(as0); o.typed.resize(td0);
-            o.provs.resize(pr0); o.prov_owners.resize(po0); o.gdeps.resize(gd0); o.keys.resize(k0);
+            o.provs.resize(pr0); o.prov_owners.resize(po0); o.gshrs.resize(gs0); o.gdeps.resize(gd0); o.keys.resize(k0);
         }
     }
 
@@ -19348,9 +19718,9 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         if fn_node < 0 || fn_node >= l.isl.fn_to_idx.len { continue; }
         let fn_idx = l.isl.fn_to_idx[fn_node] as i64;
         if fn_idx < 0 || l.isl.fn_ok[fn_idx] == 0 { continue; }
-        if f.called_concrete || f.has_global_shrink { continue; }
+        if f.called_concrete { continue; }
 
-        let pr0 = o.provs.len; let po0 = o.prov_owners.len;
+        let pr0 = o.provs.len; let po0 = o.prov_owners.len; let gs0 = o.gshrs.len;
         var ok = true;
         var rflags: u8 = ISL_REC_PROV_ONLY;
         if f.sets_unknown_stores { rec_sets_unk[fid] = 1; rflags |= ISL_REC_SETS_UNK; }
@@ -19430,12 +19800,26 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
                 }
                 o.provs.push(LifeIslProv { sym_ord: prov_syms[pi] as i32, known: prov_known[pi], own_first: of, own_count: oc });
             }
+            if fid < l.isl.f_gshr_head.len && l.isl.f_gshr_head[fid] >= 0 {
+                rec.gshr_first = o.gshrs.len as i32;
+                var gi = l.isl.f_gshr_head[fid] as i64;
+                while gi >= 0 {
+                    let ep, okp = life_isl_enc_set(p, l, o, 0, l.isl.f_gshr_place[gi] as i64, empty_tr0[..], false);
+                    let et, okt = life_isl_enc_ty(l, o, l.isl.f_gshr_type[gi] as i64);
+                    if !okp || !okt || ep <= 0 || et < 0 { ok = false; break; }
+                    o.gshrs.push(LifeIslGShrink { place: ep, type_id: et });
+                    gi = l.isl.f_gshr_next[gi] as i64;
+                }
+                if ok { rec.gshr_count = (o.gshrs.len as i32) - rec.gshr_first; }
+            }
+        }
+        if ok {
             frame_cand[fid] = cand_recs.len as i32;
             cand_recs.push(rec);
             cand_fids.push(fid);
             can_save[fid] = 1;
         } else {
-            o.provs.resize(pr0); o.prov_owners.resize(po0);
+            o.provs.resize(pr0); o.prov_owners.resize(po0); o.gshrs.resize(gs0);
         }
     }
 
@@ -19501,159 +19885,216 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         if !changed { break; }
     }
 
-    // 4. Phase 3: Copy reachable loaded records into o, then emit surviving new records & link cals.
-    var old_rec_to_out: i32[>..] = []; old_rec_to_out.resize(l.isl.load_recs.len, -1);
-    var old_to_new_ty: i32[>..] = [];
-    var old_to_new_comp: i32[>..] = [];
-    if old_q.len > 0 {
-        old_to_new_ty.resize(l.isl.load_ty_h0.len, -1);
-        for i in 0..l.isl.load_ty_h0.len {
-            old_to_new_ty[i] = life_isl_intern_ty_hash(o, l.isl.load_ty_h0[i], l.isl.load_ty_h1[i]);
-        }
-        old_to_new_comp.resize(l.isl.load_comp_ty.len, -1);
-        for i in 0..l.isl.load_comp_ty.len {
-            old_to_new_comp[i] = life_isl_intern_comp(o, old_to_new_ty[l.isl.load_comp_ty[i]], l.isl.load_comp_ord[i]);
-        }
-        for ri in 0..l.isl.load_recs.len {
-            if keep_old[ri] == 0 { continue; }
-            old_rec_to_out[ri] = o.recs.len as i32;
-            o.recs.push(LifeIslRec {});
-        }
-        for ri in 0..l.isl.load_recs.len {
-            if keep_old[ri] == 0 { continue; }
-            let out_i = old_rec_to_out[ri] as i64;
-            let src: const LifeIslRec& = l.isl.load_recs[ri];
-            var dst = LifeIslRec {
-                trans_h0: src.trans_h0, trans_h1: src.trans_h1,
-                class_base: src.class_base, flags: src.flags,
-            };
-            // Copy provs.
-            dst.prov_first = o.provs.len as i32; dst.prov_count = src.prov_count;
-            for pi in 0..(src.prov_count as i64) {
-                var pr = l.isl.load_provs[(src.prov_first as i64) + pi];
-                let old_of = pr.own_first as i64; let oc = pr.own_count as i64;
-                pr.own_first = o.prov_owners.len as i32;
-                for oi in 0..oc { o.prov_owners.push(l.isl.load_prov_owners[old_of + oi]); }
-                o.provs.push(pr);
-            }
-            // Copy cals with remapped rec_idx.
-            dst.cal_first = o.cals.len as i32; dst.cal_count = src.cal_count;
-            for ci in 0..(src.cal_count as i64) {
-                let cl = l.isl.load_cals[(src.cal_first as i64) + ci];
-                o.cals.push(LifeIslCallee { slot_ord: cl.slot_ord, rec_idx: old_rec_to_out[cl.rec_idx] });
-            }
-            if !old_gtab_all_same && (dst.flags & ISL_REC_USES_GSPAN) != 0 {
-                dst.flags = (dst.flags & ~ISL_REC_USES_GSPAN) | ISL_REC_PROV_ONLY;
-            }
-            if (dst.flags & ISL_REC_PROV_ONLY) == 0 {
-                // Copy raw key with remapped type & comp indices.
-                let kf = src.key_first as i64; let kl = src.key_len as i64;
-                let cb = src.class_base as i64;
-                let param_end = kl - 1 - cb;
-                dst.key_first = o.keys.len as i32; dst.key_len = src.key_len;
-                o.keys.push(l.isl.load_raw_keys[kf]);
-                var cur: i64 = 1;
-                while cur < param_end {
-                    let kind = l.isl.load_raw_keys[kf + cur] as i64; cur += 1;
-                    o.keys.push(kind as i32);
-                    if kind != 0 {
-                        let raw_cnt = l.isl.load_raw_keys[kf + cur] as i64; cur += 1;
-                        o.keys.push(raw_cnt as i32);
-                        let cnt = if raw_cnt < 0 { 1 } else { raw_cnt };
-                        for _ in 0..cnt {
-                            let tt = l.isl.load_raw_keys[kf + cur + 2];
-                            let cp = l.isl.load_raw_keys[kf + cur + 3];
-                            o.keys.push(l.isl.load_raw_keys[kf + cur]);
-                            o.keys.push(l.isl.load_raw_keys[kf + cur + 1]);
-                            o.keys.push(if tt >= 0 { old_to_new_ty[tt] } else { -1 });
-                            o.keys.push(if cp >= 0 { old_to_new_comp[cp] } else { -1 });
-                            o.keys.push(l.isl.load_raw_keys[kf + cur + 4]);
-                            cur += 5;
-                        }
-                    }
-                }
-                for i in param_end..kl { o.keys.push(l.isl.load_raw_keys[kf + i]); }
-
-                dst.typed_first = o.typed.len as i32; dst.typed_count = src.typed_count;
-                for ti in 0..(src.typed_count as i64) {
-                    var td = l.isl.load_typed[(src.typed_first as i64) + ti];
-                    td.pointee = old_to_new_ty[td.pointee];
-                    o.typed.push(td);
-                }
-                dst.result = life_isl_copy_val(l, o, src.result, old_to_new_ty[..], old_to_new_comp[..]);
-                dst.live_result = life_isl_copy_val(l, o, src.live_result, old_to_new_ty[..], old_to_new_comp[..]);
-                dst.seff_first = o.effs.len as i32; dst.seff_count = src.seff_count;
-                for ei in 0..(src.seff_count as i64) {
-                    var ef = l.isl.load_effs[(src.seff_first as i64) + ei];
-                    if ef.kind == 7 && ef.field >= 0 { ef.field = old_to_new_comp[ef.field]; }
-                    ef.places = life_isl_copy_set(l, o, ef.places, old_to_new_ty[..], old_to_new_comp[..]);
-                    ef.val = life_isl_copy_val(l, o, ef.val, old_to_new_ty[..], old_to_new_comp[..]);
-                    o.effs.push(ef);
-                }
-                dst.veff_first = o.effs.len as i32; dst.veff_count = src.veff_count;
-                for ei in 0..(src.veff_count as i64) {
-                    var ef = l.isl.load_effs[(src.veff_first as i64) + ei];
-                    if ef.kind == 7 && ef.field >= 0 { ef.field = old_to_new_comp[ef.field]; }
-                    ef.places = life_isl_copy_set(l, o, ef.places, old_to_new_ty[..], old_to_new_comp[..]);
-                    ef.val = life_isl_copy_val(l, o, ef.val, old_to_new_ty[..], old_to_new_comp[..]);
-                    o.effs.push(ef);
-                }
-                dst.as_first = o.assumes.len as i32; dst.as_count = src.as_count;
-                for ai in 0..(src.as_count as i64) {
-                    var as_e = l.isl.load_assumes[(src.as_first as i64) + ai];
-                    if as_e.query < 3 && as_e.subject >= 0 { as_e.subject = old_to_new_ty[as_e.subject]; }
-                    o.assumes.push(as_e);
-                }
-                dst.gdep_first = o.gdeps.len as i32; dst.gdep_count = src.gdep_count;
-                for gi in 0..(src.gdep_count as i64) {
-                    var gd = l.isl.load_gdeps[(src.gdep_first as i64) + gi];
-                    if gd.kind == 2 && gd.subj >= 0 { gd.subj = old_to_new_ty[gd.subj]; }
-                    gd.s0 = life_isl_copy_set(l, o, gd.s0, old_to_new_ty[..], old_to_new_comp[..]);
-                    gd.s1 = life_isl_copy_set(l, o, gd.s1, old_to_new_ty[..], old_to_new_comp[..]);
-                    gd.s2 = life_isl_copy_set(l, o, gd.s2, old_to_new_ty[..], old_to_new_comp[..]);
-                    gd.s3 = life_isl_copy_set(l, o, gd.s3, old_to_new_ty[..], old_to_new_comp[..]);
-                    o.gdeps.push(gd);
-                }
-            }
-            o.recs[out_i] = dst;
-        }
+    // 4. Phase 3: Skip save if unchanged, emit a tiny GOOSEISD1 delta chunk if base & global table match,
+    //    or compact into a full GOOSEISL1 base file otherwise.
+    var new_saved: i64 = 0;
+    for ci in 0..cand_fids.len {
+        if can_save[cand_fids[ci]] != 0 { new_saved += 1; }
     }
+    if l.isl.loaded && old_gtab_all_same && new_saved == 0 {
+        return;
+    }
+    let do_delta = l.isl.loaded && old_gtab_all_same && new_saved > 0 &&
+                   l.isl.base_sha_hex.len == 64 && l.isl.delta_count < 16 && l.isl.delta_bytes < 524288;
 
     var frame_to_out: i32[>..] = []; frame_to_out.resize(l.frames.len, -1);
-    for fid in l.class_list {
-        let ri = l.frames[fid].cached_isl_rec as i64;
-        if ri >= 0 && ri < old_rec_to_out.len { frame_to_out[fid] = old_rec_to_out[ri]; }
-    }
-    for ci in 0..cand_fids.len {
-        let fid = cand_fids[ci];
-        if can_save[fid] == 0 { continue; }
-        frame_to_out[fid] = o.recs.len as i32;
-        o.recs.push(cand_recs[ci]);
-    }
-    for ci in 0..cand_fids.len {
-        let fid = cand_fids[ci];
-        if can_save[fid] == 0 { continue; }
-        let out_i = frame_to_out[fid] as i64;
-        let f: const LifeFrame& = l.frames[fid];
-        let fn_idx = l.isl.fn_to_idx[f.function_node] as i64;
-        o.recs[out_i].cal_first = o.cals.len as i32;
-        let cf = adj_first[fid] as i64;
-        let ce = cf + (adj_count[fid] as i64);
-        for i in cf..ce {
-            let cal = adj_to[i] as i64;
-            let sl = life_isl_find_cal_slot(l, fn_idx, l.frames[cal].function_node);
-            o.cals.push(LifeIslCallee { slot_ord: sl as i32, rec_idx: frame_to_out[cal] });
+    let base_rc = l.isl.load_recs.len as i32;
+    if do_delta {
+        for fid in l.class_list {
+            let ri = l.frames[fid].cached_isl_rec;
+            if ri >= 0 { frame_to_out[fid] = ri; }
         }
-        o.recs[out_i].cal_count = (o.cals.len as i32) - o.recs[out_i].cal_first;
+        for ci in 0..cand_fids.len {
+            let fid = cand_fids[ci];
+            if can_save[fid] == 0 { continue; }
+            frame_to_out[fid] = base_rc + (o.recs.len as i32);
+            o.recs.push(cand_recs[ci]);
+        }
+        for ci in 0..cand_fids.len {
+            let fid = cand_fids[ci];
+            if can_save[fid] == 0 { continue; }
+            let out_i = (frame_to_out[fid] - base_rc) as i64;
+            let f: const LifeFrame& = l.frames[fid];
+            let fn_idx = l.isl.fn_to_idx[f.function_node] as i64;
+            o.recs[out_i].cal_first = o.cals.len as i32;
+            let cf = adj_first[fid] as i64;
+            let ce = cf + (adj_count[fid] as i64);
+            for i in cf..ce {
+                let cal = adj_to[i] as i64;
+                let sl = life_isl_find_cal_slot(l, fn_idx, l.frames[cal].function_node);
+                o.cals.push(LifeIslCallee { slot_ord: sl as i32, rec_idx: frame_to_out[cal] });
+            }
+            o.recs[out_i].cal_count = (o.cals.len as i32) - o.recs[out_i].cal_first;
+        }
+    } else {
+        var old_rec_to_out: i32[>..] = []; old_rec_to_out.resize(l.isl.load_recs.len, -1);
+        var old_to_new_ty: i32[>..] = [];
+        var old_to_new_comp: i32[>..] = [];
+        if old_q.len > 0 {
+            old_to_new_ty.resize(l.isl.load_ty_h0.len, -1);
+            for i in 0..l.isl.load_ty_h0.len {
+                old_to_new_ty[i] = life_isl_intern_ty_hash(o, l.isl.load_ty_h0[i], l.isl.load_ty_h1[i]);
+            }
+            old_to_new_comp.resize(l.isl.load_comp_ty.len, -1);
+            for i in 0..l.isl.load_comp_ty.len {
+                old_to_new_comp[i] = life_isl_intern_comp(o, old_to_new_ty[l.isl.load_comp_ty[i]], l.isl.load_comp_ord[i]);
+            }
+            for ri in 0..l.isl.load_recs.len {
+                if keep_old[ri] == 0 { continue; }
+                old_rec_to_out[ri] = o.recs.len as i32;
+                o.recs.push(LifeIslRec {});
+            }
+            for ri in 0..l.isl.load_recs.len {
+                if keep_old[ri] == 0 { continue; }
+                let out_i = old_rec_to_out[ri] as i64;
+                let src: const LifeIslRec& = l.isl.load_recs[ri];
+                var dst = LifeIslRec {
+                    trans_h0: src.trans_h0, trans_h1: src.trans_h1,
+                    class_base: src.class_base, flags: src.flags,
+                };
+                // Copy provs.
+                dst.prov_first = o.provs.len as i32; dst.prov_count = src.prov_count;
+                for pi in 0..(src.prov_count as i64) {
+                    var pr = l.isl.load_provs[(src.prov_first as i64) + pi];
+                    let old_of = pr.own_first as i64; let oc = pr.own_count as i64;
+                    pr.own_first = o.prov_owners.len as i32;
+                    for oi in 0..oc { o.prov_owners.push(l.isl.load_prov_owners[old_of + oi]); }
+                    o.provs.push(pr);
+                }
+                // Copy deferred global-shrink obligations.
+                dst.gshr_first = o.gshrs.len as i32; dst.gshr_count = src.gshr_count;
+                for gi in 0..(src.gshr_count as i64) {
+                    var gs = l.isl.load_gshrs[(src.gshr_first as i64) + gi];
+                    gs.place = life_isl_copy_set(l, o, gs.place, old_to_new_ty[..], old_to_new_comp[..]);
+                    if gs.type_id >= 0 { gs.type_id = old_to_new_ty[gs.type_id]; }
+                    o.gshrs.push(gs);
+                }
+                // Copy cals with remapped rec_idx.
+                dst.cal_first = o.cals.len as i32; dst.cal_count = src.cal_count;
+                for ci in 0..(src.cal_count as i64) {
+                    let cl = l.isl.load_cals[(src.cal_first as i64) + ci];
+                    o.cals.push(LifeIslCallee { slot_ord: cl.slot_ord, rec_idx: old_rec_to_out[cl.rec_idx] });
+                }
+                if !old_gtab_all_same && (dst.flags & ISL_REC_USES_GSPAN) != 0 {
+                    dst.flags = (dst.flags & ~ISL_REC_USES_GSPAN) | ISL_REC_PROV_ONLY;
+                }
+                if (dst.flags & ISL_REC_PROV_ONLY) == 0 {
+                    // Copy raw key with remapped type & comp indices.
+                    let kf = src.key_first as i64; let kl = src.key_len as i64;
+                    let cb = src.class_base as i64;
+                    let param_end = kl - 1 - cb;
+                    dst.key_first = o.keys.len as i32; dst.key_len = src.key_len;
+                    o.keys.push(l.isl.load_raw_keys[kf]);
+                    var cur: i64 = 1;
+                    while cur < param_end {
+                        let kind = l.isl.load_raw_keys[kf + cur] as i64; cur += 1;
+                        o.keys.push(kind as i32);
+                        if kind != 0 {
+                            let raw_cnt = l.isl.load_raw_keys[kf + cur] as i64; cur += 1;
+                            o.keys.push(raw_cnt as i32);
+                            let cnt = if raw_cnt < 0 { 1 } else { raw_cnt };
+                            for _ in 0..cnt {
+                                let tt = l.isl.load_raw_keys[kf + cur + 2];
+                                let cp = l.isl.load_raw_keys[kf + cur + 3];
+                                o.keys.push(l.isl.load_raw_keys[kf + cur]);
+                                o.keys.push(l.isl.load_raw_keys[kf + cur + 1]);
+                                o.keys.push(if tt >= 0 { old_to_new_ty[tt] } else { -1 });
+                                o.keys.push(if cp >= 0 { old_to_new_comp[cp] } else { -1 });
+                                o.keys.push(l.isl.load_raw_keys[kf + cur + 4]);
+                                cur += 5;
+                            }
+                        }
+                    }
+                    for i in param_end..kl { o.keys.push(l.isl.load_raw_keys[kf + i]); }
+
+                    dst.typed_first = o.typed.len as i32; dst.typed_count = src.typed_count;
+                    for ti in 0..(src.typed_count as i64) {
+                        var td = l.isl.load_typed[(src.typed_first as i64) + ti];
+                        td.pointee = old_to_new_ty[td.pointee];
+                        o.typed.push(td);
+                    }
+                    dst.result = life_isl_copy_val(l, o, src.result, old_to_new_ty[..], old_to_new_comp[..]);
+                    dst.live_result = life_isl_copy_val(l, o, src.live_result, old_to_new_ty[..], old_to_new_comp[..]);
+                    dst.seff_first = o.effs.len as i32; dst.seff_count = src.seff_count;
+                    for ei in 0..(src.seff_count as i64) {
+                        var ef = l.isl.load_effs[(src.seff_first as i64) + ei];
+                        if ef.kind == 7 && ef.field >= 0 { ef.field = old_to_new_comp[ef.field]; }
+                        ef.places = life_isl_copy_set(l, o, ef.places, old_to_new_ty[..], old_to_new_comp[..]);
+                        ef.val = life_isl_copy_val(l, o, ef.val, old_to_new_ty[..], old_to_new_comp[..]);
+                        o.effs.push(ef);
+                    }
+                    dst.veff_first = o.effs.len as i32; dst.veff_count = src.veff_count;
+                    for ei in 0..(src.veff_count as i64) {
+                        var ef = l.isl.load_effs[(src.veff_first as i64) + ei];
+                        if ef.kind == 7 && ef.field >= 0 { ef.field = old_to_new_comp[ef.field]; }
+                        ef.places = life_isl_copy_set(l, o, ef.places, old_to_new_ty[..], old_to_new_comp[..]);
+                        ef.val = life_isl_copy_val(l, o, ef.val, old_to_new_ty[..], old_to_new_comp[..]);
+                        o.effs.push(ef);
+                    }
+                    dst.as_first = o.assumes.len as i32; dst.as_count = src.as_count;
+                    for ai in 0..(src.as_count as i64) {
+                        var as_e = l.isl.load_assumes[(src.as_first as i64) + ai];
+                        if as_e.query < 3 && as_e.subject >= 0 { as_e.subject = old_to_new_ty[as_e.subject]; }
+                        o.assumes.push(as_e);
+                    }
+                    dst.gdep_first = o.gdeps.len as i32; dst.gdep_count = src.gdep_count;
+                    for gi in 0..(src.gdep_count as i64) {
+                        var gd = l.isl.load_gdeps[(src.gdep_first as i64) + gi];
+                        if gd.kind == 2 && gd.subj >= 0 { gd.subj = old_to_new_ty[gd.subj]; }
+                        gd.s0 = life_isl_copy_set(l, o, gd.s0, old_to_new_ty[..], old_to_new_comp[..]);
+                        gd.s1 = life_isl_copy_set(l, o, gd.s1, old_to_new_ty[..], old_to_new_comp[..]);
+                        gd.s2 = life_isl_copy_set(l, o, gd.s2, old_to_new_ty[..], old_to_new_comp[..]);
+                        gd.s3 = life_isl_copy_set(l, o, gd.s3, old_to_new_ty[..], old_to_new_comp[..]);
+                        o.gdeps.push(gd);
+                    }
+                }
+                o.recs[out_i] = dst;
+            }
+        }
+        for fid in l.class_list {
+            let ri = l.frames[fid].cached_isl_rec as i64;
+            if ri >= 0 && ri < old_rec_to_out.len { frame_to_out[fid] = old_rec_to_out[ri]; }
+        }
+        for ci in 0..cand_fids.len {
+            let fid = cand_fids[ci];
+            if can_save[fid] == 0 { continue; }
+            frame_to_out[fid] = o.recs.len as i32;
+            o.recs.push(cand_recs[ci]);
+        }
+        for ci in 0..cand_fids.len {
+            let fid = cand_fids[ci];
+            if can_save[fid] == 0 { continue; }
+            let out_i = frame_to_out[fid] as i64;
+            let f: const LifeFrame& = l.frames[fid];
+            let fn_idx = l.isl.fn_to_idx[f.function_node] as i64;
+            o.recs[out_i].cal_first = o.cals.len as i32;
+            let cf = adj_first[fid] as i64;
+            let ce = cf + (adj_count[fid] as i64);
+            for i in cf..ce {
+                let cal = adj_to[i] as i64;
+                let sl = life_isl_find_cal_slot(l, fn_idx, l.frames[cal].function_node);
+                o.cals.push(LifeIslCallee { slot_ord: sl as i32, rec_idx: frame_to_out[cal] });
+            }
+            o.recs[out_i].cal_count = (o.cals.len as i32) - o.recs[out_i].cal_first;
+        }
     }
 
     if o.recs.len == 0 { return; }
 
-    // 5. Serialize binary .isl payload with SHA-256 footer into p.cache_probe_text.
+    // 5. Serialize binary .isl (full GOOSEISL1 or delta GOOSEISD1) payload with SHA-256 footer.
     var buf: u8[>..] = [];
-    buf.append("GOOSEISL1");
-    buf.append(l.isl.ctx_hex);
-    cache_put_u32(buf, 4);
+    if do_delta {
+        buf.append("GOOSEISD1");
+        buf.append(l.isl.ctx_hex);
+        buf.append(l.isl.base_sha_hex);
+        cache_put_u32(buf, 0); // patched with payload length before finalize
+        cache_put_u32(buf, 5);
+        cache_put_u32(buf, base_rc as u32);
+    } else {
+        buf.append("GOOSEISL1");
+        buf.append(l.isl.ctx_hex);
+        cache_put_u32(buf, 5);
+    }
     cache_put_u32(buf, o.ty_h0.len as u32);
     for i in 0..o.ty_h0.len { cache_put_u64(buf, o.ty_h0[i]); cache_put_u64(buf, o.ty_h1[i]); }
     cache_put_u32(buf, o.comp_ty.len as u32);
@@ -19687,6 +20128,8 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
     }
     cache_put_u32(buf, o.prov_owners.len as u32);
     for own in o.prov_owners { cache_put_i32(buf, own as i64); }
+    cache_put_u32(buf, o.gshrs.len as u32);
+    for gs in o.gshrs { cache_put_i32(buf, gs.place as i64); cache_put_i32(buf, gs.type_id as i64); }
     cache_put_u32(buf, o.cals.len as u32);
     for cl in o.cals { cache_put_i32(buf, cl.slot_ord as i64); cache_put_i32(buf, cl.rec_idx as i64); }
     cache_put_u32(buf, o.gdeps.len as u32);
@@ -19695,10 +20138,12 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         cache_put_i32(buf, gd.s0 as i64); cache_put_i32(buf, gd.s1 as i64);
         cache_put_i32(buf, gd.s2 as i64); cache_put_i32(buf, gd.s3 as i64);
     }
-    cache_put_u32(buf, o_g_disc_r.len as u32);
-    for go in 0..o_g_disc_r.len {
-        cache_put_i32(buf, o_g_disc_r[go] as i64); cache_put_i32(buf, o_g_disc_c[go] as i64);
-        cache_put_i32(buf, o_g_val_r[go] as i64); cache_put_i32(buf, o_g_val_c[go] as i64);
+    if !do_delta {
+        cache_put_u32(buf, o_g_disc_r.len as u32);
+        for go in 0..o_g_disc_r.len {
+            cache_put_i32(buf, o_g_disc_r[go] as i64); cache_put_i32(buf, o_g_disc_c[go] as i64);
+            cache_put_i32(buf, o_g_val_r[go] as i64); cache_put_i32(buf, o_g_val_c[go] as i64);
+        }
     }
     cache_put_u32(buf, o.keys.len as u32);
     for kv in o.keys { cache_put_i32(buf, kv as i64); }
@@ -19713,10 +20158,63 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         cache_put_i32(buf, r.veff_first as i64); cache_put_i32(buf, r.veff_count as i64);
         cache_put_i32(buf, r.as_first as i64); cache_put_i32(buf, r.as_count as i64);
         cache_put_i32(buf, r.prov_first as i64); cache_put_i32(buf, r.prov_count as i64);
+        cache_put_i32(buf, r.gshr_first as i64); cache_put_i32(buf, r.gshr_count as i64);
         cache_put_i32(buf, r.cal_first as i64); cache_put_i32(buf, r.cal_count as i64);
         cache_put_i32(buf, r.gdep_first as i64); cache_put_i32(buf, r.gdep_count as i64);
     }
+    if do_delta {
+        let plen = (buf.len - 141) as u32;
+        buf[137] = (plen & 255) as u8;
+        buf[138] = ((plen >> 8) & 255) as u8;
+        buf[139] = ((plen >> 16) & 255) as u8;
+        buf[140] = ((plen >> 24) & 255) as u8;
+    }
     cache_finalize_life_isl(buf);
+
+    // Update resident decoded .isl cache directly in --watch so next rebuild avoids binary deserialization.
+    if cache_watch_active() {
+        let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
+        if do_delta && same_bytes(watch_isl_dec_cdir, cdir) && same_bytes(watch_isl_dec_ctx, l.isl.ctx_hex) &&
+           watch_isl_dec_recs.len == (base_rc as i64) {
+            if life_isl_parse_chunk(l, buf[141..buf.len - 69], true) {
+                l.isl.delta_count += 1;
+                l.isl.delta_bytes += buf.len;
+                life_isl_watch_save_from_loaded(cdir, l);
+            } else {
+                watch_isl_dec_recs.clear();
+            }
+        } else if !do_delta && o.alts.len <= 1500000 {
+            var cdir_copy: u8[>..] = []; cdir_copy.append(cdir);
+            watch_isl_dec_cdir.clear(); watch_isl_dec_cdir.append(cdir_copy);
+            watch_isl_dec_ctx.clear(); watch_isl_dec_ctx.append(l.isl.ctx_hex);
+            watch_isl_dec_base_sha.clear(); watch_isl_dec_base_sha.append(buf[buf.len - 65..buf.len - 1]);
+            watch_isl_dec_delta_count = 0; watch_isl_dec_delta_bytes = 0;
+            watch_isl_dec_ty_h0.clear(); watch_isl_dec_ty_h0.append(o.ty_h0);
+            watch_isl_dec_ty_h1.clear(); watch_isl_dec_ty_h1.append(o.ty_h1);
+            watch_isl_dec_comp_ty.clear(); watch_isl_dec_comp_ty.append(o.comp_ty);
+            watch_isl_dec_comp_ord.clear(); watch_isl_dec_comp_ord.append(o.comp_ord);
+            watch_isl_dec_alts.clear(); watch_isl_dec_alts.append(o.alts);
+            watch_isl_dec_sets.clear(); watch_isl_dec_sets.append(o.sets);
+            watch_isl_dec_tuples.clear(); watch_isl_dec_tuples.append(o.tuples);
+            watch_isl_dec_effs.clear(); watch_isl_dec_effs.append(o.effs);
+            watch_isl_dec_assumes.clear(); watch_isl_dec_assumes.append(o.assumes);
+            watch_isl_dec_typed.clear(); watch_isl_dec_typed.append(o.typed);
+            watch_isl_dec_provs.clear(); watch_isl_dec_provs.append(o.provs);
+            watch_isl_dec_prov_owners.clear(); watch_isl_dec_prov_owners.append(o.prov_owners);
+            watch_isl_dec_gshrs.clear(); watch_isl_dec_gshrs.append(o.gshrs);
+            watch_isl_dec_cals.clear(); watch_isl_dec_cals.append(o.cals);
+            watch_isl_dec_gdeps.clear(); watch_isl_dec_gdeps.append(o.gdeps);
+            watch_isl_dec_g_disc_r.clear(); watch_isl_dec_g_disc_r.append(o_g_disc_r);
+            watch_isl_dec_g_disc_c.clear(); watch_isl_dec_g_disc_c.append(o_g_disc_c);
+            watch_isl_dec_g_val_r.clear(); watch_isl_dec_g_val_r.append(o_g_val_r);
+            watch_isl_dec_g_val_c.clear(); watch_isl_dec_g_val_c.append(o_g_val_c);
+            watch_isl_dec_raw_keys.clear(); watch_isl_dec_raw_keys.append(o.keys);
+            watch_isl_dec_recs.clear(); watch_isl_dec_recs.append(o.recs);
+        } else {
+            watch_isl_dec_recs.clear();
+        }
+    }
+
     p.life_isl_hex_start = p.cache_probe_text.len;
     p.cache_probe_text.append(l.isl.ctx_hex);
     p.life_isl_hex_len = l.isl.ctx_hex.len;
@@ -19806,6 +20304,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     var class_slots: i64[>..] = []; var joins: LifeJoin[>..] = []; var global_cells: i64[>..] = []; var global_candidates: LifeGlobalCandidates[>..] = []; var candidate_alts: LifeAlt[>..] = [];
     var store_wakes: LifeStoreWake[>..] = [];
     var isl_ctx_hex: u8[>..] = [];
+    var isl_base_sha_hex: u8[>..] = [];
     var isl_ty_h0: u64[>..] = []; var isl_ty_h1: u64[>..] = [];
     var isl_glob_ord: i32[>..] = []; var isl_ord_to_glob: i32[>..] = [];
     var isl_field_ord: i32[>..] = []; var isl_field_owner_ty: i32[>..] = [];
@@ -19816,16 +20315,17 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     var isl_load_comp_ty: i32[>..] = []; var isl_load_comp_ord: i32[>..] = []; var isl_load_comp_map: i32[>..] = [];
     var isl_load_alts: LifeIslAlt[>..] = []; var isl_load_sets: LifeIslSet[>..] = []; var isl_load_tuples: LifeIslVal[>..] = [];
     var isl_load_effs: LifeIslEff[>..] = []; var isl_load_assumes: LifeIslAssume[>..] = []; var isl_load_typed: LifeIslTyped[>..] = [];
-    var isl_load_provs: LifeIslProv[>..] = []; var isl_load_prov_owners: i32[>..] = []; var isl_load_cals: LifeIslCallee[>..] = [];
+    var isl_load_provs: LifeIslProv[>..] = []; var isl_load_prov_owners: i32[>..] = []; var isl_load_gshrs: LifeIslGShrink[>..] = []; var isl_load_cals: LifeIslCallee[>..] = [];
     var isl_load_gdeps: LifeIslGlobDep[>..] = [];
     var isl_load_g_disc_r: i32[>..] = []; var isl_load_g_disc_c: i32[>..] = [];
     var isl_load_g_val_r: i32[>..] = []; var isl_load_g_val_c: i32[>..] = [];
     var isl_g_match_ok: u8[>..] = []; var isl_g_val_r_dec: i32[>..] = []; var isl_g_val_c_dec: i32[>..] = [];
     var isl_load_raw_keys: i32[>..] = []; var isl_load_keys: i32[>..] = []; var isl_load_recs: LifeIslRec[>..] = []; var isl_load_slots: LifeIslSlot[>..] = [];
     var isl_edge_from: i32[>..] = []; var isl_edge_to: i32[>..] = []; var isl_edge_slots: i32[>..] = [];
+    var isl_f_gshr_head: i32[>..] = []; var isl_f_gshr_next: i32[>..] = []; var isl_f_gshr_place: i32[>..] = []; var isl_f_gshr_type: i32[>..] = [];
     var isl_glob_dep_frames: i32[>..] = [];
     var isl = LifeIslState {
-        ctx_hex: isl_ctx_hex, ty_h0: isl_ty_h0, ty_h1: isl_ty_h1,
+        ctx_hex: isl_ctx_hex, base_sha_hex: isl_base_sha_hex, ty_h0: isl_ty_h0, ty_h1: isl_ty_h1,
         glob_ord: isl_glob_ord, ord_to_glob: isl_ord_to_glob,
         field_ord: isl_field_ord, field_owner_ty: isl_field_owner_ty,
         fn_to_idx: isl_fn_to_idx, fn_owner: isl_fn_owner, fn_trans_h0: isl_fn_trans_h0, fn_trans_h1: isl_fn_trans_h1, fn_ok: isl_fn_ok,
@@ -19835,13 +20335,14 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         load_comp_ty: isl_load_comp_ty, load_comp_ord: isl_load_comp_ord, load_comp_map: isl_load_comp_map,
         load_alts: isl_load_alts, load_sets: isl_load_sets, load_tuples: isl_load_tuples,
         load_effs: isl_load_effs, load_assumes: isl_load_assumes, load_typed: isl_load_typed,
-        load_provs: isl_load_provs, load_prov_owners: isl_load_prov_owners, load_cals: isl_load_cals,
+        load_provs: isl_load_provs, load_prov_owners: isl_load_prov_owners, load_gshrs: isl_load_gshrs, load_cals: isl_load_cals,
         load_gdeps: isl_load_gdeps,
         load_g_disc_r: isl_load_g_disc_r, load_g_disc_c: isl_load_g_disc_c,
         load_g_val_r: isl_load_g_val_r, load_g_val_c: isl_load_g_val_c,
         g_match_ok: isl_g_match_ok, g_val_r_dec: isl_g_val_r_dec, g_val_c_dec: isl_g_val_c_dec,
         load_raw_keys: isl_load_raw_keys, load_keys: isl_load_keys, load_recs: isl_load_recs, load_slots: isl_load_slots,
         edge_from: isl_edge_from, edge_to: isl_edge_to, edge_slots: isl_edge_slots,
+        f_gshr_head: isl_f_gshr_head, f_gshr_next: isl_f_gshr_next, f_gshr_place: isl_f_gshr_place, f_gshr_type: isl_f_gshr_type,
         glob_dep_frames: isl_glob_dep_frames,
     };
     var l = Lifetimes { parents: scope_parent, scope_ranges: scope_ranges, depths: scope_depth, functions: scope_functions,
@@ -20010,7 +20511,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         l.types_frozen = false;
         return if l.isl.hits > 0 { 1 } else { 2 };
     }
+    if l.isl.hits > 0 { life_isl_collect_global_shrinks(p, l); }
     for shrink in global_shrinks {
+        if l.isl.needs_retry { break; }
         l.frame = shrink.frame;
         life_check_global_shrink(p, l, shrink);
     }

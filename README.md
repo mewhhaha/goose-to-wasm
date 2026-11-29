@@ -124,6 +124,10 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 The November 29 `v2026.4-10` PGO reference runs above measure five runs on the frozen 79.0k-LOC Blot2 input on a quiet host (`loadavg 3.1–3.5`): **`1.62 s`** cold `-O0`, **`1.72 s`** cold `-O2`, **`17.2 ms`** unchanged (`--cache-dir` + warning replay + SHA-NI), **`464.1 ms`** scalar edit (**`654.6 ms`** end-to-end O2 x64, **`368.2 ms`** under `--watch`), and **`630.4 ms`** structural edit (**`838.0 ms`** end-to-end O2 x64, **`517.9 ms`** under `--watch`). In paired matched-unprofiled runs, warning-cache replay cut unchanged warning-bearing rebuilds from `1,582 ms` to `121 ms` under heavy load (`warnings.svg`), x86 SHA-NI cut unchanged cached hits a further **`-56.1%`** (`40.5 → 17.8 ms`) and trimmed one-shot edited rebuilds (`551.2 → 521.2 ms` scalar, `747.3 → 711.9 ms` structural), and resident `--watch` (`171/172` modules reused) saved a further `-8.2%` scalar / `-13.5%` structural (`rebuilds.svg`). Full paired tables, quiet-host PGO references, machine loads, and preserved rejected checker experiments are in the [Blot2 rebuild report](bench/results/2026-11-29/blot2-rebuilds/README.md).
 
+A follow-up to Snapshot 79 cut structural Blot2 rebuilds from **657 to 587 ms** and structural watch rebuilds from **575 to 473 ms**. Scalar watch rebuilds took 394 and 410 ms respectively. Both compilers used matched, unprofiled Clang 23 builds. [Timings and correctness checks](bench/results/2026-11-29/compile-speed-campaign/README.md)
+
+![Structural and scalar Blot2 rebuilds with the revised lifetime cache](bench/results/2026-11-29/compile-speed-campaign/structural.svg)
+
 ![Blot2 SHA-NI cache and --watch rebuilds](bench/results/2026-11-29/blot2-rebuilds/rebuilds.svg)
 
 ![Median unchanged Blot2 rebuild time with four compiler warnings](bench/results/2026-11-29/blot2-rebuilds/warnings.svg)
