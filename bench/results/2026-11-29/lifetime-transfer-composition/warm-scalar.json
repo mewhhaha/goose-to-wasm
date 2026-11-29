@@ -1,0 +1,183 @@
+{
+  "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+  "probe": "a84a48525e7dcd0a08d26da80a50fdd76dcf45b24526129881ecdb7d47022343",
+  "toolchain": "clang version 23.1.5",
+  "jobs": 8,
+  "load_start": [
+    2.5537109375,
+    4.2841796875,
+    6.02685546875
+  ],
+  "blot": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "source": "2119a293d98f262153336633123d05d6253fe626",
+  "mode": "scalar",
+  "rows": [
+    {
+      "revision": 0,
+      "mode": "control",
+      "wall_ms": 1820.4228039830923,
+      "cpu_ms": 2214.989,
+      "lifetime_ms": 1403.82388,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 0,
+      "mode": "fast",
+      "wall_ms": 1877.8681840049103,
+      "cpu_ms": 2265.8069999999993,
+      "lifetime_ms": 1436.928514,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2",
+      "counts": {
+        "map_calls": 3014014,
+        "nontrivial_maps": 839334,
+        "result_store_maps": 602182,
+        "matching_activation": 8982,
+        "eligible_two_hop": 1819,
+        "rounds_result": 392,
+        "rounds_store": 1427,
+        "eligible_first_hop": 9331,
+        "sampled_maps": 0,
+        "sampled_map_ns": 0,
+        "shadow_mismatch": 0,
+        "preceding_result": 661,
+        "preceding_store": 1158,
+        "discovery": 1235,
+        "validation": 584,
+        "sampled_result_store": 0,
+        "sampled_result_store_ns": 0,
+        "sampled_two_hop": 0,
+        "sampled_two_hop_ns": 0,
+        "changed_result_store_maps": 583980,
+        "multi_alt_two_hop": 0,
+        "member_maps": 0,
+        "members": 0,
+        "sampled_member_maps": 0,
+        "sampled_member_ns": 0,
+        "changing_member_maps": 0,
+        "multi_alt_changes": 4575
+      }
+    },
+    {
+      "revision": 1,
+      "mode": "fast",
+      "wall_ms": 491.499959025532,
+      "cpu_ms": 844.7330000000004,
+      "lifetime_ms": 61.590759,
+      "wasm": "bd664ff417e052a5bb443dde9161266d019e3f5f5ed27f43da8e1cf6eba9b9d5",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 1,
+      "mode": "control",
+      "wall_ms": 483.21022698655725,
+      "cpu_ms": 833.5240000000002,
+      "lifetime_ms": 62.734237,
+      "wasm": "bd664ff417e052a5bb443dde9161266d019e3f5f5ed27f43da8e1cf6eba9b9d5",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 2,
+      "mode": "control",
+      "wall_ms": 484.17228797916323,
+      "cpu_ms": 839.0889999999996,
+      "lifetime_ms": 62.920624,
+      "wasm": "cc76d1e45117652a4806ef5881994a77602df2e9d3182d02a13a33b441472026",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 2,
+      "mode": "fast",
+      "wall_ms": 483.9958210941404,
+      "cpu_ms": 847.0969999999999,
+      "lifetime_ms": 63.119362,
+      "wasm": "cc76d1e45117652a4806ef5881994a77602df2e9d3182d02a13a33b441472026",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 3,
+      "mode": "fast",
+      "wall_ms": 482.5269889552146,
+      "cpu_ms": 846.6410000000002,
+      "lifetime_ms": 61.192483,
+      "wasm": "2645eda2a74ba4b30aefedc71a46c92d4373e9d58b39a38c063610c893a721a4",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 3,
+      "mode": "control",
+      "wall_ms": 480.1199439680204,
+      "cpu_ms": 840.1170000000009,
+      "lifetime_ms": 59.686189,
+      "wasm": "2645eda2a74ba4b30aefedc71a46c92d4373e9d58b39a38c063610c893a721a4",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 4,
+      "mode": "control",
+      "wall_ms": 493.9780810382217,
+      "cpu_ms": 854.0619999999994,
+      "lifetime_ms": 64.29103,
+      "wasm": "ef30a8343279bec51390289042edaf0a6577db7612bdc8ef72dd4d2f01e23b83",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 4,
+      "mode": "fast",
+      "wall_ms": 486.9919139891863,
+      "cpu_ms": 844.9910000000001,
+      "lifetime_ms": 66.672945,
+      "wasm": "ef30a8343279bec51390289042edaf0a6577db7612bdc8ef72dd4d2f01e23b83",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 5,
+      "mode": "fast",
+      "wall_ms": 490.44911994133145,
+      "cpu_ms": 844.3609999999996,
+      "lifetime_ms": 62.090555,
+      "wasm": "5d54b2ec2081f11e77e870884a0061f03af50ecc8f5094a321546e8170dcc8c2",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    },
+    {
+      "revision": 5,
+      "mode": "control",
+      "wall_ms": 502.7270509162918,
+      "cpu_ms": 863.8300000000003,
+      "lifetime_ms": 58.762149,
+      "wasm": "5d54b2ec2081f11e77e870884a0061f03af50ecc8f5094a321546e8170dcc8c2",
+      "cached": true,
+      "islands": 0,
+      "diagnostics": "61f6d441ffb0720a43d4bdcf5aa245228a7ceddc56ad7f44568e5e39c7dc69d2"
+    }
+  ],
+  "load_end": [
+    2.38818359375,
+    4.19189453125,
+    5.9775390625
+  ]
+}
