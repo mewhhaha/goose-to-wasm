@@ -6,4 +6,4 @@ rust-version = "1.99"
 description = "Direct Goose Wasm32/Wasm64 and Blot2 Wasm64 runner backed by wtime-aot StoreCdylib x86-64 AOT (zero Clang/LLVM)"
 
 [dependencies]
-wtime-aot-host = { path = "../../../wtime/tools/wtime-aot/host" }
+wtime-aot-host = { git = "https://github.com/mewhhaha/wtime", rev = "58fac262e258579772f3b4535919c4a6e9f5e458" }

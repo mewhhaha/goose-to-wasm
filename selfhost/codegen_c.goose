@@ -4445,7 +4445,7 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if same_bytes(name, "gp_barrier") && cc_kind(p, result) == TY_VOID { return 3; }
         return 0;
     }
-    if result == TYPE_BOOL && same_bytes(name, "gp_watch_events") {
+    if result == TYPE_BOOL && same_bytes(name, "gp_watch_probe_events") {
         let second = p.nodes[n.first].next;
         let paths = p.nodes[n.first].type_id;
         if second >= 0 && p.nodes[second].next < 0 && p.nodes[second].type_id == TYPE_BOOL &&

@@ -1,0 +1,24 @@
+{
+  "compiler": "/home/mewhhaha/src/goose-to-wasm/build/s81/qual/bootstrap/bin/goosew",
+  "start": {
+    "time": 520233.49673695,
+    "cpu": 3.16,
+    "read_calls": 2226,
+    "bytes_read": 21395834,
+    "disk_bytes": 0
+  },
+  "end": {
+    "time": 520241.497031506,
+    "cpu": 3.22,
+    "read_calls": 9386,
+    "bytes_read": 80524066,
+    "disk_bytes": 0
+  },
+  "delta": {
+    "time": 8.00029455596814,
+    "cpu": 0.06000000000000005,
+    "read_calls": 7160,
+    "bytes_read": 59128232,
+    "disk_bytes": 0
+  }
+}

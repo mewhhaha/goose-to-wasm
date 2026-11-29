@@ -46,18 +46,25 @@ jobs:
           node-version: ${{ steps.pins.outputs.node }}
       - name: Install toolchain and Wasmtime
         run: |
-          pick() { command -v "$1" || ls /usr/bin/"$1"-[0-9]* 2>/dev/null | sort -V | tail -n 1; }
-          if [ -z "$(pick clang)" ]; then
-            for attempt in 1 2 3; do
-              sudo apt-get update && sudo apt-get install -y clang && break
-              sleep 20
-            done
+          major=$(python -c "import json; print(json.load(open('bootstrap/profile.json'))['clang_major'])")
+          if ! command -v "clang-$major" >/dev/null || ! command -v "llvm-profdata-$major" >/dev/null || ! ls "$(clang-$major -print-resource-dir)"/lib/*/libclang_rt.profile*.a >/dev/null 2>&1; then
+            curl -fsSLo "$RUNNER_TEMP/llvm.asc" https://apt.llvm.org/llvm-snapshot.gpg.key
+            fingerprint=$(gpg --batch --show-keys --with-colons "$RUNNER_TEMP/llvm.asc" | awk -F: '$1 == "fpr" {print $10; exit}')
+            test "$fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+            sudo install -m 0644 "$RUNNER_TEMP/llvm.asc" /usr/share/keyrings/goose-llvm.asc
+            echo "deb [signed-by=/usr/share/keyrings/goose-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-$major main" | sudo tee /etc/apt/sources.list.d/goose-llvm.list
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends "clang-$major" "llvm-$major" "libclang-rt-$major-dev"
           fi
-          echo "CC=$(pick clang)" >> "$GITHUB_ENV"
-          "$(pick clang)" --version
+          echo "CC=clang-$major" >> "$GITHUB_ENV"
+          "clang-$major" --version
           python -m pip install -r requirements.txt
       - name: Bootstrap and verify fixed-point Linux binary
-        run: python scripts/bootstrap.py --verify --cc "$CC"
+        run: |
+          major=${CC#clang-}
+          python scripts/train_bootstrap_profile.py --cc "$CC" --profdata "llvm-profdata-$major" --output build/release-training
+          python scripts/bootstrap.py --verify --cc "$CC" --seed-dir build/release-training/bootstrap
+          python -c "import json, sys; sys.exit(0 if json.load(open('build/bootstrap/report.json'))['profile_used'] else 'Linux release compiler did not use the frozen profile')"
       - name: Smoke-test Linux binary and build portable Wasm64 compiler
         env:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}

@@ -4,7 +4,7 @@
 
 ## Build
 
-Requires Rust `1.99+` and the sibling `../wtime` checkout:
+Requires Rust `1.99+` and fetches the pinned wtime host source through Cargo:
 
 ```sh
 cargo +1.99.1 build --release --manifest-path host/wtime-aot/Cargo.toml

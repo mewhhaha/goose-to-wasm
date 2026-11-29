@@ -68,6 +68,7 @@ struct CheckLogicalKill { node: i64, symbol: i64 }
 struct CheckDefaultCapture { node: i64, function_node: i64, floor: i64 }
 
 struct Checker {
+    backedges: bool[>..]&,
     literal_comparison: bool = false, default_body: bool = false, render_reference: bool = false,
     format_scan_end: i64 = 0, has_format_hooks: bool = false,
     scopes: CheckScope[>..]&, variables: CheckVariable[>..]&, variable_lookup: i64[>..]&,
@@ -115,7 +116,7 @@ struct Checker {
     // check_list_at's position: the list it walked, the index and the item.
     list_first: i64 = -1, list_index: i64 = -1, list_item: i64 = -1,
     list_other_first: i64 = -1, list_other_index: i64 = -1, list_other_item: i64 = -1,
-    returns: bool = false, initializing_globals: bool = false, expanding: bool = false, expansion_nodes: i64 = 0, inference_depth: i64 = 0, type_indirections: i64 = 0, checking_count: i64 = 0, loop_count: i64 = 0, default_fields: CheckList = CheckList {}, backedges: CheckList = CheckList {}, type_chain: i64 = -1,
+    returns: bool = false, initializing_globals: bool = false, expanding: bool = false, expansion_nodes: i64 = 0, inference_depth: i64 = 0, type_indirections: i64 = 0, checking_count: i64 = 0, loop_count: i64 = 0, default_fields: CheckList = CheckList {}, type_chain: i64 = -1,
     // `defer` (§6.6): the bodies being checked (their N_DEFER entries on
     // loop_stack), every checked statement with its function, and the locals
     // of that function each body names (pairs), for check_defers.
@@ -10007,9 +10008,8 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     if (n_flags & F_CHECKED) != 0 || (n_flags & F_GENERIC) != 0 { return; }
     for active_index in 0..c.checking_count { let active = c.checking[active_index].function_node;
         if active == function_node {
-            var found = false; var backedges = c.backedges;
-            for index in 0..backedges.count { if check_list_at(c, backedges, index) == function_node { found = true; break; } }
-            if !found { check_list_push(c, c.backedges, function_node); }
+            if function_node >= c.backedges.len { c.backedges.resize(function_node + 1, false); }
+            c.backedges[function_node] = true;
             if (n_flags & F_RECURSIVE) == 0 { diagnose(p, n_tok, "recursive cycle requires recursive declarations"); }
             if p.types[n_ty].element < 0 { diagnose(p, n_tok, "recursive function requires an explicit result type"); }
             return;
@@ -10027,7 +10027,7 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     }
     check_body_flush(p, c);
     check_function_syntax(p, c, function_node);
-    let mark = check_flow_mark(c); let exit_start = c.exit_work.len; let effect_start = c.effects.len;
+    let mark = check_flow_mark(c); let exit_start = c.exit_work.len; let previous_effect = if function_node < c.effect_lists.len { c.effect_lists[function_node].last } else { -1 };
     let saved_scope = c.scope; let saved_function = c.function_node; let saved_result = c.result_type;
     let saved_slot = c.next_slot; let saved_reachable = c.reachable; let saved_returns = c.returns; let saved_defaults = c.default_fields;
     let saved_returning = c.returning; c.returning = false;
@@ -10054,13 +10054,18 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     c.need_frames.push(CheckNeedFrame { function_node: function_node, parent: saved_need_path });
     check_push_function(c, function_node, mark);
     var body_node: i64 = n_right; check_expression(p, c, body_node, c.result_type);
-    var recursive_path = false; var backedges = c.backedges;
-    for index in 0..backedges.count { if check_list_at(c, backedges, index) == function_node { recursive_path = true; break; } }
+    var first_effect = -1;
+    if function_node < c.effect_lists.len {
+        first_effect = if previous_effect >= 0 { c.effects[previous_effect].next } else { c.effect_lists[function_node].first };
+    }
+    let recursive_path = function_node < c.backedges.len && c.backedges[function_node];
     var repeat = false;
     if recursive_path {
-        for index in effect_start..c.effects.len {
+        var index = first_effect;
+        while index >= 0 {
             let effect: const CheckEffect& = c.effects[index];
-            if effect.function_node == function_node && effect.kind == 5 && p.symbols[effect.root].owner != function_node { repeat = true; break; }
+            index = effect.next;
+            if effect.kind == 5 && p.symbols[effect.root].owner != function_node { repeat = true; break; }
         }
     }
     if repeat {
@@ -10114,8 +10119,14 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
         }
     }
     let changed_end = c.flow_join.len;
-    for effect_index in effect_start..c.effects.len {
-        let effect = c.effects[effect_index]; if effect.function_node != function_node || effect.kind != 6 { continue; }
+    // A recursive repeat or an implicit return can record the first effect.
+    if function_node < c.effect_lists.len {
+        first_effect = if previous_effect >= 0 { c.effects[previous_effect].next } else { c.effect_lists[function_node].first };
+    }
+    var pending_effect = first_effect;
+    while pending_effect >= 0 {
+        let effect = c.effects[pending_effect]; pending_effect = effect.next;
+        if effect.kind != 6 { continue; }
         let vi = check_variable_index(c, effect.root);
         if vi < 0 || c.variables[vi].born >= mark.stamp || c.variables[vi].seen == tag { continue; }
         var base_assigned = false; var base_maybeassigned = false; check_flow_base(c, entry_tag, vi, base_assigned, base_maybeassigned);
@@ -10130,9 +10141,10 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
         let assigned = join.assigned && join_index < changed_end && join.count == exits; let maybeassigned = join.maybeassigned;
         // Assignments on nonlocal exits belong to their target's join.
         if !maybeassigned {
-            for effect_index in effect_start..c.effects.len {
-                let effect = c.effects[effect_index];
-                if effect.function_node == function_node && effect.root == symbol && effect.kind == 6 {
+            var current = first_effect;
+            while current >= 0 {
+                let effect_index = current; let effect = c.effects[effect_index]; current = effect.next;
+                if effect.root == symbol && effect.kind == 6 {
                     c.effects[effect_index].kind = 0;
                     c.eff_fn0 = -1; c.eff_fn1 = -1;
                     if function_node < c.effect_lists.len && c.effect_lists[function_node].count > 16 {
@@ -11092,7 +11104,8 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
     var batch_out: CheckBodyBatch[>..] = []; var batch_index: i32[>..] = [];
     var batch_relocs: CheckBodyReloc[>..] = []; var batch_events: CheckBodyEvent[>..] = [];
     var batch_pending_apply: i32[>..] = [];
-    var c = Checker { scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
+    var backedges: bool[>..] = [];
+    var c = Checker { backedges: backedges, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
     var source_id = p.first_decl_source;
     while source_id >= 0 {

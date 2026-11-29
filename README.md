@@ -122,6 +122,10 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 ### 2. Large real-world codebases
 
+After Snapshot 80, five paired unprofiled runs on the same frozen Blot2 source took **736 ms** from a scalar edit to a completed Fibonacci build (previously **881 ms**), and **882 ms** for a structural edit (previously **1,041 ms**). Compiling Blot2 itself to Wasm64 took **634 ms** and **763 ms**, respectively. [Matched measurements and compiler/host breakdown](bench/results/2026-11-29/snapshot80-followups/README.md)
+
+![Blot2 edit-to-Fibonacci times](bench/results/2026-11-29/snapshot80-followups/turnaround.svg)
+
 On the frozen 79.0k-line Blot2 workload, a structural edit took **643 ms** with `v2026.4-11` and **750 ms** with `v2026.4-10`. The table at the top uses the new five-pair Clang 23 PGO run on the same shared Linux host. [Snapshot 80 release comparison](selfhost/results/2026-11-29/snapshot-80/README.md#blot2-release-comparison)
 
 ![Paired Blot2 scalar and structural rebuild times on v2026.4-10 and v2026.4-11](selfhost/results/2026-11-29/snapshot-80/blot2-edits.svg)

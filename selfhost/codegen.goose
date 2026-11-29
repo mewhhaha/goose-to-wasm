@@ -8940,9 +8940,11 @@ fn cg_collect(p: Program&, m: CgModule&) {
     if m.resolver >= 0 {
         thunk_base += 2;
         if p.optimization == 0 {
-            m.copy_both_helper = thunk_base; thunk_base += 1;
-            m.copy_src_helper = thunk_base; thunk_base += 1;
-            m.copy_dst_helper = thunk_base; thunk_base += 1;
+            if !cg_wide {
+                m.copy_both_helper = thunk_base; thunk_base += 1;
+                m.copy_src_helper = thunk_base; thunk_base += 1;
+                m.copy_dst_helper = thunk_base; thunk_base += 1;
+            }
             m.resolve_slice_helper = thunk_base; thunk_base += 1;
         }
     }

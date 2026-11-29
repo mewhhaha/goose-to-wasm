@@ -1,0 +1,131 @@
+{
+  "blot": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "compilers": [
+    "e4c5251f2e64e97a5d131cf22d58a5b9fa5b67b14ab48ed10791acc2aa045f6e",
+    "cf9529d637c3aadfc70c4de73c56fe510ca7d8304944aa1912871546fc1ba387"
+  ],
+  "hosts": [],
+  "jobs": 8,
+  "mode": "scalar",
+  "load_start": [
+    25.68212890625,
+    25.4697265625,
+    25.19775390625
+  ],
+  "rows": [
+    {
+      "rev": 0,
+      "variant": 0,
+      "compile_ms": 2571.138121013064,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 2014.548807,
+      "checker_ms": 363.071381
+    },
+    {
+      "rev": 0,
+      "variant": 1,
+      "compile_ms": 3012.754980009049,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 2438.26046,
+      "checker_ms": 336.349389
+    },
+    {
+      "rev": 1,
+      "variant": 1,
+      "compile_ms": 714.0557130333036,
+      "wasm": "6f54b0103fef48269566d54434d239e714425eb9b5efba634df6d5d2d97dad30",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 113.689228,
+      "checker_ms": 367.152389
+    },
+    {
+      "rev": 1,
+      "variant": 0,
+      "compile_ms": 769.3112349952571,
+      "wasm": "6f54b0103fef48269566d54434d239e714425eb9b5efba634df6d5d2d97dad30",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 109.109393,
+      "checker_ms": 434.378247
+    },
+    {
+      "rev": 2,
+      "variant": 0,
+      "compile_ms": 686.1682269955054,
+      "wasm": "b60576522115d3ae35052d4c99844ce2da76eedc99049aa53d0134644bb84034",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 88.31874,
+      "checker_ms": 390.936225
+    },
+    {
+      "rev": 2,
+      "variant": 1,
+      "compile_ms": 590.8060649526305,
+      "wasm": "b60576522115d3ae35052d4c99844ce2da76eedc99049aa53d0134644bb84034",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 84.146822,
+      "checker_ms": 324.596989
+    },
+    {
+      "rev": 3,
+      "variant": 1,
+      "compile_ms": 587.2855720226653,
+      "wasm": "106f0e6c820b275e66c828b3d608344e724fcbcac190d2d00ec0a434762e87a0",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 85.241267,
+      "checker_ms": 306.278884
+    },
+    {
+      "rev": 3,
+      "variant": 0,
+      "compile_ms": 723.2497049844824,
+      "wasm": "106f0e6c820b275e66c828b3d608344e724fcbcac190d2d00ec0a434762e87a0",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 102.606695,
+      "checker_ms": 390.0598
+    },
+    {
+      "rev": 4,
+      "variant": 0,
+      "compile_ms": 698.9195509813726,
+      "wasm": "9ab7b563a2b3ad544c38f60d0c30973fcfe082726490f9b813602fed84e534dd",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 88.116201,
+      "checker_ms": 411.785816
+    },
+    {
+      "rev": 4,
+      "variant": 1,
+      "compile_ms": 675.2989839878865,
+      "wasm": "9ab7b563a2b3ad544c38f60d0c30973fcfe082726490f9b813602fed84e534dd",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 106.308427,
+      "checker_ms": 362.75587
+    },
+    {
+      "rev": 5,
+      "variant": 1,
+      "compile_ms": 649.9579449882731,
+      "wasm": "160bd74a670376d02e8cdc939de0989d9c4bb31e3a58b3f9cb558b6b8b5dafd8",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 103.62988,
+      "checker_ms": 355.481429
+    },
+    {
+      "rev": 5,
+      "variant": 0,
+      "compile_ms": 709.5386449946091,
+      "wasm": "160bd74a670376d02e8cdc939de0989d9c4bb31e3a58b3f9cb558b6b8b5dafd8",
+      "diagnostics": "710f2cd012eab508bbb543fc8a9c1693d9f1355a3a7d88669a7c1238b5cbaf12",
+      "lifetime_ms": 75.623036,
+      "checker_ms": 434.519677
+    }
+  ],
+  "load_end": [
+    24.23486328125,
+    25.17236328125,
+    25.10400390625
+  ]
+}

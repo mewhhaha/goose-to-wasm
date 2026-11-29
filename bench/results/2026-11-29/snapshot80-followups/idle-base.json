@@ -1,0 +1,24 @@
+{
+  "compiler": "/home/mewhhaha/src/goose-to-wasm/build/snapshot80/boot-default/bin/goosew",
+  "start": {
+    "time": 520221.117281166,
+    "cpu": 3.78,
+    "read_calls": 7591,
+    "bytes_read": 65672578,
+    "disk_bytes": 0
+  },
+  "end": {
+    "time": 520229.117629466,
+    "cpu": 4.46,
+    "read_calls": 63976,
+    "bytes_read": 531307405,
+    "disk_bytes": 0
+  },
+  "delta": {
+    "time": 8.000348299974576,
+    "cpu": 0.6800000000000002,
+    "read_calls": 56385,
+    "bytes_read": 465634827,
+    "disk_bytes": 0
+  }
+}

@@ -29,21 +29,23 @@ fn watch_exists(path: const u8[:], directory: bool = false) -> bool {
     if watch_active { watch_note(path, if directory { 2 } else { 1 }, ok, ""); }
     return ok;
 }
-fn gp_watch_events(paths: const u8[:], setup: bool) -> bool { return false; }
+fn gp_watch_probe_events(paths: const u8[:], setup: bool) -> bool { return false; }
 fn watch_wait() {
     var paths: u8[>..] = [];
+    var valid_paths = true;
     for probe in watch_probes {
         let path = watch_probe_bytes[probe.path..probe.path + probe.length];
         var valid = true;
         for b in path { if b == 0 { valid = false; break; } }
-        if valid && path.len > 0 { paths.append(path); paths.push(0); }
+        if valid && path.len > 0 { paths.append(path); paths.push(0); } else { valid_paths = false; }
     }
     // Subscribe before comparing bytes so a save during setup is visible.
-    let events = paths.len > 0 && gp_watch_events(paths, true);
+    let events = valid_paths && paths.len > 0 && gp_watch_probe_events(paths, true);
     var buf: u8[>..] = [];
     loop {
         for probe in watch_probes {
             let path = watch_probe_bytes[probe.path..probe.path + probe.length];
+            if events && !gp_watch_probe_events(path, false) { continue; }
             if probe.kind == 0 {
                 buf.clear();
                 let present = read_file(path, buf);
@@ -53,7 +55,7 @@ fn watch_wait() {
                 if present != probe.present { return; }
             }
         }
-        if !events || !gp_watch_events("", false) { sleep_ms(100); }
+        if !events || !gp_watch_probe_events("", false) { sleep_ms(100); }
     }
 }
 
