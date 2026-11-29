@@ -1,0 +1,81 @@
+--- a/selfhost/optimizer.goose
++++ b/selfhost/optimizer.goose
+@@ -210,7 +210,7 @@
+     return o.nodes[node];
+ }
+ inline fn opt_body_dirty(dirty: u64[>..]&, key: i64) {
+-    if dirty.len > 0 { dirty[key >> 6] |= (1 as u64) << (key & 63); }
++    if key >= 0 && (key >> 6) < dirty.len { dirty[key >> 6] |= (1 as u64) << (key & 63); }
+ }
+ inline fn opt_body_store(p: Program&, o: Optimizer&, node: i64, value: const Node&) {
+     opt_body_dirty(o.dirty_nodes, node);
+@@ -258,11 +258,15 @@
+ inline fn opt_body_inline(p: Program&, o: Optimizer&, node: i64) {
+     if o.inline_calls { opt_try_inline(p, o, node); }
+ }
+-inline fn opt_body_inline(p: Program&, o: OptBodyWork&, node: i64) {}
++inline fn opt_body_inline(p: Program&, o: OptBodyWork&, node: i64) {
++    if p.optimization > 0 { o.result.needs_serial = true; }
++}
+ inline fn opt_body_note_index(p: Program&, o: Optimizer&) {
+     if p.optimization > 0 { o.has_index = true; }
+ }
+-inline fn opt_body_note_index(p: Program&, o: OptBodyWork&) {}
++inline fn opt_body_note_index(p: Program&, o: OptBodyWork&) {
++    if p.optimization > 0 { o.result.state |= OPT_HAS_INDEX; }
++}
+ fn opt_literal<O>(p: Program&, o: O&, node: i64) -> bool {
+     if node < 0 { return false; }
+     let kind = opt_body_read(p, o, node).kind;
+@@ -4250,7 +4254,7 @@
+     let buckets = results.len;
+     o.dirty_nodes.resize((p.nodes.len + 63) / 64, 0);
+     o.dirty_facts.resize((o.facts.len + 63) / 64, 0);
+-    var fallbacks = 0;
++    var fallbacks = 0; var disrupted = false;
+     // Replay in symbol order, including the writes made by serial fallbacks.
+     for b in 0..buckets {
+         let first = b * functions.len / buckets;
+@@ -4258,9 +4262,10 @@
+             let function = functions[first + i];
+             if (o.function_states[function] & OPT_DONE) != 0 { continue; }
+             let result: const OptBodyResult& = results[b].functions[i];
+-            if !dispatched || result.needs_serial ||
++            if disrupted || !dispatched || result.needs_serial ||
+                opt_body_changed(o.dirty_nodes[..], o.dirty_facts[..], results[b].reads, result.read_first, result.read_end) {
+                 opt_function(p, o, function);
++                if o.inline_calls { disrupted = true; }
+                 fallbacks++;
+                 continue;
+             }
+@@ -4271,6 +4276,16 @@
+                 if key >= 0 { opt_body_store(p, o, key, patch.value); }
+                 else if (key & 1) == 0 { opt_body_set_literal(o, (-key - 2) / 2, patch.value.integer); }
+                 else { opt_mark_break(o, (-key - 3) / 2); }
++            }
++            if o.inline_calls {
++                let prev = o.current_function; let prev_slot = o.next_slot;
++                let old_index = o.has_index; let old_break = o.has_break;
++                o.current_function = function; o.next_slot = if function < o.first_free_slots.len { o.first_free_slots[function] } else { 0 };
++                o.has_index = (result.state & OPT_HAS_INDEX) != 0; o.has_break = (result.state & OPT_HAS_BREAK) != 0;
++                let old_nodes = p.nodes.len;
++                opt_tail_function(p, o, function);
++                if old_nodes != p.nodes.len || result.first != result.end { disrupted = true; }
++                o.current_function = prev; o.next_slot = prev_slot; o.has_index = old_index; o.has_break = old_break;
+             }
+             o.function_states[function] = (o.function_states[function] & ~OPT_ACTIVE) | result.state;
+             o.folded += result.folded; o.propagated += result.propagated;
+@@ -4365,7 +4380,12 @@
+     else { for node in reachable { opt_collect(p, collector, p.nodes[node].right); } }
+     for node in globals { opt_node(p, o, node, 0); }
+     if p.jobs > 1 && !inline_calls && reachable.len >= 64 { opt_body_parallel(p, o, reachable[..]); }
+-    else { for node in reachable { opt_function(p, o, node); } }
++    else if p.optimization >= 2 && p.jobs > 1 && reachable.len >= 256 {
++        var start = 0;
++        while start < reachable.len {
++            let end = min(reachable.len, start + 256); opt_body_parallel(p, o, reachable[start..end]); start = end;
++        }
++    } else { for node in reachable { opt_function(p, o, node); } }
+     if p.has_checked_checkfree && inline_calls { opt_remove_inlined_checkfree(p, count); }
+     if p.optimization >= 2 || p.has_checked_checkfree { opt_prove_bounds_program(p, o, count); }
+     life_refresh_named_results_for(p, o.inlined_blocks[..]);

@@ -1,0 +1,87 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -3,6 +3,7 @@
+ import checker_rendering;
+ import wasm;
+ import region_plan;
++import watch;
+
+ // Direct binary lowering of checked Goose. IDs are the only links between
+ // compiler tables; no table element is borrowed across recursive lowering.
+@@ -6250,6 +6251,56 @@
+         m.batch.maps_headers = f.publishes;
+     } else { m.region_functions[function_index].own = f.region_peak; }
+ }
++// Per-function register allocation products. Workers own disjoint preallocated
++// slices. Exact input equality includes control-flow events and encoded indices.
++struct WatchWbRow {
++    code: i64 = 0, size: i64 = 0, out: i64 = 0, result: i64 = 0,
++    locals: i64 = 0, local_count: i64 = 0, events: i64 = 0, event_count: i64 = 0,
++    params: i64 = 0, body_events: i64 = 0, prelude: i64 = 0,
++    measured: bool = false, reserved: bool = false, valid: bool = false, no_regions: bool = false,
++}
++var watch_wb_rows: WatchWbRow[>..] = [];
++var watch_wb_bytes: u8[>..] = [];
++var watch_wb_locals: i64[>..] = [];
++var watch_wb_events: WbEvent[>..] = [];
++fn watch_wb_prepare(count: i64) {
++    watch_wb_rows.resize(count, WatchWbRow {});
++    var bytes = watch_wb_bytes.len; var events = watch_wb_events.len; var locals = watch_wb_locals.len;
++    for i in 0..count {
++        let r: WatchWbRow& = watch_wb_rows[i];
++        if !r.measured || r.reserved { continue; }
++        if bytes + r.size + r.result + 12 * (events + r.event_count) + 8 * (locals + r.local_count) > 100663296 { continue; }
++        r.code = bytes; bytes += r.size; r.out = bytes; bytes += r.result;
++        r.events = events; events += r.event_count;
++        r.locals = locals; locals += r.local_count;
++        r.reserved = true;
++    }
++    watch_wb_bytes.resize(bytes, 0); watch_wb_locals.resize(locals, 0);
++    watch_wb_events.resize(events, WbEvent { start: 0, operand: 0, opcode: 0 });
++}
++fn watch_wb_emit(r: WatchWbRow&, s: CgEmitScratch&, params: i64, count: i64, prelude: i64, no_regions: bool) -> bool {
++    if !r.valid || s.code.len != r.size || s.locals.len != r.local_count || s.events.len != r.event_count ||
++       r.params != params || r.body_events != count || r.prelude != prelude || r.no_regions != no_regions { return false; }
++    if !same_bytes(s.code, watch_wb_bytes[r.code..r.code + r.size]) { return false; }
++    for x, i in s.locals { if x != watch_wb_locals[r.locals + i] { return false; } }
++    for e, i in s.events {
++        let old = watch_wb_events[r.events + i];
++        if e.start != old.start || e.opcode != old.opcode || e.operand != old.operand { return false; }
++    }
++    s.body.append(watch_wb_bytes[r.out..r.out + r.result]); return true;
++}
++fn watch_wb_store(r: WatchWbRow&, s: CgEmitScratch&, params: i64, count: i64, prelude: i64, no_regions: bool) {
++    if !r.reserved {
++        r.size = s.code.len; r.result = s.body.len; r.local_count = s.locals.len; r.event_count = s.events.len;
++        r.measured = true; return;
++    }
++    if s.code.len != r.size || s.body.len != r.result || s.locals.len != r.local_count || s.events.len != r.event_count { return; }
++    copy_from(watch_wb_bytes[r.code..r.code + r.size], s.code);
++    copy_from(watch_wb_bytes[r.out..r.out + r.result], s.body);
++    copy_from(watch_wb_events[r.events..r.events + r.event_count], s.events);
++    copy_from(watch_wb_locals[r.locals..r.locals + r.local_count], s.locals);
++    r.params = params; r.body_events = count; r.prelude = prelude; r.no_regions = no_regions; r.valid = true;
++}
+ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&) {
+     // Frame size includes literals and call snapshots discovered recursively.
+     // Emit the reservation only after that size has become final.
+@@ -6299,7 +6350,11 @@
+     scratch.code.append(scratch.body); scratch.body.clear();
+     if m.scalar { wb_compact_body(scratch.body, scratch.locals, scratch.code, f.params); }
+     else {
++        let eligible = watch_active && m.batch.active && m.batch.fixups_len == 0 && scratch.events.len >= 32;
++        let no_regions = m.regions_enabled && f.acquisitions == 0;
++        if eligible && watch_wb_emit(watch_wb_rows[f.function_index], scratch, f.params, body_event_count, prelude_bytes, no_regions) { return; }
+         wb_reuse_body(scratch.body, scratch.locals, scratch.code, f.params, scratch.events, body_event_count, prelude_bytes, m.regions_enabled && f.acquisitions == 0, scratch.reuse, m.batch.fixups[..m.batch.fixups_len]);
++        if eligible { watch_wb_store(watch_wb_rows[f.function_index], scratch, f.params, body_event_count, prelude_bytes, no_regions); }
+     }
+ }
+ fn cg_emit_array_helper(p: Program&, m: CgModule&, out: u8[>..]&, helper: i64) {
+@@ -9669,6 +9724,7 @@
+     var bodies: u8[>..] = []; var offsets: i64[>..] = [];
+     var plan: WasmBatchPlan[>..] = []; var total = WasmBatchCursor {};
+     cg_plan_wasm_batches(p, m, plan, total);
++    if watch_active { watch_wb_prepare(m.functions.len); }
+     // Reserve on main, including page commitment on fault-based runtimes.
+     // Workers write every result and each exported prefix before replay.
+     var records: WasmBodyResult[>..] = []; gp_grow_cg_body_results(records, m.functions.len);

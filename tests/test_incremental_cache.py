@@ -912,7 +912,8 @@ class IncrementalCache(unittest.TestCase):
             "    var e1: i64[>..<] = [1, 2]; let r1: i64& = e1[0]; acc += r1; e1.pop();\n",
             "    var e2: i64[>..<] = [1, 2]; var e2b: i64[>..<] = [3, 4]; let r2: i64& = e2[0]; acc += r2 + e2b[0]; e2.pop(); e2b.pop();\n",
         ]
-        for extra in edits:
+        previous_delta = self.work / "first-delta"
+        for revision, extra in enumerate(edits):
             write_prog(extra)
             rp = self.run_goose("gshr_main.goose", "-O0", "-o", str(out_plain))
             self.assertEqual(rp.returncode, 0, rp.stderr)
@@ -925,6 +926,16 @@ class IncrementalCache(unittest.TestCase):
             self.assertFalse(st["life_cache_hit"])
             self.assertGreater(st.get("life_isl_hits", 0), 0)
             self.assertEqual(out_cached.read_bytes(), out_plain.read_bytes())
+
+            if os.name == "posix":
+                current_delta, = self.cache.glob("is_*.isld")
+                if revision == 0:
+                    # Preserve the inode a concurrent reader opened before the next save.
+                    os.link(current_delta, previous_delta)
+                    first_bytes = previous_delta.read_bytes()
+                else:
+                    self.assertEqual(previous_delta.read_bytes(), first_bytes)
+                    self.assertNotEqual(current_delta.read_bytes(), first_bytes)
 
         delta_files = list(self.cache.glob("is_*.isld"))
         self.assertEqual(len(delta_files), 1, "structural edits with unchanged globals should emit a delta .isld")

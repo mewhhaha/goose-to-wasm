@@ -1,0 +1,51 @@
+--- a/selfhost/model.goose
++++ b/selfhost/model.goose
+@@ -739,7 +739,8 @@
+ let F_VALUE_USED: i64 = 1152921504606846976;
+
+ fn mark_located_functions(p: Program&, mark_values: bool = false) -> bool {
+-    var candidates = false;
++    var candidates: i32[>..] = [];
++    var visit_values = mark_values;
+     var roots: i64[>..] = [];
+     for id in 0..p.nodes.len {
+         let n: const Node& = p.nodes[id];
+@@ -747,10 +748,16 @@
+         p.nodes[id].flags &= ~(F_LOCATED | F_VALUE_USED);
+         if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED {
+             roots.push(n.right);
+-            if library_node(p, id) || (n.flags & F_EXTERN) != 0 && location_extern(p, id) { candidates = true; }
+-        }
+-    }
+-    if !candidates && !mark_values { return false; }
++            let library = library_node(p, id);
++            let located_extern = (n.flags & F_EXTERN) != 0 && location_extern(p, id);
++            if library || located_extern { visit_values = true; }
++            if (n.flags & (F_EXPORT | F_THREAD)) == 0 && id != p.entry {
++                let located = if (n.flags & F_EXTERN) != 0 { located_extern } else { library };
++                if located { candidates.push(id as i32); }
++            }
++        }
++    }
++    if !visit_values { return false; }
+     for s_id in 0..p.symbols.len {
+         let s: const Symbol& = p.symbols[s_id];
+         if (s.flags & S_GLOBAL) != 0 && s.node >= 0 { roots.push(p.nodes[s.node].right); }
+@@ -782,15 +789,9 @@
+             if n.third >= 0 { work.push(n.third); }
+         }
+     }
+-    if !candidates { return false; }
+     var located = false;
+-    for id in 0..p.nodes.len {
+-        let n: const Node& = p.nodes[id];
+-        if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
+-        if (n.flags & (F_CHECKED | F_GENERIC | F_VALUE_USED)) != F_CHECKED { continue; }
+-        if (n.flags & (F_EXPORT | F_THREAD)) != 0 || id == p.entry { continue; }
+-        if (n.flags & F_EXTERN) != 0 { if !location_extern(p, id) { continue; } }
+-        else if !library_node(p, id) { continue; }
++    for id in candidates {
++        if (p.nodes[id].flags & F_VALUE_USED) != 0 { continue; }
+         p.nodes[id].flags |= F_LOCATED; located = true;
+     }
+     return located;

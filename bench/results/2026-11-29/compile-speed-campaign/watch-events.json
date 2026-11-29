@@ -1,0 +1,153 @@
+{
+  "compilers": [
+    {
+      "path": "/home/mewhhaha/src/goose-to-wasm/build/qualify-campaign-watch-host/bootstrap/bin/goosew",
+      "sha256": "22871776d1f1e82015a67af5efa475ee294a7b33bf0ecd221faf918d649d9ff8"
+    },
+    {
+      "path": "/home/mewhhaha/src/goose-to-wasm/build/qualify-native-watch/bootstrap/bin/goosew",
+      "sha256": "72d856cfec33deba247bfdb30922e7cca2c0dbbb485c0b2b4e09f1aaf68572d4"
+    }
+  ],
+  "source": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "jobs": 8,
+  "load_start": [
+    19.66357421875,
+    26.71435546875,
+    24.2021484375
+  ],
+  "rows": [
+    {
+      "round": 0,
+      "variant": 0,
+      "subscriptions": 0,
+      "pause_ms": 120.0,
+      "ms": 660.3133809985593,
+      "first_read_ms": 97.03311900375411,
+      "wasm": "16bd4e3443ce2df54d1647062b79cd8c34590ab4a01ad70e86ce7669aef86c2c"
+    },
+    {
+      "round": 0,
+      "variant": 1,
+      "subscriptions": 173,
+      "pause_ms": 120.0,
+      "ms": 557.0676899515092,
+      "first_read_ms": 3.631876956205815,
+      "wasm": "16bd4e3443ce2df54d1647062b79cd8c34590ab4a01ad70e86ce7669aef86c2c"
+    },
+    {
+      "round": 1,
+      "variant": 1,
+      "subscriptions": 173,
+      "pause_ms": 139.0,
+      "ms": 575.2734440029599,
+      "first_read_ms": 4.613110970240086,
+      "wasm": "6f54b0103fef48269566d54434d239e714425eb9b5efba634df6d5d2d97dad30"
+    },
+    {
+      "round": 1,
+      "variant": 0,
+      "subscriptions": 0,
+      "pause_ms": 139.0,
+      "ms": 732.429671974387,
+      "first_read_ms": 77.98814895795658,
+      "wasm": "6f54b0103fef48269566d54434d239e714425eb9b5efba634df6d5d2d97dad30"
+    },
+    {
+      "round": 2,
+      "variant": 0,
+      "subscriptions": 0,
+      "pause_ms": 158.0,
+      "ms": 594.8672280064784,
+      "first_read_ms": 65.35597803303972,
+      "wasm": "b60576522115d3ae35052d4c99844ce2da76eedc99049aa53d0134644bb84034"
+    },
+    {
+      "round": 2,
+      "variant": 1,
+      "subscriptions": 173,
+      "pause_ms": 158.0,
+      "ms": 540.5788980424404,
+      "first_read_ms": 4.558181040920317,
+      "wasm": "b60576522115d3ae35052d4c99844ce2da76eedc99049aa53d0134644bb84034"
+    },
+    {
+      "round": 3,
+      "variant": 1,
+      "subscriptions": 173,
+      "pause_ms": 177.0,
+      "ms": 518.762065039482,
+      "first_read_ms": 3.8898049970157444,
+      "wasm": "106f0e6c820b275e66c828b3d608344e724fcbcac190d2d00ec0a434762e87a0"
+    },
+    {
+      "round": 3,
+      "variant": 0,
+      "subscriptions": 0,
+      "pause_ms": 177.0,
+      "ms": 566.5877020219341,
+      "first_read_ms": 40.02595698693767,
+      "wasm": "106f0e6c820b275e66c828b3d608344e724fcbcac190d2d00ec0a434762e87a0"
+    },
+    {
+      "round": 4,
+      "variant": 0,
+      "subscriptions": 0,
+      "pause_ms": 196.0,
+      "ms": 534.243525005877,
+      "first_read_ms": 19.772084953729063,
+      "wasm": "9ab7b563a2b3ad544c38f60d0c30973fcfe082726490f9b813602fed84e534dd"
+    },
+    {
+      "round": 4,
+      "variant": 1,
+      "subscriptions": 173,
+      "pause_ms": 196.0,
+      "ms": 537.0455660158768,
+      "first_read_ms": 4.920409002806991,
+      "wasm": "9ab7b563a2b3ad544c38f60d0c30973fcfe082726490f9b813602fed84e534dd"
+    },
+    {
+      "round": 5,
+      "variant": 1,
+      "subscriptions": 173,
+      "pause_ms": 215.0,
+      "ms": 503.62560601206496,
+      "first_read_ms": 3.362768969964236,
+      "wasm": "160bd74a670376d02e8cdc939de0989d9c4bb31e3a58b3f9cb558b6b8b5dafd8"
+    },
+    {
+      "round": 5,
+      "variant": 0,
+      "subscriptions": 0,
+      "pause_ms": 215.0,
+      "ms": 466.608278977219,
+      "first_read_ms": 0.4678869736380875,
+      "wasm": "160bd74a670376d02e8cdc939de0989d9c4bb31e3a58b3f9cb558b6b8b5dafd8"
+    },
+    {
+      "round": 6,
+      "variant": 0,
+      "subscriptions": 0,
+      "pause_ms": 134.0,
+      "ms": 555.0800579949282,
+      "first_read_ms": 81.9794510025531,
+      "wasm": "4242b4170ee47c0c086965df970dc3113c4ac2c33686edad2497673a124c147b"
+    },
+    {
+      "round": 6,
+      "variant": 1,
+      "subscriptions": 173,
+      "pause_ms": 134.0,
+      "ms": 515.317669021897,
+      "first_read_ms": 4.042984044644982,
+      "wasm": "4242b4170ee47c0c086965df970dc3113c4ac2c33686edad2497673a124c147b"
+    }
+  ],
+  "load_end": [
+    14.33544921875,
+    23.5869140625,
+    23.32666015625
+  ]
+}

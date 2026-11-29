@@ -1,0 +1,81 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -14768,6 +14768,61 @@
+     p.type_holds[ty] |= bit << (shift as u8);
+     return answer;
+ }
++// A canonical aggregate holds references when any path through its fields or
++// array element reaches a slice or an ordinary reference. Propagate once
++// over the reverse type edges, including cycles.
++var watch_hold_edges: i32[>..] = [];
++var watch_hold_answers: u8[>..] = [];
++fn life_prepare_type_holds(p: Program&, l: Lifetimes&, holds: u8[>..]&) {
++    var graph: i32[>..] = [];
++    var queue: i32[>..] = [];
++    holds.resize(p.types.len, 0);
++    for t, id in p.types {
++        if l.type_exact_canon[id] == id {
++            if t.kind == TY_SLICE || t.kind == TY_REF && t.length_storage < 0 {
++                holds[id] = 1; queue.push(id as i32); graph.push(-2);
++            } else if t.kind == TY_ARRAY && t.element >= 0 { graph.push(l.type_exact_canon[t.element]); }
++            else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE {
++                var field = t.first;
++                while field >= 0 {
++                    let ft = p.nodes[field].type_id;
++                    if ft >= 0 { graph.push(l.type_exact_canon[ft]); }
++                    field = p.nodes[field].next;
++                }
++            }
++        }
++        graph.push(-1);
++    }
++    let resident = cache_watch_active() && graph.len <= 2000000;
++    if resident && graph.len == watch_hold_edges.len && holds.len == watch_hold_answers.len {
++        var same = true;
++        for v, i in graph { if v != watch_hold_edges[i] { same = false; break; } }
++        if same { copy_from(holds[..], watch_hold_answers[..]); return; }
++    }
++    var heads: i32[>..] = []; heads.resize(p.types.len, -1);
++    var parents: i32[>..] = []; var next: i32[>..] = [];
++    var owner: i32 = 0;
++    for child in graph {
++        if child == -1 { owner++; }
++        else if child >= 0 {
++            let prev = heads[child]; heads[child] = next.len as i32;
++            next.push(prev); parents.push(owner);
++        }
++    }
++    var at = 0;
++    while at < queue.len {
++        var edge = heads[queue[at]]; at++;
++        while edge >= 0 {
++            let parent = parents[edge];
++            if holds[parent] == 0 { holds[parent] = 1; queue.push(parent); }
++            edge = next[edge];
++        }
++    }
++    if resident {
++        watch_hold_edges.clear(); watch_hold_edges.append(graph);
++        watch_hold_answers.clear(); watch_hold_answers.append(holds);
++    }
++}
+ fn life_prepare_nodes(p: Program&, l: Lifetimes&, full: bool, all_fns: i64[>..]&, fn_has_nested_out: u8[>..]&) -> bool {
+     let type_count = p.types.len;
+     while p.type_holds.len < type_count { p.type_holds.push(0); }
+@@ -14817,6 +14872,7 @@
+         l.type_exact_canon[id] = found as i32;
+     }
+     l.contains_seen.clear(); l.contains_seen.resize(type_count, 0); l.contains_seen_gen = 0;
++    var prepared_holds: u8[>..] = []; life_prepare_type_holds(p, l, prepared_holds);
+     l.type_flags.clear(); l.type_flags.resize(type_count, 0);
+     for id in 0..type_count {
+         let t: const Type& = p.types[id];
+@@ -14848,7 +14904,7 @@
+         }
+         let canon = l.type_exact_canon[id] as i64;
+         var f: u8 = 0;
+-        let holds = if canon < id { (l.type_flags[canon] & TF_L_HOLDS) != 0 } else { life_holds_fast(p, l, id) };
++        let holds = prepared_holds[canon] != 0;
+         var same_extra = false;
+         if canon < id {
+             let ct: const Type& = p.types[canon];

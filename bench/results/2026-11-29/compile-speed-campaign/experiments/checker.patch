@@ -1,0 +1,161 @@
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -8923,7 +8923,7 @@
+             if t.element == element && t.count == size.integer { ty = candidate as i64; break; }
+         }
+     }
+-    if ty < 0 || !ctx.value_types[ty] { return -1; }
++    if ty < 0 || ty >= ctx.value_types.len || !ctx.value_types[ty] { return -1; }
+     if !check_body_patch(out, id, CheckBodyUpdate { type_id: ty as i32, symbol: symbol as i32 }) { return -1; }
+     return ty;
+ }
+@@ -8953,7 +8953,7 @@
+     if symbol < 0 { return false; }
+     let s: const Symbol& = ctx.symbols[symbol];
+     if s.owner != out.function_node || (s.flags & (S_PARAMETER | S_LITERAL)) != S_PARAMETER ||
+-        s.type_id < 0 || !ctx.value_types[s.type_id] { return false; }
++        s.type_id < 0 || s.type_id >= ctx.value_types.len || !ctx.value_types[s.type_id] { return false; }
+     patch.type_id = s.type_id as i32;
+     return true;
+ }
+@@ -9018,7 +9018,7 @@
+     let symbol = check_body_name(ctx, out, state, name.token, S_FUNCTION);
+     if symbol < 0 { return -1; }
+     let s: const Symbol& = ctx.symbols[symbol];
+-    if (s.flags & S_FUNCTION) == 0 || s.next >= 0 || s.node < 0 || ctx.functions[symbol] == -1 { return -1; }
++    if (s.flags & S_FUNCTION) == 0 || s.next >= 0 || s.node < 0 || symbol >= ctx.functions.len || ctx.functions[symbol] == -1 { return -1; }
+     var formal = ctx.nodes[s.node].first; var actual = n.first; var last = -1;
+     while actual >= 0 && formal >= 0 {
+         let ty = check_body_expr(ctx, out, state, actual, -1);
+@@ -9417,9 +9417,10 @@
+ struct WatchBodyPatch { bits: i32, type_id: i32, param: i32, aux: i32, flags: i64 }
+ struct WatchBodyRow {
+     body_slot: i64, patch: i64, count: i64, event: i64, events: i64, result: i64,
+-    first_step: i64, scopes: i64, returns: bool,
++    first_step: i64, scopes: i64, locals: i64, returns: bool,
+ }
+ var watch_body_slots: i32[>..] = [];
++var watch_serial_miss: bool[>..] = [];
+ var watch_body_rows: WatchBodyRow[>..] = [];
+ var watch_body_patches: WatchBodyPatch[>..] = [];
+ var watch_body_events: CheckBodyEvent[>..] = [];
+@@ -9437,7 +9438,7 @@
+ }
+
+ fn watch_save_typed(p: Program&, c: Checker&, b: const CheckBodyBatch&) {
+-    if b.status != CHECK_BODY_PENDING || !b.installable || b.local_count > 0 || b.reloc_count == 0 { return; }
++    if b.status != CHECK_BODY_PENDING || !b.installable || b.reloc_count == 0 { return; }
+     let slot = watch_syntax_slot(p, b.function_node);
+     if slot < 0 || slot < watch_body_slots.len && watch_body_slots[slot] >= 0 { return; }
+     let f = p.nodes[b.function_node];
+@@ -9449,13 +9450,16 @@
+         if !watch_body_syntax(p, b.base + offset, body_slot + offset) { watch_body_patches.resize(start); return; }
+         let n: const Node& = p.nodes[b.base + offset];
+         var param: i32 = -1;
+-        if n.kind == N_NAME {
++        if (r.bits & CHECK_BODY_LAST_WRITTEN) != 0 { watch_body_patches.resize(start); return; }
++        if n.kind == N_NAME && check_body_local_symbol(r.bits as i64) == 0 {
+             var at = f.first; var pos = 0;
+             while at >= 0 && p.nodes[at].symbol != n.symbol { at = p.nodes[at].next; pos++; }
+             if at < 0 { watch_body_patches.resize(start); return; }
+             param = pos as i32;
+         } else if n.kind == N_RETURN { param = -2; }
+-        else if n.kind != N_BLOCK && n.kind != N_INTEGER && n.kind != N_FLOAT && n.kind != N_BOOL &&
++        else if n.kind != N_NAME && n.kind != N_VARIABLE && n.kind != N_ASSIGN && n.kind != N_EXPR_STMT &&
++                n.kind != N_IF && !(n.kind == N_TYPE_NAME && n.symbol < 0 && check_body_scalar(n.type_id)) &&
++                n.kind != N_BLOCK && n.kind != N_INTEGER && n.kind != N_FLOAT && n.kind != N_BOOL &&
+                 n.kind != N_UNARY && n.kind != N_BINARY && n.kind != N_EMPTY {
+             watch_body_patches.resize(start); return;
+         }
+@@ -9469,7 +9473,7 @@
+     if watch_body_slots.len <= slot { watch_body_slots.resize(slot + 1, -1); }
+     watch_body_slots[slot] = watch_body_rows.len as i32;
+     watch_body_rows.push(WatchBodyRow { body_slot: body_slot, patch: start, count: b.reloc_count, event: event, events: b.event_count,
+-        result: p.types[f.type_id].element, first_step: b.first_step, scopes: b.scope_count, returns: b.returns });
++        result: p.types[f.type_id].element, first_step: b.first_step, scopes: b.scope_count, locals: b.local_count, returns: b.returns });
+ }
+
+ fn watch_restore_typed(p: Program&, c: Checker&, b: CheckBodyBatch&) {
+@@ -9507,7 +9511,7 @@
+         var copy = e; copy.node += b.base as i32; c.batch_events[b.event_at + i] = copy;
+     }
+     b.reloc_count = row.count; b.event_count = row.events; b.first_step = row.first_step;
+-    b.scope_count = row.scopes; b.installable = true; b.returns = row.returns;
++    b.scope_count = row.scopes; b.local_count = row.locals; b.installable = true; b.returns = row.returns;
+     b.status = CHECK_BODY_PENDING; watch_reused_bodies++;
+ }
+
+@@ -9994,6 +9998,54 @@
+     line.push(10); write_stderr(line);
+ }
+
++// Replay a closed scalar body when the normal checker reaches the declaration.
++// Unsupported syntax and bindings fall back before any semantic writes escape.
++fn watch_check_serial(p: Program&, c: Checker&, id: i64) -> bool {
++    if !watch_active || !check_body_candidate(p, id) || !check_body_signature(p, id) ||
++       p.diagnostics.len > 0 || p.nodes[id].symbol < 0 || p.symbols[p.nodes[id].symbol].owner >= 0 { return false; }
++    let slot = watch_syntax_slot(p, id);
++    if slot < 0 || slot < watch_serial_miss.len && watch_serial_miss[slot] { return false; }
++    let base = p.nodes[id].right as i64;
++    var cap = p.nodes[base].last - base + 32;
++    if cap < 32 { cap = 32; }
++    if cap > CHECK_BODY_WINDOW { cap = CHECK_BODY_WINDOW; }
++    if cap > p.nodes.len - base { cap = p.nodes.len - base; }
++    let r = c.batch_relocs.len; let e = c.batch_events.len; let ev = cap / 3 + 8;
++    c.batch_relocs.resize(r + cap, CheckBodyReloc {}); gp_grow_check_events(c.batch_events, e + ev);
++    var b = CheckBodyBatch { base: base, function_node: id, node_cap: cap, event_cap: ev, reloc_at: r, event_at: e };
++    watch_restore_typed(p, c, b);
++    if b.status != CHECK_BODY_PENDING {
++        var valid: bool[13] = [false; 13];
++        valid[TYPE_I64] = true; valid[TYPE_BOOL] = true; valid[TYPE_F64] = true;
++        var scratch: i32[1024] = [0; 1024];
++        let empty = c.batch_index[..0];
++        let ctx = CheckBatchCtx { program: p, elem_bad: valid[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..],
++            tokens: p.tokens[..], text: p.text[..], scopes: c.scopes[..], names: c.name_table[..], link_scopes: c.link_scopes[..],
++            hashes: c.name_hashes[..], functions: empty, fixed_arrays: empty, value_types: valid[..],
++            install_batches: c.batch_out[..0], install_pending: empty };
++        var work = CheckBatchOut { function_node: id, base: base, relocs: c.batch_relocs[r..], events: c.batch_events[e..],
++            scratch: scratch[..], apply_nodes: p.nodes[base..base + cap], tables: CheckInstallTables { scopes: c.scopes[..0],
++            symbols: p.symbols[..0], variables: c.variables[..0], variable_lookup: c.variable_lookup[..0] }, batches: c.batch_out[..0] };
++        var state = CheckBodyState {};
++        if check_body_expr(ctx, work, state, base, TYPE_VOID) >= 0 && (!state.reachable || p.types[p.nodes[id].type_id].element == TYPE_VOID) {
++            b.status = CHECK_BODY_PENDING; b.reloc_count = work.reloc_count; b.event_count = work.event_count;
++            b.scope_count = work.scope_count; b.local_count = work.local_count; b.returns = state.returns;
++            b.first_step = work.first_step; b.installable = work.installable;
++            watch_save_typed(p, c, b);
++        }
++        check_body_rollback(work.apply_nodes, work.relocs[..work.reloc_count]);
++        b.status = CHECK_BODY_FALLBACK; watch_restore_typed(p, c, b);
++        if b.status != CHECK_BODY_PENDING {
++            if slot >= watch_serial_miss.len { watch_serial_miss.resize(slot + 1, false); }
++            watch_serial_miss[slot] = true;
++            c.batch_relocs.resize(r); c.batch_events.resize(e); return false;
++        }
++    }
++    let index = c.batch_out.len; c.batch_out.push(b);
++    check_body_commit(p, c, id, index); check_body_flush(p, c);
++    c.batch_out.resize(index); c.batch_relocs.resize(r); c.batch_events.resize(e); return true;
++}
++
+ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
+     if function_node < 0 { return; }
+     parse_deferred_body(p, function_node);
+@@ -10027,6 +10079,7 @@
+     }
+     check_body_flush(p, c);
+     check_function_syntax(p, c, function_node);
++    if watch_check_serial(p, c, function_node) { return; }
+     let mark = check_flow_mark(c); let exit_start = c.exit_work.len; let effect_start = c.effects.len;
+     let saved_scope = c.scope; let saved_function = c.function_node; let saved_result = c.result_type;
+     let saved_slot = c.next_slot; let saved_reachable = c.reachable; let saved_returns = c.returns; let saved_defaults = c.default_fields;
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -875,7 +875,7 @@
+         if watch_text.len > watch_probe_bytes.len * 3 + 1048576 {
+             watch_modules.clear(); watch_tokens.clear(); watch_nodes.clear(); watch_text.clear();
+             watch_spellings.clear(); watch_spelling_index.clear(); watch_next_ident.clear();
+-            watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
++            watch_serial_miss.clear(); watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
+         }
+     }
+ }

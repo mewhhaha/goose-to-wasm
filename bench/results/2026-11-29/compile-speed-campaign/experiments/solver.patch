@@ -1,0 +1,110 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -28,6 +28,7 @@
+ // owners: the functions that own the captured bindings it names, a span of
+ // body_owners, each once. named: those bindings themselves, a span of
+ // body_captures, sorted, each once. global_inputs caches the reachable frame-zero cells.
++struct LifeFormalOp { expected: i32, roots: i32 }
+ struct LifeBody { start: i64, captures: bool = false, globals: i64 = 0, global_count: i64 = 0, calls: i64 = 0, call_count: i64 = 0, seen: i64 = 0, owners: i64 = 0, owner_count: i64 = 0, named: i64 = 0, named_count: i64 = 0, global_inputs: LifeCaptureSpan = LifeCaptureSpan {}, trans_globals: i64 = 0, trans_global_count: i64 = -1, glob_bits_at: i32 = -1 }
+ // class_frame, class_index: for a class root, the class-keyed frame it
+ // belongs to and its class there (life_classify, life_class_new);
+@@ -565,6 +566,7 @@
+     chk_saw_unsealed: bool = false, in_class_check: bool = false, chk_dep_overflow: bool = false, chk_island: i64 = -1,
+     held_own_memo: LifeHeldOwn[>..]&, held_own_recorded: i64 = 0,
+     type_exact_canon: i32[>..]&,
++    formal_start: i32[>..]&, formal_ops: LifeFormalOp[>..]&,
+     node_body: i32[>..]&, span_slots: LifeSpanSlot[>..]&, span_count: i64 = 0, body_work: i64[>..]&, body_reached: i64[>..]&,
+     local_holder_bits: u64[>..]&, local_holder_words: u64[>..]&,
+     contains_seen: i32[>..]&, contains_seen_gen: i32 = 0,
+@@ -8310,15 +8312,41 @@
+     var c = LifeClasses { sets: l.map_entries.len, depths: l.map_depths.len, serial: l.classify_serial };
+     l.key_scratch.clear(); l.class_scratch.clear();
+     l.key_scratch.push(function_node); l.key_scratch.push(selected_result);
+-    var input = arguments; var formal = p.nodes[function_node].first;
+-    while formal >= 0 {
+-        var value = LifeValue {};
+-        var reached: i64 = -1;
+-        if input >= 0 { reached = l.items[input].value.reached; value = life_coerce(p, l, l.items[input].value, p.nodes[formal].type_id); input = l.items[input].next; }
+-        let set = life_fold(l, life_value_roots(p, value)); var kind = 0;
+-        if set != 0 && l.sets[set].count > 0 { kind = 2; if life_is_ref(p, value.type_id) { kind = 1; } }
+-        l.key_scratch.push(kind); if kind != 0 { life_classify_set(l, c, set, reached); }
+-        formal = p.nodes[formal].next;
++    // The checked parameter list is immutable for this analysis. Lower its
++    // non-converting root projections once, in parameter order.
++    let sym = p.nodes[function_node].symbol;
++    if l.formal_start.len <= sym { l.formal_start.resize(sym + 1, -1); }
++    var op = l.formal_start[sym] as i64;
++    if op < 0 {
++        op = l.formal_ops.len; l.formal_start[sym] = op as i32;
++        var formal = p.nodes[function_node].first;
++        while formal >= 0 {
++            let ty = p.nodes[formal].type_id;
++            let roots = if ty >= 0 && p.types[ty].kind == TY_REF && p.types[ty].length_storage >= 0 { 0 }
++                        else if life_is_ref(p, ty) { 1 } else { 2 };
++            l.formal_ops.push(LifeFormalOp { expected: ty, roots: roots as i32 });
++            formal = p.nodes[formal].next;
++        }
++        l.formal_ops.push(LifeFormalOp { expected: -1, roots: -1 });
++    }
++    var input = arguments;
++    while l.formal_ops[op].roots >= 0 {
++        let step = l.formal_ops[op]; op++;
++        var reached: i64 = -1; var set: i64 = 0; var kind: i64 = 0;
++        if input >= 0 {
++            let arg = l.items[input].value; input = l.items[input].next;
++            reached = arg.reached;
++            if arg.type_id == step.expected && (step.roots != 2 || arg.contents == 0) {
++                if step.roots == 1 { set = arg.refs; kind = 1; }
++            } else {
++                let value = life_coerce(p, l, arg, step.expected);
++                set = life_value_roots(p, value);
++                kind = if life_is_ref(p, value.type_id) { 1 } else { 2 };
++            }
++        }
++        if set != 0 { set = life_fold(l, set); }
++        if set == 0 || l.sets[set].count == 0 { l.key_scratch.push(0); }
++        else { l.key_scratch.push(kind); life_classify_set(l, c, set, reached); }
+     }
+     if receiver_sensitive {
+         var kind = 4; if destination == 0 || l.sets[destination].count == 0 { kind = 0; }
+@@ -12349,6 +12377,16 @@
+ }
+ // Stop at an analysis root if a class frame or a dynamic replacement needs
+ // the earlier read history. A full retry starts with fresh lifetime arenas.
++fn life_schedule_changed_frames(l: Lifetimes&) {
++    for f, frame in l.frames {
++        if !f.dep_valid || f.cached_isl_rec >= 0 { continue; }
++        for i in f.dep_callees_first..f.dep_callees_first + f.dep_callees_count {
++            if l.frames[l.dep_callees[i]].dep_change_stamp != l.dep_callee_stamps[i] {
++                l.frames[frame].dep_dirty_pass = l.pass; break;
++            }
++        }
++    }
++}
+ fn life_check_roots(p: Program&, l: Lifetimes&, standalone: const LifeStandalone[:], omit_reads: bool) -> bool {
+     for symbol in p.symbols {
+         if (symbol.flags & S_GLOBAL) != 0 && symbol.node >= 0 && p.nodes[symbol.node].kind == N_VARIABLE {
+@@ -20270,6 +20308,7 @@
+     var type_flags: u8[>..] = []; var sym_flags: u8[>..] = []; var node_flags: u8[>..] = []; var scope_has_cell: u8[>..] = []; var hold_flags: u8[>..] = [];
+     var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = [];
+     var held_own_memo: LifeHeldOwn[>..] = []; var type_exact_canon: i32[>..] = [];
++    var formal_start: i32[>..] = []; var formal_ops: LifeFormalOp[>..] = [];
+     var node_body: i32[>..] = []; var span_slots: LifeSpanSlot[>..] = []; var body_work: i64[>..] = []; var body_reached: i64[>..] = [];
+     var local_holder_bits: u64[>..] = []; var local_holder_words: u64[>..] = [];
+     var contains_seen: i32[>..] = []; var outer_type_seen: i32[>..] = [];
+@@ -20368,6 +20407,7 @@
+         map_entries: map_entries, map_depths: map_depths, key_scratch: key_scratch, class_scratch: class_scratch, assumes: assumes, assume_slots: assume_slots, map_memo: map_memo, type_work: type_work, call_sigs: call_sigs, call_sig_slots: call_sig_slots, call_sig_data: call_sig_data, body_owners: body_owners, body_captures: body_captures, contained: contained, typed_slots: typed_slots, type_canon: type_canon, global_types: global_types, refers: refers, referable: referable, store_wakes: store_wakes,
+         full_reads: full, root_live_stamps: root_live_stamps, chk_dep_roots: chk_dep_roots, chk_dep_stack: chk_dep_stack,
+         held_own_memo: held_own_memo, type_exact_canon: type_exact_canon,
++        formal_start: formal_start, formal_ops: formal_ops,
+         node_body: node_body, span_slots: span_slots, body_work: body_work, body_reached: body_reached,
+         local_holder_bits: local_holder_bits, local_holder_words: local_holder_words,
+         contains_seen: contains_seen, outer_type_seen: outer_type_seen,
+@@ -20461,6 +20501,7 @@
+     var reclaim_at: i64 = 28000000;
+     loop {
+         l.pass += 1;
++        if l.pass >= 4 { life_schedule_changed_frames(l); }
+         let before = l.revision; let frames_before = l.frames.len;
+         l.store_changes = 0; store_wakes.clear();
+         if l.watch_stores { life_save_round(l, checkpoint); }

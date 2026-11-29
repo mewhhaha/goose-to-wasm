@@ -27,3 +27,13 @@ Watch retains one representative and an occurrence list per distinct identifier 
 A FIFO passed to `goose-wtime-aot --module-list` lets one host process run successive modules, with a fresh guest store for every request. Over five alternating sequences the host took **209.6 → 191.8 ms** after a scalar edit and **219.2 → 196.5 ms** after a structural edit, including compiling and executing Blot2 to build Fibonacci. Engine compilation took 58.6 → 39.8 ms and 67.3 → 49.4 ms respectively. The same host executable and optimization settings were used in both modes. Each sequence primed its own incremental cache. Every output matched. Resident wall time includes FIFO submission and polling the timing record at 0.5 ms intervals. [Host benchmark](host.py) · [Raw measurements](host-session.json) · [Qualification](qualification-watch-host.json)
 
 ![Fresh and resident host wall times](host-session.svg)
+
+## Editor saves on Linux
+
+The native compiler registers inotify watches before checking the recorded import and source probes. Both a filesystem event and the 100 ms timeout trigger content verification. The timeout covers missed notifications, unavailable watches, and changes on remote mounts. A source file replaced while the subscriptions are being installed is checked on the first scan.
+
+In seven alternating Blot2 editor-save pairs the first read of the edited file moved from **65.4 to 4.0 ms**. The new Wasm output was ready in **537 ms**, versus **567 ms** with polling. Each watcher received edits by atomic rename at different offsets in the polling period. An independent inotify observer recorded the first open of the edited source. Each build matched fresh Wasm and diagnostics. On a busier five-pair run, first reads took 39.7 and 11.8 ms, and complete rebuilds took 624 and 769 ms. [Benchmark](notify.py) · [Seven pairs](watch-events.json) · [Five pairs under load](watch-events-loaded.json)
+
+The native compiler also publishes lifetime summaries and delta logs by writing a temporary file and renaming it. A reader holding the previous file continues to see the complete previous revision. Portable Wasm continues verifying the cache checksum when it reads. The qualification passed bootstrap fixed point, both Wasm contract suites, split-unit native conformance, 54 native checks, and 198 unit tests. Two of 10,061 equivalence cases changed, both generated C for the compiler itself, which now calls the notification and atomic-write helpers. Program outputs and diagnostics matched across the suite. [Qualification](qualification-watch-events.json)
+
+The separate checker, solver, and backend experiments and their patches are in the [experiment report](experiments/README.md).

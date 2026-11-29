@@ -1,0 +1,35 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -2174,7 +2174,7 @@
+     let e2: const LifeList2Slot& = l.list2_l1[s2];
+     if e2.set >= 0 && e2.key == key32 && life_alt_same(e2.a0, a0) && life_alt_same(e2.a1, a1) { return e2.set as i64; }
+     let pair: LifeAlt[2] = [a0, a1];
+-    return life_intern_list(l, pair[..]);
++    return life_intern_list_miss(l, pair[..], key);
+ }
+ fn life_intern_list(l: Lifetimes&, alts: const LifeAlt[:]) -> i64 {
+     let count = alts.len;
+@@ -2199,6 +2199,10 @@
+             if same { return e1.set; }
+         }
+     }
++    return life_intern_list_miss(l, alts, key);
++}
++fn life_intern_list_miss(l: Lifetimes&, alts: const LifeAlt[:], key: i64) -> i64 {
++    let count = alts.len; let count32 = count as i32; let key32 = (key & 0x7fffffff) as i32;
+     if 2 * (l.list_count + 1) > l.list_slots.len { life_list_rehash(l); }
+     let mask = l.list_slots.len - 1; var slot = key & mask;
+     loop {
+@@ -8650,8 +8654,11 @@
+     return result;
+ }
+ // stored: 1 for the places of a store of references (life_can_take), else 0.
+-fn life_map_set(p: Program&, l: Lifetimes&, set: i64, m: const LifeMap&, stored: i64 = 0) -> i64 {
++inline fn life_map_set(p: Program&, l: Lifetimes&, set: i64, m: const LifeMap&, stored: i64 = 0) -> i64 {
+     if set == 0 || m.count == 0 || (l.sets[set].flags & 1) != 0 { return set; }
++    return life_map_dynamic_set(p, l, set, m, stored);
++}
++fn life_map_dynamic_set(p: Program&, l: Lifetimes&, set: i64, m: const LifeMap&, stored: i64) -> i64 {
+     if l.sets[set].count == 1 {
+         let x = l.alts[l.sets[set].first as i64];
+         let k = (x.root as i64) - m.classes;

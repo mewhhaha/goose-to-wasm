@@ -100,7 +100,7 @@ See [docs/GUIDE.md](docs/GUIDE.md) for `--cache-dir`, `--jobs`, `--wasm-memory64
 
 ### Local development commands
 
-Build the development compiler with `python3 scripts/bootstrap.py --verify`. When editing Goose, `--watch` keeps one compiler process alive and retries after errors. It observes imported modules, missing import candidates and embedded files. The default watch cache is `.goosew-cache` in the working directory.
+Build the development compiler with `python3 scripts/bootstrap.py --verify`. When editing Goose, `--watch` keeps one compiler process alive and retries after errors. It observes imported modules, missing import candidates and embedded files. Native Linux builds subscribe to filesystem changes and also rescan file contents every 100 ms. Other hosts use the timed rescan. The default watch cache is `.goosew-cache` in the working directory.
 
 ```sh
 build/bin/goosew main.goose --watch --jobs 8 -O0 -o build/main.wasm
@@ -129,6 +129,8 @@ A follow-up to Snapshot 79 cut structural Blot2 rebuilds from **657 to 587 ms** 
 ![Structural and scalar Blot2 rebuilds with the revised lifetime cache](bench/results/2026-11-29/compile-speed-campaign/structural.svg)
 
 A resident `goose-wtime-aot --module-list` host ran edited Blot2 and built Fibonacci in **192 ms** after a scalar edit and **197 ms** after a structural edit. Starting a fresh host took 210 and 219 ms respectively. [Runner usage](host/wtime-aot/README.md) · [Paired measurements](bench/results/2026-11-29/compile-speed-campaign/README.md#watch-parsing-and-aot-execution)
+
+On native Linux, filesystem notifications reduced the time from an editor save to the first read of the changed Blot2 file from **65 to 4 ms** in seven paired builds. Save-to-Wasm time went from **567 to 537 ms**. [Editor-save measurements](bench/results/2026-11-29/compile-speed-campaign/README.md#editor-saves-on-linux)
 
 ![Blot2 host execution after edits](bench/results/2026-11-29/compile-speed-campaign/host-session.svg)
 

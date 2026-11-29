@@ -903,6 +903,12 @@ fn cache_finalize_life_isl(out: u8[>..]&) {
     out.append("END "); out.append(hex); out.push('\n');
 }
 
+// Native builds replace the file by rename after writing the complete body.
+// Portable compilers retain the existing host ABI and verify each chunk on read.
+fn gp_publish_island_cache(path: const u8[:], bytes: const u8[:]) -> bool {
+    return write_file(path, bytes);
+}
+
 fn cache_write_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], isl_bytes: const u8[:]) -> bool {
     if !is_dir(cache_dir) || !cache_is_hex64(ctx_hex) || isl_bytes.len < 9 + 64 + 69 { return false; }
     if same_bytes(isl_bytes[0..9], "GOOSEISD1") {
@@ -921,7 +927,7 @@ fn cache_write_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], isl_bytes:
                 watch_isl_delta.append(combined);
             }
         }
-        return write_file(dpath, combined);
+        return gp_publish_island_cache(dpath, combined);
     }
     var ipath: u8[>..] = [];
     cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
@@ -933,5 +939,5 @@ fn cache_write_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], isl_bytes:
             watch_isl_body.append(isl_bytes[73..isl_bytes.len - 69]);
         }
     }
-    return write_file(ipath, isl_bytes);
+    return gp_publish_island_cache(ipath, isl_bytes);
 }

@@ -29,7 +29,17 @@ fn watch_exists(path: const u8[:], directory: bool = false) -> bool {
     if watch_active { watch_note(path, if directory { 2 } else { 1 }, ok, ""); }
     return ok;
 }
+fn gp_watch_events(paths: const u8[:], setup: bool) -> bool { return false; }
 fn watch_wait() {
+    var paths: u8[>..] = [];
+    for probe in watch_probes {
+        let path = watch_probe_bytes[probe.path..probe.path + probe.length];
+        var valid = true;
+        for b in path { if b == 0 { valid = false; break; } }
+        if valid && path.len > 0 { paths.append(path); paths.push(0); }
+    }
+    // Subscribe before comparing bytes so a save during setup is visible.
+    let events = paths.len > 0 && gp_watch_events(paths, true);
     var buf: u8[>..] = [];
     loop {
         for probe in watch_probes {
@@ -43,7 +53,7 @@ fn watch_wait() {
                 if present != probe.present { return; }
             }
         }
-        sleep_ms(100);
+        if !events || !gp_watch_events("", false) { sleep_ms(100); }
     }
 }
 
