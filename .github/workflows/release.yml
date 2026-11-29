@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to build and attach assets to (e.g. v2026.4-11)'
+        description: 'Release tag to build and attach assets to (e.g. v2026.4-12)'
         required: true
         type: string
       prerelease:
@@ -64,7 +64,16 @@ jobs:
           major=${CC#clang-}
           python scripts/train_bootstrap_profile.py --cc "$CC" --profdata "llvm-profdata-$major" --output build/release-training
           python scripts/bootstrap.py --verify --cc "$CC" --seed-dir build/release-training/bootstrap
-          python -c "import json, sys; sys.exit(0 if json.load(open('build/bootstrap/report.json'))['profile_used'] else 'Linux release compiler did not use the frozen profile')"
+          python - <<'PYTHON'
+          import hashlib, json
+          from pathlib import Path
+          report = json.loads(Path('build/bootstrap/report.json').read_bytes())
+          assert report['profile_used'] and report['fixed_point'] and report['seed_matches_sources']
+          with open('build/bin/goosew', 'rb') as executable:
+              assert hashlib.file_digest(executable, 'sha256').hexdigest() == report['executable_sha256']
+          info = {key: report[key] for key in ('cc_version', 'executable_sha256', 'fixed_point', 'profile_used', 'seed_c_sha256')}
+          Path('build/linux-build.json').write_text(json.dumps(info, indent=2) + '\n')
+          PYTHON
       - name: Smoke-test Linux binary and build portable Wasm64 compiler
         env:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -91,6 +100,7 @@ jobs:
           LINUX_DIR="goose-to-wasm-${TAG}-linux-x64"
           mkdir -p "/tmp/${LINUX_DIR}/bin" "/tmp/${LINUX_DIR}/host"
           cp build/bin/goosew "/tmp/${LINUX_DIR}/bin/goosew"
+          cp build/linux-build.json "/tmp/${LINUX_DIR}/build-info.json"
           cp -r build/bin/stdlib "/tmp/${LINUX_DIR}/bin/stdlib"
           cp -r stdlib-web "/tmp/${LINUX_DIR}/stdlib-web"
           cp -r host/web "/tmp/${LINUX_DIR}/host/web"

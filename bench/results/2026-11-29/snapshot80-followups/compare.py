@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import resource
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ parser.add_argument('--host', type=Path, action='append')
 parser.add_argument('--blot', required=True, type=Path)
 parser.add_argument('--stdlib', required=True, type=Path)
 parser.add_argument('--rounds', default=5, type=int)
-parser.add_argument('--mode', choices=('cold', 'scalar', 'structural'), required=True)
+parser.add_argument('--mode', choices=('cold', 'cold-O2', 'unchanged', 'scalar', 'structural'), required=True)
 parser.add_argument('--output', required=True, type=Path)
 args = parser.parse_args()
 bins = [p.resolve() for p in args.compiler]
@@ -29,9 +30,13 @@ if hosts and len(hosts) != len(bins):
 
 
 def run(cmd):
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     start = time.monotonic()
     result = subprocess.run(cmd, check=True, capture_output=True, stdin=subprocess.DEVNULL)
-    return (time.monotonic() - start) * 1000, result.stderr
+    wall = (time.monotonic() - start) * 1000
+    end = resource.getrusage(resource.RUSAGE_CHILDREN)
+    cpu = (end.ru_utime - usage.ru_utime + end.ru_stime - usage.ru_stime) * 1000
+    return wall, cpu, result.stderr
 
 
 report = dict(blot=tree_digest(args.blot), stdlib=tree_digest(args.stdlib),
@@ -58,20 +63,22 @@ with tempfile.TemporaryDirectory() as tmp:
         for step in range(len(bins)):
             i = (step + rev) % len(bins)
             wasm, stats = work / 'out.wasm', work / 'stats'
-            cache = [] if args.mode == 'cold' else ['--cache-dir', work / f'cache{i}']
-            ms, stderr = run([bins[i], entry, '--stdlib', args.stdlib.resolve(), '--target', 'wasm-direct',
+            cache = [] if args.mode.startswith('cold') else ['--cache-dir', work / f'cache{i}']
+            ms, cpu, stderr = run([bins[i], entry, '--stdlib', args.stdlib.resolve(), '--target', 'wasm-direct',
                               '--library', '--reachable-program', '--expansion-node-limit', '1000000',
-                              '--wasm-memory64', '--wasm-max-pages', '65536', '--jobs', '8', '-O0',
+                              '--wasm-memory64', '--wasm-max-pages', '65536', '--jobs', '8', '-O2' if args.mode == 'cold-O2' else '-O0',
                               *cache, '--wasm-stats', stats, '-o', wasm])
             diagnostics.add(stderr)
             st = json.loads(stats.read_bytes())
-            row = dict(rev=rev, variant=i, compile_ms=ms, wasm=digest(wasm),
+            if args.mode == 'unchanged' and rev:
+                assert st.get('cache_hit'), st
+            row = dict(rev=rev, variant=i, compile_ms=ms, compiler_cpu_ms=cpu, wasm=digest(wasm),
                        diagnostics=hashlib.sha256(stderr).hexdigest(),
-                       lifetime_ms=st['lifetime_ns']/1e6, checker_ms=(st['typecheck_ns']-st['lifetime_ns'])/1e6)
+                       lifetime_ms=st.get('lifetime_ns', 0)/1e6, checker_ms=(st.get('typecheck_ns', 0)-st.get('lifetime_ns', 0))/1e6)
             if hosts:
                 timing, fib = work/'timing', work/'fib.wasm'
                 fib.unlink(missing_ok=True)
-                wall, _ = run([hosts[i], '--inc-cache', work / f'host{i}', '--timing-json', timing, wasm,
+                wall, _, _ = run([hosts[i], '--inc-cache', work / f'host{i}', '--timing-json', timing, wasm,
                                '--entry', 'blot_goose_main', '--', 'build-project', src/'benchmarks/idiomatic/fibonacci.blot',
                                fib, '--std-root', src/'std', '--prelude', src/'std/prelude.blot'])
                 timings = json.loads(timing.read_bytes())
