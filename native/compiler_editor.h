@@ -1,4 +1,7 @@
 /* Preserve stdin/stdout for upstream's formatter and LSP transport. */
+#ifdef _WIN32
+#include <wchar.h>
+#endif
 static int64_t g_editor_tool(void) {
     const char *exe = getenv("GOOSE_UPSTREAM");
     if (!exe || !*exe) exe = "goose";

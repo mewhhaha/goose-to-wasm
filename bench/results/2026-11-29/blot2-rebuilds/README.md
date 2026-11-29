@@ -95,6 +95,21 @@ python3 bench/results/2026-11-29/blot2-rebuilds/focus.py \
 python3 bench/results/2026-11-29/blot2-rebuilds/plot.py
 ```
 
+## Released `v2026.4-10` PGO reference (quiet host)
+
+Separate five-run reference measurement using the released Snapshot 79 PGO executable (`a4105d82…`, `--jobs 8`, `goose-wtime-aot --inc-cache`) on a quiet host (1-minute load 3.1–3.5):
+
+| Wasm64 build (`v2026.4-10` PGO) | One-shot compile | Resident `--watch` (`171/172` reused) | One-shot compile + build Fibonacci on O2 x64 |
+|---|---:|---:|---:|
+| Cold `-O0` | 1.62 s (1,617.2 ms) | — | — |
+| Cold `-O2` | 1.72 s (1,717.5 ms) | — | — |
+| Prime cache (`-O0`) | 1.77 s (1,767.3 ms) | — | 2.33 s (2,327.6 ms) |
+| Unchanged (`--cache-dir`, 4 warnings) | **17.2 ms** | — | — |
+| Scalar edit (`.life` hit) | **464.1 ms** | **368.2 ms** | **654.6 ms** |
+| Structural edit (`.isl` 737/957 islands) | **630.4 ms** | **517.9 ms** | **838.0 ms** |
+
+[Release `v2026.4-10` one-shot JSON](release-v2026.4-10.json) · [Release `v2026.4-10` watch JSON](watch-v2026.4-10.json)
+
 ## Batch 2 qualification
 
 The Batch 2 compiler (`executable_sha256: 85588724...`) reached a bootstrap fixed point (`gen2 == gen3`). All qualification stages passed: default conformance (`10,790 / 10,801`, 0 unexpected), native-units-3 (`6,015 / 6,022`, 0 unexpected), memory64 (`4,771 / 4,779`, 0 unexpected), native checks (`54 / 54`), and unit tests (`196 / 196` across 23 modules, including `read_file` offset-range reads across native + all 5 Wasm hosts, `upstream-96bc6e2d` relative-comparison & invalid-copy fixtures, `.build` sidecars and `--watch`). Across `10,061` equivalence comparisons against `1b056c7`, all `7,219` Wasm and diagnostic outputs were bit-identical; the `2,842` diffs (`1,421` `native0`, `1,421` `native2`) are the expected native C runtime emission updates (`g_raise_main_stack`, 128-byte aligned `g_private_alloc`/`g_private_free`, `gs_os_read_file_range`, GCC 16.2 pragma). [Batch 2 qualification summary](qualification-batch2.json)

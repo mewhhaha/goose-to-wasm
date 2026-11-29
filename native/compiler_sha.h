@@ -37,10 +37,10 @@ static void g_sha256_blocks_x86(const uint8_t *data, size_t len, uint32_t *h, co
 #endif
 static int g_sha256_blocks(GSlice data, GSlice state, GSlice constants) {
 #if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
-    unsigned int a, b, c, d;
+    unsigned int a1, b1, c1, d1, a7, b7, c7, d7;
     if (state.len == 8 && constants.len == 64 && data.len > 0 && data.len % 64 == 0 &&
-        __get_cpuid_count(7, 0, &a, &b, &c, &d) && (b & bit_SHA) &&
-        __builtin_cpu_supports("sse4.1") && __builtin_cpu_supports("ssse3")) {
+        __get_cpuid(1, &a1, &b1, &c1, &d1) && (c1 & (1u << 9)) && (c1 & (1u << 19)) &&
+        __get_cpuid_count(7, 0, &a7, &b7, &c7, &d7) && (b7 & (1u << 29))) {
         g_sha256_blocks_x86(g_address(data.base), (size_t)data.len, (uint32_t *)g_address(state.base), (const uint32_t *)g_address(constants.base));
         return 1;
     }
