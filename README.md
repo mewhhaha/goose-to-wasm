@@ -4,19 +4,19 @@
 
 Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler in your dev loop — and compile the exact same code to **native binaries or C libraries** when you ship.
 
-**[Latest release: `v2026.4-10`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-10)** (tracks upstream Goose `v2026.4`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
+**[Latest release: `v2026.4-11`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-11)** (tracks upstream Goose `v2026.4`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
 
 ![Median build time across eight Goose examples at -O2 was 3.4 ms with goosew Direct Wasm and 79.3 ms with upstream native builds.](bench/results/2026-11-28/wtime-aot-and-codegen/readme_overview.svg)
 
 <details><summary>Summary numbers (text table)</summary>
 
-| Metric | `goosew` (`v2026.4-10`; base rows on `v2026.4-7`) | Upstream C++ Goose |
+| Metric | `goosew` (`v2026.4-11`; base rows on `v2026.4-7`) | Upstream C++ Goose |
 |---|---|---|
 | **Everyday `-O2` dev builds** | **`2–7 ms`** (Direct Wasm) | `51–177 ms` (**23×–26× slower**) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
 | **Self-compilation (`selfhost/`, 47.4k–60k LOC)** | **`0.26–0.28 s`** (`0.23–0.26 s` PGO) · **`0.45 s`** `v2026.4-10` PGO `-O2` Wasm64 | `4.38–4.71 s` (**17×–19× slower**) |
-| **Blot2 Wasm64 build (79.0k LOC, `v2026.4-10` PGO)** | **1.62 s** cold `-O0` · **1.72 s** cold `-O2` · **17.2 ms** unchanged · **464 ms** / **368 ms** `--watch` scalar · **630 ms** / **518 ms** `--watch` structural | — |
-| **Blot2 turnaround (edit → Fibonacci build on O2 x64)** | **0.65 s** scalar edit · **0.84 s** structural edit (`v2026.4-10` PGO, quiet host) | Earlier reference: 30.6 s Clang `-O0` · 98.8 s `-O2` |
+| **Blot2 Wasm64 build (79.0k LOC, `v2026.4-11` PGO)** | **1.95 s** cold `-O0` · **2.06 s** cold `-O2` · **18.3 ms** unchanged · **541 ms** / **425 ms** `--watch` scalar · **643 ms** / **503 ms** `--watch` structural | — |
+| **Blot2 turnaround (edit → Fibonacci build on O2 x64)** | **0.76 s** scalar edit · **0.87 s** structural edit (`v2026.4-11` PGO) | Earlier reference: 30.6 s Clang `-O0` · 98.8 s `-O2` |
 | **Zero-Clang AOT (`wtime-aot x64`)** | **`5.7–19.3 ms`** builds · beats Clang `-O2` on **4/6** kernels (`sorting` `-24%`, `mandelbrot` `-19%`) | Requires Clang + linker |
 | **Upstream conformance** | **`10,790 / 10,801`** (`0` unexpected · `6` post-pin upstream deltas) | Sole language reference (no dialect fork) |
 
@@ -26,36 +26,36 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 
 ## Quick Start
 
-### Option 1: Download a prebuilt release (`v2026.4-10`)
+### Option 1: Download a prebuilt release (`v2026.4-11`)
 
-Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-10) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
+Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-11) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
 
 | Platform | Archive |
 |---|---|
-| Linux x64 | `goose-to-wasm-v2026.4-10-linux-x64.tar.gz` |
-| macOS Apple Silicon | `goose-to-wasm-v2026.4-10-macos-arm64.tar.gz` |
-| macOS Intel | `goose-to-wasm-v2026.4-10-macos-x64.tar.gz` |
-| Windows x64 | `goose-to-wasm-v2026.4-10-windows-x64.zip` |
-| Portable Wasm64 | `goose-to-wasm-v2026.4-10-wasm.tar.gz` · `goosew-v2026.4-10-wasm64.wasm` |
+| Linux x64 | `goose-to-wasm-v2026.4-11-linux-x64.tar.gz` |
+| macOS Apple Silicon | `goose-to-wasm-v2026.4-11-macos-arm64.tar.gz` |
+| macOS Intel | `goose-to-wasm-v2026.4-11-macos-x64.tar.gz` |
+| Windows x64 | `goose-to-wasm-v2026.4-11-windows-x64.zip` |
+| Portable Wasm64 | `goose-to-wasm-v2026.4-11-wasm.tar.gz` · `goosew-v2026.4-11-wasm64.wasm` |
 
 ```sh
 # Linux / macOS
-tar -xzf goose-to-wasm-v2026.4-10-linux-x64.tar.gz
-export PATH="$PWD/goose-to-wasm-v2026.4-10-linux-x64/bin:$PATH"
+tar -xzf goose-to-wasm-v2026.4-11-linux-x64.tar.gz
+export PATH="$PWD/goose-to-wasm-v2026.4-11-linux-x64/bin:$PATH"
 goosew --version
-# goose-to-wasm v2026.4-10 (Goose v2026.4)
+# goose-to-wasm v2026.4-11 (Goose v2026.4)
 ```
 
 ```powershell
 # Windows (PowerShell)
-Expand-Archive goose-to-wasm-v2026.4-10-windows-x64.zip -DestinationPath .
-$env:PATH = "$PWD\goose-to-wasm-v2026.4-10-windows-x64\bin;$env:PATH"
+Expand-Archive goose-to-wasm-v2026.4-11-windows-x64.zip -DestinationPath .
+$env:PATH = "$PWD\goose-to-wasm-v2026.4-11-windows-x64\bin;$env:PATH"
 goosew --version
 ```
 
 ```sh
 # Portable Wasm64 compiler (runs anywhere Wasmtime runs)
-python3 scripts/run_wasmtime.py goosew-v2026.4-10-wasm64.wasm -- --version
+python3 scripts/run_wasmtime.py goosew-v2026.4-11-wasm64.wasm -- --version
 ```
 
 > **Binary name (`goosew`):** Named `goosew` so it does not collide with upstream C++ `goose` on your `PATH`. Symlink or rename it if you prefer `goose`.
@@ -122,7 +122,11 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 ### 2. Large real-world codebases
 
-The November 29 `v2026.4-10` PGO reference runs above measure five runs on the frozen 79.0k-LOC Blot2 input on a quiet host (`loadavg 3.1–3.5`): **`1.62 s`** cold `-O0`, **`1.72 s`** cold `-O2`, **`17.2 ms`** unchanged (`--cache-dir` + warning replay + SHA-NI), **`464.1 ms`** scalar edit (**`654.6 ms`** end-to-end O2 x64, **`368.2 ms`** under `--watch`), and **`630.4 ms`** structural edit (**`838.0 ms`** end-to-end O2 x64, **`517.9 ms`** under `--watch`). In paired matched-unprofiled runs, warning-cache replay cut unchanged warning-bearing rebuilds from `1,582 ms` to `121 ms` under heavy load (`warnings.svg`), x86 SHA-NI cut unchanged cached hits a further **`-56.1%`** (`40.5 → 17.8 ms`) and trimmed one-shot edited rebuilds (`551.2 → 521.2 ms` scalar, `747.3 → 711.9 ms` structural), and resident `--watch` (`171/172` modules reused) saved a further `-8.2%` scalar / `-13.5%` structural (`rebuilds.svg`). Full paired tables, quiet-host PGO references, machine loads, and preserved rejected checker experiments are in the [Blot2 rebuild report](bench/results/2026-11-29/blot2-rebuilds/README.md).
+On the frozen 79.0k-line Blot2 workload, a structural edit took **643 ms** with `v2026.4-11` and **750 ms** with `v2026.4-10`. The table at the top uses the new five-pair Clang 23 PGO run on the same shared Linux host. [Snapshot 80 release comparison](selfhost/results/2026-11-29/snapshot-80/README.md#blot2-release-comparison)
+
+![Paired Blot2 scalar and structural rebuild times on v2026.4-10 and v2026.4-11](selfhost/results/2026-11-29/snapshot-80/blot2-edits.svg)
+
+The November 29 `v2026.4-10` PGO reference runs measure five runs on the frozen 79.0k-LOC Blot2 input on a quiet host (`loadavg 3.1–3.5`): **`1.62 s`** cold `-O0`, **`1.72 s`** cold `-O2`, **`17.2 ms`** unchanged (`--cache-dir` + warning replay + SHA-NI), **`464.1 ms`** scalar edit (**`654.6 ms`** end-to-end O2 x64, **`368.2 ms`** under `--watch`), and **`630.4 ms`** structural edit (**`838.0 ms`** end-to-end O2 x64, **`517.9 ms`** under `--watch`). In paired matched-unprofiled runs, warning-cache replay cut unchanged warning-bearing rebuilds from `1,582 ms` to `121 ms` under heavy load (`warnings.svg`), x86 SHA-NI cut unchanged cached hits a further **`-56.1%`** (`40.5 → 17.8 ms`) and trimmed one-shot edited rebuilds (`551.2 → 521.2 ms` scalar, `747.3 → 711.9 ms` structural), and resident `--watch` (`171/172` modules reused) saved a further `-8.2%` scalar / `-13.5%` structural (`rebuilds.svg`). Full paired tables, quiet-host PGO references, machine loads, and preserved rejected checker experiments are in the [Blot2 rebuild report](bench/results/2026-11-29/blot2-rebuilds/README.md).
 
 Across the completed changes through `caeadd9`, five matched eight-core builds took **638 ms** for a scalar edit and **780 ms** for a structural edit, versus **653 ms** and **898 ms** on Snapshot 79. Cold O0 took **2.35 s** on this shared host, versus **2.36 s**. Both compilers used Clang 23 without profile feedback. [Combined comparison, including watch and AOT](bench/results/2026-11-29/compile-speed-campaign/README.md#combined-comparison-with-snapshot-79)
 
@@ -264,7 +268,7 @@ app.goose:3:19: error: no overload matches this call's argument types and count:
 
 ## Compatibility & Documentation
 
-Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-10`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) as the sole language reference (`10,790 / 10,801` conformance rows passing, `0` unexpected failures — all `6` post-pin upstream language/stdlib deltas documented in `tests/conformance/known-gaps.json`).
+Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-11`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) as the sole language reference (`10,790 / 10,801` conformance rows passing, `0` unexpected failures — all `6` post-pin upstream language/stdlib deltas documented in `tests/conformance/known-gaps.json`).
 
 | Topic | Documentation |
 |---|---|
@@ -274,7 +278,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-10`**) a
 | Safe-Rust `wtime` host (`#![forbid(unsafe_code)]`, Wasm32/Wasm64) | [host/wtime/README.md](host/wtime/README.md) |
 | Browser runtime & drop-in `stdlib-web` (WebGL2, Audio, JSPI) | [host/web/README.md](host/web/README.md) · [stdlib-web/README.md](stdlib-web/README.md) |
 | Upstream Goose & Blot2 compatibility tracker | [docs/FEATURES.md](docs/FEATURES.md) |
-| Self-hosted compiler, Snapshot 79 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
+| Self-hosted compiler, Snapshot 80 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
 | Conformance, qualification & runnable examples | [tests/README.md](tests/README.md) · [examples/README.md](examples/README.md) |
 | Contributing, Code of Conduct & Security | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |
 

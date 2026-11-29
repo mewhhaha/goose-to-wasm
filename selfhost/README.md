@@ -14,7 +14,7 @@ Bootstrap builds the checked-in C seed, uses it to compile the Goose compiler to
 
 An optional Clang IR profile is used only when its C hash, target triple, Clang major version, C basename and base flags match, and its data checksum is valid. If the profile is missing, mismatched or fails to compile, bootstrap builds without it and records the reason. The supplied profile targets Clang 23 and `x86_64-pc-linux-gnu`; it was trained on non-timed compiler workloads and contract fixtures, excluding the timed benchmark programs.
 
-Snapshot 79 supplies the checked-in seed and profile (`v2026.4-10`: warning-cache replay, upstream `96bc6e2d` sync with `os::read_file` offset ranges and relative checks, resident `--watch`, x86 SHA-NI cache hashing, `.build` sidecars, and `fmt`/`lsp` delegation). Its two independent bootstrap builds verified and produced the same compiler. [Snapshot 79 evidence](results/2026-11-29/snapshot-79/README.md)
+Snapshot 80 supplies the seed and Clang 23 profile for `v2026.4-11`. It includes incremental lifetime summaries, faster reference-type preparation and Linux watch notifications. [Snapshot 80 evidence](results/2026-11-29/snapshot-80/README.md)
 
 ## Development
 
@@ -23,7 +23,7 @@ python3 scripts/bootstrap.py --build-dir build/dev --jobs 8 \
   --cache-dir build/qualify-cache/bootstrap
 ```
 
-The development build compiles eight program units beside one runtime unit without the profile. The one unit default is the release build. The cache reuses seed C when the seed, options and staged input bytes match. With `--verify`, the resulting compiler generates fresh C for the fixed-point check on every run. Use `--source-dir` to build a separate copy of the compiler sources. Use the [snapshot 79 protocol](results/2026-11-29/snapshot-79/README.md) to freeze a seed and profile.
+The development build compiles eight program units beside one runtime unit without the profile. The one unit default is the release build. The cache reuses seed C when the seed, options and staged input bytes match. With `--verify`, the resulting compiler generates fresh C for the fixed-point check on every run. Use `--source-dir` to build a separate copy of the compiler sources. Use the [snapshot 80 protocol](results/2026-11-29/snapshot-80/README.md) to freeze a seed and profile.
 
 For local edits, `python3 scripts/bootstrap.py --reuse-toolchain build/toolchain.json` starts with the previously verified local compiler. It checks that executable against its receipt and verifies the new C fixed point before installation. [Measurements](../bench/results/2026-11-17/local-bootstrap/README.md)
 
