@@ -1,0 +1,45 @@
+{
+  "prefix_ms": 164.152948,
+  "specializations": 1829,
+  "symbols": 82238,
+  "jobs": 1,
+  "source_edit": "same-width integer in compile.goose",
+  "rows": [
+    {
+      "revision": 1,
+      "wasm": "fde3fee4f86056c630cedb80a83f77d6b424290e0e4471adf064b364468cc472",
+      "ref": 874.3166939821094,
+      "trial": 731.7091230070218
+    },
+    {
+      "revision": 2,
+      "wasm": "5ce99ae37efdd2700c7b0d5fb666ed3c6e283b09209f9c3fc2f530d555987bce",
+      "trial": 691.6488129645586,
+      "ref": 801.0091469623148
+    },
+    {
+      "revision": 3,
+      "wasm": "f2be2dba6dfef0192e0abc44728b330704398757b0769e8b06a2a9ad5af33a61",
+      "ref": 800.148539012298,
+      "trial": 678.2379699870944
+    },
+    {
+      "revision": 4,
+      "wasm": "d14123b82145fdf0307221468fbc99d5a078af0d5d946d6981817a70c7a36180",
+      "trial": 690.8384920097888,
+      "ref": 822.979646967724
+    },
+    {
+      "revision": 5,
+      "wasm": "f39420d747b959d43ff8ad088a2538f4f957424cf92e8aa9dc5d1789c9f2cbfd",
+      "ref": 826.3871420058422,
+      "trial": 664.0770789817907
+    },
+    {
+      "revision": 6,
+      "wasm": "853ad51efd62fc7d681a3b0a9e0d097ce345ec623b511e94b749ece0567e9b13",
+      "trial": 651.7750350176357,
+      "ref": 774.0771470125765
+    }
+  ]
+}

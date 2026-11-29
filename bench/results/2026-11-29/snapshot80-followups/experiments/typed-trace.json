@@ -1,0 +1,47 @@
+[
+  {
+    "revision": 0,
+    "stable": 0,
+    "nodes": 1653647,
+    "copy_ms": 144.028986,
+    "observations": 776837,
+    "reverse_reachable": 6,
+    "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a"
+  },
+  {
+    "revision": 1,
+    "stable": 544500,
+    "nodes": 1653655,
+    "copy_ms": 32.885602,
+    "observations": 776837,
+    "reverse_reachable": 6,
+    "wasm": "bd664ff417e052a5bb443dde9161266d019e3f5f5ed27f43da8e1cf6eba9b9d5"
+  },
+  {
+    "revision": 2,
+    "stable": 537431,
+    "nodes": 1653676,
+    "copy_ms": 26.047967,
+    "observations": 776837,
+    "reverse_reachable": 6,
+    "wasm": "37874b7b18e3c583076dc7aca592d2c03a13cd25e731a7fade08961898fc3eff"
+  },
+  {
+    "revision": 3,
+    "stable": 537431,
+    "nodes": 1653655,
+    "copy_ms": 24.173907,
+    "observations": 776837,
+    "reverse_reachable": 6,
+    "wasm": "2645eda2a74ba4b30aefedc71a46c92d4373e9d58b39a38c063610c893a721a4"
+  },
+  {
+    "revision": 4,
+    "stable": 537431,
+    "nodes": 1653676,
+    "copy_ms": 27.131102,
+    "observations": 776837,
+    "reverse_reachable": 6,
+    "wasm": "a40fcc1e01d0a31437d35574f2fc1cfce1807802463c3b60ee51059c474d9a79"
+  }
+]

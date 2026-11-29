@@ -1,0 +1,114 @@
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -67,8 +67,11 @@
+ 
+ struct CheckDefaultCapture { node: i64, function_node: i64, floor: i64 }
+ 
++let CHECK_ACTIVE: u8 = 1;
++let CHECK_BACKEDGE: u8 = 2;
++
+ struct Checker {
+-    backedges: bool[>..]&,
++    call_status: u8[>..]&,
+     literal_comparison: bool = false, default_body: bool = false, render_reference: bool = false,
+     format_scan_end: i64 = 0, has_format_hooks: bool = false,
+     scopes: CheckScope[>..]&, variables: CheckVariable[>..]&, variable_lookup: i64[>..]&,
+@@ -135,6 +138,8 @@
+     c.loop_count += 1;
+ }
+ fn check_push_function(c: Checker&, value: i64, mark: CheckFlowMark) {
++    if value >= c.call_status.len { c.call_status.resize(value + 1, 0); }
++    c.call_status[value] |= CHECK_ACTIVE;
+     let active = CheckActive { function_node: value, mark: mark };
+     if c.checking_count == c.checking.len { c.checking.push(active); } else { c.checking[c.checking_count] = active; }
+     c.checking_count += 1;
+@@ -4933,9 +4938,7 @@
+             diagnose(p, n.token, "thread_spawn requires a thread_fn declaration");
+         } else {
+             let fnnode = p.symbols[worker].node;
+-            var active = false;
+-            for index in 0..c.checking_count { if c.checking[index].function_node == fnnode { active = true; break; } }
+-            if !active { check_function(p, c, fnnode); }
++            if !check_need_active(c, fnnode) { check_function(p, c, fnnode); }
+             var formal = p.nodes[fnnode].first; var i = 1;
+             while formal >= 0 && i < args.count {
+                 check_value(p, c, check_list_at(c, args, i), p.nodes[formal].type_id); formal = p.nodes[formal].next; i += 1;
+@@ -5286,8 +5289,7 @@
+     while at >= 0 { let value = c.environments[at]; at = value.next; check_environment_add(p, c, value); }
+ }
+ fn check_environment_same(p: Program&, c: Checker&, function_node: i64, token: i64) -> bool {
+-    var active = false;
+-    for index in 0..c.checking_count { if c.checking[index].function_node == function_node { active = true; } }
++    let active = check_need_active(c, function_node);
+     var at = check_environment_head(c, function_node);
+     while at >= 0 {
+         let previous = c.environments[at]; at = previous.next;
+@@ -5320,8 +5322,7 @@
+ }
+ 
+ fn check_need_active(c: Checker&, function_node: i64) -> bool {
+-    for index in 0..c.checking_count { if c.checking[index].function_node == function_node { return true; } }
+-    return false;
++    return function_node >= 0 && function_node < c.call_status.len && (c.call_status[function_node] & CHECK_ACTIVE) != 0;
+ }
+ fn check_need_target(p: Program&, c: Checker&, target: i64, path: i64) -> i64 {
+     let declaration = check_function_declaration(p, target); var cursor = path;
+@@ -6045,9 +6046,7 @@
+     let scope = p.nodes[function_node].scope; let exit_end = c.exit_work.len;
+     for exit_index in exit_start..exit_end {
+         let exit = c.exit_work[exit_index]; if exit.backedge || exit.target == function_node { continue; }
+-        var active = false;
+-        for index in 0..c.checking_count - 1 { if c.checking[index].function_node == exit.target { active = true; break; } }
+-        if !active { continue; }
++        if !check_need_active(c, exit.target) { continue; }
+         var summary = c.scopes[scope].outer_exits;
+         while summary >= 0 && c.outer_exits[summary].target != exit.target { summary = c.outer_exits[summary].next; }
+         let first = summary < 0;
+@@ -10006,14 +10005,11 @@
+     if c.in_unreached && (n_flags & F_REACHABLE) == 0 { c.unreached_marked.push(function_node); }
+     p.nodes[function_node].flags |= F_REACHABLE;
+     if (n_flags & F_CHECKED) != 0 || (n_flags & F_GENERIC) != 0 { return; }
+-    for active_index in 0..c.checking_count { let active = c.checking[active_index].function_node;
+-        if active == function_node {
+-            if function_node >= c.backedges.len { c.backedges.resize(function_node + 1, false); }
+-            c.backedges[function_node] = true;
+-            if (n_flags & F_RECURSIVE) == 0 { diagnose(p, n_tok, "recursive cycle requires recursive declarations"); }
+-            if p.types[n_ty].element < 0 { diagnose(p, n_tok, "recursive function requires an explicit result type"); }
+-            return;
+-        }
++    if check_need_active(c, function_node) {
++        c.call_status[function_node] |= CHECK_BACKEDGE;
++        if (n_flags & F_RECURSIVE) == 0 { diagnose(p, n_tok, "recursive cycle requires recursive declarations"); }
++        if p.types[n_ty].element < 0 { diagnose(p, n_tok, "recursive function requires an explicit result type"); }
++        return;
+     }
+     if n_right < 0 { p.nodes[function_node].flags |= F_CHECKED; return; }
+     if n_sym >= 0 && n_sym < c.batch_index.len {
+@@ -10058,7 +10054,7 @@
+     if function_node < c.effect_lists.len {
+         first_effect = if previous_effect >= 0 { c.effects[previous_effect].next } else { c.effect_lists[function_node].first };
+     }
+-    let recursive_path = function_node < c.backedges.len && c.backedges[function_node];
++    let recursive_path = (c.call_status[function_node] & CHECK_BACKEDGE) != 0;
+     var repeat = false;
+     if recursive_path {
+         var index = first_effect;
+@@ -10166,6 +10162,7 @@
+     if c.result_type >= 0 && p.types[c.result_type].kind == TY_ARRAY && p.types[c.result_type].element < 0 { diagnose(p, n_tok, "cannot infer a result element type from an empty array"); }
+     p.types[n_ty].element = c.result_type; type_reindex(p, n_ty);
+     p.nodes[function_node].flags |= F_CHECKED;
++    c.call_status[function_node] &= ~CHECK_ACTIVE;
+     c.checking_count -= 1; c.need_path = saved_need_path;
+     check_flow_undo(c, mark); check_exits_consume(c, exit_start, function_node); check_flow_close(c, mark);
+     c.scope = saved_scope; c.function_node = saved_function; c.result_type = saved_result;
+@@ -11104,8 +11101,8 @@
+     var batch_out: CheckBodyBatch[>..] = []; var batch_index: i32[>..] = [];
+     var batch_relocs: CheckBodyReloc[>..] = []; var batch_events: CheckBodyEvent[>..] = [];
+     var batch_pending_apply: i32[>..] = [];
+-    var backedges: bool[>..] = [];
+-    var c = Checker { backedges: backedges, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
++    var call_status: u8[>..] = [];
++    var c = Checker { call_status: call_status, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
+     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
+     var source_id = p.first_decl_source;
+     while source_id >= 0 {

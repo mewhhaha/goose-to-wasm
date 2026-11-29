@@ -1,0 +1,71 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -484,7 +484,7 @@
+     global_shrinks: LifeGlobalShrink[>..]&,
+     global_future_mark: i64[>..]&, future_global_gen: i64 = 0, last_future_nodes: i64[>..]&, last_future_lasts: i64[>..]&,
+     shrink_clean: LifeShrinkClean[>..]&, global_shrink_clean: LifeGlobalShrinkClean[>..]&, shrink_ov: LifeOvSlot[>..]&,
+-    type_flags: u8[>..]&, sym_flags: u8[>..]&, node_flags: u8[>..]&, scope_has_cell: u8[>..]&, hold_flags: u8[>..]&,
++    plan_first: i32[>..]&, plan_nodes: i32[>..]&, type_flags: u8[>..]&, sym_flags: u8[>..]&, node_flags: u8[>..]&, scope_has_cell: u8[>..]&, hold_flags: u8[>..]&,
+     dep_roots: i64[>..]&, dep_callees: i64[>..]&, dep_callee_stamps: i64[>..]&,
+     dep_root_stack: i64[>..]&, dep_callee_stack: i64[>..]&, dep_callee_stamp_stack: i64[>..]&,
+     dep_root_mark: i64[>..]&, dep_callee_mark: i64[>..]&,
+@@ -10545,16 +10545,29 @@
+         let saved = l.scope; if n.scope >= 0 { l.scope = n.scope; }
+         let disc = l.discovery;
+         let defer_mark = l.defers.len;
+-        var child = n.first;
+-        while child >= 0 {
++        if l.plan_first.len == 0 { l.plan_first.resize(l.node_flags.len, -1); }
++        var at = l.plan_first[cur];
++        if at < 0 {
++            at = l.plan_nodes.len as i32;
++            l.plan_first[cur] = at;
++            var scan = n.first;
++            while scan >= 0 {
++                if p.nodes[scan].kind == N_DEFER || (l.node_flags[scan] & NF_INERT) == 0 { l.plan_nodes.push(scan); }
++                scan = p.nodes[scan].next;
++            }
++            l.plan_nodes.push(-1);
++        }
++        loop {
++            let child = l.plan_nodes[at];
++            if child < 0 { break; }
++            at += 1;
+             let stmt: const Node& = p.nodes[child];
+-            let next = stmt.next;
+             if stmt.kind == N_DEFER {
+                 if stmt.right >= 0 {
+                     l.defers.push(LifeDefer { node: child, scope: l.scope as i32, frame: l.frame as i32 });
+                     l.pending_defers = l.defers.len - l.defer_floor;
+                 }
+-                child = next; continue;
++                continue;
+             }
+             let cf = l.node_flags[child];
+             if (cf & NF_INERT) == 0 {
+@@ -10571,7 +10584,7 @@
+                 }
+                 l.temp_count = temporary_base;
+             }
+-            child = next;
++
+         }
+         if l.defers.len > defer_mark { life_run_defers(p, l, defer_mark, true, -1, -2); }
+         if n.scope >= 0 && l.scope_has_cell[n.scope] != 0 {
+@@ -20274,6 +20287,7 @@
+     var global_future_mark: i64[>..] = []; var last_future_nodes: i64[>..] = []; var last_future_lasts: i64[>..] = [];
+     var global_shrinks: LifeGlobalShrink[>..] = [];
+     var shrink_clean: LifeShrinkClean[>..] = []; var global_shrink_clean: LifeGlobalShrinkClean[>..] = []; var shrink_ov: LifeOvSlot[>..] = [];
++    var plan_first: i32[>..] = []; var plan_nodes: i32[>..] = [];
+     var type_flags: u8[>..] = []; var sym_flags: u8[>..] = []; var node_flags: u8[>..] = []; var scope_has_cell: u8[>..] = []; var hold_flags: u8[>..] = [];
+     var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = [];
+     var held_own_memo: LifeHeldOwn[>..] = []; var type_exact_canon: i32[>..] = [];
+@@ -20366,7 +20380,7 @@
+         live_holder_bits: live_holder_bits, live_holder_words: live_holder_words,
+         walk_work: walk_work, walk_scanned: walk_scanned, walk_memo_roots: walk_memo_roots, shrink_clean: shrink_clean, global_shrink_clean: global_shrink_clean, shrink_ov: shrink_ov,
+         walk_seen: walk_seen, walk_elems: walk_elems, shrink_safe: shrink_safe, global_shrinks: global_shrinks, global_future_mark: global_future_mark, last_future_nodes: last_future_nodes, last_future_lasts: last_future_lasts,
+-        type_flags: type_flags, sym_flags: sym_flags, node_flags: node_flags, scope_has_cell: scope_has_cell, hold_flags: hold_flags,
++        plan_first: plan_first, plan_nodes: plan_nodes, type_flags: type_flags, sym_flags: sym_flags, node_flags: node_flags, scope_has_cell: scope_has_cell, hold_flags: hold_flags,
+         dep_roots: dep_roots, dep_callees: dep_callees, dep_callee_stamps: dep_callee_stamps,
+         dep_root_stack: dep_root_stack, dep_callee_stack: dep_callee_stack, dep_callee_stamp_stack: dep_callee_stamp_stack,
+         dep_root_mark: dep_root_mark, dep_callee_mark: dep_callee_mark, clean_work: clean_work,

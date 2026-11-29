@@ -1,0 +1,68 @@
+{
+  "compiler": "146ba5bc8242d9863456a696a05199453b168467d2349ca702c235f85e2bfb94",
+  "control": "be8f3c4b042245bfc6c5673fd5b84889e0c73f599084bdfede12e4b56db3f5f3",
+  "jobs": 8,
+  "load_start": [
+    4.2919921875,
+    9.1240234375,
+    16.76513671875
+  ],
+  "rows": [
+    {
+      "revision": 1,
+      "watch_ms": 391.5545060299337,
+      "checkpoint_ms": 362.72478598402813,
+      "wasm": "fde3fee4f86056c630cedb80a83f77d6b424290e0e4471adf064b364468cc472"
+    },
+    {
+      "revision": 2,
+      "checkpoint_ms": 371.99452600907534,
+      "watch_ms": 390.34091896610335,
+      "wasm": "5ce99ae37efdd2700c7b0d5fb666ed3c6e283b09209f9c3fc2f530d555987bce"
+    },
+    {
+      "revision": 3,
+      "watch_ms": 400.3201359882951,
+      "checkpoint_ms": 380.6253479560837,
+      "wasm": "f2be2dba6dfef0192e0abc44728b330704398757b0769e8b06a2a9ad5af33a61"
+    },
+    {
+      "revision": 4,
+      "checkpoint_ms": 358.2552600419149,
+      "watch_ms": 394.14192899130285,
+      "wasm": "d14123b82145fdf0307221468fbc99d5a078af0d5d946d6981817a70c7a36180"
+    },
+    {
+      "revision": 5,
+      "watch_ms": 393.9144600299187,
+      "checkpoint_ms": 365.67899701185524,
+      "wasm": "f39420d747b959d43ff8ad088a2538f4f957424cf92e8aa9dc5d1789c9f2cbfd"
+    },
+    {
+      "revision": 6,
+      "checkpoint_ms": 368.505603983067,
+      "watch_ms": 386.5694380365312,
+      "wasm": "853ad51efd62fc7d681a3b0a9e0d097ce345ec623b511e94b749ece0567e9b13"
+    },
+    {
+      "revision": 7,
+      "watch_ms": 387.8556109848432,
+      "checkpoint_ms": 360.1014379528351,
+      "wasm": "9eee9534b1682e3badbf36e730cd60f34af47dc8eab94e780e2eeb01e5cec7d6"
+    },
+    {
+      "revision": 8,
+      "checkpoint_ms": 370.2437930041924,
+      "watch_ms": 406.6574709722772,
+      "wasm": "5cf8661d18a0ffb7d448026dc8799334d6250a7cbc381c6a85da598d8f2e4525"
+    }
+  ],
+  "prefix_ms": 130.624875,
+  "specializations": 1829,
+  "symbols": 82238,
+  "load_end": [
+    3.59765625,
+    8.646484375,
+    16.4443359375
+  ]
+}

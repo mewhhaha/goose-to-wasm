@@ -1,0 +1,47 @@
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -9995,8 +9995,36 @@
+     line.push(10); write_stderr(line);
+ }
+ 
++var prefix_taken: bool = false;
++var prefix_start: i64 = 0;
++fn trial_prefix(p: Program&, c: Checker&, id: i64) {
++    if prefix_taken { return; }
++    let tok = p.nodes[id].token;
++    if tok < 0 || !token_is(p, tok, "compile") { return; }
++    let src = p.sources[p.tokens[tok].source];
++    let path = p.text[src.path_start..src.path_start + src.path_len];
++    if path.len < 14 || !same_bytes(path[path.len - 14..], "/compile.goose") { return; }
++    var target = tok;
++    while target < src.token_end && p.tokens[target].kind != T_LCURLY { target++; }
++    while target < src.token_end && !token_is(p, target, "12340") {
++        if p.tokens[target].kind == T_RCURLY { return; }
++        target++;
++    }
++    if target >= src.token_end || p.tokens[target].kind != T_INTLIT { return; }
++    prefix_taken = true;
++    var note: u8[>..] = []; note.append("PREFIX ");note.format(clock_ns() - prefix_start);note.push(32);note.format(c.specializations.len);note.push(32);note.format(p.symbols.len);note.push(10);write_stderr(note);
++    var revision: u8[>..] = [];
++    if !env("GOOSE_EXPERIMENT_BRANCH", revision) || revision.len != 1 || revision[0] < 48 || revision[0] > 57 { return; }
++    let delta = (revision[0] - 48) as i64;
++    p.text[p.tokens[target].end - 1] = revision[0];
++    p.tokens[target].integer += delta;
++    for i in 0..p.nodes.len {
++        if p.nodes[i].token == target && p.nodes[i].kind == N_INTEGER { p.nodes[i].integer += delta; }
++    }
++}
+ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
+     if function_node < 0 { return; }
++    trial_prefix(p, c, function_node);
+     parse_deferred_body(p, function_node);
+     check_prepare_function(p, c, function_node);
+     let n_flags = p.nodes[function_node].flags; let n_tok = p.nodes[function_node].token;
+@@ -11059,6 +11087,7 @@
+ // analysis runs, which then reuses their storage.
+ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
+                        scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
++    prefix_start = clock_ns();
+     if p.types.len == 0 { initialize_types(p); }
+     for i in TYPE_I8..TYPE_STRING {
+         if p.types[i].size > 0 { p.types[i].align = p.types[i].size; }

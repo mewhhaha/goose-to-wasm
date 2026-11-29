@@ -1,0 +1,25 @@
+[
+  {
+    "edit": "generic",
+    "exit": 0,
+    "result": "10",
+    "wasm": "096731ec9f5c2efaff7217664ef7964de22ab1133f5a0a42015114b6836c9df2"
+  },
+  {
+    "edit": "add concrete overload",
+    "exit": 0,
+    "result": "20",
+    "wasm": "cdb7e7a9cfe63f01854550fd6510d7b6df589b9e60741d2d97ba461b59d05fbc"
+  },
+  {
+    "edit": "duplicate concrete overload",
+    "exit": 1,
+    "diagnostic": "<work>/main.goose:1:58: error: ambiguous call: equally specific overloads match: `pick(i64)`\n   1 | import helper; fn main() { let n: i64 = 7; print(helper::pick(n)); }\n     |                                                          ^~~~\n  note: candidate `fn pick(x: i64) -> i64` at <work>/helper.goose:4:4\n  note: candidate `fn pick(x: i64) -> i64` at <work>/helper.goose:3:4\n  note: candidate `fn pick<T>(x: ) -> i64` at <work>/helper.goose:2:4\n"
+  },
+  {
+    "edit": "restore generic",
+    "exit": 0,
+    "result": "10",
+    "wasm": "096731ec9f5c2efaff7217664ef7964de22ab1133f5a0a42015114b6836c9df2"
+  }
+]

@@ -1,0 +1,186 @@
+{
+  "blot": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "compilers": [
+    "773cb79cd0e5808dc1c9e983edc488f126303b73433fdb05d6c1b24fb0042dcd",
+    "98a4be8fbde3afdc74b98bda9cde5c2bdec66e5913b89f7e58e65a1f9a023f2c",
+    "f7b3494f0efb02b2ff0f74dd9bcadafa01d2c2705197f44b3c01475108f41afa"
+  ],
+  "hosts": [],
+  "jobs": 8,
+  "mode": "cold",
+  "load_start": [
+    32.26513671875,
+    21.24560546875,
+    23.7314453125
+  ],
+  "rows": [
+    {
+      "rev": 0,
+      "variant": 0,
+      "compile_ms": 6818.168647994753,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 5263.285804,
+      "checker_ms": 1042.263991
+    },
+    {
+      "rev": 0,
+      "variant": 1,
+      "compile_ms": 5627.160015981644,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 4218.086728,
+      "checker_ms": 932.217383
+    },
+    {
+      "rev": 0,
+      "variant": 2,
+      "compile_ms": 5568.304093030747,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 4097.607216,
+      "checker_ms": 841.258089
+    },
+    {
+      "rev": 1,
+      "variant": 1,
+      "compile_ms": 6040.609233023133,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 4564.13808,
+      "checker_ms": 757.700928
+    },
+    {
+      "rev": 1,
+      "variant": 2,
+      "compile_ms": 5647.257532982621,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 4254.783933,
+      "checker_ms": 875.194428
+    },
+    {
+      "rev": 1,
+      "variant": 0,
+      "compile_ms": 6613.838031014893,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 4850.069048,
+      "checker_ms": 1167.899777
+    },
+    {
+      "rev": 2,
+      "variant": 2,
+      "compile_ms": 5380.28853898868,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 4170.84362,
+      "checker_ms": 754.945574
+    },
+    {
+      "rev": 2,
+      "variant": 0,
+      "compile_ms": 4790.132662979886,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 3536.010969,
+      "checker_ms": 906.822407
+    },
+    {
+      "rev": 2,
+      "variant": 1,
+      "compile_ms": 2467.7371719735675,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1936.203148,
+      "checker_ms": 367.555191
+    },
+    {
+      "rev": 3,
+      "variant": 0,
+      "compile_ms": 2193.674786016345,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1692.516125,
+      "checker_ms": 333.447517
+    },
+    {
+      "rev": 3,
+      "variant": 1,
+      "compile_ms": 2475.954684021417,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1975.123792,
+      "checker_ms": 334.8223
+    },
+    {
+      "rev": 3,
+      "variant": 2,
+      "compile_ms": 2217.430387972854,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1682.489682,
+      "checker_ms": 344.456801
+    },
+    {
+      "rev": 4,
+      "variant": 1,
+      "compile_ms": 2337.571593991015,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1760.297729,
+      "checker_ms": 402.481239
+    },
+    {
+      "rev": 4,
+      "variant": 2,
+      "compile_ms": 2533.8045459939167,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 2021.028098,
+      "checker_ms": 338.294891
+    },
+    {
+      "rev": 4,
+      "variant": 0,
+      "compile_ms": 2237.093058996834,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1720.60123,
+      "checker_ms": 348.360308
+    },
+    {
+      "rev": 5,
+      "variant": 2,
+      "compile_ms": 2211.481098958757,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1709.629695,
+      "checker_ms": 339.448914
+    },
+    {
+      "rev": 5,
+      "variant": 0,
+      "compile_ms": 2498.2091720448807,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1980.86683,
+      "checker_ms": 355.128652
+    },
+    {
+      "rev": 5,
+      "variant": 1,
+      "compile_ms": 2431.550014996901,
+      "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1",
+      "diagnostics": "2cec199d247cebd1623f821997f4a30112a9a9ca05dc0b3f3f3c0c43d313c598",
+      "lifetime_ms": 1901.659747,
+      "checker_ms": 360.406236
+    }
+  ],
+  "load_end": [
+    39.615234375,
+    27.12646484375,
+    25.67529296875
+  ]
+}

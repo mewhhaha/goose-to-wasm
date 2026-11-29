@@ -1,0 +1,108 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -484,7 +484,7 @@
+     global_shrinks: LifeGlobalShrink[>..]&,
+     global_future_mark: i64[>..]&, future_global_gen: i64 = 0, last_future_nodes: i64[>..]&, last_future_lasts: i64[>..]&,
+     shrink_clean: LifeShrinkClean[>..]&, global_shrink_clean: LifeGlobalShrinkClean[>..]&, shrink_ov: LifeOvSlot[>..]&,
+-    type_flags: u8[>..]&, sym_flags: u8[>..]&, node_flags: u8[>..]&, scope_has_cell: u8[>..]&, hold_flags: u8[>..]&,
++    plan_first: i32[>..]&, plan_nodes: LifeStatementOp[>..]&, type_flags: u8[>..]&, sym_flags: u8[>..]&, node_flags: u8[>..]&, scope_has_cell: u8[>..]&, hold_flags: u8[>..]&,
+     dep_roots: i64[>..]&, dep_callees: i64[>..]&, dep_callee_stamps: i64[>..]&,
+     dep_root_stack: i64[>..]&, dep_callee_stack: i64[>..]&, dep_callee_stamp_stack: i64[>..]&,
+     dep_root_mark: i64[>..]&, dep_callee_mark: i64[>..]&,
+@@ -10497,6 +10497,25 @@
+ 
+ // Void-returning evaluator for statements, conditions and discarded operands.
+ // Avoids materializing and copying 72-byte LifeValue structs on hot paths.
++struct LifeStatementOp { stmt: i32, operand: i32, kind: i32 }
++fn life_plan_statement(p: Program&, l: Lifetimes&, node: i64) -> LifeStatementOp {
++    var cur = node;
++    while cur >= 0 && (l.node_flags[cur] & NF_INERT) == 0 {
++        let n: const Node& = p.nodes[cur]; let k = n.kind;
++        if k == N_EXPR_STMT || k == N_GUARD || k == N_CAST || (k == N_UNARY && n.integer != T_BITAND && n.integer != T_MUL) { cur = n.left; continue; }
++        return LifeStatementOp { stmt: node as i32, operand: cur as i32, kind: k as i32 };
++    }
++    return LifeStatementOp { stmt: node as i32, operand: -1, kind: -1 };
++}
++recursive fn life_run_statement(p: Program&, l: Lifetimes&, op: LifeStatementOp) {
++    if op.operand < 0 { return; }
++    let n: const Node& = p.nodes[op.operand];
++    if op.kind == N_ASSIGN { life_eval_assign(p, l, op.operand, n); return; }
++    if op.kind == N_VARIABLE { life_eval_variable(p, l, op.operand, n); return; }
++    if op.kind == N_RETURN { life_eval_return(p, l, n); return; }
++    if op.kind == N_BINARY || op.kind == N_RANGE { life_eval_binary(p, l, n); return; }
++    life_eval_void(p, l, op.operand);
++}
+ recursive fn life_eval_void(p: Program&, l: Lifetimes&, node: i64) {
+     var cur = node;
+     loop {
+@@ -10545,33 +10564,46 @@
+         let saved = l.scope; if n.scope >= 0 { l.scope = n.scope; }
+         let disc = l.discovery;
+         let defer_mark = l.defers.len;
+-        var child = n.first;
+-        while child >= 0 {
++        if l.plan_first.len == 0 { l.plan_first.resize(l.node_flags.len, -1); }
++        var at = l.plan_first[cur];
++        if at < 0 {
++            at = l.plan_nodes.len as i32;
++            l.plan_first[cur] = at;
++            var scan = n.first;
++            while scan >= 0 {
++                if p.nodes[scan].kind == N_DEFER || (l.node_flags[scan] & NF_INERT) == 0 { l.plan_nodes.push(life_plan_statement(p, l, scan)); }
++                scan = p.nodes[scan].next;
++            }
++            l.plan_nodes.push(LifeStatementOp { stmt: -1, operand: -1, kind: -1 });
++        }
++        loop {
++            let op = l.plan_nodes[at]; let child = op.stmt;
++            if child < 0 { break; }
++            at += 1;
+             let stmt: const Node& = p.nodes[child];
+-            let next = stmt.next;
+             if stmt.kind == N_DEFER {
+                 if stmt.right >= 0 {
+                     l.defers.push(LifeDefer { node: child, scope: l.scope as i32, frame: l.frame as i32 });
+                     l.pending_defers = l.defers.len - l.defer_floor;
+                 }
+-                child = next; continue;
++                continue;
+             }
+             let cf = l.node_flags[child];
+             if (cf & NF_INERT) == 0 {
+                 let temporary_base = l.temp_count;
+                 if disc {
+-                    life_eval_void(p, l, child);
++                    life_run_statement(p, l, op);
+                 } else {
+                     let futures = l.future_count;
+                     let saved_exit = l.future_exit;
+                     if (cf & NF_MAY_SHRINK) != 0 { life_block_future(p, l, child); }
+-                    life_eval_void(p, l, child);
++                    life_run_statement(p, l, op);
+                     l.future_count = futures;
+                     l.future_exit = saved_exit;
+                 }
+                 l.temp_count = temporary_base;
+             }
+-            child = next;
++
+         }
+         if l.defers.len > defer_mark { life_run_defers(p, l, defer_mark, true, -1, -2); }
+         if n.scope >= 0 && l.scope_has_cell[n.scope] != 0 {
+@@ -20274,6 +20306,7 @@
+     var global_future_mark: i64[>..] = []; var last_future_nodes: i64[>..] = []; var last_future_lasts: i64[>..] = [];
+     var global_shrinks: LifeGlobalShrink[>..] = [];
+     var shrink_clean: LifeShrinkClean[>..] = []; var global_shrink_clean: LifeGlobalShrinkClean[>..] = []; var shrink_ov: LifeOvSlot[>..] = [];
++    var plan_first: i32[>..] = []; var plan_nodes: LifeStatementOp[>..] = [];
+     var type_flags: u8[>..] = []; var sym_flags: u8[>..] = []; var node_flags: u8[>..] = []; var scope_has_cell: u8[>..] = []; var hold_flags: u8[>..] = [];
+     var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = [];
+     var held_own_memo: LifeHeldOwn[>..] = []; var type_exact_canon: i32[>..] = [];
+@@ -20366,7 +20399,7 @@
+         live_holder_bits: live_holder_bits, live_holder_words: live_holder_words,
+         walk_work: walk_work, walk_scanned: walk_scanned, walk_memo_roots: walk_memo_roots, shrink_clean: shrink_clean, global_shrink_clean: global_shrink_clean, shrink_ov: shrink_ov,
+         walk_seen: walk_seen, walk_elems: walk_elems, shrink_safe: shrink_safe, global_shrinks: global_shrinks, global_future_mark: global_future_mark, last_future_nodes: last_future_nodes, last_future_lasts: last_future_lasts,
+-        type_flags: type_flags, sym_flags: sym_flags, node_flags: node_flags, scope_has_cell: scope_has_cell, hold_flags: hold_flags,
++        plan_first: plan_first, plan_nodes: plan_nodes, type_flags: type_flags, sym_flags: sym_flags, node_flags: node_flags, scope_has_cell: scope_has_cell, hold_flags: hold_flags,
+         dep_roots: dep_roots, dep_callees: dep_callees, dep_callee_stamps: dep_callee_stamps,
+         dep_root_stack: dep_root_stack, dep_callee_stack: dep_callee_stack, dep_callee_stamp_stack: dep_callee_stamp_stack,
+         dep_root_mark: dep_root_mark, dep_callee_mark: dep_callee_mark, clean_work: clean_work,

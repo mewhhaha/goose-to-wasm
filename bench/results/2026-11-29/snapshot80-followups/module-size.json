@@ -1,0 +1,12 @@
+[
+  {
+    "compiler": "5f32a93e42246efcad1f7d42c32b048d7da8bb4491410d2c1966a8035a5f0e73",
+    "bytes": 8473856,
+    "wasm": "e9f51ffca0faf6fb240c8cc4d1e5ca817a25f5e8c2ab299262d2adec470f77e1"
+  },
+  {
+    "compiler": "be8f3c4b042245bfc6c5673fd5b84889e0c73f599084bdfede12e4b56db3f5f3",
+    "bytes": 9290428,
+    "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a"
+  }
+]

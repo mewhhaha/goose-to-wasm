@@ -1,0 +1,94 @@
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -5647,6 +5647,8 @@
+ }
+ 
+ recursive fn check_choose_call(p: Program&, c: Checker&, callee_node: i64, args: CheckList&, candidates: CheckList&, no_defaults: bool) -> CheckChoice {
++    for dep in 0..candidates.count { let sym = check_list_at(c, candidates, dep); trial_trace(c, p.symbols[sym].node, 1, callee_node); }
++
+     var best = -1; var best_score = 9223372036854775807; var ambiguous = false; var best_hof = false; var best_converting = true;
+     var best_bindings = CheckList {}; var best_written = 0; var typeless_known = false; var typeless = false;
+     var arg_masks_known = false; var arg_lit_mask: u64 = 0; var arg_flt_mask: u64 = 0;
+@@ -6126,6 +6128,7 @@
+     c.return_root_lists[value.function_node].last = id;
+ }
+ fn check_apply_call_effects(p: Program&, c: Checker&, node: i64, function_node: i64, args: CheckList&) {
++    trial_trace(c, function_node, 2, node);
+     check_environment_callee(p, c, function_node);
+     check_replay_outer_exits(p, c, function_node);
+     let roots_end = c.return_roots.len; var next_root = -1;
+@@ -9995,7 +9998,13 @@
+     line.push(10); write_stderr(line);
+ }
+ 
++struct ReplayEdge { caller: i32, target: i32, tag: i32, arg: i32 }
++var trial_edges: ReplayEdge[>..] = [];
++fn trial_trace(c: Checker&, target: i64, kind: i32, arg: i64 = -1) {
++    trial_edges.push(ReplayEdge { caller: c.function_node as i32, target: target as i32, tag: kind, arg: arg as i32 });
++}
+ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
++    trial_trace(c, function_node, 0);
+     if function_node < 0 { return; }
+     parse_deferred_body(p, function_node);
+     check_prepare_function(p, c, function_node);
+@@ -11188,6 +11197,7 @@
+     check_finish_components(p, c);
+     check_validate_types(p);
+     if !check_validate_parallel(p, c) { check_validate_program(p); }
++    trial_snapshot(p, c);
+     let scope_count = c.scopes.len;
+     gp_grow_check_scope_column(scope_parents, scope_count);
+     gp_grow_check_scope_column(scope_depths, scope_count);
+@@ -11222,3 +11232,52 @@
+     p.lifetime_ns = clock_ns() - lifetimes_started;
+     if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
+ }
++
++var trial_p_tokens: Token[>..] = [];
++var trial_p_nodes: Node[>..] = [];
++var trial_p_types: Type[>..] = [];
++var trial_p_node_extra_slots: i32[>..] = [];
++var trial_p_node_extra_direct: i32[>..] = [];
++var trial_p_node_extras: NodeExtra[>..] = [];
++var trial_p_symbols: Symbol[>..] = [];
++var trial_c_scopes: CheckScope[>..] = [];
++var trial_c_variables: CheckVariable[>..] = [];
++var trial_c_effects: CheckEffect[>..] = [];
++var trial_c_effect_lists: CheckEffectList[>..] = [];
++var trial_c_environments: CheckEnvironment[>..] = [];
++var trial_c_specializations: CheckSpecialization[>..] = [];
++var trial_c_bindings: TypeBinding[>..] = [];
++var trial_c_needs: CheckNeed[>..] = [];
++fn trial_snapshot(p: Program&, c: Checker&) {
++    var matched = 0;
++    let count = if trial_p_nodes.len < p.nodes.len { trial_p_nodes.len } else { p.nodes.len };
++    for i in 0..count {
++        let a: const Node& = trial_p_nodes[i]; let b: const Node& = p.nodes[i];
++        if a.kind == b.kind && a.flags == b.flags && a.integer == b.integer && a.type_id == b.type_id &&
++           a.scope == b.scope && a.symbol == b.symbol && a.token == b.token && a.first == b.first &&
++           a.last == b.last && a.left == b.left && a.right == b.right && a.next == b.next && a.third == b.third && a.aux == b.aux { matched++; }
++    }
++    let start = clock_ns();
++    trial_p_tokens.clear(); trial_p_tokens.append(p.tokens[..]);
++    trial_p_nodes.clear(); trial_p_nodes.append(p.nodes[..]);
++    trial_p_types.clear(); trial_p_types.append(p.types[..]);
++    trial_p_node_extra_slots.clear(); trial_p_node_extra_slots.append(p.node_extra_slots[..]);
++    trial_p_node_extra_direct.clear(); trial_p_node_extra_direct.append(p.node_extra_direct[..]);
++    trial_p_node_extras.clear(); trial_p_node_extras.append(p.node_extras[..]);
++    trial_p_symbols.clear(); trial_p_symbols.append(p.symbols[..]);
++    trial_c_scopes.clear(); trial_c_scopes.append(c.scopes[..]);
++    trial_c_variables.clear(); trial_c_variables.append(c.variables[..]);
++    trial_c_effects.clear(); trial_c_effects.append(c.effects[..]);
++    trial_c_effect_lists.clear(); trial_c_effect_lists.append(c.effect_lists[..]);
++    trial_c_environments.clear(); trial_c_environments.append(c.environments[..]);
++    trial_c_specializations.clear(); trial_c_specializations.append(c.specializations[..]);
++    trial_c_bindings.clear(); trial_c_bindings.append(c.bindings[..]);
++    trial_c_needs.clear(); trial_c_needs.append(c.needs[..]);
++    let elapsed = clock_ns() - start;
++    var msg: u8[>..] = []; msg.append("TRIAL "); msg.format(matched); msg.push(32); msg.format(p.nodes.len); msg.push(32); msg.format(elapsed); msg.push(10);write_stderr(msg);
++    var bytes: u8[>..] = [];
++    for e in trial_edges {
++        bytes.format(e.caller); bytes.push(32); bytes.format(e.target); bytes.push(32); bytes.format(e.tag); bytes.push(32); bytes.format(e.arg); bytes.push(10);
++    }
++    write_file("trial.edges",bytes); trial_edges.clear();
++}
