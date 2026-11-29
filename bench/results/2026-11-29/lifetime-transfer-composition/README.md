@@ -28,6 +28,8 @@ The cold eight-job result varied by run. Against the separately built reference,
 
 All four modes matched the existing checker’s logical lifetime fingerprints, diagnostics and Wasm on frozen Blot2 and on six focused witnesses in both default and forced-class modes. Plain upstream Goose `1838de4` agreed on which witnesses compile. The enabled probe executed the multi-alternative reference return and the forwarded reference store fixtures and produced the expected output. The existing slice-slot replay and class-lifetime precision tests passed with the probe enabled. On a separate application check, the compiled Blot2 module and its Fibonacci output matched byte for byte, and archived Blot2 `cb1e9e15` preserved the tracked §5.2 diagnostic. [Fingerprints and fixture outcomes](verification.json) · [Application and diagnostic comparison](blot-verification.json)
 
+The follow-up registered store-to-load edges and attributed why dependency certificates were lost on repeated evaluations. [Discovery graph experiment](../lifetime-discovery-graph/README.md)
+
 ## Reproduction
 
 Use compiler sources at `2119a29`, the released `v2026.4-12` compiler, and Clang 23. Copy `selfhost`, `native`, and `stdlib` into a separate build directory. Run [prepare.py](prepare.py) on the copied `selfhost` directory and pass `--fingerprint-helper bench/results/2026-11-19/lifetime-store-delivery/tools/fingerprint.inc`. From the copy, emit C with `goosew selfhost/main.goose --stdlib stdlib --target native -O2 -o seed.c`, then build with `clang-23 -std=gnu11 -O2 seed.c -lm -ldl -pthread -o goosew`.

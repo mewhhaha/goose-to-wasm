@@ -1,0 +1,276 @@
+{
+  "31": [
+    {
+      "id": 632180,
+      "name": "checkEngine",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check_factory.goose",
+      "line": 23,
+      "count": 7,
+      "ns": 4229439,
+      "unchanged_ns": 1549029
+    },
+    {
+      "id": 188378,
+      "name": "collectModuleHeaders",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 997,
+      "count": 3,
+      "ns": 3448435,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 1118397,
+      "name": "substituteNode",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/types.goose",
+      "line": 1701,
+      "count": 9,
+      "ns": 2894940,
+      "unchanged_ns": 2894940
+    },
+    {
+      "id": 257062,
+      "name": "qualifiedValue",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 3043,
+      "count": 2,
+      "ns": 2786120,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 299370,
+      "name": "expressionValue",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 4277,
+      "count": 2,
+      "ns": 2784276,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 635447,
+      "name": "checkEngineSemantic",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check_factory.goose",
+      "line": 206,
+      "count": 4,
+      "ns": 2500883,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 588729,
+      "name": "freezeMode",
+      "source": "build/blot2-head-probe/compiler-goose/src/reuse/dependency_snapshot.goose",
+      "line": 193,
+      "count": 3,
+      "ns": 2444954,
+      "unchanged_ns": 2444954
+    },
+    {
+      "id": 319668,
+      "name": "finishNormalized",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 4884,
+      "count": 2,
+      "ns": 1851679,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 378163,
+      "name": "lambda_tail",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 650,
+      "count": 5,
+      "ns": 1818467,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 260228,
+      "name": "patternBody",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 3059,
+      "count": 3,
+      "ns": 1751384,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 1119562,
+      "name": "substituteOperationArguments",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/types.goose",
+      "line": 1671,
+      "count": 18,
+      "ns": 1702420,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 260805,
+      "name": "constructorPattern",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 3060,
+      "count": 5,
+      "ns": 1665059,
+      "unchanged_ns": 722645
+    },
+    {
+      "id": 305809,
+      "name": "statement",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 4513,
+      "count": 2,
+      "ns": 1657821,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 1119247,
+      "name": "substitutedRowLabels",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/types.goose",
+      "line": 1646,
+      "count": 18,
+      "ns": 1647926,
+      "unchanged_ns": 853812
+    },
+    {
+      "id": 243577,
+      "name": "effectRunnerArguments",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 2128,
+      "count": 3,
+      "ns": 1646360,
+      "unchanged_ns": 0
+    }
+  ],
+  "4": [
+    {
+      "id": 188378,
+      "name": "collectModuleHeaders",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 997,
+      "count": 3,
+      "ns": 3052040,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 1118397,
+      "name": "substituteNode",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/types.goose",
+      "line": 1701,
+      "count": 9,
+      "ns": 2452753,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 386219,
+      "name": "statement",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 1189,
+      "count": 10,
+      "ns": 2452488,
+      "unchanged_ns": 1239627
+    },
+    {
+      "id": 635447,
+      "name": "checkEngineSemantic",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check_factory.goose",
+      "line": 206,
+      "count": 4,
+      "ns": 1894037,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 380628,
+      "name": "application",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 804,
+      "count": 15,
+      "ns": 1865885,
+      "unchanged_ns": 558386
+    },
+    {
+      "id": 385005,
+      "name": "spark_expression",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 1116,
+      "count": 15,
+      "ns": 1727518,
+      "unchanged_ns": 869644
+    },
+    {
+      "id": 380363,
+      "name": "prefix",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 790,
+      "count": 15,
+      "ns": 1559047,
+      "unchanged_ns": 409196
+    },
+    {
+      "id": 387959,
+      "name": "if_statement",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 1320,
+      "count": 15,
+      "ns": 1487917,
+      "unchanged_ns": 498626
+    },
+    {
+      "id": 128635,
+      "name": "resolveSelected",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/types.goose",
+      "line": 854,
+      "count": 6,
+      "ns": 1450748,
+      "unchanged_ns": 685004
+    },
+    {
+      "id": 381256,
+      "name": "postfix",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 854,
+      "count": 15,
+      "ns": 1418610,
+      "unchanged_ns": 417377
+    },
+    {
+      "id": 388134,
+      "name": "for_statement",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 1327,
+      "count": 15,
+      "ns": 1382301,
+      "unchanged_ns": 426717
+    },
+    {
+      "id": 635076,
+      "name": "checkEngineBody",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check_factory.goose",
+      "line": 201,
+      "count": 4,
+      "ns": 1376208,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 385220,
+      "name": "comprehension",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 1137,
+      "count": 10,
+      "ns": 1347331,
+      "unchanged_ns": 695945
+    },
+    {
+      "id": 316930,
+      "name": "expandInformedUses",
+      "source": "build/blot2-head-probe/compiler-goose/src/check/check.goose",
+      "line": 4825,
+      "count": 3,
+      "ns": 1292441,
+      "unchanged_ns": 0
+    },
+    {
+      "id": 383506,
+      "name": "collection",
+      "source": "build/blot2-head-probe/compiler-goose/src/parse/parser.goose",
+      "line": 962,
+      "count": 10,
+      "ns": 1238549,
+      "unchanged_ns": 633605
+    }
+  ]
+}

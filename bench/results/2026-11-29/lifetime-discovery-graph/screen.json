@@ -1,0 +1,871 @@
+{
+  "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+  "probe": "bd39c3178d673a9ef4804ee769737effa901744b2b261689545352aa0ffb450c",
+  "toolchain": "clang version 23.1.5",
+  "jobs": 8,
+  "load_start": [
+    12.30712890625,
+    12.6533203125,
+    11.2939453125
+  ],
+  "blot": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "source": "e74bf107aee1cc557821c9f8b38946d1ae35eea7",
+  "mode": "cold",
+  "rows": [
+    {
+      "revision": 0,
+      "mode": "trace",
+      "wall_ms": 2909.531936980784,
+      "cpu_ms": 2993.544,
+      "lifetime_ms": 2289.534077,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "47de44bad7fa51c938e05da8fed2fb939e7fdbcdb8498deaaacdf06a7f00f5c5",
+      "counts": {
+        "stores": 208622,
+        "same_contents": 0,
+        "loads": 694956,
+        "multi_loads": 9070,
+        "graph_loads": 0,
+        "graph_nodes": 0,
+        "clean_loads": 0,
+        "dirty_loads": 0,
+        "bound_repairs": 0,
+        "notifications": 0,
+        "union_repairs": 0,
+        "shadow_checks": 0,
+        "mismatches": 0,
+        "over_width": 0,
+        "table_fallback": 0,
+        "typed_loads": 357519,
+        "multi_typed_loads": 242,
+        "overlay_loads": 0
+      },
+      "attribution": {
+        "7": {
+          "count": 11900,
+          "time_ns": 514005873,
+          "unchanged": 156,
+          "unchanged_ns": 1279529
+        },
+        "1": {
+          "count": 8038,
+          "time_ns": 931878115,
+          "unchanged": 5584,
+          "unchanged_ns": 433554799
+        },
+        "3": {
+          "count": 1225,
+          "time_ns": 59290263,
+          "unchanged": 1221,
+          "unchanged_ns": 58524796
+        },
+        "4": {
+          "count": 547,
+          "time_ns": 52166153,
+          "unchanged": 511,
+          "unchanged_ns": 45575935
+        },
+        "5": {
+          "count": 131,
+          "time_ns": 43925163,
+          "unchanged": 68,
+          "unchanged_ns": 24864315
+        },
+        "8": {
+          "count": 11430,
+          "time_ns": 557443243,
+          "unchanged": 11430,
+          "unchanged_ns": 557443243
+        },
+        "0": {
+          "count": 1,
+          "time_ns": 347937,
+          "unchanged": 1,
+          "unchanged_ns": 347937
+        }
+      },
+      "store_witnesses": [
+        {
+          "callee": 588729,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 4898577
+        },
+        {
+          "callee": 206985,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 3694484
+        },
+        {
+          "callee": 472832,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 3139038
+        },
+        {
+          "callee": 1623143,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 2930418
+        },
+        {
+          "callee": 1557211,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 2459192
+        },
+        {
+          "callee": 1475372,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 2394363
+        },
+        {
+          "callee": 877991,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 1830505
+        },
+        {
+          "callee": 443266,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 1822705
+        },
+        {
+          "callee": 632180,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 1800598
+        },
+        {
+          "callee": 1002166,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 1516859
+        },
+        {
+          "callee": 627528,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 1426218
+        },
+        {
+          "callee": 446349,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 1077413
+        },
+        {
+          "callee": 628647,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 1012322
+        },
+        {
+          "callee": 1478022,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 1008542
+        },
+        {
+          "callee": 1092824,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 1008353
+        },
+        {
+          "callee": 325707,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 914023
+        },
+        {
+          "callee": 509507,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 847864
+        },
+        {
+          "callee": 1603331,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 799605
+        },
+        {
+          "callee": 1469976,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 791285
+        },
+        {
+          "callee": 441974,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 727124
+        },
+        {
+          "callee": 127435,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 713555
+        },
+        {
+          "callee": 627528,
+          "root": 2522,
+          "writer": 1230336,
+          "count": 2,
+          "ns": 695255
+        },
+        {
+          "callee": 595265,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 684335
+        },
+        {
+          "callee": 212710,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 677445
+        },
+        {
+          "callee": 152394,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 651476
+        }
+      ]
+    },
+    {
+      "revision": 0,
+      "mode": "shadow",
+      "wall_ms": 2623.499680077657,
+      "cpu_ms": 2818.245999999999,
+      "lifetime_ms": 2025.536011,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "47de44bad7fa51c938e05da8fed2fb939e7fdbcdb8498deaaacdf06a7f00f5c5",
+      "counts": {
+        "stores": 208622,
+        "same_contents": 0,
+        "loads": 694904,
+        "multi_loads": 9070,
+        "graph_loads": 9070,
+        "graph_nodes": 1351,
+        "clean_loads": 7082,
+        "dirty_loads": 1988,
+        "bound_repairs": 3919,
+        "notifications": 2632,
+        "union_repairs": 2545,
+        "shadow_checks": 9070,
+        "mismatches": 0,
+        "over_width": 0,
+        "table_fallback": 0,
+        "typed_loads": 357467,
+        "multi_typed_loads": 242,
+        "overlay_loads": 9053
+      }
+    },
+    {
+      "revision": 1,
+      "mode": "shadow",
+      "wall_ms": 2549.3960339808837,
+      "cpu_ms": 2774.3210000000013,
+      "lifetime_ms": 1951.99451,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "47de44bad7fa51c938e05da8fed2fb939e7fdbcdb8498deaaacdf06a7f00f5c5",
+      "counts": {
+        "stores": 208622,
+        "same_contents": 0,
+        "loads": 694904,
+        "multi_loads": 9070,
+        "graph_loads": 9070,
+        "graph_nodes": 1351,
+        "clean_loads": 7082,
+        "dirty_loads": 1988,
+        "bound_repairs": 3919,
+        "notifications": 2632,
+        "union_repairs": 2545,
+        "shadow_checks": 9070,
+        "mismatches": 0,
+        "over_width": 0,
+        "table_fallback": 0,
+        "typed_loads": 357467,
+        "multi_typed_loads": 242,
+        "overlay_loads": 9053
+      }
+    },
+    {
+      "revision": 1,
+      "mode": "trace",
+      "wall_ms": 2452.963477000594,
+      "cpu_ms": 2715.6769999999988,
+      "lifetime_ms": 1878.437819,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "47de44bad7fa51c938e05da8fed2fb939e7fdbcdb8498deaaacdf06a7f00f5c5",
+      "counts": {
+        "stores": 208622,
+        "same_contents": 0,
+        "loads": 694956,
+        "multi_loads": 9070,
+        "graph_loads": 0,
+        "graph_nodes": 0,
+        "clean_loads": 0,
+        "dirty_loads": 0,
+        "bound_repairs": 0,
+        "notifications": 0,
+        "union_repairs": 0,
+        "shadow_checks": 0,
+        "mismatches": 0,
+        "over_width": 0,
+        "table_fallback": 0,
+        "typed_loads": 357519,
+        "multi_typed_loads": 242,
+        "overlay_loads": 0
+      },
+      "attribution": {
+        "7": {
+          "count": 11900,
+          "time_ns": 473348413,
+          "unchanged": 156,
+          "unchanged_ns": 226340
+        },
+        "1": {
+          "count": 8038,
+          "time_ns": 714249789,
+          "unchanged": 5584,
+          "unchanged_ns": 335230882
+        },
+        "3": {
+          "count": 1225,
+          "time_ns": 35280672,
+          "unchanged": 1221,
+          "unchanged_ns": 34808105
+        },
+        "4": {
+          "count": 547,
+          "time_ns": 33442431,
+          "unchanged": 511,
+          "unchanged_ns": 28272854
+        },
+        "5": {
+          "count": 131,
+          "time_ns": 29629147,
+          "unchanged": 68,
+          "unchanged_ns": 16677825
+        },
+        "8": {
+          "count": 11430,
+          "time_ns": 475365047,
+          "unchanged": 11430,
+          "unchanged_ns": 475365047
+        },
+        "0": {
+          "count": 1,
+          "time_ns": 289498,
+          "unchanged": 1,
+          "unchanged_ns": 289498
+        }
+      },
+      "store_witnesses": [
+        {
+          "callee": 588729,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 2698551
+        },
+        {
+          "callee": 1475372,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 2105196
+        },
+        {
+          "callee": 1557211,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 1746868
+        },
+        {
+          "callee": 632180,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 1622228
+        },
+        {
+          "callee": 1623143,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 1619800
+        },
+        {
+          "callee": 627528,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 1114783
+        },
+        {
+          "callee": 627528,
+          "root": 2522,
+          "writer": 1230336,
+          "count": 2,
+          "ns": 748415
+        },
+        {
+          "callee": 877991,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 667564
+        },
+        {
+          "callee": 1469976,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 658406
+        },
+        {
+          "callee": 595265,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 657334
+        },
+        {
+          "callee": 189882,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 653316
+        },
+        {
+          "callee": 212710,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 603477
+        },
+        {
+          "callee": 152688,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 571045
+        },
+        {
+          "callee": 628647,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 558357
+        },
+        {
+          "callee": 1478022,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 523156
+        },
+        {
+          "callee": 235693,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 506327
+        },
+        {
+          "callee": 1002166,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 490566
+        },
+        {
+          "callee": 1557907,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 484857
+        },
+        {
+          "callee": 325707,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 467196
+        },
+        {
+          "callee": 472832,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 441746
+        },
+        {
+          "callee": 1637055,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 428596
+        },
+        {
+          "callee": 634418,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 428446
+        },
+        {
+          "callee": 323175,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 422147
+        },
+        {
+          "callee": 1002166,
+          "root": 2522,
+          "writer": 1230336,
+          "count": 1,
+          "ns": 417087
+        },
+        {
+          "callee": 1474860,
+          "root": 2522,
+          "writer": 1230336,
+          "count": 2,
+          "ns": 392806
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "mode": "trace",
+      "wall_ms": 2326.8271029228345,
+      "cpu_ms": 2613.1319999999996,
+      "lifetime_ms": 1799.320687,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "47de44bad7fa51c938e05da8fed2fb939e7fdbcdb8498deaaacdf06a7f00f5c5",
+      "counts": {
+        "stores": 208622,
+        "same_contents": 0,
+        "loads": 694956,
+        "multi_loads": 9070,
+        "graph_loads": 0,
+        "graph_nodes": 0,
+        "clean_loads": 0,
+        "dirty_loads": 0,
+        "bound_repairs": 0,
+        "notifications": 0,
+        "union_repairs": 0,
+        "shadow_checks": 0,
+        "mismatches": 0,
+        "over_width": 0,
+        "table_fallback": 0,
+        "typed_loads": 357519,
+        "multi_typed_loads": 242,
+        "overlay_loads": 0
+      },
+      "attribution": {
+        "7": {
+          "count": 11900,
+          "time_ns": 444032378,
+          "unchanged": 156,
+          "unchanged_ns": 221049
+        },
+        "1": {
+          "count": 8038,
+          "time_ns": 720043257,
+          "unchanged": 5584,
+          "unchanged_ns": 329083088
+        },
+        "3": {
+          "count": 1225,
+          "time_ns": 37735457,
+          "unchanged": 1221,
+          "unchanged_ns": 37220091
+        },
+        "4": {
+          "count": 547,
+          "time_ns": 35951198,
+          "unchanged": 511,
+          "unchanged_ns": 30812766
+        },
+        "5": {
+          "count": 131,
+          "time_ns": 28483739,
+          "unchanged": 68,
+          "unchanged_ns": 16389685
+        },
+        "8": {
+          "count": 11430,
+          "time_ns": 431908638,
+          "unchanged": 11430,
+          "unchanged_ns": 431908638
+        },
+        "0": {
+          "count": 1,
+          "time_ns": 421817,
+          "unchanged": 1,
+          "unchanged_ns": 421817
+        }
+      },
+      "store_witnesses": [
+        {
+          "callee": 588729,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 2817729
+        },
+        {
+          "callee": 1557211,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 2139496
+        },
+        {
+          "callee": 1475372,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 1846377
+        },
+        {
+          "callee": 632180,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 1739358
+        },
+        {
+          "callee": 1623143,
+          "root": 341,
+          "writer": 1059634,
+          "count": 8,
+          "ns": 1538802
+        },
+        {
+          "callee": 627528,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 1113851
+        },
+        {
+          "callee": 1556664,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 967313
+        },
+        {
+          "callee": 1469976,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 684155
+        },
+        {
+          "callee": 877991,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 677915
+        },
+        {
+          "callee": 628647,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 651117
+        },
+        {
+          "callee": 472832,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 635934
+        },
+        {
+          "callee": 325707,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 592846
+        },
+        {
+          "callee": 446349,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 582358
+        },
+        {
+          "callee": 634418,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 565486
+        },
+        {
+          "callee": 627528,
+          "root": 2522,
+          "writer": 1230336,
+          "count": 2,
+          "ns": 546536
+        },
+        {
+          "callee": 1557907,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 546265
+        },
+        {
+          "callee": 212710,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 512186
+        },
+        {
+          "callee": 874120,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 502307
+        },
+        {
+          "callee": 595265,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 494296
+        },
+        {
+          "callee": 1478022,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 487796
+        },
+        {
+          "callee": 362477,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 486147
+        },
+        {
+          "callee": 189882,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 1,
+          "ns": 485625
+        },
+        {
+          "callee": 323175,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 2,
+          "ns": 448136
+        },
+        {
+          "callee": 152688,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 4,
+          "ns": 433075
+        },
+        {
+          "callee": 1623839,
+          "root": 2522,
+          "writer": 1059634,
+          "count": 3,
+          "ns": 415547
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "mode": "shadow",
+      "wall_ms": 2516.3283710135147,
+      "cpu_ms": 2711.043,
+      "lifetime_ms": 1932.147359,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "cached": false,
+      "islands": 0,
+      "diagnostics": "47de44bad7fa51c938e05da8fed2fb939e7fdbcdb8498deaaacdf06a7f00f5c5",
+      "counts": {
+        "stores": 208622,
+        "same_contents": 0,
+        "loads": 694904,
+        "multi_loads": 9070,
+        "graph_loads": 9070,
+        "graph_nodes": 1351,
+        "clean_loads": 7082,
+        "dirty_loads": 1988,
+        "bound_repairs": 3919,
+        "notifications": 2632,
+        "union_repairs": 2545,
+        "shadow_checks": 9070,
+        "mismatches": 0,
+        "over_width": 0,
+        "table_fallback": 0,
+        "typed_loads": 357467,
+        "multi_typed_loads": 242,
+        "overlay_loads": 9053
+      }
+    }
+  ],
+  "load_end": [
+    14.7568359375,
+    13.20361328125,
+    11.49755859375
+  ]
+}
