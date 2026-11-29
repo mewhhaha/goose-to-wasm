@@ -37,6 +37,8 @@ Each number is the median of within-round differences. Pinned median wall times 
 
 A smaller candidate would cache only the expensive loads under an existing guard. It has lower implementation cost, with savings limited to the subset where a stronger guard is cheaper than recomputation. For the architectural question, the next meaningful unit is a **region that includes calls and their ordered effects**. A test at that level should count entire AST and call-mapping work avoided, and compare intermediate caller assignments, live bindings, effects, and final results. The earlier **577 ms** of certificate-free reevaluation measures work to investigate. These experiments have yet to demonstrate savings on that scale. [Certificate profile](../lifetime-discovery-graph/README.md#why-whole-bodies-still-run)
 
+The follow-up exercised both whole-call reuse and a prepared continuation with ordinary bindings and effects. [Call-region experiment](call-regions.md)
+
 ## Reproduce
 
 Build the private probe using the [earlier recipe](README.md#reproduce), then run `prepare-region.py "$scratch/selfhost"` immediately after `prepare.py` and before emitting C. Use the same frozen Blot2 source and stdlib. The [raw samples](read-region-samples.json.gz) pin the probe, reference, sources, Clang and load. The compiler runs natively, with eight jobs, and emits direct Wasm64 with Goose `-O0` and no build cache.

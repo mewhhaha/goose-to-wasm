@@ -58,6 +58,7 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
     wall = (time.perf_counter_ns() - start) / 1e6
     end = resource.getrusage(resource.RUSAGE_CHILDREN)
     diagnostics, state, events, counts, region_counts, region_sites = [], [], [], [], [], []
+    call_counts, call_order, prepared_counts = [], [], []
     for line in proc.stderr.splitlines(keepends=True):
         if line.startswith(b"ORDEREDSTORE "):
             counts.append(dict(zip(COUNTERS, map(int, line.split()[1:]), strict=True)))
@@ -69,6 +70,18 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
             counters = ("contents_uses", "contents_bypasses", "contents_recorded",
                         "readback_uses", "readback_bypasses", "readback_recorded")
             region_sites.append(dict(zip(counters, map(int, line.split()[1:]), strict=True)))
+        elif line.startswith(b"CALLREGION "):
+            counters = ("recorded_edges", "entry_rejects", "assumption_rejects",
+                        "effect_rejects", "skipped_edges", "skipped_edges_with_stores")
+            call_counts.append(dict(zip(counters, map(int, line.split()[1:]), strict=True)))
+        elif line.startswith(b"CALLORDER "):
+            call_order.append(line)
+        elif line.startswith(b"CALLPREP "):
+            counters = ("recorded_maps", "skipped_prefixes", "assumption_checks", "body_entries", "effect_replays")
+            values = list(map(int, line.split()[1:]))
+            if len(values) > len(counters):
+                counters += ("arena_rejects", "map_entries", "read_records")
+            prepared_counts.append(dict(zip(counters, values, strict=True)))
         elif line.startswith(b"ORDEREVENT "):
             fields = line.decode().split()
             events.append([fields[1], *map(int, fields[2:])])
@@ -91,6 +104,12 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
         result["region_counts"] = region_counts
     if region_sites:
         result["region_sites"] = region_sites
+    if call_counts:
+        result["call_counts"] = call_counts
+    if prepared_counts:
+        result["prepared_counts"] = prepared_counts
+    if call_order:
+        result.update(call_order=digest(b"".join(call_order)), call_order_events=len(call_order))
     if state:
         result.update(state=digest(b"".join(state)), state_lines=len(state))
     return result, events, b"".join(diagnostics)

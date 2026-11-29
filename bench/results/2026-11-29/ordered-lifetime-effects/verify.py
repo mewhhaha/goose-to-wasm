@@ -30,6 +30,8 @@ def equal_rows(rows):
 
 def verify_observation(args, source, stdlib, work, jobs, mode, **kwargs):
     options = {"GOOSE_REGION_UNITS": args.read_regions} if args.read_regions else None
+    if options is not None and args.plan_entries:
+        options["GOOSE_REGION_PLAN_ENTRIES"] = str(args.plan_entries)
     row, _, diagnostics = observe(args.probe, source, stdlib, work, jobs, mode,
                                   fingerprints=True, region=options, **kwargs)
     assert not any(pass_row["mismatches"] for pass_row in row.get("region_counts", [])), row
@@ -95,7 +97,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("probe", "upstream", "wasm-host", "aot-host", "output"):
         parser.add_argument(f"--{arg}", required=True, type=lambda value: Path(value).resolve())
-    parser.add_argument("--read-regions", choices=("paths", "loads"))
+    parser.add_argument("--read-regions", choices=("paths", "loads", "calls", "prepared"))
+    parser.add_argument("--plan-entries", type=int)
     args = parser.parse_args()
     ids = {k: digest(getattr(args, k).read_bytes()) for k in ("probe", "upstream", "wasm_host", "aot_host")}
     with tempfile.TemporaryDirectory(prefix="goose-ordered-verify-") as tmp:
@@ -103,6 +106,8 @@ def main():
         report = {"binaries": ids, "fixtures": fixtures(args, work), "applications": applications(args, work)}
     if args.read_regions:
         report["read_regions"] = args.read_regions
+    if args.plan_entries:
+        report["plan_entries"] = args.plan_entries
     print(f'{len(report["fixtures"])} fixture cases and {len(report["applications"])} application cases passed')
     args.output.write_text(json.dumps(report, indent=2) + "\n")
 

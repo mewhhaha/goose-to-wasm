@@ -12,6 +12,10 @@ from measure import digest, observe, tree_digest
 
 def run(args, work):
     options = {"GOOSE_REGION_UNITS": args.units}
+    if args.plan_entries:
+        options["GOOSE_REGION_PLAN_ENTRIES"] = str(args.plan_entries)
+    if args.call_order:
+        options["GOOSE_REGION_CALL_TRACE"] = "1"
     for flag, name in [(args.function, "FUNCTION"), (args.frame, "FRAME"), (args.watch_root, "ROOT")]:
         if flag is not None:
             options[f"GOOSE_REGION_{name}"] = str(flag)
@@ -33,12 +37,16 @@ def run(args, work):
                 signature["state"] = row.get("state")
             if args.events:
                 signature["events"] = digest(json.dumps(events).encode())
+            if args.call_order:
+                assert row.get("call_order_events", 0) > 0
+                signature["call_order"] = row["call_order"]
             if baseline is None:
                 baseline = signature
             assert signature == baseline, (mode, signature, baseline, row)
             if mode == "shadow":
                 assert sum(p["shadow_checks"] for p in row["region_counts"]) > 0, row
-                assert not any(p["mismatches"] for p in row["region_counts"]), row
+                if not args.allow_mismatches:
+                    assert not any(p["mismatches"] for p in row["region_counts"]), row
             rows.append(dict(round=roundn, mode=mode, **row))
         print(f"Round {roundn + 1}/{args.rounds + 1}", flush=True)
     summary = {}
@@ -69,12 +77,19 @@ def main():
     for flag in ("function", "frame", "watch-root"):
         parser.add_argument(f"--{flag}", type=int)
     parser.add_argument("--rounds", default=0, type=int)
-    parser.add_argument("--units", choices=("paths", "loads"), default="paths")
+    parser.add_argument("--units", choices=("paths", "loads", "calls", "prepared"), default="paths")
     parser.add_argument("--fingerprints", action="store_true")
     parser.add_argument("--events", action="store_true")
+    parser.add_argument("--call-order", action="store_true")
+    parser.add_argument("--plan-entries", type=int)
+    parser.add_argument("--allow-mismatches", action="store_true")
     args = parser.parse_args()
     if args.events and (args.frame is None or "reference" in args.modes):
         parser.error("--events requires --frame and a trace-enabled probe mode")
+    if args.call_order and (args.units not in ("calls", "prepared") or args.frame is None or "reference" in args.modes):
+        parser.error("--call-order requires a call-region mode, --frame, and a trace-enabled probe mode")
+    if args.allow_mismatches and "fast" in args.modes:
+        parser.error("--allow-mismatches is for shadow comparisons")
     report = {
         "base": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "compilers": {k: digest(getattr(args, k).read_bytes()) for k in ("reference", "probe")},
