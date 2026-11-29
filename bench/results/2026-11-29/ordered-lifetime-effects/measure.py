@@ -13,6 +13,9 @@ import time
 
 COUNTERS = ("transfers", "same_partition", "same_transfer", "exact_class", "shadow_checks",
             "mismatches", "own_storage_on_miss_or_shadow")
+REGION_COUNTERS = ("lookups", "hits", "skipped_steps", "shadow_checks", "mismatches", "rejected",
+                   "contents_changes", "alias_changes", "cell_changes", "other_changes",
+                   "watched_misses", "watched_hits", "watched_cold_uses")
 
 
 def digest(data):
@@ -26,7 +29,7 @@ def tree_digest(path):
 
 
 def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerprints=False,
-            forced=False, frame=None):
+            forced=False, frame=None, region=None):
     output = work / "out.wasm"
     stats_path = work / "stats.json"
     output.unlink(missing_ok=True)
@@ -35,9 +38,14 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
            "--wasm-max-pages", "65536", "--jobs", str(jobs), "-O0", "--wasm-stats", stats_path, "-o", output]
     if library:
         cmd.extend(["--library", "--reachable-program", "--expansion-node-limit", "1000000"])
-    env = {key: value for key, value in os.environ.items() if not key.startswith("GOOSE_ORDERED_")}
-    if mode in ("shadow", "fast"):
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith(("GOOSE_ORDERED_", "GOOSE_REGION"))}
+    if mode in ("shadow", "fast") and region is None:
         env["GOOSE_ORDERED_STORE"] = mode
+    if region is not None:
+        env.update(region)
+        if mode in ("shadow", "fast"):
+            env["GOOSE_REGION"] = mode
     if fingerprints:
         env["GOOSE_ORDERED_FP"] = "1"
     if forced:
@@ -49,10 +57,18 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
     proc = subprocess.run(cmd, cwd=work, env=env, capture_output=True, timeout=120)
     wall = (time.perf_counter_ns() - start) / 1e6
     end = resource.getrusage(resource.RUSAGE_CHILDREN)
-    diagnostics, state, events, counts = [], [], [], []
+    diagnostics, state, events, counts, region_counts, region_sites = [], [], [], [], [], []
     for line in proc.stderr.splitlines(keepends=True):
         if line.startswith(b"ORDEREDSTORE "):
             counts.append(dict(zip(COUNTERS, map(int, line.split()[1:]), strict=True)))
+        elif line.startswith(b"READREGION "):
+            _, pass_field, *values = line.split()
+            region_counts.append(dict(passn=int(pass_field.split(b"=")[1]),
+                                      **dict(zip(REGION_COUNTERS, map(int, values), strict=True))))
+        elif line.startswith(b"REGIONSITES "):
+            counters = ("contents_uses", "contents_bypasses", "contents_recorded",
+                        "readback_uses", "readback_bypasses", "readback_recorded")
+            region_sites.append(dict(zip(counters, map(int, line.split()[1:]), strict=True)))
         elif line.startswith(b"ORDEREVENT "):
             fields = line.decode().split()
             events.append([fields[1], *map(int, fields[2:])])
@@ -71,6 +87,10 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
         result.update(lifetime_ms=stats["lifetime_ns"] / 1e6, islands=stats["life_isl_hits"])
     if counts:
         result["counts"] = counts
+    if region_counts:
+        result["region_counts"] = region_counts
+    if region_sites:
+        result["region_sites"] = region_sites
     if state:
         result.update(state=digest(b"".join(state)), state_lines=len(state))
     return result, events, b"".join(diagnostics)

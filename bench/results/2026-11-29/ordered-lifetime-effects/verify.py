@@ -28,6 +28,14 @@ def equal_rows(rows):
     assert len({signature(row) for row in rows}) == 1, rows
 
 
+def verify_observation(args, source, stdlib, work, jobs, mode, **kwargs):
+    options = {"GOOSE_REGION_UNITS": args.read_regions} if args.read_regions else None
+    row, _, diagnostics = observe(args.probe, source, stdlib, work, jobs, mode,
+                                  fingerprints=True, region=options, **kwargs)
+    assert not any(pass_row["mismatches"] for pass_row in row.get("region_counts", [])), row
+    return row, diagnostics
+
+
 def fixtures(args, work):
     all_rows = []
     stdlib = ROOT / "stdlib"
@@ -39,7 +47,7 @@ def fixtures(args, work):
         for forced in (False, True):
             rows = []
             for mode in MODES:
-                row, _, diag = observe(args.probe, source, stdlib, work, 1, mode, forced=forced, fingerprints=True)
+                row, diag = verify_observation(args, source, stdlib, work, 1, mode, forced=forced)
                 assert (row["exit"] != 0) == reject and row.get("state"), diag
                 if output is not None:
                     value = subprocess.check_output([args.wasm_host, work / "out.wasm"], cwd=work, timeout=30)
@@ -61,7 +69,7 @@ def applications(args, work):
             stdlib = ROOT / "build/snapshot79/stdlib-190ba2e"
         rows = []
         for mode in MODES:
-            row, _, diag = observe(args.probe, entry, stdlib, work, 8, mode, library=True, fingerprints=True)
+            row, diag = verify_observation(args, entry, stdlib, work, 8, mode, library=True)
             assert (row["exit"] != 0) == reject and row.get("state"), diag
             if reject:
                 errors = [line for line in diag.decode().splitlines() if "error:" in line]
@@ -87,11 +95,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("probe", "upstream", "wasm-host", "aot-host", "output"):
         parser.add_argument(f"--{arg}", required=True, type=lambda value: Path(value).resolve())
+    parser.add_argument("--read-regions", choices=("paths", "loads"))
     args = parser.parse_args()
     ids = {k: digest(getattr(args, k).read_bytes()) for k in ("probe", "upstream", "wasm_host", "aot_host")}
     with tempfile.TemporaryDirectory(prefix="goose-ordered-verify-") as tmp:
         work = Path(tmp)
         report = {"binaries": ids, "fixtures": fixtures(args, work), "applications": applications(args, work)}
+    if args.read_regions:
+        report["read_regions"] = args.read_regions
     print(f'{len(report["fixtures"])} fixture cases and {len(report["applications"])} application cases passed')
     args.output.write_text(json.dumps(report, indent=2) + "\n")
 
