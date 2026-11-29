@@ -37,3 +37,21 @@ In seven alternating Blot2 editor-save pairs the first read of the edited file m
 The native compiler also publishes lifetime summaries and delta logs by writing a temporary file and renaming it. A reader holding the previous file continues to see the complete previous revision. Portable Wasm continues verifying the cache checksum when it reads. The qualification passed bootstrap fixed point, both Wasm contract suites, split-unit native conformance, 54 native checks, and 198 unit tests. Two of 10,061 equivalence cases changed, both generated C for the compiler itself, which now calls the notification and atomic-write helpers. Program outputs and diagnostics matched across the suite. [Qualification](qualification-watch-events.json)
 
 The separate checker, solver, and backend experiments and their patches are in the [experiment report](experiments/README.md).
+
+## Lifetime preparation
+
+The compiler constructs the reverse aggregate-type graph once. It starts at slices and ordinary references and marks enclosing arrays, structs, enums and tuples that can hold a reference. Cycles are visited once. The graph lives for one compilation, so edits to imported types use their current definitions.
+
+The type-preparation interval measured **22.1 → 7.5 ms** over seven alternating Blot2 checks pinned to one core. In five paired eight-job compiler builds a scalar edit took **665 → 644 ms**, and a structural edit took **751 → 730 ms**. Frozen Blot2 and selfhost produced identical discovery, validation and provenance fingerprints. [Raw timings](type-propagation.json) · [Lifetime traces](type-propagation-fingerprints.json)
+
+The application-wide results varied more than the type-preparation interval. In the same eight-job pairs cold O0 took 2,342 → 2,305 ms and cold O2 took 2,340 → 2,572 ms. In seven pinned O2 pairs Blot2 wall time was 2,637 → 2,598 ms and CPU was 2,455 → 2,475 ms. The one-core scalar check used 523 → 550 ms CPU. The first five-pair watch run gave 494 → 521 ms scalar and 550 → 552 ms structural. The separate seven-pair run gave 745 → 613 ms and 1,361 → 1,295 ms respectively. Each run used the same input for both compilers. The timings file records load and output checks for each comparison.
+
+The final bootstrap reached a fixed point. All 10,061 equivalence outputs matched the preceding compiler. Default and memory64 conformance had zero unexpected failures, 54 native checks passed, and the 198-test suite passed. A separate test verified the optimized Linux compiler subscribed to its imported source. [Qualification](qualification-types.json)
+
+To reproduce the phase measurement, apply [type_timer.py](type_timer.py) to each disposable source tree with its own log. Build both native compilers using the same Clang 23 O2 settings. Pin `--jobs 1 --check -O0` to one CPU, prime independent caches on frozen Blot2, then remove the whole-build manifest from each private cache before each check. This keeps the lifetime certificate warm and forces the timed phase to run. The clock stops before writing the log.
+
+![Matched compiler phase and editor-save measurements](watch-types.svg)
+
+## Combined comparison with Snapshot 79
+
+Five paired runs against the Snapshot 79 sources overlapped qualification on the shared host. Both compilers were unprofiled Clang 23 builds. Unchanged builds took 22.5 → 22.3 ms, scalar edits 682 → 680 ms and structural edits 979 → 837 ms. Structural edit through the existing incremental native host and building Fibonacci took 1,242 → 1,114 ms. Cold O0 was slower at 2.59 → 3.13 s and cold O2 took 2.71 → 2.72 s. Each revision matched in Wasm, rendered warnings, and Fibonacci output. [Raw paired timings](final-loaded.json)

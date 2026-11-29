@@ -136,6 +136,8 @@ On native Linux, filesystem notifications reduced the time from an editor save t
 
 ![Blot2 SHA-NI cache and --watch rebuilds](bench/results/2026-11-29/blot2-rebuilds/rebuilds.svg)
 
+Computing which aggregate types can hold references in a single graph pass cut Blot2 type preparation from **22.1 to 7.5 ms**. In five paired eight-job builds, scalar edits took **665 → 644 ms** and structural edits **751 → 730 ms**. Cold and watch timings varied across runs. [Phase and application measurements](bench/results/2026-11-29/compile-speed-campaign/README.md#lifetime-preparation)
+
 ![Median unchanged Blot2 rebuild time with four compiler warnings](bench/results/2026-11-29/blot2-rebuilds/warnings.svg)
 
 Combining `--jobs`, `--cache-dir` (whole-build + `.life` lifetime certificates), compacted Direct Wasm64 (`8.08 MiB`), and [`goose-wtime-aot --inc-cache`](host/wtime-aot/README.md) (per-function incremental O2 x64 AOT — automatically wired when passing `--cache-dir --runner wtime-aot --run`) turns half-minute to minute-and-a-half C rebuilds into **sub-second edit → native x64 execution** (`0.74–0.86 s` on 79.0k-LOC Blot2, beating Winch `--fast-jit` by `100–165 ms` while running full O2 native machine code):

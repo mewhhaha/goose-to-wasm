@@ -14646,40 +14646,46 @@ recursive fn life_analyze_node(p: Program&, l: Lifetimes&, node: i64, omit_reads
     if inert { bits |= NF_INERT; }
     l.node_flags[node] = bits;
 }
-fn life_holds_fast(p: Program&, l: Lifetimes&, ty: i64) -> bool {
-    if ty < 0 { return false; }
-    let t0: const Type& = p.types[ty];
-    if t0.kind == TY_SLICE { return true; }
-    if t0.kind == TY_REF { return t0.length_storage < 0; }
-    if t0.kind != TY_ARRAY && t0.kind != TY_STRUCT && t0.kind != TY_ENUM && t0.kind != TY_TUPLE { return false; }
-    l.contains_seen_gen += 1;
-    let gen = l.contains_seen_gen;
-    let wbase = l.type_work.len;
-    let co = l.type_exact_canon[ty] as i64;
-    l.contains_seen[co] = gen;
-    l.type_work.push(co as i32);
-    var at = wbase; var answer = false;
-    while at < l.type_work.len {
-        let cur = l.type_work[at] as i64; at += 1;
-        let t: const Type& = p.types[cur];
-        if t.kind == TY_SLICE || t.kind == TY_REF && t.length_storage < 0 { answer = true; break; }
-        if t.kind == TY_ARRAY && t.element >= 0 {
-            let elem = l.type_exact_canon[t.element] as i64;
-            if l.contains_seen[elem] != gen { l.contains_seen[elem] = gen; l.type_work.push(elem as i32); }
+// An aggregate can hold a reference if any field or element can. Walk the
+// reverse edges once from slices and ordinary references, including cycles.
+struct LifeTypeParent { parent: i32, next: i32 }
+inline fn life_add_type_parent(l: Lifetimes&, heads: i32[>..]&, edges: LifeTypeParent[>..]&,
+                               child: i64, parent: i64) {
+    if child < 0 { return; }
+    let canon = l.type_exact_canon[child];
+    let previous = heads[canon];
+    heads[canon] = edges.len as i32;
+    edges.push(LifeTypeParent { parent: parent as i32, next: previous });
+}
+fn life_prepare_type_holds(p: Program&, l: Lifetimes&, holds: u8[>..]&) {
+    holds.resize(p.types.len, 0);
+    var pending: i32[>..] = [];
+    var heads: i32[>..] = []; heads.resize(p.types.len, -1);
+    var edges: LifeTypeParent[>..] = [];
+    for t, id in p.types {
+        if l.type_exact_canon[id] != id { continue; }
+        if t.kind == TY_SLICE || t.kind == TY_REF && t.length_storage < 0 {
+            holds[id] = 1; pending.push(id as i32);
+        } else if t.kind == TY_ARRAY {
+            life_add_type_parent(l, heads, edges, t.element, id);
         } else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE {
             var field = t.first;
             while field >= 0 {
-                let ft = p.nodes[field].type_id;
-                if ft >= 0 {
-                    let fe = l.type_exact_canon[ft] as i64;
-                    if l.contains_seen[fe] != gen { l.contains_seen[fe] = gen; l.type_work.push(fe as i32); }
-                }
+                life_add_type_parent(l, heads, edges, p.nodes[field].type_id, id);
                 field = p.nodes[field].next;
             }
         }
     }
-    l.type_work.resize(wbase);
-    return answer;
+    var cursor = 0;
+    while cursor < pending.len {
+        var edge = heads[pending[cursor]];
+        cursor++;
+        while edge >= 0 {
+            let parent = edges[edge].parent;
+            if holds[parent] == 0 { holds[parent] = 1; pending.push(parent); }
+            edge = edges[edge].next;
+        }
+    }
 }
 fn life_size_class_fast(p: Program&, l: Lifetimes&, ty: i64) -> i64 {
     if ty < 0 { return 0; }
@@ -14817,6 +14823,7 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, full: bool, all_fns: i64[>..]&
         l.type_exact_canon[id] = found as i32;
     }
     l.contains_seen.clear(); l.contains_seen.resize(type_count, 0); l.contains_seen_gen = 0;
+    var prepared_holds: u8[>..] = []; life_prepare_type_holds(p, l, prepared_holds);
     l.type_flags.clear(); l.type_flags.resize(type_count, 0);
     for id in 0..type_count {
         let t: const Type& = p.types[id];
@@ -14848,7 +14855,7 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, full: bool, all_fns: i64[>..]&
         }
         let canon = l.type_exact_canon[id] as i64;
         var f: u8 = 0;
-        let holds = if canon < id { (l.type_flags[canon] & TF_L_HOLDS) != 0 } else { life_holds_fast(p, l, id) };
+        let holds = prepared_holds[canon] != 0;
         var same_extra = false;
         if canon < id {
             let ct: const Type& = p.types[canon];

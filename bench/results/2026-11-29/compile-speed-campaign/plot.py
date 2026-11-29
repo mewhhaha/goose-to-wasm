@@ -45,3 +45,30 @@ ax.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, frameon=False)
 path = here / "host-session.svg"
 fig.savefig(path, metadata={"Date": None})
 path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+
+# Each comparison has its own baseline under the load recorded in the report.
+wake = json.loads((here / "watch-events.json").read_text())["rows"]
+types = json.loads((here / "type-propagation.json").read_text())
+phase = types["simple-phase-final"]["rows"]
+paired = types["simple-paired"]["results"]
+fig, axes = plt.subplots(1, 2, figsize=(9, 2.7), layout="constrained")
+for i, label, color in [(0, "Before", "#64748b"), (1, "After", "#0f766e")]:
+    short = [median(r["first_read_ms"] for r in wake if r["variant"] == i),
+             median(r["type_prepare_ns"] / 1e6 for r in phase if r["variant"] == i)]
+    full = [median(r["ms"] for r in wake if r["variant"] == i),
+            median(r["ms"] for r in paired["scalar"][str(i)]),
+            median(r["ms"] for r in paired["structural"][str(i)])]
+    for ax, values in zip(axes, (short, full)):
+        bars = ax.barh([j + (i - .5) * .35 for j in range(len(values))], values, .32, color=color, label=label)
+        ax.bar_label(bars, fmt="%.0f", padding=3)
+for ax, labels, limit in zip(axes, (["Save to source read", "Type preparation"],
+                                    ["Save to Wasm", "Scalar rebuild", "Structural rebuild"]), [80, 900]):
+    ax.set_yticks(range(len(labels)), labels)
+    ax.set_xlim(0, limit)
+    ax.invert_yaxis()
+    ax.set_xlabel("Median time (ms)")
+    ax.spines[["top", "right", "left"]].set_visible(False)
+axes[0].legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=2, frameon=False)
+path = here / "watch-types.svg"
+fig.savefig(path, metadata={"Date": None})
+path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")

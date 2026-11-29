@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Tests for goosew --cache-dir content-addressed incremental build caching."""
+import ctypes
 import hashlib
 import json
 import os
 from pathlib import Path
 import queue
 import subprocess
+import sys
 import tempfile
 import time
 import threading
@@ -98,6 +100,43 @@ class IncrementalCache(unittest.TestCase):
                 watcher.wait(timeout=10)
                 reader.join(timeout=5)
                 watcher.stderr.close()
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux filesystem notifications")
+    def test_native_watch_subscribes_to_import(self):
+        # An optimized compiler once inlined the portable polling fallback.
+        # Check the actual subscription without making a wall-clock speed assertion.
+        with COMPILER.open("rb") as binary:
+            if binary.read(4) != b"\x7fELF":
+                self.skipTest("requires a native Linux compiler")
+        source = self.work / "helper.goose"
+        libc = ctypes.CDLL(None)
+        probe = libc.inotify_init1(os.O_CLOEXEC)
+        if probe < 0:
+            self.skipTest("inotify is unavailable")
+        try:
+            if libc.inotify_add_watch(probe, os.fsencode(source), 0x8) < 0:  # IN_CLOSE_WRITE
+                self.skipTest("inotify watches are unavailable on this filesystem")
+        finally:
+            os.close(probe)
+        command = [COMPILER, "main.goose", "--stdlib", STDLIB, "--watch", "-o", "out.wasm"]
+        with subprocess.Popen(command, cwd=self.work, stderr=subprocess.DEVNULL) as watcher:
+            try:
+                expected = f"ino:{source.stat().st_ino:x}"
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    self.assertIsNone(watcher.poll(), "watch process exited")
+                    for f in Path(f"/proc/{watcher.pid}/fdinfo").glob("*"):
+                        try:
+                            lines = f.read_text().splitlines()
+                        except FileNotFoundError:
+                            continue
+                        if any(line.startswith("inotify wd:") and expected in line.split() for line in lines):
+                            return
+                    time.sleep(.02)
+                self.fail("watch did not subscribe to the imported source")
+            finally:
+                watcher.terminate()
+                watcher.wait(timeout=10)
 
     def test_wasm_hit_bit_identical_and_preserves_mtime(self):
         # Include several complete SHA-256 blocks plus a partial final block.

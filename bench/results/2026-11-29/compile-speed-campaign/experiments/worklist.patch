@@ -1,0 +1,111 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -583,6 +583,7 @@
+     dirty_gcells: i32[>..]&, dirty_groots: i32[>..]&,
+     shared_reads: LifeSharedRead[>..]&, shared_alts: LifeAlt[>..]&, shared_epoch: i64 = -1,
+     gcell_val_epoch: i64[>..]&, gcell_any_val_epoch: i64 = 0,
++    dirty_path: i32[>..]&,
+     root_read_act: i32[>..]&, cell_read_act: i32[>..]&, cls_act: i32 = 0, cls_self_dirty: bool = false,
+     val_base_live_stamp: i64 = 0, has_global_capture: bool = false,
+     future_global_syms: i32[>..]&, future_global_cells: i32[>..]&,
+@@ -8908,10 +8909,75 @@
+     return l.settled_global_epoch >= 0 && dep_ge == l.settled_global_epoch &&
+         l.global_refs_epoch == l.settled_global_refs && l.global_live_count == l.settled_global_live;
+ }
++struct LifeReverseDependency { owner: i32, edge: i32, next: i32 }
++inline fn life_dirty_frame_now(l: Lifetimes&, frame: i64) -> bool {
++    let f: const LifeFrame& = l.frames[frame];
++    if !f.dep_valid || f.active || f.dep_dirty_pass == l.pass ||
++       f.dep_rec_epoch != (if f.recursive_call { 1 } else { 0 }) ||
++       !life_cls_global_ok(l, f.dep_global_epoch) || f.dep_stored_ver != f.stored_version { return true; }
++    for i in f.dep_roots_first..f.dep_roots_first + f.dep_roots_count {
++        let root = l.dep_roots[i];
++        if root < l.root_stamps.len && l.root_stamps[root] > f.dep_contents_stamp { return true; }
++    }
++    return false;
++}
++// A reverse worklist points each affected caller toward a concrete dirty
++// dependency. Keep discovery order for untracked effects and revalidate the
++// path at use, since evaluation can replace dependencies within this round.
++fn life_schedule_dirty(l: Lifetimes&) {
++    var heads: i32[>..] = []; heads.resize(l.frames.len, -1);
++    var edges: LifeReverseDependency[>..] = []; var queue: i32[>..] = [];
++    l.dirty_path.clear(); l.dirty_path.resize(l.frames.len, -2);
++    for f, owner in l.frames {
++        if f.cached_isl_rec >= 0 && f.dep_valid { continue; }
++        var witness: i32 = -2;
++        if life_dirty_frame_now(l, owner) { witness = -1; }
++        else {
++            for slot in f.dep_callees_first..f.dep_callees_first + f.dep_callees_count {
++                let child = l.dep_callees[slot];
++                if l.frames[child].dep_change_stamp != l.dep_callee_stamps[slot] { witness = slot as i32; break; }
++                let prev = heads[child]; heads[child] = edges.len as i32;
++                edges.push(LifeReverseDependency { owner: owner as i32, edge: slot as i32, next: prev });
++            }
++        }
++        if witness != -2 { l.dirty_path[owner] = witness; queue.push(owner as i32); }
++    }
++    var i = 0;
++    while i < queue.len {
++        var edge = heads[queue[i]]; i++;
++        while edge >= 0 {
++            let e = edges[edge];
++            if l.dirty_path[e.owner] == -2 {
++                l.dirty_path[e.owner] = e.edge; queue.push(e.owner);
++            }
++            edge = e.next;
++        }
++    }
++}
++fn life_scheduled_dirty(l: Lifetimes&, frame: i64) -> bool {
++    var id = frame;
++    // Dependency spans are append-only. A different span, a healed witness
++    // or a newly certified frame returns to the original graph traversal.
++    for hop in 0..32 {
++        if id >= l.dirty_path.len || l.dirty_path[id] == -2 { return false; }
++        let f: const LifeFrame& = l.frames[id];
++        if f.cached_isl_rec >= 0 && f.dep_valid || !f.dep_in_rec && f.dep_clean_pass == l.pass { return false; }
++        let slot = l.dirty_path[id] as i64;
++        if slot < 0 { return life_dirty_frame_now(l, id); }
++        if slot < f.dep_callees_first || slot >= f.dep_callees_first + f.dep_callees_count { return false; }
++        let child = l.dep_callees[slot];
++        if l.frames[child].dep_change_stamp != l.dep_callee_stamps[slot] { return true; }
++        id = child;
++    }
++    return false;
++}
+ fn life_class_frame_is_clean(p: Program&, l: Lifetimes&, frame: i64) -> bool {
+     if l.frames[frame].cached_isl_rec >= 0 && l.frames[frame].dep_valid { return true; }
+     if l.frames[frame].dep_clean_pass == l.pass { return true; }
+     if l.frames[frame].dep_dirty_pass == l.pass { return false; }
++    if l.discovery && l.pass >= 4 && life_scheduled_dirty(l, frame) {
++        l.frames[frame].dep_dirty_pass = l.pass; return false;
++    }
+     l.clean_gen += 1;
+     let gen = l.clean_gen;
+     l.clean_work.clear();
+@@ -20270,6 +20336,7 @@
+     var type_flags: u8[>..] = []; var sym_flags: u8[>..] = []; var node_flags: u8[>..] = []; var scope_has_cell: u8[>..] = []; var hold_flags: u8[>..] = [];
+     var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = [];
+     var held_own_memo: LifeHeldOwn[>..] = []; var type_exact_canon: i32[>..] = [];
++    var dirty_path: i32[>..] = [];
+     var node_body: i32[>..] = []; var span_slots: LifeSpanSlot[>..] = []; var body_work: i64[>..] = []; var body_reached: i64[>..] = [];
+     var local_holder_bits: u64[>..] = []; var local_holder_words: u64[>..] = [];
+     var contains_seen: i32[>..] = []; var outer_type_seen: i32[>..] = [];
+@@ -20380,7 +20447,7 @@
+         defers: defers, defer_targets: defer_targets, defer_run: defer_run, bypass_memo: bypass_memo,
+         dirty_gcells: dirty_gcells, dirty_groots: dirty_groots,
+         shared_reads: shared_reads, shared_alts: shared_alts,
+-        gcell_val_epoch: gcell_val_epoch, root_read_act: root_read_act, cell_read_act: cell_read_act,
++        gcell_val_epoch: gcell_val_epoch, dirty_path: dirty_path, root_read_act: root_read_act, cell_read_act: cell_read_act,
+         future_global_syms: future_global_syms, future_global_cells: future_global_cells,
+         body_sym_seen: body_sym_seen,
+         holder_glob_idx: holder_glob_idx, holder_glob_cells: holder_glob_cells,
+@@ -20461,6 +20528,7 @@
+     var reclaim_at: i64 = 28000000;
+     loop {
+         l.pass += 1;
++        if l.pass >= 4 { life_schedule_dirty(l); }
+         let before = l.revision; let frames_before = l.frames.len;
+         l.store_changes = 0; store_wakes.clear();
+         if l.watch_stores { life_save_round(l, checkpoint); }
