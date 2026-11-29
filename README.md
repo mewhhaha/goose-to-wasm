@@ -122,7 +122,7 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 ### 2. Large real-world codebases
 
-The top table uses five paired builds on the frozen 79.0k-line Blot2 workload. [Snapshot 81 release measurements](selfhost/results/2026-11-29/snapshot-81/README.md)
+The top table uses five paired builds on the frozen 79.0k-line Blot2 workload. [Snapshot 81 release measurements](selfhost/results/2026-11-29/snapshot-81/README.md) · [Published Linux download measurements](selfhost/results/2026-11-29/snapshot-81/README.md#published-linux-downloads)
 
 ![Blot2 rebuild and end-to-end times with the profiled release compilers](selfhost/results/2026-11-29/snapshot-81/blot2-edits.svg)
 

@@ -25,3 +25,15 @@ In a separate five-round resident run, v2026.4-12 took 728 ms per scalar edit an
 Two successive generations from Snapshot 80 generated identical C. Two independent bootstraps from the new frozen seed reproduced identical profiled executables. Training used four self-compilation workloads and four contract fixtures, with Blot2 reserved for measurement. [Default bootstrap](bootstrap-default.json) · [Explicit bootstrap](bootstrap-explicit.json)
 
 Qualification passed in 228.2 seconds. The default, split-unit native and memory64 conformance suites had zero unexpected failures. All 54 native checks and 199 unit tests passed. Of 10,061 equivalence rows, two changed, both native C output for the compiler itself, which embeds the watch runtime. [Qualification](qualification.json)
+
+## Published Linux downloads
+
+Five alternating pairs on the public Linux x64 binaries, using the frozen inputs and eight-job configuration above. Each download ran with its corresponding optional AOT host for the Fibonacci rows. Every pair produced identical warnings and Fibonacci output. The installed v2026.4-12 executable matched the SHA-256 digest in the archive’s PGO build receipt. [Cold runs](download-cold.json) · [Scalar runs](download-scalar.json) · [Structural runs](download-structural.json) · [Published assets](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-12)
+
+| Frozen Blot2 workload | v2026.4-11 download | v2026.4-12 download |
+|---|---:|---:|
+| Cold O0 compile | 1,741 ms | 1,685 ms |
+| Scalar compile | 498 ms | 479 ms |
+| Scalar edit through Fibonacci | 701 ms | 562 ms |
+| Structural compile | 594 ms | 563 ms |
+| Structural edit through Fibonacci | 805 ms | 645 ms |
