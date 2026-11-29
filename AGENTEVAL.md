@@ -14,7 +14,7 @@ The next six batches streamlined Wasm emission, combined passes, avoided copies,
 
 ![Horizontal bars show time saved against each study's baseline. The largest reductions are 75 percent for Blot2 lifetime checking and 70 percent for cached Wasmtime self-builds. One small-program benchmark slows down.](bench/charts/agent-eval/performance-milestones.svg)
 
-Each bar compares a benchmark with its own baseline. The two Blot2 lifetime studies used the same `6ad5fbb` revision under different setups. The November 17 study measured CPU time and retained 38 diagnostic lines. The November 25 study measured wall time and retained one diagnostic. The November 20 and November 22 self-build studies used different frozen Goose inputs. [November 17 Blot2 study][claude-blot] · [November 20 samples][codex-campaign] · [November 22 baseline][batch1] · [November 25 Blot2 study][blot-lifetime]
+Each bar compares a benchmark with its own baseline. Hatching marks inferred credit. The two Blot2 lifetime studies used the same `6ad5fbb` revision under different setups. The November 17 study measured CPU time and retained 38 diagnostic lines. The November 25 study measured wall time and retained one diagnostic. The November 20 and November 22 self-build studies used different frozen Goose inputs. [November 17 Blot2 study][claude-blot] · [November 20 samples][codex-campaign] · [November 22 baseline][batch1] · [November 25 Blot2 study][blot-lifetime]
 
 | Date | Change | Recorded result |
 | --- | --- | --- |
@@ -22,30 +22,45 @@ Each bar compares a benchmark with its own baseline. The two Blot2 lifetime stud
 | Nov 20–21 | Optimize the frontend and share emitter helpers. Codex credited. | Cached Wasmtime rebuilds fell from **3.153 to 2.617 s** in the November 20 campaign. In a separate November 21 study, sharing writer functions cut package size from **4.39 to 3.08 MB** and cold rebuild time from **5.62 to 4.53 s**. Cached rebuild time was essentially flat. [November 20 samples][codex-campaign] · [November 21 benchmark][codex-writers] |
 | Nov 23 | Simplify generated native C. Gemini credited. | Self-build time with the GCC-built compiler fell from **2.016 to 0.919 s**. The emitted Wasm matched byte for byte. [Benchmark and commit][gcc] |
 | Nov 25 | Redesign class-keyed lifetime checking. Gemini credited. | The Blot2 `6ad5fbb` check fell from **70.61 to 17.43 s** and peak RSS from **7.89 to 4.80 GiB**. [Benchmark][blot-lifetime] |
-| Nov 27 | Shrink generated Wasm64 and use a faster Wasmtime JIT. | The unprofiled cold compile-to-Fibonacci loop fell from **4.72 to 2.79 s** on frozen Blot2 `98f277f2`. [Benchmark][blot-cold] |
-| Nov 28 | Reuse compiled functions in the x64 AOT host. | The host compile-and-run stage for Fibonacci fell from **503.6 to 219.4 ms** with incremental caching. The complete scalar edit loop took **742 ms** with the profiled compiler. [Benchmark][blot-aot] |
-| Nov 29 | Release more incremental compiler and host improvements. | On the published Linux x64 downloads, v2026.4-11 → v2026.4-12 cut scalar edit-to-Fibonacci from **701 to 562 ms** and structural edits from **805 to 645 ms**. [Release measurements][published] |
+| Nov 27 | Shrink generated Wasm64 and use a faster Wasmtime JIT. Likely Neon. | The unprofiled cold compile-to-Fibonacci loop fell from **4.72 to 2.79 s** on frozen Blot2 `98f277f2`. [Benchmark][blot-cold] |
+| Nov 28 | Reuse compiled functions in the x64 AOT host. Likely Neon. | The host compile-and-run stage for Fibonacci fell from **503.6 to 219.4 ms** with incremental caching. The complete scalar edit loop took **742 ms** with the profiled compiler. [Benchmark][blot-aot] |
+| Nov 29 | Release more incremental compiler and host improvements. Likely Codex for Snapshots 80–81, building on the likely Neon work in Snapshot 79. | On the published Linux x64 downloads, v2026.4-11 → v2026.4-12 cut scalar edit-to-Fibonacci from **701 to 562 ms** and structural edits from **805 to 645 ms**. [Release measurements][published] |
 
 ## Who contributed what
 
-![Stacked bars show Claude and Codex credits in the first week, Gemini credits from November 22 to 26, and commits without tracked agent credits from November 27 to 29.](bench/charts/agent-eval/commit-attribution.svg)
+![Stacked bars show recorded Claude, Codex and Gemini credits, followed by hatched bars for inferred Neon and Codex credit. Four favicon commits are unresolved.](bench/charts/agent-eval/commit-attribution.svg)
 
-| Author dates | First-parent commits | Claude only | Codex only | Gemini only | Gemini + Codex | No tracked credit |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nov 15–21 | 177 | 60 | 117 | 0 | 0 | 0 |
-| Nov 22–28 | 112 | 0 | 0 | 54 | 3 | 55 |
-| Nov 29 through the audit cutoff | 13 | 0 | 0 | 0 | 0 | 13 |
+| Author dates | First-parent commits | Recorded Claude only | Recorded Codex only | Recorded Gemini only | Recorded Gemini + Codex | Likely Neon | Likely Codex | Unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nov 15–21 | 177 | 60 | 117 | 0 | 0 | 0 | 0 | 0 |
+| Nov 22–28 | 112 | 0 | 0 | 54 | 3 | 49 | 2 | 4 |
+| Nov 29 through the audit cutoff | 13 | 0 | 0 | 0 | 0 | 2 | 11 | 0 |
 
 - **Claude** helped get the self-hosted compiler running as a Direct Wasm and then Wasm64 module. The Blot2 profiling work found a repeated syntax-tree walk and replaced it with indexed lookup by function body, preserving the measured checker state and diagnostics. [First Direct Wasm self-build][claude-wasm] · [Wasm64 self-build][claude-memory64] · [Blot2 profile and checks][claude-blot]
 - **Codex** is credited on the pre-Neon compiler optimization and measurement work, including the shared emitter change, and on a shadow-mode lifetime scheduler study. The scheduler screen found only about **19 ms** of potentially avoidable work and flagged four cases where a skip would have dropped state changes. Codex also shares credit on the later conformance commit that recorded **10,799/10,801** default and **6,022/6,022** native conformance cases. [Shared emitters][codex-writers] · [Scheduler study][scheduler] · [Conformance commit][conformance]
 - **Gemini/Neon** is credited on the compiler rebuild series, the native C codegen work and the class-keyed checker redesign. The credited work also shipped capabilities beyond speed. The C-host interface ran **18/18** archived Blot2 benchmarks bit-exact against Rust using a one-line workaround in the frozen Blot2 source. Other commits added macOS and Windows builds and put all nine official Goose graphics examples in the browser. [C-host qualification][blot-c-host] · [Platform ports][platforms] · [Web runtime and examples][web]
-- **Later commits without tracked agent credit** carried the gains into the everyday Blot2 edit loop. They added reusable lifetime certificates, incremental x64 AOT caching and watch-build improvements. The public Linux download measurements show the effect in the shipped workflow. [Lifetime certificates][cache] · [Incremental AOT][aot] · [Watch follow-ups][watch] · [Release measurements][published]
+- **The later Blot2 edit loop appears to be a handoff.** Neon likely introduced reusable lifetime certificates, incremental x64 AOT caching and resident `--watch`. Codex likely added warning replay, Linux file notifications, incremental summary updates and the Snapshot 80–81 follow-ups. This is mixed credit for the workstream. Three earlier commits explicitly record mixed credit on individual commits. [Lifetime certificates][cache] · [Incremental AOT][aot] · [Snapshot 79][snapshot79] · [Watch follow-ups][watch] · [Recorded joint conformance work][conformance]
 
 The record supports a narrower conclusion about agent performance. Neon is credited on several of the largest measured improvements to the self-build and Blot2 checker, while Claude and Codex established capabilities and benchmarks that the later work built on. The agents worked on different tasks at different points in the project. Commit history gives attribution and measured outcomes for specific changes. A model-level productivity comparison would need comparable tasks, time spent and review effort.
 
+## Inferred credit for the 68 commits without agent trailers
+
+The best fit is **51 likely Neon, 13 likely Codex and four unresolved**. Two of the Codex assignments are especially tentative. The Git author and committer are the same across this span, so the inference comes from commit wording, how work is split across commits, and which benchmark or release artifacts each change continues. These judgments assign project-level credit without establishing the exact harness session, model version, or division of review work.
+
+| Commits | Count | Inferred credit | Evidence |
+| --- | ---: | --- | --- |
+| [`8af72fa` through `a5abb23`][parallel-range] | 11 | Neon | The compiler-throughput study groups the worker pool, packed AST and parallel stages under numbered batches. The qualification footer on `3d2782e` lists fixed-point hashes, unit counts and 10,059/10,061 identical outputs in the same format as nearby Antigravity-credited work. [Throughput evidence][throughput] · [Credited comparison][neon-control] |
+| [`7970825` through `7802889`][nov27-range] | 24 | Neon | The four Blot2 batches and four-lever follow-up share the same benchmark inputs and qualification vocabulary. The later guide, stdlib sync and diagnostics are carried through Snapshot 75 in the same release sequence. [Turnaround study][blot-cold] · [Four-lever study][levers] |
+| `e0d95bd`, `d1f9ae9`, `09b3d21`, `f967a31`, `6c61872`, `36ba051`, `1fae285`, `ca2a10b`, `81d9791`, `f350466`, `ccd8e0c`, `9827f0f`, `81b6468`, `190ba2e` | 14 | Neon | The AOT integration, benchmarks and chart edits feed the Snapshot 76–78 releases. The detailed `9827f0f` and `81b6468` messages retain the file-by-file bullet lists, named qualification runs and benchmark ledgers. [AOT study][blot-aot] · [Per-island cache study][islands] |
+| [`a46d856` and `494a139`][snapshot79-range] | 2 | Neon | The upstream sync and the release pair continue the same version-bump, seed/profile hashes and qualification-summary format. [Snapshot 79 release commit][snapshot79] |
+| [`26e0aaf`][overview-paired] and [`86db726`][overview-examples] | 2 | Codex, lower confidence | The two short, closely spaced edits replace the preceding overview’s speedup bars and KPI cards with paired elapsed times and an example-build median. That resembles earlier Codex-credited chart edits, but the evidence here is editorial style and the diff. [Credited chart comparison][codex-chart] |
+| [`1b056c7`][warning-replay] | 1 | Codex | The focused warning-replay commit introduces the plain-prose, raw-sample and shared-host caveat format used again in the Snapshot 80–81 follow-ups. Its reproduction driver is reused by the later compile-speed campaign. [Warning replay study][warning-study] · [Compile-speed campaign][compile-campaign] |
+| [`e8fec1f` through `8ba407c`][followup-range] | 10 | Codex | Small commits separate implementation, combined measurements, rejected experiments and download verification. The paired runs and lifetime-state fingerprints echo the earlier credited Codex work, with performance gains called out alongside null or negative results. [Compile-speed campaign][compile-campaign] · [Rejected experiment results][rejected-followups] · [Published download measurements][published] |
+| [`c66bebe`][favicon-small], [`e70d18b`][favicon-combined], [`e2c8676`][favicon-vector], [`a752f51`][favicon-purple] | 4 | Unresolved | The commits share favicon assets and build-script edits. Their one-line messages and small diffs give little basis for assigning an agent. |
+
 ## Audit method
 
-The audit pins `main` at [`8ba407c`][cutoff]. It counts each first-parent commit once by Git author date, using the author and `Co-authored-by` trailers to recognize Claude, Codex and Gemini Code Assist/Antigravity. The first Gemini trailer is on [`48c11e9`][neon]. Shared credit occupies one category. Commits with no recognized credit remain unattributed. The chart includes documentation, benchmark and release commits alongside code changes.
+The audit pins `main` at [`8ba407c`][cutoff]. It counts each first-parent commit once by Git author date, using the author and `Co-authored-by` trailers to recognize Claude, Codex and Gemini Code Assist/Antigravity. The first Gemini trailer is on [`48c11e9`][neon]. Shared credit occupies one category. The second pass reviews the 68 first-parent commits in `f746c6e..8ba407c` and records the evidence for each inferred group above. The chart includes documentation, benchmark and release commits alongside code changes. [Future commit credit rules](AGENTS.md#agent-credit)
 
 ```sh
 git log --first-parent \
@@ -83,3 +98,23 @@ The figures use the checked-in benchmark records linked above. The November 22 l
 [cache]: https://github.com/mewhhaha/goose-to-wasm/commit/0496493
 [aot]: https://github.com/mewhhaha/goose-to-wasm/commit/36ba051
 [watch]: https://github.com/mewhhaha/goose-to-wasm/commit/2d49369
+[parallel-range]: https://github.com/mewhhaha/goose-to-wasm/compare/f746c6e...a5abb23
+[throughput]: bench/results/2026-11-26/compiler-throughput/README.md
+[neon-control]: https://github.com/mewhhaha/goose-to-wasm/commit/30df962
+[nov27-range]: https://github.com/mewhhaha/goose-to-wasm/compare/a5abb23...7802889
+[levers]: bench/results/2026-11-27/four-levers-campaign/README.md
+[islands]: bench/results/2026-11-28/arch-parallel-incremental/README.md
+[snapshot79-range]: https://github.com/mewhhaha/goose-to-wasm/compare/1b056c7...494a139
+[snapshot79]: https://github.com/mewhhaha/goose-to-wasm/commit/494a139
+[overview-paired]: https://github.com/mewhhaha/goose-to-wasm/commit/26e0aaf
+[overview-examples]: https://github.com/mewhhaha/goose-to-wasm/commit/86db726
+[codex-chart]: https://github.com/mewhhaha/goose-to-wasm/commit/c73e173
+[warning-replay]: https://github.com/mewhhaha/goose-to-wasm/commit/1b056c7
+[warning-study]: bench/results/2026-11-29/blot2-rebuilds/README.md
+[compile-campaign]: bench/results/2026-11-29/compile-speed-campaign/README.md
+[followup-range]: https://github.com/mewhhaha/goose-to-wasm/compare/494a139...8ba407c
+[rejected-followups]: bench/results/2026-11-29/snapshot80-followups/experiments/README.md
+[favicon-small]: https://github.com/mewhhaha/goose-to-wasm/commit/c66bebe
+[favicon-combined]: https://github.com/mewhhaha/goose-to-wasm/commit/e70d18b
+[favicon-vector]: https://github.com/mewhhaha/goose-to-wasm/commit/e2c8676
+[favicon-purple]: https://github.com/mewhhaha/goose-to-wasm/commit/a752f51
