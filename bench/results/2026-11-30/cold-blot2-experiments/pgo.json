@@ -1,0 +1,577 @@
+{
+  "commands": [
+    "/home/mewhhaha/src/goose-to-wasm/build/blot2-head-probe/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/snapshot79/stdlib-190ba2e",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--jobs",
+    "8",
+    "-O0",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000"
+  ],
+  "processors": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "start": [
+    3.15283203125,
+    4.7685546875,
+    5.16650390625
+  ],
+  "source": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "compiler": {
+    "released": "f9471d68e8b8cbf4146f009dfb0dd2eaf1f86b8f0e7ac1a05540d50ca65972e2",
+    "shipping": "b9586d34d438c2f5c6fb2490ba4636c1a58540936df4a650a8a7b576ad820487",
+    "heldout": "f0dfd5680010a64360cc786bbc03d113bcf942557c394e8f41600343b26ad747",
+    "shipping-v3": "f5e816ef8a094ce512175eb0a9513cfc1960e99f8fdf9738ac1a391e64992e10",
+    "heldout-v3": "c4f7d72352940879c738f643496df8570309856e03d253f49c0eea46b9ae6ece"
+  },
+  "end": [
+    3.4072265625,
+    4.587890625,
+    5.08203125
+  ],
+  "summary": {
+    "released": {
+      "medians": {
+        "wall_ms": 1575.977152,
+        "cpu_ms": 1858.344000000006,
+        "lifetime_ms": 1202.869081,
+        "check_ms": 236.338057,
+        "parse_ms": 47.159198,
+        "optimize_ms": 13.551669,
+        "backend_ms": 55.012341
+      },
+      "paired_delta": {
+        "wall_ms": 0.0,
+        "cpu_ms": 0.0,
+        "lifetime_ms": 0.0,
+        "check_ms": 0.0,
+        "parse_ms": 0.0,
+        "optimize_ms": 0.0,
+        "backend_ms": 0.0
+      },
+      "paired_wall_samples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "shipping": {
+      "medians": {
+        "wall_ms": 1640.670616,
+        "cpu_ms": 1916.5690000000116,
+        "lifetime_ms": 1255.511127,
+        "check_ms": 263.098078,
+        "parse_ms": 48.557599,
+        "optimize_ms": 13.093392,
+        "backend_ms": 49.864032
+      },
+      "paired_delta": {
+        "wall_ms": 75.55249000000003,
+        "cpu_ms": 71.57100000000946,
+        "lifetime_ms": 52.64204599999994,
+        "check_ms": 19.490342999999996,
+        "parse_ms": 1.3984009999999998,
+        "optimize_ms": -1.150402999999999,
+        "backend_ms": -5.148308999999998
+      },
+      "paired_wall_samples": [
+        75.55249000000003,
+        74.88294200000018,
+        4.937110999999959,
+        82.73618599999986,
+        78.52766100000008
+      ]
+    },
+    "heldout": {
+      "medians": {
+        "wall_ms": 1495.97021,
+        "cpu_ms": 1774.9610000000073,
+        "lifetime_ms": 1130.263735,
+        "check_ms": 245.091906,
+        "parse_ms": 48.995517,
+        "optimize_ms": 12.353827,
+        "backend_ms": 51.447433
+      },
+      "paired_delta": {
+        "wall_ms": -80.00694199999998,
+        "cpu_ms": -74.54699999999457,
+        "lifetime_ms": -77.59432700000002,
+        "check_ms": 2.6284550000000024,
+        "parse_ms": 4.944390999999996,
+        "optimize_ms": -1.2509430000000012,
+        "backend_ms": -2.3329159999999973
+      },
+      "paired_wall_samples": [
+        -84.34193499999992,
+        -85.84281799999985,
+        -80.00694199999998,
+        -47.3753270000002,
+        9.152074000000084
+      ]
+    },
+    "shipping-v3": {
+      "medians": {
+        "wall_ms": 1563.587546,
+        "cpu_ms": 1859.8870000000059,
+        "lifetime_ms": 1185.789215,
+        "check_ms": 257.440841,
+        "parse_ms": 46.656521,
+        "optimize_ms": 13.123251,
+        "backend_ms": 49.012947
+      },
+      "paired_delta": {
+        "wall_ms": 4.491502000000082,
+        "cpu_ms": 2.497000000017806,
+        "lifetime_ms": -3.3728300000000218,
+        "check_ms": 15.961285000000004,
+        "parse_ms": -0.17606900000000536,
+        "optimize_ms": -0.7217459999999996,
+        "backend_ms": -6.466362000000004
+      },
+      "paired_wall_samples": [
+        32.10551899999996,
+        -41.18810499999995,
+        88.897019,
+        -36.417842000000064,
+        4.491502000000082
+      ]
+    },
+    "heldout-v3": {
+      "medians": {
+        "wall_ms": 1550.766823,
+        "cpu_ms": 1829.008000000016,
+        "lifetime_ms": 1171.676338,
+        "check_ms": 241.659766,
+        "parse_ms": 46.933509,
+        "optimize_ms": 13.602249,
+        "backend_ms": 51.373963
+      },
+      "paired_delta": {
+        "wall_ms": -26.09581400000002,
+        "cpu_ms": -33.38600000000724,
+        "lifetime_ms": -31.192743000000064,
+        "check_ms": 5.3217089999999985,
+        "parse_ms": 2.2817969999999974,
+        "optimize_ms": -0.8643640000000001,
+        "backend_ms": -3.4503289999999964
+      },
+      "paired_wall_samples": [
+        -28.416539000000057,
+        -20.275499999999965,
+        -24.80599099999995,
+        -26.09581400000002,
+        -85.89095799999996
+      ]
+    }
+  },
+  "rows": [
+    {
+      "round": 0,
+      "label": "released",
+      "wall_ms": 1540.151715,
+      "cpu_ms": 1856.7239999999945,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 47.924764,
+      "check_ms": 235.405324,
+      "lifetime_ms": 1171.923216,
+      "optimize_ms": 11.68517,
+      "backend_ms": 52.140198
+    },
+    {
+      "round": 0,
+      "label": "shipping",
+      "wall_ms": 1635.243998,
+      "cpu_ms": 1944.7229999999997,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 46.100285,
+      "check_ms": 266.470637,
+      "lifetime_ms": 1243.35017,
+      "optimize_ms": 12.460466,
+      "backend_ms": 45.654587
+    },
+    {
+      "round": 0,
+      "label": "heldout",
+      "wall_ms": 1531.546367,
+      "cpu_ms": 1842.37,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 45.642628,
+      "check_ms": 247.416222,
+      "lifetime_ms": 1156.14574,
+      "optimize_ms": 13.32642,
+      "backend_ms": 47.260887
+    },
+    {
+      "round": 0,
+      "label": "shipping-v3",
+      "wall_ms": 1646.331122,
+      "cpu_ms": 1935.5810000000008,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 47.005799,
+      "check_ms": 256.06072,
+      "lifetime_ms": 1259.99413,
+      "optimize_ms": 12.181407,
+      "backend_ms": 49.009197
+    },
+    {
+      "round": 0,
+      "label": "heldout-v3",
+      "wall_ms": 1536.899405,
+      "cpu_ms": 1846.2869999999984,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 47.551106,
+      "check_ms": 245.333903,
+      "lifetime_ms": 1150.501495,
+      "optimize_ms": 14.157415,
+      "backend_ms": 54.673814
+    },
+    {
+      "round": 1,
+      "label": "released",
+      "wall_ms": 1579.183362,
+      "cpu_ms": 1859.6619999999966,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 42.458726,
+      "check_ms": 239.947836,
+      "lifetime_ms": 1202.869081,
+      "optimize_ms": 13.49888,
+      "backend_ms": 58.985187
+    },
+    {
+      "round": 1,
+      "label": "heldout-v3",
+      "wall_ms": 1550.766823,
+      "cpu_ms": 1832.771000000003,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 45.13746,
+      "check_ms": 247.778299,
+      "lifetime_ms": 1171.676338,
+      "optimize_ms": 13.602249,
+      "backend_ms": 52.447217
+    },
+    {
+      "round": 1,
+      "label": "shipping-v3",
+      "wall_ms": 1611.288881,
+      "cpu_ms": 1882.472999999992,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 49.872122,
+      "check_ms": 262.358291,
+      "lifetime_ms": 1213.181541,
+      "optimize_ms": 12.777134,
+      "backend_ms": 52.998063
+    },
+    {
+      "round": 1,
+      "label": "heldout",
+      "wall_ms": 1494.841427,
+      "cpu_ms": 1774.4689999999928,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 48.995517,
+      "check_ms": 239.637168,
+      "lifetime_ms": 1119.841198,
+      "optimize_ms": 12.759793,
+      "backend_ms": 51.447433
+    },
+    {
+      "round": 1,
+      "label": "shipping",
+      "wall_ms": 1654.735852,
+      "cpu_ms": 1931.233000000006,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 46.998559,
+      "check_ms": 266.423177,
+      "lifetime_ms": 1255.511127,
+      "optimize_ms": 12.348477,
+      "backend_ms": 49.677083
+    },
+    {
+      "round": 2,
+      "label": "heldout",
+      "wall_ms": 1479.944856,
+      "cpu_ms": 1758.3489999999892,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 52.103589,
+      "check_ms": 248.147366,
+      "lifetime_ms": 1093.648075,
+      "optimize_ms": 12.353827,
+      "backend_ms": 52.491376
+    },
+    {
+      "round": 2,
+      "label": "shipping-v3",
+      "wall_ms": 1524.599569,
+      "cpu_ms": 1799.1769999999958,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 44.700323,
+      "check_ms": 250.161835,
+      "lifetime_ms": 1148.389158,
+      "optimize_ms": 13.123251,
+      "backend_ms": 47.549156
+    },
+    {
+      "round": 2,
+      "label": "heldout-v3",
+      "wall_ms": 1545.512174,
+      "cpu_ms": 1829.008000000016,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 46.933509,
+      "check_ms": 227.549471,
+      "lifetime_ms": 1185.550915,
+      "optimize_ms": 12.559995,
+      "backend_ms": 51.373963
+    },
+    {
+      "round": 2,
+      "label": "released",
+      "wall_ms": 1565.787674,
+      "cpu_ms": 1832.8959999999838,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 47.159198,
+      "check_ms": 234.20055,
+      "lifetime_ms": 1193.884756,
+      "optimize_ms": 16.088774,
+      "backend_ms": 54.824292
+    },
+    {
+      "round": 2,
+      "label": "shipping",
+      "wall_ms": 1640.670616,
+      "cpu_ms": 1906.8480000000045,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 48.557599,
+      "check_ms": 250.663982,
+      "lifetime_ms": 1262.088698,
+      "optimize_ms": 13.093392,
+      "backend_ms": 46.391013
+    },
+    {
+      "round": 3,
+      "label": "heldout",
+      "wall_ms": 1495.97021,
+      "cpu_ms": 1774.9610000000073,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 47.530656,
+      "check_ms": 235.151186,
+      "lifetime_ms": 1130.263735,
+      "optimize_ms": 12.300726,
+      "backend_ms": 51.369553
+    },
+    {
+      "round": 3,
+      "label": "shipping",
+      "wall_ms": 1580.914263,
+      "cpu_ms": 1850.561000000006,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 44.518844,
+      "check_ms": 252.013074,
+      "lifetime_ms": 1199.313843,
+      "optimize_ms": 13.156752,
+      "backend_ms": 49.864032
+    },
+    {
+      "round": 3,
+      "label": "released",
+      "wall_ms": 1575.977152,
+      "cpu_ms": 1858.344000000006,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 47.785754,
+      "check_ms": 232.522731,
+      "lifetime_ms": 1207.858062,
+      "optimize_ms": 13.551669,
+      "backend_ms": 55.012341
+    },
+    {
+      "round": 3,
+      "label": "heldout-v3",
+      "wall_ms": 1551.171161,
+      "cpu_ms": 1816.441999999995,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 51.093145,
+      "check_ms": 247.016193,
+      "lifetime_ms": 1169.049474,
+      "optimize_ms": 13.630629,
+      "backend_ms": 49.236466
+    },
+    {
+      "round": 3,
+      "label": "shipping-v3",
+      "wall_ms": 1664.874171,
+      "cpu_ms": 1937.2810000000004,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 48.868598,
+      "check_ms": 259.24169,
+      "lifetime_ms": 1268.719869,
+      "optimize_ms": 13.343311,
+      "backend_ms": 52.846594
+    },
+    {
+      "round": 4,
+      "label": "heldout-v3",
+      "wall_ms": 1569.69197,
+      "cpu_ms": 1847.3760000000007,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 49.114387,
+      "check_ms": 240.083815,
+      "lifetime_ms": 1185.267147,
+      "optimize_ms": 14.117506,
+      "backend_ms": 56.441633
+    },
+    {
+      "round": 4,
+      "label": "released",
+      "wall_ms": 1595.787784,
+      "cpu_ms": 1880.762000000008,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 46.83259,
+      "check_ms": 251.12683,
+      "lifetime_ms": 1205.888394,
+      "optimize_ms": 14.98187,
+      "backend_ms": 55.479309
+    },
+    {
+      "round": 4,
+      "label": "shipping",
+      "wall_ms": 1678.52397,
+      "cpu_ms": 1916.5690000000116,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 49.389475,
+      "check_ms": 263.098078,
+      "lifetime_ms": 1280.661747,
+      "optimize_ms": 12.695734,
+      "backend_ms": 52.134479
+    },
+    {
+      "round": 4,
+      "label": "heldout",
+      "wall_ms": 1548.412457,
+      "cpu_ms": 1822.3759999999966,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 52.949464,
+      "check_ms": 245.091906,
+      "lifetime_ms": 1154.150823,
+      "optimize_ms": 15.865765,
+      "backend_ms": 54.657733
+    },
+    {
+      "round": 4,
+      "label": "shipping-v3",
+      "wall_ms": 1559.369942,
+      "cpu_ms": 1829.1829999999968,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 46.656521,
+      "check_ms": 257.440841,
+      "lifetime_ms": 1171.914768,
+      "optimize_ms": 10.887595,
+      "backend_ms": 49.012947
+    },
+    {
+      "round": 5,
+      "label": "heldout-v3",
+      "wall_ms": 1473.205086,
+      "cpu_ms": 1764.9800000000066,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 45.970875,
+      "check_ms": 241.659766,
+      "lifetime_ms": 1103.709775,
+      "optimize_ms": 11.445451,
+      "backend_ms": 49.445245
+    },
+    {
+      "round": 5,
+      "label": "shipping-v3",
+      "wall_ms": 1563.587546,
+      "cpu_ms": 1859.8870000000059,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 45.683207,
+      "check_ms": 248.181946,
+      "lifetime_ms": 1185.789215,
+      "optimize_ms": 15.491028,
+      "backend_ms": 46.209654
+    },
+    {
+      "round": 5,
+      "label": "heldout",
+      "wall_ms": 1568.248118,
+      "cpu_ms": 1869.9940000000108,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 46.159544,
+      "check_ms": 248.340756,
+      "lifetime_ms": 1189.252954,
+      "optimize_ms": 12.217017,
+      "backend_ms": 50.539598
+    },
+    {
+      "round": 5,
+      "label": "shipping",
+      "wall_ms": 1637.623705,
+      "cpu_ms": 1935.3990000000003,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 48.56303,
+      "check_ms": 267.281252,
+      "lifetime_ms": 1225.949505,
+      "optimize_ms": 16.263563,
+      "backend_ms": 56.500602
+    },
+    {
+      "round": 5,
+      "label": "released",
+      "wall_ms": 1559.096044,
+      "cpu_ms": 1857.389999999988,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "parse_ms": 47.664405,
+      "check_ms": 236.338057,
+      "lifetime_ms": 1189.162045,
+      "optimize_ms": 13.47347,
+      "backend_ms": 52.768464
+    }
+  ]
+}

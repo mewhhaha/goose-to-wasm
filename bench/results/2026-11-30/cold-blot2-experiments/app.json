@@ -1,0 +1,80 @@
+{
+  "host_sha": "df3331108f4954ff9c586f282762611a709f749fb623aa125dbc6c5c48abfcef",
+  "rows": [
+    {
+      "name": "published",
+      "compiler_sha": "f9471d68e8b8cbf4146f009dfb0dd2eaf1f86b8f0e7ac1a05540d50ca65972e2",
+      "blot2-head-probe": {
+        "exit": 0,
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "blot2-cb1e9e15": {
+        "exit": 1,
+        "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+        "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+      }
+    },
+    {
+      "name": "repro-pgo",
+      "compiler_sha": "f0dfd5680010a64360cc786bbc03d113bcf942557c394e8f41600343b26ad747",
+      "blot2-head-probe": {
+        "exit": 0,
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "blot2-cb1e9e15": {
+        "exit": 1,
+        "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+        "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+      }
+    },
+    {
+      "name": "map",
+      "compiler_sha": "a815844f4de6df7495105ca9c79e15682c47d22cd845344dbb6b390ea7a7dd8e",
+      "blot2-head-probe": {
+        "exit": 0,
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "blot2-cb1e9e15": {
+        "exit": 1,
+        "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+        "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+      }
+    },
+    {
+      "name": "map-pgo",
+      "compiler_sha": "75a5e4e41fafeef517d9a13e93c16b8c45bcb7efc5c6981da0ef1e2e026938fd",
+      "blot2-head-probe": {
+        "exit": 0,
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "blot2-cb1e9e15": {
+        "exit": 1,
+        "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+        "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+      }
+    },
+    {
+      "name": "phase-map",
+      "compiler_sha": "e8ef92938cd2b22d2176187dbcbc281127f10e62e13c11757c5bbfb0752a4d35",
+      "blot2-head-probe": {
+        "exit": 0,
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "blot2-cb1e9e15": {
+        "exit": 1,
+        "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+        "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+      }
+    }
+  ]
+}
