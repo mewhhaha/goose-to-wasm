@@ -27,3 +27,21 @@ ax.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, frameon=False)
 fig.savefig(here / "structural.svg", metadata={"Date": None})
 path = here / "structural.svg"
 path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+
+host = json.loads((here / "host-session.json").read_text())["rows"]
+fig, ax = plt.subplots(figsize=(7.5, 2.5), layout="constrained")
+for i, mode in enumerate(["fresh", "resident"]):
+    values = [median(r["ms"] for r in host if r["mode"] == mode and r["edit"] == edit)
+              for edit in ["scalar", "structural"]]
+    bars = ax.barh([j + (i - .5) * .36 for j in range(2)], values, .33,
+                   label=mode.capitalize(), color=["#64748b", "#0f766e"][i])
+    ax.bar_label(bars, fmt="%.0f", padding=3)
+ax.set_yticks(range(2), ["Scalar", "Structural"])
+ax.invert_yaxis()
+ax.set_xlim(0, max(r["ms"] for r in host if r["edit"] != "prime") * 1.1)
+ax.set_xlabel("Host wall time to build Fibonacci with edited Blot2 (ms)")
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, frameon=False)
+path = here / "host-session.svg"
+fig.savefig(path, metadata={"Date": None})
+path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")

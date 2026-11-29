@@ -14,7 +14,7 @@ mod float;
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Seek, SeekFrom, Write};
+use std::io::{self, BufRead, Read, Seek, SeekFrom, Write};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
@@ -28,11 +28,20 @@ use wtime_aot_host::{
 };
 
 const USAGE: &str = "\
-usage: goose-wtime-aot module.wasm [--entry NAME] [--fast] [--cache PATH]
-                       [--inc-cache DIR] [--timing-json PATH] [-- program arguments...]";
+usage: goose-wtime-aot (module.wasm | --module-list FILE) [--entry NAME] [--fast] [--cache PATH]
+                       [--inc-cache DIR] [--timing-json PATH] [-- program arguments...]
+
+--module-list reads one module path per line from FILE (or a FIFO), running each
+with fresh guest state. Stops on the first failure. --timing-json writes JSON Lines
+in list mode, one completed invocation per line.";
+
+enum Input {
+    Single(PathBuf),
+    List(PathBuf),
+}
 
 struct Options {
-    module: PathBuf,
+    input: Input,
     entry: Option<String>,
     fast: bool,
     cache: Option<PathBuf>,
@@ -1220,7 +1229,7 @@ fn parse_args() -> Result<Options, String> {
         program_tail = own.split_off(pos + 1);
         own.pop();
     }
-    let mut module: Option<PathBuf> = None;
+    let mut input = None;
     let mut entry: Option<String> = None;
     let mut fast = false;
     let mut cache: Option<PathBuf> = None;
@@ -1259,33 +1268,34 @@ fn parse_args() -> Result<Options, String> {
                 return Err("missing value for --timing-json".into());
             };
             timing_json = Some(path_from_bytes(v));
+        } else if arg == "--module-list" {
+            i += 1;
+            let path = own.get(i).ok_or("missing value for --module-list")?;
+            if input.is_some() {
+                return Err("expected a single module path or one --module-list".into());
+            }
+            input = Some(Input::List(path_from_bytes(path)));
         } else if arg.starts_with('-') {
             return Err(format!("unknown option: {arg}"));
-        } else if module.is_none() {
-            module = Some(path_from_bytes(&own[i]));
+        } else if input.is_none() {
+            input = Some(Input::Single(path_from_bytes(&own[i])));
         } else {
             return Err(format!("unexpected positional argument: {arg}"));
         }
         i += 1;
     }
-    let module = module.ok_or_else(|| "missing module.wasm argument".to_string())?;
-    let mut program_args = Vec::with_capacity(1 + program_tail.len());
-    program_args.push(module.as_os_str().as_bytes().to_vec());
-    program_args.extend(program_tail);
     Ok(Options {
-        module,
+        input: input.ok_or("missing module.wasm or --module-list argument")?,
         entry,
         fast,
         cache,
         inc_cache,
         timing_json,
-        program_args,
+        program_args: program_tail,
     })
 }
 
-fn run_module(opts: &Options) -> Result<i32, String> {
-    let bytes = fs::read(&opts.module)
-        .map_err(|e| format!("failed to read {}: {e}", opts.module.display()))?;
+fn make_engine(opts: &Options) -> Result<Engine, String> {
     let mut cfg = Config::new();
     cfg.wasm_memory64(true)
         .wasm_simd(true)
@@ -1308,7 +1318,11 @@ fn run_module(opts: &Options) -> Result<i32, String> {
         let c = Cache::new(ccfg).map_err(|e| format!("wtime-aot-host cache error: {e}"))?;
         cfg.cache(Some(c));
     }
-    let engine = Engine::new(&cfg).map_err(|e| format!("wtime-aot-host engine error: {e}"))?;
+    Engine::new(&cfg).map_err(|e| format!("wtime-aot-host engine error: {e}"))
+}
+
+fn run_module(opts: &Options, engine: &Engine, path: &Path, timing: Option<&mut File>) -> Result<i32, String> {
+    let bytes = fs::read(path).map_err(|e| format!("failed to read {}: {e}", path.display()))?;
 
     let t0 = Instant::now();
     let module = if let Some(cache_path) = &opts.cache {
@@ -1319,14 +1333,14 @@ fn run_module(opts: &Options) -> Result<i32, String> {
         let cached = if fs::read_to_string(&stamp_path).ok().as_deref() == Some(expected_stamp.as_str()) {
             fs::read(cache_path)
                 .ok()
-                .and_then(|blob| unsafe { Module::deserialize(&engine, &blob) }.ok())
+                .and_then(|blob| unsafe { Module::deserialize(engine, &blob) }.ok())
         } else {
             None
         };
         if let Some(m) = cached {
             m
         } else {
-            let m = Module::new(&engine, &bytes)
+            let m = Module::new(engine, &bytes)
                 .map_err(|e| format!("wtime-aot compile error: {e}"))?;
             if let Ok(blob) = m.serialize() {
                 if let Some(parent) = cache_path.parent()
@@ -1341,11 +1355,11 @@ fn run_module(opts: &Options) -> Result<i32, String> {
             m
         }
     } else {
-        Module::new(&engine, &bytes).map_err(|e| format!("wtime-aot compile error: {e}"))?
+        Module::new(engine, &bytes).map_err(|e| format!("wtime-aot compile error: {e}"))?
     };
     let compile_ns = t0.elapsed().as_nanos() as u64;
 
-    let resource_dir = fs::canonicalize(&opts.module).ok().and_then(|p| {
+    let resource_dir = fs::canonicalize(path).ok().and_then(|p| {
         p.parent().map(|d| {
             let mut b = d.as_os_str().as_bytes().to_vec();
             if !b.ends_with(b"/") {
@@ -1355,9 +1369,12 @@ fn run_module(opts: &Options) -> Result<i32, String> {
         })
     });
 
-    let mut store = Store::new(&engine, HostState::new(opts.program_args.clone(), resource_dir));
+    let mut args = Vec::with_capacity(1 + opts.program_args.len());
+    args.push(path.as_os_str().as_bytes().to_vec());
+    args.extend_from_slice(&opts.program_args);
+    let mut store = Store::new(engine, HostState::new(args, resource_dir));
     store.limiter(|s| &mut s.limits);
-    let mut linker = Linker::new(&engine);
+    let mut linker = Linker::new(engine);
     let mut defined: HashSet<(String, String)> = HashSet::new();
     for imp in module.imports() {
         let mod_str = imp.module().to_string();
@@ -1459,22 +1476,51 @@ fn run_module(opts: &Options) -> Result<i32, String> {
     let _ = io::stdout().flush();
     let _ = io::stderr().flush();
 
-    if let Some(path) = &opts.timing_json {
+    if opts.timing_json.is_some() {
         let opt_str = if opts.fast { "wtime-aot x64 O0" } else { "wtime-aot x64 O2" };
         let compile_inst = compile_ns.saturating_add(instantiate_ns);
         let total = compile_inst.saturating_add(run_ns);
         let json = format!(
             "{{\"engine\":\"wtime-aot-host\",\"optimization\":\"{opt_str}\",\"compile_ns\":{compile_ns},\"instantiate_ns\":{instantiate_ns},\"run_ns\":{run_ns},\"compile_instantiate_ns\":{compile_inst},\"start_function_ns\":{run_ns},\"engine_total_ns\":{total}}}\n"
         );
-        if let Some(parent) = path.parent()
-            && !parent.as_os_str().is_empty()
-            && parent != Path::new("")
-        {
-            let _ = fs::create_dir_all(parent);
+        if let Some(file) = timing {
+            file.write_all(json.as_bytes()).map_err(|e| format!("failed to write timings: {e}"))?;
+        } else if let Some(path) = &opts.timing_json {
+            open_timings(path)?.write_all(json.as_bytes())
+                .map_err(|e| format!("failed to write {}: {e}", path.display()))?;
         }
-        fs::write(path, json).map_err(|e| format!("failed to write {}: {e}", path.display()))?;
     }
     Ok(exit_code)
+}
+
+fn open_timings(path: &Path) -> Result<File, String> {
+    if let Some(parent) = path.parent().filter(|dir| !dir.as_os_str().is_empty()) {
+        fs::create_dir_all(parent).map_err(|e| format!("failed to create {}: {e}", parent.display()))?;
+    }
+    File::create(path).map_err(|e| format!("failed to open {}: {e}", path.display()))
+}
+
+fn run(opts: &Options) -> Result<i32, String> {
+    let engine = make_engine(opts)?;
+    match &opts.input {
+        Input::Single(path) => run_module(opts, &engine, path, None),
+        Input::List(list) => {
+            let file = File::open(list).map_err(|e| format!("failed to open {}: {e}", list.display()))?;
+            let mut timing = opts.timing_json.as_deref().map(open_timings).transpose()?;
+            for line in io::BufReader::new(file).split(b'\n') {
+                let bytes = line.map_err(|e| format!("failed to read {}: {e}", list.display()))?;
+                if bytes.is_empty() {
+                    continue;
+                }
+                let path = path_from_bytes(&bytes);
+                let code = run_module(opts, &engine, &path, timing.as_mut())?;
+                if code != 0 {
+                    return Ok(code);
+                }
+            }
+            Ok(0)
+        }
+    }
 }
 
 fn main() -> ExitCode {
@@ -1487,7 +1533,7 @@ fn main() -> ExitCode {
     };
     let result = std::thread::Builder::new()
         .stack_size(64 * 1024 * 1024)
-        .spawn(move || run_module(&opts))
+        .spawn(move || run(&opts))
         .expect("spawn wtime-aot host thread")
         .join()
         .unwrap_or_else(|_| Err("wtime-aot host thread panicked".into()));

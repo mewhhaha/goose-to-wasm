@@ -342,6 +342,24 @@ class WtimeAotHostExecutionTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         return out
 
+    def test_module_list_starts_fresh_guests_and_stops_at_failure(self):
+        last = self._compile('export "entry" fn entry() -> i32 { print(42); return 9; }',
+                             memory64=True, library=True)
+        # Each invocation uses the same entry option, including the repeated module.
+        first = self._compile('var count: i64 = 0; export "entry" fn entry() -> i32 { count++; print(count); return 0; }',
+                              library=True)
+        modules = self.work / "modules"
+        modules.write_text(f"{first}\n{first}\n{last}\n{first}\n")
+        timings = self.work / "timings"
+        run = subprocess.run([WTIME_AOT_HOST, "--module-list", modules, "--entry", "entry",
+                              "--inc-cache", self.work / "cache", "--timing-json", timings],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 9, run.stderr)
+        self.assertEqual(run.stdout.splitlines(), ["1", "1", "42"])
+        rows = [json.loads(line) for line in timings.read_text().splitlines()]
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(all(row["compile_ns"] > 0 for row in rows))
+
     def test_wasm32_and_wasm64_fast_cache_and_timing(self):
         code = (
             "import json;\n"

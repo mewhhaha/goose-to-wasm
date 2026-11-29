@@ -50,13 +50,41 @@ fn watch_wait() {
 struct WatchModule {
     library: bool, checkfree: bool, expansion: bool,
     text: i64, raw: i64, size: i64, old_text: i64,
-    tokens: i64, token_count: i64, old_token: i64,
+    tokens: i64, token_count: i64, old_token: i64, source: i64,
+    spellings: i64, spelling_count: i64,
     nodes: i64, node_count: i64, old_node: i64, root: i64,
 }
 var watch_modules: WatchModule[>..] = [];
 var watch_text: u8[>..] = [];
 var watch_tokens: Token[>..] = [];
 var watch_nodes: Node[>..] = [];
+// Store one representative per distinct spelling, in first-use order. A
+// changed canonical ID only requires patching occurrences of that spelling.
+struct WatchSpelling { first: i32, last: i32 }
+var watch_spellings: WatchSpelling[>..] = [];
+var watch_next_ident: i32[>..] = [];
+var watch_spelling_index: i32[>..] = [];
+
+fn watch_index_spellings(p: Program&, start: i64) {
+    let begin = watch_spellings.len;
+    let links = watch_next_ident.len;
+    watch_next_ident.resize(links + p.tokens.len - start, -1);
+    for i in start..p.tokens.len {
+        let t = p.tokens[i];
+        if t.kind != T_IDENT { continue; }
+        let key = t.text_start;
+        if key >= watch_spelling_index.len { watch_spelling_index.resize((key as i64) + 1, -1); }
+        let offset = (i - start) as i32;
+        if key <= 0 || watch_spelling_index[key] < begin {
+            if key > 0 { watch_spelling_index[key] = watch_spellings.len as i32; }
+            watch_spellings.push(WatchSpelling { first: offset, last: offset });
+        } else {
+            let spelling: WatchSpelling& = watch_spellings[watch_spelling_index[key]];
+            watch_next_ident[links + spelling.last] = offset;
+            spelling.last = offset;
+        }
+    }
+}
 var watch_reused: i64 = 0;
 // A syntax slot identifies a node in an exact, unmodified module image.
 var watch_source_modules: i32[>..] = [];
@@ -79,27 +107,27 @@ fn watch_parse(p: Program&, sid: i64) -> i64, bool {
         if m.library != s.library || m.raw != raw.len || !same_bytes(raw, watch_text[m.text..m.text + m.raw]) { continue; }
         p.text.append(watch_text[m.text + m.raw..m.text + m.size]);
         let dt = s.text_start - m.old_text;
-        // Canonical identifier IDs are local to one Program. Re-intern each
-        // distinct spelling and reuse its new ID for subsequent tokens here.
-        var old_ids: i32[1024] = [0; 1024];
-        var new_ids: i32[1024] = [0; 1024];
         p.tokens.append(watch_tokens[m.tokens..m.tokens + m.token_count]);
-        for id in tb..p.tokens.len {
-            let t: Token& = p.tokens[id];
-            let old_id = t.text_start;
-            t.start += dt as i32; t.end += dt as i32; t.source = sid as u16;
-            if t.kind != T_IDENT {
-                if t.text_start != 0 { t.text_start += dt as i32; }
-                else if t.kind == T_LAZY_BODY { t.integer += dt; }
-            }
-            if t.kind == T_IDENT {
-                let slot = old_id & 1023;
-                if old_id > 0 && old_ids[slot] == old_id {
-                    p.tokens[id].text_start = new_ids[slot];
-                } else {
-                    intern_ident(p, id, t.integer as u32);
-                    old_ids[slot] = old_id; new_ids[slot] = p.tokens[id].text_start;
+        if dt != 0 || sid != m.source {
+            for id in tb..p.tokens.len {
+                let t: Token& = p.tokens[id];
+                t.start += dt as i32; t.end += dt as i32; t.source = sid as u16;
+                if t.kind != T_IDENT {
+                    if t.text_start != 0 { t.text_start += dt as i32; }
+                    else if t.kind == T_LAZY_BODY { t.integer += dt; }
                 }
+            }
+        }
+        for spelling in watch_spellings[m.spellings..m.spellings + m.spelling_count] {
+            let id = tb + spelling.first;
+            let old = p.tokens[id].text_start;
+            intern_ident(p, id, p.tokens[id].integer as u32);
+            let canonical = p.tokens[id].text_start;
+            if canonical == old { continue; }
+            var next = watch_next_ident[m.tokens + spelling.first];
+            while next >= 0 {
+                p.tokens[tb + next].text_start = canonical;
+                next = watch_next_ident[m.tokens + next];
             }
         }
         p.nodes.append(watch_nodes[m.nodes..m.nodes + m.node_count]);
@@ -125,10 +153,12 @@ fn watch_parse(p: Program&, sid: i64) -> i64, bool {
     if p.diagnostics.len == 0 && p.warnings.len == 0 && extras == p.node_extras.len && columns == p.token_columns.len {
         let size = p.text.len - s.text_start;
         watch_source_modules[sid] = watch_modules.len as i32;
+        let spellings = watch_spellings.len; watch_index_spellings(p, tb);
         watch_modules.push(WatchModule {
             library: s.library, checkfree: p.saw_inline_checkfree, expansion: expansion,
             text: watch_text.len, raw: s.text_len, size: size, old_text: s.text_start,
-            tokens: watch_tokens.len, token_count: p.tokens.len - tb, old_token: tb,
+            tokens: watch_tokens.len, token_count: p.tokens.len - tb, old_token: tb, source: sid,
+            spellings: spellings, spelling_count: watch_spellings.len - spellings,
             nodes: watch_nodes.len, node_count: p.nodes.len - nb, old_node: nb, root: root - nb,
         });
         watch_text.append(p.text[s.text_start..]); watch_tokens.append(p.tokens[tb..]); watch_nodes.append(p.nodes[nb..]);

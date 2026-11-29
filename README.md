@@ -128,6 +128,10 @@ A follow-up to Snapshot 79 cut structural Blot2 rebuilds from **657 to 587 ms** 
 
 ![Structural and scalar Blot2 rebuilds with the revised lifetime cache](bench/results/2026-11-29/compile-speed-campaign/structural.svg)
 
+A resident `goose-wtime-aot --module-list` host ran edited Blot2 and built Fibonacci in **192 ms** after a scalar edit and **197 ms** after a structural edit. Starting a fresh host took 210 and 219 ms respectively. [Runner usage](host/wtime-aot/README.md) · [Paired measurements](bench/results/2026-11-29/compile-speed-campaign/README.md#watch-parsing-and-aot-execution)
+
+![Blot2 host execution after edits](bench/results/2026-11-29/compile-speed-campaign/host-session.svg)
+
 ![Blot2 SHA-NI cache and --watch rebuilds](bench/results/2026-11-29/blot2-rebuilds/rebuilds.svg)
 
 ![Median unchanged Blot2 rebuild time with four compiler warnings](bench/results/2026-11-29/blot2-rebuilds/warnings.svg)
