@@ -188,7 +188,7 @@ fn cc_thread_emit_workers(p: Program&, out: u8[>..]&) {
         out.format("static void g_worker_", function, "(uint8_t *g_packet){\n",
             "const uint8_t *g_cursor=g_packet;\n",
             "g_region_pool_begin(g_worker_regions+", regions, ");\n",
-            "gs_gl=calloc(1,sizeof(GGlobals));\n",
+            "gs_gl=g_private_alloc(1,sizeof(GGlobals));\n",
             "if(!gs_gl)gs_panic(\"out of memory copying globals\");\n");
         var slot = 0; var formal = n.first; var ordinal = 0;
         while formal >= 0 {

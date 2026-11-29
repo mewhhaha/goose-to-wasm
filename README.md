@@ -98,6 +98,20 @@ See [docs/GUIDE.md](docs/GUIDE.md) for `--cache-dir`, `--jobs`, `--wasm-memory64
 
 ---
 
+### Local development commands
+
+Build the development compiler with `python3 scripts/bootstrap.py --verify`. When editing Goose, `--watch` keeps one compiler process alive and retries after errors. It observes imported modules, missing import candidates and embedded files. The default watch cache is `.goosew-cache` in the working directory.
+
+```sh
+build/bin/goosew main.goose --watch --jobs 8 -O0 -o build/main.wasm
+build/bin/goosew main.goose --watch --check
+build/bin/goosew fmt - < main.goose
+build/bin/goosew lsp
+python3 scripts/goose_wasm.py build main.goose --backend native --build-file main.build -o build/app
+```
+
+The native editor commands use upstream `goose` on `PATH`, or the executable named by `GOOSE_UPSTREAM`. The formatter accepts upstream’s arguments and the language server uses stdio. The native build driver accepts repeated `--build-file` options. Each sidecar resolves its paths relative to its own directory. It supports `c_sources`, `c_headers`, `c_include`, `c_defines`, `c_flags_cc` and `c_libs`, including their platform suffixes. GCC and Clang use `c_flags_cc`. Package compile flags apply only to the package’s C sources.
+
 ## Benchmarks
 
 ### 1. Everyday dev loop
@@ -108,7 +122,9 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 ### 2. Large real-world codebases
 
-The November 29 release measurements above use five runs on the frozen Blot2 input. On the development compiler, an unchanged rebuild with four warnings took 121 ms, down from 1,582 ms in a separate paired run on a busier host. Both runs and their machine loads are in the [Blot2 rebuild report](bench/results/2026-11-29/blot2-rebuilds/README.md).
+The November 29 release measurements above use five runs on the frozen Blot2 input. On the development compiler, warning-cache replay cut an unchanged warning-bearing rebuild from 1,582 ms to 121 ms on a heavily loaded host (`warnings.svg`). Adding runtime-detected x86 SHA-NI cache hashing cut unchanged cached rebuilds a further **-56.1%** (`40.5 → 17.8 ms`) and trimmed one-shot edited rebuilds to **`521.2 ms`** scalar (`739.4 ms` end-to-end O2 x64) and **`711.9 ms`** structural (`927.9 ms` end-to-end). In a separate reference run at matched host load (`11.1–11.2`), resident **`--watch`** (`171/172` parsed modules reused) brought edited rebuilds down to **`478.5 ms`** scalar (`-8.2%`) and **`615.9 ms`** structural (`-13.5%`, bit-exact Wasm and stderr). Full paired tables, machine loads, and preserved rejected checker experiments are in the [Blot2 rebuild report](bench/results/2026-11-29/blot2-rebuilds/README.md).
+
+![Blot2 SHA-NI cache and --watch rebuilds](bench/results/2026-11-29/blot2-rebuilds/rebuilds.svg)
 
 ![Median unchanged Blot2 rebuild time with four compiler warnings](bench/results/2026-11-29/blot2-rebuilds/warnings.svg)
 
@@ -179,7 +195,7 @@ Fast dev builds do not trade away production speed. Native `-O2` binaries match 
 
 ![Direct Wasm codegen and BCE: -O2 binary sizes and wtime-aot x64 cold builds](bench/results/2026-11-28/wtime-aot-and-codegen/wasm_size_and_aot_build.svg)
 
-*\*Separate fresh Clang-23 PGO reference runs are labeled explicitly. Full methodology, pinned SHAs, raw JSON, and preserved rejected experiments live in the [2026-11-28 per-island `.isl` report](bench/results/2026-11-28/arch-parallel-incremental/README.md), [2026-11-28 compile-time perf report](bench/results/2026-11-28/compile-time-perf/README.md), [2026-11-28 sub-second Blot2 & `wtime-aot` report](bench/results/2026-11-28/blot2-subsecond-and-wtime-aot/README.md), [2026-11-28 `wtime-aot` & codegen report](bench/results/2026-11-28/wtime-aot-and-codegen/README.md), [2026-11-27 four-levers report](bench/results/2026-11-27/four-levers-campaign/README.md), [compiler throughput study](bench/results/2026-11-26/compiler-throughput/README.md), and the [archive](#benchmark--evidence-archive) below.*
+*\*Separate fresh Clang-23 PGO reference runs are labeled explicitly. Full methodology, pinned SHAs, raw JSON, and preserved rejected experiments live in the [2026-11-29 Blot2 rebuilds report](bench/results/2026-11-29/blot2-rebuilds/README.md), [2026-11-28 per-island `.isl` report](bench/results/2026-11-28/arch-parallel-incremental/README.md), [2026-11-28 compile-time perf report](bench/results/2026-11-28/compile-time-perf/README.md), [2026-11-28 sub-second Blot2 & `wtime-aot` report](bench/results/2026-11-28/blot2-subsecond-and-wtime-aot/README.md), [2026-11-28 `wtime-aot` & codegen report](bench/results/2026-11-28/wtime-aot-and-codegen/README.md), [2026-11-27 four-levers report](bench/results/2026-11-27/four-levers-campaign/README.md), [compiler throughput study](bench/results/2026-11-26/compiler-throughput/README.md), and the [archive](#benchmark--evidence-archive) below.*
 
 ---
 
@@ -252,6 +268,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-9`**) an
 
 <details><summary>All dated compiler, runtime, and Blot2 studies under <code>bench/results/</code></summary>
 
+- [Blot2 rebuilds: warning-cache replay, x86 SHA-NI cache hashing (`40.5 → 17.8 ms`), resident `--watch` (`478.5 ms` scalar / `615.9 ms` structural), and preserved rejected checker experiments (2026-11-29)](bench/results/2026-11-29/blot2-rebuilds/README.md)
 - [Per-island incremental lifetime cache (`is_*.isl`) & architecture study (`v2026.4-9`): `4.87×–5.29×` faster Blot2 (`-61%` to `-65%` total) and `3.92×–4.16×` faster `selfhost/` (`-46%` to `-50%` total) on structural ref-bearing edits, plus preserved negative findings (2026-11-28)](bench/results/2026-11-28/arch-parallel-incremental/README.md)
 - [Compile-time perf (`v2026.4-9`): `-55.6%` warm `--cache-dir` hits, `-21.8%` to `-23.4%` edited `selfhost/` & `-14.1%` to `-21.7%` edited Blot2 via ARX cache identity, parallel `.life` hit, O(1) extras/specializations & scratch body re-parse (2026-11-28)](bench/results/2026-11-28/compile-time-perf/README.md)
 - [Sub-second Blot2 turnaround & `wtime-aot x64` codegen (`v2026.4-7`) — `0.74–0.86 s` edited Blot2 → O2 native x64 run (`.life` + `--inc-cache`), `-24.1%` `sorting` & `-18.8%` `mandelbrot` (2026-11-28)](bench/results/2026-11-28/blot2-subsecond-and-wtime-aot/README.md)

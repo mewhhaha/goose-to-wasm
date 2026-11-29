@@ -2,6 +2,8 @@
 
 This page tracks which [upstream Goose](https://github.com/aardappel/goose) language, library and tool features this compiler supports. Update a row in the same change that moves it. The frozen [conformance contracts](../tests/conformance/cases.json) remain the qualification gate. This page also covers upstream work that landed after those contracts were pinned.
 
+**Upstream sync (2026-11-29).** The standard library tracks `96bc6e2d`. The existing conformance manifest still freezes `2e2bede`. Additional fixtures exercise offset-bounded file reads, temporary reads of self-relative arrays, equality by reference target, invalid copies and a view that survives a dictionary mutation. Numeric formatting takes the upstream generic arguments. Native Linux executables raise the soft main-thread stack limit to 64 MiB where the hard limit permits, and native workers align private heap data to 128 bytes. [Pinned library](../stdlib/upstream.json) · [Upstream fixtures](../tests/fixtures/upstream-96bc6e2d)
+
 **Inventory (2026-11-14).**
 - Contracts are pinned at upstream `2e2bede`; this inventory compares against upstream HEAD `855f103` (2026-11-12), 236 commits later.
 - Compiler: the sources of `27040e5` (root struct storage, `defer`, `const if`, the small-gap and named-constant fixes, stdlib abort sites and `slice_pool`'s externs, on the indexed checker of `eb0c15d`), built by `scripts/bootstrap.py --verify` at a fixed point with clang 23, `-O2` Goose and no profile. Executable SHA-256 `cffd13ea…`.
@@ -122,11 +124,14 @@ Next step: all three Blot2 compatibility milestones (lifetime precision, C-host/
 | Feature | Upstream | Status | Evidence and notes |
 |---|---|---|---|
 | Native packages `gfx`, `audio`, `physics`, `ui` | pin | no | "blessed packages are not yet supported"; also `embed_shader` |
-| Package C sources (`.build` sidecars) | pin | partial | `pkg_own_c` passes when its C is linked by hand; no CLI flag |
+| Package C sources and headers | pin | explicit sidecars | `scripts/goose_wasm.py build --backend native --build-file pkg.build` compiles the package’s C objects with scoped defines, compiler flags and include directories. It includes adapter headers in the generated program and links system libraries. Repeat the flag for additional sidecars. |
 | `--shared`, `--emit-runtime`, `--header`, `--standalone`, `goose_init`, `goose_exit` | `09198beb` | yes | Native C host and shared-library build interface: `--emit-runtime` emits the standalone runtime unit; `--header` writes `goose_init`/`goose_exit`/export C-ABI prototypes (including slice returns via `int64_t *gs_export_len`) and emits separate-runtime C unless `--standalone` is set; `--shared` builds `.so` with `-shared -fPIC`; plain `extern fn` links directly to C host objects without `-rdynamic` or `-ldl`; checks only reachable exports/main/threads. Tests: `tests/test_cli_outputs.py` (`CHostLibraryBuild`) and end-to-end native Blot2 `cb1e9e15` build ([evidence](../bench/results/2026-11-24/blot2-chost-and-native-build/README.md)). |
 | `--stack-reserve size` | pin | yes | 64K to 256T with a K, M, G or T suffix, written into the generated C as `GS_STACK_RESERVE`, as upstream writes it; `tests/test_cli_outputs.py`. Native only: the direct Wasm backend sizes its memory with `--wasm-max-pages` |
 | `--cache-dir dir` | goosew | yes | Opt-in sound content-addressed incremental build cache (`selfhost/cache.goose`): whole-build SHA-256 keying (compiler binary, target/opt/flags, sources, `embed_file`/`embed_shader`, package dirs, and negative shadowing probes across serial + parallel SPMD parse) plus content-addressed edited-file lifetime certificates (`l_<fp>.life`) keyed on a canonical edit-position-independent lifetime skeleton (`life_cache_hit` in `--wasm-stats`), preserving exact 24 Wasm64 imports (`tests/test_incremental_cache.py`, 10/10 including adversarial soundness checks). |
-| `format`, `lsp`, `fetch`, `completion`, `--jit`, `--include` | various | no | Not part of this compiler's driver |
+| `--watch` | goosew | yes | Watches loaded sources, import lookups and embedded inputs. Reuses parsed modules, closed scalar function bodies and validated lifetime summaries across builds. |
+| `fmt`, `format`, `lsp` | upstream CLI | native driver | Dispatches to an installed upstream Goose executable. `GOOSE_UPSTREAM` selects its path. |
+| `--include` | upstream CLI | native build driver | `scripts/goose_wasm.py build --backend native --include HEADER` includes an adapter header after the program types. |
+| `fetch`, `completion`, `--jit` | various | no | Outside the current driver interface. |
 
 ## Differences found by the upstream differential run
 

@@ -11,3 +11,4 @@ __pycache__/
 /host/wtime/target/
 /host/wtime-aot/target/
 /.claude/worktrees/
+.goosew-cache/

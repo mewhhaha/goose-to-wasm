@@ -36,3 +36,65 @@ python3 bench/results/2026-11-29/blot2-rebuilds/measure.py \
 For the release reference, supply only the release compiler. The harness uses eight compiler workers and the release engine at build/bin/goose-wtime-aot.
 
 The warning-replay build reached a bootstrap fixed point. All 10,061 equivalence comparisons matched the released compiler. The default and memory64 conformance suites had zero unexpected failures, and the native checks and unit tests passed. [Qualification summary](qualification-warnings.json)
+
+## SHA-NI cache hashing and resident `--watch`
+
+Two follow-up changes speed up both one-shot `--cache-dir` builds and iterative `--watch` sessions on the same frozen 79.0k-LOC Blot2 input (`--jobs 8`, matched unprofiled Clang 23 `-O2`, 5 rounds):
+
+- **x86 SHA-NI block compression (`native/compiler_sha.h`, `gp_sha256_blocks`):** Runtime CPU-detected SHA-NI accelerates content hashing for the whole-build manifest and `.life`/`.isl` cache keys.
+- **Resident `--watch` (`selfhost/watch.goose`):** Keeps one compiler process alive across edits, reusing `171/172` parsed modules with bulk `tokens`/`nodes` array appends plus validated in-memory `.life`/`.isl` summaries.
+
+### Paired one-shot comparison (`1b056c7` vs Batch 2)
+
+| Wasm64 build (`--jobs 8`, 5 alternating rounds) | `1b056c7` | Batch 2 | Change | E2E to Fibonacci (O2 x64) |
+|---|---:|---:|---:|---:|
+| Cold `-O0` | 1,879.8 ms | 1,794.7 ms | -4.5% | — |
+| Cold `-O2` | 1,932.2 ms | 1,924.2 ms | -0.4% | — |
+| Prime cache (`-O0`) | 1,960.1 ms | 1,966.8 ms | +0.3% | 2,575.4 → 2,569.2 ms |
+| Unchanged (`--cache-dir`, 4 warnings) | 40.5 ms | 17.8 ms | **-56.1%** | — |
+| Scalar edit (`.life` hit) | 551.2 ms | 521.2 ms | **-5.4%** | 759.5 → 739.4 ms (-2.6%) |
+| Structural edit (`.isl` 737/957 islands) | 747.3 ms | 711.9 ms | **-4.7%** | 973.9 → 927.9 ms (-4.7%) |
+
+1-minute load was 16.9 at start and 11.1 at end on the shared 16-thread host. Every pair matched Wasm SHA-256, stderr warnings and Fibonacci output. [Paired JSON](paired-final.json)
+
+### Separate resident `--watch` reference run
+
+| Resident `--watch` edit (5 rounds, `--jobs 8`) | Median wall | Parse | Pure check | Lifetime | Reused modules | vs Batch 2 one-shot |
+|---|---:|---:|---:|---:|---:|---:|
+| Scalar edit (`.life` hit) | **478.5 ms** | 32.2 ms | 289.2 ms | 81.5 ms | 171 / 172 | **-8.2%** (-42.7 ms) |
+| Structural edit (`.isl` 737/957 islands) | **615.9 ms** | 31.0 ms | 281.4 ms | 228.0 ms | 171 / 172 | **-13.5%** (-96.0 ms) |
+
+Run immediately after the paired one-shot benchmark on the same host (1-minute load 11.1–11.2). Each round asserted bit-identical Wasm SHA-256 and stderr against a fresh uncached one-shot build. [Watch JSON](watch-final.json)
+
+![Blot2 SHA-NI cache and --watch rebuilds](rebuilds.svg)
+
+## Preserved rejected checker experiments
+
+Three checker micro-optimizations were evaluated single-threaded pinned to CPU 7 across 7 alternating rounds on frozen Blot2 (`focus.py`, `--jobs 1 --check`), comparing user+sys CPU time against the baseline without `check_call_arity`:
+
+| Variant | Scalar CPU (wins/7) | Structural CPU (wins/7) | Disposition |
+|---|---:|---:|---|
+| Baseline (no `check_call_arity`) | 485.7 ms | 710.8 ms | **Kept** |
+| `check_call_arity` cache | 486.8 ms (+0.2%, 4/7) | 735.8 ms (+3.5%, 3/7) | Reverted |
+| `cached_names` lookup cache | 483.7 ms (-0.4%, 4/7) | 721.3 ms (+1.5%, 3/7) | Rejected |
+| Single-candidate exact-arg `calls` fast path | 469.6 ms (-3.3%, 6/7) | 724.6 ms (+1.9%, 2/7) | Rejected (regressed structural) |
+
+All four variants produced identical diagnostics, function counts and `.life`/`.isl` hits on every revision. [Checker experiments JSON](checker-experiments.json)
+
+### Additional reproduction commands
+
+```sh
+python3 bench/results/2026-11-29/blot2-rebuilds/watch.py \
+  /path/to/goosew --blot /path/to/frozen/blot2 \
+  --stdlib /path/to/snapshot-78/stdlib --rounds 5 --output watch-final.json
+
+python3 bench/results/2026-11-29/blot2-rebuilds/focus.py \
+  /path/to/base /path/to/v1 ... --blot /path/to/frozen/blot2 \
+  --stdlib /path/to/snapshot-78/stdlib --cpu 7 --rounds 7 --output checker-experiments.json
+
+python3 bench/results/2026-11-29/blot2-rebuilds/plot.py
+```
+
+## Batch 2 qualification
+
+The Batch 2 compiler (`executable_sha256: 85588724...`) reached a bootstrap fixed point (`gen2 == gen3`). All qualification stages passed: default conformance (`10,790 / 10,801`, 0 unexpected), native-units-3 (`6,015 / 6,022`, 0 unexpected), memory64 (`4,771 / 4,779`, 0 unexpected), native checks (`54 / 54`), and unit tests (`196 / 196` across 23 modules, including `read_file` offset-range reads across native + all 5 Wasm hosts, `upstream-96bc6e2d` relative-comparison & invalid-copy fixtures, `.build` sidecars and `--watch`). Across `10,061` equivalence comparisons against `1b056c7`, all `7,219` Wasm and diagnostic outputs were bit-identical; the `2,842` diffs (`1,421` `native0`, `1,421` `native2`) are the expected native C runtime emission updates (`g_raise_main_stack`, 128-byte aligned `g_private_alloc`/`g_private_free`, `gs_os_read_file_range`, GCC 16.2 pragma). [Batch 2 qualification summary](qualification-batch2.json)

@@ -12,7 +12,7 @@ export const MAX_PATH_BYTES: number;
 
 export class MemoryFS {
   constructor(options?: FileSystemOptions);
-  readFile(path: FilePath): Uint8Array | null;
+  readFile(path: FilePath, start?: number, end?: number): Uint8Array | null;
   writeFile(path: FilePath, data: FileContents): boolean;
   writeFileAtomic(path: FilePath, data: FileContents): boolean;
   appendFile(path: FilePath, data: FileContents): boolean;

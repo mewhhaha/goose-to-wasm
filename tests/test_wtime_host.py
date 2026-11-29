@@ -478,13 +478,13 @@ class WtimeAotHostExecutionTests(unittest.TestCase):
 
 
 @unittest.skipUnless(COMPILER.is_file(), "bootstrap the compiler first")
-@unittest.skipIf(os.name == "nt", "gs_os_realpath POSIX host parity test")
 class GsOsRealpathTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.work = Path(directory.name)
 
+    @unittest.skipIf(os.name == "nt", "requires POSIX symlinks")
     def test_gs_os_realpath_all_targets_and_hosts(self):
         target = self.work / "real_dir" / "hello.txt"
         target.parent.mkdir(parents=True)
@@ -520,12 +520,57 @@ class GsOsRealpathTests(unittest.TestCase):
         )
         expected_out = f"{expected_len}\n{expected}\n-1 -1 -1 {expected_len} -1\n"
 
+        self.check_hosts(src, expected_out)
+
+    def test_bounded_file_reads(self):
+        fixtures = ROOT / "tests/fixtures/upstream-96bc6e2d"
+        self.check_hosts(fixtures / "stdlib_os_read_file_range.goose",
+                         (fixtures / "stdlib_os_read_file_range.out").read_text())
+
+    def test_relative_image_offsets(self):
+        # Packed tag + 8-byte signed displacement. Exercise null, an
+        # in-bounds misaligned target, one past the end, a valid backwards
+        # link to this element, and an offset that overflows a signed sum.
+        src = self.work / "offsets.goose"
+        src.write_text("""struct Node { tag: u8, next: Node&<u64>? }
+fn main() {
+    var bytes: u8[10] = [9, 7, 0, 0, 0, 0, 0, 0, 0, 0];
+    let none, ok0 = from_bytes<Node[>..]>(bytes); print(ok0, " ", none.len);
+    bytes[2] = 1;
+    let mis, ok1 = from_bytes<Node[>..]>(bytes); print(ok1, " ", mis.len);
+    bytes[2] = 8;
+    let after, ok2 = from_bytes<Node[>..]>(bytes); print(ok2, " ", after.len);
+    for i in 2..10 { bytes[i] = 255; }
+    let link, ok3 = from_bytes<Node[>..]>(bytes); print(ok3, " ", link.len);
+    bytes[9] = 127;
+    let far, ok4 = from_bytes<Node[>..]>(bytes); print(ok4, " ", far.len);
+}
+""")
+        self.check_hosts(src, "true 1\nfalse 0\nfalse 0\ntrue 1\nfalse 0\n")
+
+    def test_relative_comparison(self):
+        fixtures = ROOT / "tests/fixtures/upstream-96bc6e2d"
+        self.check_hosts(fixtures / "relative_composite_equality.goose",
+                         (fixtures / "relative_composite_equality.out").read_text())
+
+    def test_rejects_invalid_relative_copies_and_forwarded_views(self):
+        fixtures = ROOT / "tests/fixtures/upstream-96bc6e2d"
+        for fixture in sorted(fixtures.glob("*.goose")):
+            if fixture.with_suffix(".out").exists():
+                continue
+            with self.subTest(fixture=fixture.name):
+                result = subprocess.run([COMPILER, fixture, "--stdlib", STDLIB, "--check"],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertRegex(result.stderr, "copying a value|array shrink invalidates")
+
+    def check_hosts(self, src, expected_out):
         # 1. Native C single-unit (-O0 and -O2) and split-unit (--jobs 3).
         for tag, extra in [("native-O0", ["-O0"]), ("native-O2", ["-O2"])]:
             c_out = self.work / f"{tag}.c"
             res = subprocess.run(
                 [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--target", "native", *extra, "-o", str(c_out), "--run"],
-                stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                cwd=self.work, stdin=subprocess.DEVNULL, capture_output=True, text=True,
             )
             self.assertEqual(res.returncode, 0, f"{tag}: {res.stderr}")
             self.assertEqual(res.stdout, expected_out, tag)
@@ -538,10 +583,10 @@ class GsOsRealpathTests(unittest.TestCase):
                 "--goose", str(COMPILER), "--stdlib", str(STDLIB),
                 "--jobs", "3", "--no-cache", "-o", str(split_bin),
             ],
-            stdin=subprocess.DEVNULL, capture_output=True, text=True,
+            cwd=self.work, stdin=subprocess.DEVNULL, capture_output=True, text=True,
         )
         self.assertEqual(split_build.returncode, 0, f"native-split build: {split_build.stderr}")
-        split_run = subprocess.run([str(split_bin)], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        split_run = subprocess.run([str(split_bin)], cwd=self.work, stdin=subprocess.DEVNULL, capture_output=True, text=True)
         self.assertEqual(split_run.returncode, 0, f"native-split run: {split_run.stderr}")
         self.assertEqual(split_run.stdout, expected_out, "native-split")
 
@@ -556,7 +601,7 @@ class GsOsRealpathTests(unittest.TestCase):
             wasm = self.work / f"rp-{mode}.wasm"
             comp = subprocess.run(
                 [str(COMPILER), str(src), "--stdlib", str(STDLIB), "--target", "wasm-direct", *wflags, "-o", str(wasm)],
-                stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                cwd=self.work, stdin=subprocess.DEVNULL, capture_output=True, text=True,
             )
             self.assertEqual(comp.returncode, 0, f"{mode}: {comp.stderr}")
 
@@ -573,7 +618,7 @@ class GsOsRealpathTests(unittest.TestCase):
 
             for rname, rcmd in runners:
                 with self.subTest(mode=mode, runner=rname):
-                    ran = subprocess.run(rcmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+                    ran = subprocess.run(rcmd, cwd=self.work, stdin=subprocess.DEVNULL, capture_output=True, text=True)
                     self.assertEqual(ran.returncode, 0, f"{mode}/{rname}: {ran.stderr}")
                     self.assertEqual(ran.stdout, expected_out, f"{mode}/{rname}")
 

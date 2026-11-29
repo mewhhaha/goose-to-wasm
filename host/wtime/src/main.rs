@@ -7,6 +7,8 @@
 //!               [--max-instructions N] [--max-memory-mb N] [--timing-json PATH]
 //!               [-- program arguments...]
 
+#[path = "../../file_range.rs"]
+mod file_range;
 mod float;
 mod worker;
 
@@ -501,6 +503,21 @@ fn dispatch_import(
             }
             caller.store().write_memory(mem_of(state)?, pointer, &bytes)?;
             Ok(Out::Int(pointer as i64))
+        }
+        ("env", "gs_os_read_file_range") => {
+            let mem = mem_of(state)?;
+            let is_wide = args.len() > 4;
+            let (ptr, len) = read_slice_arg(args, 0, is_wide)?;
+            let at = if is_wide { 2 } else { 1 };
+            let offset = arg_i64(args, at)?;
+            let limit = arg_i64(args, at + 1)?;
+            let header = arg_u64(args, at + 2)?;
+            let path_bytes = caller.store().read_memory(mem, ptr, len)?;
+            let Some(data) = file_range::read(&path_from_bytes(&path_bytes), offset, limit) else {
+                return Ok(Out::Int(-1));
+            };
+            reserve_and_append(caller, state, header, &data, header_wide)?;
+            Ok(Out::Int(data.len() as i64))
         }
         ("env", "gs_os_read_file") => {
             let mem = mem_of(state)?;

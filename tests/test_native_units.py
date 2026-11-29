@@ -45,6 +45,29 @@ fn main() {
 
 
 class NativeUnits(unittest.TestCase):
+    def test_package_sidecar_header_and_scoped_c_flags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            src = work / "main.goose"
+            src.write_text('extern fn twice(x: i32) -> i32; extern fn offset() -> i32; '
+                           'fn main() { print(twice(7) + offset()); }')
+            (work / "adapter.h").write_text(
+                '#ifdef PKG_OFFSET\n#error leaked package compiler flags\n#endif\n'
+                'static inline int32_t twice(int32_t x) { return x * 2; }\n')
+            (work / "offset.c").write_text('int offset(void) { return PKG_OFFSET; }\n')
+            cfg = work / "main.build"
+            cfg.write_text('c_headers = ["adapter.h"]; c_sources = ["offset.c"]; '
+                           'c_defines = ["PKG_OFFSET=11"];')
+            for jobs in (1, 3):
+                with self.subTest(jobs=jobs):
+                    out = work / "program"
+                    cmd = [sys.executable, ROOT / "scripts/goose_wasm.py", "build", src,
+                           "--backend", "native", "--build-file", cfg, "--jobs", str(jobs),
+                           "--goose", GOOSE, "--stdlib", ROOT / "stdlib", "-o", out]
+                    build = subprocess.run(cmd, capture_output=True, text=True)
+                    self.assertEqual(build.returncode, 0, build.stderr)
+                    self.assertEqual(subprocess.check_output([out], text=True), "25\n")
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

@@ -49,7 +49,11 @@ static void g_worker_run(void (*entry)(uint8_t *),uint8_t *args) {
 
 static void g_worker_release(void) {
     g_transfer_drop();
+#ifdef G_REGION_USABLE
+    g_private_free(gs_gl);
+#else
     free(gs_gl);
+#endif
     gs_gl=NULL;
     g_region_pool_release();
     /* gs_thread_main releases OS regions and its argument packet next. */

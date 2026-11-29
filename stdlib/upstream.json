@@ -9,19 +9,19 @@
     "vec.goose": "2cac168c72047834433bfb419734c38455c9429ea045b1273898031c53faa82e"
   },
   "later": {
-    "revision": "1838de45b8823cac6c3e02a431f0134012212d39",
+    "revision": "96bc6e2d0efaa1dd87ec1b645d9f6a799590c242",
     "files": {
       "binary.goose": "28fe260195b4f89b879dd012577b32dbf308ea1a8b3929dcf1e34e4b66df3b56",
       "json.goose": "6311cac1fc926a26d6f02549ea7aaa86283e50aef1c920eee22d47e77eaa02a2",
       "mat.goose": "25223d15e91b4171316ef372b5914ba99617de363d4ca47223d462c35b36e25a",
-      "math.goose": "816a79770b767c2777af0e5f2ba67b1c47eb03bd84aba6614f5cb7b71db156e2",
-      "os.goose": "1ebd3f3508aa07545128eaf4d3cf9aadb286ae566cda9b14995482a0b6950178",
+      "math.goose": "93c3bc6e99d1be4bca2860bd4b149a3160b3bddc377538ccaaca506e86ecad52",
+      "os.goose": "2204d548d82f88af969be6dcaeeb3fc35fc9159b3c85318bc6b4ae9fd22ecafd",
       "quat.goose": "8f9bd5dfcc4490590f5a649140c48d44a42d3bf4241f77844fd9298787634f95",
       "regex.goose": "9fb86509727e18997ea0c14d49f39e08243983b62de047738ca1cb516c4627d4",
       "slice_pool.goose": "74ffe0d7b153a8728ced2974d493743576ed264c8b463f8bd5fe0bfade3a4424",
       "slice_pool_internal.goose": "34a7eae1269a87c59487e3c15ea13b3332d14d9cd4bee8306bb520fd828eb121",
       "slot_pool.goose": "e83b975bfff2806df0401afc3e37e147618c5673a9c98690007e6beb3bd51745",
-      "std.goose": "af75018920855915ddc744766042310fc0a7a4a8174c82108361aefc8792377d"
+      "std.goose": "6d051fe756d969840da2fa8c8f03a365d3f58005346530c9fe3aa8eca2521648"
     }
   }
 }

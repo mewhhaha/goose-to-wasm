@@ -2,6 +2,7 @@ import model;
 import parallel;
 import lexer;
 import parser;
+import watch;
 import expansion_bind;
 import os;
 
@@ -105,7 +106,7 @@ fn source_embed_file(p: Program&, node: i64, argument: i64) -> i64 {
     }
     if source_id < 0 {
         var contents: u8[>..] = [];
-        if !read_file(normalized, contents) { diagnose(p, p.nodes[node].token, "cannot open embedded file"); return -1; }
+        if !watch_read(normalized, contents) { diagnose(p, p.nodes[node].token, "cannot open embedded file"); return -1; }
         let path_start = p.text.len; p.text.append(normalized); let text_start = p.text.len; p.text.append(contents);
         source_id = p.sources.len;
         p.sources.push(Source { path_start: path_start, path_len: normalized.len, text_start: text_start, text_len: contents.len });
@@ -149,7 +150,7 @@ fn source_embed_shader_file(p: Program&, node: i64, argument: i64) -> i64 {
     }
     var normalized: u8[>..] = []; source_normalize(path, normalized);
     var contents: u8[>..] = [];
-    if !read_file(normalized, contents) { diagnose(p, p.nodes[node].token, "cannot open embedded shader file"); return -1; }
+    if !watch_read(normalized, contents) { diagnose(p, p.nodes[node].token, "cannot open embedded shader file"); return -1; }
     program_note_cache_probe(p, CACHE_PROBE_FILE, normalized, contents);
     return source_embed_shader_blob(p, p.nodes[node].token, stage, contents);
 }
@@ -235,10 +236,10 @@ fn source_import_path(p: Program&, node: i64, directory: const u8[:], root: cons
         var index = source_package(p, packages, n.token);
         if root_file {
             if index >= 0 { diagnose(p, n.token, "the package is declared twice"); return false; }
-            if !is_dir(normalized) { diagnose(p, n.token, "the package source is not a directory"); return false; }
+            if !watch_exists(normalized, true) { diagnose(p, n.token, "the package source is not a directory"); return false; }
             program_note_cache_probe(p, CACHE_PROBE_DIR, normalized);
             source_join(normalized, name, out);
-            if !file_exists(out) { diagnose(p, n.token, "the package has no entry file named after it"); return false; }
+            if !watch_exists(out) { diagnose(p, n.token, "the package has no entry file named after it"); return false; }
             for package in packages {
                 if same_bytes(normalized, p.text[package.start..package.start + package.length]) {
                     diagnose(p, n.token, "two packages have the same root; each package needs a directory of its own"); return false;
@@ -264,11 +265,11 @@ fn source_import_path(p: Program&, node: i64, directory: const u8[:], root: cons
     }
     if (n.flags & F_REFERENCE) != 0 {
         source_join(directory, name, out);
-        if file_exists(out) { return true; }
+        if watch_exists(out) { return true; }
         diagnose(p, n.token, "cannot open relative import"); return false;
     }
     source_join(root, name, out);
-    let local = file_exists(out);
+    let local = watch_exists(out);
     if !local && p.record_cache_deps {
         var norm_absent: u8[>..] = []; source_normalize(out, norm_absent);
         program_note_cache_probe(p, CACHE_PROBE_ABSENT_FILE, norm_absent);
@@ -284,14 +285,14 @@ fn source_import_path(p: Program&, node: i64, directory: const u8[:], root: cons
         let declared = packages[package_index]; out.clear();
         source_join(p.text[declared.start..declared.start + declared.length], module, out);
         resolved_package = package_index; library = false;
-        if file_exists(out) { return true; }
+        if watch_exists(out) { return true; }
         diagnose(p, n.token, "cannot open declared package module"); return false;
     }
     if local { return true; }
     var looked: u8[>..] = []; looked.append(out); out.clear();
     if stdlib.len > 0 {
         source_join(stdlib, name, out);
-        if file_exists(out) { library = true; resolved_package = -1; return true; }
+        if watch_exists(out) { library = true; resolved_package = -1; return true; }
     }
     if source_blessed(p, n.integer) {
         diagnose(p, n.token, "blessed packages are not yet supported: remote package retrieval is not implemented"); return false;
@@ -971,7 +972,7 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
     var pending: SourceRequest[>..] = [];
     var seen: SourceRequest[>..] = [];
     var packages: SourcePackage[>..] = [];
-    var parallel = p.jobs > 1 && !tokens_only;
+    var parallel = p.jobs > 1 && !tokens_only && !watch_active;
     source_request(p, pending, seen, root, -1);
     p.first_decl_source = -1; var last_source = -1;
     while pending.len > 0 {
@@ -985,7 +986,7 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
         var path: u8[>..] = [];
         path.append(p.text[request.start..request.start + request.length]);
         var contents: u8[>..] = [];
-        if !read_file(path, contents) {
+        if !watch_read(path, contents) {
             seen[request.index].source = -2;
             diagnose(p, request.token, "cannot open source file"); continue;
         }
@@ -999,9 +1000,13 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
         p.text.append(contents);
         p.sources.push(Source { path_start: request.start, path_len: request.length,
                                text_start: start, text_len: contents.len, library: request.library });
-        lex_source(p, source_id, request.library && !tokens_only);
-        if tokens_only { continue; }
-        let module, has_expansion = parse_source(p, source_id);
+        var module: i64 = -1; var has_expansion = false;
+        if watch_active && !tokens_only { module, has_expansion = watch_parse(p, source_id); }
+        else {
+            lex_source(p, source_id, request.library && !tokens_only);
+            if tokens_only { continue; }
+            module, has_expansion = parse_source(p, source_id);
+        }
         pending.push(SourceRequest { start: 0, length: 0, source: source_id });
         let imports_start = pending.len;
         var directory: u8[>..] = [];

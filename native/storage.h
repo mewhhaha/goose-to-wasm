@@ -34,10 +34,32 @@
 #include <dirent.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#ifdef __linux__
+#include <sys/resource.h>
+#endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
 #endif
+/* GCC 16.2 propagates an incorrect known-bit mask through specialised
+   integer min/max calls (the stdlib exact formatting precision becomes zero). */
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 16 && __GNUC_MINOR__ == 2
+#pragma GCC optimize ("no-ipa-bit-cp")
+#endif
+
+static void g_raise_main_stack(void) {
+#ifdef __linux__
+    struct rlimit bounds;
+    if (!getrlimit(RLIMIT_STACK, &bounds)) {
+        rlim_t requested = (rlim_t)64 << 20;
+        if (bounds.rlim_max < requested) requested = bounds.rlim_max;
+        if (bounds.rlim_cur < requested) {
+            bounds.rlim_cur = requested;
+            (void)setrlimit(RLIMIT_STACK, &bounds);
+        }
+    }
+#endif
+}
 /* Mutable native state is G_SHARED (units.h): this unit's own in a single
    unit, defined by unit 0 and declared by the others in a split program. */
 #ifndef G_SHARED
@@ -133,14 +155,27 @@ static void *g_alloc(size_t n) {
     GAllocation *a=malloc(sizeof *a); if(!a) gs_panic("out of memory");
     a->data=p; a->next=g_allocations; g_allocations=a;g_legacy_bytes+=n;return p;
 }
+/* Give each worker whole cache lines for its mutable region descriptors
+   and globals. Keep the original pointer for portable deallocation. */
+static void *g_private_alloc(size_t count, size_t width) {
+    if (width && count > (SIZE_MAX - 127 - sizeof(void *)) / width) return NULL;
+    size_t size = count * width;
+    if (size > SIZE_MAX - 254 - sizeof(void *)) return NULL;
+    void *raw = calloc(1, ((size + 127) & ~(size_t)127) + 127 + sizeof(void *));
+    if (!raw) return NULL;
+    uintptr_t base = ((uintptr_t)raw + sizeof(void *) + 127) & ~(uintptr_t)127;
+    ((void **)base)[-1] = raw;
+    return (void *)base;
+}
+static void g_private_free(void *p) { if (p) free(((void **)p)[-1]); }
 static void g_region_pool_begin(int64_t regions) {
     g_region_count=regions;g_region_peak=0;g_legacy_bytes=0;g_fixed_region=(GRegion){0};
-    g_regions=calloc((size_t)(regions+1),sizeof *g_regions);
+    g_regions=g_private_alloc((size_t)regions+1,sizeof *g_regions);
     if(!g_regions)gs_panic("out of memory allocating native region plan");
 }
 static void g_region_pool_release(void) {
     while(g_allocations) {GAllocation *a=g_allocations;g_allocations=a->next;free(a->data);free(a);}
-    free(g_regions);g_regions=NULL;g_region_count=0;g_region_peak=0;g_legacy_bytes=0;
+    g_private_free(g_regions);g_regions=NULL;g_region_count=0;g_region_peak=0;g_legacy_bytes=0;
 }
 #if GS_NEED_THREADS
 static void g_transfer_drop(void);

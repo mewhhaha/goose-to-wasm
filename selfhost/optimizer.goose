@@ -926,7 +926,7 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
     let name = p.text[t.start..t.end];
     if len > 8 && same_bytes(name[..8], "gp_grow_") { return true; }
     return same_bytes(name, "gp_native_available") || same_bytes(name, "gp_default_jobs") ||
-           same_bytes(name, "gp_barrier") ||
+           same_bytes(name, "gp_barrier") || same_bytes(name, "gp_editor_tool") || same_bytes(name, "gp_sha256_blocks") ||
            same_bytes(name, "gp_parse_dispatch") || same_bytes(name, "gp_parse_spmd_dispatch") ||
            same_bytes(name, "gp_wasm_dispatch") || same_bytes(name, "gp_cgen_dispatch") ||
            same_bytes(name, "gp_opt_collect_dispatch") || same_bytes(name, "gp_opt_body_dispatch") ||

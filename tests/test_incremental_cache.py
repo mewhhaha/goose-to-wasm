@@ -4,9 +4,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import queue
 import subprocess
 import tempfile
 import time
+import threading
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +42,66 @@ class IncrementalCache(unittest.TestCase):
             text=True,
         )
 
+    def test_watch_recovers_and_reuses_unchanged_modules(self):
+        entry = self.work / "main.goose"
+        helper = self.work / "helper.goose"
+        aliases = self.work / "aliases.goose"
+        aliases.write_text("namespace aliases; type Num = i64;")
+        functions = "import aliases; namespace helper;\n" + "\n".join(
+            f"fn leaf{i}(n: i64) -> i64 {{ return n + {i}; }}" for i in range(96))
+        helper.write_text(functions + "\nfn val(n: aliases::Num) -> aliases::Num { return -n; }")
+        entry.write_text("import helper; fn main() { print(helper::val(2), helper::leaf1(2)); }")
+        stats = self.work / "stats.json"
+        output = self.work / "watch.wasm"
+        command = [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "4", "-O0"]
+        with subprocess.Popen([*command, "--watch", "-o", output, "--wasm-stats", stats],
+                              cwd=self.work, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE) as watcher:
+            messages = queue.Queue()
+
+            def read_stderr():
+                for line in watcher.stderr:
+                    messages.put(line)
+                messages.put(None)
+
+            reader = threading.Thread(target=read_stderr, daemon=True)
+            reader.start()
+            try:
+                for edit in (None, "change", "signature", "delete", "restore"):
+                    if edit == "change":
+                        entry.write_text(entry.read_text() + "\n")
+                    elif edit == "signature":
+                        aliases.write_text("namespace aliases; type Num = f64;")
+                    elif edit == "delete":
+                        helper.unlink()
+                    elif edit == "restore":
+                        helper.write_text(functions + "\nfn val(n: i64) -> i64 { return n + 77; }")
+                    diagnostics = bytearray()
+                    while True:
+                        line = messages.get(timeout=30)
+                        self.assertIsNotNone(line, diagnostics.decode())
+                        if line == b"goosew: watching for changes\n":
+                            break
+                        diagnostics.extend(line)
+                    plain = self.work / "plain.wasm"
+                    one = subprocess.run([*command, "-o", plain], cwd=self.work, capture_output=True)
+                    self.assertEqual(bytes(diagnostics), one.stderr)
+                    self.assertEqual(one.returncode == 0, edit != "delete")
+                    if one.returncode == 0:
+                        self.assertEqual(output.read_bytes(), plain.read_bytes())
+                        if edit:
+                            data = json.loads(stats.read_bytes())
+                            self.assertGreater(data["reused_parse_modules"], 0)
+                            if edit in ("change", "signature"):
+                                self.assertGreater(data["reused_typed_bodies"], 0)
+            finally:
+                watcher.terminate()
+                watcher.wait(timeout=10)
+                reader.join(timeout=5)
+                watcher.stderr.close()
+
     def test_wasm_hit_bit_identical_and_preserves_mtime(self):
+        # Include several complete SHA-256 blocks plus a partial final block.
+        (self.work / "main.goose").write_text('fn main() { print("' + "abcd" * 2049 + '"); }')
         out_plain = self.work / "plain.wasm"
         out_cached = self.work / "cached.wasm"
         stats_miss = self.work / "miss.json"

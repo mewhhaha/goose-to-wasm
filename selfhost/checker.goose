@@ -7120,7 +7120,9 @@ recursive fn check_lower_operation(p: Program&, c: Checker&, node: i64, left_typ
     if op == T_EQ && right_type >= 0 {
         let left = operation_value_type(p, left_type); let right = operation_value_type(p, right_type);
         let a = p.types[left]; let b = p.types[right];
-        if (a.kind == TY_ARRAY || a.kind == TY_SLICE) && (b.kind == TY_ARRAY || b.kind == TY_SLICE) && !check_same_type(p, left, right) {
+        if (a.kind == TY_ARRAY || a.kind == TY_SLICE) && (b.kind == TY_ARRAY || b.kind == TY_SLICE) &&
+           (!check_same_type(p, left, right) || check_type_property(p, left, 6) != 0 &&
+            (!check_addressable(p, original.left) || !check_addressable(p, original.right))) {
             var left_flags = a.flags & TF_CONST; var right_flags = b.flags & TF_CONST;
             if check_readonly(p, c, original.left) { left_flags |= TF_CONST; }
             if check_readonly(p, c, original.right) { right_flags |= TF_CONST; }
@@ -7166,7 +7168,18 @@ recursive fn check_aggregate_operation(p: Program&, c: Checker&, node: i64, left
         var comparable = false;
         if (a.kind == TY_ARRAY || a.kind == TY_SLICE) && (b.kind == TY_ARRAY || b.kind == TY_SLICE) && a.element >= 0 && b.element >= 0 { comparable = check_operation_same(p, a.element, b.element); }
         else if a.kind == b.kind && (a.kind == TY_STRUCT || a.kind == TY_ENUM) { comparable = a.declaration == b.declaration; }
-        if comparable { return check_lower_operation(p, c, node, left, right, lt, T_EQ); }
+        if comparable {
+            // Check the original operand before adapting arrays to slices.
+            for operand in [p.nodes[node].left, p.nodes[node].right] {
+                let ty = p.nodes[operand].type_id;
+                if ty >= 0 && p.types[ty].kind != TY_REF && check_type_property(p, ty, 6) != 0 &&
+                   !life_storage_path(p, operand) && !life_fresh(p, operand, true) {
+                    diagnose(p, p.nodes[operand].token, "copying a value containing self-relative references is unsupported; construct it in its destination");
+                    return -1;
+                }
+            }
+            return check_lower_operation(p, c, node, left, right, lt, T_EQ);
+        }
     }
     if op == T_PLUS || op == T_MINUS || op == T_MUL || op == T_DIV || op == T_MOD {
         if (a.kind == TY_ARRAY || a.kind == TY_STRUCT) && check_operation_same(p, lt, rt) && operation_numeric_class(p, lt) > 0 { return check_lower_operation(p, c, node, left, right, lt, op); }
@@ -9398,11 +9411,112 @@ fn check_validate_types(p: Program&) {
     check_validate_type_uses(p);
 }
 
+// Only cache closed scalar bodies. Every name must bind to a parameter
+// of this function. Verify each used parameter type and the result before
+// installing anything. Scope and symbol numbers belong to the new program.
+struct WatchBodyPatch { bits: i32, type_id: i32, param: i32, aux: i32, flags: i64 }
+struct WatchBodyRow {
+    body_slot: i64, patch: i64, count: i64, event: i64, events: i64, result: i64,
+    first_step: i64, scopes: i64, returns: bool,
+}
+var watch_body_slots: i32[>..] = [];
+var watch_body_rows: WatchBodyRow[>..] = [];
+var watch_body_patches: WatchBodyPatch[>..] = [];
+var watch_body_events: CheckBodyEvent[>..] = [];
+var watch_reused_bodies: i64 = 0;
+
+fn watch_body_syntax(p: Program&, node: i64, slot: i64) -> bool {
+    if slot < 0 || watch_syntax_slot(p, node) != slot { return false; }
+    let n = p.nodes[node];
+    let s = p.sources[p.tokens[n.token].source];
+    let m = watch_modules[watch_source_modules[p.tokens[n.token].source]];
+    let orig = parse_rebase_node(watch_nodes[slot], s.token_start - m.old_token, s.root - m.root - m.old_node);
+    return n.kind == orig.kind && n.token == orig.token && n.integer == orig.integer &&
+        n.left == orig.left && n.right == orig.right && n.third == orig.third && n.first == orig.first &&
+        n.last == orig.last && n.next == orig.next && (n.flags & ~CHECK_BODY_FLAG_MASK) == (orig.flags & ~CHECK_BODY_FLAG_MASK);
+}
+
+fn watch_save_typed(p: Program&, c: Checker&, b: const CheckBodyBatch&) {
+    if b.status != CHECK_BODY_PENDING || !b.installable || b.local_count > 0 || b.reloc_count == 0 { return; }
+    let slot = watch_syntax_slot(p, b.function_node);
+    if slot < 0 || slot < watch_body_slots.len && watch_body_slots[slot] >= 0 { return; }
+    let f = p.nodes[b.function_node];
+    let body_slot = watch_syntax_slot(p, b.base);
+    if body_slot < 0 { return; }
+    let start = watch_body_patches.len;
+    for r in c.batch_relocs[b.reloc_at..b.reloc_at + b.reloc_count] {
+        let offset = (r.bits as i64) & CHECK_BODY_OFFSET_MASK;
+        if !watch_body_syntax(p, b.base + offset, body_slot + offset) { watch_body_patches.resize(start); return; }
+        let n: const Node& = p.nodes[b.base + offset];
+        var param: i32 = -1;
+        if n.kind == N_NAME {
+            var at = f.first; var pos = 0;
+            while at >= 0 && p.nodes[at].symbol != n.symbol { at = p.nodes[at].next; pos++; }
+            if at < 0 { watch_body_patches.resize(start); return; }
+            param = pos as i32;
+        } else if n.kind == N_RETURN { param = -2; }
+        else if n.kind != N_BLOCK && n.kind != N_INTEGER && n.kind != N_FLOAT && n.kind != N_BOOL &&
+                n.kind != N_UNARY && n.kind != N_BINARY && n.kind != N_EMPTY {
+            watch_body_patches.resize(start); return;
+        }
+        watch_body_patches.push(WatchBodyPatch { bits: r.bits, type_id: n.type_id, param: param,
+            aux: n.aux, flags: n.flags & CHECK_BODY_FLAG_MASK });
+    }
+    let event = watch_body_events.len;
+    for e in c.batch_events[b.event_at..b.event_at + b.event_count] {
+        var saved = e; saved.node -= b.base as i32; watch_body_events.push(saved);
+    }
+    if watch_body_slots.len <= slot { watch_body_slots.resize(slot + 1, -1); }
+    watch_body_slots[slot] = watch_body_rows.len as i32;
+    watch_body_rows.push(WatchBodyRow { body_slot: body_slot, patch: start, count: b.reloc_count, event: event, events: b.event_count,
+        result: p.types[f.type_id].element, first_step: b.first_step, scopes: b.scope_count, returns: b.returns });
+}
+
+fn watch_restore_typed(p: Program&, c: Checker&, b: CheckBodyBatch&) {
+    let slot = watch_syntax_slot(p, b.function_node);
+    if slot < 0 || slot >= watch_body_slots.len || watch_body_slots[slot] < 0 { return; }
+    let row = watch_body_rows[watch_body_slots[slot]];
+    let f = p.nodes[b.function_node];
+    if row.result != p.types[f.type_id].element || row.count > b.node_cap || row.events > b.event_cap ||
+       watch_syntax_slot(p, b.base) != row.body_slot { return; }
+    let patches = watch_body_patches[row.patch..row.patch + row.count];
+    for patch in patches {
+        let offset = (patch.bits as i64) & CHECK_BODY_OFFSET_MASK;
+        if offset >= b.node_cap || !check_body_pristine(p.nodes[b.base + offset]) ||
+           !watch_body_syntax(p, b.base + offset, row.body_slot + offset) { return; }
+        if patch.param >= 0 {
+            var at = f.first;
+            for i in 0..patch.param { if at < 0 { return; } at = p.nodes[at].next; }
+            if at < 0 || p.nodes[at].type_id != patch.type_id { return; }
+        }
+    }
+    for patch, i in patches {
+        let offset = (patch.bits as i64) & CHECK_BODY_OFFSET_MASK;
+        let n: Node& = p.nodes[b.base + offset];
+        n.type_id = patch.type_id; n.flags |= patch.flags;
+        if (patch.bits & CHECK_BODY_AUX_WRITTEN) != 0 { n.aux = patch.aux; }
+        if patch.param == -2 { n.symbol = f.symbol; }
+        else if patch.param >= 0 {
+            var at = f.first;
+            for j in 0..patch.param { at = p.nodes[at].next; }
+            n.symbol = p.nodes[at].symbol;
+        }
+        c.batch_relocs[b.reloc_at + i].bits = patch.bits;
+    }
+    for e, i in watch_body_events[row.event..row.event + row.events] {
+        var copy = e; copy.node += b.base as i32; c.batch_events[b.event_at + i] = copy;
+    }
+    b.reloc_count = row.count; b.event_count = row.events; b.first_step = row.first_step;
+    b.scope_count = row.scopes; b.installable = true; b.returns = row.returns;
+    b.status = CHECK_BODY_PENDING; watch_reused_bodies++;
+}
+
 fn check_body_precheck_range(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&) {
     // Readers only look up a local or a child after its successful visit.
     var scratch: i32[1024] = [0; 1024];
     for i in bucket.base..bucket.validation_end {
         let item: CheckBodyBatch& = bucket.batches[i];
+        if item.status == CHECK_BODY_PENDING { continue; }
         var work = CheckBatchOut { function_node: item.function_node, base: item.base,
             relocs: bucket.relocs[item.reloc_at..item.reloc_at + item.node_cap],
             events: bucket.events[item.event_at..item.event_at + item.event_cap], scratch: scratch[..],
@@ -9563,8 +9677,13 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
         scopes: c.scopes[..], names: c.name_table[..], link_scopes: c.link_scopes[..], hashes: c.name_hashes[..],
         functions: c.batch_index[..], fixed_arrays: arrays[..], value_types: values[..],
         install_batches: c.batch_out[..0], install_pending: c.batch_pending_apply[..0] };
+    if watch_active {
+        for i in 0..c.batch_out.len { watch_restore_typed(p, c, c.batch_out[i]); }
+    }
     gp_check_dispatch(p.jobs, ctx, outputs[..]);
-
+    if watch_active {
+        for row in c.batch_out { watch_save_typed(p, c, row); }
+    }
 }
 
 fn check_body_discard(p: Program&, c: Checker&, index: i64, invalidate_ready: bool = false) {

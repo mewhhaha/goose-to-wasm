@@ -3305,7 +3305,7 @@ fn life_relative_storage_walk(p: Program&, ty: i64, include_pool: bool = false) 
     return answer;
 }
 
-fn life_fresh(p: Program&, node: i64) -> bool {
+fn life_fresh(p: Program&, node: i64, temp_read: bool = false) -> bool {
     var work: i64[>..] = [node]; var at = 0;
     while at < work.len {
         let current = work[at]; at += 1; if current < 0 { continue; }
@@ -3321,8 +3321,9 @@ fn life_fresh(p: Program&, node: i64) -> bool {
         if n.kind == N_MATCH { var arm = n.first; while arm >= 0 { work.push(p.nodes[arm].right); arm = p.nodes[arm].next; } continue; }
         if n.kind == N_CALL && n.symbol >= 0 {
             let symbol: const Symbol& = p.symbols[n.symbol];
-            // default and from_bytes build their value results at the receiver.
-            if (symbol.flags & S_BUILTIN) != 0 && (symbol.index == 14 || symbol.index == 18) { continue; }
+            // A decoded image can be read in its own region. Copying it can
+            // change the storage from which its relative offsets are measured.
+            if (symbol.flags & S_BUILTIN) != 0 && (symbol.index == 14 || temp_read && symbol.index == 18) { continue; }
             if (symbol.flags & (S_BUILTIN | S_EXTERN)) == 0 && !life_is_ref(p, n.type_id) { continue; }
         }
         return false;
@@ -3382,14 +3383,14 @@ fn life_relative_named(p: Program&, l: Lifetimes&, node: i64, ty: i64, target: i
     }
     return true;
 }
-inline fn life_copy(p: Program&, l: Lifetimes&, node: i64, ty: i64, target: i64 = -1) {
+inline fn life_copy(p: Program&, l: Lifetimes&, node: i64, ty: i64, target: i64 = -1, temp_read: bool = false) {
     if l.discovery || node < 0 || ty < 0 { return; }
     let tf = l.type_flags[ty];
     if (tf & TF_L_REF) != 0 || (tf & TF_L_REL) == 0 { return; }
-    life_copy_slow(p, l, node, ty, target);
+    life_copy_slow(p, l, node, ty, target, temp_read);
 }
-fn life_copy_slow(p: Program&, l: Lifetimes&, node: i64, ty: i64, target: i64) {
-    if life_fresh(p, node) { return; }
+fn life_copy_slow(p: Program&, l: Lifetimes&, node: i64, ty: i64, target: i64, temp_read: bool) {
+    if life_fresh(p, node, temp_read) { return; }
     if target >= 0 && life_relative_named(p, l, node, ty, target) { return; }
     life_error(p, l, node, "copying a value containing self-relative references is unsupported; construct it in its destination");
 }
@@ -10214,7 +10215,9 @@ recursive fn life_call(p: Program&, l: Lifetimes&, node: i64, n: const Node&, de
                     arm = p.nodes[arm].next;
                 }
             } else if !l.discovery && !(expected >= 0 && (l.type_flags[expected] & TF_L_SCALAR) != 0) {
-                life_receive(p, l, argument, value, expected); life_copy(p, l, argument, expected);
+                life_receive(p, l, argument, value, expected);
+                let comparison = symbol.node >= 0 && (p.nodes[symbol.node].flags & F_SYNTHETIC) != 0 && p.nodes[symbol.node].aux == T_EQ;
+                life_copy(p, l, argument, expected, -1, comparison);
                 // A by-value nonfixed parameter owns a statement temporary,
                 // including when its source is a fixed-size slice or literal.
                 life_note_temp(p, l, expected);
@@ -10230,7 +10233,7 @@ recursive fn life_call(p: Program&, l: Lifetimes&, node: i64, n: const Node&, de
             parameter = p.nodes[parameter].next;
             if l.class_frames > 0 && life_tf_is_ref(p, l, expected) { value.reached = life_reached(p, argument) as i32; }
         }
-        if builtin >= 0 && (builtin == 0 || builtin == 1 || builtin == 2 && index > 0) && !life_storage_path(p, argument) { life_copy(p, l, argument, value.type_id); }
+        if builtin >= 0 && (builtin == 0 || builtin == 1 || builtin == 2 && index > 0) && !life_storage_path(p, argument) { life_copy(p, l, argument, value.type_id, -1, true); }
         if builtin < 0 {
             life_append(l, items, value);
         } else if index == 1 {
@@ -10410,6 +10413,9 @@ recursive fn life_call(p: Program&, l: Lifetimes&, node: i64, n: const Node&, de
         life_store(p, l, node, receiver.refs, value);
     } else if builtin == 28 {
         var element = -1; if receiver.type_id >= 0 { element = p.types[receiver.type_id].element; }
+        if n.first >= 0 && p.nodes[n.first].next >= 0 {
+            life_copy(p, l, p.nodes[p.nodes[n.first].next].next, element);
+        }
         let fill = life_coerce(p, l, arg2, element);
         life_store(p, l, node, receiver.place, fill, false, false, life_reached(p, n.first));
     } else if builtin == 26 {
@@ -10717,7 +10723,7 @@ recursive fn life_eval_access(p: Program&, l: Lifetimes&, node: i64, n: const No
         var array: i64 = base.type_id; if array >= 0 && p.types[array].kind == TY_REF { array = p.types[array].element; }
         if array >= 0 && (p.types[array].kind == TY_ARRAY || p.types[array].kind == TY_SLICE) { storage = p.types[array].element; }
     }
-    if !l.discovery && !life_tf_is_ref(p, l, base.type_id) && life_tf_rel(p, l, storage) && !life_storage_path(p, n.left) { life_copy(p, l, n.left, base.type_id); }
+    if !l.discovery && !life_tf_is_ref(p, l, base.type_id) && life_tf_rel(p, l, storage) && !life_storage_path(p, n.left) { life_copy(p, l, n.left, base.type_id, -1, true); }
     if base.type_id >= 0 && p.types[base.type_id].kind == TY_REF && p.types[base.type_id].element >= 0 && p.types[p.types[base.type_id].element].kind == TY_SLICE { base = life_load(p, l, p.types[base.type_id].element, base.refs); }
     var places: i64 = base.place;
     if life_tf_is_ref(p, l, base.type_id) { places = base.refs; }
@@ -10838,7 +10844,12 @@ recursive fn life_eval_variable(p: Program&, l: Lifetimes&, node: i64, n: const 
             if n.first < 0 { break; } at = p.nodes[at].next;
         }
     }
-    if n.first >= 0 && initializer >= 0 && p.nodes[initializer].next < 0 { aggregate = life_eval(p, l, initializer); }
+    var result_slot = -1;
+    if n.first >= 0 && initializer >= 0 && p.nodes[initializer].next < 0 {
+        aggregate = life_eval(p, l, initializer);
+        let ty = p.nodes[initializer].type_id;
+        if ty >= 0 && p.types[ty].kind == TY_TUPLE { result_slot = p.types[ty].first; }
+    }
     while binding >= 0 {
         let symbol = p.nodes[binding].symbol;
         if l.nodes_prepared && symbol >= 0 && symbol < l.sym_flags.len && (l.sym_flags[symbol] & SF_SCALAR_LOCAL) != 0 {
@@ -10856,8 +10867,11 @@ recursive fn life_eval_variable(p: Program&, l: Lifetimes&, node: i64, n: const 
                     value = life_eval(p, l, initializer, target);
                 }
                 life_receive(p, l, initializer, value, p.symbols[symbol].type_id);
+                // A value returned to one of several bindings is constructed
+                // in its receiver. A reference decaying to its pointee is copied.
+                let received = result_slot >= 0 && !life_is_ref(p, p.nodes[result_slot].type_id);
                 value = life_coerce(p, l, value, p.symbols[symbol].type_id);
-                if initializer >= 0 { life_copy(p, l, initializer, p.symbols[symbol].type_id); }
+                if initializer >= 0 && !received { life_copy(p, l, initializer, p.symbols[symbol].type_id); }
                 if initializer >= 0 { life_store(p, l, node, places, value, true); }
                 l.cells[cell].initialized = true;
                 life_set_live(l, cell, true);
@@ -10865,6 +10879,7 @@ recursive fn life_eval_variable(p: Program&, l: Lifetimes&, node: i64, n: const 
         }
         if n.first < 0 { break; }
         binding = p.nodes[binding].next; index += 1;
+        if result_slot >= 0 { result_slot = p.nodes[result_slot].next; }
         if initializer >= 0 && aggregate.tuple < 0 { initializer = p.nodes[initializer].next; }
     }
 }
@@ -11360,7 +11375,7 @@ recursive fn life_eval_loop(p: Program&, l: Lifetimes&, node: i64, n: const Node
             if !l.discovery && (sequence_node.kind == N_ARRAY || sequence_node.kind == N_FILL) && life_cached_size_class(p, l, source.type_id) > 0 {
                 life_error(p, l, n.left, "an array literal of variable-size elements requires a construction context before iteration");
             }
-            if !life_is_ref(p, source.type_id) && !life_storage_path(p, n.left) { life_copy(p, l, n.left, source.type_id); }
+            if !life_is_ref(p, source.type_id) && !life_storage_path(p, n.left) { life_copy(p, l, n.left, source.type_id, -1, true); }
             if n.scope >= 0 { l.scope = n.scope; }
             if !l.discovery {
                 life_hold(l, source, n.left);

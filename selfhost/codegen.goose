@@ -5078,18 +5078,21 @@ recursive fn cg_bytes_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
     cg_format_bytes(p, m, f, output_type, output, prefix, prefix_length, node); cg_format_bytes(p, m, f, output_type, output, data, length, node);
     if receiver < 0 { cg_get(f, output); }
 }
-recursive fn cg_from_bytes_flat(p: Program&, id: i64) -> bool {
+recursive fn cg_from_bytes_flat(p: Program&, id: i64, root: i64) -> bool {
     if id < 0 || id >= p.types.len { return false; }
     let t: const Type& = p.types[id];
-    if t.storage != 0 || cg_has_owner(p, id) || cg_has_relative(p, id) { return false; }
+    if t.kind == TY_REF {
+        return t.pool < 0 && t.element == root && (t.length_storage == 1 || t.length_storage == 2 || t.length_storage == 4 || t.length_storage == 8);
+    }
+    if t.storage != 0 || cg_has_owner(p, id) { return false; }
     if t.kind == TY_VOID || t.kind == TY_BOOL || t.kind == TY_FLOAT { return true; }
     if t.kind == TY_INT { return t.index_type < 0; }
-    if t.kind == TY_ARRAY { return t.array_kind == A_FIXED && cg_from_bytes_flat(p, t.element); }
+    if t.kind == TY_ARRAY { return t.array_kind == A_FIXED && cg_from_bytes_flat(p, t.element, root); }
     if t.kind == TY_STRUCT || t.kind == TY_TUPLE {
         var field = t.first; if t.kind == TY_STRUCT && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
         while field >= 0 {
             let fn_node: const Node& = p.nodes[field];
-            if (fn_node.flags & F_PAD) == 0 && !cg_from_bytes_flat(p, fn_node.type_id) { return false; }
+            if (fn_node.flags & F_PAD) == 0 && !cg_from_bytes_flat(p, fn_node.type_id, root) { return false; }
             field = fn_node.next;
         }
         return true;
@@ -5098,7 +5101,7 @@ recursive fn cg_from_bytes_flat(p: Program&, id: i64) -> bool {
         var variant = t.first; if variant < 0 && t.declaration >= 0 { variant = p.nodes[t.declaration].first; }
         if variant < 0 { return false; }
         while variant >= 0 {
-            if p.nodes[variant].first >= 0 && !cg_from_bytes_flat(p, p.nodes[variant].type_id) { return false; }
+            if p.nodes[variant].first >= 0 && !cg_from_bytes_flat(p, p.nodes[variant].type_id, root) { return false; }
             variant = p.nodes[variant].next;
         }
         return true;
@@ -5108,7 +5111,7 @@ recursive fn cg_from_bytes_flat(p: Program&, id: i64) -> bool {
 recursive fn cg_from_bytes_needs_check(p: Program&, id: i64) -> bool {
     if id < 0 || id >= p.types.len { return false; }
     let t: const Type& = p.types[id];
-    if t.kind == TY_BOOL || t.kind == TY_ENUM { return true; }
+    if t.kind == TY_REF || t.kind == TY_BOOL || t.kind == TY_ENUM { return true; }
     if t.kind == TY_ARRAY { return cg_from_bytes_needs_check(p, t.element); }
     if t.kind == TY_STRUCT || t.kind == TY_TUPLE {
         var field = t.first; if t.kind == TY_STRUCT && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
@@ -5120,9 +5123,32 @@ recursive fn cg_from_bytes_needs_check(p: Program&, id: i64) -> bool {
     }
     return false;
 }
-recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64, offset: i64, ok: i64, fail_label: i64) {
+recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64, offset: i64, ok: i64, fail_label: i64, payload: i64, byte_count: i64, stride: i64) {
     if !cg_from_bytes_needs_check(p, id) { return; }
     let t: const Type& = p.types[id];
+    if t.kind == TY_REF {
+        // A self-relative field names the start of an element in this image.
+        // Work in unsigned byte offsets from the payload, also on memory32.
+        cg_get(f, ptr); wa_add(f.code, offset); let cell = cg_save(f, wa());
+        cg_get(f, cell);
+        var load = 0x29;
+        if t.length_storage == 1 { load = 0x30; }
+        else if t.length_storage == 2 { load = 0x32; }
+        else if t.length_storage == 4 { load = 0x34; }
+        wb_mem(f.code, load, 0, 0); let delta = cg_save(f, 0x7e);
+        let optional = (t.flags & TF_OPTIONAL) != 0;
+        if optional { cg_get(f, delta); wb_byte(f.code, 0x50); wb_byte(f.code, 0x45); cg_begin(f, 0x04, 0x40); }
+        cg_get(f, cell); cg_get(f, payload); wa_op(f.code, 0x6b); wa_extend(f.code);
+        cg_get(f, delta); wb_byte(f.code, 0x7c); let target = cg_save(f, 0x7e);
+        cg_get(f, target); cg_get(f, byte_count); wb_byte(f.code, 0x5a);
+        if stride > 1 {
+            cg_get(f, target); wb_i64(f.code, stride); wb_byte(f.code, 0x82); wb_byte(f.code, 0x50);
+            wb_byte(f.code, 0x45); wb_byte(f.code, 0x72);
+        }
+        cg_begin(f, 0x04, 0x40); wb_i32(f.code, 0); cg_set(f, ok); cg_branch(p, f, fail_label, false); cg_end(f);
+        if optional { cg_end(f); }
+        return;
+    }
     if t.kind == TY_BOOL {
         cg_get(f, ptr); wa_add(f.code, offset); wb_mem(f.code, 0x2d, 0, 0); wb_i32(f.code, 1); wb_byte(f.code, 0x4b);
         cg_begin(f, 0x04, 0x40); wb_i32(f.code, 0); cg_set(f, ok); cg_branch(p, f, fail_label, false); cg_end(f);
@@ -5134,7 +5160,7 @@ recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64,
         wa_const(f.code, 0); let ai = cg_save(f, wa());
         let adone = cg_begin(f, 0x02, 0x40); let aagain = cg_begin(f, 0x03, 0x40);
         cg_get(f, ai); wa_const(f.code, t.count); wa_op(f.code, 0x4f); cg_branch(p, f, adone, true);
-        cg_from_bytes_check_val(p, f, t.element, cur, 0, ok, fail_label);
+        cg_from_bytes_check_val(p, f, t.element, cur, 0, ok, fail_label, payload, byte_count, stride);
         cg_get(f, cur); wa_add(f.code, esz); cg_set(f, cur);
         cg_get(f, ai); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, ai);
         cg_branch(p, f, aagain, false); cg_end(f); cg_end(f);
@@ -5149,7 +5175,7 @@ recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64,
             else {
                 var foff = off; if t.kind == TY_STRUCT { foff = fn_node.integer; }
                 if cg_from_bytes_needs_check(p, fn_node.type_id) {
-                    cg_from_bytes_check_val(p, f, fn_node.type_id, ptr, offset + foff, ok, fail_label);
+                    cg_from_bytes_check_val(p, f, fn_node.type_id, ptr, offset + foff, ok, fail_label, payload, byte_count, stride);
                 }
                 off += cg_size(p, fn_node.type_id);
             }
@@ -5182,7 +5208,7 @@ recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64,
             cg_get(f, tag); wb_i32(f.code, p.nodes[variant].integer); wb_byte(f.code, 0x46);
             cg_begin(f, 0x04, 0x40);
             if p.nodes[variant].first >= 0 && cg_from_bytes_needs_check(p, p.nodes[variant].type_id) {
-                cg_from_bytes_check_val(p, f, p.nodes[variant].type_id, ptr, offset + t.length_storage, ok, fail_label);
+                cg_from_bytes_check_val(p, f, p.nodes[variant].type_id, ptr, offset + t.length_storage, ok, fail_label, payload, byte_count, stride);
             }
             cg_branch(p, f, matched, false); cg_end(f);
             variant = p.nodes[variant].next;
@@ -5195,7 +5221,7 @@ recursive fn cg_from_bytes(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let n: const Node& = p.nodes[node]; let argument = n.first;
     let array_type = p.nodes[p.types[n.type_id].first].type_id;
     let element = p.types[array_type].element;
-    if !cg_owner(p, array_type) || !cg_from_bytes_flat(p, element) {
+    if !cg_owner(p, array_type) || !cg_from_bytes_flat(p, element, element) {
         cg_body_fail(p, f, node, "wasm: from_bytes image verification is unsupported by the direct Wasm backend"); return;
     }
     cg_expr(p, m, f, argument); if cg_diverges(p, argument) { return; }
@@ -5253,7 +5279,7 @@ recursive fn cg_from_bytes(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_get(f, cursor); let scan_ptr = cg_save(f, wa());
             let sdone = cg_begin(f, 0x02, 0x40); let sagain = cg_begin(f, 0x03, 0x40);
             cg_get(f, scan_ptr); cg_get(f, in_end); wa_op(f.code, 0x4f); cg_branch(p, f, sdone, true);
-            cg_from_bytes_check_val(p, f, element, scan_ptr, 0, ok, check_done);
+            cg_from_bytes_check_val(p, f, element, scan_ptr, 0, ok, check_done, cursor, payload_bytes, width);
             cg_get(f, scan_ptr); wa_add(f.code, width); cg_set(f, scan_ptr);
             cg_branch(p, f, sagain, false); cg_end(f); cg_end(f);
         }
@@ -9161,6 +9187,7 @@ fn cg_bundled_host_import(p: Program&, function: i64) -> bool {
     if same_bytes(name, "system") { params = "p"; result = TYPE_I32; }
     else if !library_node(p, function) { return false; }
     else if same_bytes(name, "gs_find_pair") { params = "sbib"; result = TYPE_I64; }
+    else if same_bytes(name, "gs_os_read_file_range") { params = "siio"; result = TYPE_I64; }
     else if same_bytes(name, "gs_os_read_file") || same_bytes(name, "gs_os_getenv") { params = "so"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_write_file") { params = "ss"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_file_exists") || same_bytes(name, "gs_os_is_dir") { params = "s"; result = TYPE_BOOL; }

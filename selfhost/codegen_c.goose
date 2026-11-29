@@ -21,6 +21,9 @@ let cc_runtime_slice_pool = embed_file("../native/slice_pool.h");
 let cc_runtime_images = embed_file("../native/images.h");
 let cc_runtime_runs = embed_file("../native/runs.h");
 let cc_runtime_workers = embed_file("../native/threads.h");
+let cc_runtime_read_file_range = embed_file("../native/read_file_range.h");
+let cc_runtime_compiler_sha = embed_file("../native/compiler_sha.h");
+let cc_runtime_compiler_editor = embed_file("../native/compiler_editor.h");
 let cc_runtime_compiler_parallel = embed_file("../native/compiler_parallel.h");
 // A nonlocal return that defer bodies may run on (§6.6, §7.9): it lands in
 // each cleanup frame on its way to the target, which runs its function's
@@ -2289,24 +2292,6 @@ recursive fn cc_call(p: Program&, f: CcBody&, node: i64) -> i64 {
     var function: i64 = -1; var callable: i64 = p.nodes[n.left].type_id; var closure: i64 = -1;
     if n.symbol >= 0 && (p.symbols[n.symbol].flags & S_FUNCTION) != 0 { function = p.symbols[n.symbol].node; callable = p.symbols[n.symbol].type_id; }
     if function >= 0 {
-        let callee: const Node& = p.nodes[function];
-        if (callee.flags & F_SYNTHETIC) != 0 && callee.aux == T_EQ && callee.first >= 0 {
-            let second = p.nodes[callee.first].next;
-            let operand = operation_value_type(p, p.nodes[callee.first].type_id);
-            if second >= 0 && cc_aggregate(p, operand) && cc_size_class(p, operand) == 0 &&
-               cc_relative_fields(p, operand, true) &&
-               cc_queue_same(p, operand, operation_value_type(p, p.nodes[second].type_id)) {
-                // A fixed comparison reads relative fields as stored offsets.
-                // Snapshot the left bytes before the right operand can change them.
-                let left = cc_to(p, f, n.first, operand);
-                if left < 0 { return -1; }
-                let saved = cc_temp(p, f, operand, false, false);
-                f.out.format("memcpy(&g_v", saved, ",&g_v", left, ",sizeof g_v", saved, ");\n");
-                let right = cc_to(p, f, p.nodes[n.first].next, operand);
-                if right < 0 { return -1; }
-                return cc_binary_values(p, f, T_EQ, saved, right, operand, TYPE_BOOL, node);
-            }
-        }
         if node_captures(p, function) >= 0 { closure = cc_closure(p, f, function, callable); }
     } else { f.has_indirect_call = true; closure = cc_expr(p, f, n.left); }
     if cc_kind(p, callable) != TY_FN { cc_fail(p, node, "c: call lacks a checked function signature"); return -1; }
@@ -4118,6 +4103,7 @@ fn cc_extern_name(p: Program&, function: i64) -> u8[:] {
 }
 fn cc_param(p: Program&, out: u8[>..]&, function: i64, index: i64) { cc_id(out, "g_s", cc_param_symbol(p, function, index)); }
 fn cc_runtime_extern(name: const u8[:]) -> const u8[:] {
+    if same_bytes(name, "gs_os_read_file_range") { return "g_os_read_file_range"; }
     if same_bytes(name, "gs_find_any") { return "g_find_any"; }
     if same_bytes(name, "gs_find_pair") { return "g_find_pair"; }
     if same_bytes(name, "gs_mul_add") { return "g_mul_add"; }
@@ -4233,6 +4219,15 @@ fn cc_emit_foreign_params(p: Program&, out: u8[>..]&, function: i64, check_build
 fn cc_emit_direct_foreign_decl(p: Program&, out: u8[>..]&, function: i64, exports: const i32[:]) {
     if !cc_is_direct_foreign(p, function, exports) { return; }
     let result_type = cc_function_result(p, function);
+    let name = cc_extern_name(p, function);
+    var identifier = name.len > 0;
+    for ch, i in name {
+        if !(ch == '_' || ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' || i > 0 && ch >= '0' && ch <= '9') { identifier = false; }
+    }
+    if identifier {
+        cc_text(out, "#ifdef GOOSE_C_HEADERS\n#define "); cc_id(out, "g_ext_", function);
+        cc_text(out, " "); cc_text(out, name); cc_text(out, "\n#endif\n");
+    }
     cc_text(out, "extern ");
     if cc_kind(p, result_type) == TY_REF { cc_text(out, "void*"); } else { cc_type(out, result_type); }
     cc_id(out, " g_ext_", function); cc_text(out, "(");
@@ -4444,9 +4439,20 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
     let result = cc_function_result(p, function);
     if n.first < 0 {
         if same_bytes(name, "gp_native_available") && cc_kind(p, result) == TY_BOOL { return 1; }
+        if same_bytes(name, "gp_editor_tool") && result == TYPE_I64 { return 5; }
         if same_bytes(name, "gp_default_jobs") && cc_kind(p, result) == TY_INT && p.types[result].count == 64 && (p.types[result].flags & TF_UNSIGNED) == 0 { return 2; }
         if same_bytes(name, "gp_barrier") && cc_kind(p, result) == TY_VOID { return 3; }
         return 0;
+    }
+    if result == TYPE_BOOL && same_bytes(name, "gp_sha256_blocks") {
+        var arg = n.first;
+        for want in [TYPE_U8, TYPE_U32, TYPE_U32] {
+            if arg < 0 { return 0; }
+            let ty = p.nodes[arg].type_id;
+            if cc_kind(p, ty) != TY_SLICE || p.types[ty].element != want { return 0; }
+            arg = p.nodes[arg].next;
+        }
+        if arg < 0 { return 6; }
     }
     if cc_kind(p, result) == TY_VOID && name.len > 8 && same_bytes(name[..8], "gp_grow_") {
         let p0 = n.first; let p1 = p.nodes[p0].next;
@@ -4535,6 +4541,13 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
         if pb == 1 { cc_text(out, "return 1;\n}\n"); cc_parameter_aliases(p, out, function, true); return cc_finish_emission(p, out, function, needs_env, 0, sink); }
         if pb == 2 { cc_text(out, "return g_cpool_default_jobs();\n}\n"); cc_parameter_aliases(p, out, function, true); return cc_finish_emission(p, out, function, needs_env, 0, sink); }
         if pb == 3 { cc_text(out, "g_cpool_barrier();\n}\n"); cc_parameter_aliases(p, out, function, true); return cc_finish_emission(p, out, function, needs_env, 0, sink); }
+        if pb == 6 {
+            cc_text(out, "return g_sha256_blocks("); cc_param(p, out, function, 0); cc_text(out, ",");
+            cc_param(p, out, function, 1); cc_text(out, ","); cc_param(p, out, function, 2);
+            cc_text(out, ");\n}\n"); cc_parameter_aliases(p, out, function, true);
+            return cc_finish_emission(p, out, function, needs_env, 0, sink);
+        }
+        if pb == 5 { cc_text(out, "return g_editor_tool();\n}\n"); cc_parameter_aliases(p, out, function, true); return cc_finish_emission(p, out, function, needs_env, 0, sink); }
         if pb == 4 {
             let p0 = n.first; let p1 = p.nodes[p0].next;
             let elem_ty = p.types[p.types[p.nodes[p0].type_id].element].element;
@@ -5227,6 +5240,11 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         cc_text(out, "#ifndef G_RUNTIME_UNIT\n");
     }
     cc_text(out, cc_runtime); cc_text(out, cc_runtime_relative); cc_text(out, cc_runtime_pools); cc_text(out, cc_runtime_extra); cc_text(out, "\n");
+    for id in emittable {
+        if (p.nodes[id].flags & F_EXTERN) != 0 && same_bytes(cc_extern_name(p, id), "gs_os_read_file_range") {
+            cc_text(out, cc_runtime_read_file_range); break;
+        }
+    }
     if located {
         cc_text(out, "typedef struct { const char *file; int line; } GLoc;\n");
         for id in emittable { if (p.nodes[id].flags & (F_EXTERN | F_LOCATED)) == (F_EXTERN | F_LOCATED) { cc_text(out, cc_runtime_slice_pool); break; } }
@@ -5240,8 +5258,9 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         if used[id] { cc_text(out, cc_runtime_runs); break; }
     }
     if need_threads { cc_text(out, cc_runtime_workers); }
-    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); }
+    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); }
     cc_text(out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n"); cc_pool_origins(p, out); cc_emit_types(p, out, used, packed_structs);
+    cc_text(out, "/* GOOSE_C_HEADERS */\n");
     for id in 0..p.types.len {
         if !used[id] { continue; }
         if p.types[id].kind != TY_VOID && cc_concrete(p, id) { cc_emit_init(p, out, id); cc_emit_map(p, out, id); cc_emit_store(p, out, id); }
@@ -5436,7 +5455,7 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     } else {
         if p.entry < 0 || !cc_emittable(p, p.entry) { diagnose_at(p, 0, 0, 0, "c: program has no checked concrete entry function"); }
         else {
-            cc_text(out, "int main(int argc,char **argv){g_argc=argc;g_argv=argv;g_initialize();");
+            cc_text(out, "int main(int argc,char **argv){g_raise_main_stack();g_argc=argc;g_argv=argv;g_initialize();");
             let result = cc_function_result(p, p.entry);
             if cc_kind(p, result) == TY_INT { cc_text(out, "return (int)"); }
             cc_id(out, "g_fn", p.entry);

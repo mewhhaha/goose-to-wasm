@@ -130,6 +130,16 @@ export function createOsImports(mem, options = {}) {
   const imports = {
     gs_trim_memory: () => 1,
 
+    gs_os_read_file_range(...args) {
+      const path = mem.readSlice(args);
+      const [offset, limit, control] = args.slice(path.next);
+      if (offset < 0n || limit < 0n) return -1n;
+      const bytes = fs.readFile(path.bytes, Number(offset), Number(offset + limit));
+      if (bytes === null) return -1n;
+      mem.appendBuilder(control, bytes);
+      return BigInt(bytes.length);
+    },
+
     gs_os_read_file(...args) {
       const path = mem.readSlice(args);
       const data = fs.readFile(path.bytes);

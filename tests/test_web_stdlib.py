@@ -468,6 +468,12 @@ fn filesystem() {
     assert(write_file_atomic(b, "banana")); contents(b, "banana");
     assert(!write_file_atomic("dir/sub", "x") && !write_file_atomic("dir/missing/x.dat", "x"));
     assert(is_dir("dir/sub"));
+    var ranged: u8[>..] = [];
+    assert(read_file(b, 1, 3, ranged) == 3 && ranged == "ana");
+    assert(read_file(b, 4, 10, ranged) == 2 && ranged == "anana");
+    assert(read_file(b, 99, 5, ranged) == 0 && read_file(b, 0, 0, ranged) == 0);
+    assert(read_file(b, -1, 2, ranged) == -1 && read_file(b, 0, -1, ranged) == -1);
+    assert(read_file("dir/missing.txt", 0, 4, ranged) == -1 && ranged == "anana");
 
     var long: u8[>..] = [];
     long.append(dir);

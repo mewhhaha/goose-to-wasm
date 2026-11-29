@@ -367,6 +367,23 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
             return True
         return tried(action)
 
+    def read_file_range(caller, path, offset, limit, control):
+        if offset < 0 or limit < 0:
+            return -1
+        data = bytearray()
+        try:
+            with open(os.fsdecode(path), 'rb') as stream:
+                stream.seek(offset)
+                while len(data) < limit:
+                    part = stream.read(min(65536, limit - len(data)))
+                    if not part:
+                        break
+                    data.extend(part)
+        except (OSError, ValueError, OverflowError):
+            return -1
+        append_bytes(caller, control, data)
+        return len(data)
+
     def write_file(mode):
         def call(_caller, path, data):
             def action():
@@ -658,6 +675,7 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
         ("env", "emscripten_notify_memory_growth"): (lambda _index: None, False),
         # The stdlib's `os` externs, for a program that reads and writes files
         # (the compiler itself among them), as scripts/run_wasm.mjs has them.
+        ("env", "gs_os_read_file_range"): (sliced("siir", read_file_range), True),
         ("env", "gs_os_read_file"): (sliced("sr", read_file), True),
         ("env", "gs_os_write_file"): (sliced("ss", write_file("wb")), True),
         ("env", "gs_os_write_file_atomic"): (sliced("ss", write_file_atomic), True),

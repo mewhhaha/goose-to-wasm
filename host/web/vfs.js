@@ -204,9 +204,9 @@ export class MemoryFS {
     copyEntries(root, this.#root);
   }
 
-  readFile(path) {
+  readFile(path, start = 0, end) {
     const node = this.#resolve(parsePath(path))?.node;
-    return node?.type === "file" ? node.data.slice() : null;
+    return node?.type === "file" ? node.data.slice(start, end) : null;
   }
 
   #put(path, data, append) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Minimal Node/V8 host for the direct compiler's documented scalar ABI.
-import { readFileSync, writeFileSync, appendFileSync, statSync, unlinkSync, renameSync, realpathSync, mkdirSync, rmdirSync, readdirSync } from "node:fs";
+import { openSync, readSync, closeSync, readFileSync, writeFileSync, appendFileSync, statSync, unlinkSync, renameSync, realpathSync, mkdirSync, rmdirSync, readdirSync } from "node:fs";
 import { dirname, resolve as resolvePath, sep as pathSep } from "node:path";
 import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -296,6 +296,26 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       // The stdlib's `os` externs, for a program that reads and writes files
       // (the compiler itself among them). Text goes out through the same
       // buffers as print.
+      gs_os_read_file_range: sliced("siir", (path, offset, limit, control) => {
+        if (offset < 0n || limit < 0n) return -1n;
+        let fd, data;
+        try {
+          fd = openSync(path, "r");
+          const chunks = [];
+          for (let count = 0n; count < limit;) {
+            const left = limit - count;
+            const chunk = Buffer.allocUnsafe(Number(left < 65536n ? left : 65536n));
+            const n = readSync(fd, chunk, 0, chunk.length, offset + count);
+            if (n === 0) break;
+            chunks.push(chunk.subarray(0, n));
+            count += BigInt(n);
+          }
+          data = Buffer.concat(chunks);
+        } catch { return -1n; }
+        finally { if (fd !== undefined) closeSync(fd); }
+        appendBytes(control, data);
+        return BigInt(data.length);
+      }),
       gs_os_read_file: sliced("sr", (path, control) => tried(() => { appendBytes(control, readFileSync(path.toString("utf8"))); return true; })),
       gs_os_write_file: sliced("ss", (path, data) => tried(() => { writeFileSync(path.toString("utf8"), data); return true; })),
       gs_os_write_file_atomic: sliced("ss", (path, data) => tried(() => {

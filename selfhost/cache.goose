@@ -159,13 +159,16 @@ fn cache_sp_finish_hex(s: CacheSponge256&, hex_out: u8[>..]&) {
     cache_sha256_hex(raw[..], hex_out);
 }
 
+// Native x86 builds specialize this optional block compressor after CPU detection.
+fn gp_sha256_blocks(data: const u8[:], state: u32[:], constants: const u32[:]) -> bool { return false; }
+
 fn cache_sha256_hex(data: const u8[:], hex_out: u8[>..]&) {
     var h: u32[8] = [
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
         0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
     ];
     let full = (data.len / 64) * 64;
-    if full > 0 { cache_sha256_blocks(h, data, 0, full); }
+    if full > 0 && (full < 4096 || !gp_sha256_blocks(data[..full], h[..], CACHE_SHA256_K[..])) { cache_sha256_blocks(h, data, 0, full); }
     var tail: u8[128] = [0; 128];
     let rem = data.len - full;
     for i in 0..rem { tail[i] = data[full + i]; }
@@ -187,14 +190,17 @@ fn cache_sha256_hex(data: const u8[:], hex_out: u8[>..]&) {
 }
 
 fn cache_compiler_identity(argv0: const u8[:], win: bool, hex_out: u8[>..]&) -> bool {
+    if watch_active && watch_compiler_hex.len > 0 { hex_out.append(watch_compiler_hex); return true; }
     var exe_bytes: u8[>..] = [];
     if !win && read_file("/proc/self/exe", exe_bytes) && exe_bytes.len > 0 {
         cache_sponge_hex(exe_bytes, hex_out);
+        if watch_active { watch_compiler_hex.append(hex_out); }
         return true;
     }
     exe_bytes.clear();
     if argv0.len > 0 && read_file(argv0, exe_bytes) && exe_bytes.len > 0 {
         cache_sponge_hex(exe_bytes, hex_out);
+        if watch_active { watch_compiler_hex.append(hex_out); }
         return true;
     }
     exe_bytes.clear();
@@ -205,6 +211,7 @@ fn cache_compiler_identity(argv0: const u8[:], win: bool, hex_out: u8[>..]&) -> 
         if win { cand.append("goosew.exe"); } else { cand.append("goosew"); }
         if read_file(cand, exe_bytes) && exe_bytes.len > 0 {
             cache_sponge_hex(exe_bytes, hex_out);
+            if watch_active { watch_compiler_hex.append(hex_out); }
             return true;
         }
     }
@@ -630,11 +637,21 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
     return write_file(mpath, mbody);
 }
 
+// Retain the last verified summary in a resident build. The fingerprint
+// and canonical symbol/island checks still run against each new program.
+var watch_life_key: u8[>..] = [];
+var watch_life_body: u8[>..] = [];
+var watch_isl_key: u8[>..] = [];
+var watch_isl_body: u8[>..] = [];
+var watch_compiler_hex: u8[>..] = [];
 // Content-addressed lifetime certificate (l_<fp_hex>.life):
 // Verified by SHA-256 footer and canonical symbol count before mutating Program.
 fn cache_try_load_life(p: Program&, cache_dir: const u8[:], fp_hex: const u8[:],
                        canon_to_sym: const i64[:]) -> bool {
     if !is_dir(cache_dir) || !cache_is_hex64(fp_hex) { return false; }
+    if watch_active && same_bytes(watch_life_key, fp_hex) {
+        return cache_restore_life(p, fp_hex, canon_to_sym, watch_life_body);
+    }
     var lpath: u8[>..] = [];
     cache_join_path(cache_dir, "l_", fp_hex, ".life", lpath);
     var ltext: u8[>..] = [];
@@ -650,6 +667,14 @@ fn cache_try_load_life(p: Program&, cache_dir: const u8[:], fp_hex: const u8[:],
     if !same_bytes(body_hex, footer_hex) { return false; }
 
     let body = ltext[..footer_start];
+    if !cache_restore_life(p, fp_hex, canon_to_sym, body) { return false; }
+    if watch_active {
+        watch_life_key.clear(); watch_life_body.clear();
+        if body.len < 33554432 { watch_life_key.append(fp_hex); watch_life_body.append(body); }
+    }
+    return true;
+}
+fn cache_restore_life(p: Program&, fp_hex: const u8[:], canon_to_sym: const i64[:], body: const u8[:]) -> bool {
     var pos: i64 = 0;
     if !cache_expect(body, pos, "GOOSEW_LIFE_V1\nfp ") { return false; }
     if pos + 65 > body.len { return false; }
@@ -773,6 +798,10 @@ fn cache_write_life_cert(cache_dir: const u8[:], fp_hex: const u8[:], cert_bytes
     if !is_dir(cache_dir) || !cache_is_hex64(fp_hex) || cert_bytes.len < 80 { return false; }
     var lpath: u8[>..] = [];
     cache_join_path(cache_dir, "l_", fp_hex, ".life", lpath);
+    if watch_active {
+        watch_life_key.clear(); watch_life_body.clear();
+        if cert_bytes.len < 33554432 { watch_life_key.append(fp_hex); watch_life_body.append(cert_bytes[..cert_bytes.len - 69]); }
+    }
     return write_file(lpath, cert_bytes);
 }
 
@@ -822,6 +851,9 @@ inline fn cache_get_u64(data: const u8[:], pos: i64&) -> u64, bool {
 fn cache_try_read_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], body_out: u8[>..]&) -> bool {
     body_out.clear();
     if !is_dir(cache_dir) || !cache_is_hex64(ctx_hex) { return false; }
+    if watch_active && same_bytes(watch_isl_key, ctx_hex) {
+        body_out.append(watch_isl_body); return true;
+    }
     var ipath: u8[>..] = [];
     cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
     var raw: u8[>..] = [];
@@ -838,6 +870,10 @@ fn cache_try_read_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], body_ou
     cache_sha256_hex(raw[..footer_start], actual_hex);
     if !same_bytes(actual_hex, footer_hex) { return false; }
     body_out.append(raw[73..footer_start]);
+    if watch_active {
+        watch_isl_key.clear(); watch_isl_body.clear();
+        if raw.len < 33554432 { watch_isl_key.append(raw[9..73]); watch_isl_body.append(raw[73..footer_start]); }
+    }
     return true;
 }
 
@@ -851,5 +887,9 @@ fn cache_write_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], isl_bytes:
     if !is_dir(cache_dir) || !cache_is_hex64(ctx_hex) || isl_bytes.len < 9 + 64 + 69 { return false; }
     var ipath: u8[>..] = [];
     cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
+    if watch_active {
+        watch_isl_key.clear(); watch_isl_body.clear();
+        if isl_bytes.len < 33554432 { watch_isl_key.append(ctx_hex); watch_isl_body.append(isl_bytes[73..isl_bytes.len - 69]); }
+    }
     return write_file(ipath, isl_bytes);
 }

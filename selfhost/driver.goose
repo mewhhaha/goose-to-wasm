@@ -8,6 +8,7 @@ import codegen;
 import codegen_c;
 import cache;
 import guide;
+import watch;
 import os;
 
 // Process execution is an OS service; compiler stages run in this program.
@@ -25,7 +26,7 @@ struct DriverOptions {
     check: bool = false, parse: bool = false, tokens: bool = false,
     dump: bool = false, dump_ir: bool = false, run: bool = false, debug: bool = false, library: bool = false, shared: bool = false, standalone: bool = false, reachable_program: bool = false, expansion_limit: i64 = 100000, stack_reserve: i64 = 0,
     error_format: i64 = 0, color: i64 = 0,
-    help: bool = false, version: bool = false, bad: bool = false,
+    watch: bool = false, help: bool = false, version: bool = false, bad: bool = false,
 }
 fn driver_integer(out: u8[>..]&, value: i64) {
     var digits: u8[>..] = [];
@@ -231,6 +232,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
         let a = arguments[at]; at++;
         if same_bytes(a, "--help") || same_bytes(a, "-h") { o.help = true; }
         else if same_bytes(a, "--version") { o.version = true; }
+        else if same_bytes(a, "--watch") { o.watch = true; }
         else if same_bytes(a, "--check") { o.check = true; }
         else if same_bytes(a, "--parse") { o.parse = true; }
         else if same_bytes(a, "--tokens") { o.tokens = true; }
@@ -502,6 +504,7 @@ fn driver_diagnostics(p: Program&, o: const DriverOptions&) {
     write_stderr(out);
 }
 fn driver_store_entry(p: Program&, o: const DriverOptions&, dir: const u8[:], key: const u8[:], mode: i64, output: const u8[:]) -> bool {
+    if o.watch { return false; }
     var warnings: u8[>..] = [];
     if p.warnings.len > 0 { driver_render_diagnostics(p, o, warnings); }
     return cache_store_entry(p, dir, key, mode, output, warnings);
@@ -592,6 +595,8 @@ fn driver_stats(p: Program&, path: const u8[:], bytes: i64, parsing: i64, checki
     out.append(",\"source_files\":"); driver_integer(out, p.sources.len);
     out.append(",\"nodes\":"); driver_integer(out, p.nodes.len);
     out.append(",\"types\":"); driver_integer(out, p.types.len);
+    if watch_active { out.append(",\"reused_parse_modules\":"); driver_integer(out, watch_reused);
+        out.append(",\"reused_typed_bodies\":"); driver_integer(out, watch_reused_bodies); }
     out.append(",\"parse_ns\":"); driver_integer(out, parsing);
     out.append(",\"typecheck_ns\":"); driver_integer(out, checking);
     out.append(",\"lifetime_ns\":"); driver_integer(out, p.lifetime_ns);
@@ -837,12 +842,13 @@ fn driver_run_wasm(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: co
 }
 let GOOSE_TO_WASM_VERSION = "v2026.4-9";
 fn driver_help() {
-    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
+    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
+fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
 fn driver_main() -> i64 {
     // Every path lives in one byte table: each array holds its own storage region.
-    var paths: u8[>..] = [];
     let arguments = args();
+    if arguments.len >= 2 && (same_bytes(arguments[1], "fmt") || same_bytes(arguments[1], "format") || same_bytes(arguments[1], "lsp")) { return gp_editor_tool(); }
     if arguments.len >= 2 && same_bytes(arguments[1], "guide") {
         return driver_guide(GOOSE_TO_WASM_VERSION, arguments);
     }
@@ -857,6 +863,23 @@ fn driver_main() -> i64 {
         return 0;
     }
     if o.source_arg < 0 { driver_help(); return 2; }
+    watch_active = o.watch;
+    loop {
+        watch_probes.clear(); watch_probe_bytes.clear(); watch_source_modules.clear();
+        watch_reused = 0; watch_reused_bodies = 0;
+        let code = driver_build(arguments, o);
+        if !o.watch || watch_probes.len == 0 { return code; }
+        write_stderr("goosew: watching for changes\n");
+        watch_wait();
+        // Bound retention of superseded versions by the current project's size.
+        if watch_text.len > watch_probe_bytes.len * 3 + 1048576 {
+            watch_modules.clear(); watch_tokens.clear(); watch_nodes.clear(); watch_text.clear();
+            watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
+        }
+    }
+}
+fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
+    var paths: u8[>..] = [];
     let source_start = paths.len; paths.append(arguments[o.source_arg]); let source_end = paths.len;
     let output_start = paths.len;
     if o.output_arg >= 0 { paths.append(arguments[o.output_arg]); }
@@ -875,6 +898,7 @@ fn driver_main() -> i64 {
         let raw_cd = arguments[o.cache_dir_arg];
         if o.cache_dir_eq { paths.append(raw_cd[12..]); } else { paths.append(raw_cd); }
     }
+    if o.watch && paths.len == cache_start { paths.append(".goosew-cache"); }
     let cache_end = paths.len;
     let stdlib_start = paths.len;
     if o.stdlib_arg >= 0 { paths.append(arguments[o.stdlib_arg]); }
@@ -906,7 +930,7 @@ fn driver_main() -> i64 {
     // (GOOSE_REGION_PROFILE): what each data region was seen to need.
     if o.profile_arg >= 0 {
         var profile_text: u8[>..] = [];
-        if !read_file(arguments[o.profile_arg], profile_text) { driver_error("cannot read the region profile"); return 1; }
+        if !watch_read(arguments[o.profile_arg], profile_text) { driver_error("cannot read the region profile"); return 1; }
         if cache_end > cache_start { cache_sha256_hex(profile_text, profile_hex); }
         var at = 0; var index: i64 = -1;
         while at < profile_text.len {
@@ -938,8 +962,9 @@ fn driver_main() -> i64 {
                             o.error_format, driver_use_color(o), cache_key);
             cache_active = true;
             let hit_out: const u8[:] = if cache_mode == 2 { "" } else { paths[output_start..output_end] };
-            let hit = cache_try_hit(paths[cache_start..cache_end], cache_key, cache_mode,
-                                    hit_out, paths[stats_start..stats_end]);
+            var hit: i64 = 0;
+            if !o.watch { hit = cache_try_hit(paths[cache_start..cache_end], cache_key, cache_mode,
+                                    hit_out, paths[stats_start..stats_end]); }
             if hit == 1 {
                 if o.run && o.target == 0 {
                     return driver_run_wasm(o, paths[output_start..output_end], paths[cache_start..cache_end], win);

@@ -6,6 +6,9 @@
 //! A handler reads integers as the signed numbers the Python runner sees and
 //! refuses what it refuses, with the same words.
 
+#[path = "../../file_range.rs"]
+mod file_range;
+
 use std::collections::HashSet;
 use std::ffi::OsStr;
 use std::fs;
@@ -173,6 +176,7 @@ fn handler_for(module: &str, name: &str) -> Option<Handler> {
         }
         // The stdlib's `os` externs, for a program that reads and writes
         // files (the compiler itself among them).
+        ("env", "gs_os_read_file_range") => os_read_file_range,
         ("env", "gs_os_read_file") => os_read_file,
         ("env", "gs_os_write_file") => |caller, values| os_write_file(caller, values, false),
         ("env", "gs_os_write_file_atomic") => os_write_file_atomic,
@@ -420,6 +424,19 @@ fn goose_abort(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
 }
 
 // The stdlib's os externs.
+
+fn os_read_file_range(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let mut args = Arguments::new(values, 4);
+    let (pointer, length) = args.slice()?;
+    let offset = args.integer()?;
+    let limit = args.integer()?;
+    let control = args.integer()?;
+    let path = read_bytes(caller, pointer, length)?;
+    let path = PathBuf::from(OsStr::from_bytes(&normalized_path(&path)));
+    let Some(data) = file_range::read(&path, offset, limit) else { return Ok(Out::Integer(-1)); };
+    append_bytes(caller, control, &data)?;
+    Ok(Out::Integer(data.len() as i64))
+}
 
 fn os_read_file(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let mut arguments = Arguments::new(values, 2);

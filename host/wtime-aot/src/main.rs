@@ -5,6 +5,8 @@
 //! zero LLVM, and zero Wasmtime dependencies, while bridging all Goose/OS/math/Blot2 host imports
 //! in Rust.
 
+#[path = "../../file_range.rs"]
+mod file_range;
 #[allow(clippy::needless_range_loop)]
 #[path = "../../wtime/src/float.rs"]
 mod float;
@@ -441,6 +443,20 @@ fn dispatch_import(
             }
             write_mem(caller, pointer, &bytes)?;
             Ok(Out::Int(pointer as i64))
+        }
+        ("env", "gs_os_read_file_range") => {
+            let is_wide = args.len() > 4;
+            let (ptr, len) = read_slice_arg(args, 0, is_wide)?;
+            let at = if is_wide { 2 } else { 1 };
+            let offset = arg_i64(args, at)?;
+            let limit = arg_i64(args, at + 1)?;
+            let header = arg_u64(args, at + 2)?;
+            let path_bytes = read_mem(caller, ptr, len)?;
+            let Some(data) = file_range::read(&path_from_bytes(&path_bytes), offset, limit) else {
+                return Ok(Out::Int(-1));
+            };
+            reserve_and_append(caller, header, &data, header_wide)?;
+            Ok(Out::Int(data.len() as i64))
         }
         ("env", "gs_os_read_file") => {
             let is_wide = args.len() > 2;

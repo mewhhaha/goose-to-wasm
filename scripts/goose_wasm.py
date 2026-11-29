@@ -120,19 +120,29 @@ def runtime_key(cc, flags, source):
     return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
 
 
-def compile_native(args, cc, generated, text, artifact, stage, report):
+def compile_native(args, cc, generated, text, artifact, stage, report, sidecars):
     """Compile native C as one translation unit (--jobs 1, or C without unit
     marks), or as program units beside the runtime unit, concurrently. The
     runtime object is cached under the build directory unless --no-cache."""
     flags = ['-std=gnu11', args.optimization, '-fno-strict-aliasing', '-ffp-contract=off']
     includes = [item for path in args.c_include_dir for item in ('-I', str(path.resolve()))]
-    tail = [*args.c_source, '-lm', '-ldl', '-pthread', '-o', artifact, *includes]
+    package_objects, libraries = [], []
+    package_ms = 0.0
+    for package in sidecars:
+        extra = [*(f"-I{p}" for p in package["c_include"]), *(f"-D{d}" for d in package["c_defines"]),
+                 *package["c_flags_cc"]]
+        for src in package["c_sources"]:
+            obj = stage / f"package-{len(package_objects)}.o"
+            package_ms += invoke([cc, *flags, *extra, "-c", src, "-o", obj], args.verbose)
+            package_objects.append(obj)
+        libraries.extend(f"-l{lib}" for lib in package["c_libs"])
+    tail = [*args.c_source, *package_objects, *libraries, '-lm', '-ldl', '-pthread', '-o', artifact, *includes]
     layout = None if args.jobs == 1 else native_layout(text)
     units = native_units(args.jobs, layout[1]) if layout else 1
     # Without a cache, one program unit beside the runtime unit only adds work.
     if layout is None or units == 1 and args.no_cache and not args.jobs:
         report.update(native_units=1, runtime_unit='embedded')
-        return invoke([cc, *flags, '-rdynamic', generated, *tail], args.verbose)
+        return package_ms + invoke([cc, *flags, '-rdynamic', generated, *tail], args.verbose)
     runtime, function_bytes = layout
     started = time.perf_counter()
     objects = [stage / f'unit{unit}.o' for unit in range(units)]
@@ -159,7 +169,7 @@ def compile_native(args, cc, generated, text, artifact, stage, report):
     linked = invoke([cc, *flags, '-rdynamic', runtime_o, *objects, *tail], args.verbose)
     report.update(native_units=units, native_function_bytes=function_bytes,
                   runtime_unit='cached' if hit else 'compiled', cc_compile_ms=compiled, cc_link_ms=linked)
-    return compiled + linked
+    return package_ms + compiled + linked
 
 
 def build(args):
@@ -169,6 +179,15 @@ def build(args):
     output = args.output.resolve()
     library = args.stdlib or compiler.parent / 'stdlib'
     protected = {source, compiler, *(p.resolve() for p in args.c_source), *(p.resolve() for p in args.include)}
+    sidecars = []
+    if args.build_file:
+        from build_sidecar import settings
+        if args.backend != "native":
+            raise ValueError("--build-file requires the native backend")
+        for path in args.build_file:
+            package = settings(path.resolve(strict=True))
+            protected.update([path.resolve(), *package["c_sources"], *package["c_headers"]])
+            sidecars.append(package)
     destinations = [output, *(p.resolve() for p in (args.emit_c, args.stats) if p)]
     check_destinations(destinations, protected)
     if args.backend == 'direct':
@@ -219,11 +238,22 @@ def build(args):
             if not cc:
                 raise RuntimeError('native C compiler not found')
             text = generated.read_text()
-            if args.include:
-                headers = ''.join('#include ' + json.dumps(str(p.resolve())) + '\n' for p in args.include)
-                generated.write_text(headers + text)
+            headers = [*args.include, *(h for package in sidecars for h in package["c_headers"])]
+            if headers:
+                names = [h.resolve().as_posix() for h in headers]
+                if any(any(char in name for char in ('"', '\r', '\n')) for name in names):
+                    raise ValueError("a C header path contains a quote or newline")
+                includes = ''.join(f'#include "{name}"\n' for name in names)
+                marker = '/* GOOSE_C_HEADERS */'
+                if marker in text:
+                    text = text.replace(marker, '#define GOOSE_C_HEADERS 1\n' + includes, 1)
+                elif any(package["c_headers"] for package in sidecars):
+                    raise ValueError("C header sidecars require a compiler with package header support")
+                else:
+                    text = includes + text
+                generated.write_text(text)
             artifact = stage / 'program'
-            report['cc_ms'] = compile_native(args, cc, generated, text, artifact, stage, report)
+            report['cc_ms'] = compile_native(args, cc, generated, text, artifact, stage, report, sidecars)
             report.update(cc=str(Path(cc).resolve()), cc_sha256=digest(cc))
             if args.emit_c:
                 args.emit_c.parent.mkdir(parents=True, exist_ok=True)
@@ -274,6 +304,7 @@ def main():
     command.set_defaults(optimization='-O2')
     for name in ('c-source', 'c-include-dir', 'include'):
         command.add_argument('--' + name, type=Path, action='append', default=[])
+    command.add_argument('--build-file', type=Path, action='append', default=[], help='compile and link the C inputs of a Goose .build sidecar (repeatable)')
     command.add_argument('--emit-c', type=Path)
     command.add_argument('--stats', type=Path)
     command.add_argument('--json', action='store_true')
