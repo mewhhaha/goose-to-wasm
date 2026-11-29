@@ -1,0 +1,311 @@
+{
+  "source": "ed9b9cdec9edb88bdb5c55a16bbe2d09d6da89e1",
+  "compiler": {
+    "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+    "probe": "ab818d2e3e439fc4d412314730ee03ce078b58e58b6dd718acde41c6b7a7d2c8"
+  },
+  "toolchain": "clang version 23.1.5",
+  "load_start": [
+    2.26708984375,
+    3.16650390625,
+    6.13818359375
+  ],
+  "entry": "selfhost/main.goose",
+  "source_tree": "3e307d83d6650d51d30fc63e5589ef0f7a523103e52d2e4ddd925692b8ede81d",
+  "stdlib": "b1632d3eb7d7699de0be23de48183b6fcda9b3e64c3a55a724c226fef61a1dbc",
+  "jobs": 8,
+  "library": false,
+  "rows": [
+    {
+      "trial": 0,
+      "mode": "reference",
+      "wall_ms": 459.804989,
+      "cpu_ms": 639.2180000000001,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 270.955941,
+      "islands": 0
+    },
+    {
+      "trial": 0,
+      "mode": "control",
+      "wall_ms": 466.82135,
+      "cpu_ms": 653.848,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 285.823298,
+      "islands": 0
+    },
+    {
+      "trial": 0,
+      "mode": "fast",
+      "wall_ms": 454.903496,
+      "cpu_ms": 631.251,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 272.407553,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18959,
+          "same_partition": 5149,
+          "same_transfer": 3125,
+          "exact_class": 6,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 4
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "control",
+      "wall_ms": 445.0951,
+      "cpu_ms": 619.9689999999999,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 269.19042,
+      "islands": 0
+    },
+    {
+      "trial": 1,
+      "mode": "fast",
+      "wall_ms": 455.526592,
+      "cpu_ms": 629.57,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 274.977298,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18959,
+          "same_partition": 5149,
+          "same_transfer": 3125,
+          "exact_class": 6,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 4
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "reference",
+      "wall_ms": 435.037726,
+      "cpu_ms": 614.434,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 260.463389,
+      "islands": 0
+    },
+    {
+      "trial": 2,
+      "mode": "fast",
+      "wall_ms": 453.512192,
+      "cpu_ms": 622.2170000000002,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 275.749343,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18959,
+          "same_partition": 5149,
+          "same_transfer": 3125,
+          "exact_class": 6,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 4
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "mode": "reference",
+      "wall_ms": 472.927713,
+      "cpu_ms": 649.0090000000005,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 289.879374,
+      "islands": 0
+    },
+    {
+      "trial": 2,
+      "mode": "control",
+      "wall_ms": 451.429794,
+      "cpu_ms": 622.5899999999999,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 270.263173,
+      "islands": 0
+    },
+    {
+      "trial": 3,
+      "mode": "reference",
+      "wall_ms": 449.053657,
+      "cpu_ms": 617.387,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 278.326248,
+      "islands": 0
+    },
+    {
+      "trial": 3,
+      "mode": "control",
+      "wall_ms": 474.571494,
+      "cpu_ms": 644.7420000000001,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 290.054163,
+      "islands": 0
+    },
+    {
+      "trial": 3,
+      "mode": "fast",
+      "wall_ms": 469.042624,
+      "cpu_ms": 644.2399999999997,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 290.995587,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18959,
+          "same_partition": 5149,
+          "same_transfer": 3125,
+          "exact_class": 6,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 4
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "mode": "control",
+      "wall_ms": 451.310493,
+      "cpu_ms": 626.7509999999996,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 280.038369,
+      "islands": 0
+    },
+    {
+      "trial": 4,
+      "mode": "fast",
+      "wall_ms": 459.880985,
+      "cpu_ms": 631.8960000000004,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 276.340879,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18959,
+          "same_partition": 5149,
+          "same_transfer": 3125,
+          "exact_class": 6,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 4
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "mode": "reference",
+      "wall_ms": 458.305163,
+      "cpu_ms": 638.2110000000007,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 279.73241,
+      "islands": 0
+    },
+    {
+      "trial": 5,
+      "mode": "fast",
+      "wall_ms": 464.370929,
+      "cpu_ms": 636.4140000000002,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 286.559261,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18959,
+          "same_partition": 5149,
+          "same_transfer": 3125,
+          "exact_class": 6,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 4
+        }
+      ]
+    },
+    {
+      "trial": 5,
+      "mode": "reference",
+      "wall_ms": 468.147978,
+      "cpu_ms": 641.9879999999982,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 290.091322,
+      "islands": 0
+    },
+    {
+      "trial": 5,
+      "mode": "control",
+      "wall_ms": 454.047587,
+      "cpu_ms": 619.7790000000003,
+      "wasm": "18674b99b0d9e3b9b75d5e1608fe1df0613e625bbdc70e36a32de0f1078f1625",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 272.234431,
+      "islands": 0
+    }
+  ],
+  "summary": {
+    "reference": {
+      "wall_ms": 458.305163,
+      "cpu_ms": 638.2110000000007,
+      "lifetime_ms": 279.73241
+    },
+    "control": {
+      "wall_ms": 451.429794,
+      "cpu_ms": 622.5899999999999,
+      "lifetime_ms": 272.234431
+    },
+    "fast": {
+      "wall_ms": 459.880985,
+      "cpu_ms": 631.8960000000004,
+      "lifetime_ms": 276.340879
+    },
+    "paired_fast_minus_control": {
+      "wall_ms": 8.570492000000002,
+      "cpu_ms": 5.145000000000778,
+      "lifetime_ms": 5.4861700000000155
+    }
+  },
+  "load_end": [
+    2.447265625,
+    3.17724609375,
+    6.109375
+  ]
+}

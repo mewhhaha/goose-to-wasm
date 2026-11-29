@@ -1,0 +1,27 @@
+{
+  "candidate": "ab818d2e3e439fc4d412314730ee03ce078b58e58b6dd718acde41c6b7a7d2c8",
+  "baseline": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+  "conformance": {
+    "selected": 10801,
+    "passed": 10790,
+    "failed": 11,
+    "open_gaps": 11,
+    "unexpected_failures": 0,
+    "fixed_gaps": 0
+  },
+  "memory64": {
+    "selected": 4779,
+    "passed": 4771,
+    "failed": 8,
+    "open_gaps": 8,
+    "unexpected_failures": 0,
+    "fixed_gaps": 0
+  },
+  "equivalence": {
+    "compared": 10061,
+    "differing": 0
+  },
+  "class_lifetime_unit_tests": {
+    "passed": 3
+  }
+}

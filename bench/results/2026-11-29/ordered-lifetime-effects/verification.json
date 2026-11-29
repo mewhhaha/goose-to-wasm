@@ -1,0 +1,992 @@
+{
+  "binaries": {
+    "probe": "ab818d2e3e439fc4d412314730ee03ce078b58e58b6dd718acde41c6b7a7d2c8",
+    "upstream": "cacb97b3ce395c620871ac141caa17fbeeeab66064b4028dde07a2aa8d3843d4",
+    "wasm_host": "f42c1b5abd38122d689808f5be94c99d2935118475b3e1d4b6e49d119960bf75",
+    "aot_host": "df3331108f4954ff9c586f282762611a709f749fb623aa125dbc6c5c48abfcef"
+  },
+  "fixtures": [
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/return.goose",
+      "mode": "control",
+      "forced": false,
+      "wall_ms": 2.609756,
+      "cpu_ms": 2.4520000000052278,
+      "wasm": "b7b9b8db6ee0d5395a0e9c631738726c69350537ae255e86bcb1cb3c326f3012",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.768926,
+      "islands": 0,
+      "state": "4c4313dc03131e84cc7c4e8b49d5095cf49e43535756e54dd2ad587a7bbe2f90",
+      "state_lines": 5,
+      "stdout": "42 17"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/return.goose",
+      "mode": "shadow",
+      "forced": false,
+      "wall_ms": 2.476867,
+      "cpu_ms": 2.2129999999958017,
+      "wasm": "b7b9b8db6ee0d5395a0e9c631738726c69350537ae255e86bcb1cb3c326f3012",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.794456,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "4c4313dc03131e84cc7c4e8b49d5095cf49e43535756e54dd2ad587a7bbe2f90",
+      "state_lines": 5,
+      "stdout": "42 17"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/return.goose",
+      "mode": "fast",
+      "forced": false,
+      "wall_ms": 2.238557,
+      "cpu_ms": 1.9839999999948787,
+      "wasm": "b7b9b8db6ee0d5395a0e9c631738726c69350537ae255e86bcb1cb3c326f3012",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.645056,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "4c4313dc03131e84cc7c4e8b49d5095cf49e43535756e54dd2ad587a7bbe2f90",
+      "state_lines": 5,
+      "stdout": "42 17"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/return.goose",
+      "mode": "control",
+      "forced": true,
+      "wall_ms": 2.571956,
+      "cpu_ms": 2.061999999997788,
+      "wasm": "b7b9b8db6ee0d5395a0e9c631738726c69350537ae255e86bcb1cb3c326f3012",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.776616,
+      "islands": 0,
+      "state": "9027caca4070544e6971eb5ee1a409bba3fed0c7009716a8d2e4b3a6a246525e",
+      "state_lines": 5,
+      "stdout": "42 17"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/return.goose",
+      "mode": "shadow",
+      "forced": true,
+      "wall_ms": 3.080893,
+      "cpu_ms": 2.793999999997965,
+      "wasm": "b7b9b8db6ee0d5395a0e9c631738726c69350537ae255e86bcb1cb3c326f3012",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.131454,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 4,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "9027caca4070544e6971eb5ee1a409bba3fed0c7009716a8d2e4b3a6a246525e",
+      "state_lines": 5,
+      "stdout": "42 17"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/return.goose",
+      "mode": "fast",
+      "forced": true,
+      "wall_ms": 2.679725,
+      "cpu_ms": 2.476000000006806,
+      "wasm": "b7b9b8db6ee0d5395a0e9c631738726c69350537ae255e86bcb1cb3c326f3012",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.884525,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 4,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "9027caca4070544e6971eb5ee1a409bba3fed0c7009716a8d2e4b3a6a246525e",
+      "state_lines": 5,
+      "stdout": "42 17"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-discovery-graph/fixtures/branch-store.goose",
+      "mode": "control",
+      "forced": false,
+      "wall_ms": 2.670145,
+      "cpu_ms": 2.4069999999971614,
+      "wasm": "f639fbb69f12555e009cfe960f0d976cda6ce33e08e6bb5bbf50af48d7b25681",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.775426,
+      "islands": 0,
+      "state": "d62dbb0a2321bc21765c3710f0d07617881dbe0b38d11258f551a1419dcbe14b",
+      "state_lines": 6,
+      "stdout": "42 41"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-discovery-graph/fixtures/branch-store.goose",
+      "mode": "shadow",
+      "forced": false,
+      "wall_ms": 2.586365,
+      "cpu_ms": 2.1830000000084837,
+      "wasm": "f639fbb69f12555e009cfe960f0d976cda6ce33e08e6bb5bbf50af48d7b25681",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.617577,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "d62dbb0a2321bc21765c3710f0d07617881dbe0b38d11258f551a1419dcbe14b",
+      "state_lines": 6,
+      "stdout": "42 41"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-discovery-graph/fixtures/branch-store.goose",
+      "mode": "fast",
+      "forced": false,
+      "wall_ms": 2.291407,
+      "cpu_ms": 2.040000000000042,
+      "wasm": "f639fbb69f12555e009cfe960f0d976cda6ce33e08e6bb5bbf50af48d7b25681",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.685336,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "d62dbb0a2321bc21765c3710f0d07617881dbe0b38d11258f551a1419dcbe14b",
+      "state_lines": 6,
+      "stdout": "42 41"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-discovery-graph/fixtures/branch-store.goose",
+      "mode": "control",
+      "forced": true,
+      "wall_ms": 4.376386,
+      "cpu_ms": 3.657999999999717,
+      "wasm": "f639fbb69f12555e009cfe960f0d976cda6ce33e08e6bb5bbf50af48d7b25681",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 2.402327,
+      "islands": 0,
+      "state": "35d45a5de97664969154af617668efda1528d9eb24f9321bff474607a37d474a",
+      "state_lines": 5,
+      "stdout": "42 41"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-discovery-graph/fixtures/branch-store.goose",
+      "mode": "shadow",
+      "forced": true,
+      "wall_ms": 4.009068,
+      "cpu_ms": 3.613000000002309,
+      "wasm": "f639fbb69f12555e009cfe960f0d976cda6ce33e08e6bb5bbf50af48d7b25681",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 2.024878,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 9,
+          "same_partition": 3,
+          "same_transfer": 0,
+          "exact_class": 2,
+          "shadow_checks": 3,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "35d45a5de97664969154af617668efda1528d9eb24f9321bff474607a37d474a",
+      "state_lines": 5,
+      "stdout": "42 41"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-discovery-graph/fixtures/branch-store.goose",
+      "mode": "fast",
+      "forced": true,
+      "wall_ms": 3.649579,
+      "cpu_ms": 3.4440000000044435,
+      "wasm": "f639fbb69f12555e009cfe960f0d976cda6ce33e08e6bb5bbf50af48d7b25681",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.91577,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 9,
+          "same_partition": 3,
+          "same_transfer": 0,
+          "exact_class": 2,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "35d45a5de97664969154af617668efda1528d9eb24f9321bff474607a37d474a",
+      "state_lines": 5,
+      "stdout": "42 41"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/store.goose",
+      "mode": "control",
+      "forced": false,
+      "wall_ms": 2.225068,
+      "cpu_ms": 2.05199999999639,
+      "wasm": "5fa1acfdb71b410dc845cc1758262afcf8b13c1214be71e4b5c1ba2ce87898ce",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.648136,
+      "islands": 0,
+      "state": "56cb5940d1bad0ae4ef9690ff5c641d679d20655ff1daee12f89912b2b5a4489",
+      "state_lines": 6,
+      "stdout": "42"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/store.goose",
+      "mode": "shadow",
+      "forced": false,
+      "wall_ms": 2.695275,
+      "cpu_ms": 2.2819999999939,
+      "wasm": "5fa1acfdb71b410dc845cc1758262afcf8b13c1214be71e4b5c1ba2ce87898ce",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.814185,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "56cb5940d1bad0ae4ef9690ff5c641d679d20655ff1daee12f89912b2b5a4489",
+      "state_lines": 6,
+      "stdout": "42"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/store.goose",
+      "mode": "fast",
+      "forced": false,
+      "wall_ms": 2.082638,
+      "cpu_ms": 1.9450000000000855,
+      "wasm": "5fa1acfdb71b410dc845cc1758262afcf8b13c1214be71e4b5c1ba2ce87898ce",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.622167,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "56cb5940d1bad0ae4ef9690ff5c641d679d20655ff1daee12f89912b2b5a4489",
+      "state_lines": 6,
+      "stdout": "42"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/store.goose",
+      "mode": "control",
+      "forced": true,
+      "wall_ms": 3.231882,
+      "cpu_ms": 3.0530000000013047,
+      "wasm": "5fa1acfdb71b410dc845cc1758262afcf8b13c1214be71e4b5c1ba2ce87898ce",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.616021,
+      "islands": 0,
+      "state": "8e420862c1c80d8f7045206be86c8160a286d7bfd3719201a76bf1489638d714",
+      "state_lines": 5,
+      "stdout": "42"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/store.goose",
+      "mode": "shadow",
+      "forced": true,
+      "wall_ms": 3.215522,
+      "cpu_ms": 2.9999999999983373,
+      "wasm": "5fa1acfdb71b410dc845cc1758262afcf8b13c1214be71e4b5c1ba2ce87898ce",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.649261,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 11,
+          "same_partition": 5,
+          "same_transfer": 0,
+          "exact_class": 2,
+          "shadow_checks": 5,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "8e420862c1c80d8f7045206be86c8160a286d7bfd3719201a76bf1489638d714",
+      "state_lines": 5,
+      "stdout": "42"
+    },
+    {
+      "source": "bench/results/2026-11-29/lifetime-transfer-composition/fixtures/store.goose",
+      "mode": "fast",
+      "forced": true,
+      "wall_ms": 3.792969,
+      "cpu_ms": 3.4369999999963596,
+      "wasm": "5fa1acfdb71b410dc845cc1758262afcf8b13c1214be71e4b5c1ba2ce87898ce",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.859869,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 11,
+          "same_partition": 5,
+          "same_transfer": 0,
+          "exact_class": 2,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "8e420862c1c80d8f7045206be86c8160a286d7bfd3719201a76bf1489638d714",
+      "state_lines": 5,
+      "stdout": "42"
+    },
+    {
+      "source": "tests/fixtures/contracts/views/mixed-depth-holder.goose",
+      "mode": "control",
+      "forced": false,
+      "wall_ms": 2.833925,
+      "cpu_ms": 2.511000000000152,
+      "wasm": "ac901caa10830417ff5e2c51a02a6a7784678e278389b05b10f66ed8f5ca8a61",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.925155,
+      "islands": 0,
+      "state": "da4a92797720a79b840e69268ad88edca74dd65aec07de108606096b4a4425b3",
+      "state_lines": 6
+    },
+    {
+      "source": "tests/fixtures/contracts/views/mixed-depth-holder.goose",
+      "mode": "shadow",
+      "forced": false,
+      "wall_ms": 2.380956,
+      "cpu_ms": 2.185999999994692,
+      "wasm": "ac901caa10830417ff5e2c51a02a6a7784678e278389b05b10f66ed8f5ca8a61",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.737616,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "da4a92797720a79b840e69268ad88edca74dd65aec07de108606096b4a4425b3",
+      "state_lines": 6
+    },
+    {
+      "source": "tests/fixtures/contracts/views/mixed-depth-holder.goose",
+      "mode": "fast",
+      "forced": false,
+      "wall_ms": 2.735165,
+      "cpu_ms": 2.387999999990953,
+      "wasm": "ac901caa10830417ff5e2c51a02a6a7784678e278389b05b10f66ed8f5ca8a61",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.020124,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "da4a92797720a79b840e69268ad88edca74dd65aec07de108606096b4a4425b3",
+      "state_lines": 6
+    },
+    {
+      "source": "tests/fixtures/contracts/views/mixed-depth-holder.goose",
+      "mode": "control",
+      "forced": true,
+      "wall_ms": 2.826404,
+      "cpu_ms": 2.592999999997403,
+      "wasm": "ac901caa10830417ff5e2c51a02a6a7784678e278389b05b10f66ed8f5ca8a61",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.015254,
+      "islands": 0,
+      "state": "4e159a2aefa486b784a6087004ab7ddefbe3a1a8dc079c6d6f965b8f4723d7db",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/views/mixed-depth-holder.goose",
+      "mode": "shadow",
+      "forced": true,
+      "wall_ms": 3.238522,
+      "cpu_ms": 2.973000000007886,
+      "wasm": "ac901caa10830417ff5e2c51a02a6a7784678e278389b05b10f66ed8f5ca8a61",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 1.198203,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 4,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "4e159a2aefa486b784a6087004ab7ddefbe3a1a8dc079c6d6f965b8f4723d7db",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/views/mixed-depth-holder.goose",
+      "mode": "fast",
+      "forced": true,
+      "wall_ms": 2.843334,
+      "cpu_ms": 2.631999999997525,
+      "wasm": "ac901caa10830417ff5e2c51a02a6a7784678e278389b05b10f66ed8f5ca8a61",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.977374,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 4,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "4e159a2aefa486b784a6087004ab7ddefbe3a1a8dc079c6d6f965b8f4723d7db",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/pool-rebind/same-kind.goose",
+      "mode": "control",
+      "forced": false,
+      "wall_ms": 2.656605,
+      "cpu_ms": 2.466000000008073,
+      "wasm": "6a39114e1d7c6096cb71b5ea586c9de980f45e869f194d3b6fc5aa95196e4b54",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.841225,
+      "islands": 0,
+      "state": "2c368fa76e4e8b3255af2cafc4327366a67ec82b5ce7fc7a560dc0fc8f9a65d3",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/pool-rebind/same-kind.goose",
+      "mode": "shadow",
+      "forced": false,
+      "wall_ms": 2.380077,
+      "cpu_ms": 2.2099999999971587,
+      "wasm": "6a39114e1d7c6096cb71b5ea586c9de980f45e869f194d3b6fc5aa95196e4b54",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.741516,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "2c368fa76e4e8b3255af2cafc4327366a67ec82b5ce7fc7a560dc0fc8f9a65d3",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/pool-rebind/same-kind.goose",
+      "mode": "fast",
+      "forced": false,
+      "wall_ms": 2.203848,
+      "cpu_ms": 2.048000000002048,
+      "wasm": "6a39114e1d7c6096cb71b5ea586c9de980f45e869f194d3b6fc5aa95196e4b54",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.645686,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "2c368fa76e4e8b3255af2cafc4327366a67ec82b5ce7fc7a560dc0fc8f9a65d3",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/pool-rebind/same-kind.goose",
+      "mode": "control",
+      "forced": true,
+      "wall_ms": 2.825655,
+      "cpu_ms": 2.6369999999946714,
+      "wasm": "6a39114e1d7c6096cb71b5ea586c9de980f45e869f194d3b6fc5aa95196e4b54",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.855015,
+      "islands": 0,
+      "state": "f8deaf718c51f75f60920a2adddcd13cc9bc467317398547efa7f955a0ab86e9",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/pool-rebind/same-kind.goose",
+      "mode": "shadow",
+      "forced": true,
+      "wall_ms": 2.493416,
+      "cpu_ms": 2.3340000000011685,
+      "wasm": "6a39114e1d7c6096cb71b5ea586c9de980f45e869f194d3b6fc5aa95196e4b54",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.899015,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18,
+          "same_partition": 9,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 9,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "f8deaf718c51f75f60920a2adddcd13cc9bc467317398547efa7f955a0ab86e9",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/pool-rebind/same-kind.goose",
+      "mode": "fast",
+      "forced": true,
+      "wall_ms": 2.957954,
+      "cpu_ms": 2.7340000000055653,
+      "wasm": "6a39114e1d7c6096cb71b5ea586c9de980f45e869f194d3b6fc5aa95196e4b54",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.893185,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 18,
+          "same_partition": 9,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "f8deaf718c51f75f60920a2adddcd13cc9bc467317398547efa7f955a0ab86e9",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/identity/slice_slot.goose",
+      "mode": "control",
+      "forced": false,
+      "wall_ms": 1.85443,
+      "cpu_ms": 1.7159999999982745,
+      "wasm": "8db5f317f7c640553ddbc3591001e224876a1e0e806aaa04c0bfdd5b5ab8cd95",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.490238,
+      "islands": 0,
+      "state": "323a7afa290f970e924d7f71b217b8e1765344dedd28115e0160afa9036a99fd",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/identity/slice_slot.goose",
+      "mode": "shadow",
+      "forced": false,
+      "wall_ms": 2.585036,
+      "cpu_ms": 2.4020000000009034,
+      "wasm": "8db5f317f7c640553ddbc3591001e224876a1e0e806aaa04c0bfdd5b5ab8cd95",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.649647,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "323a7afa290f970e924d7f71b217b8e1765344dedd28115e0160afa9036a99fd",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/identity/slice_slot.goose",
+      "mode": "fast",
+      "forced": false,
+      "wall_ms": 1.964009,
+      "cpu_ms": 1.7980000000044072,
+      "wasm": "8db5f317f7c640553ddbc3591001e224876a1e0e806aaa04c0bfdd5b5ab8cd95",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.504878,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "323a7afa290f970e924d7f71b217b8e1765344dedd28115e0160afa9036a99fd",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/identity/slice_slot.goose",
+      "mode": "control",
+      "forced": true,
+      "wall_ms": 2.350097,
+      "cpu_ms": 2.1510000000022345,
+      "wasm": "8db5f317f7c640553ddbc3591001e224876a1e0e806aaa04c0bfdd5b5ab8cd95",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.626437,
+      "islands": 0,
+      "state": "323a7afa290f970e924d7f71b217b8e1765344dedd28115e0160afa9036a99fd",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/identity/slice_slot.goose",
+      "mode": "shadow",
+      "forced": true,
+      "wall_ms": 2.553255,
+      "cpu_ms": 2.238999999994107,
+      "wasm": "8db5f317f7c640553ddbc3591001e224876a1e0e806aaa04c0bfdd5b5ab8cd95",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.842795,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "323a7afa290f970e924d7f71b217b8e1765344dedd28115e0160afa9036a99fd",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/identity/slice_slot.goose",
+      "mode": "fast",
+      "forced": true,
+      "wall_ms": 2.469156,
+      "cpu_ms": 2.181999999999462,
+      "wasm": "8db5f317f7c640553ddbc3591001e224876a1e0e806aaa04c0bfdd5b5ab8cd95",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 0,
+      "lifetime_ms": 0.736176,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 0,
+          "same_partition": 0,
+          "same_transfer": 0,
+          "exact_class": 0,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 0
+        }
+      ],
+      "state": "323a7afa290f970e924d7f71b217b8e1765344dedd28115e0160afa9036a99fd",
+      "state_lines": 5
+    },
+    {
+      "source": "tests/fixtures/contracts/upstream-differential/lifetimes/returned-reference-into-local.goose",
+      "mode": "control",
+      "forced": false,
+      "wall_ms": 2.058359,
+      "cpu_ms": 1.8390000000021445,
+      "wasm": null,
+      "diagnostics": "ebe092554ebe0a718e986d09a4e4ac7d031b3422c52550723148e5c56cbea56d",
+      "exit": 1,
+      "state": "356339e6ecdf9a445bb3623f7622591188894c738fcf3e0e904bb846b0d339b6",
+      "state_lines": 1
+    },
+    {
+      "source": "tests/fixtures/contracts/upstream-differential/lifetimes/returned-reference-into-local.goose",
+      "mode": "shadow",
+      "forced": false,
+      "wall_ms": 2.057079,
+      "cpu_ms": 1.8390000000065854,
+      "wasm": null,
+      "diagnostics": "ebe092554ebe0a718e986d09a4e4ac7d031b3422c52550723148e5c56cbea56d",
+      "exit": 1,
+      "state": "356339e6ecdf9a445bb3623f7622591188894c738fcf3e0e904bb846b0d339b6",
+      "state_lines": 1
+    },
+    {
+      "source": "tests/fixtures/contracts/upstream-differential/lifetimes/returned-reference-into-local.goose",
+      "mode": "fast",
+      "forced": false,
+      "wall_ms": 2.152928,
+      "cpu_ms": 1.6689999999988103,
+      "wasm": null,
+      "diagnostics": "ebe092554ebe0a718e986d09a4e4ac7d031b3422c52550723148e5c56cbea56d",
+      "exit": 1,
+      "state": "356339e6ecdf9a445bb3623f7622591188894c738fcf3e0e904bb846b0d339b6",
+      "state_lines": 1
+    },
+    {
+      "source": "tests/fixtures/contracts/upstream-differential/lifetimes/returned-reference-into-local.goose",
+      "mode": "control",
+      "forced": true,
+      "wall_ms": 2.242708,
+      "cpu_ms": 2.0590000000018094,
+      "wasm": null,
+      "diagnostics": "ebe092554ebe0a718e986d09a4e4ac7d031b3422c52550723148e5c56cbea56d",
+      "exit": 1,
+      "state": "356339e6ecdf9a445bb3623f7622591188894c738fcf3e0e904bb846b0d339b6",
+      "state_lines": 1
+    },
+    {
+      "source": "tests/fixtures/contracts/upstream-differential/lifetimes/returned-reference-into-local.goose",
+      "mode": "shadow",
+      "forced": true,
+      "wall_ms": 2.278297,
+      "cpu_ms": 2.0930000000038973,
+      "wasm": null,
+      "diagnostics": "ebe092554ebe0a718e986d09a4e4ac7d031b3422c52550723148e5c56cbea56d",
+      "exit": 1,
+      "state": "356339e6ecdf9a445bb3623f7622591188894c738fcf3e0e904bb846b0d339b6",
+      "state_lines": 1
+    },
+    {
+      "source": "tests/fixtures/contracts/upstream-differential/lifetimes/returned-reference-into-local.goose",
+      "mode": "fast",
+      "forced": true,
+      "wall_ms": 2.002729,
+      "cpu_ms": 1.8439999999930734,
+      "wasm": null,
+      "diagnostics": "ebe092554ebe0a718e986d09a4e4ac7d031b3422c52550723148e5c56cbea56d",
+      "exit": 1,
+      "state": "356339e6ecdf9a445bb3623f7622591188894c738fcf3e0e904bb846b0d339b6",
+      "state_lines": 1
+    }
+  ],
+  "applications": [
+    {
+      "source": "blot2-head-probe",
+      "mode": "control",
+      "wall_ms": 1929.124352,
+      "cpu_ms": 2242.464000000007,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1517.857877,
+      "islands": 0,
+      "state": "b2323f41172f12460873bb92a8fb78c2eb8aa40ad1e852bd25ee7e7c9236ad7a",
+      "state_lines": 8,
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "source": "blot2-head-probe",
+      "mode": "shadow",
+      "wall_ms": 1967.85256,
+      "cpu_ms": 2280.104000000013,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1558.825164,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 221531,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 737
+        }
+      ],
+      "state": "b2323f41172f12460873bb92a8fb78c2eb8aa40ad1e852bd25ee7e7c9236ad7a",
+      "state_lines": 8,
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "source": "blot2-head-probe",
+      "mode": "fast",
+      "wall_ms": 1927.002474,
+      "cpu_ms": 2248.2490000000003,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1530.046981,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ],
+      "state": "b2323f41172f12460873bb92a8fb78c2eb8aa40ad1e852bd25ee7e7c9236ad7a",
+      "state_lines": 8,
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "source": "blot2-cb1e9e15",
+      "mode": "control",
+      "wall_ms": 6025.534784,
+      "cpu_ms": 6096.6539999999895,
+      "wasm": null,
+      "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+      "exit": 1,
+      "state": "44da5af9a69ece8c36a4a2a6e24aa185583ed8caf3ea0465aa5fdbcc5d7b955e",
+      "state_lines": 9,
+      "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+    },
+    {
+      "source": "blot2-cb1e9e15",
+      "mode": "shadow",
+      "wall_ms": 6535.492872,
+      "cpu_ms": 6470.089999999997,
+      "wasm": null,
+      "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+      "exit": 1,
+      "counts": [
+        {
+          "transfers": 1422578,
+          "same_partition": 764448,
+          "same_transfer": 722509,
+          "exact_class": 110156,
+          "shadow_checks": 764448,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 461
+        }
+      ],
+      "state": "44da5af9a69ece8c36a4a2a6e24aa185583ed8caf3ea0465aa5fdbcc5d7b955e",
+      "state_lines": 9,
+      "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+    },
+    {
+      "source": "blot2-cb1e9e15",
+      "mode": "fast",
+      "wall_ms": 5929.851509,
+      "cpu_ms": 6056.914,
+      "wasm": null,
+      "diagnostics": "6a5727c58ebbdafc62d357c70d1b675426a7a5b2dab42b38adacca193d3589b5",
+      "exit": 1,
+      "counts": [
+        {
+          "transfers": 1422578,
+          "same_partition": 764448,
+          "same_transfer": 722509,
+          "exact_class": 110156,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 428
+        }
+      ],
+      "state": "44da5af9a69ece8c36a4a2a6e24aa185583ed8caf3ea0465aa5fdbcc5d7b955e",
+      "state_lines": 9,
+      "error": "<root>/build/blot2-cb1e9e15/compiler-goose/src/check/check.goose:3422:86: error: reference into grow-shrink elements cannot be stored in a field, element, or global"
+    }
+  ]
+}
