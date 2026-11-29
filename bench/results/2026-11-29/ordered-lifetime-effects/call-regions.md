@@ -22,6 +22,8 @@ With the larger table, the prepared-call probe matched **10,061** output compari
 
 For a smaller change, the existing signature path could reuse cheaper map setup where the evaluator already has the arguments. This has less implementation and memory cost and addresses a slice of call setup. The larger change would need an evaluation model that schedules body work, assumption updates, bindings and effect delivery together. The current results establish the cost and correctness limits of reusing call preparation with separate guards. They leave the potential gain from that wider solver unmeasured.
 
+The follow-up replayed whole stable bodies and measured the work that moved from the final discovery pass into validation. [Discovery schedule experiment](discovery-schedule.md)
+
 ## Reproduce
 
 Use the frozen Blot2 source and native Clang 23 `-O2` toolchain from the [read-region experiment](read-regions.md#reproduce). After `prepare.py` and `prepare-region.py`, apply `prepare-call-region.py` and `prepare-call-prefix.py` to the scratch `selfhost` tree. Then emit C and build the probe before running the following from the repository root.

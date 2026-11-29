@@ -39,7 +39,7 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
     if library:
         cmd.extend(["--library", "--reachable-program", "--expansion-node-limit", "1000000"])
     env = {key: value for key, value in os.environ.items()
-           if not key.startswith(("GOOSE_ORDERED_", "GOOSE_REGION"))}
+           if not key.startswith(("GOOSE_ORDERED_", "GOOSE_REGION", "GOOSE_SCHEDULE"))}
     if mode in ("shadow", "fast") and region is None:
         env["GOOSE_ORDERED_STORE"] = mode
     if region is not None:
@@ -58,7 +58,7 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
     wall = (time.perf_counter_ns() - start) / 1e6
     end = resource.getrusage(resource.RUSAGE_CHILDREN)
     diagnostics, state, events, counts, region_counts, region_sites = [], [], [], [], [], []
-    call_counts, call_order, prepared_counts = [], [], []
+    call_counts, call_order, prepared_counts, schedule = [], [], [], []
     for line in proc.stderr.splitlines(keepends=True):
         if line.startswith(b"ORDEREDSTORE "):
             counts.append(dict(zip(COUNTERS, map(int, line.split()[1:]), strict=True)))
@@ -82,6 +82,8 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
             if len(values) > len(counters):
                 counters += ("arena_rejects", "map_entries", "read_records")
             prepared_counts.append(dict(zip(counters, values, strict=True)))
+        elif line.startswith(b"SCHEDULE"):
+            schedule.append(line.decode().strip())
         elif line.startswith(b"ORDEREVENT "):
             fields = line.decode().split()
             events.append([fields[1], *map(int, fields[2:])])
@@ -112,6 +114,10 @@ def observe(compiler, entry, stdlib, work, jobs, mode, *, library=False, fingerp
         result.update(call_order=digest(b"".join(call_order)), call_order_events=len(call_order))
     if state:
         result.update(state=digest(b"".join(state)), state_lines=len(state))
+        if schedule:
+            result["pass_states"] = [line.decode().strip() for line in state]
+    if schedule:
+        result["schedule"] = schedule
     return result, events, b"".join(diagnostics)
 
 
