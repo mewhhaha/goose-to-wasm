@@ -103,6 +103,11 @@ The [earlier launch and mapping experiments](earlier-launch-and-pages/README.md)
 account for overlapping expansion work, then replace only the
 worker mappings that intersect the coordinator's writes.
 
+The [worker snapshot experiment](worker-snapshot/README.md) moves
+copying off the coordinator and waits only at writes to windows
+the worker still holds. It preserves the exact handoff and measures
+the remaining cold variation without phase statistics.
+
 ## Reproduce
 
 Start with the [parallel worker-copy compiler and runner](../worker-pages/README.md#reproduce).
