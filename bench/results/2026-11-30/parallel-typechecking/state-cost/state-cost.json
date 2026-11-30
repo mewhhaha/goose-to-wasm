@@ -1,0 +1,390 @@
+{
+  "compiler": "87842365bd81c87da82cd1d036fadcbe8897d506108db841de17c64be8abdc05",
+  "flags": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+  "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "tables": [
+    "nodes",
+    "types",
+    "symbols",
+    "scopes",
+    "effects",
+    "specializations"
+  ],
+  "summary": {
+    "phases": {
+      "body": {
+        "total_ns": 91303346,
+        "no_net_type_effect_specialization_growth_ns": 69047917,
+        "scopes_growth_span_ns": 72148086,
+        "scopes_net_entries": 98946,
+        "nodes_growth_span_ns": 75126835,
+        "nodes_net_entries": 169524,
+        "effects_growth_span_ns": 5872393,
+        "effects_net_entries": 1403,
+        "symbols_growth_span_ns": 43719505,
+        "symbols_net_entries": 44600,
+        "no_net_growth_ns": 1855568,
+        "types_growth_span_ns": 16929862,
+        "types_net_entries": 10074,
+        "specializations_growth_span_ns": 160279,
+        "specializations_net_entries": 19
+      },
+      "receiver-arguments": {
+        "total_ns": 34921757,
+        "no_net_growth_ns": 12249632,
+        "no_net_type_effect_specialization_growth_ns": 30626021,
+        "nodes_growth_span_ns": 22438354,
+        "nodes_net_entries": 66372,
+        "types_growth_span_ns": 459976,
+        "types_net_entries": 370,
+        "symbols_growth_span_ns": 425667,
+        "symbols_net_entries": 320,
+        "effects_growth_span_ns": 3962275,
+        "effects_net_entries": 2736,
+        "scopes_growth_span_ns": 394797,
+        "scopes_net_entries": 149
+      },
+      "selection": {
+        "total_ns": 68809031,
+        "no_net_growth_ns": 38193344,
+        "no_net_type_effect_specialization_growth_ns": 48080403,
+        "types_growth_span_ns": 20656109,
+        "types_net_entries": 4515,
+        "symbols_growth_span_ns": 22303727,
+        "symbols_net_entries": 21555,
+        "scopes_growth_span_ns": 21237874,
+        "scopes_net_entries": 10763,
+        "nodes_growth_span_ns": 28799820,
+        "nodes_net_entries": 353407,
+        "specializations_growth_span_ns": 18935781,
+        "specializations_net_entries": 2994,
+        "effects_growth_span_ns": 840,
+        "effects_net_entries": 1
+      },
+      "conversion-effects": {
+        "total_ns": 32281088,
+        "effects_growth_span_ns": 13062252,
+        "effects_net_entries": 139936,
+        "no_net_growth_ns": 14857846,
+        "no_net_type_effect_specialization_growth_ns": 19241107,
+        "nodes_growth_span_ns": 9390853,
+        "nodes_net_entries": 11763,
+        "types_growth_span_ns": 125699,
+        "types_net_entries": 9
+      }
+    },
+    "owners": {
+      "all": {
+        "owners": 7876,
+        "all_regions_ns": 227315222,
+        "body_and_arguments_ns": 126225103
+      },
+      "no_net_arena_growth": {
+        "owners": 0,
+        "all_regions_ns": 0,
+        "body_and_arguments_ns": 0
+      },
+      "no_net_type_effect_specialization_growth": {
+        "owners": 1523,
+        "all_regions_ns": 15552226,
+        "body_and_arguments_ns": 13350653
+      }
+    },
+    "phase_intervals": {
+      "body": 82891,
+      "receiver-arguments": 92981,
+      "selection": 99754,
+      "conversion-effects": 69059
+    }
+  },
+  "rounds": [
+    {
+      "phases": {
+        "body": {
+          "total_ns": 92603895,
+          "no_net_type_effect_specialization_growth_ns": 70208526,
+          "scopes_growth_span_ns": 72168026,
+          "scopes_net_entries": 98946,
+          "nodes_growth_span_ns": 76552959,
+          "nodes_net_entries": 169524,
+          "effects_growth_span_ns": 5840030,
+          "effects_net_entries": 1403,
+          "symbols_growth_span_ns": 45267905,
+          "symbols_net_entries": 44600,
+          "no_net_growth_ns": 1855568,
+          "types_growth_span_ns": 17080578,
+          "types_net_entries": 10074,
+          "specializations_growth_span_ns": 165620,
+          "specializations_net_entries": 19
+        },
+        "receiver-arguments": {
+          "total_ns": 35793097,
+          "no_net_growth_ns": 12249632,
+          "no_net_type_effect_specialization_growth_ns": 31530113,
+          "nodes_growth_span_ns": 23433396,
+          "nodes_net_entries": 66372,
+          "types_growth_span_ns": 466666,
+          "types_net_entries": 370,
+          "symbols_growth_span_ns": 423548,
+          "symbols_net_entries": 320,
+          "effects_growth_span_ns": 3962275,
+          "effects_net_entries": 2736,
+          "scopes_growth_span_ns": 390908,
+          "scopes_net_entries": 149
+        },
+        "selection": {
+          "total_ns": 68831373,
+          "no_net_growth_ns": 38383975,
+          "no_net_type_effect_specialization_growth_ns": 48175264,
+          "types_growth_span_ns": 20656109,
+          "types_net_entries": 4515,
+          "symbols_growth_span_ns": 22303727,
+          "symbols_net_entries": 21555,
+          "scopes_growth_span_ns": 21237874,
+          "scopes_net_entries": 10763,
+          "nodes_growth_span_ns": 28799820,
+          "nodes_net_entries": 353407,
+          "specializations_growth_span_ns": 18935781,
+          "specializations_net_entries": 2994,
+          "effects_growth_span_ns": 830,
+          "effects_net_entries": 1
+        },
+        "conversion-effects": {
+          "total_ns": 32436166,
+          "effects_growth_span_ns": 13131349,
+          "effects_net_entries": 139936,
+          "no_net_growth_ns": 14857846,
+          "no_net_type_effect_specialization_growth_ns": 19304817,
+          "nodes_growth_span_ns": 9543401,
+          "nodes_net_entries": 11763,
+          "types_growth_span_ns": 128760,
+          "types_net_entries": 9
+        }
+      },
+      "owners": {
+        "all": {
+          "owners": 7876,
+          "all_regions_ns": 229664531,
+          "body_and_arguments_ns": 128396992
+        },
+        "no_net_arena_growth": {
+          "owners": 0,
+          "all_regions_ns": 0,
+          "body_and_arguments_ns": 0
+        },
+        "no_net_type_effect_specialization_growth": {
+          "owners": 1523,
+          "all_regions_ns": 15552226,
+          "body_and_arguments_ns": 13325751
+        }
+      },
+      "phase_intervals": {
+        "body": 82891,
+        "receiver-arguments": 92981,
+        "selection": 99754,
+        "conversion-effects": 69059
+      }
+    },
+    {
+      "phases": {
+        "body": {
+          "total_ns": 91303346,
+          "no_net_type_effect_specialization_growth_ns": 69047917,
+          "scopes_growth_span_ns": 72148086,
+          "scopes_net_entries": 98946,
+          "nodes_growth_span_ns": 75126835,
+          "nodes_net_entries": 169524,
+          "effects_growth_span_ns": 5872393,
+          "effects_net_entries": 1403,
+          "symbols_growth_span_ns": 43719505,
+          "symbols_net_entries": 44600,
+          "no_net_growth_ns": 1876592,
+          "types_growth_span_ns": 16929862,
+          "types_net_entries": 10074,
+          "specializations_growth_span_ns": 157019,
+          "specializations_net_entries": 19
+        },
+        "receiver-arguments": {
+          "total_ns": 34921757,
+          "no_net_growth_ns": 12372074,
+          "no_net_type_effect_specialization_growth_ns": 30626021,
+          "nodes_growth_span_ns": 22438354,
+          "nodes_net_entries": 66372,
+          "types_growth_span_ns": 455947,
+          "types_net_entries": 370,
+          "symbols_growth_span_ns": 429056,
+          "symbols_net_entries": 320,
+          "effects_growth_span_ns": 4000057,
+          "effects_net_entries": 2736,
+          "scopes_growth_span_ns": 396936,
+          "scopes_net_entries": 149
+        },
+        "selection": {
+          "total_ns": 68809031,
+          "no_net_growth_ns": 38193344,
+          "no_net_type_effect_specialization_growth_ns": 48080403,
+          "types_growth_span_ns": 20728628,
+          "types_net_entries": 4515,
+          "symbols_growth_span_ns": 22379518,
+          "symbols_net_entries": 21555,
+          "scopes_growth_span_ns": 21416734,
+          "scopes_net_entries": 10763,
+          "nodes_growth_span_ns": 28989207,
+          "nodes_net_entries": 353407,
+          "specializations_growth_span_ns": 19011349,
+          "specializations_net_entries": 2994,
+          "effects_growth_span_ns": 1110,
+          "effects_net_entries": 1
+        },
+        "conversion-effects": {
+          "total_ns": 32281088,
+          "effects_growth_span_ns": 13039981,
+          "effects_net_entries": 139936,
+          "no_net_growth_ns": 14868633,
+          "no_net_type_effect_specialization_growth_ns": 19241107,
+          "nodes_growth_span_ns": 9390853,
+          "nodes_net_entries": 11763,
+          "types_growth_span_ns": 123869,
+          "types_net_entries": 9
+        }
+      },
+      "owners": {
+        "all": {
+          "owners": 7876,
+          "all_regions_ns": 227315222,
+          "body_and_arguments_ns": 126225103
+        },
+        "no_net_arena_growth": {
+          "owners": 0,
+          "all_regions_ns": 0,
+          "body_and_arguments_ns": 0
+        },
+        "no_net_type_effect_specialization_growth": {
+          "owners": 1523,
+          "all_regions_ns": 15877661,
+          "body_and_arguments_ns": 13643229
+        }
+      },
+      "phase_intervals": {
+        "body": 82891,
+        "receiver-arguments": 92981,
+        "selection": 99754,
+        "conversion-effects": 69059
+      }
+    },
+    {
+      "phases": {
+        "body": {
+          "total_ns": 90488640,
+          "no_net_type_effect_specialization_growth_ns": 68444118,
+          "scopes_growth_span_ns": 71540195,
+          "scopes_net_entries": 98946,
+          "nodes_growth_span_ns": 74553056,
+          "nodes_net_entries": 169524,
+          "effects_growth_span_ns": 5876468,
+          "effects_net_entries": 1403,
+          "symbols_growth_span_ns": 43326727,
+          "symbols_net_entries": 44600,
+          "no_net_growth_ns": 1834803,
+          "types_growth_span_ns": 16693922,
+          "types_net_entries": 10074,
+          "specializations_growth_span_ns": 160279,
+          "specializations_net_entries": 19
+        },
+        "receiver-arguments": {
+          "total_ns": 34322903,
+          "no_net_growth_ns": 12124103,
+          "no_net_type_effect_specialization_growth_ns": 30158811,
+          "nodes_growth_span_ns": 22083841,
+          "nodes_net_entries": 66372,
+          "types_growth_span_ns": 459976,
+          "types_net_entries": 370,
+          "symbols_growth_span_ns": 425667,
+          "symbols_net_entries": 320,
+          "effects_growth_span_ns": 3867685,
+          "effects_net_entries": 2736,
+          "scopes_growth_span_ns": 394797,
+          "scopes_net_entries": 149
+        },
+        "selection": {
+          "total_ns": 67335203,
+          "no_net_growth_ns": 37590072,
+          "no_net_type_effect_specialization_growth_ns": 47284178,
+          "types_growth_span_ns": 20051025,
+          "types_net_entries": 4515,
+          "symbols_growth_span_ns": 21690154,
+          "symbols_net_entries": 21555,
+          "scopes_growth_span_ns": 20786579,
+          "scopes_net_entries": 10763,
+          "nodes_growth_span_ns": 28290340,
+          "nodes_net_entries": 353407,
+          "specializations_growth_span_ns": 18525034,
+          "specializations_net_entries": 2994,
+          "effects_growth_span_ns": 840,
+          "effects_net_entries": 1
+        },
+        "conversion-effects": {
+          "total_ns": 32176184,
+          "effects_growth_span_ns": 13062252,
+          "effects_net_entries": 139936,
+          "no_net_growth_ns": 14758242,
+          "no_net_type_effect_specialization_growth_ns": 19113932,
+          "nodes_growth_span_ns": 9379643,
+          "nodes_net_entries": 11763,
+          "types_growth_span_ns": 125699,
+          "types_net_entries": 9
+        }
+      },
+      "owners": {
+        "all": {
+          "owners": 7876,
+          "all_regions_ns": 224322930,
+          "body_and_arguments_ns": 124811543
+        },
+        "no_net_arena_growth": {
+          "owners": 0,
+          "all_regions_ns": 0,
+          "body_and_arguments_ns": 0
+        },
+        "no_net_type_effect_specialization_growth": {
+          "owners": 1523,
+          "all_regions_ns": 15536431,
+          "body_and_arguments_ns": 13350653
+        }
+      },
+      "phase_intervals": {
+        "body": 82891,
+        "receiver-arguments": 92981,
+        "selection": 99754,
+        "conversion-effects": 69059
+      }
+    }
+  ]
+}

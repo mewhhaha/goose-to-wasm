@@ -1,0 +1,400 @@
+diff --git a/selfhost/checker.goose b/selfhost/checker.goose
+index 73be00a..609a069 100644
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -126,7 +126,7 @@ struct Checker {
+     in_unreached: bool = false, unreached_marked: i64[>..]&,
+     batch_out: CheckBodyBatch[>..]&, batch_index: i32[>..]&,
+     batch_relocs: CheckBodyReloc[>..]&, batch_events: CheckBodyEvent[>..]&,
+-    body_prefix_patches: CheckBodyPatch[>..]&,
++    body_prefix_patches: CheckBodyPatch[>..]&, body_regions: CheckBodyRegion[>..]&,
+     body_prefixes: i64 = 0, body_prefix_nodes: i64 = 0,
+     body_prefix_audit: bool = false, body_prefix_prepare_ns: i64 = 0, body_prefix_serial_ns: i64 = 0,
+     body_prefix_publish_ns: i64 = 0, body_prefix_audited: i64 = 0, body_prefix_time: bool = false,
+@@ -7058,16 +7058,21 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) ->
+     check_predeclare(p, c, n_first);
+     var child: i64 = n_first; var result = TYPE_VOID; var previous_child = -1;
+     var audit_cut = -1; var audit_start = 0;
++    var region_batch = -1; var region_at = 0; var region_end = 0;
+     if !early && c.body_prefix_patches.len > 0 && c.function_node >= 0 && p.nodes[c.function_node].right == node {
+         let started = if c.body_prefix_time { clock_ns() } else { 0 };
+         let prefix = check_body_prefix_index(p, c, node);
+         if prefix >= 0 {
+             let row: const CheckBodyBatch& = c.batch_out[prefix];
+-            if c.body_prefix_audit {
++            if row.region_count > 0 {
++                region_batch = prefix; region_at = row.region_at; region_end = region_at + row.region_count;
++            } else if c.body_prefix_audit {
+                 audit_cut = row.prefix_next; audit_start = clock_ns();
+             } else {
+-                check_body_publish_prefix(p, c, prefix);
+-                child = row.prefix_next; previous_child = row.prefix_last;
++                let item = c.batch_out[prefix];
++                c.batch_out[prefix].status = CHECK_BODY_FALLBACK;
++                check_body_publish_prefix(p, c, item);
++                child = item.prefix_next; previous_child = item.prefix_last;
+             }
+         }
+         if c.body_prefix_time { c.body_prefix_publish_ns += clock_ns() - started; }
+@@ -7083,6 +7088,25 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) ->
+             p.nodes[node].last = previous_child as i32; p.nodes[node].flags &= ~F_TAIL; break;
+         }
+         let item_kind = p.nodes[child].kind; let item_flags = p.nodes[child].flags; let item_next = p.nodes[child].next;
++        var audit_region = false;
++        if region_at < region_end && c.body_regions[region_at].statement == child {
++            let started = if c.body_prefix_time { clock_ns() } else { 0 };
++            let region = c.body_regions[region_at]; region_at += 1;
++            var item = c.batch_out[region_batch];
++            item.prefix_at += region.reloc_at; item.reloc_at += region.reloc_at;
++            item.event_at += region.event_at; item.reloc_count = region.reloc_count;
++            item.event_count = region.event_count; item.prefix_scope = region.scope;
++            let valid = item_next == region.next && check_body_validate_region(p, c, item);
++            if valid && !c.body_prefix_audit {
++                check_body_publish_prefix(p, c, item); c.reachable = region.reachable;
++                previous_child = child; child = item_next;
++                if c.body_prefix_time { c.body_prefix_publish_ns += clock_ns() - started; }
++                continue;
++            }
++            if c.body_prefix_time { c.body_prefix_publish_ns += clock_ns() - started; }
++            audit_region = valid && c.body_prefix_audit;
++            if audit_region { audit_start = clock_ns(); }
++        }
+         if item_kind == N_VARIABLE {
+             let previous = c.scope; check_enter(c, c.function_node);
+             c.scopes[c.scope].depth = c.scopes[previous].depth;
+@@ -7109,6 +7133,10 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) ->
+             if tail_expected < 0 && c.function_node >= 0 && p.nodes[c.function_node].right == node { result = check_inferred_result(p, c, child, c.function_node); }
+             check_copy_roots(c, node, child); c.returning = returning;
+         } else { check_statement(p, c, child); }
++        if audit_region {
++            c.body_prefix_serial_ns += clock_ns() - audit_start;
++            c.body_prefix_audited += 1;
++        }
+         previous_child = child; child = item_next;
+     }
+     if (p.nodes[node].flags & F_TAIL) == 0 && expected >= 0 && expected != TYPE_VOID && c.reachable {
+@@ -8743,6 +8771,8 @@ let CHECK_BODY_SCOPE: i64 = 1;
+ let CHECK_BODY_LOCAL: i64 = 2;
+ let CHECK_BODY_CALL: i64 = 3;
+ let CHECK_BODY_RETURN: i64 = 4;
++let CHECK_BODY_IMPORT: i64 = 5;
++let CHECK_BODY_IMPORT_BASE: i64 = -512;
+ let CHECK_BODY_FLAG_MASK: i64 = F_REACHABLE | F_CHECKED | F_BOUNDS_PROVEN | F_DIVERGES;
+ let CHECK_BODY_NONCONSTANT: i64 = 1 << 30;
+ let CHECK_BODY_WINDOW: i64 = 1024;
+@@ -8815,6 +8845,7 @@ struct CheckBatchOut {
+     tables: CheckInstallTables, batches: CheckBodyBatch[:],
+     continuations: CheckBodyContinuations&? = null,
+     continuation: CheckBodyContinuation&? = null,
++    region_locals: CheckBodyRegionLocals&? = null, region_output: CheckBodyRegions&? = null,
+     prefix_work: bool = false, prefix_next: i64 = -1, prefix_last: i64 = -1, prefix_scope: i64 = -1,
+ }
+ struct CheckBodyBatch {
+@@ -8824,6 +8855,7 @@ struct CheckBodyBatch {
+     first_step: i64 = -1, scope_count: i64 = 0, local_count: i64 = 0, installable: bool = false,
+     status: i64 = 0, returns: bool = false, install: CheckBodyInstall = CheckBodyInstall {},
+     resumed: bool = false,
++    region_at: i64 = 0, region_count: i64 = 0, region_cap: i64 = 0,
+     prefix_next: i64 = -1, prefix_last: i64 = -1, prefix_scope: i64 = -1, prefix_at: i64 = -1,
+ }
+ struct CheckBatchCtx {
+@@ -8855,6 +8887,16 @@ struct CheckBodyStatementMark {
+     first_step: i64 = -1, last_step: i64 = -1, seen_call: bool = false, installable: bool = true,
+ }
+ struct CheckBodyContinuations { items: CheckBodyContinuation[:] }
++struct CheckBodyRegion {
++    statement: i64 = -1, next: i64 = -1, scope: i64 = -1,
++    reloc_at: i64 = 0, reloc_count: i64 = 0, event_at: i64 = 0, event_count: i64 = 0,
++    reachable: bool = true,
++}
++struct CheckBodyRegions { items: CheckBodyRegion[:] }
++struct CheckBodyRegionLocal { name: i32 = 0, declaration: i32 = -1, type_id: i32 = -1 }
++struct CheckBodyRegionLocals {
++    items: CheckBodyRegionLocal[64] = [CheckBodyRegionLocal {}; 64], count: i64 = 0,
++}
+ 
+ inline fn check_body_scalar(ty: i64) -> bool {
+     return ty == TYPE_I64 || ty == TYPE_BOOL || ty == TYPE_F64;
+@@ -8926,7 +8968,7 @@ fn check_body_event(out: CheckBatchOut&, kind: i64, node: i64, scope: i64, value
+         else { out.events[out.last_step].mapped = at as i32; }
+         out.last_step = at;
+         if kind == CHECK_BODY_CALL { out.seen_call = true; }
+-    } else {
++    } else if kind != CHECK_BODY_IMPORT {
+         if out.seen_call { out.installable = false; }
+         if kind == CHECK_BODY_SCOPE { out.scope_count += 1; }
+         else { out.local_count += 1; }
+@@ -8955,6 +8997,14 @@ fn check_body_name(ctx: const CheckBatchCtx&, out: const CheckBatchOut&, state:
+             i -= 1;
+             if state.local_names[i] == t.text_start { return -(state.locals[i] as i64) - 10; }
+         }
++        let imports = out.region_locals;
++        if imports {
++            i = imports.count;
++            while i > 0 {
++                i -= 1;
++                if imports.items[i].name == t.text_start { return CHECK_BODY_IMPORT_BASE - i; }
++            }
++        }
+     }
+     let hash = -(t.text_start as i64); let h32 = hash as! i32;
+     var scope: i64 = ctx.nodes[out.function_node].scope;
+@@ -9034,9 +9084,20 @@ fn check_body_local(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: Check
+     state.local_count += 1;
+     return check_body_patch(out, id, CheckBodyUpdate { flags: flags, type_id: ty as i32, symbol: (-event - 10) as i32 });
+ }
+-fn check_body_binding(ctx: const CheckBatchCtx&, out: const CheckBatchOut&, symbol: i64, patch: CheckBodyUpdate&) -> bool {
++fn check_body_binding(ctx: const CheckBatchCtx&, out: CheckBatchOut&, symbol: i64, patch: CheckBodyUpdate&) -> bool {
+     patch.symbol = symbol as i32;
+     patch.flags |= CHECK_BODY_NONCONSTANT;
++    if symbol <= CHECK_BODY_IMPORT_BASE {
++        let imports = out.region_locals;
++        if !imports { return false; }
++        let local = imports.items[CHECK_BODY_IMPORT_BASE - symbol];
++        if !check_body_scalar(local.type_id) { return false; }
++        let event = check_body_event(out, CHECK_BODY_IMPORT, local.declaration, -1, local.type_id);
++        if event < 0 { return false; }
++        patch.symbol = (-event - 10) as i32;
++        patch.type_id = local.type_id;
++        return true;
++    }
+     if symbol <= -10 {
+         let event: const CheckBodyEvent& = out.events[-symbol - 10];
+         let decl = event.node as i64;
+@@ -9692,11 +9753,73 @@ fn watch_restore_typed(p: Program&, c: Checker&, b: CheckBodyBatch&) {
+     b.status = CHECK_BODY_PENDING; watch_reused_bodies++;
+ }
+ 
++// Every region owns a disjoint relocation slice. An unsupported statement
++// rolls back its own writes and leaves the next statement available to try.
++fn check_body_precheck_regions(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&, item: CheckBodyBatch&, scratch: i32[:]) {
++    let output = bucket.region_output;
++    if !output { return; }
++    var locals = CheckBodyRegionLocals {};
++    let nodes = bucket.apply_nodes[item.base..item.base + item.node_cap];
++    var stmt: i64 = ctx.nodes[item.base].first;
++    while stmt >= 0 && stmt >= item.base && stmt - item.base < nodes.len && item.region_count < item.region_cap {
++        let syntax = ctx.nodes[stmt];
++        let next = syntax.next as i64;
++        let reloc_at = item.reloc_at + item.reloc_count;
++        let event_at = item.event_at + item.event_count;
++        if event_at + 1 >= item.event_at + item.event_cap { break; }
++        var work = CheckBatchOut { function_node: item.function_node, base: item.base,
++            relocs: bucket.relocs[reloc_at..item.reloc_at + item.node_cap],
++            events: bucket.events[event_at..item.event_at + item.event_cap],
++            scratch: scratch, apply_nodes: nodes,
++            tables: bucket.tables, batches: bucket.batches[..0], region_locals: locals, prefix_work: true };
++        var ty = -1;
++        var state = CheckBodyState { scope: check_body_event(work, CHECK_BODY_SCOPE, item.base, -1), depth: 1 };
++        if (syntax.flags & F_TAIL) == 0 && check_body_statement(ctx, work, state, stmt) && work.reloc_count > 0 {
++            output.items[item.region_at + item.region_count] = CheckBodyRegion { statement: stmt, next: next,
++                scope: state.scope, reloc_at: item.reloc_count, reloc_count: work.reloc_count,
++                event_at: item.event_count, event_count: work.event_count, reachable: state.reachable };
++            item.region_count += 1; item.reloc_count += work.reloc_count; item.event_count += work.event_count;
++            ty = ctx.nodes[stmt].type_id;
++        } else { check_body_rollback(nodes, work.relocs[..work.reloc_count]); }
++        if syntax.kind == N_VARIABLE {
++            // An unmodeled declaration can shadow any fact from a prior
++            // statement. Known annotations are guesses until publication.
++            if syntax.first >= 0 || locals.count == locals.items.len { break; }
++            let token: const Token& = ctx.tokens[syntax.token];
++            if token.kind != T_IDENT || token.text_start <= 0 { break; }
++            if ty < 0 && check_body_patchable(work, syntax.left) && ctx.nodes[syntax.left].kind == N_TYPE_NAME {
++                ty = check_primitive_token(ctx.tokens[ctx.nodes[syntax.left].token].kind);
++            }
++            if ty < 0 && syntax.left < 0 && check_body_patchable(work, syntax.right) {
++                let value: const Node& = ctx.nodes[syntax.right];
++                if value.kind == N_CALL && check_body_patchable(work, value.left) {
++                    let name: const Node& = ctx.nodes[value.left];
++                    if check_body_simple_name(name) {
++                        let empty = CheckBodyState {};
++                        let target = check_body_name(ctx, work, empty, name.token, S_FUNCTION);
++                        if target >= 0 && ctx.symbols[target].type_id >= 0 {
++                            ty = ctx.types[ctx.symbols[target].type_id].element;
++                        }
++                    }
++                }
++            }
++            locals.items[locals.count] = CheckBodyRegionLocal { name: token.text_start, declaration: stmt as i32, type_id: ty as i32 };
++            locals.count += 1;
++        }
++        stmt = next;
++    }
++    item.status = if item.region_count > 0 { CHECK_BODY_PREFIX } else { CHECK_BODY_FALLBACK };
++}
++
+ fn check_body_precheck_range(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&) {
+     // Readers only look up a local or a child after its successful visit.
+     var scratch: i32[1024] = [0; 1024];
+     for i in bucket.base..bucket.validation_end {
+         let item: CheckBodyBatch& = bucket.batches[i];
++        if ctx.mode == 7 {
++            if item.node_cap > 0 { check_body_precheck_regions(ctx, bucket, item, scratch[..]); }
++            continue;
++        }
+         let resuming = ctx.mode == 5;
+         if resuming && item.status != CHECK_BODY_SUSPENDED || !resuming && item.status == CHECK_BODY_PENDING { continue; }
+         var work = CheckBatchOut { function_node: item.function_node, base: item.base,
+@@ -10082,7 +10205,10 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
+     let wide = env("GOOSE_CHECK_WIDE_BODIES", option) && same_bytes(option, "1");
+     option.clear();
+     // Watch sessions use the complete body batch for typed cache entries.
+-    let prefix_setting = !watch_active && env("GOOSE_CHECK_BODY_PREFIXES", option);
++    let region_setting = !watch_active && env("GOOSE_CHECK_BODY_REGIONS", option);
++    let regions = region_setting && (same_bytes(option, "audit") || same_bytes(option, "1"));
++    if !regions { option.clear(); }
++    let prefix_setting = regions || !watch_active && env("GOOSE_CHECK_BODY_PREFIXES", option);
+     c.body_prefix_audit = prefix_setting && same_bytes(option, "audit");
+     let prefixes = prefix_setting && (c.body_prefix_audit || same_bytes(option, "1"));
+     option.clear();
+@@ -10132,7 +10258,7 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
+     // the next base. Body traversal checks the fence before reading syntax.
+     // Top-level signatures and nominal layout metadata are read-only.
+     candidates[..].sort();
+-    var reloc_total = 0; var event_total = 0;
++    var reloc_total = 0; var event_total = 0; var region_total = 0;
+     for candidate, i in candidates {
+         let body = candidate >> 32;
+         let node = candidate & 4294967295;
+@@ -10144,13 +10270,21 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
+         if i > 0 && (candidates[i - 1] >> 32) == body { cap = 0; }
+         let events = cap / 5 + 8;
+         c.batch_index[p.nodes[node].symbol] = i as i32;
++        var region_cap = 0;
++        if regions && cap > 0 {
++            var statement: i64 = p.nodes[body].first;
++            while statement >= 0 && region_cap < 32 {
++                region_cap += 1; statement = p.nodes[statement].next;
++            }
++        }
+         c.batch_out.push(CheckBodyBatch { base: body, reloc_at: reloc_total, event_at: event_total,
+-            function_node: node, node_cap: cap, event_cap: events });
+-        reloc_total += cap; event_total += events;
++            function_node: node, node_cap: cap, event_cap: events, region_at: region_total, region_cap: region_cap });
++        reloc_total += cap; event_total += events; region_total += region_cap;
+     }
+     // Main reserves the backing arrays before workers receive their views.
+     gp_grow_check_relocs(c.batch_relocs, reloc_total);
+     gp_grow_check_events(c.batch_events, event_total);
++    c.body_regions.resize(region_total, CheckBodyRegion {});
+     var targets: i32[>..] = [];
+     var checkpoints: CheckBodyContinuation[>..] = [];
+     if resume_calls {
+@@ -10160,6 +10294,7 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
+         }
+     }
+     var continuations = CheckBodyContinuations { items: checkpoints[..] };
++    var region_output = CheckBodyRegions { items: c.body_regions[..] };
+     var outputs: CheckBatchOut[>..] = [];
+     let buckets = p.jobs * 4;
+     for i in 0..buckets {
+@@ -10170,9 +10305,10 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
+             tables: CheckInstallTables { scopes: c.scopes[..0], symbols: p.symbols[..0],
+                 variables: c.variables[..0], variable_lookup: c.variable_lookup[..0] },
+             batches: c.batch_out[..] });
++        if regions { outputs[i].region_output .= region_output; }
+         if resume_calls { outputs[i].continuations .= continuations; }
+     }
+-    var ctx = CheckBatchCtx { program: p, mode: if prefixes { 6 } else { 0 }, elem_bad: values[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
++    var ctx = CheckBatchCtx { program: p, mode: if regions { 7 } else if prefixes { 6 } else { 0 }, elem_bad: values[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
+         scopes: c.scopes[..], names: c.name_table[..], link_scopes: c.link_scopes[..], hashes: c.name_hashes[..],
+         functions: c.batch_index[..], fixed_arrays: arrays[..], value_types: values[..],
+         install_batches: c.batch_out[..0], install_pending: c.batch_pending_apply[..0] };
+@@ -10194,11 +10330,11 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
+ // Take only the typed fields. Publication happens inside the ordinary
+ // function checker, so syntax copies and inference see the restored tree.
+ fn check_body_capture_prefixes(p: Program&, c: Checker&) {
+-    var count = 0; var nodes = 0;
++    var count = 0; var nodes = 0; var regions = 0;
+     for i in 0..c.batch_out.len {
+         let item: CheckBodyBatch& = c.batch_out[i];
+         if item.status != CHECK_BODY_PREFIX { continue; }
+-        count += 1; nodes += item.reloc_count;
++        count += 1; nodes += item.reloc_count; regions += item.region_count;
+         item.prefix_at = c.body_prefix_patches.len;
+         let relocs = c.batch_relocs[item.reloc_at..item.reloc_at + item.reloc_count];
+         let window = p.nodes[item.base..item.base + item.node_cap];
+@@ -10214,6 +10350,7 @@ fn check_body_capture_prefixes(p: Program&, c: Checker&) {
+         var report: u8[>..] = [];
+         report.append("body prefixes candidates="); report.format(c.batch_out.len);
+         report.append(" captured="); report.format(count);
++        report.append(" regions="); report.format(regions);
+         report.append(" nodes="); report.format(nodes);
+         report.push(10); write_stderr(report);
+     }
+@@ -10322,8 +10459,9 @@ fn check_body_prefix_index(p: Program&, c: Checker&, root: i64) -> i64 {
+     let index = c.batch_index[symbol];
+     if index < 0 { return -1; }
+     let item: const CheckBodyBatch& = c.batch_out[index];
+-    if item.status != CHECK_BODY_PREFIX || item.base != root || item.function_node != id ||
+-       item.prefix_last < 0 || p.nodes[item.prefix_last].next != item.prefix_next { return -1; }
++    if item.status != CHECK_BODY_PREFIX || item.base != root || item.function_node != id { return -1; }
++    if item.region_count > 0 { return index; }
++    if item.prefix_last < 0 || p.nodes[item.prefix_last].next != item.prefix_next { return -1; }
+     for reloc in c.batch_relocs[item.reloc_at..item.reloc_at + item.reloc_count] {
+         let node = item.base + ((reloc.bits as i64) & CHECK_BODY_OFFSET_MASK);
+         if !check_body_pristine(p.nodes[node]) { return -1; }
+@@ -10331,11 +10469,44 @@ fn check_body_prefix_index(p: Program&, c: Checker&, root: i64) -> i64 {
+     return index;
+ }
+ 
+-// Replay allocation events before the coordinator checks the first
+-// untouched statement.
+-fn check_body_publish_prefix(p: Program&, c: Checker&, index: i64) {
+-    let item = c.batch_out[index]; let id = item.function_node;
+-    c.batch_out[index].status = CHECK_BODY_FALLBACK;
++// A guessed local is usable only after the ordered checker declares it.
++fn check_body_region_binding(p: Program&, c: Checker&, symbol: i64, ty: i64) -> bool {
++    if symbol < 0 || p.symbols[symbol].type_id != ty { return false; }
++    let vi = check_variable_index(c, symbol);
++    return vi >= 0 && c.variables[vi].assigned && c.variables[vi].narrowed < 0 &&
++        c.variables[vi].nonnegative < -1;
++}
++
++fn check_body_validate_region(p: Program&, c: Checker&, item: CheckBodyBatch) -> bool {
++    if p.diagnostics.len > 0 { return false; }
++    let relocs = c.batch_relocs[item.reloc_at..item.reloc_at + item.reloc_count];
++    let patches = c.body_prefix_patches[item.prefix_at..item.prefix_at + item.reloc_count];
++    for reloc, i in relocs {
++        let n: const Node& = p.nodes[item.base + ((reloc.bits as i64) & CHECK_BODY_OFFSET_MASK)];
++        if !check_body_pristine(n) { return false; }
++        let patch: const CheckBodyPatch& = patches[i];
++        if patch.symbol < 0 { continue; }
++        if n.kind == N_NAME {
++            let symbol = check_lookup(p, c, n.token, c.scope);
++            if symbol != patch.symbol || !check_body_region_binding(p, c, symbol, patch.type_id) { return false; }
++        } else if n.kind == N_TYPE_NAME && check_lookup(p, c, n.token, c.scope, S_TYPE) != patch.symbol { return false; }
++    }
++    let events = c.batch_events[item.event_at..item.event_at + item.event_count];
++    for i in 1..events.len {
++        let e: CheckBodyEvent& = events[i];
++        if e.kind != CHECK_BODY_IMPORT { continue; }
++        let symbol = check_lookup(p, c, p.nodes[e.node].token, c.scope);
++        if !check_body_region_binding(p, c, symbol, e.value) || p.symbols[symbol].node != e.node { return false; }
++        let init = p.nodes[e.node].right;
++        if (p.symbols[symbol].flags & S_MUTABLE) == 0 && (init < 0 || p.nodes[init].kind != N_CALL) { return false; }
++        e.mapped = symbol as i32;
++    }
++    return true;
++}
++
++// Replay allocation events at the ordinary checker's current position.
++fn check_body_publish_prefix(p: Program&, c: Checker&, item: CheckBodyBatch) {
++    let id = item.function_node;
+     let relocs = c.batch_relocs[item.reloc_at..item.reloc_at + item.reloc_count];
+     let patches = c.body_prefix_patches[item.prefix_at..item.prefix_at + item.reloc_count];
+     for reloc, i in relocs {
+@@ -11731,11 +11902,12 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
+     var batch_out: CheckBodyBatch[>..] = []; var batch_index: i32[>..] = [];
+     var batch_relocs: CheckBodyReloc[>..] = []; var batch_events: CheckBodyEvent[>..] = [];
+     var body_prefix_patches: CheckBodyPatch[>..] = [];
++    var body_regions: CheckBodyRegion[>..] = [];
+     var batch_pending_apply: i32[>..] = [];
+     var backedges: bool[>..] = [];
+     var field_layouts: CheckFieldLayout[>..] = []; var field_index: CheckFieldEntry[>..] = [];
+     var field_sites: CheckFieldSite[>..] = [];
+-    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, field_sites: field_sites, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, body_prefix_patches: body_prefix_patches, batch_pending_apply: batch_pending_apply };
++    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, field_sites: field_sites, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, body_prefix_patches: body_prefix_patches, body_regions: body_regions, batch_pending_apply: batch_pending_apply };
+     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
+     var source_id = p.first_decl_source;
+     while source_id >= 0 {

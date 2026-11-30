@@ -146,3 +146,11 @@ Blot2 bodies. The same follow-up measured the remaining serial regions.
 The [prefix publication experiment](prefix-publication/README.md) used
 worker results before unsupported calls in 107 real Blot2 bodies. Its
 measured serial coverage was too small for a cold speedup.
+
+The [statement-region experiment](statement-regions/README.md) continued
+checking after unsupported statements. Blot2 adopted 618 regions and saved
+only 0.18 ms of serial checking before paying for preparation and publication.
+The implementation was archived after the paired cold runs showed no speedup.
+
+The [table-growth trace](state-cost/README.md) measures which slices of the
+ordinary checker would need worker-local allocations and ordered publication.
