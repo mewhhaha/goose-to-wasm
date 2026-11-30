@@ -268,3 +268,10 @@ rows directly in shared storage. The 909-body installation still
 matches the ordered checker at one, four, and eight jobs. A paired
 repeat remains slower cold. The larger `run` proof advances past
 jump targets, declarations, and several generated child conflicts.
+
+The [ready body group experiment](ready-groups/README.md) measures
+which parts of `run` finish before their individual ordered calls.
+The earliest launch has about 91 ms of such work in the concurrent
+trace. Two inner calls install with matching checked IR, Wasm64, and warnings
+at one, four, and eight jobs. Their effect state still differs from
+the ordered checker, and the paired cold timings remain slower.

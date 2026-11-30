@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1034313,
+    "name": "parseRequest",
+    "source": "src/reuse/zig_project_server_inputs.goose",
+    "line": 188
+  },
+  {
+    "id": 1034809,
+    "name": "build",
+    "source": "src/reuse/zig_project_server_build.goose",
+    "line": 25
+  },
+  {
+    "id": 1037136,
+    "name": "complete",
+    "source": "src/reuse/zig_project_server_completion.goose",
+    "line": 26
+  },
+  {
+    "id": 1028193,
+    "name": "initOpen",
+    "source": "src/reuse/zig_project_server.goose",
+    "line": 107
+  },
+  {
+    "id": 1028544,
+    "name": "prepare",
+    "source": "src/reuse/zig_project_server.goose",
+    "line": 139
+  },
+  {
+    "id": 393949,
+    "name": "release",
+    "source": "src/reuse/dependency_payload.goose",
+    "line": 167
+  },
+  {
+    "id": 394686,
+    "name": "deinit",
+    "source": "src/reuse/dependency_payload.goose",
+    "line": 239
+  },
+  {
+    "id": 877434,
+    "name": "deinit",
+    "source": "src/reuse/partial_dependency.goose",
+    "line": 65
+  },
+  {
+    "id": 896479,
+    "name": "initCanonical",
+    "source": "src/reuse/dependency_cli.goose",
+    "line": 44
+  },
+  {
+    "id": 896785,
+    "name": "deinit",
+    "source": "src/reuse/dependency_cli.goose",
+    "line": 48
+  },
+  {
+    "id": 1028143,
+    "name": "deinit",
+    "source": "src/reuse/zig_project_server.goose",
+    "line": 106
+  },
+  {
+    "id": 1358627,
+    "name": "deinit",
+    "source": "src/reuse/dependency_payload.goose",
+    "line": 245
+  }
+]
