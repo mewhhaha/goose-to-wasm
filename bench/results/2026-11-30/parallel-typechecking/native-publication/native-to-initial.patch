@@ -1,0 +1,168 @@
+--- a/native.py
++++ b/native.py
+@@ -36,7 +36,7 @@
+ 
+ anchor = "/* A child evaluates a real future callee"
+ replace(anchor, "\n".join(header) + "\n" + Path("sparse.c").read_text() + "\n" +
+-        Path("merge.c").read_text() + "\n" + Path("capture.c").read_text() + "\n" + anchor)
++        Path("merge.c").read_text() + "\n" + anchor)
+ anchor = "        peer_create(look_state.callee, target, look_len(((DeltaProgram *)g_address(p))->f11));"
+ replace(anchor, anchor + "\n        native_start(p, c);")
+ anchor = "            delta_child = 1;\n            look_check(base, p, c, look_state.callee, check, look_state.result);"
+@@ -44,25 +44,14 @@
+         "            if (native_shared) native_shared->work_start = delta_ns();\n"
+         "            look_check(base, p, c, look_state.callee, check, look_state.result);\n"
+         "            native_finish(p, c);")
+-anchor = "        look_check(base, p, c, target, check, &look_state.predecessor);"
+-replace(anchor, "        native_detach();\n" + anchor)
+ anchor = "        look_check(base, p, c, target, check, &look_state.serial);"
+ replace(anchor, """        if (native_shared) {
+             native_shared->demand = delta_ns();
+-            native_ready();
+             int status;
+             pid_t got;
+-            if (getenv("GOOSE_NATIVE_WAIT_EXIT")) {
+-                do { got = waitpid(look_state.pid, &status, 0); } while(got < 0 && errno == EINTR);
+-                if (got != look_state.pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0) abort();
+-            }
+-            relocation_capture("ordered-in", p, c);
++            do { got = waitpid(look_state.pid, &status, 0); } while(got < 0 && errno == EINTR);
++            if (got != look_state.pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0) abort();
+             native_publish(p, c);
+-            if (!getenv("GOOSE_NATIVE_WAIT_EXIT")) {
+-                do { got = waitpid(look_state.pid, &status, 0); } while(got < 0 && errno == EINTR);
+-                if (got != look_state.pid || !WIFEXITED(status) || WEXITSTATUS(status) != 0) abort();
+-            }
+-            relocation_capture("adopted", p, c);
+             native_close();
+             peer_complete();
+             munmap(look_state.result, sizeof(LookWork));
+--- a/sparse.c
++++ b/sparse.c
+@@ -1,7 +1,7 @@
+ /* Linux scratch probe. Save original pages only on a worker's first write. */
+ #include <signal.h>
+ 
+-enum { SPARSE_CAP = 16 * 1024 * 1024, SPARSE_DIRTY = 32768, SPARSE_WIDTH = 512 };
++enum { SPARSE_CAP = 16 * 1024 * 1024, SPARSE_DIRTY = 8192, SPARSE_WIDTH = 512 };
+ enum { SPARSE_GUARD, SPARSE_ROWS, SPARSE_CACHE, SPARSE_TAIL };
+ static const uint8_t sparse_policy[DELTA_TABLES] = {
+     [T_P_nodes]=1,[T_P_types]=1,[T_P_symbols]=1,[T_P_node_extras]=1,
+@@ -31,7 +31,7 @@
+ typedef struct {
+     uint64_t launch, protection_start, work_start, work_end, pack_end, demand;
+     int64_t edge[4];
+-    size_t bytes, dirty_pages, changed_rows, faults;
++    size_t bytes, dirty_pages, changed_rows;
+     int64_t aliases, shared_effects;
+     DeltaProgram p;
+     DeltaChecker c;
+@@ -43,10 +43,9 @@
+ static DeltaProgram sparse_p;
+ static DeltaChecker sparse_c;
+ static SparseExchange *native_shared;
+-static size_t native_page, native_granule;
+-static int native_signals[2];
++static size_t native_page;
+ static uint8_t *sparse_saved;
+-static volatile sig_atomic_t sparse_dirty, sparse_faults;
++static volatile sig_atomic_t sparse_dirty;
+ static struct sigaction sparse_previous;
+ 
+ static void sparse_fail(const char *message, int line) {
+@@ -75,11 +74,6 @@
+     long page = sysconf(_SC_PAGESIZE);
+     SPARSE_REQUIRE(page > 0 && (page & (page - 1)) == 0);
+     native_page = (size_t)page;
+-    const char *grain = getenv("GOOSE_NATIVE_GRANULE");
+-    native_granule = grain ? (size_t)strtoul(grain, NULL, 10) : 1;
+-    SPARSE_REQUIRE(native_granule && native_granule <= 64 &&
+-                   (native_granule & (native_granule-1)) == 0);
+-    SPARSE_REQUIRE(pipe(native_signals) == 0);
+     for (size_t i = 0; i < DELTA_TABLES; i++) {
+         GArray a = sparse_array(p, c, i);
+         SPARSE_REQUIRE(a.region && a.len >= 0 && !a.region->free_mode);
+@@ -102,19 +96,11 @@
+         if (page < table->first || page >= table->limit) continue;
+         size_t index = (page - table->first) / native_page;
+         if (table->pages[index] || sparse_dirty >= SPARSE_DIRTY) _exit(79);
+-        size_t first = index & ~(native_granule-1);
+-        size_t limit = first + native_granule;
+-        size_t table_pages = (table->limit - table->first) / native_page;
+-        if (limit > table_pages) limit = table_pages;
+-        if ((size_t)sparse_dirty + limit-first > SPARSE_DIRTY) _exit(79);
+-        for (size_t j=first; j<limit; ++j) if (table->pages[j]) _exit(79);
+-        uintptr_t address = table->first + first * native_page;
+-        size_t bytes = (limit-first) * native_page;
+-        /* Capture neighboring pages while they are still read-only. */
+-        memcpy(sparse_saved + (size_t)sparse_dirty * native_page,(void *)address,bytes);
+-        for (size_t j=first;j<limit;++j) table->pages[j]=(uint32_t)++sparse_dirty;
+-        sparse_faults++;
+-        if (mprotect((void *)address,bytes,PROT_READ | PROT_WRITE) != 0) _exit(80);
++        uint8_t *old = sparse_saved + (size_t)sparse_dirty * native_page;
++        /* The protected page remains readable until the copy is complete. */
++        memcpy(old, (void *)page, native_page);
++        table->pages[index] = (uint32_t)++sparse_dirty;
++        if (mprotect((void *)page, native_page, PROT_READ | PROT_WRITE) != 0) _exit(80);
+         return;
+     }
+     if ((sparse_previous.sa_flags & SA_SIGINFO) && sparse_previous.sa_sigaction) {
+@@ -126,7 +112,6 @@
+ 
+ static void native_track(void) {
+     if (!native_shared) return;
+-    close(native_signals[0]);
+     native_shared->protection_start = delta_ns();
+     sparse_saved = mmap(NULL, SPARSE_DIRTY * native_page, PROT_READ | PROT_WRITE,
+                         MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+@@ -229,11 +214,7 @@
+         }
+     }
+     native_shared->dirty_pages = (size_t)sparse_dirty;
+-    native_shared->faults = (size_t)sparse_faults;
+     native_shared->pack_end = delta_ns();
+-    uint8_t ready=1;
+-    if (write(native_signals[1], &ready, 1)!=1) _exit(82);
+-    close(native_signals[1]);
+ }
+ 
+ static void native_note_call(GRef p_ref, GRef c_ref, int64_t node, int64_t target) {
+@@ -253,16 +234,6 @@
+     native_shared->edge[3] = c->C_need_path;
+ }
+ 
+-static void native_detach(void) {
+-    if (native_shared) close(native_signals[1]);
+-}
+-static void native_ready(void) {
+-    uint8_t ready=0;
+-    ssize_t n;
+-    do { n=read(native_signals[0],&ready,1); } while(n<0 && errno==EINTR);
+-    close(native_signals[0]);
+-    SPARSE_REQUIRE(n==1 && ready==1);
+-}
+ static void native_close(void) {
+     munmap(native_shared, sizeof *native_shared);
+     native_shared = NULL;
+--- a/merge.c
++++ b/merge.c
+@@ -422,14 +422,14 @@
+     m.c->C_eff_fn0=-1; m.c->C_eff_fn1=-1;
+     m.c->C_flow_clock=native_shared->c.C_flow_clock+m.flow_offset;
+     free(m.type_map); free(m.effect_map);
+-    fprintf(stderr,"NATIVE_PUBLICATION %zu %zu %zu %zu %" PRId64 " %" PRId64
++    fprintf(stderr,"NATIVE_PUBLICATION %zu %zu %zu %" PRId64 " %" PRId64
+             " %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64
+-            " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
+-            native_shared->bytes,native_shared->dirty_pages,native_shared->faults,native_shared->changed_rows,
++            " %" PRIu64 " %" PRIu64 "\n",
++            native_shared->bytes,native_shared->dirty_pages,native_shared->changed_rows,
+             native_shared->aliases,native_shared->shared_effects,
+             native_shared->protection_start-native_shared->launch,
+             native_shared->work_start-native_shared->protection_start,
+             native_shared->work_end-native_shared->work_start,
+             native_shared->pack_end-native_shared->work_end,
+-            start-native_shared->demand,rows-start,indexed-rows,start-native_shared->pack_end);
+-}
++            start-native_shared->demand,rows-start,indexed-rows);
++}

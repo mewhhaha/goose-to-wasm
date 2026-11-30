@@ -188,3 +188,9 @@ The [ordered publication experiment](ordered-publication/README.md)
 installs the overlapping worker's typed result at the ordered demand
 and skips the coordinator check. Checker state and emitted outputs
 matched. Full snapshot capture and planning added substantial overhead.
+
+The [native publication experiment](native-publication/README.md)
+replaced the snapshots and planner with a changed-row journal and native
+relocation. It reproduced the checked output and still increased Blot2's
+cold wall time. The coordinator reached the call before the worker could
+finish checking and preparing the result.
