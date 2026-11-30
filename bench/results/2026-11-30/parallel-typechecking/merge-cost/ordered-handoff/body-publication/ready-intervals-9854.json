@@ -1,0 +1,436 @@
+{
+  "ready": {
+    "eligible": 50,
+    "hypothetical_saved_ns": 2266676,
+    "included_bodies": 71,
+    "chosen": [
+      {
+        "function": 93056,
+        "token": 166708,
+        "begin_ns": 52806628565604,
+        "end_ns": 52806628633754,
+        "bodies": 3,
+        "producer": "coordinator",
+        "ready_ns": 52806597847498,
+        "hypothetical_saved_ns": 68150
+      },
+      {
+        "function": 1020712,
+        "token": 1728290,
+        "begin_ns": 52806633297713,
+        "end_ns": 52806633338033,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806623683966,
+        "hypothetical_saved_ns": 40320
+      },
+      {
+        "function": 1020802,
+        "token": 1728431,
+        "begin_ns": 52806633390272,
+        "end_ns": 52806633627041,
+        "bodies": 5,
+        "producer": "first worker",
+        "ready_ns": 52806629896045,
+        "hypothetical_saved_ns": 236769
+      },
+      {
+        "function": 1021135,
+        "token": 1728987,
+        "begin_ns": 52806633647741,
+        "end_ns": 52806633937199,
+        "bodies": 11,
+        "producer": "first worker",
+        "ready_ns": 52806627642200,
+        "hypothetical_saved_ns": 289458
+      },
+      {
+        "function": 363536,
+        "token": 630203,
+        "begin_ns": 52806638666987,
+        "end_ns": 52806638935095,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806630955808,
+        "hypothetical_saved_ns": 268108
+      },
+      {
+        "function": 348143,
+        "token": 603162,
+        "begin_ns": 52806641312010,
+        "end_ns": 52806641318660,
+        "bodies": 1,
+        "producer": "coordinator",
+        "ready_ns": 52806583839471,
+        "hypothetical_saved_ns": 6650
+      },
+      {
+        "function": 349360,
+        "token": 605235,
+        "begin_ns": 52806641412769,
+        "end_ns": 52806641468759,
+        "bodies": 2,
+        "producer": "coordinator",
+        "ready_ns": 52806583735982,
+        "hypothetical_saved_ns": 55990
+      },
+      {
+        "function": 349545,
+        "token": 605573,
+        "begin_ns": 52806641510338,
+        "end_ns": 52806641592578,
+        "bodies": 4,
+        "producer": "coordinator",
+        "ready_ns": 52806583952830,
+        "hypothetical_saved_ns": 82240
+      },
+      {
+        "function": 349343,
+        "token": 605204,
+        "begin_ns": 52806641728597,
+        "end_ns": 52806641736627,
+        "bodies": 1,
+        "producer": "coordinator",
+        "ready_ns": 52806583841701,
+        "hypothetical_saved_ns": 8030
+      },
+      {
+        "function": 349585,
+        "token": 605650,
+        "begin_ns": 52806641741707,
+        "end_ns": 52806641818566,
+        "bodies": 2,
+        "producer": "coordinator",
+        "ready_ns": 52806584124579,
+        "hypothetical_saved_ns": 76859
+      },
+      {
+        "function": 361029,
+        "token": 625797,
+        "begin_ns": 52806661883213,
+        "end_ns": 52806661914783,
+        "bodies": 3,
+        "producer": "first worker",
+        "ready_ns": 52806622693583,
+        "hypothetical_saved_ns": 31570
+      },
+      {
+        "function": 361548,
+        "token": 626738,
+        "begin_ns": 52806673942973,
+        "end_ns": 52806673986653,
+        "bodies": 2,
+        "producer": "first worker",
+        "ready_ns": 52806622830772,
+        "hypothetical_saved_ns": 43680
+      },
+      {
+        "function": 362578,
+        "token": 628619,
+        "begin_ns": 52806674213351,
+        "end_ns": 52806674524889,
+        "bodies": 12,
+        "producer": "first worker",
+        "ready_ns": 52806623286829,
+        "hypothetical_saved_ns": 311538
+      },
+      {
+        "function": 441427,
+        "token": 760710,
+        "begin_ns": 52806688874904,
+        "end_ns": 52806688883264,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806618497881,
+        "hypothetical_saved_ns": 8360
+      },
+      {
+        "function": 441616,
+        "token": 761040,
+        "begin_ns": 52806694255328,
+        "end_ns": 52806694354207,
+        "bodies": 2,
+        "producer": "first worker",
+        "ready_ns": 52806618666500,
+        "hypothetical_saved_ns": 98879
+      },
+      {
+        "function": 13395,
+        "token": 23266,
+        "begin_ns": 52806697766545,
+        "end_ns": 52806697811304,
+        "bodies": 2,
+        "producer": "coordinator",
+        "ready_ns": 52806584625116,
+        "hypothetical_saved_ns": 44759
+      },
+      {
+        "function": 349620,
+        "token": 605715,
+        "begin_ns": 52806697822254,
+        "end_ns": 52806697967783,
+        "bodies": 7,
+        "producer": "coordinator",
+        "ready_ns": 52806584126689,
+        "hypothetical_saved_ns": 145529
+      },
+      {
+        "function": 441641,
+        "token": 761087,
+        "begin_ns": 52806707421930,
+        "end_ns": 52806707456580,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806622266386,
+        "hypothetical_saved_ns": 34650
+      },
+      {
+        "function": 349789,
+        "token": 606029,
+        "begin_ns": 52806723851312,
+        "end_ns": 52806724166599,
+        "bodies": 7,
+        "producer": "coordinator",
+        "ready_ns": 52806584686946,
+        "hypothetical_saved_ns": 315287
+      },
+      {
+        "function": 441100,
+        "token": 760138,
+        "begin_ns": 52806728742889,
+        "end_ns": 52806728750759,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806622294626,
+        "hypothetical_saved_ns": 7870
+      },
+      {
+        "function": 441720,
+        "token": 761243,
+        "begin_ns": 52806861497397,
+        "end_ns": 52806861589377,
+        "bodies": 2,
+        "producer": "first worker",
+        "ready_ns": 52806622346775,
+        "hypothetical_saved_ns": 91980
+      }
+    ]
+  },
+  "with_waits": {
+    "eligible": 50,
+    "hypothetical_saved_ns": 2266676,
+    "included_bodies": 71,
+    "chosen": [
+      {
+        "function": 93056,
+        "token": 166708,
+        "begin_ns": 52806628565604,
+        "end_ns": 52806628633754,
+        "bodies": 3,
+        "producer": "coordinator",
+        "ready_ns": 52806597847498,
+        "hypothetical_saved_ns": 68150
+      },
+      {
+        "function": 1020712,
+        "token": 1728290,
+        "begin_ns": 52806633297713,
+        "end_ns": 52806633338033,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806623683966,
+        "hypothetical_saved_ns": 40320
+      },
+      {
+        "function": 1020802,
+        "token": 1728431,
+        "begin_ns": 52806633390272,
+        "end_ns": 52806633627041,
+        "bodies": 5,
+        "producer": "first worker",
+        "ready_ns": 52806629896045,
+        "hypothetical_saved_ns": 236769
+      },
+      {
+        "function": 1021135,
+        "token": 1728987,
+        "begin_ns": 52806633647741,
+        "end_ns": 52806633937199,
+        "bodies": 11,
+        "producer": "first worker",
+        "ready_ns": 52806627642200,
+        "hypothetical_saved_ns": 289458
+      },
+      {
+        "function": 363536,
+        "token": 630203,
+        "begin_ns": 52806638666987,
+        "end_ns": 52806638935095,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806630955808,
+        "hypothetical_saved_ns": 268108
+      },
+      {
+        "function": 348143,
+        "token": 603162,
+        "begin_ns": 52806641312010,
+        "end_ns": 52806641318660,
+        "bodies": 1,
+        "producer": "coordinator",
+        "ready_ns": 52806583839471,
+        "hypothetical_saved_ns": 6650
+      },
+      {
+        "function": 349360,
+        "token": 605235,
+        "begin_ns": 52806641412769,
+        "end_ns": 52806641468759,
+        "bodies": 2,
+        "producer": "coordinator",
+        "ready_ns": 52806583735982,
+        "hypothetical_saved_ns": 55990
+      },
+      {
+        "function": 349545,
+        "token": 605573,
+        "begin_ns": 52806641510338,
+        "end_ns": 52806641592578,
+        "bodies": 4,
+        "producer": "coordinator",
+        "ready_ns": 52806583952830,
+        "hypothetical_saved_ns": 82240
+      },
+      {
+        "function": 349343,
+        "token": 605204,
+        "begin_ns": 52806641728597,
+        "end_ns": 52806641736627,
+        "bodies": 1,
+        "producer": "coordinator",
+        "ready_ns": 52806583841701,
+        "hypothetical_saved_ns": 8030
+      },
+      {
+        "function": 349585,
+        "token": 605650,
+        "begin_ns": 52806641741707,
+        "end_ns": 52806641818566,
+        "bodies": 2,
+        "producer": "coordinator",
+        "ready_ns": 52806584124579,
+        "hypothetical_saved_ns": 76859
+      },
+      {
+        "function": 361029,
+        "token": 625797,
+        "begin_ns": 52806661883213,
+        "end_ns": 52806661914783,
+        "bodies": 3,
+        "producer": "first worker",
+        "ready_ns": 52806622693583,
+        "hypothetical_saved_ns": 31570
+      },
+      {
+        "function": 361548,
+        "token": 626738,
+        "begin_ns": 52806673942973,
+        "end_ns": 52806673986653,
+        "bodies": 2,
+        "producer": "first worker",
+        "ready_ns": 52806622830772,
+        "hypothetical_saved_ns": 43680
+      },
+      {
+        "function": 362578,
+        "token": 628619,
+        "begin_ns": 52806674213351,
+        "end_ns": 52806674524889,
+        "bodies": 12,
+        "producer": "first worker",
+        "ready_ns": 52806623286829,
+        "hypothetical_saved_ns": 311538
+      },
+      {
+        "function": 441427,
+        "token": 760710,
+        "begin_ns": 52806688874904,
+        "end_ns": 52806688883264,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806618497881,
+        "hypothetical_saved_ns": 8360
+      },
+      {
+        "function": 441616,
+        "token": 761040,
+        "begin_ns": 52806694255328,
+        "end_ns": 52806694354207,
+        "bodies": 2,
+        "producer": "first worker",
+        "ready_ns": 52806618666500,
+        "hypothetical_saved_ns": 98879
+      },
+      {
+        "function": 13395,
+        "token": 23266,
+        "begin_ns": 52806697766545,
+        "end_ns": 52806697811304,
+        "bodies": 2,
+        "producer": "coordinator",
+        "ready_ns": 52806584625116,
+        "hypothetical_saved_ns": 44759
+      },
+      {
+        "function": 349620,
+        "token": 605715,
+        "begin_ns": 52806697822254,
+        "end_ns": 52806697967783,
+        "bodies": 7,
+        "producer": "coordinator",
+        "ready_ns": 52806584126689,
+        "hypothetical_saved_ns": 145529
+      },
+      {
+        "function": 441641,
+        "token": 761087,
+        "begin_ns": 52806707421930,
+        "end_ns": 52806707456580,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806622266386,
+        "hypothetical_saved_ns": 34650
+      },
+      {
+        "function": 349789,
+        "token": 606029,
+        "begin_ns": 52806723851312,
+        "end_ns": 52806724166599,
+        "bodies": 7,
+        "producer": "coordinator",
+        "ready_ns": 52806584686946,
+        "hypothetical_saved_ns": 315287
+      },
+      {
+        "function": 441100,
+        "token": 760138,
+        "begin_ns": 52806728742889,
+        "end_ns": 52806728750759,
+        "bodies": 1,
+        "producer": "first worker",
+        "ready_ns": 52806622294626,
+        "hypothetical_saved_ns": 7870
+      },
+      {
+        "function": 441720,
+        "token": 761243,
+        "begin_ns": 52806861497397,
+        "end_ns": 52806861589377,
+        "bodies": 2,
+        "producer": "first worker",
+        "ready_ns": 52806622346775,
+        "hypothetical_saved_ns": 91980
+      }
+    ]
+  }
+}

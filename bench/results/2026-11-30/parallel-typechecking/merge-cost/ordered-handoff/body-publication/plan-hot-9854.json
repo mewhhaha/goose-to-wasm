@@ -1,0 +1,68 @@
+{
+  "tables": [
+    {
+      "name": "T_P_nodes",
+      "table": 4,
+      "pages": 20408,
+      "first": 3768,
+      "second": 3559,
+      "common": 998,
+      "copied": 6329,
+      "ordered_writes": 4850,
+      "overlapping_writes": 1395
+    },
+    {
+      "name": "T_P_types",
+      "table": 5,
+      "pages": 1266,
+      "first": 642,
+      "second": 678,
+      "common": 407,
+      "copied": 913,
+      "ordered_writes": 153,
+      "overlapping_writes": 123
+    },
+    {
+      "name": "T_P_symbols",
+      "table": 10,
+      "pages": 2249,
+      "first": 767,
+      "second": 1193,
+      "common": 585,
+      "copied": 1375,
+      "ordered_writes": 18,
+      "overlapping_writes": 17
+    },
+    {
+      "name": "T_C_effect_lists",
+      "table": 37,
+      "pages": 6376,
+      "first": 745,
+      "second": 738,
+      "common": 157,
+      "copied": 1326,
+      "ordered_writes": 655,
+      "overlapping_writes": 267
+    },
+    {
+      "name": "T_C_node_nonnegative",
+      "table": 55,
+      "pages": 2551,
+      "first": 371,
+      "second": 307,
+      "common": 91,
+      "copied": 587,
+      "ordered_writes": 713,
+      "overlapping_writes": 270
+    }
+  ],
+  "totals": {
+    "pages": 32850,
+    "first": 6293,
+    "second": 6475,
+    "common": 2238,
+    "copied": 10530,
+    "ordered_writes": 6389,
+    "overlapping_writes": 2072
+  }
+}

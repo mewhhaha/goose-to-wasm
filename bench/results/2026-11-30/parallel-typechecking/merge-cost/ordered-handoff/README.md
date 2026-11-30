@@ -112,6 +112,10 @@ The [two-worker launch image](dual-snapshot/README.md) shares the
 input page copy across both checkpoints and verifies the expansion
 budget and checker tables at each join.
 
+The [packet work experiment](body-publication/README.md) removes
+four coordinator-rebuilt indexes from the worker packets and
+tests encoding the main node table in parallel.
+
 ## Reproduce
 
 Start with the [parallel worker-copy compiler and runner](../worker-pages/README.md#reproduce).
