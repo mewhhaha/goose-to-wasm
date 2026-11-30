@@ -1,0 +1,501 @@
+{
+  "binary": {
+    "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+    "default": "42b7930988cfaf22b6731dd709782841f6435da89c5371b87a7dfe9c66222b96",
+    "fine": "d3d5f7d2a52efa88911bb5f02ff99e1e224228eeb2055c02b3cb37140886f6fe",
+    "weighted": "4c4fcc292f720637859bbe54cf4aabc344b9c1450777e55944962e1ab646dae7"
+  },
+  "host": "df3331108f4954ff9c586f282762611a709f749fb623aa125dbc6c5c48abfcef",
+  "checks": [
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "default",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "default",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "default",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "fine",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "fine",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "fine",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "weighted",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "weighted",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "weighted",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "default",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "default",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "default",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "fine",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "fine",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "fine",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "weighted",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "weighted",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "weighted",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "checked-ir",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "10324478ceab464bd0f5d45534ee468a306d9aac81dc035d4d65a76de77ef612",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "default",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "10324478ceab464bd0f5d45534ee468a306d9aac81dc035d4d65a76de77ef612",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "checked-ir",
+      "label": "fine",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "10324478ceab464bd0f5d45534ee468a306d9aac81dc035d4d65a76de77ef612",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "checked-ir",
+      "label": "weighted",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "10324478ceab464bd0f5d45534ee468a306d9aac81dc035d4d65a76de77ef612",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": []
+    },
+    {
+      "case": "item.f31()",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "35d9bc46614ca98d4643aab7ca860993fa2c719601b1d13e6451fb32af8e6f44",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "default",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "35d9bc46614ca98d4643aab7ca860993fa2c719601b1d13e6451fb32af8e6f44",
+      "instrumentation": []
+    },
+    {
+      "case": "item.f31()",
+      "label": "fine",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "35d9bc46614ca98d4643aab7ca860993fa2c719601b1d13e6451fb32af8e6f44",
+      "instrumentation": []
+    },
+    {
+      "case": "item.f31()",
+      "label": "weighted",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "35d9bc46614ca98d4643aab7ca860993fa2c719601b1d13e6451fb32af8e6f44",
+      "instrumentation": []
+    },
+    {
+      "case": "item.f33",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "047914e795bc1dac9239ee12ed64e753392ae18526b0a7d1551c0db37d1ea198",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "default",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "047914e795bc1dac9239ee12ed64e753392ae18526b0a7d1551c0db37d1ea198",
+      "instrumentation": []
+    },
+    {
+      "case": "item.f33",
+      "label": "fine",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "047914e795bc1dac9239ee12ed64e753392ae18526b0a7d1551c0db37d1ea198",
+      "instrumentation": []
+    },
+    {
+      "case": "item.f33",
+      "label": "weighted",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "047914e795bc1dac9239ee12ed64e753392ae18526b0a7d1551c0db37d1ea198",
+      "instrumentation": []
+    },
+    {
+      "case": "Blot2",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "default",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "default",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": []
+    },
+    {
+      "case": "Blot2",
+      "label": "fine",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "fine",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": []
+    },
+    {
+      "case": "Blot2",
+      "label": "weighted",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "weighted",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": []
+    }
+  ]
+}

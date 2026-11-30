@@ -1,0 +1,166 @@
+{
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/chunking-probe/goosew",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--jobs",
+    "8",
+    "-O0",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000"
+  ],
+  "compiler_sha256": "88ff17f32cc842a5b316b912ccde29ea983dd7e3aaaf0ba800ac2f0d3a686b27",
+  "start_load": [
+    1.173828125,
+    0.92333984375,
+    2.03125
+  ],
+  "end_load": [
+    1.7392578125,
+    1.11083984375,
+    2.02685546875
+  ],
+  "summary": {
+    "default": {
+      "member_sites": {
+        "planning_ms": 1.8394,
+        "dispatch_ms": 1.7055,
+        "sum_bucket_ms": 12.7748,
+        "max_bucket_ms": 0.9138,
+        "ideal_ms": 1.5969,
+        "scanned": 636966,
+        "rejected": 0,
+        "sites": 16743,
+        "buckets": 32
+      },
+      "whole_bodies": {
+        "planning_ms": 0.4435,
+        "dispatch_ms": 0.0313,
+        "sum_bucket_ms": 0.147,
+        "max_bucket_ms": 0.0119,
+        "ideal_ms": 0.0184,
+        "scanned": 505,
+        "rejected": 103,
+        "sites": 0,
+        "buckets": 32
+      }
+    },
+    "coarse": {
+      "member_sites": {
+        "planning_ms": 1.8323,
+        "dispatch_ms": 1.7902,
+        "sum_bucket_ms": 11.2496,
+        "max_bucket_ms": 1.7798,
+        "ideal_ms": 1.7798,
+        "scanned": 636966,
+        "rejected": 0,
+        "sites": 16743,
+        "buckets": 8
+      },
+      "whole_bodies": {
+        "planning_ms": 0.4409,
+        "dispatch_ms": 0.0328,
+        "sum_bucket_ms": 0.1122,
+        "max_bucket_ms": 0.0206,
+        "ideal_ms": 0.0206,
+        "scanned": 505,
+        "rejected": 103,
+        "sites": 0,
+        "buckets": 8
+      }
+    },
+    "fine": {
+      "member_sites": {
+        "planning_ms": 1.8334,
+        "dispatch_ms": 1.6676,
+        "sum_bucket_ms": 12.9663,
+        "max_bucket_ms": 0.4315,
+        "ideal_ms": 1.6208,
+        "scanned": 636966,
+        "rejected": 0,
+        "sites": 16743,
+        "buckets": 128
+      },
+      "whole_bodies": {
+        "planning_ms": 0.4745,
+        "dispatch_ms": 0.034,
+        "sum_bucket_ms": 0.1612,
+        "max_bucket_ms": 0.0095,
+        "ideal_ms": 0.0202,
+        "scanned": 505,
+        "rejected": 103,
+        "sites": 0,
+        "buckets": 110
+      }
+    },
+    "weighted": {
+      "member_sites": {
+        "planning_ms": 1.9083,
+        "dispatch_ms": 1.7011,
+        "sum_bucket_ms": 12.717,
+        "max_bucket_ms": 0.5651,
+        "ideal_ms": 1.5896,
+        "scanned": 636966,
+        "rejected": 0,
+        "sites": 16743,
+        "buckets": 32
+      },
+      "whole_bodies": {
+        "planning_ms": 0.5099,
+        "dispatch_ms": 0.0319,
+        "sum_bucket_ms": 0.1527,
+        "max_bucket_ms": 0.0129,
+        "ideal_ms": 0.0191,
+        "scanned": 505,
+        "rejected": 103,
+        "sites": 0,
+        "buckets": 32
+      }
+    },
+    "serial": {
+      "member_sites": {
+        "planning_ms": 1.8126,
+        "dispatch_ms": 4.7083,
+        "sum_bucket_ms": 4.7075,
+        "max_bucket_ms": 0.3087,
+        "ideal_ms": 4.7075,
+        "scanned": 636966,
+        "rejected": 0,
+        "sites": 16743,
+        "buckets": 32
+      },
+      "whole_bodies": {
+        "planning_ms": 0.4659,
+        "dispatch_ms": 0.058,
+        "sum_bucket_ms": 0.0574,
+        "max_bucket_ms": 0.0055,
+        "ideal_ms": 0.0574,
+        "scanned": 505,
+        "rejected": 103,
+        "sites": 0,
+        "buckets": 32
+      }
+    }
+  },
+  "failure_kinds": {
+    "20": 26,
+    "17": 8,
+    "19": 42,
+    "11": 18,
+    "45": 1,
+    "12": 7,
+    "36": 1
+  },
+  "rejection_totals": {
+    "no_tentative_nodes": 40,
+    "rolled_back_nodes": 111
+  }
+}

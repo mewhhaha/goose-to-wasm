@@ -134,3 +134,7 @@ The earlier measured body graph estimated at most 224 ms of eight-worker
 savings under ideal scheduling. That is an upper bound for the measured
 256 ms body workload. Real coordination, copying, and serial work reduce the
 gain. The continuation scheduler was designed and remains unimplemented.
+
+The [chunking follow-up](chunking/README.md) measured coarse, fine, and
+weighted buckets. The current worker passes have about 0.12 ms of
+scheduling headroom at their measured bucket costs.
