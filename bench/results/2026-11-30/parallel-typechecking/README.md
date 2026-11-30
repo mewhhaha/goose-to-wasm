@@ -225,3 +225,9 @@ The [live node installation trial](live-node-installation/README.md)
 reconstructs the entire checked node table directly from the live maps
 and compact packet. It compares the table with ordered checking at
 three job counts and measures the cost of the trial and its validation.
+
+The [native checker installation](native-state-installation/README.md)
+extends the node handoff to the durable checker state and skips 909
+body checks in the ordered call. Checked IR, Wasm64, and warnings match
+at one, four, and eight jobs. Incremental index updates reduce the join
+cost. The paired cold runs still favor ordinary checking.
