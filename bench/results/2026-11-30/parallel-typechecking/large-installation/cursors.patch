@@ -1,0 +1,12 @@
+--- a/analyze-ownership.py
++++ b/analyze-ownership.py
+@@ -13,6 +13,9 @@
+     "Program.nodes", "Program.types", "Program.symbols", "Checker.scopes",
+     "Program.tokens", "Program.text", "Checker.effects", "Checker.need_frames",
+     "Checker.specializations", "Checker.bindings", "Checker.operation_functions",
++    "Checker.roots", "Checker.return_roots", "Checker.variables", "Checker.integer_work",
++    "Checker.binding_work", "Checker.interval_work", "Checker.syntax_nodes", "Checker.environments",
++    "Program.node_extras", "Checker.need_edges", "Checker.flow_clock",
+ )
+ 
+ 

@@ -1,0 +1,625 @@
+{
+  "conflicts": {},
+  "aliases": {
+    "Program.nodes": 1753,
+    "Program.types": 24,
+    "Program.symbols": 66,
+    "Checker.scopes": 493,
+    "Program.tokens": 237,
+    "Program.text": 5858,
+    "Checker.effects": 0,
+    "Checker.need_frames": 50,
+    "Checker.specializations": 2,
+    "Checker.bindings": 2,
+    "Checker.operation_functions": 7,
+    "Checker.roots": 47,
+    "Checker.return_roots": 45,
+    "Checker.variables": 47,
+    "Checker.integer_work": 1420,
+    "Checker.binding_work": 11,
+    "Checker.interval_work": 24,
+    "Checker.syntax_nodes": 0,
+    "Checker.environments": 0,
+    "Program.node_extras": 67,
+    "Checker.need_edges": 33,
+    "Checker.flow_clock": 1068
+  },
+  "reused_edges": 44,
+  "state": {
+    "Program.text": {
+      "rows": 7544945,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.messages": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.sources": {
+      "rows": 172,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.tokens": {
+      "rows": 1766584,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.nodes": {
+      "rows": 1341126,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.types": {
+      "rows": 32056,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.node_extra_slots": {
+      "rows": 4096,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.node_extra_direct": {
+      "rows": 2079298,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.node_extras": {
+      "rows": 33550,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.token_columns": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.symbols": {
+      "rows": 92210,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.diagnostics": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.warnings": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.type_properties": {
+      "projected": 0,
+      "ordered": 256435
+    },
+    "Program.builtin_symbols": {
+      "rows": 41,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.type_buckets": {
+      "rows": 32768,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.type_links": {
+      "rows": 32056,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.type_scan_marks": {
+      "projected": 0,
+      "ordered": 32056
+    },
+    "Program.type_holds": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.enum_fixed_cache": {
+      "projected": 0,
+      "ordered": 823401
+    },
+    "Program.inline_sites": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.instantiation_stack": {
+      "rows": 17,
+      "different": 3,
+      "fields": {},
+      "first": [
+        0,
+        1,
+        2
+      ]
+    },
+    "Program.region_profile": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.ident_table": {
+      "rows": 32768,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.cache_probes": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Program.cache_probe_text": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.backedges": {
+      "rows": 1231215,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.field_layouts": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.field_index": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.field_sites": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.scopes": {
+      "rows": 83580,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.variables": {
+      "rows": 58434,
+      "different": 9635,
+      "fields": {
+        "born": 9635,
+        "seen": 58
+      },
+      "first": [
+        48799,
+        48800,
+        48801,
+        48802,
+        48803
+      ]
+    },
+    "Checker.variable_lookup": {
+      "rows": 92210,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.roots": {
+      "rows": 47677,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.root_nodes": {
+      "rows": 1340889,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.root_symbols": {
+      "rows": 92193,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.effects": {
+      "rows": 58579,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.effect_lists": {
+      "rows": 1325338,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.effect_table": {
+      "rows": 4096,
+      "different": 624,
+      "fields": {},
+      "first": [
+        2,
+        13,
+        14,
+        20,
+        21
+      ]
+    },
+    "Checker.name_table": {
+      "rows": 32768,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.link_scopes": {
+      "rows": 92165,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.name_hashes": {
+      "rows": 92165,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.linked": {
+      "rows": 24454,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.environments": {
+      "rows": 54,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.environment_heads": {
+      "rows": 1228462,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.outer_exits": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.syntax_nodes": {
+      "rows": 73263,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.syntax_lookup": {
+      "rows": 1340769,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.syntax_work": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.reparse_body_tok": {
+      "rows": 1056649,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.reparse_body_node": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.reparse_nodes": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.reparse_extra_slots": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.reparse_extra_direct": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.reparse_extras": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.node_nonnegative": {
+      "rows": 1341118,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.return_roots": {
+      "rows": 4483,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.return_root_lists": {
+      "rows": 1314253,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.specializations": {
+      "rows": 1876,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.specialization_rows": {
+      "rows": 1301828,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.spec_hash_table": {
+      "rows": 4096,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.bindings": {
+      "rows": 2936,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.choice_args": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.needs": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.need_frames": {
+      "rows": 4469,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.need_edges": {
+      "rows": 41292,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.contextual_floats": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.contextual_lookup": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.checking": {
+      "rows": 60,
+      "different": 29,
+      "fields": {},
+      "first": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "Checker.loop_stack": {
+      "rows": 13,
+      "different": 8,
+      "fields": {},
+      "first": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "Checker.integer_work": {
+      "projected": 215964,
+      "ordered": 327573
+    },
+    "Checker.binding_work": {
+      "projected": 12402,
+      "ordered": 12806
+    },
+    "Checker.flow_work": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.flow_trail": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.flow_join": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.narrowed_variables": {
+      "rows": 9,
+      "different": 7,
+      "fields": {},
+      "first": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "Checker.outer_flows": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.format_symbols": {
+      "rows": 2,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.operation_functions": {
+      "rows": 81,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.component_symbols": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.exit_work": {
+      "rows": 22,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.interval_work": {
+      "projected": 716,
+      "ordered": 774
+    },
+    "Checker.render_cache": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.render_hooks": {
+      "rows": 13,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.parameter_default_contexts": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.logical_kills": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.literal_uses": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.pointees": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.unreached_marked": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.batch_out": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.batch_index": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.batch_relocs": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.batch_events": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.body_prefix_patches": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    },
+    "Checker.batch_pending_apply": {
+      "rows": 0,
+      "different": 0,
+      "fields": {},
+      "first": []
+    }
+  }
+}

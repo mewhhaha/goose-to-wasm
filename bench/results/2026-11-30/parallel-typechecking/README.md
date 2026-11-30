@@ -205,3 +205,8 @@ The [ownership and compact transfer experiment](owned-publication/README.md)
 reconstructs the larger worker's ordered node and specialization tables
 from branch allocations. It measures the compact packet on the larger
 window. The full larger result has yet to be installed.
+
+The [larger live installation](large-installation/README.md) skips the
+coordinator's `compile` body check and matches checked IR, Wasm64,
+and warnings at one, four and eight jobs. The snapshot planner
+dominates its cold regression.

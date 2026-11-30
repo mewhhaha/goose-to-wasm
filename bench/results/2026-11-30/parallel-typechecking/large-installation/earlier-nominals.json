@@ -1,0 +1,270 @@
+{
+  "instances": [
+    {
+      "spec": 613,
+      "origin": 59758,
+      "declaration": 1071100,
+      "type": 23603,
+      "generic_declarations": [
+        59842,
+        59843
+      ],
+      "earlier_declaration": 1081575,
+      "allocation_owner": [
+        1,
+        107389
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59841": 1
+      }
+    },
+    {
+      "spec": 614,
+      "origin": 59748,
+      "declaration": 1071118,
+      "type": 23604,
+      "generic_declarations": [
+        59842,
+        59843
+      ],
+      "earlier_declaration": 1081593,
+      "allocation_owner": [
+        1,
+        107389
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59841": 1
+      }
+    },
+    {
+      "spec": 616,
+      "origin": 59758,
+      "declaration": 1071175,
+      "type": 23615,
+      "generic_declarations": [
+        59778,
+        59779
+      ],
+      "earlier_declaration": 1081650,
+      "allocation_owner": [
+        1,
+        1071141
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59777": 1
+      }
+    },
+    {
+      "spec": 617,
+      "origin": 59748,
+      "declaration": 1071193,
+      "type": 23616,
+      "generic_declarations": [
+        59778,
+        59779
+      ],
+      "earlier_declaration": 1081668,
+      "allocation_owner": [
+        1,
+        1071141
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59777": 1
+      }
+    },
+    {
+      "spec": 619,
+      "origin": 59758,
+      "declaration": 1071431,
+      "type": 23625,
+      "generic_declarations": [
+        59855,
+        59856
+      ],
+      "earlier_declaration": 1084178,
+      "allocation_owner": [
+        1,
+        107389
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59854": 1
+      }
+    },
+    {
+      "spec": 620,
+      "origin": 59748,
+      "declaration": 1071449,
+      "type": 23626,
+      "generic_declarations": [
+        59855,
+        59856
+      ],
+      "earlier_declaration": 1084196,
+      "allocation_owner": [
+        1,
+        107389
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59854": 1
+      }
+    },
+    {
+      "spec": 622,
+      "origin": 59758,
+      "declaration": 1071640,
+      "type": 23633,
+      "generic_declarations": [
+        59806,
+        59807
+      ],
+      "earlier_declaration": 1084387,
+      "allocation_owner": [
+        1,
+        1071540
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59805": 1
+      }
+    },
+    {
+      "spec": 623,
+      "origin": 59748,
+      "declaration": 1071658,
+      "type": 23634,
+      "generic_declarations": [
+        59806,
+        59807
+      ],
+      "earlier_declaration": 1084405,
+      "allocation_owner": [
+        1,
+        1071540
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59805": 1
+      }
+    },
+    {
+      "spec": 625,
+      "origin": 59758,
+      "declaration": 1071768,
+      "type": 23641,
+      "generic_declarations": [
+        59816,
+        59817
+      ],
+      "earlier_declaration": 1084515,
+      "allocation_owner": [
+        1,
+        1071708
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59815": 1
+      }
+    },
+    {
+      "spec": 626,
+      "origin": 59748,
+      "declaration": 1071786,
+      "type": 23642,
+      "generic_declarations": [
+        59816,
+        59817
+      ],
+      "earlier_declaration": 1084533,
+      "allocation_owner": [
+        1,
+        1071708
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59815": 1
+      }
+    },
+    {
+      "spec": 628,
+      "origin": 59758,
+      "declaration": 1072153,
+      "type": 23649,
+      "generic_declarations": [
+        59791,
+        59792
+      ],
+      "earlier_declaration": 1084901,
+      "allocation_owner": [
+        1,
+        1071540
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59790": 1
+      }
+    },
+    {
+      "spec": 629,
+      "origin": 59748,
+      "declaration": 1072171,
+      "type": 23650,
+      "generic_declarations": [
+        59791,
+        59792
+      ],
+      "earlier_declaration": 1084919,
+      "allocation_owner": [
+        1,
+        1071540
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59790": 1
+      }
+    },
+    {
+      "spec": 631,
+      "origin": 59758,
+      "declaration": 1072572,
+      "type": 23657,
+      "generic_declarations": [
+        59828,
+        59829
+      ],
+      "earlier_declaration": 1092337,
+      "allocation_owner": [
+        1,
+        107569
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59827": 1
+      }
+    },
+    {
+      "spec": 632,
+      "origin": 59748,
+      "declaration": 1072590,
+      "type": 23658,
+      "generic_declarations": [
+        59828,
+        59829
+      ],
+      "earlier_declaration": 1092355,
+      "allocation_owner": [
+        1,
+        107569
+      ],
+      "node_references": 2,
+      "by_function": {
+        "59827": 1
+      }
+    }
+  ]
+}

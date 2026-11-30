@@ -1,0 +1,28 @@
+Mon Nov 30 15:37:59 2026    planner-profile.pstats
+
+         1263322 function calls (1131850 primitive calls) in 1.099 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1347 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    133/1    0.002    0.000    1.101    1.101 {built-in method builtins.exec}
+        1    0.012    0.012    1.101    1.101 project-state.py:1(<module>)
+        1    0.002    0.002    1.029    1.029 project-state.py:451(main)
+        1    0.000    0.000    0.501    0.501 project-state.py:373(merge)
+        1    0.074    0.074    0.321    0.321 publish.py:365(write_patch)
+     2944    0.001    0.000    0.245    0.000 fromnumeric.py:2474(any)
+     3205    0.002    0.000    0.244    0.000 fromnumeric.py:86(_wrapreduction_any_all)
+     3390    0.243    0.000    0.243    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+        1    0.000    0.000    0.193    0.193 project-state.py:65(__init__)
+       14    0.000    0.000    0.111    0.008 __init__.py:1(<module>)
+        1    0.030    0.030    0.105    0.105 project-nodes.py:97(nodes)
+        1    0.047    0.047    0.101    0.101 project-state.py:253(restore_need_edges)
+        1    0.100    0.100    0.100    0.100 project-state.py:189(type_indexes)
+       22    0.047    0.002    0.074    0.003 project-tables.py:52(indexed_map)
+    61348    0.063    0.000    0.071    0.000 memmap.py:358(__getitem__)
+        1    0.000    0.000    0.068    0.068 project-state.py:236(name_indexes)
+        1    0.061    0.061    0.068    0.068 project-tables.py:161(rebuild_names)
+   152/10    0.000    0.000    0.061    0.006 <frozen importlib._bootstrap>:1360(_find_and_load)
+   152/10    0.000    0.000    0.061    0.006 <frozen importlib._bootstrap>:1308(_find_and_load_unlocked)
+   140/10    0.000    0.000    0.060    0.006 <frozen importlib._bootstrap>:914(_load_unlocked)
