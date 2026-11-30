@@ -1,0 +1,3590 @@
+{
+  "all_original_body_ns": 151436943,
+  "planned_body_ns": 90233383,
+  "planned": [
+    {
+      "node": 683912,
+      "ns": 1949938,
+      "name": "emitWithOptions",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/runtime.goose",
+      "line": 477
+    },
+    {
+      "node": 855786,
+      "ns": 1598360,
+      "name": "emitStageRoot",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_persist.goose",
+      "line": 469
+    },
+    {
+      "node": 440144,
+      "ns": 1470400,
+      "name": "update",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/blake3.goose",
+      "line": 116
+    },
+    {
+      "node": 588722,
+      "ns": 1429809,
+      "name": "freezeMode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_snapshot.goose",
+      "line": 193
+    },
+    {
+      "node": 545113,
+      "ns": 1291382,
+      "name": "finish",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 976
+    },
+    {
+      "node": 363384,
+      "ns": 1156373,
+      "name": "osCause",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project.goose",
+      "line": 231
+    },
+    {
+      "node": 781239,
+      "ns": 1078353,
+      "name": "tryEmitBlockedMatmulRowLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 6932
+    },
+    {
+      "node": 325700,
+      "ns": 1058992,
+      "name": "get",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/project_packet_contexts.goose",
+      "line": 35
+    },
+    {
+      "node": 874600,
+      "ns": 1024093,
+      "name": "ownBytes",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_consumer.goose",
+      "line": 46
+    },
+    {
+      "node": 444461,
+      "ns": 1006544,
+      "name": "configure",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/inference_limits.goose",
+      "line": 6
+    },
+    {
+      "node": 13180,
+      "ns": 993463,
+      "name": "unsignedValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/json.goose",
+      "line": 34
+    },
+    {
+      "node": 557619,
+      "ns": 843107,
+      "name": "visit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 1403
+    },
+    {
+      "node": 632173,
+      "ns": 805226,
+      "name": "checkEngine",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_factory.goose",
+      "line": 23
+    },
+    {
+      "node": 843762,
+      "ns": 736814,
+      "name": "tryEmitVectorEscapeLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 3588
+    },
+    {
+      "node": 1002159,
+      "ns": 711535,
+      "name": "freezeOne",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_closure.goose",
+      "line": 127
+    },
+    {
+      "node": 446342,
+      "ns": 688457,
+      "name": "checkModuleBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_module.goose",
+      "line": 37
+    },
+    {
+      "node": 787324,
+      "ns": 681367,
+      "name": "loop_",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 7671
+    },
+    {
+      "node": 1052576,
+      "ns": 655575,
+      "name": "__goose_operationsbxhc",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "line": 40
+    },
+    {
+      "node": 1028193,
+      "ns": 649134,
+      "name": "initOpen",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+      "line": 107
+    },
+    {
+      "node": 835217,
+      "ns": 621547,
+      "name": "tryEmitVectorForLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 2031
+    },
+    {
+      "node": 868727,
+      "ns": 607527,
+      "name": "emitKernelExports",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_kernels.goose",
+      "line": 828
+    },
+    {
+      "node": 6744,
+      "ns": 591776,
+      "name": "error_name",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/error.goose",
+      "line": 344
+    },
+    {
+      "node": 71501,
+      "ns": 542497,
+      "name": "float32",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_numbers.goose",
+      "line": 46
+    },
+    {
+      "node": 1038112,
+      "ns": 540777,
+      "name": "dispatch",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_loop.goose",
+      "line": 18
+    },
+    {
+      "node": 97004,
+      "ns": 525075,
+      "name": "capture",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_assets.goose",
+      "line": 317
+    },
+    {
+      "node": 325417,
+      "ns": 519147,
+      "name": "put",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/project_packet_contexts.goose",
+      "line": 34
+    },
+    {
+      "node": 1005099,
+      "ns": 515247,
+      "name": "validate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_interface_validation.goose",
+      "line": 46
+    },
+    {
+      "node": 772984,
+      "ns": 511507,
+      "name": "tryEmitFastMergeLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 5807
+    },
+    {
+      "node": 747286,
+      "ns": 510636,
+      "name": "tryEmitVec3MaybeLoop4x",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1807
+    },
+    {
+      "node": 548125,
+      "ns": 507945,
+      "name": "lowerOwned",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 1176
+    },
+    {
+      "node": 1491297,
+      "ns": 474005,
+      "name": "run",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_parallel.goose",
+      "line": 60
+    },
+    {
+      "node": 643229,
+      "ns": 465868,
+      "name": "catalogs",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/frozen_core_bounds.goose",
+      "line": 134
+    },
+    {
+      "node": 144679,
+      "ns": 452787,
+      "name": "rewriteChildren",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 2039
+    },
+    {
+      "node": 819555,
+      "ns": 418198,
+      "name": "evaluateStage",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_staging.goose",
+      "line": 473
+    },
+    {
+      "node": 750301,
+      "ns": 414187,
+      "name": "match_",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 2213
+    },
+    {
+      "node": 850823,
+      "ns": 408159,
+      "name": "tryEmitAosF32RecordLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 4756
+    },
+    {
+      "node": 9208,
+      "ns": 400965,
+      "name": "processSingle",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+      "line": 118
+    },
+    {
+      "node": 188378,
+      "ns": 398449,
+      "name": "collectModuleHeaders",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 997
+    },
+    {
+      "node": 645927,
+      "ns": 386767,
+      "name": "executableCatalogs",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/frozen_core_bounds.goose",
+      "line": 200
+    },
+    {
+      "node": 248716,
+      "ns": 382127,
+      "name": "withStatement",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2534
+    },
+    {
+      "node": 838645,
+      "ns": 365447,
+      "name": "tryEmitVectorReductionLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 2750
+    },
+    {
+      "node": 649207,
+      "ns": 356787,
+      "name": "nodes",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/frozen_core_bounds.goose",
+      "line": 299
+    },
+    {
+      "node": 831249,
+      "ns": 336217,
+      "name": "emitVecExpr",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 1272
+    },
+    {
+      "node": 800635,
+      "ns": 335339,
+      "name": "arrayOp",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 620
+    },
+    {
+      "node": 9970,
+      "ns": 334387,
+      "name": "run",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+      "line": 148
+    },
+    {
+      "node": 449758,
+      "ns": 324228,
+      "name": "decodeJob",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose",
+      "line": 27
+    },
+    {
+      "node": 323168,
+      "ns": 323178,
+      "name": "rejectedSource",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5020
+    },
+    {
+      "node": 779495,
+      "ns": 316888,
+      "name": "tryEmitBlockedMatmulKLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 6695
+    },
+    {
+      "node": 888714,
+      "ns": 316758,
+      "name": "sameCoreExpr",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/body_image.goose",
+      "line": 352
+    },
+    {
+      "node": 723252,
+      "ns": 313648,
+      "name": "inlineSmall",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 1743
+    },
+    {
+      "node": 766408,
+      "ns": 307649,
+      "name": "tryEmitAffineUnrollLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 4764
+    },
+    {
+      "node": 634411,
+      "ns": 302339,
+      "name": "publishChecked",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_factory.goose",
+      "line": 149
+    },
+    {
+      "node": 680647,
+      "ns": 302298,
+      "name": "solveObligations",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/emit.goose",
+      "line": 1223
+    },
+    {
+      "node": 596693,
+      "ns": 301788,
+      "name": "prepareUnitNames",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_names.goose",
+      "line": 40
+    },
+    {
+      "node": 323334,
+      "ns": 301758,
+      "name": "rejectNumericSource",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5021
+    },
+    {
+      "node": 833474,
+      "ns": 291598,
+      "name": "tryEmitVectorSpark",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 1629
+    },
+    {
+      "node": 885213,
+      "ns": 289439,
+      "name": "readPersistentCore",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_project.goose",
+      "line": 180
+    },
+    {
+      "node": 580605,
+      "ns": 286780,
+      "name": "scanNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/declaration_dependencies.goose",
+      "line": 78
+    },
+    {
+      "node": 865638,
+      "ns": 285558,
+      "name": "emitUnpackFlatNumeric",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_kernels.goose",
+      "line": 368
+    },
+    {
+      "node": 212710,
+      "ns": 280718,
+      "name": "traitConstImplementationOwned",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1652
+    },
+    {
+      "node": 308587,
+      "ns": 278698,
+      "name": "rebindFieldsBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4536
+    },
+    {
+      "node": 841986,
+      "ns": 274360,
+      "name": "tryEmitVec3MaybeReductionLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 3322
+    },
+    {
+      "node": 1035392,
+      "ns": 273265,
+      "name": "buildPrepared",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_build.goose",
+      "line": 69
+    },
+    {
+      "node": 871746,
+      "ns": 272669,
+      "name": "emitProcessExports",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_kernels.goose",
+      "line": 1312
+    },
+    {
+      "node": 635440,
+      "ns": 271878,
+      "name": "checkEngineSemantic",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_factory.goose",
+      "line": 206
+    },
+    {
+      "node": 651739,
+      "ns": 269899,
+      "name": "validateBounds",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/frozen_core_bounds.goose",
+      "line": 350
+    },
+    {
+      "node": 542971,
+      "ns": 269298,
+      "name": "allBodiesValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 877
+    },
+    {
+      "node": 415456,
+      "ns": 266419,
+      "name": "cloneValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+      "line": 478
+    },
+    {
+      "node": 205391,
+      "ns": 260339,
+      "name": "collectAnnotationNames",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1384
+    },
+    {
+      "node": 526135,
+      "ns": 259969,
+      "name": "expressionSyntax",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 493
+    },
+    {
+      "node": 1037136,
+      "ns": 259777,
+      "name": "complete",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_completion.goose",
+      "line": 26
+    },
+    {
+      "node": 827137,
+      "ns": 255968,
+      "name": "checkVecExpr",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 673
+    },
+    {
+      "node": 1035185,
+      "ns": 253749,
+      "name": "buildSnapshot",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_build.goose",
+      "line": 46
+    },
+    {
+      "node": 847672,
+      "ns": 252378,
+      "name": "tryEmitAffineInitLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 4266
+    },
+    {
+      "node": 222158,
+      "ns": 251718,
+      "name": "projectionAnnotation",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1937
+    },
+    {
+      "node": 760496,
+      "ns": 251488,
+      "name": "tryBulkPushLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 3835
+    },
+    {
+      "node": 280569,
+      "ns": 250567,
+      "name": "beginGlobalBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3299
+    },
+    {
+      "node": 385864,
+      "ns": 248049,
+      "name": "suite_body",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 1165
+    },
+    {
+      "node": 294277,
+      "ns": 246308,
+      "name": "lambdaExpressionBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4010
+    },
+    {
+      "node": 449580,
+      "ns": 244479,
+      "name": "getModule",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose",
+      "line": 16
+    },
+    {
+      "node": 531287,
+      "ns": 237728,
+      "name": "applicationValues",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 611
+    },
+    {
+      "node": 324154,
+      "ns": 235938,
+      "name": "validateModuleSource",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5037
+    },
+    {
+      "node": 667775,
+      "ns": 233908,
+      "name": "lowerInner",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/types.goose",
+      "line": 601
+    },
+    {
+      "node": 609193,
+      "ns": 231348,
+      "name": "pack",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/purity_type_key.goose",
+      "line": 34
+    },
+    {
+      "node": 909273,
+      "ns": 228309,
+      "name": "write_check_core_Types",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 92
+    },
+    {
+      "node": 883529,
+      "ns": 227040,
+      "name": "rebuildRetainedPersistent",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+      "line": 534
+    },
+    {
+      "node": 724441,
+      "ns": 225089,
+      "name": "forward",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 1967
+    },
+    {
+      "node": 425032,
+      "ns": 224728,
+      "name": "fitPrivate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/completion_fit.goose",
+      "line": 52
+    },
+    {
+      "node": 812579,
+      "ns": 224180,
+      "name": "emitInstanceBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_entry.goose",
+      "line": 362
+    },
+    {
+      "node": 152394,
+      "ns": 222669,
+      "name": "initPooled",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 2533
+    },
+    {
+      "node": 441967,
+      "ns": 222358,
+      "name": "canonical",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_owned_headers.goose",
+      "line": 26
+    },
+    {
+      "node": 472825,
+      "ns": 211279,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/project_packet_owners.goose",
+      "line": 438
+    },
+    {
+      "node": 301035,
+      "ns": 208078,
+      "name": "binary",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4365
+    },
+    {
+      "node": 107928,
+      "ns": 207327,
+      "name": "hashNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/wire_schema.goose",
+      "line": 1262
+    },
+    {
+      "node": 701291,
+      "ns": 204459,
+      "name": "scanNanUses",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 1264
+    },
+    {
+      "node": 282593,
+      "ns": 203189,
+      "name": "finishComponentStage",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3372
+    },
+    {
+      "node": 715319,
+      "ns": 202818,
+      "name": "callInner",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 658
+    },
+    {
+      "node": 1081949,
+      "ns": 202788,
+      "name": "__goose_operationlnojc",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1264
+    },
+    {
+      "node": 641259,
+      "ns": 201788,
+      "name": "types",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/frozen_core_bounds.goose",
+      "line": 71
+    },
+    {
+      "node": 805552,
+      "ns": 200899,
+      "name": "storageOp",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 1319
+    },
+    {
+      "node": 243570,
+      "ns": 197808,
+      "name": "effectRunnerArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2128
+    },
+    {
+      "node": 423545,
+      "ns": 196278,
+      "name": "codeName",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check.goose",
+      "line": 55
+    },
+    {
+      "node": 786131,
+      "ns": 195469,
+      "name": "emitLoopCore",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 7481
+    },
+    {
+      "node": 374297,
+      "ns": 194639,
+      "name": "type_declaration",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 389
+    },
+    {
+      "node": 778062,
+      "ns": 193249,
+      "name": "matchMatmulKLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 6480
+    },
+    {
+      "node": 321460,
+      "ns": 192729,
+      "name": "coveredVariants",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4994
+    },
+    {
+      "node": 814307,
+      "ns": 191699,
+      "name": "callbackAbi",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_entry.goose",
+      "line": 634
+    },
+    {
+      "node": 794608,
+      "ns": 190489,
+      "name": "sparkNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 8809
+    },
+    {
+      "node": 707920,
+      "ns": 190148,
+      "name": "scalar",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_values.goose",
+      "line": 83
+    },
+    {
+      "node": 776581,
+      "ns": 189519,
+      "name": "tryEmitStridedFillLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 6223
+    },
+    {
+      "node": 864413,
+      "ns": 188309,
+      "name": "emitPackFlatNumeric",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_kernels.goose",
+      "line": 178
+    },
+    {
+      "node": 319661,
+      "ns": 187578,
+      "name": "finishNormalized",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4884
+    },
+    {
+      "node": 653655,
+      "ns": 187108,
+      "name": "edge",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/frozen_core_graph.goose",
+      "line": 30
+    },
+    {
+      "node": 79545,
+      "ns": 186199,
+      "name": "build",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_readers.goose",
+      "line": 231
+    },
+    {
+      "node": 549837,
+      "ns": 186178,
+      "name": "analyze",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 300
+    },
+    {
+      "node": 535888,
+      "ns": 186069,
+      "name": "withStatementBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 666
+    },
+    {
+      "node": 904368,
+      "ns": 186040,
+      "name": "describe_check_core_Module",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 67
+    },
+    {
+      "node": 822223,
+      "ns": 185308,
+      "name": "emitStageValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_staging.goose",
+      "line": 781
+    },
+    {
+      "node": 312581,
+      "ns": 184680,
+      "name": "attemptPendingBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4747
+    },
+    {
+      "node": 444003,
+      "ns": 184229,
+      "name": "checkRetainedModules",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_engine.goose",
+      "line": 113
+    },
+    {
+      "node": 289305,
+      "ns": 183579,
+      "name": "intrinsic",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3659
+    },
+    {
+      "node": 599187,
+      "ns": 182909,
+      "name": "copyDepth",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_scheme_import.goose",
+      "line": 136
+    },
+    {
+      "node": 771606,
+      "ns": 182438,
+      "name": "tryEmitCopyTailLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 5608
+    },
+    {
+      "node": 103430,
+      "ns": 181089,
+      "name": "encodeTypeId",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/wire_schema.goose",
+      "line": 522
+    },
+    {
+      "node": 884093,
+      "ns": 180859,
+      "name": "preparePersistent",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_project.goose",
+      "line": 12
+    },
+    {
+      "node": 1028143,
+      "ns": 179018,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+      "line": 106
+    },
+    {
+      "node": 1028544,
+      "ns": 178230,
+      "name": "prepare",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+      "line": 139
+    },
+    {
+      "node": 303219,
+      "ns": 178199,
+      "name": "letStatementBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4445
+    },
+    {
+      "node": 200376,
+      "ns": 177890,
+      "name": "constrainRaw",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1269
+    },
+    {
+      "node": 381555,
+      "ns": 177018,
+      "name": "atom",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 875
+    },
+    {
+      "node": 635069,
+      "ns": 175929,
+      "name": "checkEngineBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_factory.goose",
+      "line": 201
+    },
+    {
+      "node": 250590,
+      "ns": 175520,
+      "name": "nominalAnnotation",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2789
+    },
+    {
+      "node": 877984,
+      "ns": 174970,
+      "name": "prepareProjectMode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/partial_dependency.goose",
+      "line": 115
+    },
+    {
+      "node": 515049,
+      "ns": 174479,
+      "name": "projectTypeShape",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 354
+    },
+    {
+      "node": 376158,
+      "ns": 172410,
+      "name": "type_atom",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 514
+    },
+    {
+      "node": 139,
+      "ns": 172219,
+      "name": "configureInferenceBudget",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "line": 39
+    },
+    {
+      "node": 90301,
+      "ns": 170499,
+      "name": "builtin",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_wgsl.goose",
+      "line": 430
+    },
+    {
+      "node": 318174,
+      "ns": 169610,
+      "name": "finishHoles",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4832
+    },
+    {
+      "node": 806992,
+      "ns": 169589,
+      "name": "deepCopyValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 1514
+    },
+    {
+      "node": 534652,
+      "ns": 168560,
+      "name": "statement",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 647
+    },
+    {
+      "node": 726733,
+      "ns": 167389,
+      "name": "indexedUpdate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_data.goose",
+      "line": 57
+    },
+    {
+      "node": 284054,
+      "ns": 167359,
+      "name": "inferEntryKernelDecl",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3474
+    },
+    {
+      "node": 720967,
+      "ns": 167030,
+      "name": "callTarget",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 1407
+    },
+    {
+      "node": 546931,
+      "ns": 164849,
+      "name": "lowerWithOrigins",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 1055
+    },
+    {
+      "node": 510535,
+      "ns": 164788,
+      "name": "publishPersistentUnit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_unit.goose",
+      "line": 198
+    },
+    {
+      "node": 905150,
+      "ns": 164310,
+      "name": "write_check_core_Module",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 68
+    },
+    {
+      "node": 884484,
+      "ns": 164259,
+      "name": "runPersistent",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_project.goose",
+      "line": 76
+    },
+    {
+      "node": 110362,
+      "ns": 164098,
+      "name": "analyzeWithForkFlags",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/wire_schema.goose",
+      "line": 1662
+    },
+    {
+      "node": 892453,
+      "ns": 163599,
+      "name": "replayEdits",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/body_image.goose",
+      "line": 770
+    },
+    {
+      "node": 999755,
+      "ns": 163250,
+      "name": "validateModules",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_closure.goose",
+      "line": 81
+    },
+    {
+      "node": 323785,
+      "ns": 162780,
+      "name": "checkModuleWithPrivateExecution",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5031
+    },
+    {
+      "node": 522611,
+      "ns": 162580,
+      "name": "nodeCaptureEdges",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 456
+    },
+    {
+      "node": 189882,
+      "ns": 161969,
+      "name": "validateModuleBodies",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1044
+    },
+    {
+      "node": 808598,
+      "ns": 161449,
+      "name": "withHandleNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_effects.goose",
+      "line": 87
+    },
+    {
+      "node": 670249,
+      "ns": 161249,
+      "name": "variants",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/types.goose",
+      "line": 932
+    },
+    {
+      "node": 305238,
+      "ns": 160589,
+      "name": "comptimeForStatement",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4461
+    },
+    {
+      "node": 448254,
+      "ns": 159869,
+      "name": "executeProjectJob",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_parallel.goose",
+      "line": 45
+    },
+    {
+      "node": 709299,
+      "ns": 159629,
+      "name": "lanes",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_values.goose",
+      "line": 294
+    },
+    {
+      "node": 329763,
+      "ns": 158929,
+      "name": "restorePacketStore",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/type_store_packet.goose",
+      "line": 78
+    },
+    {
+      "node": 290799,
+      "ns": 158309,
+      "name": "checkComptimeTagQuery",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3748
+    },
+    {
+      "node": 768467,
+      "ns": 157540,
+      "name": "bodyValidDeferF32Nan",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 5137
+    },
+    {
+      "node": 736979,
+      "ns": 157419,
+      "name": "tryIfBranchlessStore",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 374
+    },
+    {
+      "node": 252393,
+      "ns": 152858,
+      "name": "traitRecordAnnotation",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2852
+    },
+    {
+      "node": 231096,
+      "ns": 152619,
+      "name": "operationValueArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1997
+    },
+    {
+      "node": 1038700,
+      "ns": 151549,
+      "name": "run",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_loop.goose",
+      "line": 50
+    },
+    {
+      "node": 233311,
+      "ns": 150409,
+      "name": "storageOperation",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2007
+    },
+    {
+      "node": 315640,
+      "ns": 150090,
+      "name": "resolveUseWork",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4801
+    },
+    {
+      "node": 1003372,
+      "ns": 148959,
+      "name": "freezeMode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_closure.goose",
+      "line": 150
+    },
+    {
+      "node": 626602,
+      "ns": 148849,
+      "name": "ownedSourceValidation",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_owners.goose",
+      "line": 177
+    },
+    {
+      "node": 732926,
+      "ns": 148040,
+      "name": "projectFieldOrMethod",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_data.goose",
+      "line": 831
+    },
+    {
+      "node": 209704,
+      "ns": 147729,
+      "name": "visibilityBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1568
+    },
+    {
+      "node": 762319,
+      "ns": 147619,
+      "name": "tryUnrollConstArrayLoop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 4117
+    },
+    {
+      "node": 248017,
+      "ns": 147480,
+      "name": "checkEffectRecordValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2434
+    },
+    {
+      "node": 428042,
+      "ns": 147010,
+      "name": "ty",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/principal_type_graph.goose",
+      "line": 187
+    },
+    {
+      "node": 1024181,
+      "ns": 146760,
+      "name": "reusableModules",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/revision_inputs.goose",
+      "line": 202
+    },
+    {
+      "node": 133923,
+      "ns": 146520,
+      "name": "equalGraphWalk",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 1254
+    },
+    {
+      "node": 713645,
+      "ns": 146130,
+      "name": "persistFlatAt",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 389
+    },
+    {
+      "node": 763239,
+      "ns": 145440,
+      "name": "bodyNoAlloc",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 4242
+    },
+    {
+      "node": 449650,
+      "ns": 145129,
+      "name": "encodeJob",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose",
+      "line": 20
+    },
+    {
+      "node": 509500,
+      "ns": 144499,
+      "name": "initPersistentWorker",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_unit.goose",
+      "line": 26
+    },
+    {
+      "node": 378156,
+      "ns": 143008,
+      "name": "lambda_tail",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 650
+    },
+    {
+      "node": 572660,
+      "ns": 142110,
+      "name": "storageOp",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 3436
+    },
+    {
+      "node": 655885,
+      "ns": 140239,
+      "name": "listRoles",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/frozen_core_graph.goose",
+      "line": 103
+    },
+    {
+      "node": 563678,
+      "ns": 140098,
+      "name": "paramNonEscaping",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 2239
+    },
+    {
+      "node": 737920,
+      "ns": 139899,
+      "name": "ifNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 500
+    },
+    {
+      "node": 745878,
+      "ns": 139319,
+      "name": "matchVec3MaybeSimdUpdate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1607
+    },
+    {
+      "node": 323943,
+      "ns": 139069,
+      "name": "checkInternalUnchecked",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5034
+    },
+    {
+      "node": 279486,
+      "ns": 138059,
+      "name": "initializerPurity",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3266
+    },
+    {
+      "node": 254954,
+      "ns": 137540,
+      "name": "projectKnownField",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3033
+    },
+    {
+      "node": 795714,
+      "ns": 137050,
+      "name": "flatOpNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 8997
+    },
+    {
+      "node": 137895,
+      "ns": 136930,
+      "name": "freeRowVariablesMode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 1505
+    },
+    {
+      "node": 256082,
+      "ns": 136599,
+      "name": "projectMethod",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3036
+    },
+    {
+      "node": 246245,
+      "ns": 134839,
+      "name": "checkDataTagsAndDefaults",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2194
+    },
+    {
+      "node": 185903,
+      "ns": 134739,
+      "name": "message",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 786
+    },
+    {
+      "node": 628640,
+      "ns": 134530,
+      "name": "canonicalOwnedChecked",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/checked_views.goose",
+      "line": 15
+    },
+    {
+      "node": 742225,
+      "ns": 133309,
+      "name": "comptimeForNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1127
+    },
+    {
+      "node": 662868,
+      "ns": 133289,
+      "name": "buildWithAnalysis",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/direct.goose",
+      "line": 121
+    },
+    {
+      "node": 718446,
+      "ns": 133149,
+      "name": "usesTypeIn",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 1067
+    },
+    {
+      "node": 717056,
+      "ns": 132939,
+      "name": "linearAppend",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 901
+    },
+    {
+      "node": 878482,
+      "ns": 132149,
+      "name": "lowerUnits",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/partial_dependency.goose",
+      "line": 166
+    },
+    {
+      "node": 298181,
+      "ns": 131909,
+      "name": "forkExpression",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4096
+    },
+    {
+      "node": 881411,
+      "ns": 131719,
+      "name": "prepareRetainedProject",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+      "line": 257
+    },
+    {
+      "node": 94793,
+      "ns": 131459,
+      "name": "discover",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_assets.goose",
+      "line": 117
+    },
+    {
+      "node": 879523,
+      "ns": 131450,
+      "name": "compileMode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/partial_dependency.goose",
+      "line": 231
+    },
+    {
+      "node": 571754,
+      "ns": 131379,
+      "name": "arrayOp",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 3312
+    },
+    {
+      "node": 296606,
+      "ns": 131319,
+      "name": "ordinaryApplicationFinish",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4081
+    },
+    {
+      "node": 757056,
+      "ns": 131110,
+      "name": "scanLoopResize",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 3299
+    },
+    {
+      "node": 265678,
+      "ns": 130569,
+      "name": "annotationBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3087
+    },
+    {
+      "node": 286418,
+      "ns": 130519,
+      "name": "inferScheduledWork",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3595
+    },
+    {
+      "node": 568987,
+      "ns": 130519,
+      "name": "ownArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 2951
+    },
+    {
+      "node": 260221,
+      "ns": 130218,
+      "name": "patternBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3059
+    },
+    {
+      "node": 882680,
+      "ns": 130209,
+      "name": "checkRetainedPersistent",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+      "line": 428
+    },
+    {
+      "node": 284865,
+      "ns": 128939,
+      "name": "inferEntryProcessDecl",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3531
+    },
+    {
+      "node": 513839,
+      "ns": 128909,
+      "name": "projectEffectTypeSubst",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 238
+    },
+    {
+      "node": 815140,
+      "ns": 128479,
+      "name": "emitExport",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_entry.goose",
+      "line": 780
+    },
+    {
+      "node": 802945,
+      "ns": 128359,
+      "name": "emitFillOrGenerate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 932
+    },
+    {
+      "node": 512399,
+      "ns": 128159,
+      "name": "initialize",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 192
+    },
+    {
+      "node": 218111,
+      "ns": 127830,
+      "name": "resolveTraitImplActive",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1833
+    },
+    {
+      "node": 244747,
+      "ns": 127720,
+      "name": "providerBlockLabels",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2130
+    },
+    {
+      "node": 803642,
+      "ns": 126479,
+      "name": "tryEmitGenerateInlineClosure",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 1050
+    },
+    {
+      "node": 698385,
+      "ns": 126069,
+      "name": "exprInner",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 837
+    },
+    {
+      "node": 253484,
+      "ns": 125940,
+      "name": "findTraitMethodBinding",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2920
+    },
+    {
+      "node": 89265,
+      "ns": 125888,
+      "name": "callInner",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_wgsl.goose",
+      "line": 412
+    },
+    {
+      "node": 510076,
+      "ns": 125770,
+      "name": "decodePersistentProducer",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_unit.goose",
+      "line": 122
+    },
+    {
+      "node": 1857,
+      "ns": 125639,
+      "name": "assemble",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/writer.goose",
+      "line": 292
+    },
+    {
+      "node": 919155,
+      "ns": 125639,
+      "name": "describe_check_core_Tag",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 157
+    },
+    {
+      "node": 879111,
+      "ns": 125227,
+      "name": "rejectChecked",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/partial_dependency.goose",
+      "line": 215
+    },
+    {
+      "node": 922028,
+      "ns": 125169,
+      "name": "describe_check_core_Op",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 160
+    },
+    {
+      "node": 318826,
+      "ns": 124229,
+      "name": "finishUnsolved",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4836
+    },
+    {
+      "node": 207347,
+      "ns": 124109,
+      "name": "copyNominalBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1471
+    },
+    {
+      "node": 447664,
+      "ns": 123319,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_parallel.goose",
+      "line": 10
+    },
+    {
+      "node": 200018,
+      "ns": 122880,
+      "name": "diagnostic",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1262
+    },
+    {
+      "node": 532864,
+      "ns": 122189,
+      "name": "applicationSpecial",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 621
+    },
+    {
+      "node": 877958,
+      "ns": 122169,
+      "name": "prepareProject",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/partial_dependency.goose",
+      "line": 112
+    },
+    {
+      "node": 450332,
+      "ns": 120949,
+      "name": "runProjectChecks",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose",
+      "line": 100
+    },
+    {
+      "node": 665993,
+      "ns": 120489,
+      "name": "intern",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/types.goose",
+      "line": 344
+    },
+    {
+      "node": 1001299,
+      "ns": 120469,
+      "name": "validateSource",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_closure.goose",
+      "line": 112
+    },
+    {
+      "node": 958341,
+      "ns": 120100,
+      "name": "write_reuse_principal_interface_Interface",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 434
+    },
+    {
+      "node": 895539,
+      "ns": 119800,
+      "name": "same_check_core_Module",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/body_shape.goose",
+      "line": 258
+    },
+    {
+      "node": 349799,
+      "ns": 119750,
+      "name": "exitWithItems",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+      "line": 88
+    },
+    {
+      "node": 272378,
+      "ns": 118629,
+      "name": "schemeCandidateScan",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3143
+    },
+    {
+      "node": 313517,
+      "ns": 118509,
+      "name": "pendingMemberSelection",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4765
+    },
+    {
+      "node": 307071,
+      "ns": 118210,
+      "name": "loopStatementBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4526
+    },
+    {
+      "node": 449427,
+      "ns": 117790,
+      "name": "checkSerial",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_factory.goose",
+      "line": 38
+    },
+    {
+      "node": 1038524,
+      "ns": 117419,
+      "name": "runEpoch",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_loop.goose",
+      "line": 34
+    },
+    {
+      "node": 372544,
+      "ns": 117078,
+      "name": "declaration_body",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 155
+    },
+    {
+      "node": 141802,
+      "ns": 115940,
+      "name": "compactSignature",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 1806
+    },
+    {
+      "node": 299363,
+      "ns": 115749,
+      "name": "expressionValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4277
+    },
+    {
+      "node": 816964,
+      "ns": 115299,
+      "name": "evalComptimeMetaStage",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_staging.goose",
+      "line": 162
+    },
+    {
+      "node": 574684,
+      "ns": 114990,
+      "name": "loop_",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 3701
+    },
+    {
+      "node": 1010489,
+      "ns": 114460,
+      "name": "publicScan",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/module_abstraction_validation.goose",
+      "line": 35
+    },
+    {
+      "node": 202829,
+      "ns": 114270,
+      "name": "indexAssociated",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1335
+    },
+    {
+      "node": 863587,
+      "ns": 114180,
+      "name": "flatNumericWordCount",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_kernels.goose",
+      "line": 67
+    },
+    {
+      "node": 703910,
+      "ns": 114069,
+      "name": "holesUnused",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 1671
+    },
+    {
+      "node": 1036362,
+      "ns": 113510,
+      "name": "buildEmitted",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_build.goose",
+      "line": 199
+    },
+    {
+      "node": 740527,
+      "ns": 112879,
+      "name": "scanDeadFills",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 880
+    },
+    {
+      "node": 1015168,
+      "ns": 112630,
+      "name": "makeItem",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/editor_completion.goose",
+      "line": 71
+    },
+    {
+      "node": 873525,
+      "ns": 112059,
+      "name": "projectLoad",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_project.goose",
+      "line": 64
+    },
+    {
+      "node": 891644,
+      "ns": 111150,
+      "name": "findEditedBindings",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/body_image.goose",
+      "line": 692
+    },
+    {
+      "node": 576957,
+      "ns": 111129,
+      "name": "nodeTaint",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 4060
+    },
+    {
+      "node": 1028792,
+      "ns": 110929,
+      "name": "prepareSeeded",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+      "line": 157
+    },
+    {
+      "node": 212169,
+      "ns": 110239,
+      "name": "traitConstImplementationHeader",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1600
+    },
+    {
+      "node": 351249,
+      "ns": 109479,
+      "name": "capture",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/completion_probe.goose",
+      "line": 18
+    },
+    {
+      "node": 450068,
+      "ns": 109130,
+      "name": "answerBatch",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose",
+      "line": 53
+    },
+    {
+      "node": 227483,
+      "ns": 109040,
+      "name": "dataHeaders",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1976
+    },
+    {
+      "node": 658992,
+      "ns": 108919,
+      "name": "contract",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/storage_core.goose",
+      "line": 84
+    },
+    {
+      "node": 344842,
+      "ns": 108790,
+      "name": "scan",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/lexer.goose",
+      "line": 192
+    },
+    {
+      "node": 799329,
+      "ns": 108158,
+      "name": "elementAddress",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 436
+    },
+    {
+      "node": 224146,
+      "ns": 108149,
+      "name": "normalizeAssociatedShape",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1947
+    },
+    {
+      "node": 729700,
+      "ns": 107299,
+      "name": "product",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_data.goose",
+      "line": 432
+    },
+    {
+      "node": 78419,
+      "ns": 107160,
+      "name": "points",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_readers.goose",
+      "line": 197
+    },
+    {
+      "node": 752809,
+      "ns": 106949,
+      "name": "test_",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 2600
+    },
+    {
+      "node": 627521,
+      "ns": 105849,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_owners.goose",
+      "line": 246
+    },
+    {
+      "node": 238333,
+      "ns": 105110,
+      "name": "operationTypeArgument",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2058
+    },
+    {
+      "node": 220215,
+      "ns": 104639,
+      "name": "contractHeaderBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1924
+    },
+    {
+      "node": 699965,
+      "ns": 104590,
+      "name": "scanOwnedUses",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 1043
+    },
+    {
+      "node": 292639,
+      "ns": 104059,
+      "name": "nameExpression",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3980
+    },
+    {
+      "node": 77894,
+      "ns": 103808,
+      "name": "catalog",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_readers.goose",
+      "line": 185
+    },
+    {
+      "node": 448025,
+      "ns": 103800,
+      "name": "discardParallel",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_parallel.goose",
+      "line": 28
+    },
+    {
+      "node": 386212,
+      "ns": 103280,
+      "name": "statement",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 1189
+    },
+    {
+      "node": 755493,
+      "ns": 103200,
+      "name": "noStorageResize",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 3025
+    },
+    {
+      "node": 529065,
+      "ns": 102850,
+      "name": "effectRunnerValues",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 597
+    },
+    {
+      "node": 203748,
+      "ns": 102600,
+      "name": "dispatch",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1345
+    },
+    {
+      "node": 254633,
+      "ns": 102429,
+      "name": "projectField",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3032
+    },
+    {
+      "node": 867682,
+      "ns": 100749,
+      "name": "emitFlatDecodeVal",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_kernels.goose",
+      "line": 645
+    },
+    {
+      "node": 142942,
+      "ns": 100719,
+      "name": "closeCovariantNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 1919
+    },
+    {
+      "node": 379534,
+      "ns": 100630,
+      "name": "infix_work",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 748
+    },
+    {
+      "node": 818963,
+      "ns": 100439,
+      "name": "evaluateStageCall",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_staging.goose",
+      "line": 411
+    },
+    {
+      "node": 314513,
+      "ns": 99649,
+      "name": "closedKey",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4780
+    },
+    {
+      "node": 516944,
+      "ns": 99359,
+      "name": "projectSchemeLists",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 393
+    },
+    {
+      "node": 540721,
+      "ns": 99238,
+      "name": "allCatalogs",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 847
+    },
+    {
+      "node": 270944,
+      "ns": 97699,
+      "name": "checkQualificationPending",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3126
+    },
+    {
+      "node": 510274,
+      "ns": 97570,
+      "name": "persistentUnit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_unit.goose",
+      "line": 160
+    },
+    {
+      "node": 713063,
+      "ns": 97550,
+      "name": "ensurePersistRecHelper",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 295
+    },
+    {
+      "node": 417493,
+      "ns": 97359,
+      "name": "cloneValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+      "line": 586
+    },
+    {
+      "node": 234826,
+      "ns": 96669,
+      "name": "reflectionArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2034
+    },
+    {
+      "node": 607319,
+      "ns": 96600,
+      "name": "nodeValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/given_equations.goose",
+      "line": 35
+    },
+    {
+      "node": 263307,
+      "ns": 96559,
+      "name": "annotationEffectLabel",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3072
+    },
+    {
+      "node": 198725,
+      "ns": 96489,
+      "name": "importSchemeCopied",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1215
+    },
+    {
+      "node": 1017469,
+      "ns": 96489,
+      "name": "lexicalFallback",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/editor_completion.goose",
+      "line": 152
+    },
+    {
+      "node": 324022,
+      "ns": 96459,
+      "name": "rejectExhaustedBudget",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5035
+    },
+    {
+      "node": 251755,
+      "ns": 96440,
+      "name": "substituteTraitOutputs",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2791
+    },
+    {
+      "node": 429004,
+      "ns": 96439,
+      "name": "row",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/principal_type_graph.goose",
+      "line": 264
+    },
+    {
+      "node": 385213,
+      "ns": 96100,
+      "name": "comprehension",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 1137
+    },
+    {
+      "node": 74551,
+      "ns": 95990,
+      "name": "parse",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_readers.goose",
+      "line": 86
+    },
+    {
+      "node": 619687,
+      "ns": 95890,
+      "name": "allowed",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/module_visibility.goose",
+      "line": 34
+    },
+    {
+      "node": 392788,
+      "ns": 95370,
+      "name": "relink",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_relink.goose",
+      "line": 89
+    },
+    {
+      "node": 86686,
+      "ns": 95240,
+      "name": "prefix",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_wgsl.goose",
+      "line": 297
+    },
+    {
+      "node": 380621,
+      "ns": 95158,
+      "name": "application",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 804
+    },
+    {
+      "node": 225465,
+      "ns": 95139,
+      "name": "normalizeAssociatedProjectionBound",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1951
+    },
+    {
+      "node": 291682,
+      "ns": 94640,
+      "name": "comptimeNameChain",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3868
+    },
+    {
+      "node": 287840,
+      "ns": 93979,
+      "name": "inferAliasWork",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3615
+    },
+    {
+      "node": 722322,
+      "ns": 93839,
+      "name": "canInlineBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 1589
+    },
+    {
+      "node": 83445,
+      "ns": 93688,
+      "name": "lex",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_wgsl.goose",
+      "line": 104
+    },
+    {
+      "node": 557043,
+      "ns": 93420,
+      "name": "appendChildren",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 1366
+    },
+    {
+      "node": 58957,
+      "ns": 93160,
+      "name": "suite",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/loop_targets.goose",
+      "line": 90
+    },
+    {
+      "node": 450156,
+      "ns": 92339,
+      "name": "collectBatch",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose",
+      "line": 71
+    },
+    {
+      "node": 699177,
+      "ns": 92150,
+      "name": "bind",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 939
+    },
+    {
+      "node": 257298,
+      "ns": 91830,
+      "name": "qualifiedValueParts",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3044
+    },
+    {
+      "node": 677525,
+      "ns": 91770,
+      "name": "propagateObligations",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/emit.goose",
+      "line": 825
+    },
+    {
+      "node": 232108,
+      "ns": 91430,
+      "name": "builtinStateApplication",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2001
+    },
+    {
+      "node": 242071,
+      "ns": 91290,
+      "name": "providerArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2119
+    },
+    {
+      "node": 265054,
+      "ns": 91109,
+      "name": "contextualLambda",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3081
+    },
+    {
+      "node": 675210,
+      "ns": 90689,
+      "name": "summary",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/emit.goose",
+      "line": 494
+    },
+    {
+      "node": 683429,
+      "ns": 90590,
+      "name": "emitOpen",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/runtime.goose",
+      "line": 364
+    },
+    {
+      "node": 628457,
+      "ns": 90400,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_owners.goose",
+      "line": 295
+    },
+    {
+      "node": 104996,
+      "ns": 90389,
+      "name": "collectFlatNumeric",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/wire_schema.goose",
+      "line": 761
+    },
+    {
+      "node": 759592,
+      "ns": 90369,
+      "name": "scanCarryInPlace",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 3693
+    },
+    {
+      "node": 597139,
+      "ns": 90329,
+      "name": "copyIds",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_scheme_import.goose",
+      "line": 25
+    },
+    {
+      "node": 323833,
+      "ns": 90059,
+      "name": "checkInternal",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5032
+    },
+    {
+      "node": 302166,
+      "ns": 89960,
+      "name": "local",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4437
+    },
+    {
+      "node": 826492,
+      "ns": 89879,
+      "name": "checkVecCall",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 581
+    },
+    {
+      "node": 279011,
+      "ns": 89649,
+      "name": "arguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3256
+    },
+    {
+      "node": 298864,
+      "ns": 89330,
+      "name": "sparkExpression",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4215
+    },
+    {
+      "node": 282274,
+      "ns": 89089,
+      "name": "finishComponentWork",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3366
+    },
+    {
+      "node": 669523,
+      "ns": 89059,
+      "name": "matchInner",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/types.goose",
+      "line": 846
+    },
+    {
+      "node": 571082,
+      "ns": 88830,
+      "name": "update",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 3226
+    },
+    {
+      "node": 595867,
+      "ns": 88759,
+      "name": "read_tree",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/parse_packet.goose",
+      "line": 128
+    },
+    {
+      "node": 853731,
+      "ns": 88630,
+      "name": "emitClearRoot",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_persist.goose",
+      "line": 92
+    },
+    {
+      "node": 262033,
+      "ns": 88589,
+      "name": "caseArms",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3066
+    },
+    {
+      "node": 732022,
+      "ns": 88560,
+      "name": "wrapVariant",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_data.goose",
+      "line": 710
+    },
+    {
+      "node": 269172,
+      "ns": 88259,
+      "name": "lowerOperationArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3116
+    },
+    {
+      "node": 519705,
+      "ns": 88119,
+      "name": "recordExpressionFields",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 434
+    },
+    {
+      "node": 417777,
+      "ns": 88080,
+      "name": "clone",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+      "line": 609
+    },
+    {
+      "node": 268499,
+      "ns": 87929,
+      "name": "lowerPredicateArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3114
+    },
+    {
+      "node": 237223,
+      "ns": 87649,
+      "name": "parameterArgument",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2054
+    },
+    {
+      "node": 367838,
+      "ns": 87639,
+      "name": "linkCheckingNames",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project.goose",
+      "line": 626
+    },
+    {
+      "node": 728216,
+      "ns": 87269,
+      "name": "updateBoxedShared",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_data.goose",
+      "line": 255
+    },
+    {
+      "node": 828988,
+      "ns": 87189,
+      "name": "emitSimdMachineOp",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 921
+    },
+    {
+      "node": 810580,
+      "ns": 87089,
+      "name": "fromPacket",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_entry.goose",
+      "line": 18
+    },
+    {
+      "node": 323879,
+      "ns": 86900,
+      "name": "checkInternalExecution",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5033
+    },
+    {
+      "node": 345941,
+      "ns": 86270,
+      "name": "layout",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/lexer.goose",
+      "line": 261
+    },
+    {
+      "node": 873613,
+      "ns": 86230,
+      "name": "projectLoaded",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_project.goose",
+      "line": 68
+    },
+    {
+      "node": 874113,
+      "ns": 85929,
+      "name": "projectLowered",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_project.goose",
+      "line": 82
+    },
+    {
+      "node": 804160,
+      "ns": 85859,
+      "name": "emitStoragePushVal",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 1130
+    },
+    {
+      "node": 745215,
+      "ns": 85800,
+      "name": "match3F32CtorExpr",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1513
+    },
+    {
+      "node": 539245,
+      "ns": 85360,
+      "name": "caseArmValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 818
+    },
+    {
+      "node": 177,
+      "ns": 85200,
+      "name": "mainEntry",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "line": 48
+    },
+    {
+      "node": 268086,
+      "ns": 85160,
+      "name": "lowerPredicate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3113
+    },
+    {
+      "node": 419803,
+      "ns": 84950,
+      "name": "collectInto",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_symbol_slots.goose",
+      "line": 84
+    },
+    {
+      "node": 662244,
+      "ns": 84680,
+      "name": "compileWithStaged",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/direct.goose",
+      "line": 37
+    },
+    {
+      "node": 311975,
+      "ns": 84158,
+      "name": "solveFieldsFrom",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4742
+    },
+    {
+      "node": 564556,
+      "ns": 84140,
+      "name": "ownedInPlacePath",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 2358
+    },
+    {
+      "node": 735430,
+      "ns": 84049,
+      "name": "tryIfSelectConvert",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 143
+    },
+    {
+      "node": 323611,
+      "ns": 84020,
+      "name": "check",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 5026
+    },
+    {
+      "node": 881824,
+      "ns": 84019,
+      "name": "prepareRetainedWithSymbols",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+      "line": 312
+    },
+    {
+      "node": 239676,
+      "ns": 83940,
+      "name": "operationApplications",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2067
+    },
+    {
+      "node": 746814,
+      "ns": 83658,
+      "name": "tryEmitVec3MaybeSimdUpdate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1725
+    },
+    {
+      "node": 884874,
+      "ns": 83649,
+      "name": "gatherPersistent",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_project.goose",
+      "line": 135
+    },
+    {
+      "node": 394019,
+      "ns": 83500,
+      "name": "freeRun",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+      "line": 169
+    },
+    {
+      "node": 299673,
+      "ns": 83390,
+      "name": "taggedExpression",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4280
+    },
+    {
+      "node": 219347,
+      "ns": 83239,
+      "name": "memberTemplates",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1920
+    },
+    {
+      "node": 306717,
+      "ns": 83160,
+      "name": "loopStatementDispatch",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4524
+    },
+    {
+      "node": 909869,
+      "ns": 83160,
+      "name": "describe_check_types_Tag",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 97
+    },
+    {
+      "node": 703520,
+      "ns": 82870,
+      "name": "bindingValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 1618
+    },
+    {
+      "node": 1022257,
+      "ns": 82859,
+      "name": "resolve",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/revision_inputs.goose",
+      "line": 112
+    },
+    {
+      "node": 254267,
+      "ns": 82790,
+      "name": "projectTraitMethod",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2997
+    },
+    {
+      "node": 829660,
+      "ns": 82620,
+      "name": "emitVecCall",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_spark.goose",
+      "line": 1034
+    },
+    {
+      "node": 259740,
+      "ns": 82259,
+      "name": "productProjection",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3056
+    },
+    {
+      "node": 384217,
+      "ns": 82180,
+      "name": "entry_kernel_declaration",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 1017
+    },
+    {
+      "node": 215842,
+      "ns": 82169,
+      "name": "resolveImplementationValueBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1773
+    },
+    {
+      "node": 286158,
+      "ns": 82030,
+      "name": "scheduledFrame",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3592
+    },
+    {
+      "node": 129764,
+      "ns": 81940,
+      "name": "occursResolved",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 965
+    },
+    {
+      "node": 743272,
+      "ns": 81150,
+      "name": "comptimeMetaNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1259
+    },
+    {
+      "node": 756479,
+      "ns": 80749,
+      "name": "propagateResizedAliases",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 3196
+    },
+    {
+      "node": 714834,
+      "ns": 80730,
+      "name": "poolBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 583
+    },
+    {
+      "node": 679861,
+      "ns": 80249,
+      "name": "calleeFromArguments",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/emit.goose",
+      "line": 1129
+    },
+    {
+      "node": 809564,
+      "ns": 80109,
+      "name": "handleNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_effects.goose",
+      "line": 210
+    },
+    {
+      "node": 446287,
+      "ns": 79980,
+      "name": "checkModule",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_module.goose",
+      "line": 36
+    },
+    {
+      "node": 517760,
+      "ns": 79760,
+      "name": "make",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 398
+    },
+    {
+      "node": 1012080,
+      "ns": 79690,
+      "name": "storageContractsResolved",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/module_abstraction_validation.goose",
+      "line": 146
+    },
+    {
+      "node": 305802,
+      "ns": 79650,
+      "name": "statement",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4513
+    },
+    {
+      "node": 128635,
+      "ns": 79599,
+      "name": "resolveSelected",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 854
+    },
+    {
+      "node": 147272,
+      "ns": 79330,
+      "name": "push",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 2293
+    },
+    {
+      "node": 383064,
+      "ns": 79289,
+      "name": "collection_loop",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 945
+    },
+    {
+      "node": 224998,
+      "ns": 79270,
+      "name": "normalizeAssociatedProjection",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1950
+    },
+    {
+      "node": 873373,
+      "ns": 79199,
+      "name": "processProject",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_project.goose",
+      "line": 57
+    },
+    {
+      "node": 208028,
+      "ns": 78920,
+      "name": "copyEffectFamilyBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1520
+    },
+    {
+      "node": 417901,
+      "ns": 78889,
+      "name": "clone",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+      "line": 611
+    },
+    {
+      "node": 554059,
+      "ns": 78779,
+      "name": "holdsInNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 934
+    },
+    {
+      "node": 744255,
+      "ns": 78620,
+      "name": "resolveLazyVariantArrayRead",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1395
+    },
+    {
+      "node": 765049,
+      "ns": 78620,
+      "name": "scanCarryUniqueOwned",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 4549
+    },
+    {
+      "node": 263796,
+      "ns": 78580,
+      "name": "annotationLexicalEffect",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3073
+    },
+    {
+      "node": 200930,
+      "ns": 78580,
+      "name": "armVersions",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1300
+    },
+    {
+      "node": 76073,
+      "ns": 78220,
+      "name": "infer",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_readers.goose",
+      "line": 126
+    },
+    {
+      "node": 703127,
+      "ns": 78120,
+      "name": "referenceInner",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 1558
+    },
+    {
+      "node": 754124,
+      "ns": 78090,
+      "name": "assignCarries",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 2795
+    },
+    {
+      "node": 452364,
+      "ns": 77958,
+      "name": "getExecutionCore",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/project_packet.goose",
+      "line": 169
+    },
+    {
+      "node": 554952,
+      "ns": 77680,
+      "name": "partsInNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 1056
+    },
+    {
+      "node": 509197,
+      "ns": 77559,
+      "name": "get",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/project_packet_codecs.goose",
+      "line": 522
+    },
+    {
+      "node": 450294,
+      "ns": 77540,
+      "name": "checkBatchLocally",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose",
+      "line": 94
+    },
+    {
+      "node": 127435,
+      "ns": 77400,
+      "name": "resolveRoot",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 746
+    },
+    {
+      "node": 764207,
+      "ns": 76939,
+      "name": "collectLoopArrayUses",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 4403
+    },
+    {
+      "node": 257845,
+      "ns": 76899,
+      "name": "selectorFunctionBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3046
+    },
+    {
+      "node": 725932,
+      "ns": 76829,
+      "name": "associated",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 2151
+    },
+    {
+      "node": 712296,
+      "ns": 76720,
+      "name": "apply",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_calls.goose",
+      "line": 193
+    },
+    {
+      "node": 218814,
+      "ns": 76710,
+      "name": "resolveTraitImplPrerequisites",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1881
+    },
+    {
+      "node": 769924,
+      "ns": 75990,
+      "name": "collectIndexedByVar",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 5361
+    },
+    {
+      "node": 547463,
+      "ns": 75949,
+      "name": "allTypeTags",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 1113
+    },
+    {
+      "node": 208575,
+      "ns": 75908,
+      "name": "importMethod",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1530
+    },
+    {
+      "node": 210930,
+      "ns": 75869,
+      "name": "copyContractBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1581
+    },
+    {
+      "node": 329539,
+      "ns": 75770,
+      "name": "viewPacketStore",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/type_store_packet.goose",
+      "line": 11
+    },
+    {
+      "node": 132409,
+      "ns": 75629,
+      "name": "internOperationMode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 1147
+    },
+    {
+      "node": 240912,
+      "ns": 75590,
+      "name": "scopedOperation",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2114
+    },
+    {
+      "node": 326216,
+      "ns": 75500,
+      "name": "get",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/project_packet_contexts.goose",
+      "line": 44
+    },
+    {
+      "node": 811320,
+      "ns": 75339,
+      "name": "toPacket",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_entry.goose",
+      "line": 135
+    },
+    {
+      "node": 776053,
+      "ns": 74879,
+      "name": "tryMatchIndirectIndexScan",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 6154
+    },
+    {
+      "node": 232984,
+      "ns": 74760,
+      "name": "storageApplication",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2006
+    },
+    {
+      "node": 1020982,
+      "ns": 74640,
+      "name": "destroy",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/revision_inputs.goose",
+      "line": 78
+    },
+    {
+      "node": 508711,
+      "ns": 74589,
+      "name": "get",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/project_packet_codecs.goose",
+      "line": 486
+    },
+    {
+      "node": 201108,
+      "ns": 74500,
+      "name": "constrainEquationPair",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1304
+    },
+    {
+      "node": 510840,
+      "ns": 74260,
+      "name": "encodePersistentInterface",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/persistent_unit.goose",
+      "line": 245
+    },
+    {
+      "node": 144373,
+      "ns": 73990,
+      "name": "openCovariantNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 2017
+    },
+    {
+      "node": 389074,
+      "ns": 73739,
+      "name": "case_expression",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 1353
+    },
+    {
+      "node": 738874,
+      "ns": 73630,
+      "name": "scratchLiteral",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 649
+    },
+    {
+      "node": 228944,
+      "ns": 73519,
+      "name": "dataConstructors",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1986
+    },
+    {
+      "node": 310149,
+      "ns": 73360,
+      "name": "conditionalBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4553
+    },
+    {
+      "node": 287461,
+      "ns": 73340,
+      "name": "aliasPlanWork",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3613
+    },
+    {
+      "node": 126827,
+      "ns": 73170,
+      "name": "resolutionDependencies",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 696
+    },
+    {
+      "node": 710261,
+      "ns": 73109,
+      "name": "scalarOp",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_values.goose",
+      "line": 463
+    },
+    {
+      "node": 577980,
+      "ns": 73060,
+      "name": "forkNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/uniqueness.goose",
+      "line": 4194
+    },
+    {
+      "node": 84678,
+      "ns": 72910,
+      "name": "statement",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_wgsl.goose",
+      "line": 179
+    },
+    {
+      "node": 317951,
+      "ns": 72819,
+      "name": "prepareCompletionImports",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4831
+    },
+    {
+      "node": 727767,
+      "ns": 72400,
+      "name": "updateBoxed",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_data.goose",
+      "line": 203
+    },
+    {
+      "node": 63538,
+      "ns": 72280,
+      "name": "initPooled",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/ast.goose",
+      "line": 326
+    },
+    {
+      "node": 416960,
+      "ns": 72250,
+      "name": "cloneValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+      "line": 551
+    },
+    {
+      "node": 818311,
+      "ns": 72180,
+      "name": "stageScalar",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_staging.goose",
+      "line": 338
+    },
+    {
+      "node": 597104,
+      "ns": 72150,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_scheme_import.goose",
+      "line": 22
+    },
+    {
+      "node": 521757,
+      "ns": 72109,
+      "name": "caseExpressionArms",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 452
+    },
+    {
+      "node": 12116,
+      "ns": 71949,
+      "name": "projectDiagnostics",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+      "line": 76
+    },
+    {
+      "node": 225898,
+      "ns": 71899,
+      "name": "normalizeAssociatedRequirements",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1952
+    },
+    {
+      "node": 315222,
+      "ns": 71699,
+      "name": "closedLabelsKey",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4790
+    },
+    {
+      "node": 606032,
+      "ns": 71510,
+      "name": "collect",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/solver_worklist.goose",
+      "line": 152
+    },
+    {
+      "node": 538821,
+      "ns": 71289,
+      "name": "caseFallback",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 816
+    },
+    {
+      "node": 295515,
+      "ns": 70859,
+      "name": "applicationExpression",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4022
+    },
+    {
+      "node": 542542,
+      "ns": 70859,
+      "name": "memberAlias",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 873
+    },
+    {
+      "node": 388558,
+      "ns": 70800,
+      "name": "pattern",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 1341
+    },
+    {
+      "node": 217637,
+      "ns": 70659,
+      "name": "resolveTraitImplResolved",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1797
+    },
+    {
+      "node": 295740,
+      "ns": 70599,
+      "name": "applicationAfterArity",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4029
+    },
+    {
+      "node": 204815,
+      "ns": 70539,
+      "name": "resultDispatch",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1381
+    },
+    {
+      "node": 276576,
+      "ns": 70400,
+      "name": "summarizeFlags",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3179
+    },
+    {
+      "node": 816267,
+      "ns": 70150,
+      "name": "stagedConstant",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_staging.goose",
+      "line": 72
+    },
+    {
+      "node": 886673,
+      "ns": 69910,
+      "name": "relocate",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/body_image.goose",
+      "line": 109
+    },
+    {
+      "node": 211505,
+      "ns": 69819,
+      "name": "copyImplementationBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1588
+    },
+    {
+      "node": 85436,
+      "ns": 69229,
+      "name": "run",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_wgsl.goose",
+      "line": 219
+    },
+    {
+      "node": 262437,
+      "ns": 69169,
+      "name": "caseArmBindings",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3067
+    },
+    {
+      "node": 705617,
+      "ns": 68989,
+      "name": "adapterBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function.goose",
+      "line": 1921
+    },
+    {
+      "node": 879817,
+      "ns": 68910,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+      "line": 26
+    },
+    {
+      "node": 921052,
+      "ns": 68710,
+      "name": "write_check_core_Tag",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose",
+      "line": 158
+    },
+    {
+      "node": 296428,
+      "ns": 68670,
+      "name": "ordinaryArgument",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4080
+    },
+    {
+      "node": 736587,
+      "ns": 68669,
+      "name": "matchBranchIndexedStore",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 315
+    },
+    {
+      "node": 443430,
+      "ns": 68199,
+      "name": "valueImport",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_engine.goose",
+      "line": 66
+    },
+    {
+      "node": 662318,
+      "ns": 68039,
+      "name": "compileWithStagedAndAnalysis",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/direct.goose",
+      "line": 49
+    },
+    {
+      "node": 511914,
+      "ns": 67950,
+      "name": "intrinsic",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 160
+    },
+    {
+      "node": 804626,
+      "ns": 67870,
+      "name": "emitStorageViewVal",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_storage.goose",
+      "line": 1202
+    },
+    {
+      "node": 1029047,
+      "ns": 67690,
+      "name": "issue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+      "line": 167
+    },
+    {
+      "node": 262748,
+      "ns": 66860,
+      "name": "joinCaseArms",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3069
+    },
+    {
+      "node": 671673,
+      "ns": 66859,
+      "name": "flatWords",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/types.goose",
+      "line": 1143
+    },
+    {
+      "node": 441720,
+      "ns": 66719,
+      "name": "deinit",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_owners.goose",
+      "line": 70
+    },
+    {
+      "node": 1016576,
+      "ns": 66500,
+      "name": "add",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/editor_completion.goose",
+      "line": 126
+    },
+    {
+      "node": 276211,
+      "ns": 66280,
+      "name": "summarizePublic",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3178
+    },
+    {
+      "node": 260798,
+      "ns": 65910,
+      "name": "constructorPattern",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3060
+    },
+    {
+      "node": 741705,
+      "ns": 65900,
+      "name": "collectComptimeProjectVars",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1059
+    },
+    {
+      "node": 793763,
+      "ns": 65890,
+      "name": "countSparkCandRefs",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 8684
+    },
+    {
+      "node": 151759,
+      "ns": 65180,
+      "name": "registeredView",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+      "line": 2531
+    },
+    {
+      "node": 877317,
+      "ns": 65180,
+      "name": "publishPrepared",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/partial_dependency.goose",
+      "line": 55
+    },
+    {
+      "node": 215317,
+      "ns": 65159,
+      "name": "resolveImplementationMember",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1758
+    },
+    {
+      "node": 221098,
+      "ns": 65109,
+      "name": "resolveContractPredicates",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 1929
+    },
+    {
+      "node": 75820,
+      "ns": 65059,
+      "name": "identify",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/backend/native_asset_readers.goose",
+      "line": 118
+    },
+    {
+      "node": 743817,
+      "ns": 64950,
+      "name": "returnNode",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 1331
+    },
+    {
+      "node": 527790,
+      "ns": 64519,
+      "name": "sparkExpression",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 508
+    },
+    {
+      "node": 537460,
+      "ns": 64450,
+      "name": "rebindPath",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+      "line": 810
+    },
+    {
+      "node": 283123,
+      "ns": 64359,
+      "name": "inferGlobal",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3384
+    },
+    {
+      "node": 311194,
+      "ns": 64330,
+      "name": "resultOperandMember",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4651
+    },
+    {
+      "node": 383499,
+      "ns": 64230,
+      "name": "collection",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+      "line": 962
+    },
+    {
+      "node": 441514,
+      "ns": 64189,
+      "name": "canonicalOwnedResult",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_owners.goose",
+      "line": 61
+    },
+    {
+      "node": 1009416,
+      "ns": 63990,
+      "name": "child",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_interface_validation.goose",
+      "line": 180
+    },
+    {
+      "node": 297855,
+      "ns": 63950,
+      "name": "blockExpressionBody",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4092
+    },
+    {
+      "node": 304384,
+      "ns": 63929,
+      "name": "rebindStatement",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4456
+    },
+    {
+      "node": 754595,
+      "ns": 63559,
+      "name": "tryHoistViewBase",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 2879
+    },
+    {
+      "node": 317483,
+      "ns": 63490,
+      "name": "captureEditor",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4829
+    },
+    {
+      "node": 281485,
+      "ns": 63460,
+      "name": "finishGlobal",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3349
+    },
+    {
+      "node": 235370,
+      "ns": 63129,
+      "name": "finishReflection",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 2038
+    },
+    {
+      "node": 606903,
+      "ns": 62940,
+      "name": "tyValue",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/given_equations.goose",
+      "line": 17
+    },
+    {
+      "node": 758598,
+      "ns": 62820,
+      "name": "scanCalleePreserves",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/direct/function_control.goose",
+      "line": 3520
+    },
+    {
+      "node": 307816,
+      "ns": 62750,
+      "name": "updatedFieldType",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4531
+    },
+    {
+      "node": 418458,
+      "ns": 62679,
+      "name": "partitionInto",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+      "line": 687
+    },
+    {
+      "node": 626902,
+      "ns": 62660,
+      "name": "releaseCheckedBodies",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check_owners.goose",
+      "line": 212
+    },
+    {
+      "node": 308107,
+      "ns": 62420,
+      "name": "updatedNominalFields",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 4532
+    },
+    {
+      "node": 255563,
+      "ns": 62090,
+      "name": "projectPhysicalField",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+      "line": 3034
+    },
+    {
+      "node": 887523,
+      "ns": 62009,
+      "name": "sameCoreType",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/body_image.goose",
+      "line": 220
+    },
+    {
+      "node": 658374,
+      "ns": 62000,
+      "name": "equalStorageType",
+      "file": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/storage_core.goose",
+      "line": 12
+    }
+  ]
+}

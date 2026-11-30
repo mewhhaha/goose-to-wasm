@@ -163,3 +163,8 @@ forcing a worker to yield at every call.
 The [prepared call experiment](prepared-calls/README.md) measured the
 already-checked callee cohort, reused 13,369 prepared choices and removed
 the second dispatch on Blot2. The paired cold runs showed no speedup.
+
+The [private checker experiment](private-checker/README.md) ran the ordinary
+checker in Linux workers and resumed from an ordered Blot2 call. That
+continuation reproduced the checked IR and Wasm64. Grouping workers by file
+or call closure did not improve the worker phase over round robin.

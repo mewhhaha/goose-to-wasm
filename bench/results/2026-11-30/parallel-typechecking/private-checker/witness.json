@@ -1,0 +1,194 @@
+[
+  {
+    "target": "wasm-direct",
+    "ir": true,
+    "jobs": 1,
+    "mode": "control",
+    "node": 7,
+    "output": "726b60ad522836d8b2b88f9c3697c9c211ce562eaeb8d464132a0133dc83c496",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "wasm-direct",
+    "ir": true,
+    "jobs": 1,
+    "mode": "compare",
+    "node": 7,
+    "output": "726b60ad522836d8b2b88f9c3697c9c211ce562eaeb8d464132a0133dc83c496",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": [
+      15746
+    ]
+  },
+  {
+    "target": "wasm-direct",
+    "ir": true,
+    "jobs": 1,
+    "mode": "takeover",
+    "node": 7,
+    "output": "726b60ad522836d8b2b88f9c3697c9c211ce562eaeb8d464132a0133dc83c496",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "wasm-direct",
+    "ir": true,
+    "jobs": 8,
+    "mode": "control",
+    "node": 7,
+    "output": "726b60ad522836d8b2b88f9c3697c9c211ce562eaeb8d464132a0133dc83c496",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "wasm-direct",
+    "ir": true,
+    "jobs": 8,
+    "mode": "compare",
+    "node": 7,
+    "output": "726b60ad522836d8b2b88f9c3697c9c211ce562eaeb8d464132a0133dc83c496",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": [
+      15746
+    ]
+  },
+  {
+    "target": "wasm-direct",
+    "ir": true,
+    "jobs": 8,
+    "mode": "takeover",
+    "node": 7,
+    "output": "726b60ad522836d8b2b88f9c3697c9c211ce562eaeb8d464132a0133dc83c496",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "wasm-direct",
+    "ir": false,
+    "jobs": 1,
+    "mode": "control",
+    "node": 7,
+    "output": "5e80945b30e9e4f9bd71189a0eb83101225c9d049f22bae5f8187517818bc6a0",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "wasm-direct",
+    "ir": false,
+    "jobs": 1,
+    "mode": "compare",
+    "node": 7,
+    "output": "5e80945b30e9e4f9bd71189a0eb83101225c9d049f22bae5f8187517818bc6a0",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": [
+      15746
+    ]
+  },
+  {
+    "target": "wasm-direct",
+    "ir": false,
+    "jobs": 1,
+    "mode": "takeover",
+    "node": 7,
+    "output": "5e80945b30e9e4f9bd71189a0eb83101225c9d049f22bae5f8187517818bc6a0",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "wasm-direct",
+    "ir": false,
+    "jobs": 8,
+    "mode": "control",
+    "node": 7,
+    "output": "5e80945b30e9e4f9bd71189a0eb83101225c9d049f22bae5f8187517818bc6a0",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "wasm-direct",
+    "ir": false,
+    "jobs": 8,
+    "mode": "compare",
+    "node": 7,
+    "output": "5e80945b30e9e4f9bd71189a0eb83101225c9d049f22bae5f8187517818bc6a0",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": [
+      15746
+    ]
+  },
+  {
+    "target": "wasm-direct",
+    "ir": false,
+    "jobs": 8,
+    "mode": "takeover",
+    "node": 7,
+    "output": "5e80945b30e9e4f9bd71189a0eb83101225c9d049f22bae5f8187517818bc6a0",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "native",
+    "ir": false,
+    "jobs": 1,
+    "mode": "control",
+    "node": 7,
+    "output": "0b4519e9780805dc6e3a65c037bf79d0faa6038474d4710049780ae8d0ce2e8c",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "native",
+    "ir": false,
+    "jobs": 1,
+    "mode": "compare",
+    "node": 7,
+    "output": "0b4519e9780805dc6e3a65c037bf79d0faa6038474d4710049780ae8d0ce2e8c",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": [
+      15746
+    ]
+  },
+  {
+    "target": "native",
+    "ir": false,
+    "jobs": 1,
+    "mode": "takeover",
+    "node": 7,
+    "output": "0b4519e9780805dc6e3a65c037bf79d0faa6038474d4710049780ae8d0ce2e8c",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "native",
+    "ir": false,
+    "jobs": 8,
+    "mode": "control",
+    "node": 7,
+    "output": "0b4519e9780805dc6e3a65c037bf79d0faa6038474d4710049780ae8d0ce2e8c",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  },
+  {
+    "target": "native",
+    "ir": false,
+    "jobs": 8,
+    "mode": "compare",
+    "node": 7,
+    "output": "0b4519e9780805dc6e3a65c037bf79d0faa6038474d4710049780ae8d0ce2e8c",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": [
+      15746
+    ]
+  },
+  {
+    "target": "native",
+    "ir": false,
+    "jobs": 8,
+    "mode": "takeover",
+    "node": 7,
+    "output": "0b4519e9780805dc6e3a65c037bf79d0faa6038474d4710049780ae8d0ce2e8c",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes_compared": []
+  }
+]
