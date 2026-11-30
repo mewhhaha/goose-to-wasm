@@ -200,3 +200,8 @@ The [larger sibling experiment](larger-sibling/README.md) starts Blot2's
 signature IDs. It found all 47 ordered specializations in the worker in
 the same relative order and identified 11 generated tokens that need
 per-site relocation. The coordinator still checks that larger closure.
+
+The [ownership and compact transfer experiment](owned-publication/README.md)
+reconstructs the larger worker's ordered node and specialization tables
+from branch allocations. It measures the compact packet on the larger
+window. The full larger result has yet to be installed.

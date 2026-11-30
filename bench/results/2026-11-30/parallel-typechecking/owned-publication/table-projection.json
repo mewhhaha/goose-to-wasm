@@ -1,0 +1,97 @@
+{
+  "Program.text": {
+    "rows": 7544945,
+    "equal": 7544945,
+    "differences": {},
+    "changed_names": 257,
+    "unknown_prefixes": {}
+  },
+  "Program.types": {
+    "rows": 32056,
+    "equal": 32056,
+    "differences": {},
+    "conflicts": {}
+  },
+  "Program.tokens": {
+    "rows": 1766584,
+    "equal": 1766584,
+    "differences": {},
+    "conflicts": {}
+  },
+  "Checker.name_table": {
+    "rows": 32768,
+    "equal": 32768,
+    "differences": {}
+  },
+  "Program.symbols": {
+    "rows": 92210,
+    "equal": 92210,
+    "differences": {},
+    "conflicts": {}
+  },
+  "Checker.scopes": {
+    "rows": 83580,
+    "equal": 83580,
+    "differences": {},
+    "conflicts": {}
+  },
+  "Checker.variables": {
+    "rows": 58434,
+    "equal": 48720,
+    "differences": {
+      "born": [
+        9714,
+        [
+          48720,
+          48721,
+          48722,
+          48723,
+          48724,
+          48725,
+          48726,
+          48727
+        ]
+      ],
+      "seen": [
+        58,
+        [
+          48815,
+          49090,
+          49103,
+          49113,
+          49115,
+          49425,
+          49487,
+          49516
+        ]
+      ]
+    },
+    "conflicts": {}
+  },
+  "Checker.specializations": {
+    "rows": 1876,
+    "equal": 1876,
+    "differences": {},
+    "conflicts": {}
+  },
+  "Checker.bindings": {
+    "rows": 2936,
+    "equal": 2891,
+    "differences": {
+      "next": [
+        45,
+        [
+          2845,
+          2847,
+          2849,
+          2851,
+          2853,
+          2855,
+          2862,
+          2865
+        ]
+      ]
+    },
+    "conflicts": {}
+  }
+}

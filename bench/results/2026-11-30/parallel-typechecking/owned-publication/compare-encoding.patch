@@ -1,0 +1,30 @@
+--- a/verify-native.py
++++ b/verify-native.py
+@@ -36,6 +36,7 @@
+     parser.add_argument("--granule", type=int, default=1)
+     parser.add_argument("--wait-exit", action="store_true")
+     parser.add_argument("--sweep", action="store_true")
++    parser.add_argument("--compare-encoding", action="store_true")
+     parser.add_argument("--jobs", type=int, default=8, help="driver jobs for timed rounds")
+     parser.add_argument("--skip-output-checks", action="store_true",
+                         help="omit the separate 1/8-job IR and Wasm matrix")
+@@ -49,6 +50,8 @@
+                 arguments=[str(x) for x in command[1:]], rows=[])
+     data.update(granule=args.granule, wait_exit=args.wait_exit, jobs=args.jobs)
+     modes = {"native": (args.granule, args.wait_exit)}
++    if args.compare_encoding:
++        modes["whole-nodes"] = modes["native"]
+     if args.sweep:
+         modes = {"wait-exit": (1, True), **{f"granule-{n}": (n, False) for n in (1, 4, 16, 64)}}
+     with tempfile.TemporaryDirectory(prefix="goose-native-publication-") as name, \
+@@ -72,7 +75,9 @@
+                                 GOOSE_NATIVE_GRANULE=str(granule))
+                 if wait_exit:
+                     switches["GOOSE_NATIVE_WAIT_EXIT"]="1"
+-                if args.capture and jobs == 8 and not dump and rep == 0:
++                if mode == "whole-nodes":
++                    switches["GOOSE_NATIVE_WHOLE_NODES"] = "1"
++                if args.capture and mode == "native" and jobs == 8 and not dump and rep == 0:
+                     switches["GOOSE_RELOCATION_CAPTURE"] = str(args.capture.resolve())
+             start = time.perf_counter_ns()
+             with ir.open("wb") as stdout:
