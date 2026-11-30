@@ -1,0 +1,29 @@
+{
+  "776094": {
+    "id": 776094,
+    "kind": 1,
+    "source": 79,
+    "line": 71,
+    "column": 4,
+    "text": "collectBatch",
+    "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose"
+  },
+  "771860": {
+    "id": 771860,
+    "kind": 1,
+    "source": 77,
+    "line": 10,
+    "column": 4,
+    "text": "deinit",
+    "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_parallel.goose"
+  },
+  "775414": {
+    "id": 775414,
+    "kind": 1,
+    "source": 79,
+    "line": 27,
+    "column": 4,
+    "text": "decodeJob",
+    "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project_check_workers.goose"
+  }
+}

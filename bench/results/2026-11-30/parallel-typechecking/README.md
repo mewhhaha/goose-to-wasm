@@ -173,3 +173,8 @@ The [ordered call publication experiment](call-publication/README.md)
 installed results from five private workers at successive call boundaries
 and skipped their serial callee checks. The checks were output-equivalent.
 Forking and transferring the state increased cold compile time.
+
+The [persistent checker experiment](persistent-checker/README.md) removed
+state copies from ordered handoffs and measured early sibling checks.
+It also verified reclaiming most of the integer and binding work rows
+before a caller resumes.

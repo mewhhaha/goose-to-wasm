@@ -1,0 +1,274 @@
+[
+  {
+    "mode": "checked-ir",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "1a7de23352017eefc96acfb84815bfd5b57bd954e0e5aeb8b1fd8fc19849fcfe",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "checked-ir",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "1a7de23352017eefc96acfb84815bfd5b57bd954e0e5aeb8b1fd8fc19849fcfe",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        160150,
+        0,
+        98930,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "mode": "checked-ir",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "1a7de23352017eefc96acfb84815bfd5b57bd954e0e5aeb8b1fd8fc19849fcfe",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "checked-ir",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "1a7de23352017eefc96acfb84815bfd5b57bd954e0e5aeb8b1fd8fc19849fcfe",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        143649,
+        0,
+        93330,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        137450,
+        0,
+        85110,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        164799,
+        0,
+        96860,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "mode": "native",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "native",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        148859,
+        0,
+        93069,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "mode": "native",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "native",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        147869,
+        0,
+        94880,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "eee3691ead27e0400ed9a23c5a150262d0e445bcc2562d7f676f1f6d7f89fecb",
+    "handoff": []
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "eee3691ead27e0400ed9a23c5a150262d0e445bcc2562d7f676f1f6d7f89fecb",
+    "handoff": [
+      [
+        53,
+        19,
+        223019,
+        0,
+        143159,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "eee3691ead27e0400ed9a23c5a150262d0e445bcc2562d7f676f1f6d7f89fecb",
+    "handoff": []
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "eee3691ead27e0400ed9a23c5a150262d0e445bcc2562d7f676f1f6d7f89fecb",
+    "handoff": [
+      [
+        53,
+        19,
+        170699,
+        0,
+        116200,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+]
