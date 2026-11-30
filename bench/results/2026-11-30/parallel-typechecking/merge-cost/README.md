@@ -198,6 +198,12 @@ execution. [Three-arm results](huge-async-paired.json.gz) ·
 [State and timing trace](huge-async-paired.log.gz) ·
 [Independent repeat](huge-async-repeat.json.gz).
 
+The [private frontend experiment](private-frontend/README.md) avoids
+forking the live checker, restores the normal memory layout, and cuts
+pure checking by roughly 12–13 ms. Repeating the frontend in the worker
+adds 16 ms to coordinator parsing at eight jobs and eight physical cores.
+Worker scheduling changes leave the cold result open.
+
 ## Reproduce
 
 Generate the C through [the independent checkpoints](../independent-checkpoints/README.md#reproduce),
