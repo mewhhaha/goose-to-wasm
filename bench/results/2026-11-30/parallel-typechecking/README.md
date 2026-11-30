@@ -183,3 +183,8 @@ The [callee exchange experiment](callee-exchange/README.md) publishes
 a completed dependency to an overlapping checker and reuses its effects.
 It identifies three type IDs that still need remapping before the early
 caller can be published.
+
+The [ordered publication experiment](ordered-publication/README.md)
+installs the overlapping worker's typed result at the ordered demand
+and skips the coordinator check. Checker state and emitted outputs
+matched. Full snapshot capture and planning added substantial overhead.

@@ -1,0 +1,240 @@
+{
+  "aliases": [
+    {
+      "worker": 35699,
+      "canonical": 35583,
+      "element": 798
+    },
+    {
+      "worker": 35706,
+      "canonical": 35587,
+      "element": 799
+    },
+    {
+      "worker": 35848,
+      "canonical": 35624,
+      "element": 140
+    }
+  ],
+  "duplicate_effects": 437,
+  "compared": {
+    "Program.nodes": {
+      "candidate": 1535790,
+      "ordered": 1535790,
+      "rows": 1535790,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {},
+      "mismatched_by_kind": {}
+    },
+    "Program.types": {
+      "candidate": 36165,
+      "ordered": 36165,
+      "rows": 36165,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {},
+      "mismatched_by_kind": {}
+    },
+    "Program.symbols": {
+      "candidate": 107746,
+      "ordered": 107746,
+      "rows": 107746,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Program.node_extras": {
+      "candidate": 48348,
+      "ordered": 48348,
+      "rows": 48348,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.scopes": {
+      "candidate": 108898,
+      "ordered": 108898,
+      "rows": 108898,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.syntax_nodes": {
+      "candidate": 147980,
+      "ordered": 147980,
+      "rows": 147980,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {},
+      "mismatched_by_kind": {}
+    },
+    "Checker.bindings": {
+      "candidate": 4348,
+      "ordered": 4348,
+      "rows": 4348,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.specializations": {
+      "candidate": 2939,
+      "ordered": 2939,
+      "rows": 2939,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.variables": {
+      "candidate": 68654,
+      "ordered": 68654,
+      "rows": 68654,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.roots": {
+      "candidate": 66052,
+      "ordered": 66052,
+      "rows": 66052,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {},
+      "mismatched_by_kind": {}
+    },
+    "Checker.return_roots": {
+      "candidate": 7300,
+      "ordered": 7300,
+      "rows": 7300,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {},
+      "mismatched_by_kind": {}
+    },
+    "Checker.need_frames": {
+      "candidate": 6548,
+      "ordered": 6548,
+      "rows": 6548,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.need_edges": {
+      "candidate": 53020,
+      "ordered": 53020,
+      "rows": 53020,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.effects": {
+      "candidate": 82596,
+      "ordered": 82596,
+      "rows": 82596,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {},
+      "mismatched_by_kind": {}
+    },
+    "Checker.variable_lookup": {
+      "candidate": 107746,
+      "ordered": 107746,
+      "mismatched_rows": 0
+    },
+    "Checker.root_nodes": {
+      "candidate": 1535664,
+      "ordered": 1535664,
+      "mismatched_rows": 0
+    },
+    "Checker.root_symbols": {
+      "candidate": 107752,
+      "ordered": 107752,
+      "mismatched_rows": 0
+    },
+    "Checker.syntax_lookup": {
+      "candidate": 1535218,
+      "ordered": 1535218,
+      "mismatched_rows": 0
+    },
+    "Checker.reparse_body_tok": {
+      "candidate": 1056649,
+      "ordered": 1056649,
+      "mismatched_rows": 0
+    },
+    "Checker.node_nonnegative": {
+      "candidate": 1535738,
+      "ordered": 1535738,
+      "mismatched_rows": 0
+    },
+    "Checker.environment_heads": {
+      "candidate": 1491298,
+      "ordered": 1491298,
+      "mismatched_rows": 0
+    },
+    "Checker.effect_lists": {
+      "candidate": 1535060,
+      "ordered": 1535060,
+      "rows": 1535060,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.return_root_lists": {
+      "candidate": 1533685,
+      "ordered": 1533685,
+      "rows": 1533685,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Checker.specialization_rows": {
+      "candidate": 1486410,
+      "ordered": 1486410,
+      "rows": 1486410,
+      "mismatched_rows": 0,
+      "mismatched_worker_append_rows": 0,
+      "differing_fields": {}
+    },
+    "Program.node_extra_direct": {
+      "candidate": 2079298,
+      "ordered": 2079298,
+      "mismatched_rows": 0
+    },
+    "Program.node_extra_slots": {
+      "candidate": 8192,
+      "ordered": 8192,
+      "mismatched_rows": 0
+    },
+    "Program.type_buckets": {
+      "candidate": 131072,
+      "ordered": 131072,
+      "mismatched_rows": 0
+    },
+    "Program.type_links": {
+      "candidate": 36163,
+      "ordered": 36163,
+      "mismatched_rows": 0
+    },
+    "Checker.spec_hash_table": {
+      "candidate": 8192,
+      "ordered": 8192,
+      "mismatched_rows": 0
+    },
+    "Program.type_properties": {
+      "candidate": 0,
+      "ordered": 289202
+    },
+    "Program.type_scan_marks": {
+      "candidate": 0,
+      "ordered": 36165
+    },
+    "Program.enum_fixed_cache": {
+      "candidate": 0,
+      "ordered": 1027414
+    },
+    "Checker.effect_table": {
+      "candidate": 8192,
+      "ordered": 16384
+    }
+  }
+}

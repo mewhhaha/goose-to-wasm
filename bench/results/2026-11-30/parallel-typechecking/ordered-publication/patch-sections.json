@@ -1,0 +1,226 @@
+{
+  "Program.nodes": {
+    "rows": 25577,
+    "data_bytes": 1636928,
+    "ranges": 345,
+    "old_length": 1512470,
+    "new_length": 1535790
+  },
+  "Checker.syntax_nodes": {
+    "rows": 13217,
+    "data_bytes": 845888,
+    "ranges": 1,
+    "old_length": 134763,
+    "new_length": 147980
+  },
+  "Checker.return_root_lists": {
+    "rows": 39136,
+    "data_bytes": 782720,
+    "ranges": 2,
+    "old_length": 1494550,
+    "new_length": 1533685
+  },
+  "Checker.effect_lists": {
+    "rows": 22719,
+    "data_bytes": 454380,
+    "ranges": 47,
+    "old_length": 1512387,
+    "new_length": 1535060
+  },
+  "Checker.scopes": {
+    "rows": 2261,
+    "data_bytes": 212534,
+    "ranges": 15,
+    "old_length": 106651,
+    "new_length": 108898
+  },
+  "Checker.node_nonnegative": {
+    "rows": 23379,
+    "data_bytes": 187032,
+    "ranges": 73,
+    "old_length": 1512435,
+    "new_length": 1535738
+  },
+  "Program.symbols": {
+    "rows": 1426,
+    "data_bytes": 159712,
+    "ranges": 1,
+    "old_length": 106320,
+    "new_length": 107746
+  },
+  "Checker.root_nodes": {
+    "rows": 24166,
+    "data_bytes": 96664,
+    "ranges": 409,
+    "old_length": 1512450,
+    "new_length": 1535664
+  },
+  "Checker.syntax_lookup": {
+    "rows": 22765,
+    "data_bytes": 91060,
+    "ranges": 1,
+    "old_length": 1512453,
+    "new_length": 1535218
+  },
+  "Program.types": {
+    "rows": 509,
+    "data_bytes": 88057,
+    "ranges": 26,
+    "old_length": 35681,
+    "new_length": 36165
+  },
+  "Checker.effects": {
+    "rows": 2583,
+    "data_bytes": 82656,
+    "ranges": 1,
+    "old_length": 80013,
+    "new_length": 82596
+  },
+  "Checker.variables": {
+    "rows": 849,
+    "data_bytes": 71316,
+    "ranges": 5,
+    "old_length": 67809,
+    "new_length": 68654
+  },
+  "Program.node_extras": {
+    "rows": 1456,
+    "data_bytes": 46592,
+    "ranges": 1,
+    "old_length": 46892,
+    "new_length": 48348
+  },
+  "Checker.roots": {
+    "rows": 1858,
+    "data_bytes": 29728,
+    "ranges": 1,
+    "old_length": 64194,
+    "new_length": 66052
+  },
+  "Checker.need_edges": {
+    "rows": 931,
+    "data_bytes": 22344,
+    "ranges": 1,
+    "old_length": 52089,
+    "new_length": 53020
+  },
+  "Program.node_extra_slots": {
+    "rows": 5235,
+    "data_bytes": 20940,
+    "ranges": 710,
+    "old_length": 4096,
+    "new_length": 8192
+  },
+  "Checker.variable_lookup": {
+    "rows": 1426,
+    "data_bytes": 11408,
+    "ranges": 1,
+    "old_length": 106320,
+    "new_length": 107746
+  },
+  "Checker.specializations": {
+    "rows": 202,
+    "data_bytes": 11312,
+    "ranges": 7,
+    "old_length": 2744,
+    "new_length": 2939
+  },
+  "Checker.effect_table": {
+    "rows": 1273,
+    "data_bytes": 10184,
+    "ranges": 767,
+    "old_length": 8192,
+    "new_length": 8192
+  },
+  "Program.type_links": {
+    "rows": 568,
+    "data_bytes": 9088,
+    "ranges": 87,
+    "old_length": 35681,
+    "new_length": 36163
+  },
+  "Checker.return_roots": {
+    "rows": 150,
+    "data_bytes": 6000,
+    "ranges": 1,
+    "old_length": 7150,
+    "new_length": 7300
+  },
+  "Checker.root_symbols": {
+    "rows": 1451,
+    "data_bytes": 5804,
+    "ranges": 21,
+    "old_length": 106321,
+    "new_length": 107752
+  },
+  "Checker.bindings": {
+    "rows": 224,
+    "data_bytes": 5600,
+    "ranges": 1,
+    "old_length": 4124,
+    "new_length": 4348
+  },
+  "Program.type_buckets": {
+    "rows": 337,
+    "data_bytes": 5392,
+    "ranges": 337,
+    "old_length": 131072,
+    "new_length": 131072
+  },
+  "Program.node_extra_direct": {
+    "rows": 1262,
+    "data_bytes": 5048,
+    "ranges": 1216,
+    "old_length": 2079298,
+    "new_length": 2079298
+  },
+  "Checker.need_frames": {
+    "rows": 242,
+    "data_bytes": 3872,
+    "ranges": 1,
+    "old_length": 6306,
+    "new_length": 6548
+  },
+  "Checker.specialization_rows": {
+    "rows": 126,
+    "data_bytes": 2016,
+    "ranges": 126,
+    "old_length": 1486410,
+    "new_length": 1486410
+  },
+  "Checker.spec_hash_table": {
+    "rows": 194,
+    "data_bytes": 776,
+    "ranges": 191,
+    "old_length": 8192,
+    "new_length": 8192
+  },
+  "Checker.reparse_body_tok": {
+    "rows": 45,
+    "data_bytes": 180,
+    "ranges": 45,
+    "old_length": 1056649,
+    "new_length": 1056649
+  },
+  "Program.type_properties": {
+    "rows": 0,
+    "data_bytes": 0,
+    "ranges": 0,
+    "old_length": 283987,
+    "new_length": 0
+  },
+  "Program.type_scan_marks": {
+    "rows": 0,
+    "data_bytes": 0,
+    "ranges": 0,
+    "old_length": 35650,
+    "new_length": 0
+  },
+  "Program.enum_fixed_cache": {
+    "rows": 0,
+    "data_bytes": 0,
+    "ranges": 0,
+    "old_length": 1027414,
+    "new_length": 0
+  }
+}
