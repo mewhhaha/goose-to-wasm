@@ -1,0 +1,582 @@
+{
+  "compiler": "4401f54d54920b4016afe1c47860d83a4925ea47b4f04e65a21e47b107d771a0",
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "host_policy": "[always] madvise never",
+  "flags": [
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "summary": {
+    "default": {
+      "ordinary_ms": {
+        "wall_ns": 1375.505332,
+        "check_ns": 239.402411,
+        "lifetime_ns": 1025.1420269999999
+      },
+      "packet_ms": {
+        "wall_ns": 1425.3426800000002,
+        "check_ns": 279.2341965,
+        "lifetime_ns": 1030.7095245
+      },
+      "paired_ms": {
+        "wall_ns": 46.7975695,
+        "check_ns": 39.4572175,
+        "lifetime_ns": 4.569427500000001
+      },
+      "paired_check_minus_repeated_ms": 4.1649735,
+      "packet_lead_ms": 23.975937000000002
+    },
+    "off": {
+      "ordinary_ms": {
+        "wall_ns": 1568.620874,
+        "check_ns": 299.800262,
+        "lifetime_ns": 1106.3594475
+      },
+      "packet_ms": {
+        "wall_ns": 1613.0521795,
+        "check_ns": 339.9844975,
+        "lifetime_ns": 1105.8501535
+      },
+      "paired_ms": {
+        "wall_ns": 42.441101,
+        "check_ns": 38.691683499999996,
+        "lifetime_ns": -3.2659754999999997
+      },
+      "paired_check_minus_repeated_ms": -4.0683755,
+      "packet_lead_ms": 23.850901999999998
+    }
+  },
+  "rows": [
+    {
+      "round": 0,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1443387792,
+      "check_ns": 266082994,
+      "lifetime_ns": 1062699806
+    },
+    {
+      "round": 0,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1435748988,
+      "check_ns": 278940288,
+      "lifetime_ns": 1042504687,
+      "serial_ns": 36338912,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2587635,
+        "protection_ns": 1109773,
+        "worker_ns": 57039878,
+        "pack_ns": 14594492,
+        "packet_ready_minus_demand_ns": -23603419
+      }
+    },
+    {
+      "round": 0,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1565506451,
+      "check_ns": 300388228,
+      "lifetime_ns": 1106499984
+    },
+    {
+      "round": 0,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1591987592,
+      "check_ns": 336031455,
+      "lifetime_ns": 1097410889,
+      "serial_ns": 42688904,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4947261,
+        "protection_ns": 3466119,
+        "worker_ns": 62914123,
+        "pack_ns": 14410833,
+        "packet_ready_minus_demand_ns": -24699322
+      }
+    },
+    {
+      "round": 1,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1410851989,
+      "check_ns": 281411622,
+      "lifetime_ns": 1015667160,
+      "serial_ns": 35198029,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2641735,
+        "protection_ns": 949634,
+        "worker_ns": 57307066,
+        "pack_ns": 14260615,
+        "packet_ready_minus_demand_ns": -26188423
+      }
+    },
+    {
+      "round": 1,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1552678770,
+      "check_ns": 296443083,
+      "lifetime_ns": 1095672470
+    },
+    {
+      "round": 1,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1609189292,
+      "check_ns": 339650723,
+      "lifetime_ns": 1107268141,
+      "serial_ns": 43311210,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4328464,
+        "protection_ns": 3336710,
+        "worker_ns": 63578299,
+        "pack_ns": 14425483,
+        "packet_ready_minus_demand_ns": -25129660
+      }
+    },
+    {
+      "round": 1,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1387655480,
+      "check_ns": 240069480,
+      "lifetime_ns": 1033550843
+    },
+    {
+      "round": 2,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1571735297,
+      "check_ns": 299212296,
+      "lifetime_ns": 1115523852
+    },
+    {
+      "round": 2,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1580767833,
+      "check_ns": 335500758,
+      "lifetime_ns": 1089693368,
+      "serial_ns": 43248321,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4680083,
+        "protection_ns": 3482329,
+        "worker_ns": 65168239,
+        "pack_ns": 14884921,
+        "packet_ready_minus_demand_ns": -21347392
+      }
+    },
+    {
+      "round": 2,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1371817756,
+      "check_ns": 240993736,
+      "lifetime_ns": 1021414497
+    },
+    {
+      "round": 2,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1423849985,
+      "check_ns": 277755785,
+      "lifetime_ns": 1031495837,
+      "serial_ns": 35655186,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2738703,
+        "protection_ns": 905735,
+        "worker_ns": 56893219,
+        "pack_ns": 14262584,
+        "packet_ready_minus_demand_ns": -24626343
+      }
+    },
+    {
+      "round": 3,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1620335928,
+      "check_ns": 342049149,
+      "lifetime_ns": 1119512940,
+      "serial_ns": 42814994,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4601422,
+        "protection_ns": 2993342,
+        "worker_ns": 65789846,
+        "pack_ns": 15024450,
+        "packet_ready_minus_demand_ns": -22904063
+      }
+    },
+    {
+      "round": 3,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1365878013,
+      "check_ns": 238363852,
+      "lifetime_ns": 1013651084
+    },
+    {
+      "round": 3,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1430341007,
+      "check_ns": 279528105,
+      "lifetime_ns": 1036265399,
+      "serial_ns": 35227899,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2770013,
+        "protection_ns": 1017944,
+        "worker_ns": 58114052,
+        "pack_ns": 14237084,
+        "packet_ready_minus_demand_ns": -24348455
+      }
+    },
+    {
+      "round": 3,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1552239317,
+      "check_ns": 293753208,
+      "lifetime_ns": 1099077234
+    },
+    {
+      "round": 4,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1358975226,
+      "check_ns": 238158163,
+      "lifetime_ns": 1009703109
+    },
+    {
+      "round": 4,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1446848970,
+      "check_ns": 276412193,
+      "lifetime_ns": 1054587221,
+      "serial_ns": 34906671,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2597074,
+        "protection_ns": 937535,
+        "worker_ns": 58654368,
+        "pack_ns": 15047150,
+        "packet_ready_minus_demand_ns": -21182383
+      }
+    },
+    {
+      "round": 4,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1557690727,
+      "check_ns": 295626599,
+      "lifetime_ns": 1106218911
+    },
+    {
+      "round": 4,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1601392335,
+      "check_ns": 334442587,
+      "lifetime_ns": 1100240657,
+      "serial_ns": 42660394,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4583182,
+        "protection_ns": 3253191,
+        "worker_ns": 63369150,
+        "pack_ns": 14302585,
+        "packet_ready_minus_demand_ns": -23002482
+      }
+    },
+    {
+      "round": 5,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1420755818,
+      "check_ns": 279621344,
+      "lifetime_ns": 1027927072,
+      "serial_ns": 35557277,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2611304,
+        "protection_ns": 810555,
+        "worker_ns": 56467062,
+        "pack_ns": 14624012,
+        "packet_ready_minus_demand_ns": -26206803
+      }
+    },
+    {
+      "round": 5,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1576774363,
+      "check_ns": 300859067,
+      "lifetime_ns": 1117796773
+    },
+    {
+      "round": 5,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1617954957,
+      "check_ns": 341488825,
+      "lifetime_ns": 1117243076,
+      "serial_ns": 44169196,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4552713,
+        "protection_ns": 3149641,
+        "worker_ns": 63002233,
+        "pack_ns": 14395983,
+        "packet_ready_minus_demand_ns": -25910995
+      }
+    },
+    {
+      "round": 5,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1379192908,
+      "check_ns": 238859339,
+      "lifetime_ns": 1028869557
+    },
+    {
+      "round": 6,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1602088873,
+      "check_ns": 301750893,
+      "lifetime_ns": 1139334955
+    },
+    {
+      "round": 6,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1624956516,
+      "check_ns": 340318272,
+      "lifetime_ns": 1127865714,
+      "serial_ns": 42859724,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4702162,
+        "protection_ns": 3716647,
+        "worker_ns": 65876596,
+        "pack_ns": 15086279,
+        "packet_ready_minus_demand_ns": -21985739
+      }
+    },
+    {
+      "round": 6,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1399114180,
+      "check_ns": 239945483,
+      "lifetime_ns": 1044327054
+    },
+    {
+      "round": 6,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1426835375,
+      "check_ns": 280225651,
+      "lifetime_ns": 1029923212,
+      "serial_ns": 35548087,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2565215,
+        "protection_ns": 942894,
+        "worker_ns": 58121482,
+        "pack_ns": 14880501,
+        "packet_ready_minus_demand_ns": -22333656
+      }
+    },
+    {
+      "round": 7,
+      "thp": "off",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1616915067,
+      "check_ns": 341265636,
+      "lifetime_ns": 1104432166,
+      "serial_ns": 43707419,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 4859271,
+        "protection_ns": 3119151,
+        "worker_ns": 64528654,
+        "pack_ns": 14433643,
+        "packet_ready_minus_demand_ns": -25671436
+      }
+    },
+    {
+      "round": 7,
+      "thp": "default",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1365549592,
+      "check_ns": 238215304,
+      "lifetime_ns": 1017206838
+    },
+    {
+      "round": 7,
+      "thp": "default",
+      "mode": "packet",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1422270953,
+      "check_ns": 276849571,
+      "lifetime_ns": 1029524406,
+      "serial_ns": 35036401,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2780803,
+        "protection_ns": 939914,
+        "worker_ns": 58299311,
+        "pack_ns": 14660282,
+        "packet_ready_minus_demand_ns": -21438772
+      }
+    },
+    {
+      "round": 7,
+      "thp": "off",
+      "mode": "ordinary",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "wall_ns": 1571770278,
+      "check_ns": 303418243,
+      "lifetime_ns": 1101620134
+    }
+  ]
+}

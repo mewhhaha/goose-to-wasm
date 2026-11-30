@@ -220,3 +220,8 @@ The [live allocation matching experiment](native-live-ownership/README.md)
 builds the alias maps from native checker state as the worker publishes
 its compact packet. It measures the time left at the earlier ordered
 call and retains the ordinary check as the output reference.
+
+The [live node installation trial](live-node-installation/README.md)
+reconstructs the entire checked node table directly from the live maps
+and compact packet. It compares the table with ordered checking at
+three job counts and measures the cost of the trial and its validation.
