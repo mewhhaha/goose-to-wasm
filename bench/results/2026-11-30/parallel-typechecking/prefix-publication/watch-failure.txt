@@ -1,0 +1,7 @@
+FAIL: test_watch_recovers_and_reuses_unchanged_modules (tests.test_incremental_cache.IncrementalCache.test_watch_recovers_and_reuses_unchanged_modules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/tests/test_incremental_cache.py", line 97, in test_watch_recovers_and_reuses_unchanged_modules
+    self.assertGreater(data["reused_typed_bodies"], 0)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 not greater than 0

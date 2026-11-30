@@ -142,3 +142,7 @@ scheduling headroom at their measured bucket costs.
 The [continuation follow-up](continuations/README.md) preserved completed
 statements across nested qualified calls and committed three resumed
 Blot2 bodies. The same follow-up measured the remaining serial regions.
+
+The [prefix publication experiment](prefix-publication/README.md) used
+worker results before unsupported calls in 107 real Blot2 bodies. Its
+measured serial coverage was too small for a cold speedup.

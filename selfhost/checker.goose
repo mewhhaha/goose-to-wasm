@@ -126,6 +126,10 @@ struct Checker {
     in_unreached: bool = false, unreached_marked: i64[>..]&,
     batch_out: CheckBodyBatch[>..]&, batch_index: i32[>..]&,
     batch_relocs: CheckBodyReloc[>..]&, batch_events: CheckBodyEvent[>..]&,
+    body_prefix_patches: CheckBodyPatch[>..]&,
+    body_prefixes: i64 = 0, body_prefix_nodes: i64 = 0,
+    body_prefix_audit: bool = false, body_prefix_prepare_ns: i64 = 0, body_prefix_serial_ns: i64 = 0,
+    body_prefix_publish_ns: i64 = 0, body_prefix_audited: i64 = 0, body_prefix_time: bool = false,
     batch_pending_apply: i32[>..]&,
     batch_deferred: i64 = 0, batch_committed: i64 = 0,
     eff_fn0: i64 = -1, eff_root0: i64 = -1, eff_kind0: i64 = -1,
@@ -7052,8 +7056,28 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
         check_push_loop(c, CheckLoop { node: node, scope: c.scope, function_node: c.function_node, expected: expected, returning: c.returning, mark: mark }); early = true;
     }
     check_predeclare(p, c, n_first);
-    var child = n_first; var result = TYPE_VOID; var previous_child = -1;
+    var child: i64 = n_first; var result = TYPE_VOID; var previous_child = -1;
+    var audit_cut = -1; var audit_start = 0;
+    if !early && c.body_prefix_patches.len > 0 && c.function_node >= 0 && p.nodes[c.function_node].right == node {
+        let started = if c.body_prefix_time { clock_ns() } else { 0 };
+        let prefix = check_body_prefix_index(p, c, node);
+        if prefix >= 0 {
+            let row: const CheckBodyBatch& = c.batch_out[prefix];
+            if c.body_prefix_audit {
+                audit_cut = row.prefix_next; audit_start = clock_ns();
+            } else {
+                check_body_publish_prefix(p, c, prefix);
+                child = row.prefix_next; previous_child = row.prefix_last;
+            }
+        }
+        if c.body_prefix_time { c.body_prefix_publish_ns += clock_ns() - started; }
+    }
     while child >= 0 {
+        if child == audit_cut {
+            c.body_prefix_serial_ns += clock_ns() - audit_start;
+            c.body_prefix_audited += 1;
+            audit_cut = -1;
+        }
         if !c.reachable {
             if previous_child < 0 { p.nodes[node].first = -1; } else { p.nodes[previous_child].next = -1; }
             p.nodes[node].last = previous_child as i32; p.nodes[node].flags &= ~F_TAIL; break;
@@ -8713,6 +8737,7 @@ let CHECK_BODY_VISITING: i64 = 2;
 let CHECK_BODY_READY: i64 = 3;
 let CHECK_BODY_COMMITTED: i64 = 4;
 let CHECK_BODY_SUSPENDED: i64 = 5;
+let CHECK_BODY_PREFIX: i64 = 6;
 let CHECK_BODY_PREPARED_EXTERN: i64 = -3;
 let CHECK_BODY_SCOPE: i64 = 1;
 let CHECK_BODY_LOCAL: i64 = 2;
@@ -8734,6 +8759,7 @@ let CHECK_BODY_PROOF_SHIFT: i64 = 28;
 // (the largest event slice is 1024 / 5 + 8). The next two bits identify
 // overwritten syntax fields for rollback.
 struct CheckBodyReloc { bits: i32 = 0 }
+struct CheckBodyPatch { type_id: i32, symbol: i32, aux: i32, last: i32, flags: i64 }
 struct CheckBodyUpdate {
     flags: i64 = 0, type_id: i32 = -1, scope: i32 = -1, symbol: i32 = -1,
     aux: i32 = -1, last: i32 = -1, proof: i32 = -2,
@@ -8789,6 +8815,7 @@ struct CheckBatchOut {
     tables: CheckInstallTables, batches: CheckBodyBatch[:],
     continuations: CheckBodyContinuations&? = null,
     continuation: CheckBodyContinuation&? = null,
+    prefix_work: bool = false, prefix_next: i64 = -1, prefix_last: i64 = -1, prefix_scope: i64 = -1,
 }
 struct CheckBodyBatch {
     base: i64, reloc_at: i64, event_at: i64,
@@ -8797,6 +8824,7 @@ struct CheckBodyBatch {
     first_step: i64 = -1, scope_count: i64 = 0, local_count: i64 = 0, installable: bool = false,
     status: i64 = 0, returns: bool = false, install: CheckBodyInstall = CheckBodyInstall {},
     resumed: bool = false,
+    prefix_next: i64 = -1, prefix_last: i64 = -1, prefix_scope: i64 = -1, prefix_at: i64 = -1,
 }
 struct CheckBatchCtx {
     program: const Program&, mode: i64 = 0, elem_bad: const bool[:], has_optional: bool = false,
@@ -9051,6 +9079,7 @@ fn check_body_qualified_name(name: const Node&) -> bool {
 
 recursive fn check_body_statement(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, child: i64) -> bool {
     let item: const Node& = ctx.nodes[child];
+    if out.prefix_work && item.kind == N_EMPTY { return false; }
     if item.kind != N_VARIABLE { return check_body_expr(ctx, out, state, child, TYPE_VOID) >= 0; }
     if (item.flags & ~F_VAR) != 0 || item.first >= 0 ||
         !check_body_patchable(out, item.right) || ctx.nodes[item.right].next >= 0 { return false; }
@@ -9071,8 +9100,7 @@ recursive fn check_body_statement(ctx: const CheckBatchCtx&, out: CheckBatchOut&
 // Only the open statement is rolled back. Nested scopes append to the
 // lexical stack, leaving the prefix below active_locals intact. Entries in
 // scratch are read only after their nodes have been visited successfully.
-fn check_body_suspend(out: CheckBatchOut&, state: CheckBodyState&, checkpoint: CheckBodyContinuation&,
-                      child: i64, mark: CheckBodyStatementMark) {
+fn check_body_restore_statement(out: CheckBatchOut&, state: CheckBodyState&, mark: CheckBodyStatementMark) {
     check_body_rollback(out.apply_nodes, out.relocs[mark.reloc_count..out.reloc_count]);
     out.reloc_count = mark.reloc_count; out.event_count = mark.event_count;
     out.local_count = mark.local_count; out.scope_count = mark.scope_count;
@@ -9081,13 +9109,18 @@ fn check_body_suspend(out: CheckBatchOut&, state: CheckBodyState&, checkpoint: C
     if mark.last_step >= 0 { out.events[mark.last_step].mapped = -1; }
     state.scope = mark.scope; state.local_count = mark.active_locals; state.depth = mark.depth;
     state.reachable = true; state.returns = mark.returns;
+}
+
+fn check_body_suspend(out: CheckBatchOut&, state: CheckBodyState&, checkpoint: CheckBodyContinuation&,
+                      child: i64, mark: CheckBodyStatementMark) {
+    check_body_restore_statement(out, state, mark);
     checkpoint.statement = child; checkpoint.state = state;
     checkpoint.last_step = mark.last_step; checkpoint.seen_call = mark.seen_call;
 }
 
 recursive fn check_body_block(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, node: i64, expected: i64, patch: CheckBodyUpdate&) -> i64 {
     let n: const Node& = ctx.nodes[node];
-    if (n.flags & F_TAIL) != 0 { return -1; }
+    if (n.flags & F_TAIL) != 0 && !(out.prefix_work && node == out.base) { return -1; }
     var saved = state.scope; var locals = state.local_count;
     let checkpoint = out.continuation;
     let root = node == out.base;
@@ -9103,18 +9136,26 @@ recursive fn check_body_block(ctx: const CheckBatchCtx&, out: CheckBatchOut&, st
         if state.scope < 0 { return -1; }
         patch.scope = state.scope as i32;
     }
+    var previous = -1;
     while child >= 0 {
         if !state.reachable || !check_body_patchable(out, child) { return -1; }
-        if root && checkpoint && checkpoint.statement < 0 {
+        let prefix = root && out.prefix_work;
+        if prefix || root && checkpoint && checkpoint.statement < 0 {
             let mark = CheckBodyStatementMark { scope: state.scope, active_locals: state.local_count,
                 depth: state.depth, returns: state.returns, reloc_count: out.reloc_count, event_count: out.event_count,
                 local_count: out.local_count, scope_count: out.scope_count, first_step: out.first_step,
                 last_step: out.last_step, seen_call: out.seen_call, installable: out.installable };
             if !check_body_statement(ctx, out, state, child) {
-                if checkpoint.name >= 0 { check_body_suspend(out, state, checkpoint, child, mark); }
+                if prefix && mark.reloc_count > 0 {
+                    check_body_restore_statement(out, state, mark);
+                    out.prefix_next = child; out.prefix_last = previous; out.prefix_scope = mark.scope;
+                } else if checkpoint && checkpoint.name >= 0 {
+                    check_body_suspend(out, state, checkpoint, child, mark);
+                }
                 return -1;
             }
         } else if !check_body_statement(ctx, out, state, child) { return -1; }
+        previous = child;
         child = ctx.nodes[child].next;
     }
     state.scope = saved; state.local_count = locals;
@@ -9129,7 +9170,7 @@ fn check_body_call_target(nodes: const Node[:], symbols: const Symbol[:], functi
 }
 
 recursive fn check_body_call(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, n: const Node&, patch: CheckBodyUpdate&) -> i64 {
-    if n.third >= 0 || n.last != -1 || !check_body_patchable(out, n.left) { return -1; }
+    if out.prefix_work || n.third >= 0 || n.last != -1 || !check_body_patchable(out, n.left) { return -1; }
     let name: const Node& = ctx.nodes[n.left];
     if name.kind != N_NAME { return -1; }
     var symbol = -1;
@@ -9224,7 +9265,8 @@ recursive fn check_body_expr(ctx: const CheckBatchCtx&, out: CheckBatchOut&, sta
     // An error aborts the entire body, so only success restores the depth.
     state.depth += 1;
     let n: Node& = out.apply_nodes[offset]; let kind = n.kind;
-    if !check_body_pristine(n) || (n.flags & (F_TAIL | F_EARLY | F_SYNTHETIC | F_UNSIGNED | F_NONLOCAL)) != 0 { return -1; }
+    let tail = if out.prefix_work && id == out.base && kind == N_BLOCK { 0 } else { F_TAIL };
+    if !check_body_pristine(n) || (n.flags & (tail | F_EARLY | F_SYNTHETIC | F_UNSIGNED | F_NONLOCAL)) != 0 { return -1; }
     var patch = CheckBodyUpdate { flags: F_REACHABLE | F_CHECKED, scope: state.scope as i32 };
     var ty = -1;
     if kind == N_INTEGER { ty = TYPE_I64; if n.integer >= 0 { patch.proof = -1; } }
@@ -9242,6 +9284,17 @@ recursive fn check_body_expr(ctx: const CheckBatchCtx&, out: CheckBatchOut&, sta
         let bitwise = op == T_BITAND || op == T_BITOR || op == T_XOR;
         let typed_bitwise = out.continuation && bitwise && check_integer(l);
         if !check_body_scalar(l) && !typed_bitwise || check_body_expr(ctx, out, state, n.right, -1) != l { return -1; }
+        if out.prefix_work && l == TYPE_I64 && comparison && op != T_EQ && op != T_NEQ {
+            // A decided integer comparison can emit a warning. Ordinary
+            // checking owns it unless each constant is strictly in range.
+            for operand in [n.left, n.right] {
+                if check_body_nonconstant(out, operand) == 0 {
+                    let value: const Node& = ctx.nodes[operand];
+                    if value.kind != N_INTEGER || value.integer == 9223372036854775807 ||
+                       value.integer == -9223372036854775807 - 1 { return -1; }
+                }
+            }
+        }
         if l == TYPE_BOOL {
             if op != T_ANDAND && op != T_OROR { return -1; }
             ty = TYPE_BOOL;
@@ -9319,7 +9372,7 @@ recursive fn check_body_expr(ctx: const CheckBatchCtx&, out: CheckBatchOut&, sta
             target == TYPE_BOOL && source == TYPE_F64 || target == TYPE_F64 && source == TYPE_BOOL { return -1; }
         ty = target; patch.flags |= CHECK_BODY_NONCONSTANT;
     } else if kind == N_ASSIGN && n.integer == T_ASSIGN {
-        if !check_body_patchable(out, n.left) { return -1; }
+        if out.prefix_work || !check_body_patchable(out, n.left) { return -1; }
         let lhs: const Node& = ctx.nodes[n.left];
         var dest = -1;
         if lhs.kind == N_NAME {
@@ -9338,6 +9391,7 @@ recursive fn check_body_expr(ctx: const CheckBatchCtx&, out: CheckBatchOut&, sta
     } else if kind == N_RETURN {
         if n.left >= 0 { return -1; }
         let result = ctx.types[ctx.nodes[out.function_node].type_id].element;
+        if out.prefix_work && !check_body_scalar(result) { return -1; }
         if n.first >= 0 {
             if result == TYPE_VOID || check_body_expr(ctx, out, state, n.first, result) != result || ctx.nodes[n.first].next >= 0 ||
                 check_body_event(out, CHECK_BODY_RETURN, n.first, state.scope, result) < 0 { return -1; }
@@ -9649,7 +9703,7 @@ fn check_body_precheck_range(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&) 
             relocs: bucket.relocs[item.reloc_at..item.reloc_at + item.node_cap],
             events: bucket.events[item.event_at..item.event_at + item.event_cap], scratch: scratch[..],
             apply_nodes: bucket.apply_nodes[item.base..item.base + item.node_cap],
-            tables: bucket.tables, batches: bucket.batches[..0] };
+            tables: bucket.tables, batches: bucket.batches[..0], prefix_work: ctx.mode == 6 };
         var state = CheckBodyState {};
         let continuations = bucket.continuations;
         if continuations { work.continuation .= continuations.items[i]; }
@@ -9670,7 +9724,7 @@ fn check_body_precheck_range(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&) 
         let checked = check_body_expr(ctx, work, state, item.base, TYPE_VOID) >= 0 &&
             (!state.reachable || result == TYPE_VOID);
         let suspended = !resuming && checkpoint && checkpoint.statement >= 0;
-        if !checked && !suspended {
+        if work.prefix_next < 0 && (work.prefix_work || !checked && !suspended) {
             check_body_rollback(work.apply_nodes, work.relocs[..work.reloc_count]);
             item.status = CHECK_BODY_FALLBACK; item.reloc_count = 0;
             continue;
@@ -9680,7 +9734,10 @@ fn check_body_precheck_range(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&) 
         item.scope_count = work.scope_count; item.local_count = work.local_count;
         item.installable = work.installable; item.returns = state.returns;
         item.resumed = checked && resuming;
-        item.status = if suspended { CHECK_BODY_SUSPENDED } else { CHECK_BODY_PENDING };
+        if work.prefix_work {
+            item.prefix_next = work.prefix_next; item.prefix_last = work.prefix_last; item.prefix_scope = work.prefix_scope;
+            item.status = CHECK_BODY_PREFIX;
+        } else { item.status = if suspended { CHECK_BODY_SUSPENDED } else { CHECK_BODY_PENDING }; }
     }
 }
 
@@ -10023,6 +10080,14 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
         p.nodes.len >= 2147483647 || p.symbols.len >= 2147483647 || p.types.len >= 2147483647 { return; }
     var option: u8[>..] = [];
     let wide = env("GOOSE_CHECK_WIDE_BODIES", option) && same_bytes(option, "1");
+    option.clear();
+    // Watch sessions use the complete body batch for typed cache entries.
+    let prefix_setting = !watch_active && env("GOOSE_CHECK_BODY_PREFIXES", option);
+    c.body_prefix_audit = prefix_setting && same_bytes(option, "audit");
+    let prefixes = prefix_setting && (c.body_prefix_audit || same_bytes(option, "1"));
+    option.clear();
+    c.body_prefix_time = prefixes && env("GOOSE_CHECK_BATCH_STATS", option);
+    let prefix_started = if c.body_prefix_time { clock_ns() } else { 0 };
     var arrays: i32[>..] = [];
     var values: bool[>..] = [];
     if wide { check_body_value_types(p, true, arrays, values); }
@@ -10030,7 +10095,8 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
     for i in 0..declarations {
         let s: const Symbol& = p.symbols[i];
         if s.owner >= 0 || s.node < 0 || s.scope < 0 || s.scope > 0 && c.scopes[s.scope].namespace_node < 0 ||
-            !check_body_candidate(p, s.node) || !check_body_signature(p, s.node, wide, values[..]) { continue; }
+            !check_body_candidate(p, s.node) ||
+            !prefixes && !check_body_signature(p, s.node, wide, values[..]) { continue; }
         if (p.nodes[s.node].flags & F_CHECKED) == 0 && !check_need_active(c, s.node) { candidates.push(((p.nodes[s.node].right as i64) << 32) | s.node); }
     }
     if wide && env("GOOSE_CHECK_BATCH_STATS", option) {
@@ -10050,7 +10116,7 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
     // -1 means no result, -2 means a serially checked dependency with
     // no caller-visible effects. Nonnegative entries index the output rows.
     option.clear();
-    let resume_calls = env("GOOSE_CHECK_CALL_CONTINUATIONS", option) && same_bytes(option, "1");
+    let resume_calls = !prefixes && env("GOOSE_CHECK_CALL_CONTINUATIONS", option) && same_bytes(option, "1");
     c.batch_index.resize(p.symbols.len, -1);
     for i in 0..declarations {
         let s: const Symbol& = p.symbols[i];
@@ -10106,7 +10172,7 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
             batches: c.batch_out[..] });
         if resume_calls { outputs[i].continuations .= continuations; }
     }
-    var ctx = CheckBatchCtx { program: p, elem_bad: values[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
+    var ctx = CheckBatchCtx { program: p, mode: if prefixes { 6 } else { 0 }, elem_bad: values[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
         scopes: c.scopes[..], names: c.name_table[..], link_scopes: c.link_scopes[..], hashes: c.name_hashes[..],
         functions: c.batch_index[..], fixed_arrays: arrays[..], value_types: values[..],
         install_batches: c.batch_out[..0], install_pending: c.batch_pending_apply[..0] };
@@ -10114,6 +10180,8 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
         for i in 0..c.batch_out.len { watch_restore_typed(p, c, c.batch_out[i]); }
     }
     gp_check_dispatch(p.jobs, ctx, outputs[..]);
+    if prefixes { check_body_capture_prefixes(p, c); }
+    if c.body_prefix_time { c.body_prefix_prepare_ns += clock_ns() - prefix_started; }
     if resume_calls && check_body_resolve_continuations(p, c, checkpoints[..], env("GOOSE_CHECK_BATCH_STATS", option)) {
         ctx.mode = 5;
         gp_check_dispatch(p.jobs, ctx, outputs[..]);
@@ -10123,7 +10191,39 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
     }
 }
 
+// Take only the typed fields. Publication happens inside the ordinary
+// function checker, so syntax copies and inference see the restored tree.
+fn check_body_capture_prefixes(p: Program&, c: Checker&) {
+    var count = 0; var nodes = 0;
+    for i in 0..c.batch_out.len {
+        let item: CheckBodyBatch& = c.batch_out[i];
+        if item.status != CHECK_BODY_PREFIX { continue; }
+        count += 1; nodes += item.reloc_count;
+        item.prefix_at = c.body_prefix_patches.len;
+        let relocs = c.batch_relocs[item.reloc_at..item.reloc_at + item.reloc_count];
+        let window = p.nodes[item.base..item.base + item.node_cap];
+        for reloc in relocs {
+            let n: const Node& = window[(reloc.bits as i64) & CHECK_BODY_OFFSET_MASK];
+            c.body_prefix_patches.push(CheckBodyPatch { type_id: n.type_id, symbol: n.symbol,
+                aux: n.aux, last: n.last, flags: n.flags & CHECK_BODY_FLAG_MASK });
+        }
+        check_body_rollback(window, relocs);
+    }
+    var setting: u8[>..] = [];
+    if env("GOOSE_CHECK_BATCH_STATS", setting) {
+        var report: u8[>..] = [];
+        report.append("body prefixes candidates="); report.format(c.batch_out.len);
+        report.append(" captured="); report.format(count);
+        report.append(" nodes="); report.format(nodes);
+        report.push(10); write_stderr(report);
+    }
+}
+
 fn check_body_discard(p: Program&, c: Checker&, index: i64, invalidate_ready: bool = false) {
+    if c.batch_out[index].status == CHECK_BODY_PREFIX {
+        c.batch_out[index].status = CHECK_BODY_FALLBACK;
+        return;
+    }
     let out: CheckBodyBatch& = c.batch_out[index];
     if out.status != CHECK_BODY_FALLBACK && out.status != CHECK_BODY_COMMITTED {
         check_body_rollback(p.nodes[out.base..out.base + out.node_cap],
@@ -10211,6 +10311,72 @@ fn check_declare_committed_local(p: Program&, c: Checker&, node: i64, scope: i64
         readonly: n.kind == N_BINDING, next_frame: previous, nonnegative: proof, born: c.flow_clock });
     return id;
 }
+// Lookup and validation are shared by publication and the cost audit.
+// The ordinary checker has entered the function and its body scope.
+fn check_body_prefix_index(p: Program&, c: Checker&, root: i64) -> i64 {
+    let id = c.function_node;
+    let symbol = p.nodes[id].symbol;
+    if symbol < 0 || symbol >= c.batch_index.len || c.in_unreached ||
+       p.diagnostics.len > 0 || !c.reachable || c.parameter_default_function >= 0 ||
+       c.scopes[c.scope].decl_count > 0 { return -1; }
+    let index = c.batch_index[symbol];
+    if index < 0 { return -1; }
+    let item: const CheckBodyBatch& = c.batch_out[index];
+    if item.status != CHECK_BODY_PREFIX || item.base != root || item.function_node != id ||
+       item.prefix_last < 0 || p.nodes[item.prefix_last].next != item.prefix_next { return -1; }
+    for reloc in c.batch_relocs[item.reloc_at..item.reloc_at + item.reloc_count] {
+        let node = item.base + ((reloc.bits as i64) & CHECK_BODY_OFFSET_MASK);
+        if !check_body_pristine(p.nodes[node]) { return -1; }
+    }
+    return index;
+}
+
+// Replay allocation events before the coordinator checks the first
+// untouched statement.
+fn check_body_publish_prefix(p: Program&, c: Checker&, index: i64) {
+    let item = c.batch_out[index]; let id = item.function_node;
+    c.batch_out[index].status = CHECK_BODY_FALLBACK;
+    let relocs = c.batch_relocs[item.reloc_at..item.reloc_at + item.reloc_count];
+    let patches = c.body_prefix_patches[item.prefix_at..item.prefix_at + item.reloc_count];
+    for reloc, i in relocs {
+        let node = item.base + ((reloc.bits as i64) & CHECK_BODY_OFFSET_MASK);
+        let patch = patches[i];
+        p.nodes[node].type_id = patch.type_id; p.nodes[node].symbol = patch.symbol;
+        p.nodes[node].aux = patch.aux; p.nodes[node].last = patch.last; p.nodes[node].flags |= patch.flags;
+    }
+    let frame = p.nodes[id].scope;
+    let events = c.batch_events[item.event_at..item.event_at + item.event_count];
+    events[0].mapped = c.scope as i32;
+    for i in 1..events.len {
+        let e = events[i];
+        let n = e.node;
+        if e.kind == CHECK_BODY_SCOPE {
+            let parent = events[e.scope].mapped;
+            let depth = c.scopes[parent].depth + (if e.value == 1 { 0 } else { 1 });
+            let scope = c.scopes.len;
+            c.scopes.push(CheckScope { parent: parent, function_node: id, depth: depth, frame_root: frame });
+            events[i].mapped = scope as i32;
+        } else if e.kind == CHECK_BODY_LOCAL {
+            let scope = events[e.scope].mapped;
+            let proof = check_body_relocate(c, item.event_at, e.value);
+            let local = check_declare(p, c, n, scope);
+            let vi = check_variable_index(c, local);
+            check_set_assigned(c, vi, true, true);
+            c.variables[vi].nonnegative = proof;
+            events[i].mapped = local as i32;
+        } else if e.kind == CHECK_BODY_RETURN {
+            let result = new_node(p, N_TYPE_ARG, p.nodes[n].token);
+            p.nodes[result].type_id = e.value;
+            var active = false; let mark = check_function_mark(c, id, active);
+            if active { check_flow_exit(c, id, mark); }
+            p.nodes[id].flags |= F_RETURNS; c.returns = true;
+        }
+    }
+    check_body_apply(p.nodes[item.base..item.base + item.node_cap], relocs, events);
+    c.scope = events[item.prefix_scope].mapped;
+    c.body_prefixes += 1; c.body_prefix_nodes += item.reloc_count;
+}
+
 recursive fn check_body_commit(p: Program&, c: Checker&, id: i64, index: i64) {
     let out = c.batch_out[index];
     let path = c.need_path; let root_scope = p.nodes[id].scope;
@@ -10443,8 +10609,17 @@ fn check_body_batch_stats(p: Program&, c: Checker&) {
     }
     line.append(" resumed="); line.format(resumed);
     line.append(" resumed-committed="); line.format(resumed_committed);
+    line.append(" prefixes="); line.format(c.body_prefixes);
+    line.append(" prefix-nodes="); line.format(c.body_prefix_nodes);
     line.append(" field-site-hits="); line.format(c.field_site_hits);
     line.push(10); write_stderr(line);
+    if c.body_prefix_time {
+        line.clear(); line.append("body prefixes prepare-ns="); line.format(c.body_prefix_prepare_ns);
+        line.append(" publish-ns="); line.format(c.body_prefix_publish_ns);
+        line.append(" audited="); line.format(c.body_prefix_audited);
+        line.append(" original-ns="); line.format(c.body_prefix_serial_ns);
+        line.push(10); write_stderr(line);
+    }
 }
 
 recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
@@ -10474,7 +10649,7 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
             if !c.in_unreached && c.parameter_default_contexts.len == 0 && check_body_batch_ready(p, c, batch) {
                 check_body_commit_root(p, c, function_node, batch); return;
             }
-            check_body_discard(p, c, batch, true);
+            if c.batch_out[batch].status != CHECK_BODY_PREFIX { check_body_discard(p, c, batch, true); }
         }
     }
     check_body_flush(p, c);
@@ -11555,11 +11730,12 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
     var pointees: CheckPointee[>..] = [];
     var batch_out: CheckBodyBatch[>..] = []; var batch_index: i32[>..] = [];
     var batch_relocs: CheckBodyReloc[>..] = []; var batch_events: CheckBodyEvent[>..] = [];
+    var body_prefix_patches: CheckBodyPatch[>..] = [];
     var batch_pending_apply: i32[>..] = [];
     var backedges: bool[>..] = [];
     var field_layouts: CheckFieldLayout[>..] = []; var field_index: CheckFieldEntry[>..] = [];
     var field_sites: CheckFieldSite[>..] = [];
-    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, field_sites: field_sites, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
+    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, field_sites: field_sites, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, body_prefix_patches: body_prefix_patches, batch_pending_apply: batch_pending_apply };
     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
     var source_id = p.first_decl_source;
     while source_id >= 0 {

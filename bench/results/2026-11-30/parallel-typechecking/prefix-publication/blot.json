@@ -1,0 +1,52 @@
+{
+  "compiler": "bcda673ac6bc0fa0176f145bacff384e6b317f04c6f0329b77571455770f8f1b",
+  "checks": [
+    {
+      "jobs": 1,
+      "enabled": false,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "enabled": true,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=2 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=1996738 publish-ns=211420 audited=0 original-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "enabled": false,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "enabled": true,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=1259082 publish-ns=212379 audited=0 original-ns=0"
+      ]
+    }
+  ]
+}
