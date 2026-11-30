@@ -236,3 +236,9 @@ The [call-boundary sweep](closure-sweep/README.md) verifies native
 installation for two more closures and traces why the 3,030-body
 `run` closure falls back. A streaming page-copy variant was slower
 in the paired comparison.
+
+The [ordered dependency experiment](cycle-dependency/README.md)
+lets the larger `run` worker resume through its recursion boundary.
+An adaptive group reuses 47 earlier results and removes 604 worker
+body checks. The resulting packet still arrives after the ordered
+checker would finish, and the native installer finds a symbol conflict.

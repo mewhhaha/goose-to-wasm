@@ -1,0 +1,362 @@
+{
+  "symbol_limit": 53090,
+  "rows": [
+    {
+      "function": 812117,
+      "name": "emitInstance",
+      "effects": 31,
+      "excluded": [
+        {
+          "root": 53349,
+          "name": "snapshot",
+          "kind": 2,
+          "flags": 0,
+          "type": 12,
+          "node": 1073469,
+          "scope": 22021,
+          "slot": 1,
+          "owner": 1073465,
+          "owner_name": "some",
+          "owner_flags": 140874927317248,
+          "pre_split": false
+        }
+      ]
+    },
+    {
+      "function": 226773,
+      "name": "validateMemberRequirements",
+      "effects": 201,
+      "excluded": [
+        {
+          "root": 60211,
+          "name": "storage",
+          "kind": 2,
+          "flags": 0,
+          "type": 8824,
+          "node": 214192,
+          "scope": 31663,
+          "slot": 1,
+          "owner": 214175,
+          "owner_name": "canonicalTypeEnvironment",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 60212,
+          "name": "storage",
+          "kind": 2,
+          "flags": 0,
+          "type": 8826,
+          "node": 214230,
+          "scope": 31666,
+          "slot": 1,
+          "owner": 214213,
+          "owner_name": "canonicalRowEnvironment",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53349,
+          "name": "snapshot",
+          "kind": 2,
+          "flags": 0,
+          "type": 12,
+          "node": 1073469,
+          "scope": 22021,
+          "slot": 1,
+          "owner": 1073465,
+          "owner_name": "some",
+          "owner_flags": 140874927317248,
+          "pre_split": false
+        },
+        {
+          "root": 53459,
+          "name": "contexts",
+          "kind": 2,
+          "flags": 0,
+          "type": 2952,
+          "node": 354434,
+          "scope": 22220,
+          "slot": 3,
+          "owner": 354405,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53458,
+          "name": "steps",
+          "kind": 2,
+          "flags": 0,
+          "type": 2951,
+          "node": 354423,
+          "scope": 22219,
+          "slot": 2,
+          "owner": 354405,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53457,
+          "name": "candidates",
+          "kind": 2,
+          "flags": 0,
+          "type": 2950,
+          "node": 354412,
+          "scope": 22218,
+          "slot": 1,
+          "owner": 354405,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53401,
+          "name": "requirements",
+          "kind": 2,
+          "flags": 0,
+          "type": 3236,
+          "node": 359937,
+          "scope": 22128,
+          "slot": 4,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53400,
+          "name": "scope",
+          "kind": 2,
+          "flags": 0,
+          "type": 3235,
+          "node": 359926,
+          "scope": 22127,
+          "slot": 3,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53399,
+          "name": "edges",
+          "kind": 2,
+          "flags": 0,
+          "type": 3234,
+          "node": 359915,
+          "scope": 22126,
+          "slot": 2,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53398,
+          "name": "nodes",
+          "kind": 2,
+          "flags": 0,
+          "type": 3233,
+          "node": 359904,
+          "scope": 22125,
+          "slot": 1,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        }
+      ]
+    },
+    {
+      "function": 662868,
+      "name": "buildWithAnalysis",
+      "effects": 33,
+      "excluded": [
+        {
+          "root": 53349,
+          "name": "snapshot",
+          "kind": 2,
+          "flags": 0,
+          "type": 12,
+          "node": 1073469,
+          "scope": 22021,
+          "slot": 1,
+          "owner": 1073465,
+          "owner_name": "some",
+          "owner_flags": 140874927317248,
+          "pre_split": false
+        }
+      ]
+    },
+    {
+      "function": 110362,
+      "name": "analyzeWithForkFlags",
+      "effects": 4,
+      "excluded": [
+        {
+          "root": 53349,
+          "name": "snapshot",
+          "kind": 2,
+          "flags": 0,
+          "type": 12,
+          "node": 1073469,
+          "scope": 22021,
+          "slot": 1,
+          "owner": 1073465,
+          "owner_name": "some",
+          "owner_flags": 140874927317248,
+          "pre_split": false
+        }
+      ]
+    },
+    {
+      "function": 189882,
+      "name": "validateModuleBodies",
+      "effects": 225,
+      "excluded": [
+        {
+          "root": 53459,
+          "name": "contexts",
+          "kind": 2,
+          "flags": 0,
+          "type": 2952,
+          "node": 354434,
+          "scope": 22220,
+          "slot": 3,
+          "owner": 354405,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53458,
+          "name": "steps",
+          "kind": 2,
+          "flags": 0,
+          "type": 2951,
+          "node": 354423,
+          "scope": 22219,
+          "slot": 2,
+          "owner": 354405,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53457,
+          "name": "candidates",
+          "kind": 2,
+          "flags": 0,
+          "type": 2950,
+          "node": 354412,
+          "scope": 22218,
+          "slot": 1,
+          "owner": 354405,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53401,
+          "name": "requirements",
+          "kind": 2,
+          "flags": 0,
+          "type": 3236,
+          "node": 359937,
+          "scope": 22128,
+          "slot": 4,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53400,
+          "name": "scope",
+          "kind": 2,
+          "flags": 0,
+          "type": 3235,
+          "node": 359926,
+          "scope": 22127,
+          "slot": 3,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53399,
+          "name": "edges",
+          "kind": 2,
+          "flags": 0,
+          "type": 3234,
+          "node": 359915,
+          "scope": 22126,
+          "slot": 2,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53398,
+          "name": "nodes",
+          "kind": 2,
+          "flags": 0,
+          "type": 3233,
+          "node": 359904,
+          "scope": 22125,
+          "slot": 1,
+          "owner": 359897,
+          "owner_name": "canonicalOwned",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 53349,
+          "name": "snapshot",
+          "kind": 2,
+          "flags": 0,
+          "type": 12,
+          "node": 1073469,
+          "scope": 22021,
+          "slot": 1,
+          "owner": 1073465,
+          "owner_name": "some",
+          "owner_flags": 140874927317248,
+          "pre_split": false
+        },
+        {
+          "root": 60211,
+          "name": "storage",
+          "kind": 2,
+          "flags": 0,
+          "type": 8824,
+          "node": 214192,
+          "scope": 31663,
+          "slot": 1,
+          "owner": 214175,
+          "owner_name": "canonicalTypeEnvironment",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        },
+        {
+          "root": 60212,
+          "name": "storage",
+          "kind": 2,
+          "flags": 0,
+          "type": 8826,
+          "node": 214230,
+          "scope": 31666,
+          "slot": 1,
+          "owner": 214213,
+          "owner_name": "canonicalRowEnvironment",
+          "owner_flags": 137438961920,
+          "pre_split": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "compiler": "768addc935c939d75d90c9746682f72beace986f4065ee23c3d334d4efdac554",
+  "rows": [
+    {
+      "plan": "ready-bodies.json",
+      "pair": "10092:10311:1038700",
+      "returncode": 0,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479385 owned->anchors < OWN_ANCHORS",
+        "NATIVE_WORKER_REJECTED -1 6"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "plan": "ready-bodies.json",
+      "pair": "9854:10311:1038700",
+      "returncode": 0,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479385 owned->anchors < OWN_ANCHORS",
+        "NATIVE_WORKER_REJECTED -1 6"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "plan": "ready-bodies.json",
+      "pair": "9721:10311:1038700",
+      "returncode": 0,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479385 owned->anchors < OWN_ANCHORS",
+        "NATIVE_WORKER_REJECTED -1 6"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "plan": "adaptive.json",
+      "pair": "10092:10311:1038700",
+      "returncode": 0,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479385 owned->anchors < OWN_ANCHORS",
+        "NATIVE_WORKER_REJECTED -1 6"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    }
+  ]
+}
