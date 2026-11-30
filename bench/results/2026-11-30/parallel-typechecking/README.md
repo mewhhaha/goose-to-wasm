@@ -283,3 +283,9 @@ Replaying the accepted identities also yields an exact `complete`
 checkpoint. The original standalone call is about as cheap as the shared
 installation at the join. Coordinator page faults add about 18 ms
 before demand, and the cold speedup remains open.
+
+The [streamed checkpoint experiment](streamed-checkpoints/README.md)
+installs `initOpen` and `complete` from one worker in one compile,
+displacing 2,043 serial body entries with matching ordered state.
+Sharing the first packet's append data reduces packing time. The
+second packet still arrives 51.1 ms after demand in paired cold runs.
