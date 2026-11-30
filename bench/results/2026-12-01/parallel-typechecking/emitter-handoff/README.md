@@ -182,6 +182,11 @@ specialization, effect and return-root order before skipping the
 ordinary check. Exact table comparisons on Blot2 and repeatable
 cold gains are still required.
 
+The [earlier-launch follow-up](../earlier-launch/README.md)
+resumes through both of those declarations. It measures the
+extra checking and retains the coordinator's map to translate
+the third worker's packet.
+
 ## Reproduce
 
 Build the generated C and runner from the
