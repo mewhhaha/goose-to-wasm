@@ -108,6 +108,10 @@ copying off the coordinator and waits only at writes to windows
 the worker still holds. It preserves the exact handoff and measures
 the remaining cold variation without phase statistics.
 
+The [two-worker launch image](dual-snapshot/README.md) shares the
+input page copy across both checkpoints and verifies the expansion
+budget and checker tables at each join.
+
 ## Reproduce
 
 Start with the [parallel worker-copy compiler and runner](../worker-pages/README.md#reproduce).
