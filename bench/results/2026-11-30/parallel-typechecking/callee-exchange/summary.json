@@ -1,0 +1,26 @@
+{
+  "rounds": 7,
+  "arms": {
+    "control": {
+      "wall_median_ms": 1506.662112,
+      "paired_vs_control_median_ms": 0.0
+    },
+    "trace": {
+      "wall_median_ms": 1509.217044,
+      "paired_vs_control_median_ms": -4.263515000000098
+    },
+    "replay": {
+      "wall_median_ms": 1510.731656,
+      "paired_vs_control_median_ms": -1.6327110000001994
+    }
+  },
+  "replay": {
+    "worker_wait_ms": 0.257808,
+    "publish_to_wake_ms": 0.00608,
+    "producer_ms": 0.208579,
+    "overlap_ms": 12.322978,
+    "worker_completion_after_demand_ms": 3.637159,
+    "ordinary_callee_ms": 11.958699,
+    "hypothetical_saving_before_commit_ms": 8.255781
+  }
+}

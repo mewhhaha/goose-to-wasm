@@ -178,3 +178,8 @@ The [persistent checker experiment](persistent-checker/README.md) removed
 state copies from ordered handoffs and measured early sibling checks.
 It also verified reclaiming most of the integer and binding work rows
 before a caller resumes.
+
+The [callee exchange experiment](callee-exchange/README.md) publishes
+a completed dependency to an overlapping checker and reuses its effects.
+It identifies three type IDs that still need remapping before the early
+caller can be published.
