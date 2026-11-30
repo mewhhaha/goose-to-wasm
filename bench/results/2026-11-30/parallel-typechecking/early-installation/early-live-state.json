@@ -1,0 +1,190 @@
+{
+  "exact": {
+    "Program.text": 7544945,
+    "Program.messages": 0,
+    "Program.sources": 172,
+    "Program.tokens": 1766584,
+    "Program.nodes": 1341126,
+    "Program.types": 32056,
+    "Program.node_extra_slots": 4096,
+    "Program.node_extra_direct": 2079298,
+    "Program.node_extras": 33550,
+    "Program.token_columns": 0,
+    "Program.symbols": 92210,
+    "Program.diagnostics": 0,
+    "Program.warnings": 0,
+    "Program.builtin_symbols": 41,
+    "Program.type_buckets": 32768,
+    "Program.type_links": 32056,
+    "Program.type_holds": 0,
+    "Program.inline_sites": 0,
+    "Program.region_profile": 0,
+    "Program.ident_table": 32768,
+    "Program.cache_probes": 0,
+    "Program.cache_probe_text": 0,
+    "Checker.backedges": 1231215,
+    "Checker.field_layouts": 0,
+    "Checker.field_index": 0,
+    "Checker.field_sites": 0,
+    "Checker.scopes": 83580,
+    "Checker.variables": 58434,
+    "Checker.variable_lookup": 92210,
+    "Checker.roots": 47677,
+    "Checker.root_nodes": 1340889,
+    "Checker.root_symbols": 92193,
+    "Checker.effects": 58579,
+    "Checker.effect_lists": 1325338,
+    "Checker.name_table": 32768,
+    "Checker.link_scopes": 92165,
+    "Checker.name_hashes": 92165,
+    "Checker.linked": 24454,
+    "Checker.environments": 54,
+    "Checker.environment_heads": 1228462,
+    "Checker.outer_exits": 0,
+    "Checker.syntax_nodes": 73263,
+    "Checker.syntax_lookup": 1340769,
+    "Checker.syntax_work": 0,
+    "Checker.reparse_body_tok": 1056649,
+    "Checker.reparse_body_node": 0,
+    "Checker.reparse_nodes": 0,
+    "Checker.reparse_extra_slots": 0,
+    "Checker.reparse_extra_direct": 0,
+    "Checker.reparse_extras": 0,
+    "Checker.node_nonnegative": 1341118,
+    "Checker.return_roots": 4483,
+    "Checker.return_root_lists": 1314253,
+    "Checker.specializations": 1876,
+    "Checker.specialization_rows": 1301828,
+    "Checker.spec_hash_table": 4096,
+    "Checker.bindings": 2936,
+    "Checker.choice_args": 0,
+    "Checker.needs": 0,
+    "Checker.need_frames": 4469,
+    "Checker.need_edges": 41292,
+    "Checker.contextual_floats": 0,
+    "Checker.contextual_lookup": 0,
+    "Checker.flow_work": 0,
+    "Checker.flow_trail": 0,
+    "Checker.flow_join": 0,
+    "Checker.outer_flows": 0,
+    "Checker.format_symbols": 2,
+    "Checker.operation_functions": 81,
+    "Checker.component_symbols": 0,
+    "Checker.exit_work": 22,
+    "Checker.render_cache": 0,
+    "Checker.render_hooks": 13,
+    "Checker.parameter_default_contexts": 0,
+    "Checker.logical_kills": 0,
+    "Checker.literal_uses": 0,
+    "Checker.pointees": 0,
+    "Checker.unreached_marked": 0,
+    "Checker.batch_out": 0,
+    "Checker.batch_index": 0,
+    "Checker.batch_relocs": 0,
+    "Checker.batch_events": 0,
+    "Checker.body_prefix_patches": 0,
+    "Checker.batch_pending_apply": 0
+  },
+  "inactive": {
+    "Program.type_properties": [
+      256435,
+      0
+    ],
+    "Program.type_scan_marks": [
+      32056,
+      0
+    ],
+    "Program.enum_fixed_cache": [
+      823401,
+      0
+    ],
+    "Program.instantiation_stack": [
+      17,
+      17
+    ],
+    "Checker.effect_table": [
+      4096,
+      4096
+    ],
+    "Checker.checking": [
+      60,
+      60
+    ],
+    "Checker.loop_stack": [
+      13,
+      13
+    ],
+    "Checker.integer_work": [
+      327573,
+      215964
+    ],
+    "Checker.binding_work": [
+      12806,
+      12402
+    ],
+    "Checker.narrowed_variables": [
+      9,
+      9
+    ],
+    "Checker.interval_work": [
+      774,
+      716
+    ]
+  },
+  "variable_clock": {},
+  "binding_scratch": {},
+  "scalar_diffs": {
+    "Program.type_scan_stamp": [
+      17480,
+      0
+    ],
+    "Checker.effect_table_used": [
+      1307,
+      817
+    ],
+    "Checker.list_first": [
+      215966,
+      -1
+    ],
+    "Checker.list_index": [
+      4,
+      13
+    ],
+    "Checker.list_item": [
+      215970,
+      215639
+    ],
+    "Checker.list_other_first": [
+      215975,
+      -1
+    ],
+    "Checker.list_other_index": [
+      4,
+      10
+    ],
+    "Checker.list_other_item": [
+      215979,
+      215567
+    ],
+    "Checker.eff_fn0": [
+      660668,
+      -1
+    ],
+    "Checker.eff_root0": [
+      34224,
+      788
+    ],
+    "Checker.eff_kind0": [
+      0,
+      2
+    ],
+    "Checker.eff_fn1": [
+      660668,
+      -1
+    ],
+    "Checker.eff_root1": [
+      15,
+      788
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+--- a/project-state.py
++++ b/project-state.py
+@@ -14,6 +14,7 @@
+ TABLES = runpy.run_path(str(HERE / "project-tables.py"))
+ NAMES = runpy.run_path(str(HERE / "capture-rows.py"))
+ Projection = TABLES["TableProjection"]
++ALIASES = runpy.run_path(str(HERE/"stored-aliases.py"))
+ P_NODES = "Program.nodes"
+ P_TYPES = "Program.types"
+ P_TOKENS = "Program.tokens"
+@@ -39,6 +40,7 @@
+     "Checker.checking", "Checker.loop_stack", "Checker.integer_work", "Checker.binding_work",
+     "Checker.interval_work", "Checker.narrowed_variables", "Program.instantiation_stack",
+     "Program.type_properties", "Program.type_scan_marks", "Program.enum_fixed_cache", "Checker.effect_table",
++    "Checker.render_hooks",
+ }
+ U64 = (1 << 64) - 1
+ 
+@@ -69,6 +71,7 @@
+         OWNERS["propose"]((fork,worker,before,before),self.facts,model,matched)
+         state = NODES["NodeProjection"](fork,worker,before,matched,model)
+         state.refine_from_owned_nodes()
++        ALIASES["refine"](state)
+         state.make_relocations()
+         super().__init__(state,model,publish)
+         self.plan_variable_aliases()
+@@ -154,15 +157,25 @@
+         table = self.read(self.before,"Program.ident_table",np.dtype("<i4")).copy()
+         mask = len(table) - 1
+         count = self.before.get("Program","ident_count")
++        text = self.tables[P_TEXT]
+         for i in range(self.node.demand[P_TOKENS],len(tokens)):
+             t = tokens[i]
+-            if t["kind"] == 1 and t["text_start"] == i+1:
+-                assert (count+1)*2 <= len(table)
+-                slot = int(t["integer"]) & mask
+-                while table[slot]:
+-                    slot = (slot+1) & mask
++            if t["kind"] != 1 or t["text_start"] <= 0:
++                continue
++            assert (count+1)*2 <= len(table)
++            value = text[t["start"]:t["end"]]
++            slot = int(t["integer"]) & mask
++            while table[slot]:
++                other = tokens[table[slot]-1]
++                if (t["integer"] == other["integer"] and
++                    len(value) == other["end"]-other["start"] and
++                    np.array_equal(value,text[other["start"]:other["end"]])):
++                    break
++                slot = (slot+1) & mask
++            if not table[slot]:
+                 table[slot] = i+1
+                 count += 1
++            t["text_start"] = table[slot]
+         self.tables["Program.ident_table"] = table
+         self.set("Program","ident_count",count)
+ 
+@@ -317,6 +330,17 @@
+         self.tables["Checker.effect_table"] = out
+         self.set("Checker","effect_table_used",len(keys))
+ 
++    def builtin_symbols(self):
++        name = "Program.builtin_symbols"
++        old,w,p = (self.read(i,name,np.dtype("<i8")) for i in (self.fork,self.worker,self.before))
++        before = p.copy()
++        changed = old != w
++        values = w[changed].copy()
++        self.apply(P_SYMBOLS,values)
++        assert np.all((old[changed]==p[changed]) | (values==p[changed]))
++        before[changed] = values
++        self.tables[name] = before
++
+     def token_columns(self):
+         dtype = self.publish.record("token column","<i4")
+         cut = len(self.fork["Program.token_columns"])
+@@ -333,7 +357,8 @@
+             "Checker":{"effect_table_used","flow_clock","expansion_nodes"},
+         }
+         transient = ("list_first","list_item","list_index","list_other_first","list_other_item",
+-                     "list_other_index","eff_fn0","eff_fn1","eff_root0","eff_root1","eff_kind0","eff_kind1")
++                     "list_other_index","eff_fn0","eff_fn1","eff_root0","eff_root1","eff_kind0","eff_kind1",
++                     "format_symbol_scan")
+         for group, (_, fields) in self.fork.fields.items():
+             prior = getattr(self.fork,group.lower())
+             after = getattr(self.worker,group.lower())
+@@ -387,6 +412,7 @@
+         self.type_indexes(types)
+         symbols = self.projection(P_SYMBOLS,model.SYMBOL,lambda r: model.Maps.symbols(self,r))
+         self.name_indexes(symbols,tokens)
++        self.builtin_symbols()
+         scopes = self.projection(C_SCOPES,model.SCOPE,self.scopes)
+         if self.scope_count(scopes):
+             self.conflicts.pop(f"{C_SCOPES}.decl_count",None)

@@ -1,0 +1,918 @@
+{
+  "early": {
+    "median_ms": {
+      "pack": 9.9433,
+      "scan": 6.4128,
+      "dirty": 3.7287,
+      "packed": 5.7002
+    },
+    "rows": [
+      {
+        "round": 0,
+        "mode": "pack",
+        "elapsed_ns": 11432613,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 0,
+        "mode": "scan",
+        "elapsed_ns": 7760730,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 0,
+        "mode": "dirty",
+        "elapsed_ns": 4026845,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 0,
+        "mode": "packed",
+        "elapsed_ns": 6043327,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 1,
+        "mode": "pack",
+        "elapsed_ns": 10919803,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 1,
+        "mode": "dirty",
+        "elapsed_ns": 3735095,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 1,
+        "mode": "packed",
+        "elapsed_ns": 6067397,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 1,
+        "mode": "scan",
+        "elapsed_ns": 6464967,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 2,
+        "mode": "pack",
+        "elapsed_ns": 10887853,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 2,
+        "mode": "packed",
+        "elapsed_ns": 6032137,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 2,
+        "mode": "scan",
+        "elapsed_ns": 6390458,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 2,
+        "mode": "dirty",
+        "elapsed_ns": 3712225,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 3,
+        "mode": "pack",
+        "elapsed_ns": 10871793,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 3,
+        "mode": "scan",
+        "elapsed_ns": 6481797,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 3,
+        "mode": "dirty",
+        "elapsed_ns": 3684485,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 3,
+        "mode": "packed",
+        "elapsed_ns": 6070947,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 4,
+        "mode": "pack",
+        "elapsed_ns": 10984583,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 4,
+        "mode": "dirty",
+        "elapsed_ns": 3795255,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 4,
+        "mode": "packed",
+        "elapsed_ns": 5394637,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 4,
+        "mode": "scan",
+        "elapsed_ns": 6327458,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 5,
+        "mode": "pack",
+        "elapsed_ns": 9866392,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 5,
+        "mode": "packed",
+        "elapsed_ns": 5645457,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 5,
+        "mode": "scan",
+        "elapsed_ns": 6276968,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 5,
+        "mode": "dirty",
+        "elapsed_ns": 3731305,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 6,
+        "mode": "pack",
+        "elapsed_ns": 9837542,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 6,
+        "mode": "scan",
+        "elapsed_ns": 6319868,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 6,
+        "mode": "dirty",
+        "elapsed_ns": 3682715,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 6,
+        "mode": "packed",
+        "elapsed_ns": 5821497,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 7,
+        "mode": "pack",
+        "elapsed_ns": 10064032,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 7,
+        "mode": "dirty",
+        "elapsed_ns": 3820534,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 7,
+        "mode": "packed",
+        "elapsed_ns": 5738487,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 7,
+        "mode": "scan",
+        "elapsed_ns": 6356327,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 8,
+        "mode": "pack",
+        "elapsed_ns": 9951341,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 8,
+        "mode": "packed",
+        "elapsed_ns": 5704707,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 8,
+        "mode": "scan",
+        "elapsed_ns": 6603408,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 8,
+        "mode": "dirty",
+        "elapsed_ns": 3791144,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 9,
+        "mode": "pack",
+        "elapsed_ns": 9943261,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 9,
+        "mode": "scan",
+        "elapsed_ns": 6339667,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 9,
+        "mode": "dirty",
+        "elapsed_ns": 3722604,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 9,
+        "mode": "packed",
+        "elapsed_ns": 5696627,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 10,
+        "mode": "pack",
+        "elapsed_ns": 10080572,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 10,
+        "mode": "dirty",
+        "elapsed_ns": 3747095,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 10,
+        "mode": "packed",
+        "elapsed_ns": 5636147,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 10,
+        "mode": "scan",
+        "elapsed_ns": 6351248,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 11,
+        "mode": "pack",
+        "elapsed_ns": 9932392,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 11,
+        "mode": "packed",
+        "elapsed_ns": 5700157,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 11,
+        "mode": "scan",
+        "elapsed_ns": 6432757,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 11,
+        "mode": "dirty",
+        "elapsed_ns": 3728705,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 12,
+        "mode": "pack",
+        "elapsed_ns": 9904912,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 12,
+        "mode": "scan",
+        "elapsed_ns": 6428147,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 12,
+        "mode": "dirty",
+        "elapsed_ns": 3661504,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 12,
+        "mode": "packed",
+        "elapsed_ns": 6076298,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 13,
+        "mode": "pack",
+        "elapsed_ns": 9939652,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 13,
+        "mode": "dirty",
+        "elapsed_ns": 3766494,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 13,
+        "mode": "packed",
+        "elapsed_ns": 5692497,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 13,
+        "mode": "scan",
+        "elapsed_ns": 6511778,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 14,
+        "mode": "pack",
+        "elapsed_ns": 9916212,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 14,
+        "mode": "packed",
+        "elapsed_ns": 5667446,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 14,
+        "mode": "scan",
+        "elapsed_ns": 6412788,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 14,
+        "mode": "dirty",
+        "elapsed_ns": 3701644,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 15,
+        "mode": "pack",
+        "elapsed_ns": 9910812,
+        "bytes": 8377036,
+        "rows": null
+      },
+      {
+        "round": 15,
+        "mode": "scan",
+        "elapsed_ns": 6441418,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 15,
+        "mode": "dirty",
+        "elapsed_ns": 3702094,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 15,
+        "mode": "packed",
+        "elapsed_ns": 5685867,
+        "bytes": null,
+        "rows": 1341126
+      }
+    ]
+  },
+  "late": {
+    "median_ms": {
+      "pack": 10.3968,
+      "scan": 7.0995,
+      "dirty": 3.7764,
+      "packed": 5.8031
+    },
+    "rows": [
+      {
+        "round": 0,
+        "mode": "pack",
+        "elapsed_ns": 10940913,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 0,
+        "mode": "scan",
+        "elapsed_ns": 9413391,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 0,
+        "mode": "dirty",
+        "elapsed_ns": 3997795,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 0,
+        "mode": "packed",
+        "elapsed_ns": 5591527,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 1,
+        "mode": "pack",
+        "elapsed_ns": 10395953,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 1,
+        "mode": "dirty",
+        "elapsed_ns": 3842625,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 1,
+        "mode": "packed",
+        "elapsed_ns": 5799447,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 1,
+        "mode": "scan",
+        "elapsed_ns": 7175879,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 2,
+        "mode": "pack",
+        "elapsed_ns": 10562553,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 2,
+        "mode": "packed",
+        "elapsed_ns": 5699947,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 2,
+        "mode": "scan",
+        "elapsed_ns": 7134108,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 2,
+        "mode": "dirty",
+        "elapsed_ns": 3822294,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 3,
+        "mode": "pack",
+        "elapsed_ns": 10404992,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 3,
+        "mode": "scan",
+        "elapsed_ns": 7277648,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 3,
+        "mode": "dirty",
+        "elapsed_ns": 3786914,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 3,
+        "mode": "packed",
+        "elapsed_ns": 5511486,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 4,
+        "mode": "pack",
+        "elapsed_ns": 10018252,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 4,
+        "mode": "dirty",
+        "elapsed_ns": 3770985,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 4,
+        "mode": "packed",
+        "elapsed_ns": 5817627,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 4,
+        "mode": "scan",
+        "elapsed_ns": 7012808,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 5,
+        "mode": "pack",
+        "elapsed_ns": 10533122,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 5,
+        "mode": "packed",
+        "elapsed_ns": 6172787,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 5,
+        "mode": "scan",
+        "elapsed_ns": 6983748,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 5,
+        "mode": "dirty",
+        "elapsed_ns": 3776415,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 6,
+        "mode": "pack",
+        "elapsed_ns": 10396813,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 6,
+        "mode": "scan",
+        "elapsed_ns": 7329119,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 6,
+        "mode": "dirty",
+        "elapsed_ns": 3730044,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 6,
+        "mode": "packed",
+        "elapsed_ns": 5853517,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 7,
+        "mode": "pack",
+        "elapsed_ns": 9764542,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 7,
+        "mode": "dirty",
+        "elapsed_ns": 3801154,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 7,
+        "mode": "packed",
+        "elapsed_ns": 5666747,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 7,
+        "mode": "scan",
+        "elapsed_ns": 7108978,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 8,
+        "mode": "pack",
+        "elapsed_ns": 10511192,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 8,
+        "mode": "packed",
+        "elapsed_ns": 5796277,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 8,
+        "mode": "scan",
+        "elapsed_ns": 6979538,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 8,
+        "mode": "dirty",
+        "elapsed_ns": 3784934,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 9,
+        "mode": "pack",
+        "elapsed_ns": 10394552,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 9,
+        "mode": "scan",
+        "elapsed_ns": 7259978,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 9,
+        "mode": "dirty",
+        "elapsed_ns": 3734015,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 9,
+        "mode": "packed",
+        "elapsed_ns": 5853987,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 10,
+        "mode": "pack",
+        "elapsed_ns": 10122692,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 10,
+        "mode": "dirty",
+        "elapsed_ns": 3899224,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 10,
+        "mode": "packed",
+        "elapsed_ns": 5803057,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 10,
+        "mode": "scan",
+        "elapsed_ns": 7099459,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 11,
+        "mode": "pack",
+        "elapsed_ns": 10470763,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 11,
+        "mode": "packed",
+        "elapsed_ns": 5805637,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 11,
+        "mode": "scan",
+        "elapsed_ns": 7073888,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 11,
+        "mode": "dirty",
+        "elapsed_ns": 3771414,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 12,
+        "mode": "pack",
+        "elapsed_ns": 10392022,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 12,
+        "mode": "scan",
+        "elapsed_ns": 7325919,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 12,
+        "mode": "dirty",
+        "elapsed_ns": 3734535,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 12,
+        "mode": "packed",
+        "elapsed_ns": 5500866,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 13,
+        "mode": "pack",
+        "elapsed_ns": 9978181,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 13,
+        "mode": "dirty",
+        "elapsed_ns": 3760695,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 13,
+        "mode": "packed",
+        "elapsed_ns": 5854827,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 13,
+        "mode": "scan",
+        "elapsed_ns": 6991078,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 14,
+        "mode": "pack",
+        "elapsed_ns": 10528742,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 14,
+        "mode": "packed",
+        "elapsed_ns": 5869307,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 14,
+        "mode": "scan",
+        "elapsed_ns": 6996878,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 14,
+        "mode": "dirty",
+        "elapsed_ns": 3784885,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 15,
+        "mode": "pack",
+        "elapsed_ns": 10465132,
+        "bytes": 8361211,
+        "rows": null
+      },
+      {
+        "round": 15,
+        "mode": "scan",
+        "elapsed_ns": 7034588,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 15,
+        "mode": "dirty",
+        "elapsed_ns": 3761954,
+        "bytes": null,
+        "rows": 1341126
+      },
+      {
+        "round": 15,
+        "mode": "packed",
+        "elapsed_ns": 5466157,
+        "bytes": null,
+        "rows": 1341126
+      }
+    ]
+  }
+}

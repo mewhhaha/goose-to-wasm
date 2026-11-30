@@ -1,0 +1,84 @@
+--- a/project-nodes.py
++++ b/project-nodes.py
+@@ -23,6 +23,29 @@
+         self.base = {k: len(fork[k]) for k in matched}
+         self.demand = {k: len(before[k]) for k in matched}
+ 
++    def node_symbol(self,rows):
++        # Enum constructors and checked enum patterns carry the variant node
++        # in symbol, even when that ordinal is also a valid symbol index.
++        worker = self.model.typed(self.worker,NODES,self.model.NODE)
++        ref = rows["symbol"]
++        valid = (ref >= 0) & (ref < len(worker))
++        mask = np.zeros(len(rows),dtype=bool)
++        view = rows[valid]
++        targets = worker[ref[valid]]
++        wtypes = self.model.typed(self.worker,TYPES,self.model.TYPE)
++        type_ids = view["type_id"]
++        enum_type = np.zeros(len(view),dtype=bool)
++        typed = (type_ids>=0)&(type_ids<len(wtypes))
++        enum_type[typed] = wtypes["kind"][type_ids[typed]]==9
++        pattern = ((view["kind"]==17) & ((view["flags"]&256)!=0) & enum_type &
++                   (view["integer"]==targets["integer"]))
++        variant = (targets["kind"]==8) & ((view["kind"]==26) | pattern)
++        field = ((targets["kind"]==6) &
++                 ((view["kind"]==21) | (view["kind"]==57) |
++                  ((view["kind"]==48)&(view["scope"]<0))))
++        mask[valid] = variant | field
++        return mask
++
+     def refine_from_owned_nodes(self):
+         links = self.matched[NODES]
+         local, prior = np.array(list(links)), np.array(list(links.values()))
+@@ -39,8 +62,12 @@
+             candidates = defaultdict(set)
+             reverse = defaultdict(set)
+             both = shared_syntax & (w[field][base] != old[field]) & (p[field][base] != old[field])
+-            sources = np.concatenate((w[field][local[compatible]], w[field][base][both]))
+-            targets = np.concatenate((p[field][prior[compatible]], p[field][base][both]))
++            owned = compatible.copy()
++            if table == SYMBOLS:
++                both &= ~self.node_symbol(w[base])
++                owned &= ~self.node_symbol(w[local])
++            sources = np.concatenate((w[field][local[owned]], w[field][base][both]))
++            targets = np.concatenate((p[field][prior[owned]], p[field][base][both]))
+             for x, y in zip(sources, targets, strict=True):
+                 if self.base[table] <= x < len(self.worker[table]) and self.base[table] <= y < self.demand[table]:
+                     candidates[int(x)].add(int(y))
+@@ -75,19 +102,33 @@
+             self.maps[table] = rows
+ 
+     def remap(self, rows, field, table):
+-        values = rows[field]
++        self.apply_values(table,rows[field])
++
++    def apply_values(self,table,values):
+         valid = (values >= self.base[table]) & (values < len(self.maps[table]))
+         values[valid] = self.maps[table][values[valid]]
+ 
+     def transform(self, rows):
++        explicit = self.node_symbol(rows)
+         for field in ("first","last","next","left","right","third"):
+             self.remap(rows, field, NODES)
+         self.remap(rows, "token", TOKENS)
+         self.remap(rows, "type_id", TYPES)
+         self.remap(rows, "scope", SCOPES)
++        qualified = np.isin(rows["kind"],[17,38]) & (rows["aux"]>=0)
++        names = rows["integer"][qualified]
++        self.apply_values(TOKENS,names)
++        rows["integer"][qualified] = names
+         assert len(self.worker[SYMBOLS]) < self.base[NODES]
+-        self.remap(rows, "symbol", NODES)
+-        self.remap(rows, "symbol", SYMBOLS)
++        values = rows["symbol"].copy()
++        symbols = values[~explicit]
++        self.apply_values(NODES,symbols)
++        self.apply_values(SYMBOLS,symbols)
++        values[~explicit] = symbols
++        variants = values[explicit]
++        self.apply_values(NODES,variants)
++        values[explicit] = variants
++        rows["symbol"] = values
+         has_type_aux = np.isin(rows["kind"], [18,19,30,32,43])
+         typed = rows[has_type_aux]
+         self.remap(typed, "aux", TYPES)

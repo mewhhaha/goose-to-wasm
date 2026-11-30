@@ -210,3 +210,8 @@ The [larger live installation](large-installation/README.md) skips the
 coordinator's `compile` body check and matches checked IR, Wasm64,
 and warnings at one, four and eight jobs. The snapshot planner
 dominates its cold regression.
+
+The [earlier live installation](early-installation/README.md) preserves
+the same outputs while starting the larger worker before `check`.
+It also times native range assignment and packed node installation
+with prepared identity maps.
