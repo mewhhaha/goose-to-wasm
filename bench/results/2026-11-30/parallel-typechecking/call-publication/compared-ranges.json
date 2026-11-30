@@ -1,0 +1,4886 @@
+{
+  "binary": "f91e18757889f0cd7b3056bc94fe32af67cf55b4afeec706aa0aa63d68fb5401",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_before": [
+    1.79638671875,
+    2.0517578125,
+    2.3740234375
+  ],
+  "flags": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "calls": "189105,698743,450535,450606,1028981",
+  "compare_pages": true,
+  "trials": [
+    {
+      "control": {
+        "wall_ns": 1527105993,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [],
+        "trace": [],
+        "typecheck_ns": 1379049342,
+        "lifetime_ns": 1084090271,
+        "parse_ns": 56912735,
+        "backend_ns": 38940234,
+        "checking_ns": 294959071
+      },
+      "candidate": {
+        "wall_ns": 1704423298,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [
+          {
+            "call": 189105,
+            "callee": 229338,
+            "total_ns": 32053845,
+            "clear_ns": 1350172,
+            "check_ns": 13860266,
+            "pack_ns": 5772515,
+            "apply_ns": 3536178,
+            "transfer_bytes": 8940626,
+            "data_bytes": 8808390,
+            "ranges": 7737,
+            "live_bytes": 255430864,
+            "sampled_bytes": 14064037,
+            "appended_bytes": 6710662
+          },
+          {
+            "call": 698743,
+            "callee": 787324,
+            "total_ns": 29034974,
+            "clear_ns": 1817469,
+            "check_ns": 14414333,
+            "pack_ns": 4201144,
+            "apply_ns": 2189547,
+            "transfer_bytes": 6774585,
+            "data_bytes": 6634061,
+            "ranges": 8255,
+            "live_bytes": 315301224,
+            "sampled_bytes": 9396757,
+            "appended_bytes": 2414845
+          },
+          {
+            "call": 450535,
+            "callee": 450068,
+            "total_ns": 31576088,
+            "clear_ns": 1815039,
+            "check_ns": 12728743,
+            "pack_ns": 5553506,
+            "apply_ns": 2511554,
+            "transfer_bytes": 6757164,
+            "data_bytes": 6729904,
+            "ranges": 1176,
+            "live_bytes": 362696894,
+            "sampled_bytes": 8959452,
+            "appended_bytes": 6504448
+          },
+          {
+            "call": 450606,
+            "callee": 450156,
+            "total_ns": 28640686,
+            "clear_ns": 1613510,
+            "check_ns": 15315137,
+            "pack_ns": 3705028,
+            "apply_ns": 3053151,
+            "transfer_bytes": 8240573,
+            "data_bytes": 8204817,
+            "ranges": 1707,
+            "live_bytes": 370592658,
+            "sampled_bytes": 11631826,
+            "appended_bytes": 7845905
+          },
+          {
+            "call": 1028981,
+            "callee": 877958,
+            "total_ns": 34860588,
+            "clear_ns": 1822259,
+            "check_ns": 17781552,
+            "pack_ns": 5765615,
+            "apply_ns": 4089695,
+            "transfer_bytes": 11461963,
+            "data_bytes": 11373903,
+            "ranges": 4976,
+            "live_bytes": 385954835,
+            "sampled_bytes": 16634476,
+            "appended_bytes": 10203935
+          }
+        ],
+        "trace": [],
+        "typecheck_ns": 1532586809,
+        "lifetime_ns": 1121419795,
+        "parse_ns": 57281443,
+        "backend_ns": 46511978,
+        "checking_ns": 411167014
+      }
+    },
+    {
+      "candidate": {
+        "wall_ns": 1712138851,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [
+          {
+            "call": 189105,
+            "callee": 229338,
+            "total_ns": 31695697,
+            "clear_ns": 1090693,
+            "check_ns": 14531762,
+            "pack_ns": 5980254,
+            "apply_ns": 2785373,
+            "transfer_bytes": 8940626,
+            "data_bytes": 8808390,
+            "ranges": 7737,
+            "live_bytes": 255430864,
+            "sampled_bytes": 14064037,
+            "appended_bytes": 6710662
+          },
+          {
+            "call": 698743,
+            "callee": 787324,
+            "total_ns": 28930094,
+            "clear_ns": 1736369,
+            "check_ns": 14291483,
+            "pack_ns": 4329344,
+            "apply_ns": 2079567,
+            "transfer_bytes": 6774585,
+            "data_bytes": 6634061,
+            "ranges": 8255,
+            "live_bytes": 315301224,
+            "sampled_bytes": 9396757,
+            "appended_bytes": 2414845
+          },
+          {
+            "call": 450535,
+            "callee": 450068,
+            "total_ns": 26309781,
+            "clear_ns": 1967199,
+            "check_ns": 12499455,
+            "pack_ns": 2940242,
+            "apply_ns": 2509495,
+            "transfer_bytes": 6757164,
+            "data_bytes": 6729904,
+            "ranges": 1176,
+            "live_bytes": 362696894,
+            "sampled_bytes": 8959452,
+            "appended_bytes": 6504448
+          },
+          {
+            "call": 450606,
+            "callee": 450156,
+            "total_ns": 27637022,
+            "clear_ns": 1935178,
+            "check_ns": 14754021,
+            "pack_ns": 3495779,
+            "apply_ns": 2856623,
+            "transfer_bytes": 8240573,
+            "data_bytes": 8204817,
+            "ranges": 1707,
+            "live_bytes": 370592658,
+            "sampled_bytes": 11631826,
+            "appended_bytes": 7845905
+          },
+          {
+            "call": 1028981,
+            "callee": 877958,
+            "total_ns": 32844151,
+            "clear_ns": 1942098,
+            "check_ns": 16108302,
+            "pack_ns": 5333308,
+            "apply_ns": 4408653,
+            "transfer_bytes": 11461963,
+            "data_bytes": 11373903,
+            "ranges": 4976,
+            "live_bytes": 385954835,
+            "sampled_bytes": 16634476,
+            "appended_bytes": 10203935
+          }
+        ],
+        "trace": [],
+        "typecheck_ns": 1551708214,
+        "lifetime_ns": 1147451297,
+        "parse_ns": 57936989,
+        "backend_ns": 46576777,
+        "checking_ns": 404256917
+      },
+      "control": {
+        "wall_ns": 1556017918,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [],
+        "trace": [],
+        "typecheck_ns": 1401406546,
+        "lifetime_ns": 1098162056,
+        "parse_ns": 56555817,
+        "backend_ns": 39072673,
+        "checking_ns": 303244490
+      }
+    },
+    {
+      "control": {
+        "wall_ns": 1556049528,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [],
+        "trace": [],
+        "typecheck_ns": 1402720788,
+        "lifetime_ns": 1107288001,
+        "parse_ns": 56404958,
+        "backend_ns": 39549180,
+        "checking_ns": 295432787
+      },
+      "candidate": {
+        "wall_ns": 1691574045,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [
+          {
+            "call": 189105,
+            "callee": 229338,
+            "total_ns": 32791421,
+            "clear_ns": 1400482,
+            "check_ns": 14818530,
+            "pack_ns": 5803505,
+            "apply_ns": 3491719,
+            "transfer_bytes": 8940626,
+            "data_bytes": 8808390,
+            "ranges": 7737,
+            "live_bytes": 255430864,
+            "sampled_bytes": 14064037,
+            "appended_bytes": 6710662
+          },
+          {
+            "call": 698743,
+            "callee": 787324,
+            "total_ns": 30999882,
+            "clear_ns": 1771190,
+            "check_ns": 14757510,
+            "pack_ns": 5349088,
+            "apply_ns": 2359865,
+            "transfer_bytes": 6774585,
+            "data_bytes": 6634061,
+            "ranges": 8255,
+            "live_bytes": 315301224,
+            "sampled_bytes": 9396757,
+            "appended_bytes": 2414845
+          },
+          {
+            "call": 450535,
+            "callee": 450068,
+            "total_ns": 27104585,
+            "clear_ns": 2074797,
+            "check_ns": 12839863,
+            "pack_ns": 3097161,
+            "apply_ns": 2330616,
+            "transfer_bytes": 6757164,
+            "data_bytes": 6729904,
+            "ranges": 1176,
+            "live_bytes": 362696894,
+            "sampled_bytes": 8959452,
+            "appended_bytes": 6504448
+          },
+          {
+            "call": 450606,
+            "callee": 450156,
+            "total_ns": 28547667,
+            "clear_ns": 1782909,
+            "check_ns": 15578615,
+            "pack_ns": 3471689,
+            "apply_ns": 3058111,
+            "transfer_bytes": 8240573,
+            "data_bytes": 8204817,
+            "ranges": 1707,
+            "live_bytes": 370592658,
+            "sampled_bytes": 11631826,
+            "appended_bytes": 7845905
+          },
+          {
+            "call": 1028981,
+            "callee": 877958,
+            "total_ns": 33707825,
+            "clear_ns": 2021018,
+            "check_ns": 16611539,
+            "pack_ns": 5247208,
+            "apply_ns": 4834621,
+            "transfer_bytes": 11461963,
+            "data_bytes": 11373903,
+            "ranges": 4976,
+            "live_bytes": 385954835,
+            "sampled_bytes": 16634476,
+            "appended_bytes": 10203935
+          }
+        ],
+        "trace": [],
+        "typecheck_ns": 1531793995,
+        "lifetime_ns": 1115925048,
+        "parse_ns": 56804775,
+        "backend_ns": 46007131,
+        "checking_ns": 415868947
+      }
+    },
+    {
+      "candidate": {
+        "wall_ns": 1684358359,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [
+          {
+            "call": 189105,
+            "callee": 229338,
+            "total_ns": 32727961,
+            "clear_ns": 1234252,
+            "check_ns": 14370993,
+            "pack_ns": 5816585,
+            "apply_ns": 3444529,
+            "transfer_bytes": 8940626,
+            "data_bytes": 8808390,
+            "ranges": 7737,
+            "live_bytes": 255430864,
+            "sampled_bytes": 14064037,
+            "appended_bytes": 6710662
+          },
+          {
+            "call": 698743,
+            "callee": 787324,
+            "total_ns": 28339048,
+            "clear_ns": 1330192,
+            "check_ns": 13803096,
+            "pack_ns": 4415363,
+            "apply_ns": 2256276,
+            "transfer_bytes": 6774585,
+            "data_bytes": 6634061,
+            "ranges": 8255,
+            "live_bytes": 315301224,
+            "sampled_bytes": 9396757,
+            "appended_bytes": 2414845
+          },
+          {
+            "call": 450535,
+            "callee": 450068,
+            "total_ns": 26325301,
+            "clear_ns": 1851438,
+            "check_ns": 13028211,
+            "pack_ns": 3041632,
+            "apply_ns": 2518065,
+            "transfer_bytes": 6757164,
+            "data_bytes": 6729904,
+            "ranges": 1176,
+            "live_bytes": 362696894,
+            "sampled_bytes": 8959452,
+            "appended_bytes": 6504448
+          },
+          {
+            "call": 450606,
+            "callee": 450156,
+            "total_ns": 28276359,
+            "clear_ns": 1870919,
+            "check_ns": 14348113,
+            "pack_ns": 3696297,
+            "apply_ns": 3255730,
+            "transfer_bytes": 8240573,
+            "data_bytes": 8204817,
+            "ranges": 1707,
+            "live_bytes": 370592658,
+            "sampled_bytes": 11631826,
+            "appended_bytes": 7845905
+          },
+          {
+            "call": 1028981,
+            "callee": 877958,
+            "total_ns": 34777649,
+            "clear_ns": 1900539,
+            "check_ns": 18375588,
+            "pack_ns": 5521637,
+            "apply_ns": 4057205,
+            "transfer_bytes": 11461963,
+            "data_bytes": 11373903,
+            "ranges": 4976,
+            "live_bytes": 385954835,
+            "sampled_bytes": 16634476,
+            "appended_bytes": 10203935
+          }
+        ],
+        "trace": [],
+        "typecheck_ns": 1523363796,
+        "lifetime_ns": 1119930884,
+        "parse_ns": 56733436,
+        "backend_ns": 47263613,
+        "checking_ns": 403432912
+      },
+      "control": {
+        "wall_ns": 1558339853,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [],
+        "trace": [],
+        "typecheck_ns": 1399327749,
+        "lifetime_ns": 1099540208,
+        "parse_ns": 57601430,
+        "backend_ns": 39834899,
+        "checking_ns": 299787541
+      }
+    },
+    {
+      "control": {
+        "wall_ns": 1540870460,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [],
+        "trace": [],
+        "typecheck_ns": 1391565536,
+        "lifetime_ns": 1091079969,
+        "parse_ns": 56245709,
+        "backend_ns": 39244712,
+        "checking_ns": 300485567
+      },
+      "candidate": {
+        "wall_ns": 1673259117,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [
+          {
+            "call": 189105,
+            "callee": 229338,
+            "total_ns": 33128859,
+            "clear_ns": 1408261,
+            "check_ns": 14478572,
+            "pack_ns": 6234012,
+            "apply_ns": 3402580,
+            "transfer_bytes": 8940626,
+            "data_bytes": 8808390,
+            "ranges": 7737,
+            "live_bytes": 255430864,
+            "sampled_bytes": 14064037,
+            "appended_bytes": 6710662
+          },
+          {
+            "call": 698743,
+            "callee": 787324,
+            "total_ns": 28352298,
+            "clear_ns": 1546660,
+            "check_ns": 13751777,
+            "pack_ns": 4169975,
+            "apply_ns": 2145637,
+            "transfer_bytes": 6774585,
+            "data_bytes": 6634061,
+            "ranges": 8255,
+            "live_bytes": 315301224,
+            "sampled_bytes": 9396757,
+            "appended_bytes": 2414845
+          },
+          {
+            "call": 450535,
+            "callee": 450068,
+            "total_ns": 27307015,
+            "clear_ns": 1803949,
+            "check_ns": 13815376,
+            "pack_ns": 3076061,
+            "apply_ns": 2565335,
+            "transfer_bytes": 6757164,
+            "data_bytes": 6729904,
+            "ranges": 1176,
+            "live_bytes": 362696894,
+            "sampled_bytes": 8959452,
+            "appended_bytes": 6504448
+          },
+          {
+            "call": 450606,
+            "callee": 450156,
+            "total_ns": 26566588,
+            "clear_ns": 1609681,
+            "check_ns": 14284213,
+            "pack_ns": 3475609,
+            "apply_ns": 2613584,
+            "transfer_bytes": 8240573,
+            "data_bytes": 8204817,
+            "ranges": 1707,
+            "live_bytes": 370592658,
+            "sampled_bytes": 11631826,
+            "appended_bytes": 7845905
+          },
+          {
+            "call": 1028981,
+            "callee": 877958,
+            "total_ns": 32778311,
+            "clear_ns": 1815549,
+            "check_ns": 16958598,
+            "pack_ns": 5465936,
+            "apply_ns": 3271370,
+            "transfer_bytes": 11461963,
+            "data_bytes": 11373903,
+            "ranges": 4976,
+            "live_bytes": 385954835,
+            "sampled_bytes": 16634476,
+            "appended_bytes": 10203935
+          }
+        ],
+        "trace": [],
+        "typecheck_ns": 1512849250,
+        "lifetime_ns": 1108832361,
+        "parse_ns": 55310254,
+        "backend_ns": 46214550,
+        "checking_ns": 404016889
+      }
+    },
+    {
+      "candidate": {
+        "wall_ns": 1693420925,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [
+          {
+            "call": 189105,
+            "callee": 229338,
+            "total_ns": 32270384,
+            "clear_ns": 1352002,
+            "check_ns": 14048725,
+            "pack_ns": 5748425,
+            "apply_ns": 3350069,
+            "transfer_bytes": 8940626,
+            "data_bytes": 8808390,
+            "ranges": 7737,
+            "live_bytes": 255430864,
+            "sampled_bytes": 14064037,
+            "appended_bytes": 6710662
+          },
+          {
+            "call": 698743,
+            "callee": 787324,
+            "total_ns": 30850313,
+            "clear_ns": 1759650,
+            "check_ns": 14458762,
+            "pack_ns": 5044029,
+            "apply_ns": 2192277,
+            "transfer_bytes": 6774585,
+            "data_bytes": 6634061,
+            "ranges": 8255,
+            "live_bytes": 315301224,
+            "sampled_bytes": 9396757,
+            "appended_bytes": 2414845
+          },
+          {
+            "call": 450535,
+            "callee": 450068,
+            "total_ns": 25596264,
+            "clear_ns": 1820199,
+            "check_ns": 12499784,
+            "pack_ns": 3074271,
+            "apply_ns": 2609754,
+            "transfer_bytes": 6757164,
+            "data_bytes": 6729904,
+            "ranges": 1176,
+            "live_bytes": 362696894,
+            "sampled_bytes": 8959452,
+            "appended_bytes": 6504448
+          },
+          {
+            "call": 450606,
+            "callee": 450156,
+            "total_ns": 26978327,
+            "clear_ns": 1563170,
+            "check_ns": 14420633,
+            "pack_ns": 3452489,
+            "apply_ns": 2890303,
+            "transfer_bytes": 8240573,
+            "data_bytes": 8204817,
+            "ranges": 1707,
+            "live_bytes": 370592658,
+            "sampled_bytes": 11631826,
+            "appended_bytes": 7845905
+          },
+          {
+            "call": 1028981,
+            "callee": 877958,
+            "total_ns": 33271068,
+            "clear_ns": 2045528,
+            "check_ns": 17024306,
+            "pack_ns": 5152449,
+            "apply_ns": 3990306,
+            "transfer_bytes": 11461963,
+            "data_bytes": 11373903,
+            "ranges": 4976,
+            "live_bytes": 385954835,
+            "sampled_bytes": 16634476,
+            "appended_bytes": 10203935
+          }
+        ],
+        "trace": [],
+        "typecheck_ns": 1524758148,
+        "lifetime_ns": 1123660112,
+        "parse_ns": 56446847,
+        "backend_ns": 46671697,
+        "checking_ns": 401098036
+      },
+      "control": {
+        "wall_ns": 1545468442,
+        "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "handoffs": [],
+        "trace": [],
+        "typecheck_ns": 1394947855,
+        "lifetime_ns": 1089343830,
+        "parse_ns": 56378538,
+        "backend_ns": 39702040,
+        "checking_ns": 305604025
+      }
+    }
+  ],
+  "control": {
+    "wall_ns": 1526047750,
+    "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+    "handoffs": [],
+    "trace": []
+  },
+  "trace": [
+    {
+      "call": 149,
+      "callee": 444461,
+      "depth": 1,
+      "ns": 2354755,
+      "nested_ns": 0
+    },
+    {
+      "call": 153,
+      "callee": 1052576,
+      "depth": 1,
+      "ns": 677726,
+      "nested_ns": 0
+    },
+    {
+      "call": 68,
+      "callee": 440144,
+      "depth": 2,
+      "ns": 1383382,
+      "nested_ns": 103379
+    },
+    {
+      "call": 159,
+      "callee": 28,
+      "depth": 1,
+      "ns": 1451821,
+      "nested_ns": 1428151
+    },
+    {
+      "call": 185,
+      "callee": 139,
+      "depth": 0,
+      "ns": 4743051,
+      "nested_ns": 4484302
+    },
+    {
+      "call": 262,
+      "callee": 6744,
+      "depth": 1,
+      "ns": 480157,
+      "nested_ns": 0
+    },
+    {
+      "call": 193,
+      "callee": 243,
+      "depth": 0,
+      "ns": 497967,
+      "nested_ns": 487527
+    },
+    {
+      "call": 363497,
+      "callee": 363384,
+      "depth": 4,
+      "ns": 2452165,
+      "nested_ns": 0
+    },
+    {
+      "call": 363699,
+      "callee": 363484,
+      "depth": 3,
+      "ns": 2461995,
+      "nested_ns": 2452165
+    },
+    {
+      "call": 9246,
+      "callee": 363634,
+      "depth": 2,
+      "ns": 2505315,
+      "nested_ns": 2488325
+    },
+    {
+      "call": 9315,
+      "callee": 347164,
+      "depth": 2,
+      "ns": 429358,
+      "nested_ns": 417328
+    },
+    {
+      "call": 67569,
+      "callee": 66767,
+      "depth": 3,
+      "ns": 4502392,
+      "nested_ns": 0
+    },
+    {
+      "call": 9323,
+      "callee": 67545,
+      "depth": 2,
+      "ns": 4561852,
+      "nested_ns": 4536582
+    },
+    {
+      "call": 874759,
+      "callee": 874600,
+      "depth": 3,
+      "ns": 3082362,
+      "nested_ns": 0
+    },
+    {
+      "call": 1057819,
+      "callee": 874734,
+      "depth": 2,
+      "ns": 3116362,
+      "nested_ns": 3082362
+    },
+    {
+      "call": 13305,
+      "callee": 13180,
+      "depth": 7,
+      "ns": 845854,
+      "nested_ns": 0
+    },
+    {
+      "call": 1058425,
+      "callee": 13292,
+      "depth": 6,
+      "ns": 854074,
+      "nested_ns": 845854
+    },
+    {
+      "call": 14109,
+      "callee": 13556,
+      "depth": 5,
+      "ns": 889314,
+      "nested_ns": 860434
+    },
+    {
+      "call": 875504,
+      "callee": 14097,
+      "depth": 4,
+      "ns": 900374,
+      "nested_ns": 889314
+    },
+    {
+      "call": 1058328,
+      "callee": 875492,
+      "depth": 3,
+      "ns": 903574,
+      "nested_ns": 900374
+    },
+    {
+      "call": 1058196,
+      "callee": 875680,
+      "depth": 2,
+      "ns": 985074,
+      "nested_ns": 957844
+    },
+    {
+      "call": 9389,
+      "callee": 63538,
+      "depth": 2,
+      "ns": 315008,
+      "nested_ns": 244788
+    },
+    {
+      "call": 371529,
+      "callee": 371297,
+      "depth": 8,
+      "ns": 327758,
+      "nested_ns": 312428
+    },
+    {
+      "call": 371576,
+      "callee": 371468,
+      "depth": 7,
+      "ns": 336758,
+      "nested_ns": 327758
+    },
+    {
+      "call": 373303,
+      "callee": 371532,
+      "depth": 6,
+      "ns": 355968,
+      "nested_ns": 347088
+    },
+    {
+      "call": 372469,
+      "callee": 373217,
+      "depth": 5,
+      "ns": 559516,
+      "nested_ns": 500487
+    },
+    {
+      "call": 386287,
+      "callee": 375713,
+      "depth": 11,
+      "ns": 333198,
+      "nested_ns": 287828
+    },
+    {
+      "call": 387085,
+      "callee": 381555,
+      "depth": 12,
+      "ns": 841295,
+      "nested_ns": 664047
+    },
+    {
+      "call": 386759,
+      "callee": 387033,
+      "depth": 11,
+      "ns": 874535,
+      "nested_ns": 841325
+    },
+    {
+      "call": 386040,
+      "callee": 386212,
+      "depth": 10,
+      "ns": 1894088,
+      "nested_ns": 1786181
+    },
+    {
+      "call": 386208,
+      "callee": 385864,
+      "depth": 9,
+      "ns": 2121037,
+      "nested_ns": 2063197
+    },
+    {
+      "call": 377715,
+      "callee": 386185,
+      "depth": 8,
+      "ns": 2127797,
+      "nested_ns": 2121037
+    },
+    {
+      "call": 377784,
+      "callee": 377616,
+      "depth": 7,
+      "ns": 2156397,
+      "nested_ns": 2127797
+    },
+    {
+      "call": 379113,
+      "callee": 379514,
+      "depth": 8,
+      "ns": 305689,
+      "nested_ns": 299939
+    },
+    {
+      "call": 377853,
+      "callee": 379084,
+      "depth": 7,
+      "ns": 317889,
+      "nested_ns": 305759
+    },
+    {
+      "call": 372668,
+      "callee": 377748,
+      "depth": 6,
+      "ns": 2796963,
+      "nested_ns": 2768874
+    },
+    {
+      "call": 372482,
+      "callee": 372544,
+      "depth": 5,
+      "ns": 3357070,
+      "nested_ns": 3236260
+    },
+    {
+      "call": 389882,
+      "callee": 372305,
+      "depth": 4,
+      "ns": 4042165,
+      "nested_ns": 4003585
+    },
+    {
+      "call": 390040,
+      "callee": 389801,
+      "depth": 3,
+      "ns": 4149205,
+      "nested_ns": 4108835
+    },
+    {
+      "call": 9417,
+      "callee": 390019,
+      "depth": 2,
+      "ns": 4155555,
+      "nested_ns": 4149205
+    },
+    {
+      "call": 152674,
+      "callee": 152394,
+      "depth": 5,
+      "ns": 820875,
+      "nested_ns": 561137
+    },
+    {
+      "call": 323181,
+      "callee": 152669,
+      "depth": 4,
+      "ns": 833505,
+      "nested_ns": 820875
+    },
+    {
+      "call": 323246,
+      "callee": 322995,
+      "depth": 4,
+      "ns": 460767,
+      "nested_ns": 425727
+    },
+    {
+      "call": 323634,
+      "callee": 323168,
+      "depth": 3,
+      "ns": 1764640,
+      "nested_ns": 1478722
+    },
+    {
+      "call": 227556,
+      "callee": 200018,
+      "depth": 13,
+      "ns": 398947,
+      "nested_ns": 232329
+    },
+    {
+      "call": 236443,
+      "callee": 122847,
+      "depth": 16,
+      "ns": 462028,
+      "nested_ns": 448858
+    },
+    {
+      "call": 236156,
+      "callee": 236349,
+      "depth": 15,
+      "ns": 597007,
+      "nested_ns": 570227
+    },
+    {
+      "call": 227868,
+      "callee": 236035,
+      "depth": 14,
+      "ns": 917844,
+      "nested_ns": 860165
+    },
+    {
+      "call": 227768,
+      "callee": 227798,
+      "depth": 13,
+      "ns": 963234,
+      "nested_ns": 936954
+    },
+    {
+      "call": 188418,
+      "callee": 227483,
+      "depth": 12,
+      "ns": 1885219,
+      "nested_ns": 1395981
+    },
+    {
+      "call": 220195,
+      "callee": 220215,
+      "depth": 14,
+      "ns": 470807,
+      "nested_ns": 289148
+    },
+    {
+      "call": 219981,
+      "callee": 220011,
+      "depth": 13,
+      "ns": 503036,
+      "nested_ns": 470807
+    },
+    {
+      "call": 188432,
+      "callee": 219809,
+      "depth": 12,
+      "ns": 549266,
+      "nested_ns": 503036
+    },
+    {
+      "call": 509830,
+      "callee": 510076,
+      "depth": 17,
+      "ns": 2670754,
+      "nested_ns": 1760301
+    },
+    {
+      "call": 443323,
+      "callee": 509734,
+      "depth": 16,
+      "ns": 2749434,
+      "nested_ns": 2716274
+    },
+    {
+      "call": 445278,
+      "callee": 443259,
+      "depth": 15,
+      "ns": 2842263,
+      "nested_ns": 2765494
+    },
+    {
+      "call": 185631,
+      "callee": 445244,
+      "depth": 14,
+      "ns": 3017022,
+      "nested_ns": 2985302
+    },
+    {
+      "call": 207036,
+      "callee": 185599,
+      "depth": 13,
+      "ns": 3051851,
+      "nested_ns": 3018372
+    },
+    {
+      "call": 133775,
+      "callee": 133923,
+      "depth": 33,
+      "ns": 456487,
+      "nested_ns": 186399
+    },
+    {
+      "call": 132708,
+      "callee": 133647,
+      "depth": 32,
+      "ns": 475307,
+      "nested_ns": 456487
+    },
+    {
+      "call": 132201,
+      "callee": 132563,
+      "depth": 31,
+      "ns": 976744,
+      "nested_ns": 931324
+    },
+    {
+      "call": 131952,
+      "callee": 132045,
+      "depth": 30,
+      "ns": 1003814,
+      "nested_ns": 976854
+    },
+    {
+      "call": 131680,
+      "callee": 131694,
+      "depth": 29,
+      "ns": 1067984,
+      "nested_ns": 1010904
+    },
+    {
+      "call": 131536,
+      "callee": 131592,
+      "depth": 28,
+      "ns": 1120413,
+      "nested_ns": 1105413
+    },
+    {
+      "call": 128895,
+      "callee": 131196,
+      "depth": 27,
+      "ns": 1490961,
+      "nested_ns": 1429191
+    },
+    {
+      "call": 128537,
+      "callee": 128635,
+      "depth": 26,
+      "ns": 1701220,
+      "nested_ns": 1614001
+    },
+    {
+      "call": 128173,
+      "callee": 128333,
+      "depth": 25,
+      "ns": 1741840,
+      "nested_ns": 1701300
+    },
+    {
+      "call": 123452,
+      "callee": 127957,
+      "depth": 24,
+      "ns": 1968488,
+      "nested_ns": 1907219
+    },
+    {
+      "call": 132390,
+      "callee": 123411,
+      "depth": 23,
+      "ns": 1984758,
+      "nested_ns": 1968488
+    },
+    {
+      "call": 127418,
+      "callee": 127435,
+      "depth": 25,
+      "ns": 352798,
+      "nested_ns": 274448
+    },
+    {
+      "call": 132459,
+      "callee": 127392,
+      "depth": 24,
+      "ns": 363158,
+      "nested_ns": 355738
+    },
+    {
+      "call": 132406,
+      "callee": 132409,
+      "depth": 23,
+      "ns": 391108,
+      "nested_ns": 365408
+    },
+    {
+      "call": 598437,
+      "callee": 132341,
+      "depth": 22,
+      "ns": 2401796,
+      "nested_ns": 2375866
+    },
+    {
+      "call": 598256,
+      "callee": 598264,
+      "depth": 21,
+      "ns": 2466305,
+      "nested_ns": 2418336
+    },
+    {
+      "call": 598599,
+      "callee": 598156,
+      "depth": 20,
+      "ns": 2497444,
+      "nested_ns": 2475065
+    },
+    {
+      "call": 598556,
+      "callee": 598564,
+      "depth": 19,
+      "ns": 2631844,
+      "nested_ns": 2570734
+    },
+    {
+      "call": 599763,
+      "callee": 598458,
+      "depth": 18,
+      "ns": 2663824,
+      "nested_ns": 2640804
+    },
+    {
+      "call": 599163,
+      "callee": 599187,
+      "depth": 17,
+      "ns": 3382109,
+      "nested_ns": 3204231
+    },
+    {
+      "call": 207434,
+      "callee": 599129,
+      "depth": 16,
+      "ns": 3397359,
+      "nested_ns": 3385029
+    },
+    {
+      "call": 207317,
+      "callee": 207347,
+      "depth": 15,
+      "ns": 3750648,
+      "nested_ns": 3617598
+    },
+    {
+      "call": 207222,
+      "callee": 207225,
+      "depth": 14,
+      "ns": 3803527,
+      "nested_ns": 3773598
+    },
+    {
+      "call": 207084,
+      "callee": 207095,
+      "depth": 13,
+      "ns": 3874126,
+      "nested_ns": 3803527
+    },
+    {
+      "call": 1091621,
+      "callee": 206985,
+      "depth": 12,
+      "ns": 7098917,
+      "nested_ns": 7053347
+    },
+    {
+      "call": 276203,
+      "callee": 276211,
+      "depth": 20,
+      "ns": 377038,
+      "nested_ns": 306519
+    },
+    {
+      "call": 276018,
+      "callee": 276021,
+      "depth": 19,
+      "ns": 453357,
+      "nested_ns": 405007
+    },
+    {
+      "call": 199199,
+      "callee": 276004,
+      "depth": 18,
+      "ns": 471367,
+      "nested_ns": 453357
+    },
+    {
+      "call": 198717,
+      "callee": 198725,
+      "depth": 17,
+      "ns": 690945,
+      "nested_ns": 584306
+    },
+    {
+      "call": 198515,
+      "callee": 198530,
+      "depth": 16,
+      "ns": 828025,
+      "nested_ns": 770565
+    },
+    {
+      "call": 194096,
+      "callee": 198471,
+      "depth": 15,
+      "ns": 839715,
+      "nested_ns": 828025
+    },
+    {
+      "call": 208507,
+      "callee": 194008,
+      "depth": 14,
+      "ns": 860385,
+      "nested_ns": 839715
+    },
+    {
+      "call": 208621,
+      "callee": 208489,
+      "depth": 13,
+      "ns": 867905,
+      "nested_ns": 860385
+    },
+    {
+      "call": 1091810,
+      "callee": 208575,
+      "depth": 12,
+      "ns": 1494691,
+      "nested_ns": 1413411
+    },
+    {
+      "call": 215981,
+      "callee": 139221,
+      "depth": 24,
+      "ns": 902935,
+      "nested_ns": 364639
+    },
+    {
+      "call": 130544,
+      "callee": 130558,
+      "depth": 26,
+      "ns": 317128,
+      "nested_ns": 290458
+    },
+    {
+      "call": 1120774,
+      "callee": 130521,
+      "depth": 25,
+      "ns": 324698,
+      "nested_ns": 317128
+    },
+    {
+      "call": 216006,
+      "callee": 134963,
+      "depth": 24,
+      "ns": 1177793,
+      "nested_ns": 628856
+    },
+    {
+      "call": 607013,
+      "callee": 607267,
+      "depth": 36,
+      "ns": 329858,
+      "nested_ns": 302588
+    },
+    {
+      "call": 606893,
+      "callee": 606903,
+      "depth": 35,
+      "ns": 455857,
+      "nested_ns": 391568
+    },
+    {
+      "call": 608426,
+      "callee": 606860,
+      "depth": 34,
+      "ns": 480587,
+      "nested_ns": 466057
+    },
+    {
+      "call": 201744,
+      "callee": 608361,
+      "depth": 33,
+      "ns": 497147,
+      "nested_ns": 480587
+    },
+    {
+      "call": 201635,
+      "callee": 201644,
+      "depth": 32,
+      "ns": 519037,
+      "nested_ns": 497147
+    },
+    {
+      "call": 200334,
+      "callee": 201577,
+      "depth": 31,
+      "ns": 532407,
+      "nested_ns": 519037
+    },
+    {
+      "call": 200373,
+      "callee": 200376,
+      "depth": 31,
+      "ns": 943714,
+      "nested_ns": 258919
+    },
+    {
+      "call": 225610,
+      "callee": 200241,
+      "depth": 30,
+      "ns": 1520340,
+      "nested_ns": 1476211
+    },
+    {
+      "call": 217879,
+      "callee": 218111,
+      "depth": 32,
+      "ns": 538177,
+      "nested_ns": 411208
+    },
+    {
+      "call": 217627,
+      "callee": 217637,
+      "depth": 31,
+      "ns": 755526,
+      "nested_ns": 538177
+    },
+    {
+      "call": 225765,
+      "callee": 217579,
+      "depth": 30,
+      "ns": 767706,
+      "nested_ns": 755526
+    },
+    {
+      "call": 237125,
+      "callee": 238333,
+      "depth": 40,
+      "ns": 450527,
+      "nested_ns": 336537
+    },
+    {
+      "call": 237293,
+      "callee": 236983,
+      "depth": 39,
+      "ns": 494747,
+      "nested_ns": 463797
+    },
+    {
+      "call": 269255,
+      "callee": 237223,
+      "depth": 38,
+      "ns": 641176,
+      "nested_ns": 551917
+    },
+    {
+      "call": 269155,
+      "callee": 269172,
+      "depth": 37,
+      "ns": 745046,
+      "nested_ns": 647156
+    },
+    {
+      "call": 268647,
+      "callee": 268902,
+      "depth": 36,
+      "ns": 867045,
+      "nested_ns": 813366
+    },
+    {
+      "call": 268801,
+      "callee": 263115,
+      "depth": 36,
+      "ns": 338178,
+      "nested_ns": 307839
+    },
+    {
+      "call": 268490,
+      "callee": 268499,
+      "depth": 35,
+      "ns": 1316452,
+      "nested_ns": 1227933
+    },
+    {
+      "call": 1134171,
+      "callee": 268086,
+      "depth": 34,
+      "ns": 1410411,
+      "nested_ns": 1319642
+    },
+    {
+      "call": 221078,
+      "callee": 221098,
+      "depth": 33,
+      "ns": 1995178,
+      "nested_ns": 1532271
+    },
+    {
+      "call": 220894,
+      "callee": 220930,
+      "depth": 32,
+      "ns": 2047668,
+      "nested_ns": 1995178
+    },
+    {
+      "call": 225935,
+      "callee": 220775,
+      "depth": 31,
+      "ns": 2270036,
+      "nested_ns": 2050038
+    },
+    {
+      "call": 225816,
+      "callee": 225898,
+      "depth": 30,
+      "ns": 2767123,
+      "nested_ns": 2684994
+    },
+    {
+      "call": 225440,
+      "callee": 225465,
+      "depth": 29,
+      "ns": 5638185,
+      "nested_ns": 5382997
+    },
+    {
+      "call": 224889,
+      "callee": 224998,
+      "depth": 28,
+      "ns": 5974223,
+      "nested_ns": 5887974
+    },
+    {
+      "call": 224272,
+      "callee": 224753,
+      "depth": 27,
+      "ns": 6000493,
+      "nested_ns": 5974283
+    },
+    {
+      "call": 224124,
+      "callee": 224146,
+      "depth": 26,
+      "ns": 6285092,
+      "nested_ns": 6163162
+    },
+    {
+      "call": 223981,
+      "callee": 223993,
+      "depth": 25,
+      "ns": 6393092,
+      "nested_ns": 6285092
+    },
+    {
+      "call": 216051,
+      "callee": 223945,
+      "depth": 24,
+      "ns": 6462940,
+      "nested_ns": 6431511
+    },
+    {
+      "call": 215821,
+      "callee": 215842,
+      "depth": 23,
+      "ns": 8631188,
+      "nested_ns": 8543738
+    },
+    {
+      "call": 215688,
+      "callee": 215721,
+      "depth": 22,
+      "ns": 8651227,
+      "nested_ns": 8631188
+    },
+    {
+      "call": 215512,
+      "callee": 215553,
+      "depth": 21,
+      "ns": 8756287,
+      "nested_ns": 8715607
+    },
+    {
+      "call": 265799,
+      "callee": 215317,
+      "depth": 20,
+      "ns": 9044995,
+      "nested_ns": 8762787
+    },
+    {
+      "call": 250910,
+      "callee": 222158,
+      "depth": 21,
+      "ns": 300928,
+      "nested_ns": 39490
+    },
+    {
+      "call": 265976,
+      "callee": 250590,
+      "depth": 20,
+      "ns": 1024963,
+      "nested_ns": 837564
+    },
+    {
+      "call": 265669,
+      "callee": 265678,
+      "depth": 19,
+      "ns": 10587256,
+      "nested_ns": 10442646
+    },
+    {
+      "call": 230340,
+      "callee": 265628,
+      "depth": 18,
+      "ns": 10625505,
+      "nested_ns": 10587256
+    },
+    {
+      "call": 230266,
+      "callee": 230275,
+      "depth": 17,
+      "ns": 10682525,
+      "nested_ns": 10628245
+    },
+    {
+      "call": 230123,
+      "callee": 230231,
+      "depth": 16,
+      "ns": 10695035,
+      "nested_ns": 10682525
+    },
+    {
+      "call": 230002,
+      "callee": 230010,
+      "depth": 15,
+      "ns": 10772955,
+      "nested_ns": 10695035
+    },
+    {
+      "call": 229759,
+      "callee": 229771,
+      "depth": 14,
+      "ns": 10820094,
+      "nested_ns": 10772955
+    },
+    {
+      "call": 229545,
+      "callee": 229575,
+      "depth": 13,
+      "ns": 10859314,
+      "nested_ns": 10820094
+    },
+    {
+      "call": 189105,
+      "callee": 229338,
+      "depth": 12,
+      "ns": 10943794,
+      "nested_ns": 10885984
+    },
+    {
+      "call": 189145,
+      "callee": 209488,
+      "depth": 12,
+      "ns": 391038,
+      "nested_ns": 120039
+    },
+    {
+      "call": 315200,
+      "callee": 315222,
+      "depth": 20,
+      "ns": 439037,
+      "nested_ns": 40080
+    },
+    {
+      "call": 314636,
+      "callee": 315072,
+      "depth": 19,
+      "ns": 485347,
+      "nested_ns": 443277
+    },
+    {
+      "call": 315834,
+      "callee": 314513,
+      "depth": 18,
+      "ns": 839505,
+      "nested_ns": 511107
+    },
+    {
+      "call": 277539,
+      "callee": 139284,
+      "depth": 25,
+      "ns": 684606,
+      "nested_ns": 97680
+    },
+    {
+      "call": 278826,
+      "callee": 277501,
+      "depth": 24,
+      "ns": 747045,
+      "nested_ns": 698776
+    },
+    {
+      "call": 278667,
+      "callee": 278679,
+      "depth": 23,
+      "ns": 818035,
+      "nested_ns": 789385
+    },
+    {
+      "call": 278508,
+      "callee": 278528,
+      "depth": 22,
+      "ns": 846705,
+      "nested_ns": 821625
+    },
+    {
+      "call": 278317,
+      "callee": 278329,
+      "depth": 21,
+      "ns": 878805,
+      "nested_ns": 846705
+    },
+    {
+      "call": 278268,
+      "callee": 278276,
+      "depth": 20,
+      "ns": 889615,
+      "nested_ns": 878805
+    },
+    {
+      "call": 315629,
+      "callee": 278222,
+      "depth": 19,
+      "ns": 903884,
+      "nested_ns": 889615
+    },
+    {
+      "call": 316206,
+      "callee": 315608,
+      "depth": 18,
+      "ns": 912484,
+      "nested_ns": 903884
+    },
+    {
+      "call": 316455,
+      "callee": 311975,
+      "depth": 19,
+      "ns": 592376,
+      "nested_ns": 479487
+    },
+    {
+      "call": 316420,
+      "callee": 316429,
+      "depth": 18,
+      "ns": 779585,
+      "nested_ns": 651566
+    },
+    {
+      "call": 315600,
+      "callee": 315640,
+      "depth": 17,
+      "ns": 2897672,
+      "nested_ns": 2576143
+    },
+    {
+      "call": 312610,
+      "callee": 315531,
+      "depth": 16,
+      "ns": 2953292,
+      "nested_ns": 2927792
+    },
+    {
+      "call": 144808,
+      "callee": 144679,
+      "depth": 22,
+      "ns": 429847,
+      "nested_ns": 60
+    },
+    {
+      "call": 144339,
+      "callee": 144373,
+      "depth": 21,
+      "ns": 507857,
+      "nested_ns": 436117
+    },
+    {
+      "call": 144221,
+      "callee": 144238,
+      "depth": 20,
+      "ns": 672115,
+      "nested_ns": 517797
+    },
+    {
+      "call": 277076,
+      "callee": 144155,
+      "depth": 19,
+      "ns": 691775,
+      "nested_ns": 672115
+    },
+    {
+      "call": 254291,
+      "callee": 276999,
+      "depth": 18,
+      "ns": 871834,
+      "nested_ns": 827134
+    },
+    {
+      "call": 313759,
+      "callee": 254267,
+      "depth": 17,
+      "ns": 954914,
+      "nested_ns": 875624
+    },
+    {
+      "call": 280971,
+      "callee": 205391,
+      "depth": 29,
+      "ns": 313588,
+      "nested_ns": 43550
+    },
+    {
+      "call": 280554,
+      "callee": 280569,
+      "depth": 28,
+      "ns": 794276,
+      "nested_ns": 494716
+    },
+    {
+      "call": 287881,
+      "callee": 280451,
+      "depth": 27,
+      "ns": 885064,
+      "nested_ns": 835446
+    },
+    {
+      "call": 299437,
+      "callee": 292639,
+      "depth": 29,
+      "ns": 1186092,
+      "nested_ns": 1070044
+    },
+    {
+      "call": 299516,
+      "callee": 289305,
+      "depth": 29,
+      "ns": 533207,
+      "nested_ns": 336469
+    },
+    {
+      "call": 295134,
+      "callee": 265054,
+      "depth": 31,
+      "ns": 353918,
+      "nested_ns": 241318
+    },
+    {
+      "call": 142878,
+      "callee": 142942,
+      "depth": 35,
+      "ns": 322808,
+      "nested_ns": 219368
+    },
+    {
+      "call": 142647,
+      "callee": 142701,
+      "depth": 34,
+      "ns": 380787,
+      "nested_ns": 333238
+    },
+    {
+      "call": 202363,
+      "callee": 142585,
+      "depth": 33,
+      "ns": 403727,
+      "nested_ns": 380787
+    },
+    {
+      "call": 202110,
+      "callee": 202114,
+      "depth": 32,
+      "ns": 640956,
+      "nested_ns": 584866
+    },
+    {
+      "call": 295510,
+      "callee": 202088,
+      "depth": 31,
+      "ns": 647046,
+      "nested_ns": 640956
+    },
+    {
+      "call": 294125,
+      "callee": 294277,
+      "depth": 30,
+      "ns": 1280582,
+      "nested_ns": 1019304
+    },
+    {
+      "call": 299539,
+      "callee": 294074,
+      "depth": 29,
+      "ns": 1322222,
+      "nested_ns": 1299692
+    },
+    {
+      "call": 239663,
+      "callee": 239676,
+      "depth": 31,
+      "ns": 313228,
+      "nested_ns": 179608
+    },
+    {
+      "call": 295665,
+      "callee": 239524,
+      "depth": 30,
+      "ns": 341608,
+      "nested_ns": 313228
+    },
+    {
+      "call": 243559,
+      "callee": 243570,
+      "depth": 32,
+      "ns": 321048,
+      "nested_ns": 118450
+    },
+    {
+      "call": 295868,
+      "callee": 243403,
+      "depth": 31,
+      "ns": 366668,
+      "nested_ns": 324568
+    },
+    {
+      "call": 354157,
+      "callee": 352800,
+      "depth": 39,
+      "ns": 477148,
+      "nested_ns": 231349
+    },
+    {
+      "call": 1172431,
+      "callee": 354138,
+      "depth": 38,
+      "ns": 484057,
+      "nested_ns": 477148
+    },
+    {
+      "call": 353700,
+      "callee": 352891,
+      "depth": 37,
+      "ns": 584516,
+      "nested_ns": 522897
+    },
+    {
+      "call": 324668,
+      "callee": 353490,
+      "depth": 36,
+      "ns": 644096,
+      "nested_ns": 590346
+    },
+    {
+      "call": 204529,
+      "callee": 324631,
+      "depth": 35,
+      "ns": 694856,
+      "nested_ns": 680396
+    },
+    {
+      "call": 204631,
+      "callee": 204505,
+      "depth": 34,
+      "ns": 710856,
+      "nested_ns": 694856
+    },
+    {
+      "call": 204103,
+      "callee": 204575,
+      "depth": 33,
+      "ns": 808505,
+      "nested_ns": 782886
+    },
+    {
+      "call": 259418,
+      "callee": 203748,
+      "depth": 32,
+      "ns": 1028784,
+      "nested_ns": 925804
+    },
+    {
+      "call": 296028,
+      "callee": 259219,
+      "depth": 31,
+      "ns": 1096764,
+      "nested_ns": 1028864
+    },
+    {
+      "call": 296078,
+      "callee": 296081,
+      "depth": 31,
+      "ns": 362478,
+      "nested_ns": 298548
+    },
+    {
+      "call": 295731,
+      "callee": 295740,
+      "depth": 30,
+      "ns": 2603874,
+      "nested_ns": 2527334
+    },
+    {
+      "call": 299548,
+      "callee": 295515,
+      "depth": 29,
+      "ns": 3445259,
+      "nested_ns": 3374709
+    },
+    {
+      "call": 603010,
+      "callee": 603048,
+      "depth": 41,
+      "ns": 4286204,
+      "nested_ns": 16980
+    },
+    {
+      "call": 272725,
+      "callee": 602900,
+      "depth": 40,
+      "ns": 4357243,
+      "nested_ns": 4290434
+    },
+    {
+      "call": 272370,
+      "callee": 272378,
+      "depth": 39,
+      "ns": 4552523,
+      "nested_ns": 4395003
+    },
+    {
+      "call": 1177184,
+      "callee": 272315,
+      "depth": 38,
+      "ns": 4574613,
+      "nested_ns": 4552523
+    },
+    {
+      "call": 302420,
+      "callee": 273508,
+      "depth": 37,
+      "ns": 5985334,
+      "nested_ns": 5420948
+    },
+    {
+      "call": 260378,
+      "callee": 302166,
+      "depth": 36,
+      "ns": 6180263,
+      "nested_ns": 6079093
+    },
+    {
+      "call": 260212,
+      "callee": 260221,
+      "depth": 35,
+      "ns": 6469911,
+      "nested_ns": 6339653
+    },
+    {
+      "call": 262734,
+      "callee": 260159,
+      "depth": 34,
+      "ns": 6484141,
+      "nested_ns": 6469911
+    },
+    {
+      "call": 262555,
+      "callee": 262680,
+      "depth": 33,
+      "ns": 6502000,
+      "nested_ns": 6484141
+    },
+    {
+      "call": 262140,
+      "callee": 262437,
+      "depth": 32,
+      "ns": 6570210,
+      "nested_ns": 6502000
+    },
+    {
+      "call": 261948,
+      "callee": 262033,
+      "depth": 31,
+      "ns": 6662509,
+      "nested_ns": 6575280
+    },
+    {
+      "call": 261668,
+      "callee": 261677,
+      "depth": 30,
+      "ns": 6796439,
+      "nested_ns": 6730609
+    },
+    {
+      "call": 299584,
+      "callee": 261589,
+      "depth": 29,
+      "ns": 6823609,
+      "nested_ns": 6796439
+    },
+    {
+      "call": 303170,
+      "callee": 303219,
+      "depth": 35,
+      "ns": 496447,
+      "nested_ns": 302948
+    },
+    {
+      "call": 305824,
+      "callee": 303097,
+      "depth": 34,
+      "ns": 550317,
+      "nested_ns": 496447
+    },
+    {
+      "call": 308564,
+      "callee": 308587,
+      "depth": 36,
+      "ns": 361398,
+      "nested_ns": 57439
+    },
+    {
+      "call": 304414,
+      "callee": 308507,
+      "depth": 35,
+      "ns": 394688,
+      "nested_ns": 368198
+    },
+    {
+      "call": 305833,
+      "callee": 304384,
+      "depth": 34,
+      "ns": 463387,
+      "nested_ns": 394688
+    },
+    {
+      "call": 59700,
+      "callee": 58582,
+      "depth": 39,
+      "ns": 303718,
+      "nested_ns": 293408
+    },
+    {
+      "call": 306436,
+      "callee": 59668,
+      "depth": 38,
+      "ns": 334518,
+      "nested_ns": 313898
+    },
+    {
+      "call": 307102,
+      "callee": 306411,
+      "depth": 37,
+      "ns": 392938,
+      "nested_ns": 337278
+    },
+    {
+      "call": 307038,
+      "callee": 307071,
+      "depth": 36,
+      "ns": 525567,
+      "nested_ns": 399328
+    },
+    {
+      "call": 306708,
+      "callee": 306717,
+      "depth": 35,
+      "ns": 682026,
+      "nested_ns": 586996
+    },
+    {
+      "call": 305872,
+      "callee": 306667,
+      "depth": 34,
+      "ns": 721846,
+      "nested_ns": 682026
+    },
+    {
+      "call": 305910,
+      "callee": 248716,
+      "depth": 34,
+      "ns": 397988,
+      "nested_ns": 120
+    },
+    {
+      "call": 306156,
+      "callee": 305802,
+      "depth": 33,
+      "ns": 2765344,
+      "nested_ns": 2689014
+    },
+    {
+      "call": 245143,
+      "callee": 306080,
+      "depth": 32,
+      "ns": 2802533,
+      "nested_ns": 2765344
+    },
+    {
+      "call": 244716,
+      "callee": 244747,
+      "depth": 31,
+      "ns": 2950482,
+      "nested_ns": 2818963
+    },
+    {
+      "call": 297789,
+      "callee": 244625,
+      "depth": 30,
+      "ns": 3002032,
+      "nested_ns": 2950482
+    },
+    {
+      "call": 299613,
+      "callee": 297691,
+      "depth": 29,
+      "ns": 3161921,
+      "nested_ns": 3120891
+    },
+    {
+      "call": 299340,
+      "callee": 299363,
+      "depth": 28,
+      "ns": 17896991,
+      "nested_ns": 17775861
+    },
+    {
+      "call": 288063,
+      "callee": 299287,
+      "depth": 27,
+      "ns": 17923811,
+      "nested_ns": 17898831
+    },
+    {
+      "call": 281685,
+      "callee": 279486,
+      "depth": 28,
+      "ns": 1757860,
+      "nested_ns": 615897
+    },
+    {
+      "call": 282570,
+      "callee": 282593,
+      "depth": 30,
+      "ns": 757545,
+      "nested_ns": 8559
+    },
+    {
+      "call": 282257,
+      "callee": 282274,
+      "depth": 29,
+      "ns": 1201813,
+      "nested_ns": 1104783
+    },
+    {
+      "call": 281782,
+      "callee": 282232,
+      "depth": 28,
+      "ns": 1242583,
+      "nested_ns": 1201813
+    },
+    {
+      "call": 288134,
+      "callee": 281485,
+      "depth": 27,
+      "ns": 3133531,
+      "nested_ns": 3063892
+    },
+    {
+      "call": 287801,
+      "callee": 287840,
+      "depth": 26,
+      "ns": 22136285,
+      "nested_ns": 21972996
+    },
+    {
+      "call": 283219,
+      "callee": 287779,
+      "depth": 25,
+      "ns": 22165955,
+      "nested_ns": 22136285
+    },
+    {
+      "call": 286402,
+      "callee": 286158,
+      "depth": 28,
+      "ns": 1237562,
+      "nested_ns": 109460
+    },
+    {
+      "call": 286443,
+      "callee": 286352,
+      "depth": 27,
+      "ns": 1317402,
+      "nested_ns": 1237562
+    },
+    {
+      "call": 286622,
+      "callee": 285449,
+      "depth": 27,
+      "ns": 808415,
+      "nested_ns": 734885
+    },
+    {
+      "call": 286304,
+      "callee": 286418,
+      "depth": 26,
+      "ns": 2485225,
+      "nested_ns": 2328666
+    },
+    {
+      "call": 283248,
+      "callee": 286275,
+      "depth": 25,
+      "ns": 2558385,
+      "nested_ns": 2485225
+    },
+    {
+      "call": 288345,
+      "callee": 283123,
+      "depth": 24,
+      "ns": 25181138,
+      "nested_ns": 25106908
+    },
+    {
+      "call": 288313,
+      "callee": 288321,
+      "depth": 23,
+      "ns": 25207617,
+      "nested_ns": 25181138
+    },
+    {
+      "call": 287235,
+      "callee": 288229,
+      "depth": 22,
+      "ns": 25236057,
+      "nested_ns": 25207617
+    },
+    {
+      "call": 256241,
+      "callee": 287138,
+      "depth": 21,
+      "ns": 25285276,
+      "nested_ns": 25236057
+    },
+    {
+      "call": 255371,
+      "callee": 256082,
+      "depth": 20,
+      "ns": 25457075,
+      "nested_ns": 25313836
+    },
+    {
+      "call": 254945,
+      "callee": 254954,
+      "depth": 19,
+      "ns": 25891203,
+      "nested_ns": 25724133
+    },
+    {
+      "call": 314137,
+      "callee": 254633,
+      "depth": 18,
+      "ns": 26021152,
+      "nested_ns": 25916563
+    },
+    {
+      "call": 313984,
+      "callee": 314088,
+      "depth": 17,
+      "ns": 26139981,
+      "nested_ns": 26097061
+    },
+    {
+      "call": 313435,
+      "callee": 313517,
+      "depth": 16,
+      "ns": 27536563,
+      "nested_ns": 27404274
+    },
+    {
+      "call": 312572,
+      "callee": 312581,
+      "depth": 15,
+      "ns": 31025282,
+      "nested_ns": 30826844
+    },
+    {
+      "call": 227079,
+      "callee": 312521,
+      "depth": 14,
+      "ns": 31081702,
+      "nested_ns": 31061732
+    },
+    {
+      "call": 226876,
+      "callee": 226885,
+      "depth": 13,
+      "ns": 31269771,
+      "nested_ns": 31215711
+    },
+    {
+      "call": 189256,
+      "callee": 226773,
+      "depth": 12,
+      "ns": 31319430,
+      "nested_ns": 31269771
+    },
+    {
+      "call": 212690,
+      "callee": 212710,
+      "depth": 15,
+      "ns": 560007,
+      "nested_ns": 0
+    },
+    {
+      "call": 212146,
+      "callee": 212169,
+      "depth": 14,
+      "ns": 671746,
+      "nested_ns": 560007
+    },
+    {
+      "call": 212095,
+      "callee": 212103,
+      "depth": 13,
+      "ns": 687276,
+      "nested_ns": 671746
+    },
+    {
+      "call": 189479,
+      "callee": 212075,
+      "depth": 12,
+      "ns": 697226,
+      "nested_ns": 687276
+    },
+    {
+      "call": 214757,
+      "callee": 214589,
+      "depth": 13,
+      "ns": 342108,
+      "nested_ns": 37450
+    },
+    {
+      "call": 189493,
+      "callee": 214746,
+      "depth": 12,
+      "ns": 421757,
+      "nested_ns": 382707
+    },
+    {
+      "call": 635475,
+      "callee": 188378,
+      "depth": 11,
+      "ns": 57316123,
+      "nested_ns": 55995632
+    },
+    {
+      "call": 321297,
+      "callee": 321321,
+      "depth": 17,
+      "ns": 320078,
+      "nested_ns": 284339
+    },
+    {
+      "call": 321010,
+      "callee": 321022,
+      "depth": 16,
+      "ns": 476777,
+      "nested_ns": 384308
+    },
+    {
+      "call": 320765,
+      "callee": 320961,
+      "depth": 15,
+      "ns": 498797,
+      "nested_ns": 476777
+    },
+    {
+      "call": 318823,
+      "callee": 319661,
+      "depth": 14,
+      "ns": 753726,
+      "nested_ns": 557707
+    },
+    {
+      "call": 318664,
+      "callee": 318684,
+      "depth": 13,
+      "ns": 1259243,
+      "nested_ns": 921675
+    },
+    {
+      "call": 190274,
+      "callee": 318614,
+      "depth": 12,
+      "ns": 1460262,
+      "nested_ns": 1431512
+    },
+    {
+      "call": 190288,
+      "callee": 235370,
+      "depth": 12,
+      "ns": 325839,
+      "nested_ns": 7940
+    },
+    {
+      "call": 1224539,
+      "callee": 613110,
+      "depth": 13,
+      "ns": 677726,
+      "nested_ns": 55429
+    },
+    {
+      "call": 190302,
+      "callee": 318174,
+      "depth": 12,
+      "ns": 3198791,
+      "nested_ns": 1185535
+    },
+    {
+      "call": 1234903,
+      "callee": 209704,
+      "depth": 13,
+      "ns": 457417,
+      "nested_ns": 283858
+    },
+    {
+      "call": 190322,
+      "callee": 209620,
+      "depth": 12,
+      "ns": 618026,
+      "nested_ns": 480857
+    },
+    {
+      "call": 635492,
+      "callee": 189882,
+      "depth": 11,
+      "ns": 9018265,
+      "nested_ns": 6621473
+    },
+    {
+      "call": 635511,
+      "callee": 634411,
+      "depth": 11,
+      "ns": 1007774,
+      "nested_ns": 686628
+    },
+    {
+      "call": 635370,
+      "callee": 635440,
+      "depth": 10,
+      "ns": 67771239,
+      "nested_ns": 67459841
+    },
+    {
+      "call": 634403,
+      "callee": 635069,
+      "depth": 9,
+      "ns": 67976228,
+      "nested_ns": 67774889
+    },
+    {
+      "call": 323998,
+      "callee": 632173,
+      "depth": 8,
+      "ns": 69255829,
+      "nested_ns": 68355304
+    },
+    {
+      "call": 324203,
+      "callee": 323943,
+      "depth": 7,
+      "ns": 69476998,
+      "nested_ns": 69345788
+    },
+    {
+      "call": 323532,
+      "callee": 324154,
+      "depth": 6,
+      "ns": 70010915,
+      "nested_ns": 69764436
+    },
+    {
+      "call": 323925,
+      "callee": 323334,
+      "depth": 5,
+      "ns": 70399803,
+      "nested_ns": 70067945
+    },
+    {
+      "call": 323876,
+      "callee": 323879,
+      "depth": 4,
+      "ns": 70520733,
+      "nested_ns": 70403503
+    },
+    {
+      "call": 323649,
+      "callee": 323833,
+      "depth": 3,
+      "ns": 70632722,
+      "nested_ns": 70520733
+    },
+    {
+      "call": 9603,
+      "callee": 323611,
+      "depth": 2,
+      "ns": 72588829,
+      "nested_ns": 72478801
+    },
+    {
+      "call": 875913,
+      "callee": 356154,
+      "depth": 5,
+      "ns": 452367,
+      "nested_ns": 223719
+    },
+    {
+      "call": 1249128,
+      "callee": 875902,
+      "depth": 4,
+      "ns": 459457,
+      "nested_ns": 452367
+    },
+    {
+      "call": 1248838,
+      "callee": 12433,
+      "depth": 3,
+      "ns": 503477,
+      "nested_ns": 459457
+    },
+    {
+      "call": 1253069,
+      "callee": 875939,
+      "depth": 3,
+      "ns": 677066,
+      "nested_ns": 65830
+    },
+    {
+      "call": 9674,
+      "callee": 11944,
+      "depth": 2,
+      "ns": 2553404,
+      "nested_ns": 1709639
+    },
+    {
+      "call": 515667,
+      "callee": 514652,
+      "depth": 8,
+      "ns": 339328,
+      "nested_ns": 266919
+    },
+    {
+      "call": 513486,
+      "callee": 515049,
+      "depth": 7,
+      "ns": 674336,
+      "nested_ns": 523587
+    },
+    {
+      "call": 539971,
+      "callee": 513272,
+      "depth": 6,
+      "ns": 793176,
+      "nested_ns": 683066
+    },
+    {
+      "call": 548200,
+      "callee": 539876,
+      "depth": 5,
+      "ns": 1047024,
+      "nested_ns": 996794
+    },
+    {
+      "call": 548218,
+      "callee": 540721,
+      "depth": 5,
+      "ns": 340268,
+      "nested_ns": 223309
+    },
+    {
+      "call": 525265,
+      "callee": 525325,
+      "depth": 9,
+      "ns": 526487,
+      "nested_ns": 455137
+    },
+    {
+      "call": 524260,
+      "callee": 524330,
+      "depth": 11,
+      "ns": 305598,
+      "nested_ns": 274149
+    },
+    {
+      "call": 527043,
+      "callee": 523961,
+      "depth": 10,
+      "ns": 369138,
+      "nested_ns": 305628
+    },
+    {
+      "call": 521742,
+      "callee": 521757,
+      "depth": 11,
+      "ns": 368287,
+      "nested_ns": 201969
+    },
+    {
+      "call": 527056,
+      "callee": 521655,
+      "depth": 10,
+      "ns": 399967,
+      "nested_ns": 368287
+    },
+    {
+      "call": 531275,
+      "callee": 531287,
+      "depth": 11,
+      "ns": 541417,
+      "nested_ns": 262000
+    },
+    {
+      "call": 527155,
+      "callee": 531049,
+      "depth": 10,
+      "ns": 595307,
+      "nested_ns": 541467
+    },
+    {
+      "call": 533857,
+      "callee": 534652,
+      "depth": 12,
+      "ns": 1020184,
+      "nested_ns": 814905
+    },
+    {
+      "call": 528672,
+      "callee": 533800,
+      "depth": 11,
+      "ns": 1044523,
+      "nested_ns": 1020184
+    },
+    {
+      "call": 527606,
+      "callee": 528597,
+      "depth": 10,
+      "ns": 1070723,
+      "nested_ns": 1044553
+    },
+    {
+      "call": 525299,
+      "callee": 526135,
+      "depth": 9,
+      "ns": 3329209,
+      "nested_ns": 3042571
+    },
+    {
+      "call": 524724,
+      "callee": 525130,
+      "depth": 8,
+      "ns": 3885326,
+      "nested_ns": 3855756
+    },
+    {
+      "call": 544568,
+      "callee": 524690,
+      "depth": 7,
+      "ns": 3909096,
+      "nested_ns": 3885356
+    },
+    {
+      "call": 542963,
+      "callee": 542971,
+      "depth": 6,
+      "ns": 4501772,
+      "nested_ns": 4204135
+    },
+    {
+      "call": 548235,
+      "callee": 542932,
+      "depth": 5,
+      "ns": 4513192,
+      "nested_ns": 4501772
+    },
+    {
+      "call": 548305,
+      "callee": 545113,
+      "depth": 5,
+      "ns": 3485739,
+      "nested_ns": 632569
+    },
+    {
+      "call": 563990,
+      "callee": 563485,
+      "depth": 8,
+      "ns": 534027,
+      "nested_ns": 499017
+    },
+    {
+      "call": 550372,
+      "callee": 563678,
+      "depth": 7,
+      "ns": 955734,
+      "nested_ns": 804695
+    },
+    {
+      "call": 558504,
+      "callee": 571082,
+      "depth": 8,
+      "ns": 332548,
+      "nested_ns": 242719
+    },
+    {
+      "call": 558629,
+      "callee": 571754,
+      "depth": 8,
+      "ns": 324288,
+      "nested_ns": 178439
+    },
+    {
+      "call": 550725,
+      "callee": 557619,
+      "depth": 7,
+      "ns": 3607058,
+      "nested_ns": 2712623
+    },
+    {
+      "call": 549776,
+      "callee": 549837,
+      "depth": 6,
+      "ns": 5394077,
+      "nested_ns": 4581282
+    },
+    {
+      "call": 548343,
+      "callee": 549756,
+      "depth": 5,
+      "ns": 5400627,
+      "nested_ns": 5394077
+    },
+    {
+      "call": 580523,
+      "callee": 580605,
+      "depth": 7,
+      "ns": 417878,
+      "nested_ns": 61540
+    },
+    {
+      "call": 581984,
+      "callee": 580412,
+      "depth": 6,
+      "ns": 523026,
+      "nested_ns": 482887
+    },
+    {
+      "call": 548388,
+      "callee": 581853,
+      "depth": 5,
+      "ns": 554686,
+      "nested_ns": 523026
+    },
+    {
+      "call": 547433,
+      "callee": 548125,
+      "depth": 4,
+      "ns": 16126332,
+      "nested_ns": 15637215
+    },
+    {
+      "call": 546928,
+      "callee": 546931,
+      "depth": 3,
+      "ns": 16500330,
+      "nested_ns": 16313821
+    },
+    {
+      "call": 9721,
+      "callee": 546908,
+      "depth": 2,
+      "ns": 16516190,
+      "nested_ns": 16500330
+    },
+    {
+      "call": 662277,
+      "callee": 665350,
+      "depth": 5,
+      "ns": 300918,
+      "nested_ns": 266158
+    },
+    {
+      "call": 105945,
+      "callee": 103430,
+      "depth": 10,
+      "ns": 488567,
+      "nested_ns": 289288
+    },
+    {
+      "call": 110652,
+      "callee": 105842,
+      "depth": 9,
+      "ns": 670936,
+      "nested_ns": 604767
+    },
+    {
+      "call": 109380,
+      "callee": 107928,
+      "depth": 11,
+      "ns": 367717,
+      "nested_ns": 157289
+    },
+    {
+      "call": 109475,
+      "callee": 109283,
+      "depth": 10,
+      "ns": 391297,
+      "nested_ns": 367717
+    },
+    {
+      "call": 110940,
+      "callee": 109421,
+      "depth": 9,
+      "ns": 569096,
+      "nested_ns": 541546
+    },
+    {
+      "call": 110360,
+      "callee": 110362,
+      "depth": 8,
+      "ns": 1540141,
+      "nested_ns": 1369552
+    },
+    {
+      "call": 662824,
+      "callee": 110342,
+      "depth": 7,
+      "ns": 1544841,
+      "nested_ns": 1540141
+    },
+    {
+      "call": 667696,
+      "callee": 667775,
+      "depth": 10,
+      "ns": 526537,
+      "nested_ns": 274098
+    },
+    {
+      "call": 663699,
+      "callee": 667671,
+      "depth": 9,
+      "ns": 532097,
+      "nested_ns": 526537
+    },
+    {
+      "call": 662996,
+      "callee": 663586,
+      "depth": 8,
+      "ns": 649946,
+      "nested_ns": 604566
+    },
+    {
+      "call": 697905,
+      "callee": 697620,
+      "depth": 22,
+      "ns": 311388,
+      "nested_ns": 280058
+    },
+    {
+      "call": 702827,
+      "callee": 697879,
+      "depth": 21,
+      "ns": 318008,
+      "nested_ns": 311388
+    },
+    {
+      "call": 698452,
+      "callee": 702791,
+      "depth": 20,
+      "ns": 371318,
+      "nested_ns": 345028
+    },
+    {
+      "call": 819668,
+      "callee": 95709,
+      "depth": 22,
+      "ns": 415197,
+      "nested_ns": 360278
+    },
+    {
+      "call": 816331,
+      "callee": 819555,
+      "depth": 21,
+      "ns": 1554930,
+      "nested_ns": 1062703
+    },
+    {
+      "call": 676665,
+      "callee": 683912,
+      "depth": 27,
+      "ns": 2060708,
+      "nested_ns": 223628
+    },
+    {
+      "call": 704768,
+      "callee": 676613,
+      "depth": 26,
+      "ns": 2089027,
+      "nested_ns": 2073398
+    },
+    {
+      "call": 705128,
+      "callee": 704749,
+      "depth": 25,
+      "ns": 2099547,
+      "nested_ns": 2091127
+    },
+    {
+      "call": 705421,
+      "callee": 705010,
+      "depth": 24,
+      "ns": 2138817,
+      "nested_ns": 2102557
+    },
+    {
+      "call": 703595,
+      "callee": 705349,
+      "depth": 23,
+      "ns": 2311106,
+      "nested_ns": 2296296
+    },
+    {
+      "call": 822326,
+      "callee": 703520,
+      "depth": 22,
+      "ns": 2521945,
+      "nested_ns": 2433415
+    },
+    {
+      "call": 816433,
+      "callee": 822223,
+      "depth": 21,
+      "ns": 3117771,
+      "nested_ns": 2928913
+    },
+    {
+      "call": 698462,
+      "callee": 816267,
+      "depth": 20,
+      "ns": 4824081,
+      "nested_ns": 4702581
+    },
+    {
+      "call": 725228,
+      "callee": 804160,
+      "depth": 23,
+      "ns": 307248,
+      "nested_ns": 233698
+    },
+    {
+      "call": 725359,
+      "callee": 806992,
+      "depth": 23,
+      "ns": 407018,
+      "nested_ns": 236149
+    },
+    {
+      "call": 721229,
+      "callee": 724441,
+      "depth": 22,
+      "ns": 1621470,
+      "nested_ns": 1367502
+    },
+    {
+      "call": 721292,
+      "callee": 723252,
+      "depth": 22,
+      "ns": 596816,
+      "nested_ns": 368477
+    },
+    {
+      "call": 708473,
+      "callee": 720967,
+      "depth": 21,
+      "ns": 2455336,
+      "nested_ns": 2286046
+    },
+    {
+      "call": 698483,
+      "callee": 707920,
+      "depth": 20,
+      "ns": 3070032,
+      "nested_ns": 2883203
+    },
+    {
+      "call": 715646,
+      "callee": 803642,
+      "depth": 22,
+      "ns": 332648,
+      "nested_ns": 195649
+    },
+    {
+      "call": 716162,
+      "callee": 867543,
+      "depth": 22,
+      "ns": 384038,
+      "nested_ns": 359058
+    },
+    {
+      "call": 716219,
+      "callee": 867682,
+      "depth": 22,
+      "ns": 398787,
+      "nested_ns": 293448
+    },
+    {
+      "call": 715310,
+      "callee": 715319,
+      "depth": 21,
+      "ns": 1502591,
+      "nested_ns": 1290541
+    },
+    {
+      "call": 698504,
+      "callee": 715276,
+      "depth": 20,
+      "ns": 1509901,
+      "nested_ns": 1502591
+    },
+    {
+      "call": 737999,
+      "callee": 736979,
+      "depth": 21,
+      "ns": 384418,
+      "nested_ns": 219718
+    },
+    {
+      "call": 698526,
+      "callee": 737920,
+      "depth": 20,
+      "ns": 731766,
+      "nested_ns": 579517
+    },
+    {
+      "call": 698536,
+      "callee": 741256,
+      "depth": 20,
+      "ns": 415467,
+      "nested_ns": 377557
+    },
+    {
+      "call": 698672,
+      "callee": 699177,
+      "depth": 20,
+      "ns": 557937,
+      "nested_ns": 472898
+    },
+    {
+      "call": 746881,
+      "callee": 745878,
+      "depth": 22,
+      "ns": 312898,
+      "nested_ns": 166740
+    },
+    {
+      "call": 750584,
+      "callee": 746814,
+      "depth": 21,
+      "ns": 427657,
+      "nested_ns": 340548
+    },
+    {
+      "call": 698723,
+      "callee": 750301,
+      "depth": 20,
+      "ns": 1143734,
+      "nested_ns": 703925
+    },
+    {
+      "call": 789202,
+      "callee": 781239,
+      "depth": 21,
+      "ns": 1271892,
+      "nested_ns": 247999
+    },
+    {
+      "call": 789228,
+      "callee": 779495,
+      "depth": 21,
+      "ns": 317148,
+      "nested_ns": 9690
+    },
+    {
+      "call": 789254,
+      "callee": 747286,
+      "depth": 21,
+      "ns": 490707,
+      "nested_ns": 6900
+    },
+    {
+      "call": 789280,
+      "callee": 850823,
+      "depth": 21,
+      "ns": 639096,
+      "nested_ns": 214259
+    },
+    {
+      "call": 835997,
+      "callee": 827137,
+      "depth": 22,
+      "ns": 465097,
+      "nested_ns": 199099
+    },
+    {
+      "call": 838104,
+      "callee": 831249,
+      "depth": 22,
+      "ns": 674096,
+      "nested_ns": 321387
+    },
+    {
+      "call": 789306,
+      "callee": 835217,
+      "depth": 21,
+      "ns": 1942018,
+      "nested_ns": 1354163
+    },
+    {
+      "call": 789360,
+      "callee": 838645,
+      "depth": 21,
+      "ns": 382537,
+      "nested_ns": 0
+    },
+    {
+      "call": 789387,
+      "callee": 841986,
+      "depth": 21,
+      "ns": 395988,
+      "nested_ns": 141299
+    },
+    {
+      "call": 789414,
+      "callee": 843762,
+      "depth": 21,
+      "ns": 711305,
+      "nested_ns": 43940
+    },
+    {
+      "call": 789440,
+      "callee": 766408,
+      "depth": 21,
+      "ns": 371728,
+      "nested_ns": 70409
+    },
+    {
+      "call": 790574,
+      "callee": 772984,
+      "depth": 21,
+      "ns": 552317,
+      "nested_ns": 47920
+    },
+    {
+      "call": 698743,
+      "callee": 787324,
+      "depth": 20,
+      "ns": 10783425,
+      "nested_ns": 10082859
+    },
+    {
+      "call": 706058,
+      "callee": 706319,
+      "depth": 21,
+      "ns": 372067,
+      "nested_ns": 314577
+    },
+    {
+      "call": 698753,
+      "callee": 706011,
+      "depth": 20,
+      "ns": 428047,
+      "nested_ns": 372067
+    },
+    {
+      "call": 726716,
+      "callee": 728736,
+      "depth": 21,
+      "ns": 476747,
+      "nested_ns": 422647
+    },
+    {
+      "call": 698793,
+      "callee": 726558,
+      "depth": 20,
+      "ns": 510287,
+      "nested_ns": 476747
+    },
+    {
+      "call": 698813,
+      "callee": 800635,
+      "depth": 20,
+      "ns": 409758,
+      "nested_ns": 62850
+    },
+    {
+      "call": 795210,
+      "callee": 833474,
+      "depth": 21,
+      "ns": 305088,
+      "nested_ns": 12180
+    },
+    {
+      "call": 698916,
+      "callee": 794608,
+      "depth": 20,
+      "ns": 670236,
+      "nested_ns": 475447
+    },
+    {
+      "call": 698266,
+      "callee": 698385,
+      "depth": 19,
+      "ns": 28268709,
+      "nested_ns": 28130731
+    },
+    {
+      "call": 813239,
+      "callee": 698196,
+      "depth": 18,
+      "ns": 28296849,
+      "nested_ns": 28268709
+    },
+    {
+      "call": 715172,
+      "callee": 714599,
+      "depth": 19,
+      "ns": 327578,
+      "nested_ns": 293538
+    },
+    {
+      "call": 813330,
+      "callee": 714834,
+      "depth": 18,
+      "ns": 402728,
+      "nested_ns": 327638
+    },
+    {
+      "call": 812194,
+      "callee": 812579,
+      "depth": 17,
+      "ns": 29916138,
+      "nested_ns": 29673950
+    },
+    {
+      "call": 679404,
+      "callee": 812117,
+      "depth": 16,
+      "ns": 29952558,
+      "nested_ns": 29917018
+    },
+    {
+      "call": 679314,
+      "callee": 679317,
+      "depth": 15,
+      "ns": 30046958,
+      "nested_ns": 30014978
+    },
+    {
+      "call": 680429,
+      "callee": 679288,
+      "depth": 14,
+      "ns": 30054888,
+      "nested_ns": 30046958
+    },
+    {
+      "call": 680111,
+      "callee": 680199,
+      "depth": 13,
+      "ns": 30110237,
+      "nested_ns": 30061268
+    },
+    {
+      "call": 681973,
+      "callee": 679861,
+      "depth": 12,
+      "ns": 30252677,
+      "nested_ns": 30171987
+    },
+    {
+      "call": 679049,
+      "callee": 680647,
+      "depth": 11,
+      "ns": 30673873,
+      "nested_ns": 30438565
+    },
+    {
+      "call": 678930,
+      "callee": 678933,
+      "depth": 10,
+      "ns": 30807173,
+      "nested_ns": 30749543
+    },
+    {
+      "call": 815209,
+      "callee": 678906,
+      "depth": 9,
+      "ns": 30814143,
+      "nested_ns": 30807173
+    },
+    {
+      "call": 663100,
+      "callee": 815140,
+      "depth": 8,
+      "ns": 31023252,
+      "nested_ns": 30902393
+    },
+    {
+      "call": 869196,
+      "callee": 855786,
+      "depth": 9,
+      "ns": 1727390,
+      "nested_ns": 199279
+    },
+    {
+      "call": 663201,
+      "callee": 868727,
+      "depth": 8,
+      "ns": 2531344,
+      "nested_ns": 1933779
+    },
+    {
+      "call": 662865,
+      "callee": 662868,
+      "depth": 7,
+      "ns": 35600674,
+      "nested_ns": 35459724
+    },
+    {
+      "call": 662653,
+      "callee": 662792,
+      "depth": 6,
+      "ns": 37185455,
+      "nested_ns": 37157455
+    },
+    {
+      "call": 662300,
+      "callee": 662602,
+      "depth": 5,
+      "ns": 37221795,
+      "nested_ns": 37207785
+    },
+    {
+      "call": 660738,
+      "callee": 662244,
+      "depth": 4,
+      "ns": 37621721,
+      "nested_ns": 37522713
+    },
+    {
+      "call": 660701,
+      "callee": 660704,
+      "depth": 3,
+      "ns": 37638591,
+      "nested_ns": 37621721
+    },
+    {
+      "call": 9854,
+      "callee": 660668,
+      "depth": 2,
+      "ns": 37645891,
+      "nested_ns": 37638591
+    },
+    {
+      "call": 10092,
+      "callee": 9208,
+      "depth": 1,
+      "ns": 148384169,
+      "nested_ns": 146229094
+    },
+    {
+      "call": 1351061,
+      "callee": 1034459,
+      "depth": 5,
+      "ns": 536167,
+      "nested_ns": 265809
+    },
+    {
+      "call": 1034360,
+      "callee": 1034383,
+      "depth": 4,
+      "ns": 2234377,
+      "nested_ns": 1414493
+    },
+    {
+      "call": 1038618,
+      "callee": 1034313,
+      "depth": 3,
+      "ns": 2497305,
+      "nested_ns": 2425706
+    },
+    {
+      "call": 1028247,
+      "callee": 93713,
+      "depth": 5,
+      "ns": 356738,
+      "nested_ns": 337878
+    },
+    {
+      "call": 1028159,
+      "callee": 879817,
+      "depth": 6,
+      "ns": 378288,
+      "nested_ns": 307248
+    },
+    {
+      "call": 1028255,
+      "callee": 1028143,
+      "depth": 5,
+      "ns": 816295,
+      "nested_ns": 673276
+    },
+    {
+      "call": 924864,
+      "callee": 918697,
+      "depth": 11,
+      "ns": 338918,
+      "nested_ns": 319798
+    },
+    {
+      "call": 904493,
+      "callee": 924842,
+      "depth": 10,
+      "ns": 347338,
+      "nested_ns": 338918
+    },
+    {
+      "call": 902551,
+      "callee": 904368,
+      "depth": 9,
+      "ns": 2190417,
+      "nested_ns": 2023897
+    },
+    {
+      "call": 902566,
+      "callee": 958055,
+      "depth": 9,
+      "ns": 424567,
+      "nested_ns": 370928
+    },
+    {
+      "call": 968697,
+      "callee": 902459,
+      "depth": 8,
+      "ns": 2756193,
+      "nested_ns": 2701134
+    },
+    {
+      "call": 901586,
+      "callee": 968675,
+      "depth": 7,
+      "ns": 2792513,
+      "nested_ns": 2756193
+    },
+    {
+      "call": 969835,
+      "callee": 901539,
+      "depth": 6,
+      "ns": 2822223,
+      "nested_ns": 2811063
+    },
+    {
+      "call": 1365315,
+      "callee": 969825,
+      "depth": 5,
+      "ns": 2824803,
+      "nested_ns": 2822223
+    },
+    {
+      "call": 999885,
+      "callee": 1005099,
+      "depth": 8,
+      "ns": 681856,
+      "nested_ns": 131709
+    },
+    {
+      "call": 652162,
+      "callee": 641259,
+      "depth": 11,
+      "ns": 343318,
+      "nested_ns": 127580
+    },
+    {
+      "call": 645924,
+      "callee": 645927,
+      "depth": 12,
+      "ns": 492027,
+      "nested_ns": 53880
+    },
+    {
+      "call": 652208,
+      "callee": 643229,
+      "depth": 11,
+      "ns": 1339392,
+      "nested_ns": 584197
+    },
+    {
+      "call": 652223,
+      "callee": 649207,
+      "depth": 11,
+      "ns": 565567,
+      "nested_ns": 18520
+    },
+    {
+      "call": 658172,
+      "callee": 651739,
+      "depth": 10,
+      "ns": 2637814,
+      "nested_ns": 2290766
+    },
+    {
+      "call": 658249,
+      "callee": 658256,
+      "depth": 10,
+      "ns": 798586,
+      "nested_ns": 779946
+    },
+    {
+      "call": 652529,
+      "callee": 658151,
+      "depth": 9,
+      "ns": 3511898,
+      "nested_ns": 3483299
+    },
+    {
+      "call": 999934,
+      "callee": 652500,
+      "depth": 8,
+      "ns": 3518888,
+      "nested_ns": 3511898
+    },
+    {
+      "call": 1000699,
+      "callee": 1011707,
+      "depth": 8,
+      "ns": 468598,
+      "nested_ns": 185350
+    },
+    {
+      "call": 999651,
+      "callee": 999755,
+      "depth": 7,
+      "ns": 5516097,
+      "nested_ns": 5172558
+    },
+    {
+      "call": 1445046,
+      "callee": 999636,
+      "depth": 6,
+      "ns": 5520627,
+      "nested_ns": 5516097
+    },
+    {
+      "call": 1363816,
+      "callee": 999478,
+      "depth": 5,
+      "ns": 5701475,
+      "nested_ns": 5654236
+    },
+    {
+      "call": 1038202,
+      "callee": 1028193,
+      "depth": 4,
+      "ns": 23063830,
+      "nested_ns": 10459318
+    },
+    {
+      "call": 88639,
+      "callee": 88199,
+      "depth": 14,
+      "ns": 317388,
+      "nested_ns": 309938
+    },
+    {
+      "call": 86820,
+      "callee": 88469,
+      "depth": 13,
+      "ns": 353198,
+      "nested_ns": 323398
+    },
+    {
+      "call": 89202,
+      "callee": 89265,
+      "depth": 14,
+      "ns": 442477,
+      "nested_ns": 317688
+    },
+    {
+      "call": 87018,
+      "callee": 89150,
+      "depth": 13,
+      "ns": 457417,
+      "nested_ns": 442477
+    },
+    {
+      "call": 86348,
+      "callee": 86686,
+      "depth": 12,
+      "ns": 1273532,
+      "nested_ns": 1167312
+    },
+    {
+      "call": 84191,
+      "callee": 86320,
+      "depth": 11,
+      "ns": 1419651,
+      "nested_ns": 1399891
+    },
+    {
+      "call": 85466,
+      "callee": 84157,
+      "depth": 10,
+      "ns": 1446741,
+      "nested_ns": 1432901
+    },
+    {
+      "call": 86005,
+      "callee": 71501,
+      "depth": 12,
+      "ns": 504287,
+      "nested_ns": 0
+    },
+    {
+      "call": 85954,
+      "callee": 85989,
+      "depth": 11,
+      "ns": 511157,
+      "nested_ns": 504287
+    },
+    {
+      "call": 85757,
+      "callee": 85778,
+      "depth": 10,
+      "ns": 548987,
+      "nested_ns": 516947
+    },
+    {
+      "call": 91491,
+      "callee": 85436,
+      "depth": 9,
+      "ns": 2625364,
+      "nested_ns": 2559394
+    },
+    {
+      "call": 96655,
+      "callee": 91475,
+      "depth": 8,
+      "ns": 2780073,
+      "nested_ns": 2717993
+    },
+    {
+      "call": 80663,
+      "callee": 74551,
+      "depth": 10,
+      "ns": 553706,
+      "nested_ns": 433737
+    },
+    {
+      "call": 77577,
+      "callee": 76073,
+      "depth": 11,
+      "ns": 365418,
+      "nested_ns": 274798
+    },
+    {
+      "call": 80705,
+      "callee": 77527,
+      "depth": 10,
+      "ns": 590337,
+      "nested_ns": 570777
+    },
+    {
+      "call": 80804,
+      "callee": 80543,
+      "depth": 9,
+      "ns": 1778869,
+      "nested_ns": 1737979
+    },
+    {
+      "call": 96797,
+      "callee": 80768,
+      "depth": 8,
+      "ns": 1889159,
+      "nested_ns": 1834419
+    },
+    {
+      "call": 97948,
+      "callee": 96559,
+      "depth": 7,
+      "ns": 4751701,
+      "nested_ns": 4691761
+    },
+    {
+      "call": 99610,
+      "callee": 97004,
+      "depth": 6,
+      "ns": 5965934,
+      "nested_ns": 5227657
+    },
+    {
+      "call": 1037201,
+      "callee": 96917,
+      "depth": 5,
+      "ns": 6245872,
+      "nested_ns": 6115734
+    },
+    {
+      "call": 596457,
+      "callee": 595867,
+      "depth": 6,
+      "ns": 319238,
+      "nested_ns": 61429
+    },
+    {
+      "call": 1475886,
+      "callee": 596370,
+      "depth": 5,
+      "ns": 422547,
+      "nested_ns": 383648
+    },
+    {
+      "call": 1017947,
+      "callee": 1016436,
+      "depth": 6,
+      "ns": 1112043,
+      "nested_ns": 41940
+    },
+    {
+      "call": 1470451,
+      "callee": 1017469,
+      "depth": 5,
+      "ns": 1430021,
+      "nested_ns": 1323892
+    },
+    {
+      "call": 441240,
+      "callee": 628640,
+      "depth": 11,
+      "ns": 1336582,
+      "nested_ns": 1204203
+    },
+    {
+      "call": 441332,
+      "callee": 441229,
+      "depth": 10,
+      "ns": 1390692,
+      "nested_ns": 1336582
+    },
+    {
+      "call": 447535,
+      "callee": 441306,
+      "depth": 9,
+      "ns": 1434131,
+      "nested_ns": 1390692
+    },
+    {
+      "call": 446335,
+      "callee": 446342,
+      "depth": 8,
+      "ns": 2868582,
+      "nested_ns": 2000878
+    },
+    {
+      "call": 448188,
+      "callee": 446287,
+      "depth": 7,
+      "ns": 2947282,
+      "nested_ns": 2868582
+    },
+    {
+      "call": 1491342,
+      "callee": 448138,
+      "depth": 6,
+      "ns": 3103451,
+      "nested_ns": 3039421
+    },
+    {
+      "call": 450116,
+      "callee": 449980,
+      "depth": 8,
+      "ns": 391307,
+      "nested_ns": 341947
+    },
+    {
+      "call": 325530,
+      "callee": 326185,
+      "depth": 11,
+      "ns": 2098827,
+      "nested_ns": 133539
+    },
+    {
+      "call": 449568,
+      "callee": 325417,
+      "depth": 10,
+      "ns": 9569732,
+      "nested_ns": 2496296
+    },
+    {
+      "call": 449752,
+      "callee": 449557,
+      "depth": 9,
+      "ns": 9626482,
+      "nested_ns": 9594892
+    },
+    {
+      "call": 450121,
+      "callee": 449650,
+      "depth": 8,
+      "ns": 10672815,
+      "nested_ns": 9664052
+    },
+    {
+      "call": 450535,
+      "callee": 450068,
+      "depth": 7,
+      "ns": 11180022,
+      "nested_ns": 11071332
+    },
+    {
+      "call": 326269,
+      "callee": 329763,
+      "depth": 12,
+      "ns": 457277,
+      "nested_ns": 312237
+    },
+    {
+      "call": 325844,
+      "callee": 326216,
+      "depth": 11,
+      "ns": 3243560,
+      "nested_ns": 457277
+    },
+    {
+      "call": 449609,
+      "callee": 325700,
+      "depth": 10,
+      "ns": 10967963,
+      "nested_ns": 3540606
+    },
+    {
+      "call": 449927,
+      "callee": 449580,
+      "depth": 9,
+      "ns": 11156043,
+      "nested_ns": 10967963
+    },
+    {
+      "call": 450263,
+      "callee": 449758,
+      "depth": 8,
+      "ns": 12287915,
+      "nested_ns": 11156043
+    },
+    {
+      "call": 450606,
+      "callee": 450156,
+      "depth": 7,
+      "ns": 12385855,
+      "nested_ns": 12287915
+    },
+    {
+      "call": 1491404,
+      "callee": 450332,
+      "depth": 6,
+      "ns": 23771856,
+      "nested_ns": 23640856
+    },
+    {
+      "call": 1491615,
+      "callee": 1491297,
+      "depth": 5,
+      "ns": 28280178,
+      "nested_ns": 27371834
+    },
+    {
+      "call": 1470887,
+      "callee": 1015925,
+      "depth": 5,
+      "ns": 355737,
+      "nested_ns": 253098
+    },
+    {
+      "call": 1015555,
+      "callee": 1014888,
+      "depth": 6,
+      "ns": 698516,
+      "nested_ns": 36019
+    },
+    {
+      "call": 425620,
+      "callee": 428042,
+      "depth": 8,
+      "ns": 575087,
+      "nested_ns": 428067
+    },
+    {
+      "call": 424965,
+      "callee": 425032,
+      "depth": 7,
+      "ns": 1155473,
+      "nested_ns": 925835
+    },
+    {
+      "call": 1015687,
+      "callee": 424934,
+      "depth": 6,
+      "ns": 1177463,
+      "nested_ns": 1155473
+    },
+    {
+      "call": 1471187,
+      "callee": 1015168,
+      "depth": 5,
+      "ns": 2016468,
+      "nested_ns": 1875979
+    },
+    {
+      "call": 1038347,
+      "callee": 1037136,
+      "depth": 4,
+      "ns": 45094286,
+      "nested_ns": 42189442
+    },
+    {
+      "call": 1028870,
+      "callee": 1024181,
+      "depth": 10,
+      "ns": 306159,
+      "nested_ns": 141889
+    },
+    {
+      "call": 392893,
+      "callee": 392522,
+      "depth": 11,
+      "ns": 328828,
+      "nested_ns": 286939
+    },
+    {
+      "call": 392992,
+      "callee": 392061,
+      "depth": 11,
+      "ns": 856815,
+      "nested_ns": 293859
+    },
+    {
+      "call": 1549592,
+      "callee": 392788,
+      "depth": 10,
+      "ns": 1788619,
+      "nested_ns": 1431161
+    },
+    {
+      "call": 588369,
+      "callee": 588722,
+      "depth": 20,
+      "ns": 3160381,
+      "nested_ns": 333858
+    },
+    {
+      "call": 510873,
+      "callee": 588349,
+      "depth": 19,
+      "ns": 3173401,
+      "nested_ns": 3160381
+    },
+    {
+      "call": 510809,
+      "callee": 510840,
+      "depth": 18,
+      "ns": 3574789,
+      "nested_ns": 3220451
+    },
+    {
+      "call": 510579,
+      "callee": 510779,
+      "depth": 17,
+      "ns": 3593779,
+      "nested_ns": 3574789
+    },
+    {
+      "call": 510696,
+      "callee": 452117,
+      "depth": 17,
+      "ns": 1882329,
+      "nested_ns": 812615
+    },
+    {
+      "call": 510504,
+      "callee": 510535,
+      "depth": 16,
+      "ns": 5660006,
+      "nested_ns": 5476108
+    },
+    {
+      "call": 884855,
+      "callee": 510274,
+      "depth": 15,
+      "ns": 5784615,
+      "nested_ns": 5681576
+    },
+    {
+      "call": 884593,
+      "callee": 884796,
+      "depth": 14,
+      "ns": 6024684,
+      "nested_ns": 5964104
+    },
+    {
+      "call": 885311,
+      "callee": 452364,
+      "depth": 16,
+      "ns": 3934956,
+      "nested_ns": 2549785
+    },
+    {
+      "call": 885104,
+      "callee": 885213,
+      "depth": 15,
+      "ns": 4146325,
+      "nested_ns": 3934956
+    },
+    {
+      "call": 884750,
+      "callee": 884874,
+      "depth": 14,
+      "ns": 4436533,
+      "nested_ns": 4349554
+    },
+    {
+      "call": 884254,
+      "callee": 884484,
+      "depth": 13,
+      "ns": 10802604,
+      "nested_ns": 10633565
+    },
+    {
+      "call": 878220,
+      "callee": 884093,
+      "depth": 12,
+      "ns": 11027793,
+      "nested_ns": 10867224
+    },
+    {
+      "call": 878389,
+      "callee": 879111,
+      "depth": 13,
+      "ns": 398067,
+      "nested_ns": 69730
+    },
+    {
+      "call": 417812,
+      "callee": 415456,
+      "depth": 15,
+      "ns": 310018,
+      "nested_ns": 35290
+    },
+    {
+      "call": 878585,
+      "callee": 417777,
+      "depth": 14,
+      "ns": 410208,
+      "nested_ns": 310018
+    },
+    {
+      "call": 878683,
+      "callee": 441967,
+      "depth": 14,
+      "ns": 717806,
+      "nested_ns": 485097
+    },
+    {
+      "call": 878443,
+      "callee": 878482,
+      "depth": 13,
+      "ns": 1430782,
+      "nested_ns": 1190194
+    },
+    {
+      "call": 878326,
+      "callee": 878363,
+      "depth": 12,
+      "ns": 1889618,
+      "nested_ns": 1828849
+    },
+    {
+      "call": 877981,
+      "callee": 877984,
+      "depth": 11,
+      "ns": 13421819,
+      "nested_ns": 13106230
+    },
+    {
+      "call": 1028981,
+      "callee": 877958,
+      "depth": 10,
+      "ns": 13552058,
+      "nested_ns": 13421819
+    },
+    {
+      "call": 1028577,
+      "callee": 1028792,
+      "depth": 9,
+      "ns": 16934187,
+      "nested_ns": 15685606
+    },
+    {
+      "call": 882933,
+      "callee": 883529,
+      "depth": 12,
+      "ns": 307808,
+      "nested_ns": 68779
+    },
+    {
+      "call": 882659,
+      "callee": 882680,
+      "depth": 11,
+      "ns": 440458,
+      "nested_ns": 307808
+    },
+    {
+      "call": 881764,
+      "callee": 882588,
+      "depth": 10,
+      "ns": 487507,
+      "nested_ns": 440458
+    },
+    {
+      "call": 881806,
+      "callee": 881824,
+      "depth": 10,
+      "ns": 332298,
+      "nested_ns": 244009
+    },
+    {
+      "call": 1028733,
+      "callee": 881411,
+      "depth": 9,
+      "ns": 1289252,
+      "nested_ns": 1156923
+    },
+    {
+      "call": 1035240,
+      "callee": 1028544,
+      "depth": 8,
+      "ns": 19161613,
+      "nested_ns": 18365747
+    },
+    {
+      "call": 1608376,
+      "callee": 1034607,
+      "depth": 10,
+      "ns": 800485,
+      "nested_ns": 189699
+    },
+    {
+      "call": 1035580,
+      "callee": 1036362,
+      "depth": 9,
+      "ns": 1082353,
+      "nested_ns": 930864
+    },
+    {
+      "call": 886754,
+      "callee": 895539,
+      "depth": 10,
+      "ns": 729046,
+      "nested_ns": 487267
+    },
+    {
+      "call": 1035919,
+      "callee": 886673,
+      "depth": 9,
+      "ns": 813275,
+      "nested_ns": 735936
+    },
+    {
+      "call": 891641,
+      "callee": 888714,
+      "depth": 12,
+      "ns": 407528,
+      "nested_ns": 48489
+    },
+    {
+      "call": 892371,
+      "callee": 891536,
+      "depth": 11,
+      "ns": 425808,
+      "nested_ns": 410538
+    },
+    {
+      "call": 892651,
+      "callee": 891644,
+      "depth": 10,
+      "ns": 713396,
+      "nested_ns": 580587
+    },
+    {
+      "call": 1035939,
+      "callee": 892453,
+      "depth": 9,
+      "ns": 1019813,
+      "nested_ns": 836596
+    },
+    {
+      "call": 1035302,
+      "callee": 1035392,
+      "depth": 8,
+      "ns": 3826367,
+      "nested_ns": 3505888
+    },
+    {
+      "call": 1035177,
+      "callee": 1035185,
+      "depth": 7,
+      "ns": 23331778,
+      "nested_ns": 23056010
+    },
+    {
+      "call": 1035075,
+      "callee": 1035089,
+      "depth": 6,
+      "ns": 23390338,
+      "nested_ns": 23331778
+    },
+    {
+      "call": 1034908,
+      "callee": 1034939,
+      "depth": 5,
+      "ns": 23541237,
+      "nested_ns": 23480147
+    },
+    {
+      "call": 1038519,
+      "callee": 1034809,
+      "depth": 4,
+      "ns": 23690146,
+      "nested_ns": 23613836
+    },
+    {
+      "call": 1038670,
+      "callee": 1038112,
+      "depth": 3,
+      "ns": 92600628,
+      "nested_ns": 91897312
+    },
+    {
+      "call": 1038810,
+      "callee": 1038524,
+      "depth": 2,
+      "ns": 95297111,
+      "nested_ns": 95156093
+    },
+    {
+      "call": 10311,
+      "callee": 1038700,
+      "depth": 1,
+      "ns": 95786978,
+      "nested_ns": 95328191
+    },
+    {
+      "call": 1620894,
+      "callee": 366938,
+      "depth": 1,
+      "ns": 1020944,
+      "nested_ns": 11160
+    },
+    {
+      "call": 417936,
+      "callee": 417493,
+      "depth": 5,
+      "ns": 324378,
+      "nested_ns": 214298
+    },
+    {
+      "call": 999400,
+      "callee": 417901,
+      "depth": 4,
+      "ns": 415688,
+      "nested_ns": 324378
+    },
+    {
+      "call": 1003575,
+      "callee": 999391,
+      "depth": 3,
+      "ns": 427278,
+      "nested_ns": 415688
+    },
+    {
+      "call": 1003618,
+      "callee": 1002159,
+      "depth": 3,
+      "ns": 951095,
+      "nested_ns": 110570
+    },
+    {
+      "call": 1003927,
+      "callee": 392114,
+      "depth": 4,
+      "ns": 322218,
+      "nested_ns": 7100
+    },
+    {
+      "call": 1003712,
+      "callee": 1003905,
+      "depth": 3,
+      "ns": 587206,
+      "nested_ns": 532676
+    },
+    {
+      "call": 1003326,
+      "callee": 1003372,
+      "depth": 2,
+      "ns": 2666243,
+      "nested_ns": 2311138
+    },
+    {
+      "call": 1621022,
+      "callee": 1003313,
+      "depth": 1,
+      "ns": 2675933,
+      "nested_ns": 2666243
+    },
+    {
+      "call": 905286,
+      "callee": 909273,
+      "depth": 6,
+      "ns": 1366432,
+      "nested_ns": 204048
+    },
+    {
+      "call": 902700,
+      "callee": 905150,
+      "depth": 5,
+      "ns": 3067952,
+      "nested_ns": 2905853
+    },
+    {
+      "call": 902720,
+      "callee": 958341,
+      "depth": 5,
+      "ns": 657416,
+      "nested_ns": 311528
+    },
+    {
+      "call": 968775,
+      "callee": 902584,
+      "depth": 4,
+      "ns": 3919717,
+      "nested_ns": 3890357
+    },
+    {
+      "call": 901644,
+      "callee": 968699,
+      "depth": 3,
+      "ns": 3931686,
+      "nested_ns": 3919717
+    },
+    {
+      "call": 969803,
+      "callee": 901588,
+      "depth": 2,
+      "ns": 3993265,
+      "nested_ns": 3979715
+    },
+    {
+      "call": 1638956,
+      "callee": 969789,
+      "depth": 1,
+      "ns": 3999335,
+      "nested_ns": 3993265
+    },
+    {
+      "call": 877924,
+      "callee": 368935,
+      "depth": 4,
+      "ns": 305668,
+      "nested_ns": 0
+    },
+    {
+      "call": 879551,
+      "callee": 877899,
+      "depth": 3,
+      "ns": 361867,
+      "nested_ns": 305668
+    },
+    {
+      "call": 879649,
+      "callee": 418458,
+      "depth": 3,
+      "ns": 392347,
+      "nested_ns": 327117
+    },
+    {
+      "call": 879725,
+      "callee": 879523,
+      "depth": 2,
+      "ns": 997073,
+      "nested_ns": 835674
+    },
+    {
+      "call": 1644615,
+      "callee": 879703,
+      "depth": 1,
+      "ns": 1040013,
+      "nested_ns": 997073
+    },
+    {
+      "call": 873983,
+      "callee": 12116,
+      "depth": 5,
+      "ns": 358418,
+      "nested_ns": 63058
+    },
+    {
+      "call": 873857,
+      "callee": 873879,
+      "depth": 4,
+      "ns": 537797,
+      "nested_ns": 463997
+    },
+    {
+      "call": 873594,
+      "callee": 873613,
+      "depth": 3,
+      "ns": 651616,
+      "nested_ns": 537797
+    },
+    {
+      "call": 873456,
+      "callee": 873525,
+      "depth": 2,
+      "ns": 775735,
+      "nested_ns": 651616
+    },
+    {
+      "call": 11026,
+      "callee": 873373,
+      "depth": 1,
+      "ns": 1146813,
+      "nested_ns": 779765
+    },
+    {
+      "call": 221,
+      "callee": 9970,
+      "depth": 0,
+      "ns": 256540473,
+      "nested_ns": 254949521
+    }
+  ],
+  "ir": [
+    {
+      "jobs": 1,
+      "wall_ns": 3547690032,
+      "output_sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "handoffs": [
+        {
+          "call": 189105,
+          "callee": 229338,
+          "total_ns": 30221057,
+          "clear_ns": 1377772,
+          "check_ns": 14691211,
+          "pack_ns": 5520366,
+          "apply_ns": 3525879,
+          "transfer_bytes": 8940978,
+          "data_bytes": 8808726,
+          "ranges": 7738,
+          "live_bytes": 253907040,
+          "sampled_bytes": 14066525,
+          "appended_bytes": 6710998
+        },
+        {
+          "call": 698743,
+          "callee": 787324,
+          "total_ns": 28581087,
+          "clear_ns": 1474911,
+          "check_ns": 13826856,
+          "pack_ns": 4917000,
+          "apply_ns": 1969138,
+          "transfer_bytes": 6774585,
+          "data_bytes": 6634061,
+          "ranges": 8255,
+          "live_bytes": 313914176,
+          "sampled_bytes": 9396757,
+          "appended_bytes": 2414845
+        },
+        {
+          "call": 450535,
+          "callee": 450068,
+          "total_ns": 25580515,
+          "clear_ns": 1787069,
+          "check_ns": 12911692,
+          "pack_ns": 2960512,
+          "apply_ns": 2557255,
+          "transfer_bytes": 6757204,
+          "data_bytes": 6729928,
+          "ranges": 1177,
+          "live_bytes": 361312358,
+          "sampled_bytes": 8966060,
+          "appended_bytes": 6504472
+        },
+        {
+          "call": 450606,
+          "callee": 450156,
+          "total_ns": 26265291,
+          "clear_ns": 1665090,
+          "check_ns": 14504652,
+          "pack_ns": 3378059,
+          "apply_ns": 2543975,
+          "transfer_bytes": 8240573,
+          "data_bytes": 8204817,
+          "ranges": 1707,
+          "live_bytes": 369208122,
+          "sampled_bytes": 11631826,
+          "appended_bytes": 7845905
+        },
+        {
+          "call": 1028981,
+          "callee": 877958,
+          "total_ns": 33157769,
+          "clear_ns": 1750860,
+          "check_ns": 16916257,
+          "pack_ns": 5622256,
+          "apply_ns": 4332854,
+          "transfer_bytes": 11462011,
+          "data_bytes": 11373935,
+          "ranges": 4977,
+          "live_bytes": 384570347,
+          "sampled_bytes": 16637036,
+          "appended_bytes": 10203967
+        }
+      ],
+      "trace": []
+    },
+    {
+      "jobs": 8,
+      "wall_ns": 3482914585,
+      "output_sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "handoffs": [
+        {
+          "call": 189105,
+          "callee": 229338,
+          "total_ns": 31907397,
+          "clear_ns": 1350591,
+          "check_ns": 13986745,
+          "pack_ns": 5635396,
+          "apply_ns": 3561709,
+          "transfer_bytes": 8940978,
+          "data_bytes": 8808726,
+          "ranges": 7738,
+          "live_bytes": 255441544,
+          "sampled_bytes": 14066525,
+          "appended_bytes": 6710998
+        },
+        {
+          "call": 698743,
+          "callee": 787324,
+          "total_ns": 27636302,
+          "clear_ns": 1600060,
+          "check_ns": 13833416,
+          "pack_ns": 4063255,
+          "apply_ns": 2064888,
+          "transfer_bytes": 6774585,
+          "data_bytes": 6634061,
+          "ranges": 8255,
+          "live_bytes": 315317608,
+          "sampled_bytes": 9396757,
+          "appended_bytes": 2414845
+        },
+        {
+          "call": 450535,
+          "callee": 450068,
+          "total_ns": 27625782,
+          "clear_ns": 1875069,
+          "check_ns": 14023845,
+          "pack_ns": 3082151,
+          "apply_ns": 2376435,
+          "transfer_bytes": 6757204,
+          "data_bytes": 6729928,
+          "ranges": 1177,
+          "live_bytes": 362715790,
+          "sampled_bytes": 8961964,
+          "appended_bytes": 6504472
+        },
+        {
+          "call": 450606,
+          "callee": 450156,
+          "total_ns": 27894451,
+          "clear_ns": 2012898,
+          "check_ns": 14533452,
+          "pack_ns": 3271460,
+          "apply_ns": 3015761,
+          "transfer_bytes": 8240573,
+          "data_bytes": 8204817,
+          "ranges": 1707,
+          "live_bytes": 370611554,
+          "sampled_bytes": 11631826,
+          "appended_bytes": 7845905
+        },
+        {
+          "call": 1028981,
+          "callee": 877958,
+          "total_ns": 33913564,
+          "clear_ns": 2074578,
+          "check_ns": 17170236,
+          "pack_ns": 5440027,
+          "apply_ns": 4102115,
+          "transfer_bytes": 11462011,
+          "data_bytes": 11373935,
+          "ranges": 4977,
+          "live_bytes": 385973779,
+          "sampled_bytes": 16637036,
+          "appended_bytes": 10203967
+        }
+      ],
+      "trace": []
+    }
+  ],
+  "wasm": [
+    {
+      "jobs": 1,
+      "wall_ns": 1869345987,
+      "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "handoffs": [
+        {
+          "call": 189105,
+          "callee": 229338,
+          "total_ns": 30561505,
+          "clear_ns": 1210453,
+          "check_ns": 14270853,
+          "pack_ns": 5841775,
+          "apply_ns": 3569959,
+          "transfer_bytes": 8940626,
+          "data_bytes": 8808390,
+          "ranges": 7737,
+          "live_bytes": 253896360,
+          "sampled_bytes": 14064037,
+          "appended_bytes": 6710662
+        },
+        {
+          "call": 698743,
+          "callee": 787324,
+          "total_ns": 27779281,
+          "clear_ns": 1639850,
+          "check_ns": 14083685,
+          "pack_ns": 4135855,
+          "apply_ns": 2081877,
+          "transfer_bytes": 6774585,
+          "data_bytes": 6634061,
+          "ranges": 8255,
+          "live_bytes": 313897792,
+          "sampled_bytes": 9396757,
+          "appended_bytes": 2414845
+        },
+        {
+          "call": 450535,
+          "callee": 450068,
+          "total_ns": 26168672,
+          "clear_ns": 1786269,
+          "check_ns": 13625968,
+          "pack_ns": 2918842,
+          "apply_ns": 2448806,
+          "transfer_bytes": 6757164,
+          "data_bytes": 6729904,
+          "ranges": 1176,
+          "live_bytes": 361293462,
+          "sampled_bytes": 8963548,
+          "appended_bytes": 6504448
+        },
+        {
+          "call": 450606,
+          "callee": 450156,
+          "total_ns": 26110351,
+          "clear_ns": 1774669,
+          "check_ns": 13783497,
+          "pack_ns": 3183500,
+          "apply_ns": 3157371,
+          "transfer_bytes": 8240573,
+          "data_bytes": 8204817,
+          "ranges": 1707,
+          "live_bytes": 369189226,
+          "sampled_bytes": 11631826,
+          "appended_bytes": 7845905
+        },
+        {
+          "call": 1028981,
+          "callee": 877958,
+          "total_ns": 32114595,
+          "clear_ns": 1681639,
+          "check_ns": 16720269,
+          "pack_ns": 5043539,
+          "apply_ns": 4025496,
+          "transfer_bytes": 11461963,
+          "data_bytes": 11373903,
+          "ranges": 4976,
+          "live_bytes": 384551403,
+          "sampled_bytes": 16634476,
+          "appended_bytes": 10203935
+        }
+      ],
+      "trace": []
+    },
+    {
+      "jobs": 8,
+      "wall_ns": 1673360296,
+      "output_sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "handoffs": [
+        {
+          "call": 189105,
+          "callee": 229338,
+          "total_ns": 32119695,
+          "clear_ns": 1399971,
+          "check_ns": 14081675,
+          "pack_ns": 5667715,
+          "apply_ns": 3364849,
+          "transfer_bytes": 8940626,
+          "data_bytes": 8808390,
+          "ranges": 7737,
+          "live_bytes": 255430864,
+          "sampled_bytes": 14064037,
+          "appended_bytes": 6710662
+        },
+        {
+          "call": 698743,
+          "callee": 787324,
+          "total_ns": 28094220,
+          "clear_ns": 1662719,
+          "check_ns": 13720137,
+          "pack_ns": 4106355,
+          "apply_ns": 2302126,
+          "transfer_bytes": 6774585,
+          "data_bytes": 6634061,
+          "ranges": 8255,
+          "live_bytes": 315301224,
+          "sampled_bytes": 9396757,
+          "appended_bytes": 2414845
+        },
+        {
+          "call": 450535,
+          "callee": 450068,
+          "total_ns": 25389996,
+          "clear_ns": 1730199,
+          "check_ns": 12277616,
+          "pack_ns": 2981172,
+          "apply_ns": 2450545,
+          "transfer_bytes": 6757164,
+          "data_bytes": 6729904,
+          "ranges": 1176,
+          "live_bytes": 362696894,
+          "sampled_bytes": 8959452,
+          "appended_bytes": 6504448
+        },
+        {
+          "call": 450606,
+          "callee": 450156,
+          "total_ns": 27594433,
+          "clear_ns": 1922358,
+          "check_ns": 14966230,
+          "pack_ns": 3448529,
+          "apply_ns": 2629634,
+          "transfer_bytes": 8240573,
+          "data_bytes": 8204817,
+          "ranges": 1707,
+          "live_bytes": 370592658,
+          "sampled_bytes": 11631826,
+          "appended_bytes": 7845905
+        },
+        {
+          "call": 1028981,
+          "callee": 877958,
+          "total_ns": 33837265,
+          "clear_ns": 2078208,
+          "check_ns": 16852758,
+          "pack_ns": 5788524,
+          "apply_ns": 4108766,
+          "transfer_bytes": 11461963,
+          "data_bytes": 11373903,
+          "ranges": 4976,
+          "live_bytes": 385954835,
+          "sampled_bytes": 16634476,
+          "appended_bytes": 10203935
+        }
+      ],
+      "trace": []
+    }
+  ],
+  "median_paired_ns": {
+    "wall_ns": 135524517,
+    "checking_ns": 103531322,
+    "lifetime_ns": 20390676
+  },
+  "load_after": [
+    1.3583984375,
+    1.9033203125,
+    2.30908203125
+  ]
+}

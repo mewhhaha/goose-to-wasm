@@ -1,0 +1,9 @@
+DELTA_APPLIED 189105 229338 37995020 400917 15744715 15157668 2089198 8940626 8808390 7737 255430864 69319077 6710662
+DELTA_APPLIED 698743 787324 30784064 551947 15148548 11431720 724136 6774585 6634061 8255 315301224 55656505 2414845
+DELTA_APPLIED 450535 450068 30990352 577946 13523088 13207620 746235 6757164 6729904 1176 362696894 67237340 6504448
+DELTA_APPLIED 450606 450156 35415145 549186 16758079 14645121 1128983 8240573 8204817 1707 370592658 77782226 7845905
+DELTA_APPLIED 1028981 877958 45781202 597446 18784676 22088546 1549200 11461963 11373903 4976 385954835 118059152 10203935
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:143: warning: comparison is always false: u8 values are 0 to 255
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:154: warning: comparison is always false: u8 values are 0 to 255
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:145: warning: comparison is always false: u32 values are 0 to 4294967295
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:156: warning: comparison is always false: u32 values are 0 to 4294967295

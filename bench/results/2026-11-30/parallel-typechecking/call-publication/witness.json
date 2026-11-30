@@ -1,0 +1,274 @@
+[
+  {
+    "mode": "checked-ir",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "2804ef455fde5362306fc46b29b1a7df4b40dc6d2fa2de56b478d2021818dad7",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "checked-ir",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "2804ef455fde5362306fc46b29b1a7df4b40dc6d2fa2de56b478d2021818dad7",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        740656,
+        104190,
+        157059,
+        41239,
+        99990,
+        26630,
+        17866,
+        20,
+        104040,
+        17866,
+        8823
+      ]
+    ]
+  },
+  {
+    "mode": "checked-ir",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "2804ef455fde5362306fc46b29b1a7df4b40dc6d2fa2de56b478d2021818dad7",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "checked-ir",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "2804ef455fde5362306fc46b29b1a7df4b40dc6d2fa2de56b478d2021818dad7",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        739586,
+        97480,
+        153089,
+        39989,
+        83360,
+        26630,
+        17866,
+        20,
+        104040,
+        17866,
+        8823
+      ]
+    ]
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        715835,
+        105600,
+        150379,
+        35000,
+        86519,
+        26630,
+        17866,
+        20,
+        104040,
+        17866,
+        8823
+      ]
+    ]
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "wasm64",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "84fac8ca4ffe075453c1515f58be4cc99033bdd1dee6bc205bdcd432774c8bab",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        671716,
+        96360,
+        135169,
+        35440,
+        82020,
+        26630,
+        17866,
+        20,
+        104040,
+        17866,
+        8823
+      ]
+    ]
+  },
+  {
+    "mode": "native",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "native",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        675856,
+        101970,
+        147969,
+        38049,
+        85979,
+        26630,
+        17866,
+        20,
+        104040,
+        17866,
+        8823
+      ]
+    ]
+  },
+  {
+    "mode": "native",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": []
+  },
+  {
+    "mode": "native",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "3777754f846ba9363eb0f585a26e54bd5a2fc9c9bae41fefd0a62ace88ba9b21",
+    "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "handoff": [
+      [
+        53,
+        19,
+        689546,
+        91600,
+        152369,
+        40770,
+        95269,
+        26630,
+        17866,
+        20,
+        104040,
+        17866,
+        8823
+      ]
+    ]
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 1,
+    "delegate": false,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "b151a7cfd58e08e988394c7f480f6bf0cdf024b9d785c8cbb4ab66ddb5143b9c",
+    "handoff": []
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 1,
+    "delegate": true,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "b151a7cfd58e08e988394c7f480f6bf0cdf024b9d785c8cbb4ab66ddb5143b9c",
+    "handoff": [
+      [
+        53,
+        19,
+        739986,
+        84520,
+        159259,
+        42980,
+        120849,
+        27050,
+        18254,
+        22,
+        104430,
+        18254,
+        9211
+      ]
+    ]
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 8,
+    "delegate": false,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "b151a7cfd58e08e988394c7f480f6bf0cdf024b9d785c8cbb4ab66ddb5143b9c",
+    "handoff": []
+  },
+  {
+    "mode": "diagnostic",
+    "jobs": 8,
+    "delegate": true,
+    "call": 53,
+    "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": "b151a7cfd58e08e988394c7f480f6bf0cdf024b9d785c8cbb4ab66ddb5143b9c",
+    "handoff": [
+      [
+        53,
+        19,
+        762725,
+        103370,
+        209348,
+        48250,
+        86809,
+        27050,
+        18254,
+        22,
+        104430,
+        18254,
+        9211
+      ]
+    ]
+  }
+]

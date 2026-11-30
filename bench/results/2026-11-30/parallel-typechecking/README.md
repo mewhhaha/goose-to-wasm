@@ -168,3 +168,8 @@ The [private checker experiment](private-checker/README.md) ran the ordinary
 checker in Linux workers and resumed from an ordered Blot2 call. That
 continuation reproduced the checked IR and Wasm64. Grouping workers by file
 or call closure did not improve the worker phase over round robin.
+
+The [ordered call publication experiment](call-publication/README.md)
+installed results from five private workers at successive call boundaries
+and skipped their serial callee checks. The checks were output-equivalent.
+Forking and transferring the state increased cold compile time.
