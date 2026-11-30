@@ -295,3 +295,10 @@ runs `complete` beside `initOpen` on a second worker. Matching earlier
 allocations and supplying ordered root inputs preserve the checked
 state on frozen Blot2. Separating the workers removes the late second
 packet from the critical path in the first two-worker comparison.
+
+The [coordinator merge experiments](merge-cost/README.md) check the
+three prerequisites in the completing worker and install `complete`
+with matching ordered state. Two helpers cut packet placement from
+about 23 ms to 16 ms. Background page preparation and huge-page
+restoration narrow the fork costs. The final variant remains 12.5 ms
+slower cold at the paired median in the 15-round repeat.
