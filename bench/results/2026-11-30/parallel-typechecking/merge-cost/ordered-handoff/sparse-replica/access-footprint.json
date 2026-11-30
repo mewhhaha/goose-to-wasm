@@ -1,0 +1,432 @@
+[
+  {
+    "table": 4,
+    "name": "T_P_nodes",
+    "watched": 19629,
+    "coordinator_dirty": 6346,
+    "worker_accessed": 2975,
+    "worker_written": 1732,
+    "coordinator_only": 6013,
+    "overlap": 333
+  },
+  {
+    "table": 55,
+    "name": "T_C_node_nonnegative",
+    "watched": 2454,
+    "coordinator_dirty": 894,
+    "worker_accessed": 217,
+    "worker_written": 217,
+    "coordinator_only": 848,
+    "overlap": 46
+  },
+  {
+    "table": 37,
+    "name": "T_C_effect_lists",
+    "watched": 6134,
+    "coordinator_dirty": 862,
+    "worker_accessed": 631,
+    "worker_written": 296,
+    "coordinator_only": 820,
+    "overlap": 42
+  },
+  {
+    "table": 34,
+    "name": "T_C_root_nodes",
+    "watched": 1227,
+    "coordinator_dirty": 466,
+    "worker_accessed": 131,
+    "worker_written": 130,
+    "coordinator_only": 431,
+    "overlap": 35
+  },
+  {
+    "table": 49,
+    "name": "T_C_reparse_body_tok",
+    "watched": 1032,
+    "coordinator_dirty": 349,
+    "worker_accessed": 149,
+    "worker_written": 104,
+    "coordinator_only": 330,
+    "overlap": 19
+  },
+  {
+    "table": 5,
+    "name": "T_P_types",
+    "watched": 1205,
+    "coordinator_dirty": 211,
+    "worker_accessed": 657,
+    "worker_written": 107,
+    "coordinator_only": 104,
+    "overlap": 107
+  },
+  {
+    "table": 59,
+    "name": "T_C_specialization_rows",
+    "watched": 4798,
+    "coordinator_dirty": 211,
+    "worker_accessed": 135,
+    "worker_written": 135,
+    "coordinator_only": 187,
+    "overlap": 24
+  },
+  {
+    "table": 57,
+    "name": "T_C_return_root_lists",
+    "watched": 6118,
+    "coordinator_dirty": 128,
+    "worker_accessed": 571,
+    "worker_written": 140,
+    "coordinator_only": 115,
+    "overlap": 13
+  },
+  {
+    "table": 30,
+    "name": "T_C_scopes",
+    "watched": 1286,
+    "coordinator_dirty": 96,
+    "worker_accessed": 228,
+    "worker_written": 58,
+    "coordinator_only": 67,
+    "overlap": 29
+  },
+  {
+    "table": 31,
+    "name": "T_C_variables",
+    "watched": 912,
+    "coordinator_dirty": 75,
+    "worker_accessed": 112,
+    "worker_written": 37,
+    "coordinator_only": 58,
+    "overlap": 17
+  },
+  {
+    "table": 26,
+    "name": "T_C_backedges",
+    "watched": 301,
+    "coordinator_dirty": 48,
+    "worker_accessed": 48,
+    "worker_written": 7,
+    "coordinator_only": 48,
+    "overlap": 0
+  },
+  {
+    "table": 10,
+    "name": "T_P_symbols",
+    "watched": 2111,
+    "coordinator_dirty": 37,
+    "worker_accessed": 1060,
+    "worker_written": 30,
+    "coordinator_only": 3,
+    "overlap": 34
+  },
+  {
+    "table": 39,
+    "name": "T_C_name_table",
+    "watched": 32,
+    "coordinator_dirty": 30,
+    "worker_accessed": 32,
+    "worker_written": 32,
+    "coordinator_only": 0,
+    "overlap": 30
+  },
+  {
+    "table": 58,
+    "name": "T_C_specializations",
+    "watched": 23,
+    "coordinator_dirty": 22,
+    "worker_accessed": 23,
+    "worker_written": 23,
+    "coordinator_only": 0,
+    "overlap": 22
+  },
+  {
+    "table": 35,
+    "name": "T_C_root_symbols",
+    "watched": 76,
+    "coordinator_dirty": 10,
+    "worker_accessed": 29,
+    "worker_written": 15,
+    "coordinator_only": 3,
+    "overlap": 7
+  },
+  {
+    "table": 44,
+    "name": "T_C_environment_heads",
+    "watched": 2400,
+    "coordinator_dirty": 2,
+    "worker_accessed": 324,
+    "worker_written": 10,
+    "coordinator_only": 0,
+    "overlap": 2
+  },
+  {
+    "table": 47,
+    "name": "T_C_syntax_lookup",
+    "watched": 1227,
+    "coordinator_dirty": 2,
+    "worker_accessed": 180,
+    "worker_written": 13,
+    "coordinator_only": 0,
+    "overlap": 2
+  },
+  {
+    "table": 36,
+    "name": "T_C_effects",
+    "watched": 420,
+    "coordinator_dirty": 1,
+    "worker_accessed": 73,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 1
+  },
+  {
+    "table": 0,
+    "name": "T_P_text",
+    "watched": 1839,
+    "coordinator_dirty": 0,
+    "worker_accessed": 327,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 2,
+    "name": "T_P_sources",
+    "watched": 3,
+    "coordinator_dirty": 0,
+    "worker_accessed": 3,
+    "worker_written": 0,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 3,
+    "name": "T_P_tokens",
+    "watched": 13797,
+    "coordinator_dirty": 0,
+    "worker_accessed": 2630,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 8,
+    "name": "T_P_node_extras",
+    "watched": 158,
+    "coordinator_dirty": 0,
+    "worker_accessed": 158,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 14,
+    "name": "T_P_builtin_symbols",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 32,
+    "name": "T_C_variable_lookup",
+    "watched": 151,
+    "coordinator_dirty": 0,
+    "worker_accessed": 43,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 33,
+    "name": "T_C_roots",
+    "watched": 148,
+    "coordinator_dirty": 0,
+    "worker_accessed": 23,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 40,
+    "name": "T_C_link_scopes",
+    "watched": 76,
+    "coordinator_dirty": 0,
+    "worker_accessed": 64,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 41,
+    "name": "T_C_name_hashes",
+    "watched": 76,
+    "coordinator_dirty": 0,
+    "worker_accessed": 34,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 42,
+    "name": "T_C_linked",
+    "watched": 24,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 43,
+    "name": "T_C_environments",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 46,
+    "name": "T_C_syntax_nodes",
+    "watched": 1041,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 56,
+    "name": "T_C_return_roots",
+    "watched": 38,
+    "coordinator_dirty": 0,
+    "worker_accessed": 23,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 61,
+    "name": "T_C_bindings",
+    "watched": 16,
+    "coordinator_dirty": 0,
+    "worker_accessed": 15,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 64,
+    "name": "T_C_need_frames",
+    "watched": 12,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 65,
+    "name": "T_C_need_edges",
+    "watched": 95,
+    "coordinator_dirty": 0,
+    "worker_accessed": 2,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 68,
+    "name": "T_C_checking",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 69,
+    "name": "T_C_loop_stack",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 70,
+    "name": "T_C_integer_work",
+    "watched": 681,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 71,
+    "name": "T_C_binding_work",
+    "watched": 71,
+    "coordinator_dirty": 0,
+    "worker_accessed": 2,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 75,
+    "name": "T_C_narrowed_variables",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 78,
+    "name": "T_C_operation_functions",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 80,
+    "name": "T_C_exit_work",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 81,
+    "name": "T_C_interval_work",
+    "watched": 6,
+    "coordinator_dirty": 0,
+    "worker_accessed": 2,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  },
+  {
+    "table": 83,
+    "name": "T_C_render_hooks",
+    "watched": 1,
+    "coordinator_dirty": 0,
+    "worker_accessed": 1,
+    "worker_written": 1,
+    "coordinator_only": 0,
+    "overlap": 0
+  }
+]

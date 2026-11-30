@@ -91,6 +91,14 @@ All 51 rows pass, including the wider mode's state audit and the output
 matrix. [Matched comparison](wide-paired.json.gz) ·
 [Wider mapping probe](wide-install.log.gz).
 
+The [sparse replica experiment](sparse-replica/README.md) records 763
+pages of overlap between 9,790 coordinator writes and 10,913 worker
+accesses in the one-page diagnostic. Guarded sparse replicas cut the
+copy volume and continue to match the ordered output. Two independent
+cold repeats leave the speedup open. A [probe of `build`](build-group/README.md)
+follows the same handoff to the next ordered group and isolates its
+recursion and binding dependencies.
+
 ## Reproduce
 
 Start with the [parallel worker-copy compiler and runner](../worker-pages/README.md#reproduce).

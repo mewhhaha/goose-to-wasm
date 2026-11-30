@@ -209,7 +209,7 @@ and let the completing worker prepare its own hot arrays in 5.4 ms.
 The packet reaches the coordinator about 15 ms early. Coordinator
 page faults and join work still leave the cold result open.
 
-[Packet preparation and mapping isolation](ordered-handoff/README.md)
+The [packet preparation and mapping isolation experiment](ordered-handoff/README.md)
 measures the cost of making a read-ready result and protecting the
 coordinator's mappings. Isolating seven frequently written tables cuts
 prefix faults and preserves 90 MiB of node huge pages. The matched
