@@ -1,0 +1,609 @@
+diff --git a/selfhost/checker.goose b/selfhost/checker.goose
+index 73be00a..0d8f37a 100644
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -127,6 +127,9 @@ struct Checker {
+     batch_out: CheckBodyBatch[>..]&, batch_index: i32[>..]&,
+     batch_relocs: CheckBodyReloc[>..]&, batch_events: CheckBodyEvent[>..]&,
+     body_prefix_patches: CheckBodyPatch[>..]&,
++    match_plans: CheckMatchPlan[>..]&, match_patches: CheckMatchPatch[>..]&,
++    match_published: i64 = 0, match_locals: i64 = 0, match_added: i64 = 0, match_prepare_ns: i64 = 0, match_publish_ns: i64 = 0,
++    match_serial_ns: i64 = 0, match_audited: i64 = 0, match_audit: bool = false, match_stats: bool = false,
+     body_prefixes: i64 = 0, body_prefix_nodes: i64 = 0,
+     body_prefix_audit: bool = false, body_prefix_prepare_ns: i64 = 0, body_prefix_serial_ns: i64 = 0,
+     body_prefix_publish_ns: i64 = 0, body_prefix_audited: i64 = 0, body_prefix_time: bool = false,
+@@ -136,6 +139,109 @@ struct Checker {
+     eff_fn1: i64 = -1, eff_root1: i64 = -1, eff_kind1: i64 = -1,
+ }
+ 
++// Each worker owns the growable storage its ordinary checker can mutate.
++root struct CheckArena {
++    backedges: bool[>..] = [],
++    field_layouts: CheckFieldLayout[>..] = [],
++    field_index: CheckFieldEntry[>..] = [],
++    field_sites: CheckFieldSite[>..] = [],
++    scopes: CheckScope[>..] = [],
++    variables: CheckVariable[>..] = [],
++    variable_lookup: i64[>..] = [],
++    roots: CheckRoot[>..] = [],
++    root_nodes: i32[>..] = [],
++    root_symbols: i32[>..] = [],
++    effects: CheckEffect[>..] = [],
++    effect_lists: CheckEffectList[>..] = [],
++    effect_table: u64[>..] = [],
++    name_table: i32[>..] = [],
++    link_scopes: i32[>..] = [],
++    name_hashes: i32[>..] = [],
++    linked: i32[>..] = [],
++    environments: CheckEnvironment[>..] = [],
++    environment_heads: i64[>..] = [],
++    outer_exits: CheckOuterExit[>..] = [],
++    syntax_nodes: Node[>..] = [],
++    syntax_lookup: i32[>..] = [],
++    syntax_work: i32[>..] = [],
++    reparse_body_tok: i32[>..] = [],
++    reparse_body_node: i32[>..] = [],
++    reparse_nodes: Node[>..] = [],
++    reparse_extra_slots: i32[>..] = [],
++    reparse_extra_direct: i32[>..] = [],
++    reparse_extras: NodeExtra[>..] = [],
++    node_nonnegative: i64[>..] = [],
++    return_roots: CheckReturnRoot[>..] = [],
++    return_root_lists: CheckEffectList[>..] = [],
++    specializations: CheckSpecialization[>..] = [],
++    specialization_rows: CheckSpecializationRow[>..] = [],
++    spec_hash_table: i32[>..] = [],
++    bindings: TypeBinding[>..] = [],
++    choice_args: i64[>..] = [],
++    needs: CheckNeed[>..] = [],
++    need_frames: CheckNeedFrame[>..] = [],
++    need_edges: CheckNeedEdge[>..] = [],
++    contextual_floats: CheckContextFloat[>..] = [],
++    contextual_lookup: i64[>..] = [],
++    checking: CheckActive[>..] = [],
++    loop_stack: CheckLoop[>..] = [],
++    integer_work: CheckInteger[>..] = [],
++    binding_work: TypeBinding[>..] = [],
++    flow_work: CheckFlow[>..] = [],
++    flow_trail: CheckFlowUndo[>..] = [],
++    flow_join: CheckFlowJoin[>..] = [],
++    narrowed_variables: i64[>..] = [],
++    outer_flows: CheckFlow[>..] = [],
++    format_symbols: i64[>..] = [],
++    operation_functions: i64[>..] = [],
++    component_symbols: i64[>..] = [],
++    exit_work: CheckExit[>..] = [],
++    interval_work: CheckInterval[>..] = [],
++    render_cache: RenderKey[>..] = [],
++    render_hooks: i64[>..] = [],
++    parameter_default_contexts: CheckDefaultCapture[>..] = [],
++    logical_kills: CheckLogicalKill[>..] = [],
++    literal_uses: CheckLiteralUse[>..] = [],
++    pointees: CheckPointee[>..] = [],
++    unreached_marked: i64[>..] = [],
++    batch_out: CheckBodyBatch[>..] = [],
++    batch_index: i32[>..] = [],
++    batch_relocs: CheckBodyReloc[>..] = [],
++    batch_events: CheckBodyEvent[>..] = [],
++    body_prefix_patches: CheckBodyPatch[>..] = [],
++    match_plans: CheckMatchPlan[>..] = [],
++    match_patches: CheckMatchPatch[>..] = [],
++    batch_pending_apply: i32[>..] = [],
++}
++fn check_arena(arena: CheckArena&) -> Checker {
++    return Checker {
++        backedges: arena.backedges, field_layouts: arena.field_layouts, field_index: arena.field_index,
++        field_sites: arena.field_sites, scopes: arena.scopes, variables: arena.variables,
++        variable_lookup: arena.variable_lookup, roots: arena.roots, root_nodes: arena.root_nodes,
++        root_symbols: arena.root_symbols, effects: arena.effects, effect_lists: arena.effect_lists,
++        effect_table: arena.effect_table, name_table: arena.name_table, link_scopes: arena.link_scopes,
++        name_hashes: arena.name_hashes, linked: arena.linked, environments: arena.environments,
++        environment_heads: arena.environment_heads, outer_exits: arena.outer_exits, syntax_nodes: arena.syntax_nodes,
++        syntax_lookup: arena.syntax_lookup, syntax_work: arena.syntax_work, reparse_body_tok: arena.reparse_body_tok,
++        reparse_body_node: arena.reparse_body_node, reparse_nodes: arena.reparse_nodes, reparse_extra_slots: arena.reparse_extra_slots,
++        reparse_extra_direct: arena.reparse_extra_direct, reparse_extras: arena.reparse_extras, node_nonnegative: arena.node_nonnegative,
++        return_roots: arena.return_roots, return_root_lists: arena.return_root_lists, specializations: arena.specializations,
++        specialization_rows: arena.specialization_rows, spec_hash_table: arena.spec_hash_table, bindings: arena.bindings,
++        choice_args: arena.choice_args, needs: arena.needs, need_frames: arena.need_frames,
++        need_edges: arena.need_edges, contextual_floats: arena.contextual_floats, contextual_lookup: arena.contextual_lookup,
++        checking: arena.checking, loop_stack: arena.loop_stack, integer_work: arena.integer_work,
++        binding_work: arena.binding_work, flow_work: arena.flow_work, flow_trail: arena.flow_trail,
++        flow_join: arena.flow_join, narrowed_variables: arena.narrowed_variables, outer_flows: arena.outer_flows,
++        format_symbols: arena.format_symbols, operation_functions: arena.operation_functions, component_symbols: arena.component_symbols,
++        exit_work: arena.exit_work, interval_work: arena.interval_work, render_cache: arena.render_cache,
++        render_hooks: arena.render_hooks, parameter_default_contexts: arena.parameter_default_contexts, logical_kills: arena.logical_kills,
++        literal_uses: arena.literal_uses, pointees: arena.pointees, unreached_marked: arena.unreached_marked,
++        batch_out: arena.batch_out, batch_index: arena.batch_index, batch_relocs: arena.batch_relocs,
++        batch_events: arena.batch_events, body_prefix_patches: arena.body_prefix_patches, match_plans: arena.match_plans,
++        match_patches: arena.match_patches, batch_pending_apply: arena.batch_pending_apply,
++    };
++}
++
+ fn check_push_loop(c: Checker&, value: CheckLoop) {
+     if c.loop_count == c.loop_stack.len { c.loop_stack.push(value); } else { c.loop_stack[c.loop_count] = value; }
+     c.loop_count += 1;
+@@ -8095,6 +8201,26 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) ->
+     let enum_match = p.types[source].kind == TY_ENUM;
+     if !enum_match && !check_integer(source) && source != TYPE_BOOL { diagnose(p, n.token, "match requires an integer, bool or enum"); }
+     if enum_match { check_layout_nominal(p, c, source); }
++    if c.match_plans.len > 0 && c.reachable && p.diagnostics.len == 0 {
++        let start = if c.match_stats { clock_ns() } else { 0 };
++        let plan = check_match_plan(p, c, node, source, expected);
++        if c.match_stats { c.match_publish_ns += clock_ns() - start; }
++        if plan >= 0 {
++            let started = if c.match_stats { clock_ns() } else { 0 };
++            if c.match_audit {
++                let checked = check_match_arms(p, c, node, expected, source, enum_match);
++                c.match_serial_ns += clock_ns() - started; c.match_audited += 1;
++                return checked;
++            }
++            let checked = check_publish_match(p, c, plan, node);
++            if c.match_stats { c.match_publish_ns += clock_ns() - started; }
++            return checked;
++        }
++    }
++    return check_match_arms(p, c, node, expected, source, enum_match);
++}
++recursive fn check_match_arms(p: Program&, c: Checker&, node: i64, expected: i64, source: i64, enum_match: bool) -> i64 {
++    let n = p.nodes[node];
+     check_expand_children(p, c, node);
+     if p.nodes[node].first < 0 { diagnose(p, n.token, "match has no arms: its const for generated none"); }
+     var arm_expected = expected; var statement = expected == TYPE_VOID;
+@@ -9857,6 +9983,389 @@ fn gp_check_dispatch(jobs: i64, ctx: const CheckBatchCtx&, out: CheckBatchOut[:]
+     return true;
+ }
+ 
++// A private expression arena uses offsets in the parsed match window.
++// Only immutable input type and enum layout metadata come from Program.
++struct CheckMatchPlan {
++    node: i32, source: i32, expected: i32, length: i32, at: i32,
++    result: i32 = -1, scopes: i32 = 0, added: i32 = 0, locals: i32 = 0, flow_ticks: i64 = 0,
++}
++struct CheckMatchPatch {
++    syntax: Node = Node {}, typed: Node = Node {}, proof: i32 = -2, root_source: i32 = -1,
++    scope_parent: i32 = -1, scope_depth: i32 = 0,
++    local_node: i32 = -1, local_variable: CheckVariable = CheckVariable { symbol: -1 },
++}
++struct CheckMatchInput {
++    nodes: const Node[:], types: const Type[:], tokens: const Token[:], text: const u8[:],
++    pointer_bytes: i64, control_bytes: i64, control_align: i64, wide: bool,
++}
++struct CheckMatchBatch {
++    plans: CheckMatchPlan[:], patches: CheckMatchPatch[:], begin: i64, end: i64,
++}
++
++fn check_match_input(n: const Node&) -> bool {
++    if (n.flags & (F_HAS_EXTRA | F_CHECKED | F_SYNTHETIC | F_REACHABLE)) != 0 || n.symbol >= 0 || n.type_id >= 0 { return false; }
++    return n.kind == N_ARM || n.kind == N_PATTERN || n.kind == N_BINDING || n.kind == N_STRING || n.kind == N_BOOL ||
++        n.kind == N_EMPTY && n.token < 0 ||
++        n.kind == N_INTEGER || n.kind == N_FLOAT || n.kind == N_RANGE ||
++        n.kind == N_UNARY && (n.integer == T_MINUS || n.integer == T_NOT) ||
++        n.kind == N_BINARY && (n.integer == T_PLUS || n.integer == T_MINUS || n.integer == T_MUL || check_body_comparison(n.integer)) ||
++        n.kind == N_BLOCK && (n.flags & (F_EARLY | F_NONLOCAL)) == 0 ||
++        n.kind == N_IF || n.kind == N_CAST ||
++        n.kind == N_VARIABLE && (n.flags & ~F_VAR) == 0 && n.first < 0 && n.right >= 0 ||
++        n.kind == N_TYPE_NAME && n.aux <= 1 && n.left < 0 && n.first < 0 ||
++        n.kind == N_NAME && n.aux == 1 && n.left < 0 && n.first < 0;
++}
++fn check_match_offset(id: i32, base: i32, end: i32) -> i32 {
++    if id < 0 { return -1; }
++    return if id >= base && id < end { id - base } else { -2 };
++}
++fn check_match_rebase(n: Node&, base: i32, end: i32) -> bool {
++    n.first = check_match_offset(n.first, base, end); n.last = check_match_offset(n.last, base, end);
++    n.next = check_match_offset(n.next, base, end); n.left = check_match_offset(n.left, base, end);
++    n.right = check_match_offset(n.right, base, end); n.third = check_match_offset(n.third, base, end);
++    n.scope = -1;
++    return n.first >= -1 && n.last >= -1 && n.next >= -1 && n.left >= -1 && n.right >= -1 && n.third >= -1;
++}
++fn check_match_abs(id: i32, base: i32) -> i32 { return if id < 0 { -1 } else { id + base }; }
++fn check_match_recipe_link(id: i32, base: i32, length: i64, first_added: i64) -> i32 {
++    if id < 0 { return -1; }
++    if id < length { return id + base; }
++    if id >= first_added { return (first_added - id - 2) as i32; }
++    return -1;
++}
++fn check_match_publish_link(id: i32, new_base: i64) -> i32 {
++    return if id >= -1 { id } else { (new_base - id - 2) as i32 };
++}
++fn check_match_publish_proof(proof: i64, symbol_base: i64) -> i64 {
++    return if proof < 0 { proof } else { symbol_base + proof };
++}
++
++fn check_match_capture(ctx: const CheckMatchInput&, p: Program&, c: Checker&, plan: CheckMatchPlan&, patches: CheckMatchPatch[:]) {
++    let base = plan.node; let end = base + plan.length;
++    let root = ctx.nodes[base];
++    let is_enum = ctx.types[plan.source].kind == TY_ENUM;
++    let token_base = root.token;
++    if token_base < 0 { return; }
++    var token_end = token_base;
++    for id in base + 1..end {
++        let token = ctx.nodes[id].token;
++        if token < 0 && ctx.nodes[id].kind == N_EMPTY { continue; }
++        if token < token_base || token > token_base + 8192 { return; }
++        token_end = max(token, token_end) as i32;
++    }
++    let text_base = ctx.tokens[token_base].start; let text_end = ctx.tokens[token_end].end;
++    if text_end < text_base || text_end - text_base > 1048576 { return; }
++    p.text.clear(); p.text.append(ctx.text[text_base..text_end]);
++    p.tokens.clear();
++    for id in token_base..token_end + 1 {
++        var token = ctx.tokens[id]; token.start -= text_base; token.end -= text_base; token.source = 0;
++        p.tokens.push(token);
++    }
++    p.nodes.clear(); p.types.clear(); p.types.append(ctx.types[..TYPE_STRING + 1]); p.type_indexed = 0;
++    p.type_buckets.clear(); p.type_links.clear(); p.type_properties.clear();
++    p.node_extra_slots.clear(); p.node_extra_direct.clear(); p.node_extras.clear(); p.node_extra_neg = 0;
++    p.diagnostics.clear(); p.warnings.clear(); p.messages.clear();
++    c.scopes.clear(); c.scopes.push(CheckScope { parent: -1, function_node: -1 }); c.scope = 0; c.reachable = true;
++    c.flow_stamp = -1; c.flow_clock = 0; c.interval_work.clear(); c.integer_work.clear();
++    c.list_first = -1; c.list_other_first = -1;
++    c.node_nonnegative.clear(); c.roots.clear(); c.root_nodes.clear(); c.root_symbols.clear();
++    c.variables.clear(); c.variable_lookup.clear(); c.next_slot = 0; p.symbols.clear();
++    c.name_table.clear(); c.link_scopes.clear(); c.name_hashes.clear(); c.linked.clear();
++    var match_node = root; match_node.left = -1; match_node.next = -1; match_node.token = 0;
++    if !check_match_rebase(match_node, base, end) { return; }
++    p.nodes.push(match_node);
++    for id in base + 1..end {
++        var n = ctx.nodes[id];
++        if !check_match_input(n) || !check_match_rebase(n, base, end) { return; }
++        if n.token >= 0 { n.token -= token_base; }
++        if n.kind == N_TYPE_NAME && check_primitive_token(p.tokens[n.token].kind) < 0 { return; }
++        p.nodes.push(n);
++    }
++    // A simple scalar or string arm has no captures, effects or shared
++    // type allocation. Reject name use outside a nominal enum pattern.
++    var arm = match_node.first;
++    while arm >= 0 {
++        let a: const Node& = p.nodes[arm];
++        if a.kind != N_ARM || a.third >= 0 || a.left < 0 || a.right < 0 { return; }
++        let pattern: const Node& = p.nodes[a.left];
++        if pattern.kind != N_PATTERN || pattern.left >= 0 { return; }
++        var pat = pattern.first;
++        while pat >= 0 {
++            let n: const Node& = p.nodes[pat];
++            if is_enum {
++                if n.kind != N_NAME || n.left >= 0 || n.first >= 0 { return; }
++            } else if n.kind != N_INTEGER && n.kind != N_BOOL { return; }
++            pat = n.next;
++        }
++        arm = a.next;
++    }
++    var source: i64 = plan.source;
++    var variants: i32[>..] = [];
++    if is_enum {
++        var t = ctx.types[plan.source];
++        var variant = t.first;
++        t.first = p.nodes.len; t.declaration = -1; t.name_token = -1;
++        while variant >= 0 {
++            let n: const Node& = ctx.nodes[variant];
++            let next = if n.next >= 0 { p.nodes.len + 1 } else { -1 };
++            var token = ctx.tokens[n.token];
++            let start = p.text.len; p.text.append(ctx.text[token.start..token.end]);
++            token.start = start as i32; token.end = p.text.len as i32; token.source = 0;
++            let token_id = p.tokens.len;
++            p.tokens.push(token);
++            p.nodes.push(Node { integer: n.integer, kind: n.kind, token: token_id as i32, next: next as i32 });
++            variants.push(variant as i32);
++            variant = n.next;
++        }
++        source = p.types.len; p.types.push(t);
++    }
++    let type_count = p.types.len; let node_count = p.nodes.len; let token_count = p.tokens.len;
++    let result = check_match_arms(p, c, 0, plan.expected, source, is_enum);
++    let added = p.nodes.len - node_count;
++    if result != plan.expected || p.diagnostics.len != 0 || p.warnings.len != 0 ||
++        added > plan.length || p.types.len != type_count || p.tokens.len != token_count || p.node_extras.len != 0 || !c.reachable ||
++        c.scopes.len - 1 > plan.length || c.variables.len > plan.length || p.symbols.len != c.variables.len { return; }
++    for i in 0..plan.length + added {
++        let local_id = if i < plan.length { i } else { node_count + i - plan.length };
++        var n = p.nodes[local_id];
++        let old = if i < plan.length { ctx.nodes[base + i] } else { Node {} };
++        if i == 0 {
++            n = old; n.flags |= p.nodes[0].flags & F_REFERENCE_CONTEXT;
++        } else {
++            n.token = check_match_abs(n.token, token_base);
++            n.first = check_match_recipe_link(n.first, base, plan.length, node_count);
++            n.last = check_match_recipe_link(n.last, base, plan.length, node_count);
++            n.next = check_match_recipe_link(n.next, base, plan.length, node_count);
++            n.left = check_match_recipe_link(n.left, base, plan.length, node_count);
++            n.right = check_match_recipe_link(n.right, base, plan.length, node_count);
++            n.third = check_match_recipe_link(n.third, base, plan.length, node_count);
++            if is_enum && n.type_id == source && n.symbol >= plan.length && n.symbol < node_count {
++                n.type_id = plan.source; n.symbol = variants[n.symbol - plan.length];
++            } else if n.symbol >= 0 {
++                if n.symbol >= p.symbols.len { return; }
++                n.symbol = -2 - n.symbol;
++            }
++            if n.scope < 0 { n.scope = old.scope; }
++        }
++        let root_head = check_root_head(c, local_id);
++        var root_source: i32 = -1;
++        if root_head >= 0 {
++            let r = c.roots[root_head];
++            if r.root != -1 || r.kind != 0 || r.next >= 0 { return; }
++            if r.value < 0 || r.value >= plan.length && r.value < node_count { return; }
++            root_source = if r.value < plan.length { r.value } else { (plan.length + r.value - node_count) as i32 };
++        }
++        patches[i] = CheckMatchPatch { syntax: old, typed: n,
++            proof: check_nonnegative_get(c, local_id) as i32, root_source: root_source };
++    }
++    for i in 1..c.scopes.len {
++        patches[i - 1].scope_parent = c.scopes[i].parent as i32;
++        patches[i - 1].scope_depth = c.scopes[i].depth as i32;
++    }
++    for i in 0..p.symbols.len {
++        let local = p.symbols[i];
++        if local.node < 0 || local.node >= plan.length || p.nodes[local.node].kind != N_VARIABLE { return; }
++        let vi = check_variable_index(c, i);
++        if vi < 0 { return; }
++        var variable = c.variables[vi];
++        if variable.narrowed >= 0 { return; }
++        variable.writable_use = check_match_abs(variable.writable_use as i32, token_base);
++        variable.literal_use = check_match_abs(variable.literal_use as i32, token_base);
++        variable.nonnegative_use = check_match_abs(variable.nonnegative_use as i32, token_base);
++        patches[i].local_node = (base + local.node) as i32;
++        patches[i].local_variable = variable;
++    }
++    plan.result = result as i32;
++    plan.added = added as i32; plan.locals = p.symbols.len as i32;
++    plan.scopes = (c.scopes.len - 1) as i32;
++    plan.flow_ticks = c.flow_clock;
++}
++fn check_match_range(ctx: const CheckMatchInput&, work: CheckMatchBatch&) {
++    var arena = CheckArena {};
++    var c = check_arena(arena);
++    c.scopes.push(CheckScope { parent: -1, function_node: -1 });
++    var text: u8[>..] = []; var messages: u8[>..] = []; var sources: Source[>..] = [];
++    var tokens: Token[>..] = []; var nodes: Node[>..] = []; var types: Type[>..] = [];
++    var node_extra_slots: i32[>..] = []; var node_extra_direct: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
++    var token_columns: TokenColumn[>..] = []; var symbols: Symbol[>..] = []; var diagnostics: Diagnostic[>..] = [];
++    var warnings: Diagnostic[>..] = []; var type_properties: i8[>..] = []; var builtin_symbols: i64[>..] = [];
++    var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = []; var type_scan_marks: i64[>..] = [];
++    var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = []; var inline_sites: InlineSite[>..] = [];
++    var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = []; var ident_table: i32[>..] = [];
++    var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
++    var local = Program {
++        text: text, messages: messages, sources: sources,
++        tokens: tokens, nodes: nodes, types: types,
++        node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct, node_extras: node_extras,
++        token_columns: token_columns, symbols: symbols, diagnostics: diagnostics,
++        warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
++        type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
++        type_holds: type_holds, enum_fixed_cache: enum_fixed_cache, inline_sites: inline_sites,
++        instantiation_stack: instantiation_stack, region_profile: region_profile, ident_table: ident_table,
++        cache_probes: cache_probes, cache_probe_text: cache_probe_text,
++    };
++    sources.push(Source {});
++    local.pointer_bytes = ctx.pointer_bytes;
++    local.control_bytes = ctx.control_bytes;
++    local.control_align = ctx.control_align;
++    local.wide = ctx.wide;
++    for index in work.begin..work.end {
++        let plan: CheckMatchPlan& = work.plans[index];
++        check_match_capture(ctx, local, c, plan, work.patches[plan.at..plan.at + 2 * plan.length]);
++    }
++}
++
++fn gp_match_range(ctx: const CheckMatchInput&, out: CheckMatchBatch[:], begin: i64, end: i64) {
++    for i in begin..end { check_match_range(ctx, out[i]); }
++}
++fn gp_match_dispatch(jobs: i64, ctx: const CheckMatchInput&, out: CheckMatchBatch[:]) -> bool {
++    gp_match_range(ctx, out, 0, out.len);
++    return true;
++}
++
++fn check_prepare_matches(p: Program&, c: Checker&, declarations: i64) {
++    if p.jobs <= 1 || watch_active || p.diagnostics.len > 0 { return; }
++    var option: u8[>..] = [];
++    if !env("GOOSE_CHECK_MATCH_ARENAS", option) { return; }
++    c.match_audit = same_bytes(option, "audit");
++    if !c.match_audit && !same_bytes(option, "1") { return; }
++    c.match_stats = c.match_audit || env("GOOSE_CHECK_BATCH_STATS", option);
++    let began = if c.match_stats { clock_ns() } else { 0 };
++    var length = 0;
++    for i in 0..declarations {
++        let symbol: const Symbol& = p.symbols[i];
++        if symbol.owner >= 0 || (symbol.flags & S_FUNCTION) == 0 || symbol.node < 0 { continue; }
++        let f: const Node& = p.nodes[symbol.node];
++        if f.kind != N_FUNCTION || f.right < 0 || f.type_id < 0 ||
++            (f.flags & (F_GENERIC | F_DEFERRED | F_CHECKED)) != 0 { continue; }
++        let result = p.types[f.type_id].element;
++        if result != TYPE_STRING && !check_body_scalar(result) && result != TYPE_F32 { continue; }
++        let body: const Node& = p.nodes[f.right];
++        if body.kind != N_BLOCK || body.last < 0 { continue; }
++        var match_id: i64 = body.last;
++        if p.nodes[match_id].kind == N_RETURN { match_id = p.nodes[match_id].first; }
++        if match_id < 0 { continue; }
++        let m: const Node& = p.nodes[match_id];
++        if m.kind != N_MATCH || m.left < 0 || m.last < match_id + 8 || m.last > match_id + 2047 { continue; }
++        let input: const Node& = p.nodes[m.left];
++        if input.kind != N_NAME || !check_body_simple_name(input) { continue; }
++        var param = f.first;
++        while param >= 0 && !same_name(p, p.nodes[param].token, input.token) { param = p.nodes[param].next; }
++        if param < 0 { continue; }
++        let source = p.nodes[param].type_id;
++        if source < 0 || !check_integer(source) && source != TYPE_BOOL && p.types[source].kind != TY_ENUM { continue; }
++        if p.types[source].kind == TY_ENUM && (p.types[source].first < 0 || p.types[source].count > 2048) { continue; }
++        let count = m.last - match_id + 1;
++        c.match_plans.push(CheckMatchPlan { node: match_id as i32, source: source as i32, expected: result as i32,
++            length: count as i32, at: length as i32 });
++        length += 2 * count;
++    }
++    if length == 0 { return; }
++    c.match_patches.resize(length, CheckMatchPatch {});
++    let jobs = min(c.match_plans.len, p.jobs);
++    var outputs: CheckMatchBatch[>..] = [];
++    for i in 0..jobs {
++        outputs.push(CheckMatchBatch { plans: c.match_plans[..], patches: c.match_patches[..],
++            begin: c.match_plans.len * i / jobs, end: c.match_plans.len * (i + 1) / jobs });
++    }
++    let ctx = CheckMatchInput { nodes: p.nodes[..], types: p.types[..], tokens: p.tokens[..], text: p.text[..],
++        pointer_bytes: p.pointer_bytes, control_bytes: p.control_bytes, control_align: p.control_align, wide: p.wide };
++    gp_match_dispatch(p.jobs, ctx, outputs[..]);
++    if c.match_stats { c.match_prepare_ns += clock_ns() - began; }
++}
++
++fn check_match_plan(p: Program&, c: Checker&, node: i64, source: i64, expected: i64) -> i64 {
++    for plan, i in c.match_plans {
++        if plan.source != source || plan.expected != expected || plan.result < 0 { continue; }
++        // Inserting an implicit return moves the match node. Its arms
++        // retain their original IDs.
++        let raw: const Node& = c.match_patches[plan.at].syntax;
++        if p.nodes[node].first != raw.first || p.nodes[node].last != raw.last { continue; }
++        for offset in 1..plan.length {
++            let n: const Node& = p.nodes[plan.node + offset];
++            let before: const Node& = c.match_patches[plan.at + offset].syntax;
++            if n.kind != before.kind || n.flags != before.flags || n.token != before.token || n.scope != before.scope ||
++               n.type_id != before.type_id || n.symbol != before.symbol || n.aux != before.aux ||
++               n.first != before.first || n.last != before.last || n.next != before.next || n.left != before.left ||
++               n.right != before.right || n.third != before.third || n.integer != before.integer { return -1; }
++        }
++        return i;
++    }
++    return -1;
++}
++fn check_publish_match(p: Program&, c: Checker&, index: i64, node: i64) -> i64 {
++    let plan = c.match_plans[index];
++    let parent = c.scope; let scope_base = c.scopes.len - 1; let depth = c.scopes[parent].depth;
++    let flow_base = c.flow_clock; let symbol_base = p.symbols.len; let node_base = p.nodes.len;
++    let patches = c.match_patches[plan.at..plan.at + plan.length + plan.added];
++    for i in 0..plan.scopes {
++        let owner = patches[i].scope_parent;
++        c.scope = if owner == 0 { parent } else { scope_base + owner };
++        check_enter(c, c.function_node);
++        c.scopes[c.scope].depth = depth + patches[i].scope_depth;
++    }
++    c.scope = parent;
++    p.nodes[node].flags |= patches[0].typed.flags & F_REFERENCE_CONTEXT;
++    for patch, i in patches {
++        let id = if i == 0 { node } else if i < plan.length { plan.node + i } else { node_base + i - plan.length };
++        if i > 0 {
++            var written = patch.typed;
++            if written.scope == 0 && written.scope != patch.syntax.scope { written.scope = parent as i32; }
++            else if written.scope >= 0 && written.scope != patch.syntax.scope { written.scope += scope_base as i32; }
++            if written.symbol <= -2 {
++                if written.kind == N_VARIABLE { written.symbol = -1; }
++                else { written.symbol = (symbol_base - written.symbol - 2) as i32; }
++            }
++            written.first = check_match_publish_link(written.first, node_base);
++            written.last = check_match_publish_link(written.last, node_base);
++            written.next = check_match_publish_link(written.next, node_base);
++            written.left = check_match_publish_link(written.left, node_base);
++            written.right = check_match_publish_link(written.right, node_base);
++            written.third = check_match_publish_link(written.third, node_base);
++            if i < plan.length { p.nodes[id] = written; } else { p.nodes.push(written); }
++            if patch.proof >= -1 { check_nonnegative_set(c, id, check_match_publish_proof(patch.proof, symbol_base)); }
++        }
++        if patch.root_source == i { check_add_root(c, id, -1); }
++    }
++    for i in 0..plan.locals {
++        let local = patches[i].local_node;
++        let symbol = check_declare(p, c, local, p.nodes[local].scope);
++        let vi = check_variable_index(c, symbol);
++        let saved = patches[i].local_variable;
++        let next = c.variables[vi].next_frame;
++        c.variables[vi] = saved;
++        c.variables[vi].symbol = symbol;
++        c.variables[vi].born += flow_base;
++        c.variables[vi].next_frame = next;
++        c.variables[vi].nonnegative = check_match_publish_proof(saved.nonnegative, symbol_base);
++    }
++    c.flow_clock = flow_base + plan.flow_ticks;
++    for patch, i in patches {
++        if patch.root_source >= 0 && patch.root_source != i {
++            let id = if i == 0 { node } else if i < plan.length { plan.node + i } else { node_base + i - plan.length };
++            let source = if patch.root_source == 0 { node } else if patch.root_source < plan.length { plan.node + patch.root_source } else { node_base + patch.root_source - plan.length };
++            check_copy_roots(c, id, source);
++        }
++    }
++    c.match_published += 1; c.match_locals += plan.locals; c.match_added += plan.added;
++    return plan.result;
++}
++fn check_match_stats(c: Checker&) {
++    if !c.match_stats { return; }
++    var ready = 0;
++    for plan in c.match_plans { if plan.result >= 0 { ready += 1; } }
++    var line: u8[>..] = [];
++    line.append("match arenas candidates="); line.format(c.match_plans.len);
++    line.append(" ready="); line.format(ready);
++    line.append(" published="); line.format(c.match_published);
++    line.append(" locals="); line.format(c.match_locals); line.append(" added="); line.format(c.match_added);
++    line.append(" audited="); line.format(c.match_audited);
++    line.append(" prepare-ns="); line.format(c.match_prepare_ns);
++    line.append(" publish-ns="); line.format(c.match_publish_ns);
++    line.append(" original-ns="); line.format(c.match_serial_ns);
++    line.push(10); write_stderr(line);
++}
++
+ fn check_prepare_field_sites(p: Program&, c: Checker&, declarations: i64, ctx: CheckBatchCtx&) {
+     var candidates: i64[>..] = [];
+     for i in 0..declarations {
+@@ -10554,10 +11063,10 @@ fn check_body_flush(p: Program&, c: Checker&) {
+             outputs.push(row);
+         }
+         var empty: bool[>..] = [];
+-        let ctx = CheckBatchCtx { program: p, mode: 2, elem_bad: empty[..],
++        let ctx = CheckBatchCtx { program: p, mode: 2, elem_bad: empty[..0],
+             nodes: p.nodes[..0], types: p.types[..0], symbols: p.symbols[..0], tokens: tokens, text: p.text[..0],
+             scopes: c.scopes[..0], names: c.name_table[..0], link_scopes: c.link_scopes[..0], hashes: c.name_hashes[..0],
+-            functions: c.batch_index[..0], fixed_arrays: c.batch_index[..0], value_types: empty[..],
++            functions: c.batch_index[..0], fixed_arrays: c.batch_index[..0], value_types: empty[..0],
+             install_batches: c.batch_out[..], install_pending: c.batch_pending_apply[..] };
+         gp_check_dispatch(p.jobs, ctx, outputs[..]);
+     }
+@@ -11731,11 +12240,12 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
+     var batch_out: CheckBodyBatch[>..] = []; var batch_index: i32[>..] = [];
+     var batch_relocs: CheckBodyReloc[>..] = []; var batch_events: CheckBodyEvent[>..] = [];
+     var body_prefix_patches: CheckBodyPatch[>..] = [];
++    var match_plans: CheckMatchPlan[>..] = []; var match_patches: CheckMatchPatch[>..] = [];
+     var batch_pending_apply: i32[>..] = [];
+     var backedges: bool[>..] = [];
+     var field_layouts: CheckFieldLayout[>..] = []; var field_index: CheckFieldEntry[>..] = [];
+     var field_sites: CheckFieldSite[>..] = [];
+-    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, field_sites: field_sites, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, body_prefix_patches: body_prefix_patches, batch_pending_apply: batch_pending_apply };
++    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, field_sites: field_sites, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, body_prefix_patches: body_prefix_patches, match_plans: match_plans, match_patches: match_patches, batch_pending_apply: batch_pending_apply };
+     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
+     var source_id = p.first_decl_source;
+     while source_id >= 0 {
+@@ -11770,6 +12280,7 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
+     }
+     c.initializing_globals = false;
+     check_prepare_fields(p, c, declarations);
++    check_prepare_matches(p, c, declarations);
+     check_body_batch_start(p, c, declarations, true);
+     var main_symbol = -1;
+     for i in 0..declarations {
+@@ -11800,6 +12311,7 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
+     }
+     check_body_flush(p, c);
+     check_body_batch_stats(p, c);
++    check_match_stats(c);
+     for index in 0..c.batch_out.len { check_body_discard(p, c, index); }
+     c.batch_deferred = 0;
+     check_unreached(p, c, declarations);
+diff --git a/selfhost/codegen_c.goose b/selfhost/codegen_c.goose
+index cc13da4..bf3d645 100644
+--- a/selfhost/codegen_c.goose
++++ b/selfhost/codegen_c.goose
+@@ -4488,6 +4488,7 @@ fn cc_parallel_range_name(name: const u8[:]) -> const u8[:] {
+     if same_bytes(name, "gp_opt_collect_dispatch") { return "gp_opt_collect_range"; }
+     if same_bytes(name, "gp_opt_body_dispatch") { return "gp_opt_body_range"; }
+     if same_bytes(name, "gp_check_dispatch") { return "gp_check_range"; }
++    if same_bytes(name, "gp_match_dispatch") { return "gp_match_range"; }
+     if same_bytes(name, "gp_life_dispatch") { return "gp_life_range"; }
+     if same_bytes(name, "gp_cgen_dispatch") { return "gp_cgen_range"; }
+     return "";
+diff --git a/selfhost/optimizer.goose b/selfhost/optimizer.goose
+index 0ca336b..30fc77a 100644
+--- a/selfhost/optimizer.goose
++++ b/selfhost/optimizer.goose
+@@ -931,7 +931,7 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
+            same_bytes(name, "gp_parse_dispatch") || same_bytes(name, "gp_parse_spmd_dispatch") ||
+            same_bytes(name, "gp_wasm_dispatch") || same_bytes(name, "gp_cgen_dispatch") ||
+            same_bytes(name, "gp_opt_collect_dispatch") || same_bytes(name, "gp_opt_body_dispatch") ||
+-           same_bytes(name, "gp_check_dispatch") || same_bytes(name, "gp_life_dispatch");
++           same_bytes(name, "gp_check_dispatch") || same_bytes(name, "gp_match_dispatch") || same_bytes(name, "gp_life_dispatch");
+ }
+ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
+     if o.current_function < 0 { return false; }

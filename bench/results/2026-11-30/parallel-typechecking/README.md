@@ -154,3 +154,8 @@ The implementation was archived after the paired cold runs showed no speedup.
 
 The [table-growth trace](state-cost/README.md) measures which slices of the
 ordinary checker would need worker-local allocations and ordered publication.
+
+The [private match storage experiment](match-arenas/README.md) reused the
+ordinary checker in a worker and verified scope, symbol and node relocation
+after a generic call. It measured a small Blot2 cohort and traced the cost of
+forcing a worker to yield at every call.

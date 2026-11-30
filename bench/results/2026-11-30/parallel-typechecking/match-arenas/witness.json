@@ -1,0 +1,189 @@
+{
+  "compiler": "2e3aa56899596db8bb82fd453300453cf31ff9c962244dc7a220ce3e0c35f3f9",
+  "checks": [
+    {
+      "case": "valid-ir",
+      "jobs": 1,
+      "enabled": false,
+      "stdout": "1999a0129ee9791a44d10186dcbb27d311ed8df0003fadcf29026a1db35d8978",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "counters": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "valid-ir",
+      "jobs": 2,
+      "enabled": true,
+      "stdout": "1999a0129ee9791a44d10186dcbb27d311ed8df0003fadcf29026a1db35d8978",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "counters": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=3 ready=3 published=2 locals=5 added=2 audited=0 prepare-ns=330578 publish-ns=10890 original-ns=0"
+      ]
+    },
+    {
+      "case": "valid-ir",
+      "jobs": 8,
+      "enabled": false,
+      "stdout": "1999a0129ee9791a44d10186dcbb27d311ed8df0003fadcf29026a1db35d8978",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "valid-ir",
+      "jobs": 8,
+      "enabled": true,
+      "stdout": "1999a0129ee9791a44d10186dcbb27d311ed8df0003fadcf29026a1db35d8978",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=3 ready=3 published=2 locals=5 added=2 audited=0 prepare-ns=393388 publish-ns=10200 original-ns=0"
+      ]
+    },
+    {
+      "case": "valid-wasm",
+      "jobs": 1,
+      "enabled": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0d4777f1cfaa2e56126ccd69b719370119a17b16baf750d4ebd131db44c63e22",
+      "counters": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "valid-wasm",
+      "jobs": 2,
+      "enabled": true,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0d4777f1cfaa2e56126ccd69b719370119a17b16baf750d4ebd131db44c63e22",
+      "counters": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=3 ready=3 published=2 locals=5 added=2 audited=0 prepare-ns=319838 publish-ns=9040 original-ns=0"
+      ]
+    },
+    {
+      "case": "valid-wasm",
+      "jobs": 8,
+      "enabled": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0d4777f1cfaa2e56126ccd69b719370119a17b16baf750d4ebd131db44c63e22",
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "valid-wasm",
+      "jobs": 8,
+      "enabled": true,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0d4777f1cfaa2e56126ccd69b719370119a17b16baf750d4ebd131db44c63e22",
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=3 ready=3 published=2 locals=5 added=2 audited=0 prepare-ns=329718 publish-ns=15960 original-ns=0"
+      ]
+    },
+    {
+      "case": "valid-native",
+      "jobs": 1,
+      "enabled": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "979dd5758fa6b01a4bfb2ff5f40f4883e0dc7ddcf3fc619a5b6bb2c26a5d01c1",
+      "counters": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "valid-native",
+      "jobs": 2,
+      "enabled": true,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "979dd5758fa6b01a4bfb2ff5f40f4883e0dc7ddcf3fc619a5b6bb2c26a5d01c1",
+      "counters": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=3 ready=3 published=2 locals=5 added=2 audited=0 prepare-ns=314209 publish-ns=8910 original-ns=0"
+      ]
+    },
+    {
+      "case": "valid-native",
+      "jobs": 8,
+      "enabled": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "979dd5758fa6b01a4bfb2ff5f40f4883e0dc7ddcf3fc619a5b6bb2c26a5d01c1",
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "valid-native",
+      "jobs": 8,
+      "enabled": true,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "979dd5758fa6b01a4bfb2ff5f40f4883e0dc7ddcf3fc619a5b6bb2c26a5d01c1",
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=3 ready=3 published=2 locals=5 added=2 audited=0 prepare-ns=291418 publish-ns=10380 original-ns=0"
+      ]
+    },
+    {
+      "case": "duplicate",
+      "jobs": 1,
+      "enabled": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "132c62f78693fe316651e08b07595cbf1a518def8cab1e9a5328f1b245fcb3dd",
+      "output": null,
+      "counters": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "duplicate",
+      "jobs": 2,
+      "enabled": true,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "132c62f78693fe316651e08b07595cbf1a518def8cab1e9a5328f1b245fcb3dd",
+      "output": null,
+      "counters": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=1 ready=0 published=0 locals=0 added=0 audited=0 prepare-ns=174179 publish-ns=70 original-ns=0"
+      ]
+    },
+    {
+      "case": "duplicate",
+      "jobs": 8,
+      "enabled": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "132c62f78693fe316651e08b07595cbf1a518def8cab1e9a5328f1b245fcb3dd",
+      "output": null,
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "duplicate",
+      "jobs": 8,
+      "enabled": true,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": "132c62f78693fe316651e08b07595cbf1a518def8cab1e9a5328f1b245fcb3dd",
+      "output": null,
+      "counters": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "match arenas candidates=1 ready=0 published=0 locals=0 added=0 audited=0 prepare-ns=150899 publish-ns=60 original-ns=0"
+      ]
+    }
+  ]
+}

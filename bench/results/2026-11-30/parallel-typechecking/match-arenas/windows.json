@@ -1,0 +1,64 @@
+{
+  "ordered_calls": {
+    "barrier_intervals": 180570,
+    "windows": 91786,
+    "work_ns": 98602929,
+    "thresholds_us": {
+      "1": {
+        "windows": 25501,
+        "work_ns": 72456803
+      },
+      "5": {
+        "windows": 1814,
+        "work_ns": 25828923
+      },
+      "10": {
+        "windows": 355,
+        "work_ns": 16243381
+      },
+      "25": {
+        "windows": 92,
+        "work_ns": 12542023
+      },
+      "50": {
+        "windows": 54,
+        "work_ns": 11216284
+      },
+      "100": {
+        "windows": 21,
+        "work_ns": 8890687
+      }
+    }
+  },
+  "only_tracked_shared_growth": {
+    "barrier_intervals": 22755,
+    "windows": 25577,
+    "work_ns": 98602929,
+    "thresholds_us": {
+      "1": {
+        "windows": 16343,
+        "work_ns": 93735865
+      },
+      "5": {
+        "windows": 3906,
+        "work_ns": 65143099
+      },
+      "10": {
+        "windows": 1492,
+        "work_ns": 48526896
+      },
+      "25": {
+        "windows": 414,
+        "work_ns": 32769710
+      },
+      "50": {
+        "windows": 172,
+        "work_ns": 24671051
+      },
+      "100": {
+        "windows": 58,
+        "work_ns": 16614580
+      }
+    }
+  }
+}
