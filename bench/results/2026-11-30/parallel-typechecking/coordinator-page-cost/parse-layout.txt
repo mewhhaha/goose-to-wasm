@@ -1,0 +1,17 @@
+Worker parser jobs 1
+NATIVE_SPLIT_FIELD_MISMATCH 7 0 1695672 2079298
+NATIVE_SPLIT_SHAPE_MISMATCH
+NATIVE_WORKER_REJECTED 0 0
+07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:143: warning: comparison is always false: u8 values are 0 to 255
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:154: warning: comparison is always false: u8 values are 0 to 255
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:145: warning: comparison is always false: u32 values are 0 to 4294967295
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:156: warning: comparison is always false: u32 values are 0 to 4294967295
+Worker parser jobs 2
+NATIVE_SPLIT 3678771
+LIVE_STATE_INSTALLED
+07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:143: warning: comparison is always false: u8 values are 0 to 255
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:154: warning: comparison is always false: u8 values are 0 to 255
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:145: warning: comparison is always false: u32 values are 0 to 4294967295
+../../../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:156: warning: comparison is always false: u32 values are 0 to 4294967295

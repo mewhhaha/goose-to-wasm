@@ -242,3 +242,9 @@ lets the larger `run` worker resume through its recursion boundary.
 An adaptive group reuses 47 earlier results and removes 604 worker
 body checks. The resulting packet still arrives after the ordered
 checker would finish, and the native installer finds a symbol conflict.
+
+The [coordinator page-cost experiment](coordinator-page-cost/README.md)
+measures the cost of its private writes after a fork. An earlier fork
+restores the coordinator's serial system time and reduces pure checking
+by 6.8 ms in a paired phase run. Concurrent parsing costs 13.7 ms and
+leaves cold compilation slower.
