@@ -63,3 +63,7 @@ the conflicted audit and remain outside the cold timing results.
 The [handoff follow-up](identity-and-reuse/README.md) traces matching
 function symbols and capture metadata, measures dependency reuse,
 and tests the next two calls from a single worker continuation.
+
+The [body-local handoff](body-local/README.md) installs `build`
+from the exact ordered boundary using file-backed new rows and
+measures why the same result is late from the earlier worker.

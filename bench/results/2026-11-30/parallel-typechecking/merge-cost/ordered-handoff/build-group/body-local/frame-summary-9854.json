@@ -1,0 +1,6376 @@
+{
+  "identified": {
+    "P": 785,
+    "W": 1661
+  },
+  "synthetic_position": {
+    "P": 65,
+    "W": 77
+  },
+  "shared_origin_entries": 785,
+  "more_in_worker": 876,
+  "more_in_ordered": 0,
+  "worker_excess_by_source": [
+    [
+      "direct/function_control.goose",
+      138
+    ],
+    [
+      "direct/function.goose",
+      117
+    ],
+    [
+      "direct/emit.goose",
+      69
+    ],
+    [
+      "direct/types.goose",
+      63
+    ],
+    [
+      "direct/function_spark.goose",
+      56
+    ],
+    [
+      "direct/function_storage.goose",
+      50
+    ],
+    [
+      "direct/function_calls.goose",
+      49
+    ],
+    [
+      "check/wire_schema.goose",
+      48
+    ],
+    [
+      "direct/function_data.goose",
+      29
+    ],
+    [
+      "direct/runtime.goose",
+      29
+    ],
+    [
+      "direct/function_entry.goose",
+      26
+    ],
+    [
+      "direct/writer.goose",
+      23
+    ],
+    [
+      "reuse/dependency_payload.goose",
+      19
+    ],
+    [
+      "check/core.goose",
+      18
+    ],
+    [
+      "direct/function_staging.goose",
+      18
+    ],
+    [
+      "direct/function_kernels.goose",
+      16
+    ],
+    [
+      "support/pooled_buffer.goose",
+      15
+    ],
+    [
+      "direct/function_values.goose",
+      15
+    ],
+    [
+      "direct/function_persist.goose",
+      15
+    ],
+    [
+      "direct/function_effects.goose",
+      11
+    ],
+    [
+      "direct/relocations.goose",
+      10
+    ],
+    [
+      "reuse/dependency_cli.goose",
+      9
+    ],
+    [
+      "stdlib/dictionary.goose",
+      6
+    ],
+    [
+      "direct/direct.goose",
+      6
+    ],
+    [
+      "direct/map.goose",
+      5
+    ],
+    [
+      "reuse/retained_project.goose",
+      2
+    ],
+    [
+      "backend/native_assets.goose",
+      2
+    ],
+    [
+      "check/scalar_ops.goose",
+      2
+    ],
+    [
+      "support/zigmap.goose",
+      2
+    ],
+    [
+      "reuse/body_image.goose",
+      2
+    ],
+    [
+      "support/blake3.goose",
+      1
+    ],
+    [
+      "reuse/partial_dependency.goose",
+      1
+    ],
+    [
+      "reuse/project_check_engine.goose",
+      1
+    ],
+    [
+      "reuse/dependency_consumer.goose",
+      1
+    ],
+    [
+      "check/diagnostic_code.goose",
+      1
+    ],
+    [
+      "check/storage_types.goose",
+      1
+    ]
+  ],
+  "worker_only_subtrees": [
+    {
+      "function": 812117,
+      "file": "direct/function_entry.goose",
+      "line": 271,
+      "entries": 668
+    },
+    {
+      "function": 110362,
+      "file": "check/wire_schema.goose",
+      "line": 1662,
+      "entries": 68
+    },
+    {
+      "function": 662868,
+      "file": "direct/direct.goose",
+      "line": 121,
+      "entries": 46
+    },
+    {
+      "function": 669494,
+      "file": "direct/types.goose",
+      "line": 842,
+      "entries": 15
+    },
+    {
+      "function": 1857,
+      "file": "direct/writer.goose",
+      "line": 292,
+      "entries": 10
+    },
+    {
+      "function": 896479,
+      "file": "reuse/dependency_cli.goose",
+      "line": 44,
+      "entries": 4
+    },
+    {
+      "function": 896363,
+      "file": "reuse/dependency_cli.goose",
+      "line": 39,
+      "entries": 4
+    },
+    {
+      "function": 672562,
+      "file": "direct/map.goose",
+      "line": 64,
+      "entries": 4
+    },
+    {
+      "function": 877434,
+      "file": "reuse/partial_dependency.goose",
+      "line": 65,
+      "entries": 2
+    },
+    {
+      "function": 867,
+      "file": "direct/writer.goose",
+      "line": 128,
+      "entries": 2
+    },
+    {
+      "function": 665350,
+      "file": "direct/types.goose",
+      "line": 242,
+      "entries": 2
+    },
+    {
+      "function": 886593,
+      "file": "reuse/body_image.goose",
+      "line": 87,
+      "entries": 2
+    },
+    {
+      "function": 896755,
+      "file": "reuse/dependency_cli.goose",
+      "line": 47,
+      "entries": 1
+    },
+    {
+      "function": 440409,
+      "file": "support/blake3.goose",
+      "line": 151,
+      "entries": 1
+    },
+    {
+      "function": 411303,
+      "file": "reuse/dependency_payload.goose",
+      "line": 421,
+      "entries": 1
+    },
+    {
+      "function": 411927,
+      "file": "reuse/dependency_payload.goose",
+      "line": 427,
+      "entries": 1
+    },
+    {
+      "function": 412239,
+      "file": "reuse/dependency_payload.goose",
+      "line": 430,
+      "entries": 1
+    },
+    {
+      "function": 412551,
+      "file": "reuse/dependency_payload.goose",
+      "line": 433,
+      "entries": 1
+    },
+    {
+      "function": 412863,
+      "file": "reuse/dependency_payload.goose",
+      "line": 436,
+      "entries": 1
+    },
+    {
+      "function": 413175,
+      "file": "reuse/dependency_payload.goose",
+      "line": 439,
+      "entries": 1
+    },
+    {
+      "function": 413487,
+      "file": "reuse/dependency_payload.goose",
+      "line": 442,
+      "entries": 1
+    },
+    {
+      "function": 411615,
+      "file": "reuse/dependency_payload.goose",
+      "line": 424,
+      "entries": 1
+    },
+    {
+      "function": 410991,
+      "file": "reuse/dependency_payload.goose",
+      "line": 418,
+      "entries": 1
+    },
+    {
+      "function": 880036,
+      "file": "reuse/retained_project.goose",
+      "line": 71,
+      "entries": 1
+    },
+    {
+      "function": 443987,
+      "file": "reuse/project_check_engine.goose",
+      "line": 108,
+      "entries": 1
+    },
+    {
+      "function": 874680,
+      "file": "reuse/dependency_consumer.goose",
+      "line": 49,
+      "entries": 1
+    },
+    {
+      "function": 879817,
+      "file": "reuse/retained_project.goose",
+      "line": 26,
+      "entries": 1
+    },
+    {
+      "function": 660915,
+      "file": "check/diagnostic_code.goose",
+      "line": 8,
+      "entries": 1
+    },
+    {
+      "function": 95709,
+      "file": "backend/native_assets.goose",
+      "line": 153,
+      "entries": 1
+    },
+    {
+      "function": 672303,
+      "file": "direct/map.goose",
+      "line": 27,
+      "entries": 1
+    },
+    {
+      "function": 1013,
+      "file": "direct/writer.goose",
+      "line": 147,
+      "entries": 1
+    },
+    {
+      "function": 112895,
+      "file": "check/core.goose",
+      "line": 440,
+      "entries": 1
+    },
+    {
+      "function": 114041,
+      "file": "check/core.goose",
+      "line": 536,
+      "entries": 1
+    },
+    {
+      "function": 673941,
+      "file": "direct/emit.goose",
+      "line": 319,
+      "entries": 1
+    },
+    {
+      "function": 664958,
+      "file": "direct/types.goose",
+      "line": 183,
+      "entries": 1
+    },
+    {
+      "function": 664995,
+      "file": "direct/types.goose",
+      "line": 188,
+      "entries": 1
+    },
+    {
+      "function": 2620,
+      "file": "direct/relocations.goose",
+      "line": 21,
+      "entries": 1
+    },
+    {
+      "function": 662508,
+      "file": "direct/direct.goose",
+      "line": 75,
+      "entries": 1
+    }
+  ],
+  "worker_excess_by_origin": [
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 21588,
+      "kind": 3,
+      "line": 261,
+      "count": 9
+    },
+    {
+      "file": "support/pooled_buffer.goose",
+      "offset": 723,
+      "kind": 3,
+      "line": 13,
+      "count": 5
+    },
+    {
+      "file": "support/pooled_buffer.goose",
+      "offset": 258,
+      "kind": 3,
+      "line": 7,
+      "count": 5
+    },
+    {
+      "file": "support/pooled_buffer.goose",
+      "offset": 1686,
+      "kind": 3,
+      "line": 17,
+      "count": 4
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 14992,
+      "kind": 3,
+      "line": 329,
+      "count": 2
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 64980,
+      "kind": 3,
+      "line": 1296,
+      "count": 2
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 3508,
+      "kind": 3,
+      "line": 44,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 4177,
+      "kind": 3,
+      "line": 46,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 3886,
+      "kind": 3,
+      "line": 45,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 5419,
+      "kind": 3,
+      "line": 48,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 5228,
+      "kind": 3,
+      "line": 47,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 2569,
+      "kind": 3,
+      "line": 39,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 2459,
+      "kind": 3,
+      "line": 38,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 2307,
+      "kind": 3,
+      "line": 37,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_cli.goose",
+      "offset": 18763,
+      "kind": 3,
+      "line": 96,
+      "count": 1
+    },
+    {
+      "file": "support/blake3.goose",
+      "offset": 6505,
+      "kind": 3,
+      "line": 151,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 125982,
+      "kind": 3,
+      "line": 421,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 130218,
+      "kind": 3,
+      "line": 427,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 132424,
+      "kind": 3,
+      "line": 430,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 134694,
+      "kind": 3,
+      "line": 433,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 136980,
+      "kind": 3,
+      "line": 436,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 139298,
+      "kind": 3,
+      "line": 439,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 141552,
+      "kind": 3,
+      "line": 442,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 128188,
+      "kind": 3,
+      "line": 424,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 123840,
+      "kind": 3,
+      "line": 418,
+      "count": 1
+    },
+    {
+      "file": "reuse/partial_dependency.goose",
+      "offset": 3984,
+      "kind": 3,
+      "line": 65,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_payload.goose",
+      "offset": 12681,
+      "kind": 3,
+      "line": 167,
+      "count": 1
+    },
+    {
+      "file": "reuse/retained_project.goose",
+      "offset": 2593,
+      "kind": 3,
+      "line": 71,
+      "count": 1
+    },
+    {
+      "file": "reuse/project_check_engine.goose",
+      "offset": 11333,
+      "kind": 3,
+      "line": 108,
+      "count": 1
+    },
+    {
+      "file": "reuse/dependency_consumer.goose",
+      "offset": 2355,
+      "kind": 3,
+      "line": 49,
+      "count": 1
+    },
+    {
+      "file": "reuse/retained_project.goose",
+      "offset": 838,
+      "kind": 3,
+      "line": 26,
+      "count": 1
+    },
+    {
+      "file": "check/diagnostic_code.goose",
+      "offset": 1134,
+      "kind": 3,
+      "line": 8,
+      "count": 1
+    },
+    {
+      "file": "backend/native_assets.goose",
+      "offset": 23067,
+      "kind": 3,
+      "line": 153,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 65146,
+      "kind": 3,
+      "line": 1662,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 5558,
+      "kind": 3,
+      "line": 215,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 7310,
+      "kind": 3,
+      "line": 274,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 64380,
+      "kind": 3,
+      "line": 1648,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 43846,
+      "kind": 3,
+      "line": 1124,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 22016,
+      "kind": 3,
+      "line": 511,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 33787,
+      "kind": 3,
+      "line": 891,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 15226,
+      "kind": 3,
+      "line": 522,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 7524,
+      "kind": 3,
+      "line": 283,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 7895,
+      "kind": 3,
+      "line": 294,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 4740,
+      "kind": 3,
+      "line": 180,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 5238,
+      "kind": 3,
+      "line": 203,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 5061,
+      "kind": 3,
+      "line": 195,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 4959,
+      "kind": 3,
+      "line": 190,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 11486,
+      "kind": 3,
+      "line": 414,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 18284,
+      "kind": 3,
+      "line": 449,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 16305,
+      "kind": 3,
+      "line": 424,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 18402,
+      "kind": 3,
+      "line": 450,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 16504,
+      "kind": 3,
+      "line": 428,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 18555,
+      "kind": 3,
+      "line": 451,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 10627,
+      "kind": 3,
+      "line": 383,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 8916,
+      "kind": 3,
+      "line": 329,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 2527,
+      "kind": 3,
+      "line": 92,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 5854,
+      "kind": 3,
+      "line": 226,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 6215,
+      "kind": 3,
+      "line": 238,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 25597,
+      "kind": 3,
+      "line": 714,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 4427,
+      "kind": 3,
+      "line": 165,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 3956,
+      "kind": 3,
+      "line": 148,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 4644,
+      "kind": 3,
+      "line": 175,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 4032,
+      "kind": 3,
+      "line": 151,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 3895,
+      "kind": 3,
+      "line": 146,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 6625,
+      "kind": 3,
+      "line": 249,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 6518,
+      "kind": 3,
+      "line": 244,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 8627,
+      "kind": 3,
+      "line": 320,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 8350,
+      "kind": 3,
+      "line": 312,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 5669,
+      "kind": 3,
+      "line": 219,
+      "count": 1
+    },
+    {
+      "file": "check/storage_types.goose",
+      "offset": 4294,
+      "kind": 3,
+      "line": 90,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 8059,
+      "kind": 3,
+      "line": 301,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 27580,
+      "kind": 3,
+      "line": 761,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 38561,
+      "kind": 3,
+      "line": 1007,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 4305,
+      "kind": 3,
+      "line": 160,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 58682,
+      "kind": 3,
+      "line": 1504,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 45400,
+      "kind": 3,
+      "line": 1171,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 43103,
+      "kind": 3,
+      "line": 1104,
+      "count": 1
+    },
+    {
+      "file": "stdlib/dictionary.goose",
+      "offset": 4230,
+      "kind": 3,
+      "line": 111,
+      "count": 1
+    },
+    {
+      "file": "stdlib/dictionary.goose",
+      "offset": 1542,
+      "kind": 3,
+      "line": 30,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 581,
+      "kind": 3,
+      "line": 26,
+      "count": 1
+    },
+    {
+      "file": "stdlib/dictionary.goose",
+      "offset": 4491,
+      "kind": 3,
+      "line": 116,
+      "count": 1
+    },
+    {
+      "file": "stdlib/dictionary.goose",
+      "offset": 2770,
+      "kind": 3,
+      "line": 69,
+      "count": 1
+    },
+    {
+      "file": "stdlib/dictionary.goose",
+      "offset": 3333,
+      "kind": 3,
+      "line": 82,
+      "count": 1
+    },
+    {
+      "file": "stdlib/dictionary.goose",
+      "offset": 2065,
+      "kind": 3,
+      "line": 49,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 57841,
+      "kind": 3,
+      "line": 1482,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 48790,
+      "kind": 3,
+      "line": 1262,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 27317,
+      "kind": 3,
+      "line": 557,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 32295,
+      "kind": 3,
+      "line": 661,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 4110,
+      "kind": 3,
+      "line": 154,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 47601,
+      "kind": 3,
+      "line": 1231,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 46692,
+      "kind": 3,
+      "line": 1204,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 45266,
+      "kind": 3,
+      "line": 1165,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 45772,
+      "kind": 3,
+      "line": 1180,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 26974,
+      "kind": 3,
+      "line": 554,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 47843,
+      "kind": 3,
+      "line": 1237,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 36963,
+      "kind": 3,
+      "line": 763,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 38942,
+      "kind": 3,
+      "line": 817,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 38505,
+      "kind": 3,
+      "line": 803,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 27141,
+      "kind": 3,
+      "line": 555,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 59858,
+      "kind": 3,
+      "line": 1533,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 59397,
+      "kind": 3,
+      "line": 1522,
+      "count": 1
+    },
+    {
+      "file": "direct/map.goose",
+      "offset": 2390,
+      "kind": 3,
+      "line": 64,
+      "count": 1
+    },
+    {
+      "file": "direct/map.goose",
+      "offset": 739,
+      "kind": 3,
+      "line": 16,
+      "count": 1
+    },
+    {
+      "file": "direct/map.goose",
+      "offset": 568,
+      "kind": 3,
+      "line": 12,
+      "count": 1
+    },
+    {
+      "file": "direct/map.goose",
+      "offset": 1514,
+      "kind": 3,
+      "line": 39,
+      "count": 1
+    },
+    {
+      "file": "direct/map.goose",
+      "offset": 1079,
+      "kind": 3,
+      "line": 27,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 3838,
+      "kind": 3,
+      "line": 128,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 3436,
+      "kind": 3,
+      "line": 117,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 4569,
+      "kind": 3,
+      "line": 147,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 17502,
+      "kind": 3,
+      "line": 440,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 24585,
+      "kind": 3,
+      "line": 536,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 14618,
+      "kind": 3,
+      "line": 319,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 8792,
+      "kind": 3,
+      "line": 183,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 8978,
+      "kind": 3,
+      "line": 188,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 10844,
+      "kind": 3,
+      "line": 292,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 3496,
+      "kind": 3,
+      "line": 118,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 3566,
+      "kind": 3,
+      "line": 119,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 6971,
+      "kind": 3,
+      "line": 209,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 10644,
+      "kind": 3,
+      "line": 285,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 6857,
+      "kind": 3,
+      "line": 208,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 4406,
+      "kind": 3,
+      "line": 145,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 4234,
+      "kind": 3,
+      "line": 138,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 3573,
+      "kind": 3,
+      "line": 92,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 3684,
+      "kind": 3,
+      "line": 95,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 38973,
+      "kind": 3,
+      "line": 842,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 39146,
+      "kind": 3,
+      "line": 846,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 12031,
+      "kind": 3,
+      "line": 261,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 14022,
+      "kind": 3,
+      "line": 313,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 13653,
+      "kind": 3,
+      "line": 303,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 22856,
+      "kind": 3,
+      "line": 518,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 8223,
+      "kind": 3,
+      "line": 171,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 22397,
+      "kind": 3,
+      "line": 506,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 22109,
+      "kind": 3,
+      "line": 497,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 20980,
+      "kind": 3,
+      "line": 470,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 24420,
+      "kind": 3,
+      "line": 557,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 12708,
+      "kind": 3,
+      "line": 278,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 12104,
+      "kind": 3,
+      "line": 262,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 57807,
+      "kind": 3,
+      "line": 1226,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 12933,
+      "kind": 3,
+      "line": 284,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 10175,
+      "kind": 3,
+      "line": 271,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 2041,
+      "kind": 3,
+      "line": 50,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 13632,
+      "kind": 3,
+      "line": 362,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 23899,
+      "kind": 3,
+      "line": 536,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 253,
+      "kind": 3,
+      "line": 7,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25220,
+      "kind": 3,
+      "line": 663,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 15955,
+      "kind": 3,
+      "line": 342,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 27359,
+      "kind": 3,
+      "line": 705,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 49593,
+      "kind": 3,
+      "line": 1045,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 47397,
+      "kind": 3,
+      "line": 996,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 47691,
+      "kind": 3,
+      "line": 999,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 52595,
+      "kind": 3,
+      "line": 1115,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 53905,
+      "kind": 3,
+      "line": 1143,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 7965,
+      "kind": 3,
+      "line": 165,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 57662,
+      "kind": 3,
+      "line": 1222,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 44242,
+      "kind": 3,
+      "line": 932,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 13406,
+      "kind": 3,
+      "line": 296,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 46595,
+      "kind": 3,
+      "line": 978,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 13186,
+      "kind": 3,
+      "line": 290,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 7506,
+      "kind": 3,
+      "line": 155,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 25522,
+      "kind": 3,
+      "line": 590,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 25718,
+      "kind": 3,
+      "line": 592,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 26040,
+      "kind": 3,
+      "line": 601,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 24856,
+      "kind": 3,
+      "line": 573,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 20600,
+      "kind": 3,
+      "line": 464,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 15323,
+      "kind": 3,
+      "line": 344,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 1022,
+      "kind": 3,
+      "line": 32,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 14810,
+      "kind": 3,
+      "line": 332,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 14974,
+      "kind": 3,
+      "line": 337,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 12265,
+      "kind": 3,
+      "line": 266,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 20824,
+      "kind": 3,
+      "line": 466,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 7711,
+      "kind": 3,
+      "line": 160,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 21485,
+      "kind": 3,
+      "line": 481,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 21142,
+      "kind": 3,
+      "line": 474,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 38088,
+      "kind": 3,
+      "line": 824,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 2225,
+      "kind": 3,
+      "line": 50,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 25250,
+      "kind": 3,
+      "line": 584,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 47531,
+      "kind": 3,
+      "line": 997,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 20207,
+      "kind": 3,
+      "line": 455,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 17767,
+      "kind": 3,
+      "line": 399,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 17494,
+      "kind": 3,
+      "line": 393,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 18399,
+      "kind": 3,
+      "line": 413,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 19875,
+      "kind": 3,
+      "line": 449,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 18794,
+      "kind": 3,
+      "line": 420,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25566,
+      "kind": 3,
+      "line": 670,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 80168,
+      "kind": 3,
+      "line": 1868,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 9710,
+      "kind": 3,
+      "line": 263,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 78625,
+      "kind": 3,
+      "line": 1831,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25455,
+      "kind": 3,
+      "line": 669,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 9652,
+      "kind": 3,
+      "line": 262,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 9836,
+      "kind": 3,
+      "line": 267,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 19120,
+      "kind": 3,
+      "line": 429,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 26842,
+      "kind": 3,
+      "line": 694,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 50169,
+      "kind": 3,
+      "line": 1015,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 51012,
+      "kind": 3,
+      "line": 1032,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 27257,
+      "kind": 3,
+      "line": 703,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25674,
+      "kind": 3,
+      "line": 671,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 7129,
+      "kind": 3,
+      "line": 153,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 245,
+      "kind": 3,
+      "line": 7,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25839,
+      "kind": 3,
+      "line": 673,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 5904,
+      "kind": 3,
+      "line": 129,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 516,
+      "kind": 3,
+      "line": 12,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 50180,
+      "kind": 3,
+      "line": 1057,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 52436,
+      "kind": 3,
+      "line": 1111,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 49140,
+      "kind": 3,
+      "line": 1034,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 26747,
+      "kind": 3,
+      "line": 692,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 3796,
+      "kind": 3,
+      "line": 85,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 1526,
+      "kind": 3,
+      "line": 31,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 48473,
+      "kind": 3,
+      "line": 1020,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25376,
+      "kind": 3,
+      "line": 668,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 9918,
+      "kind": 3,
+      "line": 268,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10324,
+      "kind": 3,
+      "line": 274,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 9984,
+      "kind": 3,
+      "line": 269,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 26152,
+      "kind": 3,
+      "line": 680,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25952,
+      "kind": 3,
+      "line": 675,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 9210,
+      "kind": 3,
+      "line": 201,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 8124,
+      "kind": 3,
+      "line": 173,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 26467,
+      "kind": 3,
+      "line": 687,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 16655,
+      "kind": 3,
+      "line": 362,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10654,
+      "kind": 3,
+      "line": 283,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 12061,
+      "kind": 3,
+      "line": 319,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 24122,
+      "kind": 3,
+      "line": 539,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 23744,
+      "kind": 3,
+      "line": 532,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 26594,
+      "kind": 3,
+      "line": 633,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 32223,
+      "kind": 3,
+      "line": 809,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 33518,
+      "kind": 3,
+      "line": 837,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25771,
+      "kind": 3,
+      "line": 672,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 63387,
+      "kind": 3,
+      "line": 1511,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 30039,
+      "kind": 3,
+      "line": 759,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 28102,
+      "kind": 3,
+      "line": 721,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 29471,
+      "kind": 3,
+      "line": 748,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 23607,
+      "kind": 3,
+      "line": 528,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 71711,
+      "kind": 3,
+      "line": 1671,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 43427,
+      "kind": 3,
+      "line": 928,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 15577,
+      "kind": 3,
+      "line": 332,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 45676,
+      "kind": 3,
+      "line": 970,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 8485,
+      "kind": 3,
+      "line": 176,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 45390,
+      "kind": 3,
+      "line": 964,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 37626,
+      "kind": 3,
+      "line": 825,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 46750,
+      "kind": 3,
+      "line": 989,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 73525,
+      "kind": 3,
+      "line": 1709,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 2127,
+      "kind": 3,
+      "line": 52,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10457,
+      "kind": 3,
+      "line": 278,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 30359,
+      "kind": 3,
+      "line": 764,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 2989,
+      "kind": 3,
+      "line": 72,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 12407,
+      "kind": 3,
+      "line": 271,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 23844,
+      "kind": 3,
+      "line": 473,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 1667,
+      "kind": 3,
+      "line": 34,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 2908,
+      "kind": 3,
+      "line": 70,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 11891,
+      "kind": 3,
+      "line": 261,
+      "count": 1
+    },
+    {
+      "file": "backend/native_assets.goose",
+      "offset": 24514,
+      "kind": 3,
+      "line": 179,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 17927,
+      "kind": 3,
+      "line": 374,
+      "count": 1
+    },
+    {
+      "file": "support/pooled_buffer.goose",
+      "offset": 1489,
+      "kind": 3,
+      "line": 15,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 18261,
+      "kind": 3,
+      "line": 381,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 15457,
+      "kind": 3,
+      "line": 338,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 12182,
+      "kind": 3,
+      "line": 270,
+      "count": 1
+    },
+    {
+      "file": "check/scalar_ops.goose",
+      "offset": 1817,
+      "kind": 3,
+      "line": 45,
+      "count": 1
+    },
+    {
+      "file": "check/scalar_ops.goose",
+      "offset": 1021,
+      "kind": 3,
+      "line": 24,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 5825,
+      "kind": 3,
+      "line": 135,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 19724,
+      "kind": 3,
+      "line": 411,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 52756,
+      "kind": 3,
+      "line": 1002,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 6945,
+      "kind": 3,
+      "line": 162,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 45665,
+      "kind": 3,
+      "line": 1043,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 5114,
+      "kind": 3,
+      "line": 119,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 4361,
+      "kind": 3,
+      "line": 101,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 12364,
+      "kind": 3,
+      "line": 275,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 12604,
+      "kind": 3,
+      "line": 277,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 1813,
+      "kind": 3,
+      "line": 39,
+      "count": 1
+    },
+    {
+      "file": "direct/function_staging.goose",
+      "offset": 43497,
+      "kind": 3,
+      "line": 781,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 68683,
+      "kind": 3,
+      "line": 1618,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 12998,
+      "kind": 3,
+      "line": 288,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 81040,
+      "kind": 3,
+      "line": 1890,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 106887,
+      "kind": 3,
+      "line": 2138,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 81582,
+      "kind": 3,
+      "line": 1898,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 958,
+      "kind": 3,
+      "line": 21,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 352,
+      "kind": 3,
+      "line": 8,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 29837,
+      "kind": 3,
+      "line": 640,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 4366,
+      "kind": 3,
+      "line": 85,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 3164,
+      "kind": 3,
+      "line": 68,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 4113,
+      "kind": 3,
+      "line": 82,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 12728,
+      "kind": 3,
+      "line": 281,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 16310,
+      "kind": 3,
+      "line": 352,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 51621,
+      "kind": 3,
+      "line": 1074,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 29007,
+      "kind": 3,
+      "line": 624,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 7699,
+      "kind": 3,
+      "line": 223,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 7291,
+      "kind": 3,
+      "line": 215,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 7092,
+      "kind": 3,
+      "line": 210,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 15224,
+      "kind": 3,
+      "line": 327,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 36336,
+      "kind": 3,
+      "line": 796,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 9065,
+      "kind": 3,
+      "line": 250,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 9880,
+      "kind": 3,
+      "line": 268,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 52968,
+      "kind": 3,
+      "line": 1101,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 3533,
+      "kind": 3,
+      "line": 74,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 17163,
+      "kind": 3,
+      "line": 381,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 10279,
+      "kind": 3,
+      "line": 278,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 6683,
+      "kind": 3,
+      "line": 203,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 30278,
+      "kind": 3,
+      "line": 654,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 78856,
+      "kind": 3,
+      "line": 1836,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 76915,
+      "kind": 3,
+      "line": 1781,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 77180,
+      "kind": 3,
+      "line": 1790,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 31118,
+      "kind": 3,
+      "line": 679,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 30729,
+      "kind": 3,
+      "line": 665,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 30938,
+      "kind": 3,
+      "line": 673,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 16903,
+      "kind": 3,
+      "line": 477,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 3036,
+      "kind": 3,
+      "line": 75,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 9456,
+      "kind": 3,
+      "line": 259,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 10432,
+      "kind": 3,
+      "line": 283,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 10190,
+      "kind": 3,
+      "line": 279,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7133,
+      "kind": 3,
+      "line": 199,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7666,
+      "kind": 3,
+      "line": 212,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7305,
+      "kind": 3,
+      "line": 205,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7216,
+      "kind": 3,
+      "line": 204,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7832,
+      "kind": 3,
+      "line": 214,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7587,
+      "kind": 3,
+      "line": 211,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7429,
+      "kind": 3,
+      "line": 209,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 8667,
+      "kind": 3,
+      "line": 236,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 8121,
+      "kind": 3,
+      "line": 223,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 8930,
+      "kind": 3,
+      "line": 245,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 9468,
+      "kind": 3,
+      "line": 261,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7749,
+      "kind": 3,
+      "line": 213,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 9581,
+      "kind": 3,
+      "line": 265,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 9289,
+      "kind": 3,
+      "line": 255,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 13238,
+      "kind": 3,
+      "line": 364,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 10656,
+      "kind": 3,
+      "line": 288,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7958,
+      "kind": 3,
+      "line": 218,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 7508,
+      "kind": 3,
+      "line": 210,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 10977,
+      "kind": 3,
+      "line": 298,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 8378,
+      "kind": 3,
+      "line": 229,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 9040,
+      "kind": 3,
+      "line": 249,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 11861,
+      "kind": 3,
+      "line": 322,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 12459,
+      "kind": 3,
+      "line": 341,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 11346,
+      "kind": 3,
+      "line": 308,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 9121,
+      "kind": 3,
+      "line": 250,
+      "count": 1
+    },
+    {
+      "file": "direct/runtime.goose",
+      "offset": 9315,
+      "kind": 3,
+      "line": 256,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 78461,
+      "kind": 3,
+      "line": 1827,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 13338,
+      "kind": 3,
+      "line": 272,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10250,
+      "kind": 3,
+      "line": 273,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 43758,
+      "kind": 3,
+      "line": 926,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 23695,
+      "kind": 3,
+      "line": 571,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 13118,
+      "kind": 3,
+      "line": 348,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 12882,
+      "kind": 3,
+      "line": 340,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 47566,
+      "kind": 3,
+      "line": 1005,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 59570,
+      "kind": 3,
+      "line": 1223,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 24832,
+      "kind": 3,
+      "line": 554,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 26539,
+      "kind": 3,
+      "line": 580,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 25859,
+      "kind": 3,
+      "line": 570,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 27600,
+      "kind": 3,
+      "line": 599,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 54255,
+      "kind": 3,
+      "line": 1129,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 56521,
+      "kind": 3,
+      "line": 1172,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 50138,
+      "kind": 3,
+      "line": 1053,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 50351,
+      "kind": 3,
+      "line": 1056,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 51390,
+      "kind": 3,
+      "line": 1071,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 49663,
+      "kind": 3,
+      "line": 1041,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 76592,
+      "kind": 3,
+      "line": 1773,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 34101,
+      "kind": 3,
+      "line": 744,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 64293,
+      "kind": 3,
+      "line": 1532,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 37847,
+      "kind": 3,
+      "line": 710,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 844,
+      "kind": 3,
+      "line": 18,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 1130,
+      "kind": 3,
+      "line": 24,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 49334,
+      "kind": 3,
+      "line": 1039,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 48850,
+      "kind": 3,
+      "line": 1028,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 2407,
+      "kind": 3,
+      "line": 56,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 2105,
+      "kind": 3,
+      "line": 45,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 2000,
+      "kind": 3,
+      "line": 39,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 8642,
+      "kind": 3,
+      "line": 186,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 37486,
+      "kind": 3,
+      "line": 706,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 1560,
+      "kind": 3,
+      "line": 41,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 18482,
+      "kind": 3,
+      "line": 414,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 16838,
+      "kind": 3,
+      "line": 369,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 24974,
+      "kind": 3,
+      "line": 604,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 14644,
+      "kind": 3,
+      "line": 360,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 9957,
+      "kind": 3,
+      "line": 219,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 8270,
+      "kind": 3,
+      "line": 178,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 12732,
+      "kind": 3,
+      "line": 312,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 15354,
+      "kind": 3,
+      "line": 376,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 11565,
+      "kind": 3,
+      "line": 276,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 13391,
+      "kind": 3,
+      "line": 354,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 14039,
+      "kind": 3,
+      "line": 369,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10050,
+      "kind": 3,
+      "line": 270,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 14317,
+      "kind": 3,
+      "line": 378,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 13672,
+      "kind": 3,
+      "line": 363,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 21851,
+      "kind": 3,
+      "line": 542,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10794,
+      "kind": 3,
+      "line": 289,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10909,
+      "kind": 3,
+      "line": 294,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 11083,
+      "kind": 3,
+      "line": 257,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 3182,
+      "kind": 3,
+      "line": 71,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 12553,
+      "kind": 3,
+      "line": 273,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 64489,
+      "kind": 3,
+      "line": 1535,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 65490,
+      "kind": 3,
+      "line": 1558,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 37310,
+      "kind": 3,
+      "line": 914,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 27024,
+      "kind": 3,
+      "line": 698,
+      "count": 1
+    },
+    {
+      "file": "support/zigmap.goose",
+      "offset": 1514,
+      "kind": 3,
+      "line": 35,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 37106,
+      "kind": 3,
+      "line": 910,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 31707,
+      "kind": 3,
+      "line": 800,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 74606,
+      "kind": 3,
+      "line": 1731,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 74704,
+      "kind": 3,
+      "line": 1732,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 75810,
+      "kind": 3,
+      "line": 1759,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 55181,
+      "kind": 3,
+      "line": 1047,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 64041,
+      "kind": 3,
+      "line": 1525,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 18620,
+      "kind": 3,
+      "line": 416,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 4052,
+      "kind": 3,
+      "line": 83,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 1139,
+      "kind": 3,
+      "line": 19,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 811,
+      "kind": 3,
+      "line": 16,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 529,
+      "kind": 3,
+      "line": 13,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 1554,
+      "kind": 3,
+      "line": 31,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 13880,
+      "kind": 3,
+      "line": 284,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 347,
+      "kind": 3,
+      "line": 10,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 53627,
+      "kind": 3,
+      "line": 1022,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 30154,
+      "kind": 3,
+      "line": 760,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 22360,
+      "kind": 3,
+      "line": 463,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 219,
+      "kind": 3,
+      "line": 7,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 1335,
+      "kind": 3,
+      "line": 22,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 16137,
+      "kind": 3,
+      "line": 347,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 11160,
+      "kind": 3,
+      "line": 238,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 79921,
+      "kind": 3,
+      "line": 1576,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 70244,
+      "kind": 3,
+      "line": 1407,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 68517,
+      "kind": 3,
+      "line": 1369,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 96669,
+      "kind": 3,
+      "line": 1967,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 15824,
+      "kind": 3,
+      "line": 392,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 21968,
+      "kind": 3,
+      "line": 547,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 22199,
+      "kind": 3,
+      "line": 551,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 15403,
+      "kind": 3,
+      "line": 399,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 17535,
+      "kind": 3,
+      "line": 436,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 137915,
+      "kind": 3,
+      "line": 2962,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 18522,
+      "kind": 3,
+      "line": 469,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 138626,
+      "kind": 3,
+      "line": 2978,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 19012,
+      "kind": 3,
+      "line": 484,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 19399,
+      "kind": 3,
+      "line": 494,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 19789,
+      "kind": 3,
+      "line": 504,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 10540,
+      "kind": 3,
+      "line": 236,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 15750,
+      "kind": 3,
+      "line": 408,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 11907,
+      "kind": 3,
+      "line": 317,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 4370,
+      "kind": 3,
+      "line": 99,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 16208,
+      "kind": 3,
+      "line": 414,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 42867,
+      "kind": 3,
+      "line": 932,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 10449,
+      "kind": 3,
+      "line": 231,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 25121,
+      "kind": 3,
+      "line": 661,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 7531,
+      "kind": 3,
+      "line": 157,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 31746,
+      "kind": 3,
+      "line": 695,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 50962,
+      "kind": 3,
+      "line": 1130,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 14113,
+      "kind": 3,
+      "line": 346,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 388479,
+      "kind": 3,
+      "line": 8385,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 382504,
+      "kind": 3,
+      "line": 8271,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 381466,
+      "kind": 3,
+      "line": 8249,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10116,
+      "kind": 3,
+      "line": 271,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 381189,
+      "kind": 3,
+      "line": 8239,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 10183,
+      "kind": 3,
+      "line": 272,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 385279,
+      "kind": 3,
+      "line": 8325,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 16740,
+      "kind": 3,
+      "line": 410,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 16828,
+      "kind": 3,
+      "line": 428,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 20467,
+      "kind": 3,
+      "line": 519,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 69604,
+      "kind": 3,
+      "line": 1514,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 58629,
+      "kind": 3,
+      "line": 1300,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 41163,
+      "kind": 3,
+      "line": 889,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 68602,
+      "kind": 3,
+      "line": 1488,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 6360,
+      "kind": 3,
+      "line": 140,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 5603,
+      "kind": 3,
+      "line": 124,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 50588,
+      "kind": 3,
+      "line": 1067,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 22538,
+      "kind": 3,
+      "line": 424,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 51425,
+      "kind": 3,
+      "line": 1086,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 41010,
+      "kind": 3,
+      "line": 777,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 13917,
+      "kind": 3,
+      "line": 274,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 30731,
+      "kind": 3,
+      "line": 774,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 53987,
+      "kind": 3,
+      "line": 1202,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 59328,
+      "kind": 3,
+      "line": 1312,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 15003,
+      "kind": 3,
+      "line": 393,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 14650,
+      "kind": 3,
+      "line": 384,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 18123,
+      "kind": 3,
+      "line": 407,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 12036,
+      "kind": 3,
+      "line": 250,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 53234,
+      "kind": 3,
+      "line": 1014,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 87033,
+      "kind": 3,
+      "line": 1743,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 85648,
+      "kind": 3,
+      "line": 1706,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 80584,
+      "kind": 3,
+      "line": 1589,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 29985,
+      "kind": 3,
+      "line": 701,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 43107,
+      "kind": 3,
+      "line": 1033,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 42877,
+      "kind": 3,
+      "line": 1029,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 50109,
+      "kind": 3,
+      "line": 1207,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 49639,
+      "kind": 3,
+      "line": 1195,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 48898,
+      "kind": 3,
+      "line": 1175,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 43531,
+      "kind": 3,
+      "line": 1043,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 43242,
+      "kind": 3,
+      "line": 1036,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 49873,
+      "kind": 3,
+      "line": 1201,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 41865,
+      "kind": 3,
+      "line": 1008,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 59696,
+      "kind": 3,
+      "line": 1321,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 20847,
+      "kind": 3,
+      "line": 469,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 20527,
+      "kind": 3,
+      "line": 463,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 78781,
+      "kind": 3,
+      "line": 1561,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 78412,
+      "kind": 3,
+      "line": 1555,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 14446,
+      "kind": 3,
+      "line": 294,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 10380,
+      "kind": 3,
+      "line": 230,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 2188,
+      "kind": 3,
+      "line": 41,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 9277,
+      "kind": 3,
+      "line": 250,
+      "count": 1
+    },
+    {
+      "file": "direct/function_values.goose",
+      "offset": 26105,
+      "kind": 3,
+      "line": 552,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 2117,
+      "kind": 3,
+      "line": 61,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 407,
+      "kind": 3,
+      "line": 12,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 137445,
+      "kind": 3,
+      "line": 2950,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 1590,
+      "kind": 3,
+      "line": 47,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 29354,
+      "kind": 3,
+      "line": 651,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 29628,
+      "kind": 3,
+      "line": 658,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 20899,
+      "kind": 3,
+      "line": 547,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 177340,
+      "kind": 3,
+      "line": 3806,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 8896,
+      "kind": 3,
+      "line": 265,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 47534,
+      "kind": 3,
+      "line": 1050,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 33293,
+      "kind": 3,
+      "line": 832,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 197581,
+      "kind": 3,
+      "line": 4242,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 197002,
+      "kind": 3,
+      "line": 4230,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 32007,
+      "kind": 3,
+      "line": 749,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 31509,
+      "kind": 3,
+      "line": 736,
+      "count": 1
+    },
+    {
+      "file": "support/zigmap.goose",
+      "offset": 3708,
+      "kind": 3,
+      "line": 87,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 68002,
+      "kind": 3,
+      "line": 1358,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 68324,
+      "kind": 3,
+      "line": 1365,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 39196,
+      "kind": 3,
+      "line": 825,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 41049,
+      "kind": 3,
+      "line": 859,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 30543,
+      "kind": 3,
+      "line": 626,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 2444,
+      "kind": 3,
+      "line": 67,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 740,
+      "kind": 3,
+      "line": 25,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 416,
+      "kind": 3,
+      "line": 14,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 1687,
+      "kind": 3,
+      "line": 53,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 1473,
+      "kind": 3,
+      "line": 46,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 19263,
+      "kind": 3,
+      "line": 434,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 8091,
+      "kind": 3,
+      "line": 178,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 31667,
+      "kind": 3,
+      "line": 645,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 17165,
+      "kind": 3,
+      "line": 368,
+      "count": 1
+    },
+    {
+      "file": "check/wire_schema.goose",
+      "offset": 37105,
+      "kind": 3,
+      "line": 978,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 16477,
+      "kind": 3,
+      "line": 357,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 107362,
+      "kind": 3,
+      "line": 2151,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 20370,
+      "kind": 3,
+      "line": 500,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 9137,
+      "kind": 3,
+      "line": 226,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 248596,
+      "kind": 3,
+      "line": 5437,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 5544,
+      "kind": 3,
+      "line": 143,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 4481,
+      "kind": 3,
+      "line": 113,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 4031,
+      "kind": 3,
+      "line": 103,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 208369,
+      "kind": 3,
+      "line": 4496,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 14749,
+      "kind": 3,
+      "line": 374,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 11291,
+      "kind": 3,
+      "line": 278,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 297012,
+      "kind": 3,
+      "line": 6451,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 12509,
+      "kind": 3,
+      "line": 315,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 15765,
+      "kind": 3,
+      "line": 337,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 63390,
+      "kind": 3,
+      "line": 1262,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 12075,
+      "kind": 3,
+      "line": 304,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 231,
+      "kind": 3,
+      "line": 7,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 43376,
+      "kind": 3,
+      "line": 983,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 37952,
+      "kind": 3,
+      "line": 880,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 37586,
+      "kind": 3,
+      "line": 871,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 35931,
+      "kind": 3,
+      "line": 830,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 21507,
+      "kind": 3,
+      "line": 563,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 8741,
+      "kind": 3,
+      "line": 231,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 35144,
+      "kind": 3,
+      "line": 815,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 27227,
+      "kind": 3,
+      "line": 649,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 31277,
+      "kind": 3,
+      "line": 731,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 30218,
+      "kind": 3,
+      "line": 708,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 33371,
+      "kind": 3,
+      "line": 777,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 30659,
+      "kind": 3,
+      "line": 716,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 77326,
+      "kind": 3,
+      "line": 1795,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 44753,
+      "kind": 3,
+      "line": 1012,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 3969,
+      "kind": 3,
+      "line": 87,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 381770,
+      "kind": 3,
+      "line": 8256,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 20728,
+      "kind": 3,
+      "line": 465,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 37369,
+      "kind": 3,
+      "line": 818,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 14157,
+      "kind": 3,
+      "line": 281,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 3263,
+      "kind": 3,
+      "line": 75,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 37755,
+      "kind": 3,
+      "line": 922,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 49710,
+      "kind": 3,
+      "line": 1127,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 46076,
+      "kind": 3,
+      "line": 1059,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 45871,
+      "kind": 3,
+      "line": 1052,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 14402,
+      "kind": 3,
+      "line": 322,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 55568,
+      "kind": 3,
+      "line": 1231,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 56769,
+      "kind": 3,
+      "line": 1259,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 38439,
+      "kind": 3,
+      "line": 939,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 66966,
+      "kind": 3,
+      "line": 1335,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 67451,
+      "kind": 3,
+      "line": 1346,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 43784,
+      "kind": 3,
+      "line": 901,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 59884,
+      "kind": 3,
+      "line": 1191,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 61475,
+      "kind": 3,
+      "line": 1225,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 60389,
+      "kind": 3,
+      "line": 1200,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 62525,
+      "kind": 3,
+      "line": 1247,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 59740,
+      "kind": 3,
+      "line": 1411,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 52028,
+      "kind": 3,
+      "line": 1249,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 52615,
+      "kind": 3,
+      "line": 1264,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 52334,
+      "kind": 3,
+      "line": 1256,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 52162,
+      "kind": 3,
+      "line": 1252,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 61291,
+      "kind": 3,
+      "line": 1453,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 42679,
+      "kind": 3,
+      "line": 1025,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 62184,
+      "kind": 3,
+      "line": 1476,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 50344,
+      "kind": 3,
+      "line": 1213,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 208525,
+      "kind": 3,
+      "line": 4501,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 209201,
+      "kind": 3,
+      "line": 4521,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 9447,
+      "kind": 3,
+      "line": 256,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 20302,
+      "kind": 3,
+      "line": 515,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 60161,
+      "kind": 3,
+      "line": 1331,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 15730,
+      "kind": 3,
+      "line": 312,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 20654,
+      "kind": 3,
+      "line": 526,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 22968,
+      "kind": 3,
+      "line": 432,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 27521,
+      "kind": 3,
+      "line": 519,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 27801,
+      "kind": 3,
+      "line": 526,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 28945,
+      "kind": 3,
+      "line": 548,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 31421,
+      "kind": 3,
+      "line": 592,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 35509,
+      "kind": 3,
+      "line": 671,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 49807,
+      "kind": 3,
+      "line": 940,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 43690,
+      "kind": 3,
+      "line": 831,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 42945,
+      "kind": 3,
+      "line": 816,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 55008,
+      "kind": 3,
+      "line": 1044,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 50781,
+      "kind": 3,
+      "line": 958,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 43465,
+      "kind": 3,
+      "line": 827,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 101688,
+      "kind": 3,
+      "line": 2213,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 63283,
+      "kind": 3,
+      "line": 1395,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 79936,
+      "kind": 3,
+      "line": 1725,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 74002,
+      "kind": 3,
+      "line": 1607,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 69110,
+      "kind": 3,
+      "line": 1502,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 66967,
+      "kind": 3,
+      "line": 1452,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 69717,
+      "kind": 3,
+      "line": 1513,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 2976,
+      "kind": 3,
+      "line": 87,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 2863,
+      "kind": 3,
+      "line": 82,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 2781,
+      "kind": 3,
+      "line": 78,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 5230,
+      "kind": 3,
+      "line": 151,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 5055,
+      "kind": 3,
+      "line": 147,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 4751,
+      "kind": 3,
+      "line": 139,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 129629,
+      "kind": 3,
+      "line": 2744,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 16506,
+      "kind": 3,
+      "line": 421,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 121813,
+      "kind": 3,
+      "line": 2600,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 128396,
+      "kind": 3,
+      "line": 2724,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 127077,
+      "kind": 3,
+      "line": 2702,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 63032,
+      "kind": 3,
+      "line": 1390,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 62898,
+      "kind": 3,
+      "line": 1494,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 398248,
+      "kind": 3,
+      "line": 8611,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 397408,
+      "kind": 3,
+      "line": 8586,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 352353,
+      "kind": 3,
+      "line": 7671,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 178605,
+      "kind": 3,
+      "line": 3835,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 177692,
+      "kind": 3,
+      "line": 3818,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 171203,
+      "kind": 3,
+      "line": 3677,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 164084,
+      "kind": 3,
+      "line": 3515,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 163943,
+      "kind": 3,
+      "line": 3511,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 171749,
+      "kind": 3,
+      "line": 3693,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 169000,
+      "kind": 3,
+      "line": 3622,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 168023,
+      "kind": 3,
+      "line": 3602,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 164249,
+      "kind": 3,
+      "line": 3520,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 132142,
+      "kind": 3,
+      "line": 2795,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 130148,
+      "kind": 3,
+      "line": 2757,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 129830,
+      "kind": 3,
+      "line": 2751,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 214748,
+      "kind": 3,
+      "line": 4642,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 210378,
+      "kind": 3,
+      "line": 4549,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 191071,
+      "kind": 3,
+      "line": 4117,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 189030,
+      "kind": 3,
+      "line": 4079,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 140854,
+      "kind": 3,
+      "line": 3025,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 153475,
+      "kind": 3,
+      "line": 3299,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 146630,
+      "kind": 3,
+      "line": 3160,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 146489,
+      "kind": 3,
+      "line": 3156,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 148039,
+      "kind": 3,
+      "line": 3196,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 146859,
+      "kind": 3,
+      "line": 3168,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 147140,
+      "kind": 3,
+      "line": 3177,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 160935,
+      "kind": 3,
+      "line": 3453,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 161617,
+      "kind": 3,
+      "line": 3467,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 135206,
+      "kind": 3,
+      "line": 2879,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 139099,
+      "kind": 3,
+      "line": 2990,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 204463,
+      "kind": 3,
+      "line": 4403,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 204274,
+      "kind": 3,
+      "line": 4397,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 317441,
+      "kind": 3,
+      "line": 6932,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 296595,
+      "kind": 3,
+      "line": 6442,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 297998,
+      "kind": 3,
+      "line": 6480,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 297638,
+      "kind": 3,
+      "line": 6465,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 296126,
+      "kind": 3,
+      "line": 6432,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 7548,
+      "kind": 3,
+      "line": 227,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 305909,
+      "kind": 3,
+      "line": 6661,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 306892,
+      "kind": 3,
+      "line": 6695,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 306346,
+      "kind": 3,
+      "line": 6677,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 83510,
+      "kind": 3,
+      "line": 1807,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 83248,
+      "kind": 3,
+      "line": 1802,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 197241,
+      "kind": 3,
+      "line": 4756,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 187686,
+      "kind": 3,
+      "line": 4526,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 188820,
+      "kind": 3,
+      "line": 4549,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 192797,
+      "kind": 3,
+      "line": 4656,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 189535,
+      "kind": 3,
+      "line": 4565,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 191569,
+      "kind": 3,
+      "line": 4626,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 190720,
+      "kind": 3,
+      "line": 4604,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 195516,
+      "kind": 3,
+      "line": 4710,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 88974,
+      "kind": 3,
+      "line": 2031,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 14667,
+      "kind": 3,
+      "line": 400,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 14117,
+      "kind": 3,
+      "line": 390,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 9296,
+      "kind": 3,
+      "line": 273,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 8009,
+      "kind": 3,
+      "line": 242,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 26276,
+      "kind": 3,
+      "line": 673,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 7776,
+      "kind": 3,
+      "line": 235,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 17922,
+      "kind": 3,
+      "line": 475,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 22237,
+      "kind": 3,
+      "line": 581,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 19381,
+      "kind": 3,
+      "line": 512,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 20588,
+      "kind": 3,
+      "line": 541,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 16060,
+      "kind": 3,
+      "line": 434,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 8493,
+      "kind": 3,
+      "line": 256,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 8262,
+      "kind": 3,
+      "line": 250,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 52513,
+      "kind": 3,
+      "line": 1213,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 11844,
+      "kind": 3,
+      "line": 334,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 2657,
+      "kind": 3,
+      "line": 63,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 73167,
+      "kind": 3,
+      "line": 1599,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 55553,
+      "kind": 3,
+      "line": 1272,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 44748,
+      "kind": 3,
+      "line": 1034,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 39274,
+      "kind": 3,
+      "line": 921,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 51624,
+      "kind": 3,
+      "line": 1196,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 54302,
+      "kind": 3,
+      "line": 1251,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 49287,
+      "kind": 3,
+      "line": 1146,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 48749,
+      "kind": 3,
+      "line": 1130,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 3863,
+      "kind": 3,
+      "line": 115,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 177821,
+      "kind": 3,
+      "line": 4266,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 216781,
+      "kind": 3,
+      "line": 4693,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 115180,
+      "kind": 3,
+      "line": 2750,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 138107,
+      "kind": 3,
+      "line": 3322,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 132674,
+      "kind": 3,
+      "line": 3193,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 133869,
+      "kind": 3,
+      "line": 3216,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 3508,
+      "kind": 3,
+      "line": 107,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 3309,
+      "kind": 3,
+      "line": 100,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 135550,
+      "kind": 3,
+      "line": 3256,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 149500,
+      "kind": 3,
+      "line": 3588,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 148328,
+      "kind": 3,
+      "line": 3562,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 255290,
+      "kind": 3,
+      "line": 5600,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 220055,
+      "kind": 3,
+      "line": 4764,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 215798,
+      "kind": 3,
+      "line": 4672,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 215558,
+      "kind": 3,
+      "line": 4666,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 218176,
+      "kind": 3,
+      "line": 4725,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 219417,
+      "kind": 3,
+      "line": 4751,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 287880,
+      "kind": 3,
+      "line": 6223,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 255855,
+      "kind": 3,
+      "line": 5608,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 242176,
+      "kind": 3,
+      "line": 5305,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 233531,
+      "kind": 3,
+      "line": 5137,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 232761,
+      "kind": 3,
+      "line": 5115,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 284738,
+      "kind": 3,
+      "line": 6154,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 244977,
+      "kind": 3,
+      "line": 5361,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 18756,
+      "kind": 3,
+      "line": 478,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 343738,
+      "kind": 3,
+      "line": 7481,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 392291,
+      "kind": 3,
+      "line": 8480,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 391386,
+      "kind": 3,
+      "line": 8456,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 77873,
+      "kind": 3,
+      "line": 1808,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 3101,
+      "kind": 3,
+      "line": 77,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 264589,
+      "kind": 3,
+      "line": 5807,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 248986,
+      "kind": 3,
+      "line": 5448,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 263934,
+      "kind": 3,
+      "line": 5791,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 250522,
+      "kind": 3,
+      "line": 5488,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 242978,
+      "kind": 3,
+      "line": 5320,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 248352,
+      "kind": 3,
+      "line": 5430,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 254894,
+      "kind": 3,
+      "line": 5588,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 253253,
+      "kind": 3,
+      "line": 5549,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 85730,
+      "kind": 3,
+      "line": 1968,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 87721,
+      "kind": 3,
+      "line": 2005,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 46245,
+      "kind": 3,
+      "line": 941,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 46387,
+      "kind": 3,
+      "line": 944,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 47905,
+      "kind": 3,
+      "line": 974,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 52761,
+      "kind": 3,
+      "line": 1067,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 50311,
+      "kind": 3,
+      "line": 1018,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 58233,
+      "kind": 3,
+      "line": 1204,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 9215,
+      "kind": 3,
+      "line": 193,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 12510,
+      "kind": 3,
+      "line": 257,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 12854,
+      "kind": 3,
+      "line": 263,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 1406,
+      "kind": 3,
+      "line": 30,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 16898,
+      "kind": 3,
+      "line": 326,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 2593,
+      "kind": 3,
+      "line": 57,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 10437,
+      "kind": 3,
+      "line": 203,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 13610,
+      "kind": 3,
+      "line": 255,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 19063,
+      "kind": 3,
+      "line": 364,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 20734,
+      "kind": 3,
+      "line": 395,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 23862,
+      "kind": 3,
+      "line": 578,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 25862,
+      "kind": 3,
+      "line": 620,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 8996,
+      "kind": 3,
+      "line": 239,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 56460,
+      "kind": 3,
+      "line": 1255,
+      "count": 1
+    },
+    {
+      "file": "direct/function_storage.goose",
+      "offset": 59747,
+      "kind": 3,
+      "line": 1319,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 276,
+      "kind": 3,
+      "line": 7,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 6510,
+      "kind": 3,
+      "line": 135,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 3644,
+      "kind": 3,
+      "line": 80,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 1679,
+      "kind": 3,
+      "line": 36,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 2603,
+      "kind": 3,
+      "line": 54,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 89896,
+      "kind": 3,
+      "line": 2045,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 20286,
+      "kind": 3,
+      "line": 485,
+      "count": 1
+    },
+    {
+      "file": "check/core.goose",
+      "offset": 20460,
+      "kind": 3,
+      "line": 488,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 91119,
+      "kind": 3,
+      "line": 2066,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 2118,
+      "kind": 3,
+      "line": 56,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 2746,
+      "kind": 3,
+      "line": 66,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 10462,
+      "kind": 3,
+      "line": 210,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 14792,
+      "kind": 3,
+      "line": 294,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 3651,
+      "kind": 3,
+      "line": 81,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 394705,
+      "kind": 3,
+      "line": 8530,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 407404,
+      "kind": 3,
+      "line": 8809,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 405319,
+      "kind": 3,
+      "line": 8767,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 399722,
+      "kind": 3,
+      "line": 8644,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 401712,
+      "kind": 3,
+      "line": 8684,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 74449,
+      "kind": 3,
+      "line": 1629,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 4367,
+      "kind": 3,
+      "line": 127,
+      "count": 1
+    },
+    {
+      "file": "direct/function_spark.goose",
+      "offset": 3127,
+      "kind": 3,
+      "line": 93,
+      "count": 1
+    },
+    {
+      "file": "direct/function_control.goose",
+      "offset": 415089,
+      "kind": 3,
+      "line": 8997,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 82881,
+      "kind": 3,
+      "line": 1921,
+      "count": 1
+    },
+    {
+      "file": "direct/function_data.goose",
+      "offset": 33495,
+      "kind": 3,
+      "line": 631,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 8709,
+      "kind": 3,
+      "line": 235,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 25412,
+      "kind": 3,
+      "line": 634,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 24532,
+      "kind": 3,
+      "line": 612,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 25254,
+      "kind": 3,
+      "line": 632,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 5152,
+      "kind": 3,
+      "line": 135,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 3869,
+      "kind": 3,
+      "line": 95,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 982,
+      "kind": 3,
+      "line": 18,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 26711,
+      "kind": 3,
+      "line": 583,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 47325,
+      "kind": 3,
+      "line": 1003,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 25412,
+      "kind": 3,
+      "line": 541,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 18848,
+      "kind": 3,
+      "line": 389,
+      "count": 1
+    },
+    {
+      "file": "direct/function_calls.goose",
+      "offset": 14581,
+      "kind": 3,
+      "line": 295,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 2073,
+      "kind": 3,
+      "line": 51,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 21795,
+      "kind": 3,
+      "line": 546,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 3271,
+      "kind": 3,
+      "line": 83,
+      "count": 1
+    },
+    {
+      "file": "direct/function_effects.goose",
+      "offset": 292,
+      "kind": 3,
+      "line": 8,
+      "count": 1
+    },
+    {
+      "file": "direct/function.goose",
+      "offset": 26230,
+      "kind": 3,
+      "line": 681,
+      "count": 1
+    },
+    {
+      "file": "direct/relocations.goose",
+      "offset": 888,
+      "kind": 3,
+      "line": 21,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 11160,
+      "kind": 3,
+      "line": 242,
+      "count": 1
+    },
+    {
+      "file": "direct/types.goose",
+      "offset": 9166,
+      "kind": 3,
+      "line": 193,
+      "count": 1
+    },
+    {
+      "file": "direct/direct.goose",
+      "offset": 6530,
+      "kind": 3,
+      "line": 121,
+      "count": 1
+    },
+    {
+      "file": "direct/direct.goose",
+      "offset": 11669,
+      "kind": 3,
+      "line": 230,
+      "count": 1
+    },
+    {
+      "file": "direct/direct.goose",
+      "offset": 13711,
+      "kind": 3,
+      "line": 266,
+      "count": 1
+    },
+    {
+      "file": "direct/direct.goose",
+      "offset": 13378,
+      "kind": 3,
+      "line": 258,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 25906,
+      "kind": 3,
+      "line": 644,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 23987,
+      "kind": 3,
+      "line": 592,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 24239,
+      "kind": 3,
+      "line": 602,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 25152,
+      "kind": 3,
+      "line": 628,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 8620,
+      "kind": 3,
+      "line": 241,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 31531,
+      "kind": 3,
+      "line": 780,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 26817,
+      "kind": 3,
+      "line": 663,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 7705,
+      "kind": 3,
+      "line": 216,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 21327,
+      "kind": 3,
+      "line": 533,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 36651,
+      "kind": 3,
+      "line": 883,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 9678,
+      "kind": 3,
+      "line": 264,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 27290,
+      "kind": 3,
+      "line": 682,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 28442,
+      "kind": 3,
+      "line": 716,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 39488,
+      "kind": 3,
+      "line": 828,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 952,
+      "kind": 3,
+      "line": 25,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 35900,
+      "kind": 3,
+      "line": 731,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 37824,
+      "kind": 3,
+      "line": 782,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 18404,
+      "kind": 3,
+      "line": 469,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 11437,
+      "kind": 3,
+      "line": 323,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 2592,
+      "kind": 3,
+      "line": 65,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 15162,
+      "kind": 3,
+      "line": 409,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 12375,
+      "kind": 3,
+      "line": 354,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 7044,
+      "kind": 3,
+      "line": 205,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 6913,
+      "kind": 3,
+      "line": 200,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 9422,
+      "kind": 3,
+      "line": 265,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 8907,
+      "kind": 3,
+      "line": 247,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 10085,
+      "kind": 3,
+      "line": 285,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 10541,
+      "kind": 3,
+      "line": 299,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 36369,
+      "kind": 3,
+      "line": 740,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 3626,
+      "kind": 3,
+      "line": 92,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 2849,
+      "kind": 3,
+      "line": 73,
+      "count": 1
+    },
+    {
+      "file": "direct/function_persist.goose",
+      "offset": 2166,
+      "kind": 3,
+      "line": 54,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 37296,
+      "kind": 3,
+      "line": 769,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 37170,
+      "kind": 3,
+      "line": 763,
+      "count": 1
+    },
+    {
+      "file": "direct/writer.goose",
+      "offset": 10027,
+      "kind": 3,
+      "line": 273,
+      "count": 1
+    },
+    {
+      "file": "direct/function_kernels.goose",
+      "offset": 63168,
+      "kind": 3,
+      "line": 1312,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 71569,
+      "kind": 3,
+      "line": 1433,
+      "count": 1
+    },
+    {
+      "file": "direct/direct.goose",
+      "offset": 5724,
+      "kind": 3,
+      "line": 101,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 30408,
+      "kind": 3,
+      "line": 752,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 31076,
+      "kind": 3,
+      "line": 769,
+      "count": 1
+    },
+    {
+      "file": "direct/emit.goose",
+      "offset": 21892,
+      "kind": 3,
+      "line": 494,
+      "count": 1
+    },
+    {
+      "file": "direct/function_entry.goose",
+      "offset": 27529,
+      "kind": 3,
+      "line": 691,
+      "count": 1
+    },
+    {
+      "file": "direct/direct.goose",
+      "offset": 3818,
+      "kind": 3,
+      "line": 75,
+      "count": 1
+    },
+    {
+      "file": "reuse/body_image.goose",
+      "offset": 3659,
+      "kind": 3,
+      "line": 87,
+      "count": 1
+    },
+    {
+      "file": "reuse/body_image.goose",
+      "offset": 1145,
+      "kind": 3,
+      "line": 35,
+      "count": 1
+    }
+  ]
+}
