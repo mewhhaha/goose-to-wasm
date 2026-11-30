@@ -1,0 +1,342 @@
+{
+  "affected_functions": [
+    {
+      "id": 362578,
+      "kind": 3,
+      "token": 628619,
+      "type_id": 7895,
+      "symbol": 4823,
+      "origin": -1,
+      "text": "deinit",
+      "line": 169,
+      "path": "src/reuse/project.goose"
+    },
+    {
+      "id": 1014644,
+      "kind": 3,
+      "token": 1717919,
+      "type_id": 14353,
+      "symbol": 9377,
+      "origin": -1,
+      "text": "cause",
+      "line": 59,
+      "path": "src/reuse/editor_completion.goose"
+    },
+    {
+      "id": 1020760,
+      "kind": 3,
+      "token": 1728358,
+      "type_id": 14236,
+      "symbol": 9279,
+      "origin": -1,
+      "text": "state",
+      "line": 70,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1020779,
+      "kind": 3,
+      "token": 1728389,
+      "type_id": 14238,
+      "symbol": 9280,
+      "origin": -1,
+      "text": "options",
+      "line": 71,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1020854,
+      "kind": 3,
+      "token": 1728518,
+      "type_id": 14243,
+      "symbol": 9283,
+      "origin": -1,
+      "text": "initWithSources",
+      "line": 76,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1020982,
+      "kind": 3,
+      "token": 1728740,
+      "type_id": 14246,
+      "symbol": 9285,
+      "origin": -1,
+      "text": "destroy",
+      "line": 78,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1021135,
+      "kind": 3,
+      "token": 1728987,
+      "type_id": 14247,
+      "symbol": 9286,
+      "origin": -1,
+      "text": "deinit",
+      "line": 79,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1023302,
+      "kind": 3,
+      "token": 1732721,
+      "type_id": 14285,
+      "symbol": 9314,
+      "origin": -1,
+      "text": "cause",
+      "line": 168,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1037136,
+      "kind": 3,
+      "token": 1756741,
+      "type_id": 14581,
+      "symbol": 9569,
+      "origin": -1,
+      "text": "complete",
+      "line": 26,
+      "path": "src/reuse/zig_project_server_completion.goose"
+    },
+    {
+      "id": 1469969,
+      "kind": 3,
+      "token": 1723466,
+      "type_id": 35066,
+      "symbol": 102753,
+      "origin": 1017987,
+      "text": "query",
+      "line": 166,
+      "path": "src/reuse/editor_completion.goose"
+    },
+    {
+      "id": 1472507,
+      "kind": 3,
+      "token": 636233,
+      "type_id": 35113,
+      "symbol": 102921,
+      "origin": 366995,
+      "text": "loadWithInputs",
+      "line": 541,
+      "path": "src/reuse/project.goose"
+    },
+    {
+      "id": 1472665,
+      "kind": 3,
+      "token": 635896,
+      "type_id": 35114,
+      "symbol": 102927,
+      "origin": 366816,
+      "text": "withLoader",
+      "line": 526,
+      "path": "src/reuse/project.goose"
+    }
+  ],
+  "example_affected_nodes": [
+    {
+      "id": 362591,
+      "kind": 17,
+      "token": 628639,
+      "type_id": 23184,
+      "symbol": 4817,
+      "origin": -1,
+      "text": "projects",
+      "line": 170,
+      "path": "src/reuse/project.goose"
+    },
+    {
+      "id": 362596,
+      "kind": 22,
+      "token": 628640,
+      "type_id": 366,
+      "symbol": -1,
+      "origin": -1,
+      "text": "[",
+      "line": 170,
+      "path": "src/reuse/project.goose"
+    },
+    {
+      "id": 362597,
+      "kind": 21,
+      "token": 628648,
+      "type_id": 9,
+      "symbol": 362151,
+      "origin": -1,
+      "text": "owner",
+      "line": 170,
+      "path": "src/reuse/project.goose"
+    },
+    {
+      "id": 1014657,
+      "kind": 20,
+      "token": 1717943,
+      "type_id": 12,
+      "symbol": 9314,
+      "origin": -1,
+      "text": "cause",
+      "line": 59,
+      "path": "src/reuse/editor_completion.goose"
+    },
+    {
+      "id": 1020771,
+      "kind": 17,
+      "token": 1728378,
+      "type_id": 23240,
+      "symbol": 9276,
+      "origin": -1,
+      "text": "states",
+      "line": 70,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1020776,
+      "kind": 18,
+      "token": 1728379,
+      "type_id": 14235,
+      "symbol": -1,
+      "origin": -1,
+      "text": "[",
+      "line": 70,
+      "path": "src/reuse/revision_inputs.goose"
+    },
+    {
+      "id": 1020787,
+      "kind": 18,
+      "token": 1728403,
+      "type_id": 711,
+      "symbol": -1,
+      "origin": -1,
+      "text": "state",
+      "line": 71,
+      "path": "src/reuse/revision_inputs.goose"
+    }
+  ],
+  "roots": [
+    {
+      "symbol": 789,
+      "definition": {
+        "id": 67301,
+        "kind": 10,
+        "token": 125138,
+        "type_id": 48,
+        "symbol": 789,
+        "origin": -1,
+        "text": "inactive",
+        "line": 40,
+        "path": "src/parse/symbols.goose"
+      },
+      "owner": null
+    },
+    {
+      "symbol": 3116,
+      "definition": {
+        "id": 440844,
+        "kind": 10,
+        "token": 759681,
+        "type_id": 1312,
+        "symbol": 3116,
+        "origin": -1,
+        "text": "owned_u32",
+        "line": 20,
+        "path": "src/reuse/project_check_owners.goose"
+      },
+      "owner": null
+    },
+    {
+      "symbol": 4765,
+      "definition": {
+        "id": 360453,
+        "kind": 10,
+        "token": 624705,
+        "type_id": 1305,
+        "symbol": 4765,
+        "origin": -1,
+        "text": "owned_source",
+        "line": 67,
+        "path": "src/reuse/project.goose"
+      },
+      "owner": null
+    },
+    {
+      "symbol": 9252,
+      "definition": {
+        "id": 1019870,
+        "kind": 10,
+        "token": 1726733,
+        "type_id": 1305,
+        "symbol": 9252,
+        "origin": -1,
+        "text": "bytes_pool",
+        "line": 28,
+        "path": "src/reuse/revision_inputs.goose"
+      },
+      "owner": null
+    },
+    {
+      "symbol": 9253,
+      "definition": {
+        "id": 1019876,
+        "kind": 10,
+        "token": 1726748,
+        "type_id": 23236,
+        "symbol": 9253,
+        "origin": -1,
+        "text": "aliases_pool",
+        "line": 29,
+        "path": "src/reuse/revision_inputs.goose"
+      },
+      "owner": null
+    },
+    {
+      "symbol": 39514,
+      "definition": {
+        "id": 1020803,
+        "kind": 4,
+        "token": 1728433,
+        "type_id": 357,
+        "symbol": 39514,
+        "origin": -1,
+        "text": "options",
+        "line": 73,
+        "path": "src/reuse/revision_inputs.goose"
+      },
+      "owner": {
+        "id": 1020802,
+        "kind": 3,
+        "token": 1728431,
+        "type_id": 14241,
+        "symbol": 9282,
+        "origin": -1,
+        "text": "init",
+        "line": 73,
+        "path": "src/reuse/revision_inputs.goose"
+      }
+    },
+    {
+      "symbol": 53349,
+      "definition": {
+        "id": 1073469,
+        "kind": 10,
+        "token": 24569,
+        "type_id": 12,
+        "symbol": 53349,
+        "origin": -1,
+        "text": "snapshot",
+        "line": 8,
+        "path": "src/support/option.goose"
+      },
+      "owner": {
+        "id": 1073465,
+        "kind": 3,
+        "token": 24558,
+        "type_id": 23614,
+        "symbol": 53346,
+        "origin": 14122,
+        "text": "some",
+        "line": 7,
+        "path": "src/support/option.goose"
+      }
+    }
+  ]
+}

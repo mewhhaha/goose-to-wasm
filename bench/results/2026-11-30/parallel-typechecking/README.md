@@ -289,3 +289,9 @@ installs `initOpen` and `complete` from one worker in one compile,
 displacing 2,043 serial body entries with matching ordered state.
 Sharing the first packet's append data reduces packing time. The
 second packet still arrives 51.1 ms after demand in paired cold runs.
+
+The [independent checkpoint experiment](independent-checkpoints/README.md)
+runs `complete` beside `initOpen` on a second worker. Matching earlier
+allocations and supplying ordered root inputs preserve the checked
+state on frozen Blot2. Separating the workers removes the late second
+packet from the critical path in the first two-worker comparison.
