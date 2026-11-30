@@ -275,3 +275,11 @@ The earliest launch has about 91 ms of such work in the concurrent
 trace. Two inner calls install with matching checked IR, Wasm64, and warnings
 at one, four, and eight jobs. Their effect state still differs from
 the ordered checker, and the paired cold timings remain slower.
+
+The [worker checkpoint experiment](worker-checkpoint/README.md)
+publishes the result of `initOpen` from inside the `run` worker.
+Two launches preserve every audited table and checked node.
+Replaying the accepted identities also yields an exact `complete`
+checkpoint. The original standalone call is about as cheap as the shared
+installation at the join. Coordinator page faults add about 18 ms
+before demand, and the cold speedup remains open.
