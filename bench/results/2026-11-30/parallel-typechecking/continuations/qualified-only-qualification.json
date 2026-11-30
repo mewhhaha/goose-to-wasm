@@ -1,0 +1,170 @@
+{
+ "schema": "goose-qualification-v1",
+ "started": "2026-11-30T12:09:53+0100",
+ "head": "f2217a318439ec86586574bc893a6fa4b2766e18",
+ "dirty": true,
+ "since": "origin/main",
+ "units_pass": false,
+ "stages": [
+  {
+   "stage": "bootstrap",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/.venv/bin/python",
+    "scripts/bootstrap.py",
+    "--verify",
+    "--build-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/bootstrap",
+    "--cache-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/qualify-cache/bootstrap"
+   ],
+   "exit": 0,
+   "seconds": 48.4,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/bootstrap.log"
+  },
+  {
+   "stage": "conformance",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "gcc",
+    "--known-gaps",
+    "tests/conformance/known-gaps.json",
+    "--native-cache",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/qualify-cache/native",
+    "--output-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/conformance",
+    "--jobs",
+    "10"
+   ],
+   "exit": 0,
+   "seconds": 32.5,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/conformance.log",
+   "summary": "{'selected': 10801, 'passed': 10790, 'failed': 11}",
+   "gaps": "{'open_gaps': 11, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 3302, 'cache_hits': 3238}"
+  },
+  {
+   "stage": "native-checks",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/.venv/bin/python",
+    "native/tests/check.py",
+    "--output",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/native"
+   ],
+   "exit": 0,
+   "seconds": 15.3,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/native-checks.log",
+   "summary": "54 steps ok"
+  },
+  {
+   "stage": "conformance-memory64",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "gcc",
+    "--known-gaps",
+    "tests/conformance/known-gaps-memory64.json",
+    "--native-cache",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/qualify-cache/native",
+    "--output-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/conformance-memory64",
+    "--jobs",
+    "5",
+    "--targets",
+    "wasm-direct",
+    "--wasm-memory64"
+   ],
+   "exit": 0,
+   "seconds": 31.6,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/conformance-memory64.log",
+   "summary": "{'selected': 4779, 'passed': 4771, 'failed': 8}",
+   "gaps": "{'open_gaps': 8, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+  },
+  {
+   "stage": "equivalence",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/.venv/bin/python",
+    "tests/output_equivalence.py",
+    "--baseline",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/combined/bin/goosew",
+    "--candidate",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/bootstrap/bin/goosew",
+    "--output-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/equivalence",
+    "--selfhost",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/frozen/selfhost",
+    "--jobs",
+    "5"
+   ],
+   "exit": 0,
+   "seconds": 33.9,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/equivalence.log",
+   "summary": "{\"compared\": 10061, \"differing\": 0, \"seconds\": {\"baseline\": 80.733, \"candidate\": 79.067}}",
+   "differing": []
+  },
+  {
+   "stage": "unit-tests",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/.venv/bin/python",
+    "-m",
+    "unittest",
+    "--durations",
+    "10",
+    "tests.test_conformance_runner",
+    "tests.test_bootstrap_optimization",
+    "tests.test_native_units",
+    "tests.test_driver_outputs",
+    "tests.test_cli_outputs",
+    "tests.test_root_struct_backends",
+    "tests.test_slice_pool_backends",
+    "tests.test_loop_ordinals",
+    "tests.test_dynamic_remainder",
+    "tests.test_descending_while",
+    "tests.test_zero_stores",
+    "tests.test_owner_view_host",
+    "tests.test_ordinary_owner_modes",
+    "tests.test_aggregate_print",
+    "tests.test_while_unroll",
+    "tests.test_fixed_memory_frames",
+    "tests.test_holder_walks",
+    "tests.test_data_segments",
+    "tests.test_fixed_memory_ops",
+    "tests.test_diagnostics",
+    "tests.test_wtime_host",
+    "tests.test_web_stdlib",
+    "tests.test_incremental_cache"
+   ],
+   "exit": 0,
+   "seconds": 85.2,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/qualification/unit-tests.log"
+  }
+ ],
+ "bootstrap": {
+  "fixed_point": true,
+  "generated_c_sha256": "3c66ec894bd248d8be203c8e576f9d942409a1c3f19592b31db6401fe6f2f476",
+  "next_generation_c_sha256": "3c66ec894bd248d8be203c8e576f9d942409a1c3f19592b31db6401fe6f2f476",
+  "third_generation_c_sha256": null,
+  "executable_sha256": "d3d31a88106e9103b5a313d668ddd03f7f820aee11a93f1994e15d86a753cae9",
+  "profile_used": false,
+  "cached": {
+   "build-seed": true,
+   "build-goose": false
+  }
+ },
+ "seconds": 133.6,
+ "status": "passed",
+ "failed": []
+}

@@ -1,0 +1,173 @@
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -8714,0 +8715 @@
++let CHECK_BODY_SUSPENDED: i64 = 5;
+@@ -8787,0 +8789,2 @@
++    continuations: CheckBodyContinuations&? = null,
++    continuation: CheckBodyContinuation&? = null,
+@@ -8794,0 +8798 @@
++    resumed: bool = false,
+@@ -8809,0 +8814,10 @@
++
++// The worker leaves completed statements in its exclusive node window.
++// Only the next statement, the live lexical state and its call binding
++// have to cross the dispatch boundary.
++struct CheckBodyContinuation {
++    statement: i64 = -1, name: i64 = -1, target: i64 = -1,
++    state: CheckBodyState = CheckBodyState {},
++    last_step: i64 = -1, seen_call: bool = false,
++}
++struct CheckBodyContinuations { items: CheckBodyContinuation[:] }
+@@ -8844 +8857,0 @@
+-    out.relocs[at].bits = bits as i32;
+@@ -8850 +8863,3 @@
+-    out.scratch[index] = (bits | (patch.flags & CHECK_BODY_NONCONSTANT)) as i32;
++    let entry = (bits | (patch.flags & CHECK_BODY_NONCONSTANT)) as i32;
++    out.scratch[index] = entry;
++    out.relocs[at].bits = entry;
+@@ -9025,0 +9041,15 @@
++// The first resumable cut is before a root statement whose immediate value
++// is a qualified call. Nested expressions still use the regular fallback.
++fn check_body_boundary(ctx: const CheckBatchCtx&, out: const CheckBatchOut&, statement: i64) -> i64 {
++    let n: const Node& = ctx.nodes[statement];
++    let call = if n.kind == N_VARIABLE { n.right as i64 }
++               else if n.kind == N_RETURN { n.first as i64 } else { statement };
++    if !check_body_patchable(out, call) { return -1; }
++    let expr: const Node& = ctx.nodes[call];
++    if expr.kind != N_CALL || expr.third >= 0 || expr.last != -1 || !check_body_patchable(out, expr.left) { return -1; }
++    let name: const Node& = ctx.nodes[expr.left];
++    if name.kind != N_NAME || name.aux <= 1 || name.integer < 0 || name.integer > name.token ||
++       name.first >= 0 || name.left >= 0 || (name.flags & F_HAS_EXTRA) != 0 || !check_body_pristine(name) { return -1; }
++    return expr.left;
++}
++
+@@ -9029,4 +9059,3 @@
+-    let saved = state.scope; let locals = state.local_count;
+-    state.scope = check_body_event(out, CHECK_BODY_SCOPE, node, saved);
+-    if state.scope < 0 { return -1; }
+-    patch.scope = state.scope as i32;
++    var saved = state.scope; var locals = state.local_count;
++    let checkpoint = out.continuation;
++    let root = node == out.base;
+@@ -9033,0 +9063,11 @@
++    if root && checkpoint && checkpoint.statement >= 0 {
++        // The original root scope is event zero. Local declaration scopes
++        // created in the prefix remain active in the restored state.
++        patch.scope = 0;
++        saved = -1; locals = 0;
++        child = checkpoint.statement as i32;
++    } else {
++        state.scope = check_body_event(out, CHECK_BODY_SCOPE, node, saved);
++        if state.scope < 0 { return -1; }
++        patch.scope = state.scope as i32;
++    }
+@@ -9035,0 +9076,9 @@
++        if root && checkpoint && checkpoint.statement < 0 {
++            let name = check_body_boundary(ctx, out, child);
++            if name >= 0 {
++                checkpoint.statement = child; checkpoint.name = name;
++                checkpoint.state = state;
++                checkpoint.last_step = out.last_step; checkpoint.seen_call = out.seen_call;
++                return -1;
++            }
++        }
+@@ -9064,2 +9113,7 @@
+-    if name.kind != N_NAME || !check_body_simple_name(name) { return -1; }
+-    let symbol = check_body_name(ctx, out, state, name.token, S_FUNCTION);
++    if name.kind != N_NAME { return -1; }
++    var symbol = -1;
++    if check_body_simple_name(name) { symbol = check_body_name(ctx, out, state, name.token, S_FUNCTION); }
++    else {
++        let checkpoint = out.continuation;
++        if checkpoint && checkpoint.name == n.left { symbol = checkpoint.target; }
++    }
+@@ -9567 +9621,2 @@
+-        if item.status == CHECK_BODY_PENDING { continue; }
++        let resuming = ctx.mode == 5;
++        if resuming && item.status != CHECK_BODY_SUSPENDED || !resuming && item.status == CHECK_BODY_PENDING { continue; }
+@@ -9573,0 +9629,15 @@
++        let continuations = bucket.continuations;
++        if continuations { work.continuation .= continuations.items[i]; }
++        let checkpoint = work.continuation;
++        if resuming && checkpoint {
++            state = checkpoint.state;
++            // check_body_expr will enter the outer block once again.
++            state.depth = 0;
++            work.reloc_count = item.reloc_count; work.event_count = item.event_count;
++            work.first_step = item.first_step; work.last_step = checkpoint.last_step;
++            work.scope_count = item.scope_count; work.local_count = item.local_count;
++            work.installable = item.installable; work.seen_call = checkpoint.seen_call;
++            for reloc in work.relocs[..work.reloc_count] {
++                scratch[(reloc.bits as i64) & CHECK_BODY_OFFSET_MASK] = reloc.bits;
++            }
++        }
+@@ -9575 +9645,4 @@
+-        if check_body_expr(ctx, work, state, item.base, TYPE_VOID) < 0 || state.reachable && result != TYPE_VOID {
++        let checked = check_body_expr(ctx, work, state, item.base, TYPE_VOID) >= 0 &&
++            (!state.reachable || result == TYPE_VOID);
++        let suspended = !resuming && checkpoint && checkpoint.statement >= 0;
++        if !checked && !suspended {
+@@ -9576,0 +9650 @@
++            item.status = CHECK_BODY_FALLBACK; item.reloc_count = 0;
+@@ -9583 +9657,2 @@
+-        item.status = CHECK_BODY_PENDING;
++        item.resumed = checked && resuming;
++        item.status = if suspended { CHECK_BODY_SUSPENDED } else { CHECK_BODY_PENDING };
+@@ -9861,0 +9937,30 @@
++// Workers only ask for a name. Discovering or checking its callee here could
++// change specialization and diagnostic order. The existing commit DFS still
++// determines which fully checked call events can be published.
++fn check_body_resolve_continuations(p: Program&, c: Checker&, checkpoints: CheckBodyContinuation[:], stats: bool) -> bool {
++    let saved = c.scope;
++    var suspended = 0; var resolved = 0; var retained = 0;
++    for i in 0..checkpoints.len {
++        let item: const CheckBodyBatch& = c.batch_out[i];
++        if item.status != CHECK_BODY_SUSPENDED { continue; }
++        suspended += 1;
++        let row: CheckBodyContinuation& = checkpoints[i];
++        c.scope = p.nodes[item.function_node].scope;
++        let symbol = check_lookup_name(p, c, row.name, S_FUNCTION);
++        if symbol < 0 {
++            check_body_discard(p, c, i); continue;
++        }
++        row.target = symbol;
++        resolved += 1; retained += item.reloc_count;
++    }
++    c.scope = saved;
++    if stats {
++        var line: u8[>..] = [];
++        line.append("body continuations suspended="); line.format(suspended);
++        line.append(" resolved="); line.format(resolved);
++        line.append(" retained-nodes="); line.format(retained);
++        line.push(10); write_stderr(line);
++    }
++    return resolved > 0;
++}
++
+@@ -9923,0 +10029,5 @@
++    option.clear();
++    let resume_calls = env("GOOSE_CHECK_CALL_CONTINUATIONS", option) && same_bytes(option, "1");
++    var checkpoints: CheckBodyContinuation[>..] = [];
++    if resume_calls { checkpoints.resize(candidates.len, CheckBodyContinuation {}); }
++    var continuations = CheckBodyContinuations { items: checkpoints[..] };
+@@ -9934,2 +10044,3 @@
+-    }
+-    let ctx = CheckBatchCtx { program: p, elem_bad: values[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
++        if resume_calls { outputs[i].continuations .= continuations; }
++    }
++    var ctx = CheckBatchCtx { program: p, elem_bad: values[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
+@@ -9942,0 +10054,4 @@
++    if resume_calls && check_body_resolve_continuations(p, c, checkpoints[..], env("GOOSE_CHECK_BATCH_STATS", option)) {
++        ctx.mode = 5;
++        gp_check_dispatch(p.jobs, ctx, outputs[..]);
++    }
+@@ -10252,0 +10368,9 @@
++    var resumed = 0; var resumed_committed = 0;
++    for row in c.batch_out {
++        if row.resumed {
++            resumed += 1;
++            if row.status == CHECK_BODY_COMMITTED { resumed_committed += 1; }
++        }
++    }
++    line.append(" resumed="); line.format(resumed);
++    line.append(" resumed-committed="); line.format(resumed_committed);

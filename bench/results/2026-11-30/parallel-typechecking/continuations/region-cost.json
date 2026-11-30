@@ -1,0 +1,320 @@
+{
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/continuations/region-cost/goosew",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "--jobs",
+    "8",
+    "-O0"
+  ],
+  "compiler_sha256": "41880d2fa2970345d0f6d7fee38db12063b31a3a77f9c19aaa310cae925691a1",
+  "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+  "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+  "phases": [
+    "body_between_calls",
+    "receiver_and_arguments",
+    "overload_and_specialization",
+    "defaults_and_effects"
+  ],
+  "summary": {
+    "body_between_calls": {
+      "intervals": 82891,
+      "owners": 7876,
+      "summed_ms": 93.761779,
+      "median_us": 0.48,
+      "p95_us": 3.48,
+      "p99_us": 7.52,
+      "above_50us_ms": 14.874568,
+      "top_100_owners_ms": 25.430231
+    },
+    "receiver_and_arguments": {
+      "intervals": 92981,
+      "owners": 7005,
+      "summed_ms": 35.604862,
+      "median_us": 0.2,
+      "p95_us": 1.24,
+      "p99_us": 2.46,
+      "above_50us_ms": 1.220183,
+      "top_100_owners_ms": 9.663713
+    },
+    "overload_and_specialization": {
+      "intervals": 99754,
+      "owners": 6866,
+      "summed_ms": 70.843056,
+      "median_us": 0.21,
+      "p95_us": 2.5,
+      "p99_us": 9.68,
+      "above_50us_ms": 6.4328,
+      "top_100_owners_ms": 25.043023
+    },
+    "defaults_and_effects": {
+      "intervals": 69059,
+      "owners": 6584,
+      "summed_ms": 33.716296,
+      "median_us": 0.26,
+      "p95_us": 0.94,
+      "p99_us": 3.26,
+      "above_50us_ms": 3.368358,
+      "top_100_owners_ms": 10.203897
+    }
+  },
+  "rounds": [
+    {
+      "phases": {
+        "body_between_calls": {
+          "intervals": 82891,
+          "owners": 7876,
+          "summed_ms": 99.057191,
+          "median_us": 0.52,
+          "p95_us": 3.67,
+          "p99_us": 8.01,
+          "above_50us_ms": 15.559994,
+          "top_100_owners_ms": 26.322104
+        },
+        "receiver_and_arguments": {
+          "intervals": 92981,
+          "owners": 7005,
+          "summed_ms": 37.103878,
+          "median_us": 0.21,
+          "p95_us": 1.29,
+          "p99_us": 2.62,
+          "above_50us_ms": 1.220183,
+          "top_100_owners_ms": 9.890122
+        },
+        "overload_and_specialization": {
+          "intervals": 99754,
+          "owners": 6866,
+          "summed_ms": 75.938852,
+          "median_us": 0.22,
+          "p95_us": 2.63,
+          "p99_us": 10.83,
+          "above_50us_ms": 7.02532,
+          "top_100_owners_ms": 26.833874
+        },
+        "defaults_and_effects": {
+          "intervals": 69059,
+          "owners": 6584,
+          "summed_ms": 35.261859,
+          "median_us": 0.27,
+          "p95_us": 0.99,
+          "p99_us": 3.459,
+          "above_50us_ms": 3.575704,
+          "top_100_owners_ms": 10.528622
+        }
+      },
+      "typecheck_minus_lifetime_ms": 320.558483,
+      "body_and_argument_costs_per_owner": [
+        {
+          "minimum_us": 0,
+          "owners": 7876,
+          "summed_ms": 136.161069
+        },
+        {
+          "minimum_us": 10,
+          "owners": 2722,
+          "summed_ms": 113.920001
+        },
+        {
+          "minimum_us": 25,
+          "owners": 1124,
+          "summed_ms": 89.186821
+        },
+        {
+          "minimum_us": 50,
+          "owners": 498,
+          "summed_ms": 67.247976
+        },
+        {
+          "minimum_us": 100,
+          "owners": 200,
+          "summed_ms": 46.547608
+        },
+        {
+          "minimum_us": 250,
+          "owners": 45,
+          "summed_ms": 24.05707
+        },
+        {
+          "minimum_us": 1000,
+          "owners": 6,
+          "summed_ms": 7.852791
+        }
+      ]
+    },
+    {
+      "phases": {
+        "body_between_calls": {
+          "intervals": 82891,
+          "owners": 7876,
+          "summed_ms": 93.761779,
+          "median_us": 0.48,
+          "p95_us": 3.48,
+          "p99_us": 7.51,
+          "above_50us_ms": 14.874568,
+          "top_100_owners_ms": 25.430231
+        },
+        "receiver_and_arguments": {
+          "intervals": 92981,
+          "owners": 7005,
+          "summed_ms": 35.604862,
+          "median_us": 0.2,
+          "p95_us": 1.24,
+          "p99_us": 2.46,
+          "above_50us_ms": 1.223312,
+          "top_100_owners_ms": 9.663713
+        },
+        "overload_and_specialization": {
+          "intervals": 99754,
+          "owners": 6866,
+          "summed_ms": 70.843056,
+          "median_us": 0.21,
+          "p95_us": 2.5,
+          "p99_us": 9.49,
+          "above_50us_ms": 6.4328,
+          "top_100_owners_ms": 24.770154
+        },
+        "defaults_and_effects": {
+          "intervals": 69059,
+          "owners": 6584,
+          "summed_ms": 33.716296,
+          "median_us": 0.26,
+          "p95_us": 0.94,
+          "p99_us": 3.26,
+          "above_50us_ms": 3.368358,
+          "top_100_owners_ms": 10.203897
+        }
+      },
+      "typecheck_minus_lifetime_ms": 303.258489,
+      "body_and_argument_costs_per_owner": [
+        {
+          "minimum_us": 0,
+          "owners": 7876,
+          "summed_ms": 129.366641
+        },
+        {
+          "minimum_us": 10,
+          "owners": 2612,
+          "summed_ms": 107.30193
+        },
+        {
+          "minimum_us": 25,
+          "owners": 1069,
+          "summed_ms": 83.883236
+        },
+        {
+          "minimum_us": 50,
+          "owners": 466,
+          "summed_ms": 62.965686
+        },
+        {
+          "minimum_us": 100,
+          "owners": 182,
+          "summed_ms": 43.224566
+        },
+        {
+          "minimum_us": 250,
+          "owners": 37,
+          "summed_ms": 21.601403
+        },
+        {
+          "minimum_us": 1000,
+          "owners": 6,
+          "summed_ms": 7.791583
+        }
+      ]
+    },
+    {
+      "phases": {
+        "body_between_calls": {
+          "intervals": 82891,
+          "owners": 7876,
+          "summed_ms": 93.577656,
+          "median_us": 0.48,
+          "p95_us": 3.43,
+          "p99_us": 7.52,
+          "above_50us_ms": 14.729869,
+          "top_100_owners_ms": 25.364311
+        },
+        "receiver_and_arguments": {
+          "intervals": 92981,
+          "owners": 7005,
+          "summed_ms": 34.927324,
+          "median_us": 0.2,
+          "p95_us": 1.21,
+          "p99_us": 2.41,
+          "above_50us_ms": 1.074413,
+          "top_100_owners_ms": 9.442259
+        },
+        "overload_and_specialization": {
+          "intervals": 99754,
+          "owners": 6866,
+          "summed_ms": 69.240247,
+          "median_us": 0.21,
+          "p95_us": 2.4,
+          "p99_us": 9.68,
+          "above_50us_ms": 6.309214,
+          "top_100_owners_ms": 25.043023
+        },
+        "defaults_and_effects": {
+          "intervals": 69059,
+          "owners": 6584,
+          "summed_ms": 32.904729,
+          "median_us": 0.26,
+          "p95_us": 0.91,
+          "p99_us": 3.09,
+          "above_50us_ms": 3.16506,
+          "top_100_owners_ms": 9.744235
+        }
+      },
+      "typecheck_minus_lifetime_ms": 297.855973,
+      "body_and_argument_costs_per_owner": [
+        {
+          "minimum_us": 0,
+          "owners": 7876,
+          "summed_ms": 128.50498
+        },
+        {
+          "minimum_us": 10,
+          "owners": 2629,
+          "summed_ms": 106.827782
+        },
+        {
+          "minimum_us": 25,
+          "owners": 1048,
+          "summed_ms": 82.904691
+        },
+        {
+          "minimum_us": 50,
+          "owners": 470,
+          "summed_ms": 62.843565
+        },
+        {
+          "minimum_us": 100,
+          "owners": 186,
+          "summed_ms": 43.206598
+        },
+        {
+          "minimum_us": 250,
+          "owners": 40,
+          "summed_ms": 21.994978
+        },
+        {
+          "minimum_us": 1000,
+          "owners": 6,
+          "summed_ms": 7.364334
+        }
+      ]
+    }
+  ],
+  "raw_sample_round": 2
+}

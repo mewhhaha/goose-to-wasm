@@ -138,3 +138,7 @@ gain. The continuation scheduler was designed and remains unimplemented.
 The [chunking follow-up](chunking/README.md) measured coarse, fine, and
 weighted buckets. The current worker passes have about 0.12 ms of
 scheduling headroom at their measured bucket costs.
+
+The [continuation follow-up](continuations/README.md) preserved completed
+statements across nested qualified calls and committed three resumed
+Blot2 bodies. The same follow-up measured the remaining serial regions.

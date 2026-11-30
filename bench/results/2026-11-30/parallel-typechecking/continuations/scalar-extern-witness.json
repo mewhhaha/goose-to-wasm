@@ -1,0 +1,632 @@
+{
+  "binary": "b68a28fda2f0dcd6361fe62f7aa7f123d96d07fb51e789af0ad401067071b144",
+  "rows": [
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "db6e06bff43713a982f44ed3ab0462b6de09aa112ab12cbf2c1e2d48898a99bf",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "db6e06bff43713a982f44ed3ab0462b6de09aa112ab12cbf2c1e2d48898a99bf",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "db6e06bff43713a982f44ed3ab0462b6de09aa112ab12cbf2c1e2d48898a99bf",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "db6e06bff43713a982f44ed3ab0462b6de09aa112ab12cbf2c1e2d48898a99bf",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "efdb5450eea57cd5dd286ffd7c0b38a6310d9e2973ca52805205dbe5a725ec5c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "efdb5450eea57cd5dd286ffd7c0b38a6310d9e2973ca52805205dbe5a725ec5c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=75 unavailable-callee=1 captured-nodes=1292 retained-nodes=1275",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=6 resumed=75 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "efdb5450eea57cd5dd286ffd7c0b38a6310d9e2973ca52805205dbe5a725ec5c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=3 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "efdb5450eea57cd5dd286ffd7c0b38a6310d9e2973ca52805205dbe5a725ec5c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=75 unavailable-callee=1 captured-nodes=1292 retained-nodes=1275",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=6 resumed=75 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "42920bdd73808391e9a143b2495067528c5e1091be20d1c9a906137a1c4a9e79",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "42920bdd73808391e9a143b2495067528c5e1091be20d1c9a906137a1c4a9e79",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "42920bdd73808391e9a143b2495067528c5e1091be20d1c9a906137a1c4a9e79",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "42920bdd73808391e9a143b2495067528c5e1091be20d1c9a906137a1c4a9e79",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=76 resumed-committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "dde88b9059f606436d3821ff6c460948fe32a5b186029e0ccf975df6634fb9e8",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "dde88b9059f606436d3821ff6c460948fe32a5b186029e0ccf975df6634fb9e8",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=5 resumed=76 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "dde88b9059f606436d3821ff6c460948fe32a5b186029e0ccf975df6634fb9e8",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "dde88b9059f606436d3821ff6c460948fe32a5b186029e0ccf975df6634fb9e8",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=5 resumed=76 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=5 resumed=76 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=76 unavailable-callee=0 captured-nodes=1292 retained-nodes=1292",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=5 resumed=76 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "aa66ccb90f1eb2b36a2fd3b4bc5d027978c160c55479b0245bb8d47c251995e3",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "aa66ccb90f1eb2b36a2fd3b4bc5d027978c160c55479b0245bb8d47c251995e3",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=75 unavailable-callee=1 captured-nodes=1292 retained-nodes=1275",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=6 resumed=75 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "aa66ccb90f1eb2b36a2fd3b4bc5d027978c160c55479b0245bb8d47c251995e3",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=3 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "aa66ccb90f1eb2b36a2fd3b4bc5d027978c160c55479b0245bb8d47c251995e3",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=75 unavailable-callee=1 captured-nodes=1292 retained-nodes=1275",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=6 resumed=75 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "c645f4f28ceea329f4538aad7ba32c2078ef642866a900500773542b72ea2c96",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "c645f4f28ceea329f4538aad7ba32c2078ef642866a900500773542b72ea2c96",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=75 unavailable-callee=0 captured-nodes=1292 retained-nodes=1275",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=5 resumed=75 resumed-committed=3 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "c645f4f28ceea329f4538aad7ba32c2078ef642866a900500773542b72ea2c96",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "c645f4f28ceea329f4538aad7ba32c2078ef642866a900500773542b72ea2c96",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=76 resolved=75 unavailable-callee=0 captured-nodes=1292 retained-nodes=1275",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=5 resumed=75 resumed-committed=3 field-site-hits=0"
+      ]
+    }
+  ]
+}
