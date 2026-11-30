@@ -204,6 +204,11 @@ pure checking by roughly 12–13 ms. Repeating the frontend in the worker
 adds 16 ms to coordinator parsing at eight jobs and eight physical cores.
 Worker scheduling changes leave the cold result open.
 
+[Worker-side page copies](worker-pages/README.md) keep the single parse
+and let the completing worker prepare its own hot arrays in 5.4 ms.
+The packet reaches the coordinator about 15 ms early. Coordinator
+page faults and join work still leave the cold result open.
+
 ## Reproduce
 
 Generate the C through [the independent checkpoints](../independent-checkpoints/README.md#reproduce),
