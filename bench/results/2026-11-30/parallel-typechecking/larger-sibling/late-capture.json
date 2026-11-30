@@ -1,0 +1,909 @@
+{
+  "pair": "9721:9854:660668",
+  "tables": {
+    "Program.text": {
+      "width": 1,
+      "lengths": [
+        7531732,
+        7543802,
+        7538733,
+        7544945
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Program.sources": {
+      "width": 65,
+      "lengths": [
+        172,
+        172,
+        172,
+        172
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Program.tokens": {
+      "width": 32,
+      "lengths": [
+        1765913,
+        1766505,
+        1766229,
+        1766584
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Program.nodes": {
+      "width": 64,
+      "lengths": [
+        1256254,
+        1293056,
+        1306077,
+        1341126
+      ],
+      "worker_prefix_writes": 189296,
+      "predecessor_prefix_writes": 60863,
+      "shared_prefix_writes": 875,
+      "shared_different_raw_rows": 767
+    },
+    "Program.types": {
+      "width": 173,
+      "lengths": [
+        28513,
+        30642,
+        29951,
+        32056
+      ],
+      "worker_prefix_writes": 193,
+      "predecessor_prefix_writes": 45,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Program.node_extra_slots": {
+      "width": 4,
+      "lengths": [
+        2048,
+        2048,
+        4096,
+        4096
+      ],
+      "worker_prefix_writes": 34,
+      "predecessor_prefix_writes": 568,
+      "shared_prefix_writes": 4,
+      "shared_different_raw_rows": 4
+    },
+    "Program.node_extra_direct": {
+      "width": 4,
+      "lengths": [
+        2079298,
+        2079298,
+        2079298,
+        2079298
+      ],
+      "worker_prefix_writes": 8529,
+      "predecessor_prefix_writes": 4742,
+      "shared_prefix_writes": 69,
+      "shared_different_raw_rows": 69
+    },
+    "Program.node_extras": {
+      "width": 32,
+      "lengths": [
+        20152,
+        28715,
+        25054,
+        33550
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Program.symbols": {
+      "width": 112,
+      "lengths": [
+        77184,
+        87222,
+        82238,
+        92210
+      ],
+      "worker_prefix_writes": 10,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Program.type_properties": {
+      "width": 1,
+      "lengths": [
+        228003,
+        245123,
+        239603,
+        256435
+      ],
+      "worker_prefix_writes": 719,
+      "predecessor_prefix_writes": 529,
+      "shared_prefix_writes": 135,
+      "shared_different_raw_rows": 0
+    },
+    "Program.builtin_symbols": {
+      "width": 8,
+      "lengths": [
+        41,
+        41,
+        41,
+        41
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Program.type_buckets": {
+      "width": 16,
+      "lengths": [
+        32768,
+        32768,
+        32768,
+        32768
+      ],
+      "worker_prefix_writes": 516,
+      "predecessor_prefix_writes": 370,
+      "shared_prefix_writes": 6,
+      "shared_different_raw_rows": 6
+    },
+    "Program.type_links": {
+      "width": 16,
+      "lengths": [
+        28511,
+        30642,
+        29951,
+        32056
+      ],
+      "worker_prefix_writes": 386,
+      "predecessor_prefix_writes": 205,
+      "shared_prefix_writes": 5,
+      "shared_different_raw_rows": 4
+    },
+    "Program.type_scan_marks": {
+      "width": 8,
+      "lengths": [
+        28511,
+        30642,
+        29951,
+        32056
+      ],
+      "worker_prefix_writes": 580,
+      "predecessor_prefix_writes": 563,
+      "shared_prefix_writes": 162,
+      "shared_different_raw_rows": 162
+    },
+    "Program.enum_fixed_cache": {
+      "width": 1,
+      "lengths": [
+        653275,
+        823401,
+        653275,
+        823401
+      ],
+      "worker_prefix_writes": 6,
+      "predecessor_prefix_writes": 6,
+      "shared_prefix_writes": 5,
+      "shared_different_raw_rows": 0
+    },
+    "Program.instantiation_stack": {
+      "width": 16,
+      "lengths": [
+        17,
+        17,
+        17,
+        17
+      ],
+      "worker_prefix_writes": 3,
+      "predecessor_prefix_writes": 5,
+      "shared_prefix_writes": 3,
+      "shared_different_raw_rows": 3
+    },
+    "Program.ident_table": {
+      "width": 4,
+      "lengths": [
+        32768,
+        32768,
+        32768,
+        32768
+      ],
+      "worker_prefix_writes": 494,
+      "predecessor_prefix_writes": 288,
+      "shared_prefix_writes": 23,
+      "shared_different_raw_rows": 23
+    },
+    "Checker.backedges": {
+      "width": 1,
+      "lengths": [
+        1231215,
+        1231215,
+        1231215,
+        1231215
+      ],
+      "worker_prefix_writes": 95,
+      "predecessor_prefix_writes": 32,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.scopes": {
+      "width": 94,
+      "lengths": [
+        56016,
+        75589,
+        64500,
+        83580
+      ],
+      "worker_prefix_writes": 651,
+      "predecessor_prefix_writes": 327,
+      "shared_prefix_writes": 20,
+      "shared_different_raw_rows": 20
+    },
+    "Checker.variables": {
+      "width": 84,
+      "lengths": [
+        44425,
+        54186,
+        48720,
+        58434
+      ],
+      "worker_prefix_writes": 102,
+      "predecessor_prefix_writes": 32,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.variable_lookup": {
+      "width": 8,
+      "lengths": [
+        77184,
+        87222,
+        82238,
+        92210
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.roots": {
+      "width": 16,
+      "lengths": [
+        37645,
+        45091,
+        40278,
+        47677
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.root_nodes": {
+      "width": 4,
+      "lengths": [
+        1256095,
+        1292819,
+        1305769,
+        1340889
+      ],
+      "worker_prefix_writes": 40913,
+      "predecessor_prefix_writes": 12795,
+      "shared_prefix_writes": 164,
+      "shared_different_raw_rows": 24
+    },
+    "Checker.root_symbols": {
+      "width": 4,
+      "lengths": [
+        77186,
+        87205,
+        82247,
+        92193
+      ],
+      "worker_prefix_writes": 8,
+      "predecessor_prefix_writes": 4,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.effects": {
+      "width": 32,
+      "lengths": [
+        53657,
+        55804,
+        56432,
+        58579
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 1,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.effect_lists": {
+      "width": 20,
+      "lengths": [
+        1256069,
+        1277265,
+        1305751,
+        1325338
+      ],
+      "worker_prefix_writes": 620,
+      "predecessor_prefix_writes": 288,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.effect_table": {
+      "width": 8,
+      "lengths": [
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "worker_prefix_writes": 1888,
+      "predecessor_prefix_writes": 2027,
+      "shared_prefix_writes": 1548,
+      "shared_different_raw_rows": 717
+    },
+    "Checker.name_table": {
+      "width": 4,
+      "lengths": [
+        32768,
+        32768,
+        32768,
+        32768
+      ],
+      "worker_prefix_writes": 36,
+      "predecessor_prefix_writes": 15,
+      "shared_prefix_writes": 1,
+      "shared_different_raw_rows": 1
+    },
+    "Checker.link_scopes": {
+      "width": 4,
+      "lengths": [
+        76868,
+        87177,
+        81239,
+        92165
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.name_hashes": {
+      "width": 4,
+      "lengths": [
+        76868,
+        87177,
+        81239,
+        92165
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.linked": {
+      "width": 4,
+      "lengths": [
+        24410,
+        24446,
+        24425,
+        24454
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.environments": {
+      "width": 27,
+      "lengths": [
+        50,
+        54,
+        50,
+        54
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.environment_heads": {
+      "width": 8,
+      "lengths": [
+        1228462,
+        1228462,
+        1228462,
+        1228462
+      ],
+      "worker_prefix_writes": 1,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.syntax_nodes": {
+      "width": 64,
+      "lengths": [
+        66581,
+        68073,
+        71771,
+        73263
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.syntax_lookup": {
+      "width": 4,
+      "lengths": [
+        1256099,
+        1292699,
+        1305774,
+        1340769
+      ],
+      "worker_prefix_writes": 115,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.reparse_body_tok": {
+      "width": 4,
+      "lengths": [
+        1056649,
+        1056649,
+        1056649,
+        1056649
+      ],
+      "worker_prefix_writes": 608,
+      "predecessor_prefix_writes": 284,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.node_nonnegative": {
+      "width": 8,
+      "lengths": [
+        1256165,
+        1293048,
+        1306026,
+        1341118
+      ],
+      "worker_prefix_writes": 14089,
+      "predecessor_prefix_writes": 3718,
+      "shared_prefix_writes": 25,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.return_roots": {
+      "width": 40,
+      "lengths": [
+        3799,
+        4109,
+        4218,
+        4483
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.return_root_lists": {
+      "width": 20,
+      "lengths": [
+        1252778,
+        1265440,
+        1305051,
+        1314253
+      ],
+      "worker_prefix_writes": 63,
+      "predecessor_prefix_writes": 77,
+      "shared_prefix_writes": 20,
+      "shared_different_raw_rows": 20
+    },
+    "Checker.specializations": {
+      "width": 56,
+      "lengths": [
+        1633,
+        1682,
+        1829,
+        1876
+      ],
+      "worker_prefix_writes": 19,
+      "predecessor_prefix_writes": 54,
+      "shared_prefix_writes": 14,
+      "shared_different_raw_rows": 14
+    },
+    "Checker.specialization_rows": {
+      "width": 16,
+      "lengths": [
+        1228165,
+        1228165,
+        1301828,
+        1301828
+      ],
+      "worker_prefix_writes": 24,
+      "predecessor_prefix_writes": 61,
+      "shared_prefix_writes": 14,
+      "shared_different_raw_rows": 14
+    },
+    "Checker.spec_hash_table": {
+      "width": 4,
+      "lengths": [
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "worker_prefix_writes": 49,
+      "predecessor_prefix_writes": 191,
+      "shared_prefix_writes": 2,
+      "shared_different_raw_rows": 2
+    },
+    "Checker.bindings": {
+      "width": 25,
+      "lengths": [
+        2574,
+        2668,
+        2844,
+        2936
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.need_frames": {
+      "width": 16,
+      "lengths": [
+        2961,
+        3920,
+        3560,
+        4469
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.need_edges": {
+      "width": 24,
+      "lengths": [
+        16081,
+        37173,
+        20197,
+        41292
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.checking": {
+      "width": 56,
+      "lengths": [
+        60,
+        60,
+        60,
+        60
+      ],
+      "worker_prefix_writes": 29,
+      "predecessor_prefix_writes": 15,
+      "shared_prefix_writes": 15,
+      "shared_different_raw_rows": 15
+    },
+    "Checker.loop_stack": {
+      "width": 114,
+      "lengths": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "worker_prefix_writes": 8,
+      "predecessor_prefix_writes": 5,
+      "shared_prefix_writes": 5,
+      "shared_different_raw_rows": 5
+    },
+    "Checker.integer_work": {
+      "width": 16,
+      "lengths": [
+        174201,
+        287247,
+        215964,
+        327573
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.binding_work": {
+      "width": 25,
+      "lengths": [
+        11521,
+        11936,
+        12402,
+        12806
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.narrowed_variables": {
+      "width": 8,
+      "lengths": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "worker_prefix_writes": 7,
+      "predecessor_prefix_writes": 2,
+      "shared_prefix_writes": 2,
+      "shared_different_raw_rows": 2
+    },
+    "Checker.format_symbols": {
+      "width": 8,
+      "lengths": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.operation_functions": {
+      "width": 8,
+      "lengths": [
+        60,
+        78,
+        70,
+        81
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.exit_work": {
+      "width": 25,
+      "lengths": [
+        20,
+        20,
+        22,
+        22
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.interval_work": {
+      "width": 41,
+      "lengths": [
+        578,
+        660,
+        716,
+        774
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    },
+    "Checker.render_hooks": {
+      "width": 8,
+      "lengths": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "worker_prefix_writes": 0,
+      "predecessor_prefix_writes": 0,
+      "shared_prefix_writes": 0,
+      "shared_different_raw_rows": 0
+    }
+  },
+  "operation_names": [
+    {
+      "worker_node": 1256500,
+      "ordered_node": 1306323,
+      "site": 1140095,
+      "operator": 37,
+      "worker_token": 1765913,
+      "ordered_token": 1766229,
+      "old": "__goose_operationysmtc",
+      "rebuilt": "__goose_operationfliwc"
+    },
+    {
+      "worker_node": 1256721,
+      "ordered_node": 1306544,
+      "site": 1140165,
+      "operator": 37,
+      "worker_token": 1765948,
+      "ordered_token": 1766264,
+      "old": "__goose_operationlbntc",
+      "rebuilt": "__goose_operationstiwc"
+    },
+    {
+      "worker_node": 1261513,
+      "ordered_node": 1310333,
+      "site": 1380406,
+      "operator": 37,
+      "worker_token": 1766083,
+      "ordered_token": 1766273,
+      "old": "__goose_operationtdutc",
+      "rebuilt": "__goose_operationljowc"
+    },
+    {
+      "worker_node": 1261805,
+      "ordered_node": 1310625,
+      "site": 604803,
+      "operator": 37,
+      "worker_token": 1766098,
+      "ordered_token": 1766288,
+      "old": "__goose_operationzoutc",
+      "rebuilt": "__goose_operationruowc"
+    },
+    {
+      "worker_node": 1261946,
+      "ordered_node": 1310766,
+      "site": 604773,
+      "operator": 37,
+      "worker_token": 1766105,
+      "ordered_token": 1766295,
+      "old": "__goose_operationkuutc",
+      "rebuilt": "__goose_operationcapwc"
+    },
+    {
+      "worker_node": 1262290,
+      "ordered_node": 1311110,
+      "site": 1150639,
+      "operator": 37,
+      "worker_token": 1766122,
+      "ordered_token": 1766312,
+      "old": "__goose_operationqhvtc",
+      "rebuilt": "__goose_operationinpwc"
+    },
+    {
+      "worker_node": 1265067,
+      "ordered_node": 1313880,
+      "site": 171104,
+      "operator": 37,
+      "worker_token": 1766194,
+      "ordered_token": 1766384,
+      "old": "__goose_operationlkztc",
+      "rebuilt": "__goose_operationwptwc"
+    },
+    {
+      "worker_node": 1267720,
+      "ordered_node": 1315937,
+      "site": 1387474,
+      "operator": 37,
+      "worker_token": 1766306,
+      "ordered_token": 1766401,
+      "old": "__goose_operationmiduc",
+      "rebuilt": "__goose_operationzqwwc"
+    },
+    {
+      "worker_node": 1279406,
+      "ordered_node": 1327479,
+      "site": 1267158,
+      "operator": 37,
+      "worker_token": 1766387,
+      "ordered_token": 1766466,
+      "old": "__goose_operationypuuc",
+      "rebuilt": "__goose_operationxsnxc"
+    },
+    {
+      "worker_node": 1292022,
+      "ordered_node": 1340092,
+      "site": 1154575,
+      "operator": 37,
+      "worker_token": 1766396,
+      "ordered_token": 1766475,
+      "old": "__goose_operationehnvc",
+      "rebuilt": "__goose_operationakgyc"
+    },
+    {
+      "worker_node": 1292665,
+      "ordered_node": 1340735,
+      "site": 1154749,
+      "operator": 37,
+      "worker_token": 1766499,
+      "ordered_token": 1766578,
+      "old": "__goose_operationxfovc",
+      "rebuilt": "__goose_operationtihyc"
+    }
+  ],
+  "node_mutations": {
+    "fields": {
+      "integer": {
+        "worker_writes": 14304,
+        "ordered_writes": 14218,
+        "overlap_different_raw_values": 0
+      },
+      "flags": {
+        "worker_writes": 162578,
+        "ordered_writes": 161767,
+        "overlap_different_raw_values": 0
+      },
+      "kind": {
+        "worker_writes": 17416,
+        "ordered_writes": 17308,
+        "overlap_different_raw_values": 0
+      },
+      "token": {
+        "worker_writes": 0,
+        "ordered_writes": 0,
+        "overlap_different_raw_values": 0
+      },
+      "first": {
+        "worker_writes": 5598,
+        "ordered_writes": 5558,
+        "overlap_different_raw_values": 0
+      },
+      "last": {
+        "worker_writes": 20665,
+        "ordered_writes": 20623,
+        "overlap_different_raw_values": 0
+      },
+      "next": {
+        "worker_writes": 6208,
+        "ordered_writes": 6170,
+        "overlap_different_raw_values": 0
+      },
+      "left": {
+        "worker_writes": 20839,
+        "ordered_writes": 20709,
+        "overlap_different_raw_values": 85
+      },
+      "right": {
+        "worker_writes": 3087,
+        "ordered_writes": 3071,
+        "overlap_different_raw_values": 0
+      },
+      "third": {
+        "worker_writes": 4,
+        "ordered_writes": 4,
+        "overlap_different_raw_values": 0
+      },
+      "type_id": {
+        "worker_writes": 165376,
+        "ordered_writes": 164666,
+        "overlap_different_raw_values": 0
+      },
+      "symbol": {
+        "worker_writes": 130766,
+        "ordered_writes": 130214,
+        "overlap_different_raw_values": 108
+      },
+      "scope": {
+        "worker_writes": 163829,
+        "ordered_writes": 163065,
+        "overlap_different_raw_values": 764
+      },
+      "aux": {
+        "worker_writes": 13891,
+        "ordered_writes": 13808,
+        "overlap_different_raw_values": 0
+      }
+    },
+    "changed_rows": 189296,
+    "sparse_whole_row_bytes": 24987072,
+    "changed_field_bytes": 8347320
+  }
+}

@@ -194,3 +194,9 @@ replaced the snapshots and planner with a changed-row journal and native
 relocation. It reproduced the checked output and still increased Blot2's
 cold wall time. The coordinator reached the call before the worker could
 finish checking and preparing the result.
+
+The [larger sibling experiment](larger-sibling/README.md) starts Blot2's
+`compile` check early and reuses completed dependencies across different
+signature IDs. It found all 47 ordered specializations in the worker in
+the same relative order and identified 11 generated tokens that need
+per-site relocation. The coordinator still checks that larger closure.

@@ -1,0 +1,902 @@
+[
+  {
+    "jobs": 1,
+    "pair": "9603:9854:660668",
+    "exchange": "trace",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1761740,
+        "delta": 4489
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1761775,
+        "delta": 4489
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1763183,
+        "delta": 3090
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1763198,
+        "delta": 3090
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1763205,
+        "delta": 3090
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1763222,
+        "delta": 3090
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1763372,
+        "delta": 3012
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1763540,
+        "delta": 2861
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1763621,
+        "delta": 2845
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1763630,
+        "delta": 2845
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1763733,
+        "delta": 2845
+      }
+    ]
+  },
+  {
+    "jobs": 1,
+    "pair": "9603:9854:660668",
+    "exchange": "ready",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1761740,
+        "delta": 4489
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1761775,
+        "delta": 4489
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1763183,
+        "delta": 3090
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1763198,
+        "delta": 3090
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1763205,
+        "delta": 3090
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1763222,
+        "delta": 3090
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1763372,
+        "delta": 3012
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1763540,
+        "delta": 2861
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1763621,
+        "delta": 2845
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1763630,
+        "delta": 2845
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1763733,
+        "delta": 2845
+      }
+    ]
+  },
+  {
+    "jobs": 1,
+    "pair": "9603:9854:660668",
+    "exchange": "replay",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1761718,
+        "delta": 4511
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1761753,
+        "delta": 4511
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1763161,
+        "delta": 3112
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1763176,
+        "delta": 3112
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1763183,
+        "delta": 3112
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1763200,
+        "delta": 3112
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1763350,
+        "delta": 3034
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1763518,
+        "delta": 2883
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1763599,
+        "delta": 2867
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1763608,
+        "delta": 2867
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1763711,
+        "delta": 2867
+      }
+    ]
+  },
+  {
+    "jobs": 1,
+    "pair": "9721:9854:660668",
+    "exchange": "trace",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1765913,
+        "delta": 316
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1765948,
+        "delta": 316
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1766083,
+        "delta": 190
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1766098,
+        "delta": 190
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1766105,
+        "delta": 190
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1766122,
+        "delta": 190
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1766194,
+        "delta": 190
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1766306,
+        "delta": 95
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1766387,
+        "delta": 79
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1766396,
+        "delta": 79
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1766499,
+        "delta": 79
+      }
+    ]
+  },
+  {
+    "jobs": 1,
+    "pair": "9721:9854:660668",
+    "exchange": "ready",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1765913,
+        "delta": 316
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1765948,
+        "delta": 316
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1766083,
+        "delta": 190
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1766098,
+        "delta": 190
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1766105,
+        "delta": 190
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1766122,
+        "delta": 190
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1766194,
+        "delta": 190
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1766306,
+        "delta": 95
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1766387,
+        "delta": 79
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1766396,
+        "delta": 79
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1766499,
+        "delta": 79
+      }
+    ]
+  },
+  {
+    "jobs": 1,
+    "pair": "9721:9854:660668",
+    "exchange": "replay",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1765913,
+        "delta": 316
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1765948,
+        "delta": 316
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1766083,
+        "delta": 190
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1766098,
+        "delta": 190
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1766105,
+        "delta": 190
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1766122,
+        "delta": 190
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1766194,
+        "delta": 190
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1766306,
+        "delta": 95
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1766387,
+        "delta": 79
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1766396,
+        "delta": 79
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1766499,
+        "delta": 79
+      }
+    ]
+  },
+  {
+    "jobs": 8,
+    "pair": "9603:9854:660668",
+    "exchange": "trace",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1761740,
+        "delta": 4489
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1761775,
+        "delta": 4489
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1763183,
+        "delta": 3090
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1763198,
+        "delta": 3090
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1763205,
+        "delta": 3090
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1763222,
+        "delta": 3090
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1763372,
+        "delta": 3012
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1763540,
+        "delta": 2861
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1763621,
+        "delta": 2845
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1763630,
+        "delta": 2845
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1763733,
+        "delta": 2845
+      }
+    ]
+  },
+  {
+    "jobs": 8,
+    "pair": "9603:9854:660668",
+    "exchange": "ready",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1761740,
+        "delta": 4489
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1761775,
+        "delta": 4489
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1763183,
+        "delta": 3090
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1763198,
+        "delta": 3090
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1763205,
+        "delta": 3090
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1763222,
+        "delta": 3090
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1763372,
+        "delta": 3012
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1763540,
+        "delta": 2861
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1763621,
+        "delta": 2845
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1763630,
+        "delta": 2845
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1763733,
+        "delta": 2845
+      }
+    ]
+  },
+  {
+    "jobs": 8,
+    "pair": "9603:9854:660668",
+    "exchange": "replay",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1761718,
+        "delta": 4511
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1761753,
+        "delta": 4511
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1763161,
+        "delta": 3112
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1763176,
+        "delta": 3112
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1763183,
+        "delta": 3112
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1763200,
+        "delta": 3112
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1763350,
+        "delta": 3034
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1763518,
+        "delta": 2883
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1763599,
+        "delta": 2867
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1763608,
+        "delta": 2867
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1763711,
+        "delta": 2867
+      }
+    ]
+  },
+  {
+    "jobs": 8,
+    "pair": "9721:9854:660668",
+    "exchange": "trace",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1765913,
+        "delta": 316
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1765948,
+        "delta": 316
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1766083,
+        "delta": 190
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1766098,
+        "delta": 190
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1766105,
+        "delta": 190
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1766122,
+        "delta": 190
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1766194,
+        "delta": 190
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1766306,
+        "delta": 95
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1766387,
+        "delta": 79
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1766396,
+        "delta": 79
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1766499,
+        "delta": 79
+      }
+    ]
+  },
+  {
+    "jobs": 8,
+    "pair": "9721:9854:660668",
+    "exchange": "ready",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1765913,
+        "delta": 316
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1765948,
+        "delta": 316
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1766083,
+        "delta": 190
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1766098,
+        "delta": 190
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1766105,
+        "delta": 190
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1766122,
+        "delta": 190
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1766194,
+        "delta": 190
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1766306,
+        "delta": 95
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1766387,
+        "delta": 79
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1766396,
+        "delta": 79
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1766499,
+        "delta": 79
+      }
+    ]
+  },
+  {
+    "jobs": 8,
+    "pair": "9721:9854:660668",
+    "exchange": "replay",
+    "ordered_sites": 11,
+    "unambiguous": 11,
+    "aliases": [
+      {
+        "origin": "1140095:37",
+        "ordered": 1766229,
+        "worker": 1765913,
+        "delta": 316
+      },
+      {
+        "origin": "1140165:37",
+        "ordered": 1766264,
+        "worker": 1765948,
+        "delta": 316
+      },
+      {
+        "origin": "1380406:37",
+        "ordered": 1766273,
+        "worker": 1766083,
+        "delta": 190
+      },
+      {
+        "origin": "604803:37",
+        "ordered": 1766288,
+        "worker": 1766098,
+        "delta": 190
+      },
+      {
+        "origin": "604773:37",
+        "ordered": 1766295,
+        "worker": 1766105,
+        "delta": 190
+      },
+      {
+        "origin": "1150639:37",
+        "ordered": 1766312,
+        "worker": 1766122,
+        "delta": 190
+      },
+      {
+        "origin": "171104:37",
+        "ordered": 1766384,
+        "worker": 1766194,
+        "delta": 190
+      },
+      {
+        "origin": "1387474:37",
+        "ordered": 1766401,
+        "worker": 1766306,
+        "delta": 95
+      },
+      {
+        "origin": "1267158:37",
+        "ordered": 1766466,
+        "worker": 1766387,
+        "delta": 79
+      },
+      {
+        "origin": "1154575:37",
+        "ordered": 1766475,
+        "worker": 1766396,
+        "delta": 79
+      },
+      {
+        "origin": "1154749:37",
+        "ordered": 1766578,
+        "worker": 1766499,
+        "delta": 79
+      }
+    ]
+  }
+]
