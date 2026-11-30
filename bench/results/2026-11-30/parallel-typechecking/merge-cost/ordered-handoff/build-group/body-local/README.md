@@ -121,6 +121,10 @@ effect root by its enclosing specialization and local slot,
 validate its type and return type, and keep the result's checked
 body state available for ordered installation.
 
+The [December 1 follow-up](../../../../../../2026-12-01/parallel-typechecking/emitter-handoff/README.md)
+implements the result exchange for the emitter and two more callees,
+and measures earlier launches inside the `complete` worker.
+
 ## Reproduce
 
 Generate the C and runner from the
