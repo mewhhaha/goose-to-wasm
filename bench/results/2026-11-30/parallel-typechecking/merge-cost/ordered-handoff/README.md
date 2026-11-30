@@ -99,6 +99,10 @@ cold repeats leave the speedup open. A [probe of `build`](build-group/README.md)
 follows the same handoff to the next ordered group and isolates its
 recursion and binding dependencies.
 
+The [earlier launch and mapping experiments](earlier-launch-and-pages/README.md)
+account for overlapping expansion work, then replace only the
+worker mappings that intersect the coordinator's writes.
+
 ## Reproduce
 
 Start with the [parallel worker-copy compiler and runner](../worker-pages/README.md#reproduce).
