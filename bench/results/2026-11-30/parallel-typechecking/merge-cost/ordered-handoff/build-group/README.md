@@ -59,3 +59,7 @@ Pass one of the tested prerequisite lists with `--ordered-prelude`.
 
 These are diagnostic failures. The output rows record rejection or
 the conflicted audit and remain outside the cold timing results.
+
+The [handoff follow-up](identity-and-reuse/README.md) traces matching
+function symbols and capture metadata, measures dependency reuse,
+and tests the next two calls from a single worker continuation.
