@@ -260,3 +260,11 @@ replaces worker page tracking for existing nodes with a row journal
 and lets the coordinator keep its node writes private. The installation
 matches the ordered checker. Eliminating thousands of faults has not
 yet produced a repeatable cold speedup.
+
+
+The [packed node and shared append experiments](node-indexed-updates/README.md)
+reduce the ordered checker's private copies and let workers put new
+rows directly in shared storage. The 909-body installation still
+matches the ordered checker at one, four, and eight jobs. A paired
+repeat remains slower cold. The larger `run` proof advances past
+jump targets, declarations, and several generated child conflicts.
