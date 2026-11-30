@@ -1,0 +1,136 @@
+# Parallel type-checking experiment
+
+The member-resolution workers supplied 14,584 results on frozen Blot2. The
+serial checker accepted those results after checking the actual receiver layout
+and token. The additional pass did not reduce cold compile time. The branch
+exposes the implementation as an experiment. Use `GOOSE_CHECK_PARALLEL_FIELDS=index`
+or `GOOSE_CHECK_PARALLEL_FIELDS=sites` to enable field preparation. Use
+`GOOSE_CHECK_WIDE_BODIES=1` independently to broaden whole-body admission.
+Set `--jobs 8` and `GOOSE_CHECK_BATCH_STATS=1` to see the counts on stderr.
+
+## Admission and design
+
+The [admission probe](admission.patch) inspected the existing transactional body
+checker. On Blot2, 3,632 of 10,234 top-level functions passed the structural
+predicate. Of those, 20 passed the signature predicate. Self-hosting had 1,040
+structural candidates and 63 signature candidates. The batch requires 64. There
+were no diagnostics or optional globals at this point in either workload.
+[Raw counts](admission.txt).
+
+Astra 6.2 proposed starting with immutable data that applies inside otherwise
+effectful bodies. Once nominal layouts are complete, workers build hash tables
+in disjoint slices. The checker reuses the field identity and declaration
+ordinal when binding named record literals and checking members or method
+collisions. The second pass scans disjoint body windows for member expressions
+rooted in explicitly typed parameters. Token and receiver-layout validation at
+the actual use handles shadowing, dereferences, narrowing, and other changes to
+the receiver. The serial checker still evaluates each expression and publishes
+its effects and diagnostics in the usual order.
+
+## Cold Blot2 measurements
+
+Each entry is a median of within-round candidate minus control differences, in
+milliseconds. These are direct Wasm64 compiles at `-O0 --jobs 8`, without
+`--cache-dir`. Time in type checking excludes lifetime analysis. Each round
+alternates execution order among three configurations and verifies ordered
+diagnostics and output bytes. The first round warms filesystem pages and is
+excluded. The samples were collected on an AMD Ryzen 7 7800X3D.
+
+| Experiment | Control | Rounds | Cold wall | Type checking | CPU |
+|---|---|---:|---:|---:|---:|
+| [Nominal field index](field-ab.json) | Same binary, index off | 9 | +9.65 | −4.16 | −10.26 |
+| [Member-site precheck](sites-ab.json) | Same binary, index only | 9 | −0.70 | +4.96 | +9.34 |
+| [Single-overload call signatures](signature-ab.json) | Same binary, index only | 11 | −0.33 | +0.68 | −2.80 |
+| [Sealed layout fast path](sealed-ab.json) | Same binary, index off | 11 | +10.48 | −5.07 | +11.85 |
+
+The four independent reference series ranged from 1.39 to 1.54 s cold, with
+240–258 ms in type checking and 1.04–1.15 s in lifetime analysis. The index
+and sealed-layout variants changed pure checking by −3.20 and −5.91 ms
+respectively against the separately emitted frozen reference. Their paired
+cold deltas against that reference were −0.25 and +4.46 ms. The duplicate
+control in the member-site series had a −15.65 ms cold delta. There is no
+repeatable end-to-end speedup here.
+
+The [final single-binary comparison](combined-ab.json) tested the merged
+experiment against its default mode with all toggles unset. Each arm had
+12 timed rounds. The default median was 1,466.4 ms.
+
+| Mode | Median cold wall (ms) | Paired cold wall (ms) | Paired type checking (ms) | Paired lifetime (ms) |
+|---|---:|---:|---:|---:|
+| Default | 1,466.4 | +0.0 | +0.0 | +0.0 |
+| Member sites | 1,463.1 | +6.4 | +0.2 | +4.9 |
+| Wider body admission | 1,474.8 | -11.3 | +0.2 | -11.2 |
+| Both | 1,481.5 | -11.2 | +3.4 | -13.6 |
+
+The combined mode added 3.4 ms to type checking. The paired cold reduction
+came from variation in lifetime analysis, and the combined median wall
+time was higher than the default median. The modes remain opt-in.
+
+The index has 194 layouts and 9,664 slots on this input. The member pass
+proposed 16,743 results and the checker consumed 14,584.
+
+The initial widened-body prototype inadvertently excluded booleans. After
+retaining the original scalar types and adding the broader primitive range
+and prevalidated value parameters, Blot2 had 110 eligible functions. Of those,
+seven were prechecked and four committed. Self-hosting had 82 eligible
+functions, of which nine prechecked and all nine committed. Most bodies
+still needed operations or dependencies outside the worker's supported
+subset. The patch and proof for the corrected probe are available alongside
+the [admission counts](widened-admission.json) and [verification](widened-body-checks.json).
+
+## Reproduction and correctness
+
+The compiler source base is `ed9b9cd`. The reference was built from its
+tracked bootstrap C with Clang 23.1.5, `-O2`, without profile use. Experiments
+were emitted as native C at `-O2 --jobs 1` by `v2026.4-12` (SHA-256
+`f9471d68e8b8cbf4146f009dfb0dd2eaf1f86b8f0e7ac1a05540d50ca65972e2`) and
+compiled with the same Clang flags. Executable hashes and all samples are
+recorded alongside the measurements. The archived patches are independent and
+apply to the base using `git apply --unidiff-zero`. The original measurement
+toggles are `GOOSE_CHECK_NO_FIELD_INDEX=1` for the field and sealed controls,
+`GOOSE_CHECK_FIELD_SITES=1` for the member-site arm, and
+`GOOSE_CHECK_NO_CALL_SHAPES=1` for the signature control.
+
+Blot2 was archived at `98f277f2e0cdb61844197cff8050daa5b10a2bfe`.
+The accepted copy uses the [grow-only scratch adaptation](../../../../docs/FEATURES.md#blot2-compatibility)
+in the reflection sort. All candidates used the same archived input and
+compiler stdlib from `v2026.4-9`. The worktree hashes are in the timing JSON.
+[measure.py](measure.py) takes the frozen entry point, tree and stdlib paths
+and explicit compiler paths. Each toggle arm can be run through a wrapper
+that sets the corresponding environment variable.
+
+The [prototype checks](prototype-checks.json) compared Wasm64 and native C
+at 1, 2 and 8 jobs, and checked IR at 8 jobs, on padded structs, defaults,
+a generic call, nested members and shadowed receivers. The checks also compared
+missing-field and field-as-method diagnostics. Across the six builds, patched
+Blot2 produced identical Wasm and four warnings. The original Blot2 copy was
+rejected with the same grow-shrink diagnostic. The resulting Wasm was then
+fed to the pinned `goose-wtime-aot` build to compile Fibonacci. All produced
+the same Fibonacci Wasm. The [combined-build checks](combined-checks.json)
+repeat those comparisons with each mode and with both enabled. They also
+compare all of Blot2's checked IR at one and eight jobs. The four digests
+matched. [Verification harness](verify.py).
+
+[Full qualification](qualification.json) passed with both modes enabled.
+The compiler reached a bootstrap fixed point. Standard conformance passed
+10,790 of 10,801 rows and memory64 passed 4,771 of 4,779, with zero unexpected
+failures or newly passing known gaps. All 54 native checks passed. The unit
+suite passed 198 tests with one optional AOT tool skipped. Equivalence found
+zero differences in 10,061 comparisons against the frozen reference.
+
+## Full body checking
+
+A production whole-body pipeline needs a bigger boundary than a read-only
+member or call hint. Worker continuations must keep their typed changes and
+relocatable IDs private. A single coordinator needs to publish them in demand
+order and perform specialization and recursive effect updates at the same
+points as the serial checker. A worker should suspend at an unresolved call,
+with defaults, overload trials, flow, and diagnostics accounted for in the
+continuation. A first vertical slice can start with a resolved call, suspend
+and resume its caller, and prove equality of specialization order, IR and
+diagnostics before adding general overloads.
+
+The earlier measured body graph estimated at most 224 ms of eight-worker
+savings under ideal scheduling. That is an upper bound for the measured
+256 ms body workload. Real coordination, copying, and serial work reduce the
+gain. The continuation scheduler was designed and remains unimplemented.

@@ -1,0 +1,27 @@
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -9596,0 +9597,24 @@
++    var counts: i64[10] = [0; 10];
++    for i in 0..declarations {
++        let symbol = p.symbols[i];
++        if symbol.owner >= 0 || symbol.node < 0 || p.nodes[symbol.node].kind != N_FUNCTION { continue; }
++        let n = p.nodes[symbol.node];
++        counts[0] += 1;
++        if n.type_id >= 0 { counts[1] += 1; }
++        if n.right >= 0 && (p.nodes[n.right].flags & F_DEFERRED) != 0 { counts[2] += 1; }
++        if (n.flags & F_GENERIC) != 0 { counts[3] += 1; }
++        if (n.flags & F_RECURSIVE) != 0 { counts[4] += 1; }
++        if library_node(p, symbol.node) { counts[5] += 1; }
++        if check_body_candidate(p, symbol.node) {
++            counts[6] += 1;
++            if check_body_signature(p, symbol.node) { counts[7] += 1; }
++        }
++        if (n.flags & F_CHECKED) != 0 { counts[8] += 1; }
++        if symbol.scope > 0 && c.scopes[symbol.scope].namespace_node < 0 { counts[9] += 1; }
++    }
++    var report: u8[>..] = []; report.append("ADMISSION ");
++    report.format(if c.optional_globals { 1 } else { 0 });
++    report.push(32); report.format(p.diagnostics.len);
++    for count in counts { report.push(32); report.format(count); }
++    report.push(10); write_stderr(report);
++

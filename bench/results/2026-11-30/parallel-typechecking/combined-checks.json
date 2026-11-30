@@ -1,0 +1,791 @@
+{
+  "binary": {
+    "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+    "off": "1279a1d117eb3d4b9d804a0664df06ad3632e0127a5aaa3e1fe3eaeb171e4354",
+    "field-sites": "2b43ac28677b03357d75693af6140b55d6dca2e1598d214de87138c440058299",
+    "widened-bodies": "4d43ffcc9fd110a963ff8682ee065c1570031b92df7e28ace8079f37fd8d6a1b",
+    "combined": "3e9d6f8ee8cbd66ce62f06568082942aa1d26960ab951a0cf879f8541f1ed17d"
+  },
+  "host": "df3331108f4954ff9c586f282762611a709f749fb623aa125dbc6c5c48abfcef",
+  "checks": [
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "off",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "off",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "off",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "field-sites",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "field-sites",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "field-sites",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "widened body candidates=1",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "combined",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "combined",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "widened body candidates=1",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "combined",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "off",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "off",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "off",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "field-sites",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "field-sites",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "field-sites",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "widened body candidates=1",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "combined",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "combined",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "widened body candidates=1",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "combined",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "30fa9f1df95f428721f0e07d7a44425df781992a86543c1f22c88e790ae6ed94",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "off",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "30fa9f1df95f428721f0e07d7a44425df781992a86543c1f22c88e790ae6ed94",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "field-sites",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "30fa9f1df95f428721f0e07d7a44425df781992a86543c1f22c88e790ae6ed94",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "30fa9f1df95f428721f0e07d7a44425df781992a86543c1f22c88e790ae6ed94",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "combined",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "30fa9f1df95f428721f0e07d7a44425df781992a86543c1f22c88e790ae6ed94",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "7093f0908513291eced844e006a87d7170ac98a6d40ece0d221369de2e35ac07",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "off",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "7093f0908513291eced844e006a87d7170ac98a6d40ece0d221369de2e35ac07",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "field-sites",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "7093f0908513291eced844e006a87d7170ac98a6d40ece0d221369de2e35ac07",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "7093f0908513291eced844e006a87d7170ac98a6d40ece0d221369de2e35ac07",
+      "instrumentation": [
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "combined",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "7093f0908513291eced844e006a87d7170ac98a6d40ece0d221369de2e35ac07",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "2c9a58d76330e0fc2ceac827c792c06f8ad82b1ef4ccb5417e77346140d5052c",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "off",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "2c9a58d76330e0fc2ceac827c792c06f8ad82b1ef4ccb5417e77346140d5052c",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "field-sites",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "2c9a58d76330e0fc2ceac827c792c06f8ad82b1ef4ccb5417e77346140d5052c",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "2c9a58d76330e0fc2ceac827c792c06f8ad82b1ef4ccb5417e77346140d5052c",
+      "instrumentation": [
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "combined",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "2c9a58d76330e0fc2ceac827c792c06f8ad82b1ef4ccb5417e77346140d5052c",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "widened body candidates=1",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "off",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "off",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "field-sites",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "parallel field sites=16743",
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=14584"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "field-sites",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "parallel field sites=16743",
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=14584"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 field-site-hits=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "combined",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "parallel field sites=16743",
+        "parallel field layouts=194 slots=9664",
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 field-site-hits=14584"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "combined",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "parallel field sites=16743",
+        "parallel field layouts=194 slots=9664",
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 field-site-hits=14584"
+      ]
+    }
+  ],
+  "compiler_sha256": "1279a1d117eb3d4b9d804a0664df06ad3632e0127a5aaa3e1fe3eaeb171e4354",
+  "blot2_ir": {
+    "both-1": {
+      "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    "both-8": {
+      "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "instrumentation": [
+        "parallel field sites=16743",
+        "parallel field layouts=194 slots=9664",
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 field-site-hits=14584"
+      ]
+    },
+    "goosew-1": {
+      "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    "goosew-8": {
+      "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    }
+  }
+}

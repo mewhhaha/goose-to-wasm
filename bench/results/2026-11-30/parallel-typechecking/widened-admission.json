@@ -1,0 +1,10 @@
+{
+  "blot": [
+    "widened body candidates=110",
+    "body precheck jobs=8 prechecked=7 fallback=103 committed=4"
+  ],
+  "self": [
+    "widened body candidates=82",
+    "body precheck jobs=8 prechecked=9 fallback=73 committed=9"
+  ]
+}

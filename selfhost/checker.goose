@@ -69,6 +69,8 @@ struct CheckDefaultCapture { node: i64, function_node: i64, floor: i64 }
 
 struct Checker {
     backedges: bool[>..]&,
+    field_layouts: CheckFieldLayout[>..]&, field_index: CheckFieldEntry[>..]&,
+    field_sites: CheckFieldSite[>..]&, field_stats: bool = false, field_site_hits: i64 = 0,
     literal_comparison: bool = false, default_body: bool = false, render_reference: bool = false,
     format_scan_end: i64 = 0, has_format_hooks: bool = false,
     scopes: CheckScope[>..]&, variables: CheckVariable[>..]&, variable_lookup: i64[>..]&,
@@ -4142,14 +4144,8 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
         if b_aux >= 0 && !check_operation_same(p, ty, b_aux) { diagnose(p, b_tok, "const for field accessor belongs to a different aggregate type"); }
         if b_kind == N_EMPTY { binding = b_next; continue; }
         if b_tok >= 0 {
-            if (b_flags & F_DEFAULT) == 0 { seen_named = true; } field = first;
-            let b_canon = if b_tok < p.tokens.len && p.tokens[b_tok].kind == T_IDENT { p.tokens[b_tok].text_start } else { 0 };
-            while field >= 0 {
-                let ft = p.nodes[field].token;
-                let eq = if b_canon > 0 { ft >= 0 && p.tokens[ft].text_start == b_canon && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, b_tok) };
-                if eq && (p.nodes[field].flags & F_PAD) == 0 { break; }
-                field = p.nodes[field].next; ord += 1;
-            }
+            if (b_flags & F_DEFAULT) == 0 { seen_named = true; }
+            field, ord = check_find_field(p, c, ty, b_tok, false);
         } else {
             if (b_flags & F_DEFAULT) == 0 { seen_positional = true; }
             while positional >= 0 && (p.nodes[positional].flags & F_PAD) != 0 { positional = p.nodes[positional].next; }
@@ -6314,6 +6310,60 @@ fn check_literal_arguments(p: Program&, c: Checker&, function_node: i64, args: C
         formal = p.nodes[formal].next; arg_item = c.integer_work[arg_item].next; index += 1;
     }
 }
+// A completed nominal layout owns a stable field chain. Interned field
+// names can be resolved against it without access to a caller's flow state.
+struct CheckFieldLayout { first: i32 = -1, start: i32 = 0, mask: i32 = 0 }
+struct CheckFieldEntry { name: i32 = 0, field: i32 = -1, visible: i32 = -1, ordinal: i32 = 0 }
+struct CheckFieldWork { layouts: const CheckFieldLayout[:], index: CheckFieldEntry[:] }
+struct CheckFieldSite { token: i32 = -1, first: i32 = -1, field: i32 = -1 }
+struct CheckFieldBody { function: i32, first: i32, end: i32 }
+struct CheckFieldSiteWork {
+    layouts: const CheckFieldLayout[:], index: const CheckFieldEntry[:],
+    bodies: const CheckFieldBody[:], sites: CheckFieldSite[:],
+}
+
+inline fn check_field_bucket(name: i64, mask: i64) -> i64 {
+    return ((((name as u64) * 11400714819323198485) >> 32) as i64) & mask;
+}
+
+fn check_find_field(p: Program&, c: Checker&, ty: i64, token: i64, padding: bool = true) -> i64, i64 {
+    let first = p.types[ty].first;
+    let key = if token >= 0 && token < p.tokens.len && p.tokens[token].kind == T_IDENT { p.tokens[token].text_start } else { 0 };
+    if key > 0 && c.field_layouts.len > 0 {
+        var owner = ty;
+        let declaration = p.types[ty].declaration;
+        if declaration >= 0 && p.nodes[declaration].type_id >= 0 {
+            // Const-qualified copies can share the declaration's field chain.
+            owner = p.nodes[declaration].type_id;
+        }
+        if owner < c.field_layouts.len {
+            let row: const CheckFieldLayout& = c.field_layouts[owner];
+            if row.mask > 0 && first == row.first {
+                var slot = check_field_bucket(key, row.mask);
+                loop {
+                    let entry: const CheckFieldEntry& = c.field_index[row.start + slot];
+                    if entry.name == 0 { return -1, 0; }
+                    if entry.name == key {
+                        return (if padding { entry.field as i64 } else { entry.visible as i64 }), entry.ordinal;
+                    }
+                    slot = (slot + 1) & row.mask;
+                }
+            }
+        }
+    }
+    var field = first; var ordinal = 0;
+    while field >= 0 {
+        let n: const Node& = p.nodes[field];
+        if padding || (n.flags & F_PAD) == 0 {
+            let ft = n.token;
+            let equal = if key > 0 { ft >= 0 && p.tokens[ft].text_start == key && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, token) };
+            if equal { return field, ordinal; }
+        }
+        field = n.next; ordinal += 1;
+    }
+    return -1, ordinal;
+}
+
 fn check_array_member_builtin(builtin: i64) -> bool {
     return builtin == 2 || builtin == 16 || builtin == 17 || builtin >= 23;
 }
@@ -6321,17 +6371,10 @@ fn check_array_member_builtin(builtin: i64) -> bool {
 recursive fn check_member_function(p: Program&, c: Checker&, token: i64, receiver: i64) -> i64 {
     var ty = receiver;
     while ty >= 0 && p.types[ty].kind == TY_REF { ty = p.types[ty].element; }
-    let tok_canon = if token >= 0 && token < p.tokens.len && p.tokens[token].kind == T_IDENT { p.tokens[token].text_start } else { 0 };
     if ty >= 0 && p.types[ty].kind == TY_STRUCT {
-        check_layout_nominal(p, c, ty); var field = p.types[ty].first;
-        while field >= 0 {
-            if (p.nodes[field].flags & F_PAD) == 0 {
-                let ft = p.nodes[field].token;
-                let eq = if tok_canon > 0 { ft >= 0 && p.tokens[ft].text_start == tok_canon && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, token) };
-                if eq { diagnose(p, token, "a field is not callable"); return -2; }
-            }
-            field = p.nodes[field].next;
-        }
+        check_layout_nominal(p, c, ty);
+        let field, _ = check_find_field(p, c, ty, token, false);
+        if field >= 0 { diagnose(p, token, "a field is not callable"); return -2; }
     }
     // Member syntax passes variables. Type parameters hide every function
     // set; local functions then precede the receiver and caller namespaces.
@@ -7537,14 +7580,16 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
                 result = check_builtin(p, c, node, builtin);
             } else if ty >= 0 && p.types[ty].kind == TY_STRUCT {
                 check_layout_nominal(p, c, ty);
-                let tok_canon = if tok >= 0 && tok < p.tokens.len && p.tokens[tok].kind == T_IDENT { p.tokens[tok].text_start } else { 0 };
-                var field = p.types[ty].first;
-                while field >= 0 {
-                    let ft = p.nodes[field].token;
-                    let eq = if tok_canon > 0 { ft >= 0 && p.tokens[ft].text_start == tok_canon && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, tok) };
-                    if eq { result = p.nodes[field].type_id; p.nodes[node].symbol = field as i32; break; }
-                    field = p.nodes[field].next;
+                var selected: i64 = -1;
+                if node < c.field_sites.len {
+                    let hint: const CheckFieldSite& = c.field_sites[node];
+                    if hint.token == tok && hint.first == p.types[ty].first && hint.field >= 0 {
+                        selected = hint.field;
+                        if c.field_stats { c.field_site_hits += 1; }
+                    }
                 }
+                if selected < 0 { let field, _ = check_find_field(p, c, ty, tok); selected = field; }
+                if selected >= 0 { result = p.nodes[selected].type_id; p.nodes[node].symbol = selected as i32; }
                 if result < 0 {
                     var msg: u8[>..] = []; msg.append("struct has no field of this name: `"); diag_append_type(p, ty, msg);
                     msg.append("` has no field `"); msg.append(token_text(p, tok)); msg.push('`');
@@ -8738,6 +8783,7 @@ struct CheckBatchOut {
     scope_count: i64 = 0, local_count: i64 = 0, installable: bool = true,
     status: i64 = 0, returns: bool = false,
     validation_end: i64 = 0, checked_checkfree: bool = false,
+    fields: CheckFieldWork&? = null, field_sites: CheckFieldSiteWork&? = null, field_count: i64 = 0,
     tables: CheckInstallTables, batches: CheckBodyBatch[:],
 }
 struct CheckBodyBatch {
@@ -9019,7 +9065,8 @@ recursive fn check_body_call(ctx: const CheckBatchCtx&, out: CheckBatchOut&, sta
     let symbol = check_body_name(ctx, out, state, name.token, S_FUNCTION);
     if symbol < 0 { return -1; }
     let s: const Symbol& = ctx.symbols[symbol];
-    if (s.flags & S_FUNCTION) == 0 || s.next >= 0 || s.node < 0 || ctx.functions[symbol] == -1 { return -1; }
+    if (s.flags & S_FUNCTION) == 0 || s.next >= 0 || s.node < 0 || ctx.functions[symbol] == -1 ||
+        (ctx.nodes[s.node].flags & F_DEPRECATED) != 0 { return -1; }
     var formal = ctx.nodes[s.node].first; var actual = n.first; var last = -1;
     while actual >= 0 && formal >= 0 {
         let ty = check_body_expr(ctx, out, state, actual, -1);
@@ -9537,7 +9584,105 @@ fn check_body_precheck_range(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&) 
     }
 }
 
+fn check_field_range(ctx: const CheckBatchCtx&, rows: CheckBatchOut&) {
+    let work = rows.fields;
+    if !work { return; }
+    for ty in rows.base..rows.validation_end {
+        let row = work.layouts[ty];
+        if row.mask == 0 { continue; }
+        var field: i64 = row.first; var ordinal = 0;
+        while field >= 0 {
+            let n: const Node& = ctx.nodes[field];
+            if n.token >= 0 {
+                let token: const Token& = ctx.tokens[n.token];
+                if token.kind == T_IDENT && token.text_start > 0 {
+                    let name = token.text_start;
+                    var slot = check_field_bucket(name, row.mask);
+                    loop {
+                        let entry: CheckFieldEntry& = work.index[row.start + slot];
+                        if entry.name == 0 {
+                            entry.name = name; entry.field = field as i32; entry.ordinal = ordinal as i32;
+                        }
+                        if entry.name == name {
+                            if entry.visible < 0 && (n.flags & F_PAD) == 0 { entry.visible = field as i32; }
+                            break;
+                        }
+                        slot = (slot + 1) & row.mask;
+                    }
+                }
+            }
+            field = n.next; ordinal += 1;
+        }
+    }
+}
+
+fn check_field_site_range(ctx: const CheckBatchCtx&, rows: CheckBatchOut&) {
+    let work = rows.field_sites;
+    if !work { return; }
+    var names: i32[64] = [0; 64]; var types: i32[64] = [-1; 64];
+    for index in rows.base..rows.validation_end {
+        let body = work.bodies[index];
+        var param = ctx.nodes[body.function].first; var count = 0;
+        while param >= 0 && count < names.len {
+            let node: const Node& = ctx.nodes[param];
+            let token: const Token& = ctx.tokens[node.token];
+            var type_id: i64 = node.type_id;
+            if type_id >= 0 && ctx.types[type_id].kind == TY_REF { type_id = ctx.types[type_id].element; }
+            if type_id >= 0 && ctx.types[type_id].kind == TY_STRUCT && token.kind == T_IDENT && token.text_start > 0 {
+                names[count] = token.text_start; types[count] = node.type_id; count += 1;
+            }
+            param = node.next;
+        }
+        if count == 0 { continue; }
+        for id in body.first..body.end {
+            let n: const Node& = ctx.nodes[id];
+            if n.kind != N_MEMBER || n.left < body.first || n.left >= id || n.token < 0 { continue; }
+            let base: const Node& = ctx.nodes[n.left];
+            var type_id: i64 = -1;
+            if base.kind == N_NAME && base.aux == 1 && base.first < 0 && base.token >= 0 {
+                let token: const Token& = ctx.tokens[base.token];
+                if token.kind != T_IDENT || token.text_start <= 0 { continue; }
+                for i in 0..count {
+                    if names[i] == token.text_start { type_id = types[i]; break; }
+                }
+            } else if base.kind == N_MEMBER {
+                let parent = work.sites[n.left].field;
+                if parent >= 0 { type_id = ctx.nodes[parent].type_id; }
+            }
+            if type_id >= 0 && ctx.types[type_id].kind == TY_REF { type_id = ctx.types[type_id].element; }
+            if type_id < 0 || ctx.types[type_id].kind != TY_STRUCT { continue; }
+            let t: const Type& = ctx.types[type_id];
+            if t.declaration < 0 { continue; }
+            let owner = ctx.nodes[t.declaration].type_id;
+            if owner < 0 || owner >= work.layouts.len { continue; }
+            let row = work.layouts[owner];
+            if row.mask == 0 || row.first != t.first { continue; }
+            let token: const Token& = ctx.tokens[n.token];
+            if token.kind != T_IDENT || token.text_start <= 0 { continue; }
+            var slot = check_field_bucket(token.text_start, row.mask);
+            loop {
+                let entry: const CheckFieldEntry& = work.index[row.start + slot];
+                if entry.name == 0 { break; }
+                if entry.name == token.text_start {
+                    work.sites[id] = CheckFieldSite { token: n.token, first: row.first, field: entry.field };
+                    rows.field_count += 1;
+                    break;
+                }
+                slot = (slot + 1) & row.mask;
+            }
+        }
+    }
+}
+
 fn gp_check_range(ctx: const CheckBatchCtx&, out: CheckBatchOut[:], begin: i64, end: i64) {
+    if ctx.mode == 4 {
+        for i in begin..end { check_field_site_range(ctx, out[i]); }
+        return;
+    }
+    if ctx.mode == 3 {
+        for i in begin..end { check_field_range(ctx, out[i]); }
+        return;
+    }
     if ctx.mode == 1 {
         for i in begin..end { check_validate_range(ctx, out[i]); }
         return;
@@ -9555,6 +9700,100 @@ fn gp_check_dispatch(jobs: i64, ctx: const CheckBatchCtx&, out: CheckBatchOut[:]
     return true;
 }
 
+fn check_prepare_field_sites(p: Program&, c: Checker&, declarations: i64, ctx: CheckBatchCtx&) {
+    var candidates: i64[>..] = [];
+    for i in 0..declarations {
+        let symbol: const Symbol& = p.symbols[i];
+        if symbol.owner >= 0 || symbol.node < 0 { continue; }
+        let n: const Node& = p.nodes[symbol.node];
+        if n.kind != N_FUNCTION || n.right < 0 { continue; }
+        candidates.push(((n.right as i64) << 32) | symbol.node);
+    }
+    candidates[..].sort();
+    var bodies: CheckFieldBody[>..] = [];
+    for candidate, index in candidates {
+        let first = candidate >> 32; let id = candidate & 4294967295;
+        let n: const Node& = p.nodes[id];
+        if n.first < 0 || n.type_id < 0 || (n.flags & (F_GENERIC | F_CHECKED | F_DEFERRED)) != 0 ||
+            (p.nodes[first].flags & F_DEFERRED) != 0 || p.nodes[first].kind != N_BLOCK { continue; }
+        let last = p.nodes[first].last;
+        if last <= first { continue; }
+        var end = last as i64 + 1;
+        if index + 1 < candidates.len { end = min(end, candidates[index + 1] >> 32); }
+        if index > 0 && (candidates[index - 1] >> 32) == first || end <= first { continue; }
+        bodies.push(CheckFieldBody { function: id as i32, first: first as i32, end: end as i32 });
+    }
+    if bodies.len == 0 { return; }
+    c.field_sites.resize(p.nodes.len, CheckFieldSite {});
+    var work = CheckFieldSiteWork { layouts: c.field_layouts[..], index: c.field_index[..], bodies: bodies[..], sites: c.field_sites[..] };
+    var outputs: CheckBatchOut[>..] = [];
+    let buckets = min(bodies.len, p.jobs * 4);
+    for i in 0..buckets {
+        outputs.push(CheckBatchOut { base: bodies.len * i / buckets,
+            relocs: c.batch_relocs[..0], events: c.batch_events[..0], scratch: c.batch_index[..0],
+            apply_nodes: p.nodes[..0], validation_end: bodies.len * (i + 1) / buckets, field_sites: work,
+            tables: CheckInstallTables { scopes: c.scopes[..0], symbols: p.symbols[..0],
+                variables: c.variables[..0], variable_lookup: c.variable_lookup[..0] }, batches: c.batch_out[..0] });
+    }
+    ctx.mode = 4; ctx.types = p.types[..];
+    gp_check_dispatch(p.jobs, ctx, outputs[..]);
+    var count = 0;
+    for row in outputs { count += row.field_count; }
+    if c.field_stats {
+        var line: u8[>..] = []; line.append("parallel field sites="); line.format(count);
+        line.push(10); write_stderr(line);
+    }
+}
+
+fn check_prepare_fields(p: Program&, c: Checker&, declarations: i64) {
+    if p.jobs <= 1 || p.nodes.len < 16384 || p.diagnostics.len != 0 { return; }
+    var option: u8[>..] = [];
+    if !env("GOOSE_CHECK_PARALLEL_FIELDS", option) { return; }
+    let sites = same_bytes(option, "sites");
+    if !sites && !same_bytes(option, "index") { return; }
+    let types = p.types.len;
+    c.field_layouts.resize(types, CheckFieldLayout {});
+    var length = 0; var count = 0;
+    for id in 0..types {
+        let t: const Type& = p.types[id];
+        if t.kind != TY_STRUCT || t.first < 0 || t.declaration < 0 || t.size < 0 { continue; }
+        let decl: const Node& = p.nodes[t.declaration];
+        if decl.kind != N_STRUCT || decl.type_id != id || (decl.flags & F_CHECKED) == 0 || decl.third >= 0 { continue; }
+        var fields = 0; var field = t.first;
+        while field >= 0 { fields += 1; field = p.nodes[field].next; }
+        if fields < 8 { continue; }
+        var capacity = 16;
+        while capacity / 2 < fields { capacity *= 2; }
+        c.field_layouts[id] = CheckFieldLayout { first: t.first as i32, start: length as i32, mask: (capacity - 1) as i32 };
+        length += capacity; count += 1;
+    }
+    if length == 0 { c.field_layouts.clear(); return; }
+    c.field_index.resize(length, CheckFieldEntry {});
+    var work = CheckFieldWork { layouts: c.field_layouts[..], index: c.field_index[..] };
+    var empty: bool[>..] = [];
+    var outputs: CheckBatchOut[>..] = [];
+    let buckets = min(types, p.jobs * 4);
+    for i in 0..buckets {
+        outputs.push(CheckBatchOut { base: types * i / buckets,
+            relocs: c.batch_relocs[..0], events: c.batch_events[..0], scratch: c.batch_index[..0],
+            apply_nodes: p.nodes[..0], validation_end: types * (i + 1) / buckets, fields: work,
+            tables: CheckInstallTables { scopes: c.scopes[..0], symbols: p.symbols[..0],
+                variables: c.variables[..0], variable_lookup: c.variable_lookup[..0] }, batches: c.batch_out[..0] });
+    }
+    var ctx = CheckBatchCtx { program: p, mode: 3, elem_bad: empty[..],
+        nodes: p.nodes[..], types: p.types[..0], symbols: p.symbols[..0], tokens: p.tokens[..], text: p.text[..0],
+        scopes: c.scopes[..0], names: c.name_table[..0], link_scopes: c.link_scopes[..0], hashes: c.name_hashes[..0],
+        functions: c.batch_index[..0], fixed_arrays: c.batch_index[..0], value_types: empty[..0],
+        install_batches: c.batch_out[..0], install_pending: c.batch_pending_apply[..0] };
+    gp_check_dispatch(p.jobs, ctx, outputs[..]);
+    c.field_stats = env("GOOSE_CHECK_BATCH_STATS", option);
+    if sites { check_prepare_field_sites(p, c, declarations, ctx); }
+    if c.field_stats {
+        var report: u8[>..] = []; report.append("parallel field layouts="); report.format(count);
+        report.append(" slots="); report.format(length); report.push(10); write_stderr(report);
+    }
+}
+
 fn check_body_candidate(p: Program&, id: i64) -> bool {
     let n: const Node& = p.nodes[id];
     return n.kind == N_FUNCTION && node_origin(p, id) < 0 && n.right >= 0 && n.left >= 0 && n.type_id >= 0 &&
@@ -9562,14 +9801,20 @@ fn check_body_candidate(p: Program&, id: i64) -> bool {
         (n.flags & (F_GENERIC | F_RECURSIVE | F_EXTERN | F_DEFERRED | F_DEFAULT | F_PROPERTY | F_NONLOCAL | F_THREAD | F_LOCATED)) == 0 &&
         !library_node(p, id);
 }
-fn check_body_signature(p: Program&, id: i64) -> bool {
+inline fn check_body_primitive(ty: i64, wide: bool) -> bool {
+    return check_body_scalar(ty) || wide && ty >= TYPE_I8 && ty <= TYPE_F64;
+}
+
+fn check_body_signature(p: Program&, id: i64, wide: bool, value_types: const bool[:]) -> bool {
     let n: const Node& = p.nodes[id];
     let result = p.types[n.type_id].element;
-    if node_named_results(p, id) >= 0 || result != TYPE_VOID && !check_body_scalar(result) { return false; }
+    if node_named_results(p, id) >= 0 || result != TYPE_VOID && !check_body_primitive(result, wide) { return false; }
     var param = n.first;
     while param >= 0 {
         let v: const Node& = p.nodes[param];
-        if v.right >= 0 || !check_body_scalar(v.type_id) || (p.symbols[v.symbol].flags & S_LITERAL) != 0 { return false; }
+        let ty = v.type_id;
+        let supported = if wide { ty >= 0 && ty < value_types.len && value_types[ty] } else { check_body_scalar(ty) };
+        if v.right >= 0 || !supported || (p.symbols[v.symbol].flags & S_LITERAL) != 0 { return false; }
         param = v.next;
     }
     return true;
@@ -9592,25 +9837,11 @@ fn check_body_checked_leaf(p: Program&, c: Checker&, id: i64) -> bool {
     }
     return true;
 }
-fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_first_body: bool) {
-    c.batch_deferred = 0;
-    // Optional globals can force syntax-preserving clones of checked bodies.
-    if p.jobs <= 1 || p.diagnostics.len != 0 || c.optional_globals ||
-        p.nodes.len >= 2147483647 || p.symbols.len >= 2147483647 || p.types.len >= 2147483647 { return; }
-    var candidates: i64[>..] = [];
-    for i in 0..declarations {
-        let s: const Symbol& = p.symbols[i];
-        if s.owner >= 0 || s.node < 0 || s.scope < 0 || s.scope > 0 && c.scopes[s.scope].namespace_node < 0 ||
-            !check_body_candidate(p, s.node) || !check_body_signature(p, s.node) { continue; }
-        if (p.nodes[s.node].flags & F_CHECKED) == 0 && !check_need_active(c, s.node) { candidates.push(((p.nodes[s.node].right as i64) << 32) | s.node); }
-    }
-    if candidates.len < 64 { return; }
-
-    var arrays: i32[>..] = [];
-    var values: bool[>..] = []; values.resize(p.types.len, false);
+fn check_body_value_types(p: Program&, wide: bool, arrays: i32[>..]&, values: bool[>..]&) {
+    values.resize(p.types.len, false);
     for id in 0..p.types.len {
         let t: const Type& = p.types[id];
-        if check_body_scalar(id) { values[id] = true; }
+        if check_body_primitive(id, wide) { values[id] = true; }
         else if t.kind == TY_ARRAY && t.array_kind == A_FIXED && t.flags == 0 && t.size > 0 && t.count >= 0 &&
             t.length_storage < 0 && !t.length_explicit && check_body_scalar(t.element) {
             arrays.push(id as i32); values[id] = true;
@@ -9626,6 +9857,33 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
             values[id] = valid;
         }
     }
+}
+
+fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_first_body: bool) {
+    c.batch_deferred = 0;
+    // Optional globals can force syntax-preserving clones of checked bodies.
+    if p.jobs <= 1 || p.diagnostics.len != 0 || c.optional_globals ||
+        p.nodes.len >= 2147483647 || p.symbols.len >= 2147483647 || p.types.len >= 2147483647 { return; }
+    var option: u8[>..] = [];
+    let wide = env("GOOSE_CHECK_WIDE_BODIES", option) && same_bytes(option, "1");
+    var arrays: i32[>..] = [];
+    var values: bool[>..] = [];
+    if wide { check_body_value_types(p, true, arrays, values); }
+    var candidates: i64[>..] = [];
+    for i in 0..declarations {
+        let s: const Symbol& = p.symbols[i];
+        if s.owner >= 0 || s.node < 0 || s.scope < 0 || s.scope > 0 && c.scopes[s.scope].namespace_node < 0 ||
+            !check_body_candidate(p, s.node) || !check_body_signature(p, s.node, wide, values[..]) { continue; }
+        if (p.nodes[s.node].flags & F_CHECKED) == 0 && !check_need_active(c, s.node) { candidates.push(((p.nodes[s.node].right as i64) << 32) | s.node); }
+    }
+    if wide && env("GOOSE_CHECK_BATCH_STATS", option) {
+        var report: u8[>..] = [];
+        report.append("widened body candidates="); report.format(candidates.len);
+        report.push(10); write_stderr(report);
+    }
+    if candidates.len < 64 { return; }
+
+    if !wide { check_body_value_types(p, false, arrays, values); }
     if arrays.len == 0 && wait_for_first_body {
         // A local fixed-array annotation can be the first use of its type.
         // Let the first serial body intern its types in the normal DFS order.
@@ -9638,7 +9896,7 @@ fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_
     for i in 0..declarations {
         let s: const Symbol& = p.symbols[i];
         if s.owner < 0 && s.node >= 0 && (p.nodes[s.node].flags & F_CHECKED) != 0 &&
-            check_body_candidate(p, s.node) && check_body_signature(p, s.node) && check_body_checked_leaf(p, c, s.node) { c.batch_index[i] = -2; }
+            check_body_candidate(p, s.node) && check_body_signature(p, s.node, wide, values[..]) && check_body_checked_leaf(p, c, s.node) { c.batch_index[i] = -2; }
     }
     // The high half sorts by body base. Fence every speculative window at
     // the next base. Body traversal checks the fence before reading syntax.
@@ -9992,6 +10250,7 @@ fn check_body_batch_stats(p: Program&, c: Checker&) {
     line.append(" prechecked="); line.format(ready);
     line.append(" fallback="); line.format(c.batch_out.len - ready);
     line.append(" committed="); line.format(c.batch_committed);
+    line.append(" field-site-hits="); line.format(c.field_site_hits);
     line.push(10); write_stderr(line);
 }
 
@@ -11105,7 +11364,9 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
     var batch_relocs: CheckBodyReloc[>..] = []; var batch_events: CheckBodyEvent[>..] = [];
     var batch_pending_apply: i32[>..] = [];
     var backedges: bool[>..] = [];
-    var c = Checker { backedges: backedges, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
+    var field_layouts: CheckFieldLayout[>..] = []; var field_index: CheckFieldEntry[>..] = [];
+    var field_sites: CheckFieldSite[>..] = [];
+    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, field_sites: field_sites, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
     var source_id = p.first_decl_source;
     while source_id >= 0 {
@@ -11139,6 +11400,7 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
         }
     }
     c.initializing_globals = false;
+    check_prepare_fields(p, c, declarations);
     check_body_batch_start(p, c, declarations, true);
     var main_symbol = -1;
     for i in 0..declarations {

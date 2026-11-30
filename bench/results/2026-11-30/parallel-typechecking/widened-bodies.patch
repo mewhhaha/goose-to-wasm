@@ -1,0 +1,221 @@
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -71,0 +72 @@
++    field_layouts: CheckFieldLayout[>..]&, field_index: CheckFieldEntry[>..]&,
+@@ -4145,8 +4146,2 @@
+-            if (b_flags & F_DEFAULT) == 0 { seen_named = true; } field = first;
+-            let b_canon = if b_tok < p.tokens.len && p.tokens[b_tok].kind == T_IDENT { p.tokens[b_tok].text_start } else { 0 };
+-            while field >= 0 {
+-                let ft = p.nodes[field].token;
+-                let eq = if b_canon > 0 { ft >= 0 && p.tokens[ft].text_start == b_canon && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, b_tok) };
+-                if eq && (p.nodes[field].flags & F_PAD) == 0 { break; }
+-                field = p.nodes[field].next; ord += 1;
+-            }
++            if (b_flags & F_DEFAULT) == 0 { seen_named = true; }
++            field, ord = check_find_field(p, c, ty, b_tok);
+@@ -6316,0 +6312,48 @@
++// A completed nominal layout owns a stable field chain. Interned field
++// names can be resolved against it without access to a caller's flow state.
++struct CheckFieldLayout { first: i32 = -1, start: i32 = 0, mask: i32 = 0 }
++struct CheckFieldEntry { name: i32 = 0, field: i32 = -1, visible: i32 = -1, ordinal: i32 = 0 }
++struct CheckFieldWork { layouts: const CheckFieldLayout[:], index: CheckFieldEntry[:] }
++
++inline fn check_field_bucket(name: i64, mask: i64) -> i64 {
++    return ((((name as u64) * 11400714819323198485) >> 32) as i64) & mask;
++}
++
++fn check_find_field(p: Program&, c: Checker&, ty: i64, token: i64, padding: bool = true) -> i64, i64 {
++    let first = p.types[ty].first;
++    let key = if token >= 0 && token < p.tokens.len && p.tokens[token].kind == T_IDENT { p.tokens[token].text_start } else { 0 };
++    if key > 0 && c.field_layouts.len > 0 {
++        var owner = ty;
++        let declaration = p.types[ty].declaration;
++        if declaration >= 0 && p.nodes[declaration].type_id >= 0 {
++            // Const-qualified copies can share the declaration's field chain.
++            owner = p.nodes[declaration].type_id;
++        }
++        if owner < c.field_layouts.len {
++            let row: const CheckFieldLayout& = c.field_layouts[owner];
++            if row.mask > 0 && first == row.first {
++                var slot = check_field_bucket(key, row.mask);
++                loop {
++                    let entry: const CheckFieldEntry& = c.field_index[row.start + slot];
++                    if entry.name == 0 { return -1, 0; }
++                    if entry.name == key {
++                        return (if padding { entry.field as i64 } else { entry.visible as i64 }), entry.ordinal;
++                    }
++                    slot = (slot + 1) & row.mask;
++                }
++            }
++        }
++    }
++    var field = first; var ordinal = 0;
++    while field >= 0 {
++        let n: const Node& = p.nodes[field];
++        if padding || (n.flags & F_PAD) == 0 {
++            let ft = n.token;
++            let equal = if key > 0 { ft >= 0 && p.tokens[ft].text_start == key && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, token) };
++            if equal { return field, ordinal; }
++        }
++        field = n.next; ordinal += 1;
++    }
++    return -1, ordinal;
++}
++
+@@ -6324 +6366,0 @@
+-    let tok_canon = if token >= 0 && token < p.tokens.len && p.tokens[token].kind == T_IDENT { p.tokens[token].text_start } else { 0 };
+@@ -6326,9 +6368,3 @@
+-        check_layout_nominal(p, c, ty); var field = p.types[ty].first;
+-        while field >= 0 {
+-            if (p.nodes[field].flags & F_PAD) == 0 {
+-                let ft = p.nodes[field].token;
+-                let eq = if tok_canon > 0 { ft >= 0 && p.tokens[ft].text_start == tok_canon && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, token) };
+-                if eq { diagnose(p, token, "a field is not callable"); return -2; }
+-            }
+-            field = p.nodes[field].next;
+-        }
++        check_layout_nominal(p, c, ty);
++        let field, _ = check_find_field(p, c, ty, token, false);
++        if field >= 0 { diagnose(p, token, "a field is not callable"); return -2; }
+@@ -7540,8 +7576,2 @@
+-                let tok_canon = if tok >= 0 && tok < p.tokens.len && p.tokens[tok].kind == T_IDENT { p.tokens[tok].text_start } else { 0 };
+-                var field = p.types[ty].first;
+-                while field >= 0 {
+-                    let ft = p.nodes[field].token;
+-                    let eq = if tok_canon > 0 { ft >= 0 && p.tokens[ft].text_start == tok_canon && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, tok) };
+-                    if eq { result = p.nodes[field].type_id; p.nodes[node].symbol = field as i32; break; }
+-                    field = p.nodes[field].next;
+-                }
++                let field, _ = check_find_field(p, c, ty, tok);
++                if field >= 0 { result = p.nodes[field].type_id; p.nodes[node].symbol = field as i32; }
+@@ -8740,0 +8771 @@
++    fields: CheckFieldWork&? = null,
+@@ -9022 +9053,2 @@
+-    if (s.flags & S_FUNCTION) == 0 || s.next >= 0 || s.node < 0 || ctx.functions[symbol] == -1 { return -1; }
++    if (s.flags & S_FUNCTION) == 0 || s.next >= 0 || s.node < 0 || ctx.functions[symbol] == -1 ||
++        (ctx.nodes[s.node].flags & F_DEPRECATED) != 0 { return -1; }
+@@ -9539,0 +9572,32 @@
++fn check_field_range(ctx: const CheckBatchCtx&, rows: CheckBatchOut&) {
++    let work = rows.fields;
++    if !work { return; }
++    for ty in rows.base..rows.validation_end {
++        let row = work.layouts[ty];
++        if row.mask == 0 { continue; }
++        var field: i64 = row.first; var ordinal = 0;
++        while field >= 0 {
++            let n: const Node& = ctx.nodes[field];
++            if n.token >= 0 {
++                let token: const Token& = ctx.tokens[n.token];
++                if token.kind == T_IDENT && token.text_start > 0 {
++                    let name = token.text_start;
++                    var slot = check_field_bucket(name, row.mask);
++                    loop {
++                        let entry: CheckFieldEntry& = work.index[row.start + slot];
++                        if entry.name == 0 {
++                            entry.name = name; entry.field = field as i32; entry.ordinal = ordinal as i32;
++                        }
++                        if entry.name == name {
++                            if entry.visible < 0 && (n.flags & F_PAD) == 0 { entry.visible = field as i32; }
++                            break;
++                        }
++                        slot = (slot + 1) & row.mask;
++                    }
++                }
++            }
++            field = n.next; ordinal += 1;
++        }
++    }
++}
++
+@@ -9540,0 +9605,4 @@
++    if ctx.mode == 3 {
++        for i in begin..end { check_field_range(ctx, out[i]); }
++        return;
++    }
+@@ -9555,0 +9624,45 @@
++}
++
++fn check_prepare_fields(p: Program&, c: Checker&) {
++    if p.jobs <= 1 || p.nodes.len < 16384 || p.diagnostics.len != 0 { return; }
++    var option: u8[>..] = [];
++    if env("GOOSE_CHECK_NO_FIELD_INDEX", option) { return; }
++    let types = p.types.len;
++    c.field_layouts.resize(types, CheckFieldLayout {});
++    var length = 0; var count = 0;
++    for id in 0..types {
++        let t: const Type& = p.types[id];
++        if t.kind != TY_STRUCT || t.first < 0 || t.declaration < 0 || t.size < 0 { continue; }
++        let decl: const Node& = p.nodes[t.declaration];
++        if decl.kind != N_STRUCT || decl.type_id != id || (decl.flags & F_CHECKED) == 0 || decl.third >= 0 { continue; }
++        var fields = 0; var field = t.first;
++        while field >= 0 { fields += 1; field = p.nodes[field].next; }
++        if fields < 8 { continue; }
++        var capacity = 16;
++        while capacity / 2 < fields { capacity *= 2; }
++        c.field_layouts[id] = CheckFieldLayout { first: t.first as i32, start: length as i32, mask: (capacity - 1) as i32 };
++        length += capacity; count += 1;
++    }
++    if length == 0 { return; }
++    c.field_index.resize(length, CheckFieldEntry {});
++    var work = CheckFieldWork { layouts: c.field_layouts[..], index: c.field_index[..] };
++    var empty: bool[>..] = [];
++    var outputs: CheckBatchOut[>..] = [];
++    let buckets = min(types, p.jobs * 4);
++    for i in 0..buckets {
++        outputs.push(CheckBatchOut { base: types * i / buckets,
++            relocs: c.batch_relocs[..0], events: c.batch_events[..0], scratch: c.batch_index[..0],
++            apply_nodes: p.nodes[..0], validation_end: types * (i + 1) / buckets, fields: work,
++            tables: CheckInstallTables { scopes: c.scopes[..0], symbols: p.symbols[..0],
++                variables: c.variables[..0], variable_lookup: c.variable_lookup[..0] }, batches: c.batch_out[..0] });
++    }
++    let ctx = CheckBatchCtx { program: p, mode: 3, elem_bad: empty[..],
++        nodes: p.nodes[..], types: p.types[..0], symbols: p.symbols[..0], tokens: p.tokens[..], text: p.text[..0],
++        scopes: c.scopes[..0], names: c.name_table[..0], link_scopes: c.link_scopes[..0], hashes: c.name_hashes[..0],
++        functions: c.batch_index[..0], fixed_arrays: c.batch_index[..0], value_types: empty[..0],
++        install_batches: c.batch_out[..0], install_pending: c.batch_pending_apply[..0] };
++    gp_check_dispatch(p.jobs, ctx, outputs[..]);
++    if env("GOOSE_CHECK_BATCH_STATS", option) {
++        var report: u8[>..] = []; report.append("parallel field layouts="); report.format(count);
++        report.append(" slots="); report.format(length); report.push(10); write_stderr(report);
++    }
+@@ -9565 +9678 @@
+-fn check_body_signature(p: Program&, id: i64) -> bool {
++fn check_body_signature(p: Program&, id: i64, values: const bool[:]) -> bool {
+@@ -9568 +9681 @@
+-    if node_named_results(p, id) >= 0 || result != TYPE_VOID && !check_body_scalar(result) { return false; }
++    if node_named_results(p, id) >= 0 || result != TYPE_VOID && !(result >= TYPE_I8 && result <= TYPE_F64) { return false; }
+@@ -9572 +9685 @@
+-        if v.right >= 0 || !check_body_scalar(v.type_id) || (p.symbols[v.symbol].flags & S_LITERAL) != 0 { return false; }
++        if v.right >= 0 || v.type_id < 0 || v.type_id >= values.len || !values[v.type_id] || (p.symbols[v.symbol].flags & S_LITERAL) != 0 { return false; }
+@@ -9600,9 +9712,0 @@
+-    var candidates: i64[>..] = [];
+-    for i in 0..declarations {
+-        let s: const Symbol& = p.symbols[i];
+-        if s.owner >= 0 || s.node < 0 || s.scope < 0 || s.scope > 0 && c.scopes[s.scope].namespace_node < 0 ||
+-            !check_body_candidate(p, s.node) || !check_body_signature(p, s.node) { continue; }
+-        if (p.nodes[s.node].flags & F_CHECKED) == 0 && !check_need_active(c, s.node) { candidates.push(((p.nodes[s.node].right as i64) << 32) | s.node); }
+-    }
+-    if candidates.len < 64 { return; }
+-
+@@ -9613 +9717 @@
+-        if check_body_scalar(id) { values[id] = true; }
++        if id >= TYPE_I8 && id <= TYPE_F64 { values[id] = true; }
+@@ -9628,0 +9733,9 @@
++    var candidates: i64[>..] = [];
++    for i in 0..declarations {
++        let s: const Symbol& = p.symbols[i];
++        if s.owner >= 0 || s.node < 0 || s.scope < 0 || s.scope > 0 && c.scopes[s.scope].namespace_node < 0 ||
++            !check_body_candidate(p, s.node) || !check_body_signature(p, s.node, values[..]) { continue; }
++        if (p.nodes[s.node].flags & F_CHECKED) == 0 && !check_need_active(c, s.node) { candidates.push(((p.nodes[s.node].right as i64) << 32) | s.node); }
++    }
++    if candidates.len < 64 { return; }
++
+@@ -9641 +9754 @@
+-            check_body_candidate(p, s.node) && check_body_signature(p, s.node) && check_body_checked_leaf(p, c, s.node) { c.batch_index[i] = -2; }
++            check_body_candidate(p, s.node) && check_body_signature(p, s.node, values[..]) && check_body_checked_leaf(p, c, s.node) { c.batch_index[i] = -2; }
+@@ -11108 +11221,2 @@
+-    var c = Checker { backedges: backedges, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
++    var field_layouts: CheckFieldLayout[>..] = []; var field_index: CheckFieldEntry[>..] = [];
++    var c = Checker { backedges: backedges, field_layouts: field_layouts, field_index: field_index, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
+@@ -11141,0 +11256 @@
++    check_prepare_fields(p, c);

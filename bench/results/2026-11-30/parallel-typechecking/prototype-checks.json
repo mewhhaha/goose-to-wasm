@@ -1,0 +1,901 @@
+{
+  "binary": {
+    "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+    "indexed": "e8aa294ac7d20256922d0abda21385af8782537774fac969af4a24bc4a39a7df",
+    "member-sites": "0140f32802454a4d0a4a44e9b7419b482d687253a7887e1e1505191851d10f60",
+    "call-signatures": "71dd35aabb4d825ef7b8d9b022e58b8b9295dc5b01cc5326de87f5210eb8b650",
+    "widened-bodies": "3c9b7d414e68d7e0cdbb4ab4138d8417241083d63127504b6a30f5dd22205734",
+    "sealed-layout": "7bb86b61d425541ba50bd6a1c3f067746ca28ea7e6f3361404713bf306a881af"
+  },
+  "host": "df3331108f4954ff9c586f282762611a709f749fb623aa125dbc6c5c48abfcef",
+  "checks": [
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "indexed",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "indexed",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "indexed",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "member-sites",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "member-sites",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "member-sites",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "call-signatures",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "call-signatures",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "call-signatures",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "sealed-layout",
+      "target": "wasm-direct",
+      "jobs": 1,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "sealed-layout",
+      "target": "wasm-direct",
+      "jobs": 2,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "sealed-layout",
+      "target": "wasm-direct",
+      "jobs": 8,
+      "exit": 0,
+      "output": "185b6b2fd63a4ac3d901f9cb6a2dcea581fa188d493e46f513018a84f841b0c3",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "reference",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "indexed",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "indexed",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "indexed",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "member-sites",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 field-site-hits=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "member-sites",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "member-sites",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "call-signatures",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "call-signatures",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "call-signatures",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "widened-bodies",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "sealed-layout",
+      "target": "native",
+      "jobs": 1,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "sealed-layout",
+      "target": "native",
+      "jobs": 2,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=2 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "padded-nominal-fields",
+      "label": "sealed-layout",
+      "target": "native",
+      "jobs": 8,
+      "exit": 0,
+      "output": "054821463119cb7ca03c979d871237c094bd3a0f6c6242eadc4ecb2383dcb730",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "ae73501172198a5505f8eb2b3ecfc225c730d7c38fbeb0b1257ca3ec2525c349",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "indexed",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "ae73501172198a5505f8eb2b3ecfc225c730d7c38fbeb0b1257ca3ec2525c349",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "member-sites",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "ae73501172198a5505f8eb2b3ecfc225c730d7c38fbeb0b1257ca3ec2525c349",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "call-signatures",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "ae73501172198a5505f8eb2b3ecfc225c730d7c38fbeb0b1257ca3ec2525c349",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "ae73501172198a5505f8eb2b3ecfc225c730d7c38fbeb0b1257ca3ec2525c349",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "checked-ir",
+      "label": "sealed-layout",
+      "jobs": 8,
+      "exit": 0,
+      "output": null,
+      "stdout": "ae73501172198a5505f8eb2b3ecfc225c730d7c38fbeb0b1257ca3ec2525c349",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5f4a7b858c25094cd0b455aa1be2aa3e27c4b7500307d0c357f09c9d46a37122",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "indexed",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5f4a7b858c25094cd0b455aa1be2aa3e27c4b7500307d0c357f09c9d46a37122",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "member-sites",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5f4a7b858c25094cd0b455aa1be2aa3e27c4b7500307d0c357f09c9d46a37122",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "call-signatures",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5f4a7b858c25094cd0b455aa1be2aa3e27c4b7500307d0c357f09c9d46a37122",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5f4a7b858c25094cd0b455aa1be2aa3e27c4b7500307d0c357f09c9d46a37122",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f31()",
+      "label": "sealed-layout",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5f4a7b858c25094cd0b455aa1be2aa3e27c4b7500307d0c357f09c9d46a37122",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "03e31c7005fb7f82b5c573a152d7179fabccdafc02cd96832adb4e4825fa3e7a",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "indexed",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "03e31c7005fb7f82b5c573a152d7179fabccdafc02cd96832adb4e4825fa3e7a",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "member-sites",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "03e31c7005fb7f82b5c573a152d7179fabccdafc02cd96832adb4e4825fa3e7a",
+      "instrumentation": [
+        "parallel field sites=2882",
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=5"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "call-signatures",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "03e31c7005fb7f82b5c573a152d7179fabccdafc02cd96832adb4e4825fa3e7a",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "03e31c7005fb7f82b5c573a152d7179fabccdafc02cd96832adb4e4825fa3e7a",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "item.f33",
+      "label": "sealed-layout",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "03e31c7005fb7f82b5c573a152d7179fabccdafc02cd96832adb4e4825fa3e7a",
+      "instrumentation": [
+        "parallel field layouts=2 slots=144",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "reference",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "indexed",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "indexed",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "member-sites",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "parallel field sites=16743",
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=14584"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "member-sites",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "parallel field sites=16743",
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0 field-site-hits=14584"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "call-signatures",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "call-signatures",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "widened-bodies",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    },
+    {
+      "case": "Blot2",
+      "label": "sealed-layout",
+      "jobs": 8,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ],
+      "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+    },
+    {
+      "case": "Blot2 original rejection",
+      "label": "sealed-layout",
+      "jobs": 8,
+      "exit": 1,
+      "output": null,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "4ea1cc66548007d26c6a96e534f4d9e16a125360974ebe9ccd81d3065079e28f",
+      "instrumentation": [
+        "parallel field layouts=194 slots=9664",
+        "body precheck jobs=8 prechecked=0 fallback=0 committed=0"
+      ]
+    }
+  ]
+}
