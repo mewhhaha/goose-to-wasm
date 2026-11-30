@@ -1,0 +1,270 @@
+{
+  "launch": {
+    "Program.text": {
+      "pages": 1828,
+      "changed": 1
+    },
+    "Program.sources": {
+      "pages": 3,
+      "changed": 0
+    },
+    "Program.tokens": {
+      "pages": 13758,
+      "changed": 2
+    },
+    "Program.nodes": {
+      "pages": 16447,
+      "changed": 628
+    },
+    "Program.types": {
+      "pages": 983,
+      "changed": 23
+    },
+    "Program.node_extra_direct": {
+      "pages": 2031,
+      "changed": 56
+    },
+    "Program.node_extras": {
+      "pages": 7,
+      "changed": 1
+    },
+    "Program.symbols": {
+      "pages": 1403,
+      "changed": 3
+    },
+    "Program.type_properties": {
+      "pages": 46,
+      "changed": 15
+    },
+    "Program.type_buckets": {
+      "pages": 128,
+      "changed": 116
+    },
+    "Program.type_links": {
+      "pages": 91,
+      "changed": 63
+    },
+    "Program.type_scan_marks": {
+      "pages": 46,
+      "changed": 14
+    },
+    "Program.enum_fixed_cache": {
+      "pages": 160,
+      "changed": 3
+    },
+    "Program.instantiation_stack": {
+      "pages": 1,
+      "changed": 1
+    },
+    "Program.ident_table": {
+      "pages": 32,
+      "changed": 32
+    },
+    "Checker.scopes": {
+      "pages": 389,
+      "changed": 23
+    },
+    "Checker.variables": {
+      "pages": 527,
+      "changed": 6
+    },
+    "Checker.variable_lookup": {
+      "pages": 100,
+      "changed": 1
+    },
+    "Checker.roots": {
+      "pages": 55,
+      "changed": 1
+    },
+    "Checker.root_nodes": {
+      "pages": 1028,
+      "changed": 55
+    },
+    "Checker.root_symbols": {
+      "pages": 50,
+      "changed": 3
+    },
+    "Checker.effect_table": {
+      "pages": 1,
+      "changed": 1
+    },
+    "Checker.name_table": {
+      "pages": 32,
+      "changed": 14
+    },
+    "Checker.link_scopes": {
+      "pages": 50,
+      "changed": 1
+    },
+    "Checker.name_hashes": {
+      "pages": 50,
+      "changed": 0
+    },
+    "Checker.linked": {
+      "pages": 24,
+      "changed": 1
+    },
+    "Checker.node_nonnegative": {
+      "pages": 2056,
+      "changed": 87
+    },
+    "Checker.specializations": {
+      "pages": 8,
+      "changed": 1
+    },
+    "Checker.specialization_rows": {
+      "pages": 3513,
+      "changed": 14
+    },
+    "Checker.spec_hash_table": {
+      "pages": 2,
+      "changed": 2
+    },
+    "Checker.bindings": {
+      "pages": 4,
+      "changed": 1
+    },
+    "Checker.integer_work": {
+      "pages": 20,
+      "changed": 1
+    },
+    "Checker.binding_work": {
+      "pages": 8,
+      "changed": 1
+    }
+  },
+  "demand": {
+    "Program.text": {
+      "pages": 1828,
+      "changed": 1
+    },
+    "Program.sources": {
+      "pages": 3,
+      "changed": 0
+    },
+    "Program.tokens": {
+      "pages": 13758,
+      "changed": 15
+    },
+    "Program.nodes": {
+      "pages": 16447,
+      "changed": 5123
+    },
+    "Program.types": {
+      "pages": 983,
+      "changed": 124
+    },
+    "Program.node_extra_direct": {
+      "pages": 2031,
+      "changed": 593
+    },
+    "Program.node_extras": {
+      "pages": 7,
+      "changed": 1
+    },
+    "Program.symbols": {
+      "pages": 1403,
+      "changed": 12
+    },
+    "Program.type_properties": {
+      "pages": 46,
+      "changed": 30
+    },
+    "Program.type_buckets": {
+      "pages": 128,
+      "changed": 128
+    },
+    "Program.type_links": {
+      "pages": 91,
+      "changed": 91
+    },
+    "Program.type_scan_marks": {
+      "pages": 46,
+      "changed": 24
+    },
+    "Program.enum_fixed_cache": {
+      "pages": 160,
+      "changed": 19
+    },
+    "Program.instantiation_stack": {
+      "pages": 1,
+      "changed": 1
+    },
+    "Program.ident_table": {
+      "pages": 32,
+      "changed": 32
+    },
+    "Checker.scopes": {
+      "pages": 389,
+      "changed": 118
+    },
+    "Checker.variables": {
+      "pages": 527,
+      "changed": 107
+    },
+    "Checker.variable_lookup": {
+      "pages": 100,
+      "changed": 1
+    },
+    "Checker.roots": {
+      "pages": 55,
+      "changed": 1
+    },
+    "Checker.root_nodes": {
+      "pages": 1028,
+      "changed": 382
+    },
+    "Checker.root_symbols": {
+      "pages": 50,
+      "changed": 20
+    },
+    "Checker.effect_table": {
+      "pages": 1,
+      "changed": 1
+    },
+    "Checker.name_table": {
+      "pages": 32,
+      "changed": 32
+    },
+    "Checker.link_scopes": {
+      "pages": 50,
+      "changed": 1
+    },
+    "Checker.name_hashes": {
+      "pages": 50,
+      "changed": 0
+    },
+    "Checker.linked": {
+      "pages": 24,
+      "changed": 1
+    },
+    "Checker.node_nonnegative": {
+      "pages": 2056,
+      "changed": 697
+    },
+    "Checker.specializations": {
+      "pages": 8,
+      "changed": 7
+    },
+    "Checker.specialization_rows": {
+      "pages": 3513,
+      "changed": 127
+    },
+    "Checker.spec_hash_table": {
+      "pages": 2,
+      "changed": 2
+    },
+    "Checker.bindings": {
+      "pages": 4,
+      "changed": 1
+    },
+    "Checker.integer_work": {
+      "pages": 20,
+      "changed": 1
+    },
+    "Checker.binding_work": {
+      "pages": 8,
+      "changed": 1
+    }
+  }
+}
