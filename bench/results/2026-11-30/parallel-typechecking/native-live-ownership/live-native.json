@@ -1,0 +1,5117 @@
+{
+  "compiler": "e92141202361097e70a9fd703471b967d13cd4c3a870caaf73205528ecceef5d",
+  "flags": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    2.1640625,
+    1.212890625,
+    1.12255859375
+  ],
+  "oracles": {
+    "early": {
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ]
+    },
+    "late": {
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ]
+    }
+  },
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1430751355,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1423308209,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 73777518,
+      "early_ns": 47391213,
+      "serial_ns": 35152874
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1430862625,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 65820,
+      "prior_keys_ns": 581606,
+      "match_ns": 931585,
+      "alias_ns": 879315,
+      "worker_ready_minus_demand_ns": -43878303,
+      "launch_to_demand_ns": 95963218,
+      "predecessor_ns": 74949921,
+      "early_ns": 49161102,
+      "serial_ns": 37015884
+    },
+    {
+      "mode": "native-packet",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1405465694,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 62659,
+      "prior_keys_ns": 728785,
+      "match_ns": 1128174,
+      "alias_ns": 988504,
+      "worker_ready_minus_demand_ns": -22482879,
+      "launch_to_demand_ns": 99166690,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2643234,
+        "protection_ns": 903155,
+        "worker_ns": 58176520,
+        "pack_ns": 14880423,
+        "packet_ready_minus_demand_ns": -22553368
+      },
+      "predecessor_ns": 77885464,
+      "early_ns": 58149180,
+      "serial_ns": 35683461
+    },
+    {
+      "mode": "text",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1464574407,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 101464416,
+      "early_ns": 73077902,
+      "serial_ns": 59759170
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1400374083,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1401696245,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 19445986,
+      "early_ns": 46797576,
+      "serial_ns": 40608632
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1432606665,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 45589,
+      "prior_keys_ns": 93320,
+      "match_ns": 430158,
+      "alias_ns": 905994,
+      "worker_ready_minus_demand_ns": 29044180,
+      "launch_to_demand_ns": 24648046,
+      "predecessor_ns": 21272496,
+      "early_ns": 50623584,
+      "serial_ns": 39915897
+    },
+    {
+      "mode": "native-packet",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1451087696,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 38440,
+      "prior_keys_ns": 83660,
+      "match_ns": 425917,
+      "alias_ns": 966565,
+      "worker_ready_minus_demand_ns": 51059111,
+      "launch_to_demand_ns": 24455357,
+      "packet": {
+        "bytes": 18498975,
+        "pages": 6205,
+        "faults": 1565,
+        "rows": 246850,
+        "launch_ns": 2872933,
+        "protection_ns": 1138984,
+        "worker_ns": 57261874,
+        "pack_ns": 14185217,
+        "packet_ready_minus_demand_ns": 51015261
+      },
+      "predecessor_ns": 21215836,
+      "early_ns": 57246044,
+      "serial_ns": 37434951
+    },
+    {
+      "mode": "text",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1446113655,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 26849972,
+      "early_ns": 71189794,
+      "serial_ns": 64750351
+    },
+    {
+      "mode": "shadow",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1408287677,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 74395075,
+      "early_ns": 48799184,
+      "serial_ns": 37839648
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1404735418,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 62119,
+      "prior_keys_ns": 589317,
+      "match_ns": 955384,
+      "alias_ns": 852885,
+      "worker_ready_minus_demand_ns": -44939637,
+      "launch_to_demand_ns": 95466321,
+      "predecessor_ns": 74615753,
+      "early_ns": 47707691,
+      "serial_ns": 35471082
+    },
+    {
+      "mode": "native-packet",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1414559530,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 65350,
+      "prior_keys_ns": 650917,
+      "match_ns": 944124,
+      "alias_ns": 860105,
+      "worker_ready_minus_demand_ns": -27731247,
+      "launch_to_demand_ns": 105208734,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2540595,
+        "protection_ns": 898825,
+        "worker_ns": 58635287,
+        "pack_ns": 15320600,
+        "packet_ready_minus_demand_ns": -27803217
+      },
+      "predecessor_ns": 83015214,
+      "early_ns": 58607057,
+      "serial_ns": 35554851
+    },
+    {
+      "mode": "text",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1481459539,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 101716995,
+      "early_ns": 71096944,
+      "serial_ns": 59083524
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1401046600,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1407633301,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 19973303,
+      "early_ns": 47224033,
+      "serial_ns": 40163945
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1432783084,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 45930,
+      "prior_keys_ns": 82999,
+      "match_ns": 370128,
+      "alias_ns": 958414,
+      "worker_ready_minus_demand_ns": 26250766,
+      "launch_to_demand_ns": 24112659,
+      "predecessor_ns": 20960187,
+      "early_ns": 47510391,
+      "serial_ns": 36441936
+    },
+    {
+      "mode": "native-packet",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1453309954,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 39420,
+      "prior_keys_ns": 85279,
+      "match_ns": 370918,
+      "alias_ns": 873615,
+      "worker_ready_minus_demand_ns": 51981536,
+      "launch_to_demand_ns": 23353863,
+      "packet": {
+        "bytes": 18498975,
+        "pages": 6205,
+        "faults": 1565,
+        "rows": 246850,
+        "launch_ns": 2911133,
+        "protection_ns": 1355262,
+        "worker_ns": 57180446,
+        "pack_ns": 13831539,
+        "packet_ready_minus_demand_ns": 51936446
+      },
+      "predecessor_ns": 20089692,
+      "early_ns": 57164036,
+      "serial_ns": 37450341
+    },
+    {
+      "mode": "text",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1433825587,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 27910286,
+      "early_ns": 71466581,
+      "serial_ns": 64651952
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1386509104,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1446032686,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 71500,
+      "prior_keys_ns": 774516,
+      "match_ns": 933564,
+      "alias_ns": 845185,
+      "worker_ready_minus_demand_ns": -43632754,
+      "launch_to_demand_ns": 94872875,
+      "predecessor_ns": 74154706,
+      "early_ns": 48513506,
+      "serial_ns": 35287813
+    },
+    {
+      "mode": "native-packet",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1409554940,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 63679,
+      "prior_keys_ns": 631917,
+      "match_ns": 941894,
+      "alias_ns": 842255,
+      "worker_ready_minus_demand_ns": -21988321,
+      "launch_to_demand_ns": 99109889,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2652105,
+        "protection_ns": 1102814,
+        "worker_ns": 58417448,
+        "pack_ns": 14867143,
+        "packet_ready_minus_demand_ns": -22059370
+      },
+      "predecessor_ns": 78101273,
+      "early_ns": 58390958,
+      "serial_ns": 35443153
+    },
+    {
+      "mode": "text",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1457736937,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 99344689,
+      "early_ns": 71935409,
+      "serial_ns": 59354303
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1362992292,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1396592116,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 71489832,
+      "early_ns": 47068684,
+      "serial_ns": 34939685
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1431446141,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 39330,
+      "prior_keys_ns": 82000,
+      "match_ns": 408178,
+      "alias_ns": 945894,
+      "worker_ready_minus_demand_ns": 27194551,
+      "launch_to_demand_ns": 23754420,
+      "predecessor_ns": 20616310,
+      "early_ns": 48099048,
+      "serial_ns": 37674019
+    },
+    {
+      "mode": "native-packet",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1456819833,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 37949,
+      "prior_keys_ns": 84100,
+      "match_ns": 431098,
+      "alias_ns": 1008544,
+      "worker_ready_minus_demand_ns": 51955796,
+      "launch_to_demand_ns": 23976879,
+      "packet": {
+        "bytes": 18498975,
+        "pages": 6205,
+        "faults": 1565,
+        "rows": 246850,
+        "launch_ns": 2852143,
+        "protection_ns": 1279773,
+        "worker_ns": 56985366,
+        "pack_ns": 14759984,
+        "packet_ready_minus_demand_ns": 51912257
+      },
+      "predecessor_ns": 20754509,
+      "early_ns": 56969806,
+      "serial_ns": 38403315
+    },
+    {
+      "mode": "text",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1441054876,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 26265456,
+      "early_ns": 72359227,
+      "serial_ns": 65733435
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1373224112,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1424470833,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 19651365,
+      "early_ns": 51149401,
+      "serial_ns": 45546944
+    },
+    {
+      "mode": "native-packet",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1420473876,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 60990,
+      "prior_keys_ns": 825485,
+      "match_ns": 920675,
+      "alias_ns": 841645,
+      "worker_ready_minus_demand_ns": -22418839,
+      "launch_to_demand_ns": 99279729,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2668294,
+        "protection_ns": 915245,
+        "worker_ns": 58345298,
+        "pack_ns": 14853703,
+        "packet_ready_minus_demand_ns": -22486889
+      },
+      "predecessor_ns": 78298051,
+      "early_ns": 58321098,
+      "serial_ns": 35411223
+    },
+    {
+      "mode": "text",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1487725962,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 102583040,
+      "early_ns": 71308083,
+      "serial_ns": 59769310
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1394666346,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1399657217,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 73490830,
+      "early_ns": 47915869,
+      "serial_ns": 35070815
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1442075699,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 62100,
+      "prior_keys_ns": 619817,
+      "match_ns": 969574,
+      "alias_ns": 949344,
+      "worker_ready_minus_demand_ns": -46674276,
+      "launch_to_demand_ns": 97456409,
+      "predecessor_ns": 75830757,
+      "early_ns": 48044749,
+      "serial_ns": 36313268
+    },
+    {
+      "mode": "native-packet",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1463888021,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 39350,
+      "prior_keys_ns": 90289,
+      "match_ns": 434427,
+      "alias_ns": 877435,
+      "worker_ready_minus_demand_ns": 53336818,
+      "launch_to_demand_ns": 23443773,
+      "packet": {
+        "bytes": 18498975,
+        "pages": 6205,
+        "faults": 1565,
+        "rows": 246850,
+        "launch_ns": 2875323,
+        "protection_ns": 1145994,
+        "worker_ns": 58413538,
+        "pack_ns": 14287056,
+        "packet_ready_minus_demand_ns": 53291378
+      },
+      "predecessor_ns": 20196522,
+      "early_ns": 58397558,
+      "serial_ns": 40364764
+    },
+    {
+      "mode": "text",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1453842961,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 27821717,
+      "early_ns": 74039987,
+      "serial_ns": 67344946
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1381436185,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1429946511,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 20204182,
+      "early_ns": 47049704,
+      "serial_ns": 42386741
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1436477792,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 39189,
+      "prior_keys_ns": 91290,
+      "match_ns": 409218,
+      "alias_ns": 914215,
+      "worker_ready_minus_demand_ns": 27596648,
+      "launch_to_demand_ns": 23035655,
+      "predecessor_ns": 19897523,
+      "early_ns": 47791630,
+      "serial_ns": 36983504
+    },
+    {
+      "mode": "text",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1476258419,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 103272155,
+      "early_ns": 74475924,
+      "serial_ns": 59098844
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1375522978,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1433624099,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 71983239,
+      "early_ns": 47030475,
+      "serial_ns": 36852674
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1432979092,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 65280,
+      "prior_keys_ns": 576427,
+      "match_ns": 938174,
+      "alias_ns": 863305,
+      "worker_ready_minus_demand_ns": -44622108,
+      "launch_to_demand_ns": 97613278,
+      "predecessor_ns": 75915016,
+      "early_ns": 50040407,
+      "serial_ns": 34983665
+    },
+    {
+      "mode": "native-packet",
+      "window": "early",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1444020338,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 63159,
+      "prior_keys_ns": 606947,
+      "match_ns": 932135,
+      "alias_ns": 836825,
+      "worker_ready_minus_demand_ns": -25462191,
+      "launch_to_demand_ns": 102512740,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2737344,
+        "protection_ns": 902885,
+        "worker_ns": 58335378,
+        "pack_ns": 14995413,
+        "packet_ready_minus_demand_ns": -25531820
+      },
+      "predecessor_ns": 81422363,
+      "early_ns": 58308468,
+      "serial_ns": 35322733
+    },
+    {
+      "mode": "text",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1461496296,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 27285380,
+      "early_ns": 72356017,
+      "serial_ns": 67229077
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1348652836,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "shadow",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1434227235,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [],
+      "predecessor_ns": 21651504,
+      "early_ns": 47309053,
+      "serial_ns": 41677466
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1448801530,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 39580,
+      "prior_keys_ns": 85240,
+      "match_ns": 353318,
+      "alias_ns": 848265,
+      "worker_ready_minus_demand_ns": 28769122,
+      "launch_to_demand_ns": 23297734,
+      "predecessor_ns": 20202142,
+      "early_ns": 49258072,
+      "serial_ns": 37036673
+    },
+    {
+      "mode": "native-packet",
+      "window": "late",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1450133622,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 37440,
+      "prior_keys_ns": 99770,
+      "match_ns": 444417,
+      "alias_ns": 892215,
+      "worker_ready_minus_demand_ns": 50287736,
+      "launch_to_demand_ns": 24696665,
+      "packet": {
+        "bytes": 18498975,
+        "pages": 6205,
+        "faults": 1565,
+        "rows": 246850,
+        "launch_ns": 2873203,
+        "protection_ns": 1138693,
+        "worker_ns": 56652539,
+        "pack_ns": 14266156,
+        "packet_ready_minus_demand_ns": 50244896
+      },
+      "predecessor_ns": 21347015,
+      "early_ns": 56635959,
+      "serial_ns": 37449511
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1571446402,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native-packet",
+      "window": "early",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1603549024,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 65870,
+      "prior_keys_ns": 607247,
+      "match_ns": 935394,
+      "alias_ns": 943115,
+      "worker_ready_minus_demand_ns": -23620681,
+      "launch_to_demand_ns": 98693272,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 1010304,
+        "protection_ns": 1036054,
+        "worker_ns": 58400518,
+        "pack_ns": 14541825,
+        "packet_ready_minus_demand_ns": -23693251
+      },
+      "predecessor_ns": 79304327,
+      "early_ns": 58375798,
+      "serial_ns": 36206768
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3054773211,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3154207798,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 78280,
+      "prior_keys_ns": 650486,
+      "match_ns": 956714,
+      "alias_ns": 864355,
+      "worker_ready_minus_demand_ns": -46355269,
+      "launch_to_demand_ns": 96268767,
+      "predecessor_ns": 76592372,
+      "early_ns": 48789754,
+      "serial_ns": 36465436
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1445457540,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native-packet",
+      "window": "early",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1444169237,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 64890,
+      "prior_keys_ns": 598516,
+      "match_ns": 930015,
+      "alias_ns": 870765,
+      "worker_ready_minus_demand_ns": -24334548,
+      "launch_to_demand_ns": 98869492,
+      "packet": {
+        "bytes": 20436032,
+        "pages": 6185,
+        "faults": 1562,
+        "rows": 247366,
+        "launch_ns": 2069848,
+        "protection_ns": 949155,
+        "worker_ns": 57065596,
+        "pack_ns": 14368915,
+        "packet_ready_minus_demand_ns": -24406078
+      },
+      "predecessor_ns": 78056953,
+      "early_ns": 57039666,
+      "serial_ns": 35621282
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 2988211820,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3065397468,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 64409,
+      "prior_keys_ns": 630046,
+      "match_ns": 934485,
+      "alias_ns": 947194,
+      "worker_ready_minus_demand_ns": -45348225,
+      "launch_to_demand_ns": 95501491,
+      "predecessor_ns": 75310099,
+      "early_ns": 47891410,
+      "serial_ns": 35027625
+    },
+    {
+      "mode": "ordinary",
+      "window": "early",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3014298227,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native",
+      "window": "early",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3022412970,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          5722,
+          "5ada840e2feae60b"
+        ],
+        [
+          1,
+          132,
+          "f9627b6e4f7b9b8f"
+        ],
+        [
+          2,
+          446,
+          "1ecbf6f6a2068a63"
+        ],
+        [
+          3,
+          1139,
+          "bfcda367aa2783c2"
+        ],
+        [
+          4,
+          1693,
+          "2fd0af10239a6163"
+        ],
+        [
+          5,
+          11103,
+          "c0b07ccb5426f427"
+        ],
+        [
+          6,
+          13,
+          "8ff2a36bb0a2a39a"
+        ],
+        [
+          7,
+          95,
+          "a227e18a35630393"
+        ],
+        [
+          8,
+          39,
+          "44890dc3aaac65ff"
+        ],
+        [
+          9,
+          59,
+          "f9813fa3650955bf"
+        ],
+        [
+          10,
+          15,
+          "4ca2ba44abb69944"
+        ],
+        [
+          11,
+          96,
+          "0914aff5589b5a1b"
+        ],
+        [
+          12,
+          50,
+          "79ea8cc3b17b9df0"
+        ],
+        [
+          13,
+          210,
+          "ecb31eb3521b4d67"
+        ],
+        [
+          14,
+          2760,
+          "589ebf0d59e5471a"
+        ],
+        [
+          15,
+          132,
+          "bf093ea396aae8ab"
+        ],
+        [
+          16,
+          24,
+          "2855d6409f0d5493"
+        ],
+        [
+          17,
+          651,
+          "d28dae8259772366"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          114,
+          "22799244eda6c882"
+        ],
+        [
+          20,
+          52,
+          "e3e80e8a2c4a4a31"
+        ],
+        [
+          21,
+          2393,
+          "bfff7b4a6eeded38"
+        ]
+      ],
+      "pairs": 236,
+      "worker_events": 2159,
+      "prior_events": 6566,
+      "sites": 22108,
+      "worker_keys_ns": 63100,
+      "prior_keys_ns": 597096,
+      "match_ns": 935505,
+      "alias_ns": 851295,
+      "worker_ready_minus_demand_ns": -45532924,
+      "launch_to_demand_ns": 98872522,
+      "predecessor_ns": 76449192,
+      "early_ns": 50564293,
+      "serial_ns": 36458297
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1575537698,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native-packet",
+      "window": "late",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1616057562,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 51250,
+      "prior_keys_ns": 84350,
+      "match_ns": 433107,
+      "alias_ns": 834525,
+      "worker_ready_minus_demand_ns": 51093741,
+      "launch_to_demand_ns": 21678033,
+      "packet": {
+        "bytes": 18498975,
+        "pages": 6205,
+        "faults": 1565,
+        "rows": 246850,
+        "launch_ns": 1204823,
+        "protection_ns": 1151943,
+        "worker_ns": 56186331,
+        "pack_ns": 14157137,
+        "packet_ready_minus_demand_ns": 51035971
+      },
+      "predecessor_ns": 20131282,
+      "early_ns": 56170951,
+      "serial_ns": 36905384
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3043701386,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3167422661,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 42490,
+      "prior_keys_ns": 87920,
+      "match_ns": 388108,
+      "alias_ns": 973184,
+      "worker_ready_minus_demand_ns": 30152414,
+      "launch_to_demand_ns": 21371925,
+      "predecessor_ns": 19829974,
+      "early_ns": 50239786,
+      "serial_ns": 37506560
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1425952694,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native-packet",
+      "window": "late",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1491619639,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 43640,
+      "prior_keys_ns": 85439,
+      "match_ns": 433197,
+      "alias_ns": 824736,
+      "worker_ready_minus_demand_ns": 52383593,
+      "launch_to_demand_ns": 22626088,
+      "packet": {
+        "bytes": 18498975,
+        "pages": 6205,
+        "faults": 1565,
+        "rows": 246850,
+        "launch_ns": 2163847,
+        "protection_ns": 1218373,
+        "worker_ns": 57704552,
+        "pack_ns": 13861219,
+        "packet_ready_minus_demand_ns": 52333493
+      },
+      "predecessor_ns": 20147632,
+      "early_ns": 57688373,
+      "serial_ns": 39158211
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3044772260,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3078859950,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 40020,
+      "prior_keys_ns": 85590,
+      "match_ns": 412898,
+      "alias_ns": 831045,
+      "worker_ready_minus_demand_ns": 27739038,
+      "launch_to_demand_ns": 22988275,
+      "predecessor_ns": 20286552,
+      "early_ns": 48302847,
+      "serial_ns": 36690146
+    },
+    {
+      "mode": "ordinary",
+      "window": "late",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 2998947037,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": []
+    },
+    {
+      "mode": "native",
+      "window": "late",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3091460856,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "aliases": [
+        [
+          0,
+          1753,
+          "f55836e913309a1b"
+        ],
+        [
+          1,
+          24,
+          "d0a3b5f1ac1ee645"
+        ],
+        [
+          2,
+          66,
+          "f175d63c03c677ce"
+        ],
+        [
+          3,
+          493,
+          "1d8e46c256495c82"
+        ],
+        [
+          4,
+          237,
+          "eef1dae7eb7929e4"
+        ],
+        [
+          5,
+          5858,
+          "3685c459932b8b36"
+        ],
+        [
+          6,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          7,
+          50,
+          "f948fdda12a844ba"
+        ],
+        [
+          8,
+          2,
+          "23eea64bc6fb2e47"
+        ],
+        [
+          9,
+          2,
+          "973968c6ef0c2802"
+        ],
+        [
+          10,
+          7,
+          "3feea8d1cb644d3d"
+        ],
+        [
+          11,
+          47,
+          "02394a90c08925b9"
+        ],
+        [
+          12,
+          45,
+          "b2bb71270609bdc7"
+        ],
+        [
+          13,
+          47,
+          "638c57637f24d04b"
+        ],
+        [
+          14,
+          1420,
+          "c5fefaadbc30d4db"
+        ],
+        [
+          15,
+          11,
+          "d828b299007a328d"
+        ],
+        [
+          16,
+          24,
+          "68abf1b46abc09a3"
+        ],
+        [
+          17,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          18,
+          0,
+          "14650fb0739d0383"
+        ],
+        [
+          19,
+          67,
+          "e01247ad61a84af0"
+        ],
+        [
+          20,
+          33,
+          "538776209ba4d7c7"
+        ],
+        [
+          21,
+          1088,
+          "960b95f39cb3ed24"
+        ]
+      ],
+      "pairs": 68,
+      "worker_events": 1991,
+      "prior_events": 1312,
+      "sites": 22061,
+      "worker_keys_ns": 38530,
+      "prior_keys_ns": 85400,
+      "match_ns": 414628,
+      "alias_ns": 895315,
+      "worker_ready_minus_demand_ns": 27805077,
+      "launch_to_demand_ns": 23858360,
+      "predecessor_ns": 20373310,
+      "early_ns": 48478437,
+      "serial_ns": 36989484
+    }
+  ],
+  "load_end": [
+    1.3837890625,
+    1.27587890625,
+    1.16015625
+  ],
+  "median_ms": {
+    "early": {
+      "ordinary": {
+        "wall_ns": 1394.666346
+      },
+      "shadow": {
+        "wall_ns": 1408.287677,
+        "early_ns": 47.391213,
+        "serial_ns": 35.152874,
+        "predecessor_ns": 73.49083
+      },
+      "native": {
+        "wall_ns": 1432.979092,
+        "early_ns": 48.513506,
+        "serial_ns": 35.471082,
+        "predecessor_ns": 74.949921,
+        "worker_keys_ns": 0.06528,
+        "prior_keys_ns": 0.589317,
+        "match_ns": 0.938174,
+        "alias_ns": 0.863305,
+        "worker_ready_minus_demand_ns": -44.622108,
+        "launch_to_demand_ns": 95.963218
+      },
+      "native-packet": {
+        "wall_ns": 1414.55953,
+        "early_ns": 58.321098,
+        "serial_ns": 35.443153,
+        "predecessor_ns": 78.298051,
+        "worker_keys_ns": 0.063159,
+        "prior_keys_ns": 0.650917,
+        "match_ns": 0.941894,
+        "alias_ns": 0.842255,
+        "worker_ready_minus_demand_ns": -22.482879,
+        "launch_to_demand_ns": 99.279729,
+        "launch_ns": 2.652105,
+        "protection_ns": 0.903155,
+        "worker_ns": 58.345298,
+        "pack_ns": 14.880423,
+        "packet_ready_minus_demand_ns": -22.553368
+      },
+      "text": {
+        "wall_ns": 1476.258419,
+        "early_ns": 71.935409,
+        "serial_ns": 59.354303,
+        "predecessor_ns": 101.716995
+      }
+    },
+    "late": {
+      "ordinary": {
+        "wall_ns": 1381.436185
+      },
+      "shadow": {
+        "wall_ns": 1424.470833,
+        "early_ns": 47.224033,
+        "serial_ns": 41.677466,
+        "predecessor_ns": 19.973303
+      },
+      "native": {
+        "wall_ns": 1432.783084,
+        "early_ns": 48.099048,
+        "serial_ns": 37.036673,
+        "predecessor_ns": 20.61631,
+        "worker_keys_ns": 0.03958,
+        "prior_keys_ns": 0.08524,
+        "match_ns": 0.408178,
+        "alias_ns": 0.914215,
+        "worker_ready_minus_demand_ns": 27.596648,
+        "launch_to_demand_ns": 23.75442
+      },
+      "native-packet": {
+        "wall_ns": 1453.309954,
+        "early_ns": 57.164036,
+        "serial_ns": 37.450341,
+        "predecessor_ns": 20.754509,
+        "worker_keys_ns": 0.03844,
+        "prior_keys_ns": 0.085279,
+        "match_ns": 0.431098,
+        "alias_ns": 0.892215,
+        "worker_ready_minus_demand_ns": 51.955796,
+        "launch_to_demand_ns": 23.976879,
+        "launch_ns": 2.873203,
+        "protection_ns": 1.145994,
+        "worker_ns": 57.180446,
+        "pack_ns": 14.266156,
+        "packet_ready_minus_demand_ns": 51.912257
+      },
+      "text": {
+        "wall_ns": 1446.113655,
+        "early_ns": 72.356017,
+        "serial_ns": 65.733435,
+        "predecessor_ns": 27.28538
+      }
+    }
+  },
+  "paired_wall_median_ms": {
+    "early": {
+      "shadow": {
+        "wall_ms": 7.241077,
+        "without_serial_ms": -30.079944000000005
+      },
+      "native": {
+        "wall_ms": 47.409353,
+        "without_serial_ms": 11.096085000000002
+      },
+      "native-packet": {
+        "wall_ms": 25.80753,
+        "without_serial_ms": -9.603693
+      },
+      "text": {
+        "wall_ms": 93.059616,
+        "without_serial_ms": 33.29030600000001
+      }
+    },
+    "late": {
+      "shadow": {
+        "wall_ms": 48.510326,
+        "without_serial_ms": 5.699776999999997
+      },
+      "native": {
+        "wall_ms": 55.041607,
+        "without_serial_ms": 18.058102999999996
+      },
+      "native-packet": {
+        "wall_ms": 82.451836,
+        "without_serial_ms": 42.087072
+      },
+      "text": {
+        "wall_ms": 67.830764,
+        "without_serial_ms": 2.097329000000002
+      }
+    }
+  }
+}

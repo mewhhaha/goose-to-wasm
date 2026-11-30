@@ -1,0 +1,32 @@
+--- a/packet-only.py
++++ b/packet-only.py
+@@ -4,10 +4,12 @@
+ 
+ cli = argparse.ArgumentParser(description=__doc__)
+ cli.add_argument("--larger-c", type=Path, required=True)
++cli.add_argument("--publication", type=Path, required=True)
++cli.add_argument("--output", type=Path, required=True)
+ args = cli.parse_args()
+ 
+-sparse = Path("sparse.c").read_text()
+-base = Path("native-compiler.c").read_text()
++sparse = (args.publication / "sparse.c").read_text()
++base = (args.publication / "native-compiler.c").read_text()
+ start = base.index("/* Scratch compiler field indices")
+ end = base.index("/* Linux scratch probe.", start)
+ header = base[start:end]
+@@ -62,7 +64,7 @@
+             native_finish(p, c);""")
+ point = "        look_check(base, p, c, target, check, &look_state.predecessor);"
+ replace(point, "        native_detach();\n" + point)
+-point = "        look_check(base, p, c, target, check, &look_state.serial);"
++point = "        native_owner_demand(p, c);"
+ replace(point, """        if (native_shared) native_shared->demand = delta_ns();
+ """ + point + """
+         if (native_shared) {
+@@ -70,4 +72,4 @@
+             report_packet();
+             native_close();
+         }""")
+-Path("packet-compiler.c").write_text(result)
++args.output.write_text(result)

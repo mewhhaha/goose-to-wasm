@@ -215,3 +215,8 @@ The [earlier live installation](early-installation/README.md) preserves
 the same outputs while starting the larger worker before `check`.
 It also times native range assignment and packed node installation
 with prepared identity maps.
+
+The [live allocation matching experiment](native-live-ownership/README.md)
+builds the alias maps from native checker state as the worker publishes
+its compact packet. It measures the time left at the earlier ordered
+call and retains the ordinary check as the output reference.
