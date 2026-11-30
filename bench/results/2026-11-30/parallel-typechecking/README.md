@@ -248,3 +248,9 @@ measures the cost of its private writes after a fork. An earlier fork
 restores the coordinator's serial system time and reduces pure checking
 by 6.8 ms in a paired phase run. Concurrent parsing costs 13.7 ms and
 leaves cold compilation slower.
+
+The [shared parsed input experiment](shared-parsed-input/README.md)
+gives the two checkers private copies of mutable arenas and consumes
+one parse. Installation saves 16 ms at the ordered call in paired
+phase timings. The coordinator spends about 22 ms more before demand,
+and cold compilation still needs a repeatable speedup.
