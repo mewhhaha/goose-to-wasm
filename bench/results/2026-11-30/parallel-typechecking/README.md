@@ -159,3 +159,7 @@ The [private match storage experiment](match-arenas/README.md) reused the
 ordinary checker in a worker and verified scope, symbol and node relocation
 after a generic call. It measured a small Blot2 cohort and traced the cost of
 forcing a worker to yield at every call.
+
+The [prepared call experiment](prepared-calls/README.md) measured the
+already-checked callee cohort, reused 13,369 prepared choices and removed
+the second dispatch on Blot2. The paired cold runs showed no speedup.

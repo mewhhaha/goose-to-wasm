@@ -1,0 +1,654 @@
+{
+  "binary": "fea157168776761a3d731043ce9c4f378865f46e2a27f93b9695b3d569fa3109",
+  "rows": [
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "de6be6856b316dbf51455d844be11cb5c6a77e1b35820a22829d4b1671a3266a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "de6be6856b316dbf51455d844be11cb5c6a77e1b35820a22829d4b1671a3266a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=4 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=42140 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "de6be6856b316dbf51455d844be11cb5c6a77e1b35820a22829d4b1671a3266a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "de6be6856b316dbf51455d844be11cb5c6a77e1b35820a22829d4b1671a3266a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=4 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=145349 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=4 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=48530 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "resolved",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3cdc6e1095ae4f7c7e2cb57d3805d4d586cff00f84a2aefbed63f65b6fb5278b",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=4 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=128309 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=4 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=37410 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "resolved",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "d6bd9a34d734f77e0adbc89843aae4adfd1b2f95f24196a36ef71ff383e60bd3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=4 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=173959 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "e27b3cf14845258c6f040983f6985b2fbcb0f89f8377949f9639fcf0e5bc7c05",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "e27b3cf14845258c6f040983f6985b2fbcb0f89f8377949f9639fcf0e5bc7c05",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=1 resolved=0 unavailable-callee=1 captured-nodes=17 retained-nodes=0",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=6 resumed=0 resumed-committed=0 prebound-calls=3 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=6 reused=1 values=1 empty-effects=1 prepare-ns=37870 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "e27b3cf14845258c6f040983f6985b2fbcb0f89f8377949f9639fcf0e5bc7c05",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=3 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "overloaded",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "e27b3cf14845258c6f040983f6985b2fbcb0f89f8377949f9639fcf0e5bc7c05",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=1 resolved=0 unavailable-callee=1 captured-nodes=17 retained-nodes=0",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=6 resumed=0 resumed-committed=0 prebound-calls=3 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=6 reused=1 values=1 empty-effects=1 prepare-ns=131299 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "af4bb1110f2d784e48add04abb4a5d03dfa80a95523e42b2146ad59aa93c417f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "af4bb1110f2d784e48add04abb4a5d03dfa80a95523e42b2146ad59aa93c417f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=8 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=43840 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "af4bb1110f2d784e48add04abb4a5d03dfa80a95523e42b2146ad59aa93c417f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "af4bb1110f2d784e48add04abb4a5d03dfa80a95523e42b2146ad59aa93c417f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=8 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=146889 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=8 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=47330 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "nested",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "c69ebf316dc63eb7268755d63d6e0165dc96e1eedeed07911b6b05458617a6f8",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=8 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=162549 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=8 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=45759 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "nested",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "0ae1a1e8ac08a5acc7ae74cdcbbbc08b9970885347de36eadc2fb9f683410e62",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=81 fallback=1 committed=6 resumed=0 resumed-committed=0 prebound-calls=8 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=4 reused=0 values=0 empty-effects=0 prepare-ns=165949 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "6ab7f3ffdbb268330695efec2246515ed97c70458b191be97a7606b1a34f6684",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "6ab7f3ffdbb268330695efec2246515ed97c70458b191be97a7606b1a34f6684",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=5 resumed=0 resumed-committed=0 prebound-calls=6 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=10 reused=3 values=1 empty-effects=3 prepare-ns=39710 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "6ab7f3ffdbb268330695efec2246515ed97c70458b191be97a7606b1a34f6684",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "effectful",
+      "target": "wasm-direct",
+      "ir": true,
+      "stdout": "6ab7f3ffdbb268330695efec2246515ed97c70458b191be97a7606b1a34f6684",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=5 resumed=0 resumed-committed=0 prebound-calls=6 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=10 reused=3 values=1 empty-effects=3 prepare-ns=135379 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=5 resumed=0 resumed-committed=0 prebound-calls=6 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=10 reused=3 values=1 empty-effects=3 prepare-ns=54010 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "effectful",
+      "target": "native",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7335e42bc6a719dffcb39271f8fca1964a0b2ff0bc77a369774bf24d9e2c6da3",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=0 resolved=0 unavailable-callee=0 captured-nodes=0 retained-nodes=0",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=5 resumed=0 resumed-committed=0 prebound-calls=6 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=10 reused=3 values=1 empty-effects=3 prepare-ns=153219 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "29bc4c9979823382ba4f60a7e2f2a3eb3aff2549334459e7c37dde61214e035f",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "29bc4c9979823382ba4f60a7e2f2a3eb3aff2549334459e7c37dde61214e035f",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=1 resolved=0 unavailable-callee=1 captured-nodes=17 retained-nodes=0",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=6 resumed=0 resumed-committed=0 prebound-calls=3 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=7 reused=1 values=1 empty-effects=1 prepare-ns=45800 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "29bc4c9979823382ba4f60a7e2f2a3eb3aff2549334459e7c37dde61214e035f",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=3 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "deprecated",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "29bc4c9979823382ba4f60a7e2f2a3eb3aff2549334459e7c37dde61214e035f",
+      "output": "8ba85d9de5c5b0ca714140e030c9e9a11caab626bebbcffd0a5afd2607e7a1ce",
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=1 resolved=0 unavailable-callee=1 captured-nodes=17 retained-nodes=0",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=6 resumed=0 resumed-committed=0 prebound-calls=3 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=7 reused=1 values=1 empty-effects=1 prepare-ns=179669 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 1,
+      "resumed": false,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "31a0852d198bd9aba2ced3c58e93f7be454e18b29a06c5966b724db3cb4c95e3",
+      "output": null,
+      "instrumentation": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "resumed": true,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "31a0852d198bd9aba2ced3c58e93f7be454e18b29a06c5966b724db3cb4c95e3",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=1 resolved=0 unavailable-callee=0 captured-nodes=17 retained-nodes=0",
+        "body precheck jobs=2 prechecked=80 fallback=2 committed=5 resumed=0 resumed-committed=0 prebound-calls=3 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=6 reused=1 values=1 empty-effects=1 prepare-ns=35470 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": false,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "31a0852d198bd9aba2ced3c58e93f7be454e18b29a06c5966b724db3cb4c95e3",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body precheck jobs=8 prechecked=5 fallback=77 committed=2 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "resumed": true,
+      "case": "missing",
+      "target": "wasm-direct",
+      "ir": false,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "31a0852d198bd9aba2ced3c58e93f7be454e18b29a06c5966b724db3cb4c95e3",
+      "output": null,
+      "instrumentation": [
+        "widened body candidates=82",
+        "body continuations suspended=1 resolved=0 unavailable-callee=0 captured-nodes=17 retained-nodes=0",
+        "body precheck jobs=8 prechecked=80 fallback=2 committed=5 resumed=0 resumed-committed=0 prebound-calls=3 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=81 choices=6 reused=1 values=1 empty-effects=1 prepare-ns=141709 original-choice-ns=0"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+  "compiler": "39b41afa8ee5fa7638a74c6dffa367d2714d0482c77b53d26aaad2188f261c3d",
+  "diagnostics": [
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:143: warning: comparison is always false: u8 values are 0 to 255\n",
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:154: warning: comparison is always false: u8 values are 0 to 255\n",
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:145: warning: comparison is always false: u32 values are 0 to 4294967295\n",
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:156: warning: comparison is always false: u32 values are 0 to 4294967295\n"
+  ],
+  "distinct_traced_call_sites": 87950,
+  "cohorts": {
+    "all_successful_choices": {
+      "calls": 69057,
+      "targets": 5870,
+      "args_ns": 26239053,
+      "selection_ns": 59485077,
+      "conversion_effects_ns": 32167204
+    },
+    "prepared_top_level": {
+      "calls": 57724,
+      "targets": 4469,
+      "args_ns": 21687805,
+      "selection_ns": 22458916,
+      "conversion_effects_ns": 26542069
+    },
+    "unique_exact_prepared": {
+      "calls": 39622,
+      "targets": 2824,
+      "args_ns": 12698084,
+      "selection_ns": 10901355,
+      "conversion_effects_ns": 14548463
+    },
+    "unique_exact_already_checked": {
+      "calls": 35757,
+      "targets": 1622,
+      "args_ns": 10225328,
+      "selection_ns": 8623316,
+      "conversion_effects_ns": 11066547
+    },
+    "unique_exact_already_checked_scalar_result": {
+      "calls": 24216,
+      "targets": 583,
+      "args_ns": 4000231,
+      "selection_ns": 5976073,
+      "conversion_effects_ns": 6580494
+    },
+    "unique_exact_extern": {
+      "calls": 190,
+      "targets": 41,
+      "args_ns": 30680,
+      "selection_ns": 78800,
+      "conversion_effects_ns": 30949
+    },
+    "prepared_member_calls": {
+      "calls": 16611,
+      "targets": 1475,
+      "args_ns": 11162624,
+      "selection_ns": 5933025,
+      "conversion_effects_ns": 9809389
+    }
+  }
+}

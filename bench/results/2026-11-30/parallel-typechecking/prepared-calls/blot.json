@@ -1,0 +1,50 @@
+{
+  "compiler": "fea157168776761a3d731043ce9c4f378865f46e2a27f93b9695b3d569fa3109",
+  "checks": [
+    {
+      "jobs": 1,
+      "enabled": false,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "body precheck jobs=1 prechecked=0 fallback=0 committed=0 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 2,
+      "enabled": true,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "widened body candidates=110",
+        "body precheck jobs=2 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=3293 choices=13369 reused=10361 values=4048 empty-effects=4501 prepare-ns=504837 original-choice-ns=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "enabled": false,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ]
+    },
+    {
+      "jobs": 8,
+      "enabled": true,
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "stderr": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "stats": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prebound-calls=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+        "prepared calls plans=3293 choices=13369 reused=10361 values=4048 empty-effects=4501 prepare-ns=457347 original-choice-ns=0"
+      ]
+    }
+  ]
+}

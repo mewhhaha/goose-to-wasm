@@ -1,0 +1,36 @@
+{
+  "compiler": "972813279c180d88f31ee8cbafeadfc0a3891a602ca1d96027b7b78413f275dd",
+  "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+  "diagnostics": [
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:143: warning: comparison is always false: u8 values are 0 to 255\n",
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:154: warning: comparison is always false: u8 values are 0 to 255\n",
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:145: warning: comparison is always false: u32 values are 0 to 4294967295\n",
+    "../blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:156: warning: comparison is always false: u32 values are 0 to 4294967295\n"
+  ],
+  "cohorts": {
+    "all": {
+      "lookups": 229215,
+      "owners": 7771,
+      "measured_ns": 11115892,
+      "median_ns": 30
+    },
+    "simple_local": {
+      "lookups": 212042,
+      "owners": 7583,
+      "measured_ns": 9597489,
+      "median_ns": 30.0
+    },
+    "simple_local_in_original_body": {
+      "lookups": 162237,
+      "owners": 4701,
+      "measured_ns": 7942048,
+      "median_ns": 40
+    },
+    "simple_parameter_in_original_body": {
+      "lookups": 79304,
+      "owners": 4670,
+      "measured_ns": 4978816,
+      "median_ns": 50.0
+    }
+  }
+}
