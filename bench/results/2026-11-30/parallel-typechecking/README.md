@@ -231,3 +231,8 @@ extends the node handoff to the durable checker state and skips 909
 body checks in the ordered call. Checked IR, Wasm64, and warnings match
 at one, four, and eight jobs. Incremental index updates reduce the join
 cost. The paired cold runs still favor ordinary checking.
+
+The [call-boundary sweep](closure-sweep/README.md) verifies native
+installation for two more closures and traces why the 3,030-body
+`run` closure falls back. A streaming page-copy variant was slower
+in the paired comparison.

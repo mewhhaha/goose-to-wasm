@@ -1,0 +1,50 @@
+{
+  "compiler": "80f5af03d32148140b71abcbadc3c064110a9234c0f7c087859c4b369d25a44a",
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "mode": "trial",
+  "jobs": 8,
+  "rows": [
+    {
+      "pair": "10092:10311:1038700",
+      "returncode": 0,
+      "wall_ns": 1929418054,
+      "trace": [
+        "NATIVE_PACKET_GUARD 1 0 47",
+        "NATIVE_WORKER_DIAGNOSTIC 125 4956598 4956620 1202 4 726563757273697665206379636c6520726571756972657320726563757273697665206465636c61726174696f6e73",
+        "NATIVE_WORKER_REJECTED 83 0"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output_matches": true,
+      "warnings_match": true
+    },
+    {
+      "pair": "9854:10311:1038700",
+      "returncode": 0,
+      "wall_ns": 1934869072,
+      "trace": [
+        "NATIVE_PACKET_GUARD 1 0 47",
+        "NATIVE_WORKER_DIAGNOSTIC 125 4956598 4956620 1202 4 726563757273697665206379636c6520726571756972657320726563757273697665206465636c61726174696f6e73",
+        "NATIVE_WORKER_REJECTED 83 0"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output_matches": true,
+      "warnings_match": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+--- a/measure-state.py
++++ b/measure-state.py
+@@ -32 +32 @@
+-    cli.add_argument('--direct', action='store_true')
++    cli.add_argument('--stream', action='store_true')
+@@ -56 +56 @@
+-                if mode in ('fast', 'trial-fast', 'direct'):
++                if mode in ('fast', 'trial-fast', 'stream'):
+@@ -58 +58 @@
+-                if mode == 'direct':
++                if mode in ('fast', 'trial-fast', 'stream'):
+@@ -59,0 +60,2 @@
++                if mode == 'stream':
++                    switches['GOOSE_NATIVE_STREAM_SAVED'] = '1' 
+@@ -103 +105 @@
+-            elif mode in ('install', 'fast', 'direct'):
++            elif mode in ('install', 'fast', 'stream'):
+@@ -118,2 +120,2 @@
+-        if args.direct:
+-            arms = [('ordinary', 'early'), ('fast', 'early'), ('direct', 'early')]
++        if args.stream:
++            arms = [('ordinary', 'early'), ('fast', 'early'), ('stream', 'early')]
+@@ -125 +127 @@
+-            for window in (('early',) if args.direct else windows):
++            for window in (('early',) if args.stream else windows):
+@@ -130 +132 @@
+-                    modes = ('direct',) if args.direct else ('install', 'fast') if args.fast else ('install',)
++                    modes = ('stream',) if args.stream else ('install', 'fast') if args.fast else ('install',)

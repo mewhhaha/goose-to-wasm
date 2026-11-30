@@ -1,0 +1,279 @@
+{
+  "compiler": "51a646f2afc6e8ebcb327e31b74c6bbc5c9c07e3d74681d0308282086b5c19c5",
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "mode": "trial",
+  "rows": [
+    {
+      "pair": "10092:10311:1038700",
+      "returncode": -6,
+      "wall_ns": 268421677,
+      "trace": [
+        "goosew-direct: state-fast/direct-trace.c:1477937: void native_owner_event(int64_t, int64_t, const int64_t *): Assertion `out->count < OWN_EVENTS && out->depth < OWN_DEPTH' failed.",
+        "goosew-direct: state-fast/direct-trace.c:1477937: void native_owner_event(int64_t, int64_t, const int64_t *): Assertion `out->count < OWN_EVENTS && out->depth < OWN_DEPTH' failed."
+      ]
+    },
+    {
+      "pair": "9603:9854:660668",
+      "returncode": 0,
+      "wall_ns": 1555797755,
+      "trace": [
+        "NATIVE_OWNERSHIP 236 2159 6566 22108 69729 670406 1054824 922925 -25067202 109587963",
+        "NATIVE_PACKET 20473134 6185 1562 247366 2665765 1072873 63530196 17163969 -25142881",
+        "LIVE_NODE_ALIASES 1 1 2",
+        "LIVE_STATE_MAP 199569 585106 63",
+        "LIVE_NODE_PROJECT 1341126 189782 35049 1498411 16225905 2370686 951804",
+        "LIVE_STATE_FAST 29",
+        "LIVE_STATE_PROJECT 29522146 4236775",
+        "LIVE_NODE_VERIFIED 1341126 4577453",
+        "LIVE_STATE_VERIFIED 39 0 12681445",
+        "LOOK_PREDECESSOR 27959669950705 27959756677963 9208 137438961920 1067531 23544 53090 0 609 21712 395 2099 179245 4856 23148 0 948 32543 2464 50832",
+        "LOOK_EARLY 27959671066248 27959734570914 9208 137438961920 1067531 23544 53090 0 609 21712 395 2099 40771 2240 10419 0 86 20219 1004 2160",
+        "LOOK_SERIAL 27959836234294 27959876094929 9208 137438961920 1306077 29951 82238 0 1829 64500 3560 56432 35049 2105 9972 0 47 19080 909 2147"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "pair": "1038347:1038519:1034809",
+      "returncode": -6,
+      "wall_ns": 402130818,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479006 array.len == before->array.len",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    },
+    {
+      "pair": "1038202:1038347:1037136",
+      "returncode": -6,
+      "wall_ns": 357628041,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479006 array.len == before->array.len",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    },
+    {
+      "pair": "9603:9721:546908",
+      "returncode": -6,
+      "wall_ns": 204476184,
+      "trace": [
+        "NATIVE_OWNERSHIP 304 1601 5254 4771 121219 484217 781015 634567 -36464765 78270659",
+        "NATIVE_PACKET 16854188 3053 779 80415 2712864 1036654 27848596 10071031 -36591324",
+        "NATIVE_PUBLICATION_ERROR 1479188 !memcmp(live_append(local_types, at), owner_row(types, bt, 173), 173)"
+      ]
+    },
+    {
+      "pair": "450535:450606:450156",
+      "returncode": -6,
+      "wall_ns": 372166606,
+      "trace": [
+        "NATIVE_OWNERSHIP 1 635 508 1180 87200 72140 180819 649356 9140097 15601167",
+        "NATIVE_PACKET 4704348 1207 312 3636 2951082 1306822 17742246 2638434 9049227",
+        "LIVE_NODE_ALIASES 0 0 3",
+        "LIVE_STATE_MAP 139790 507087 1",
+        "LIVE_NODE_PROJECT 1535790 2297 23320 701466 23461541 36250 637226",
+        "LIVE_STATE_FAST 29",
+        "LIVE_STATE_PROJECT 19908643 5392638",
+        "LIVE_NODE_VERIFIED 1535790 5615847",
+        "LIVE_STATE_ROW 15 61215 8:68:64",
+        "LIVE_STATE_DIFF 15 1",
+        "LIVE_STATE_LENGTH 16 36165 36163 16 16",
+        "LIVE_STATE_SCALAR 0 -2 0 0 0",
+        "LIVE_STATE_VERIFIED 31 3 11014125",
+        "NATIVE_PUBLICATION_ERROR 1480389 !differing || getenv(\"GOOSE_NATIVE_STATE_DIAGNOSTICS\") != NULL"
+      ]
+    },
+    {
+      "pair": "189105:189256:226773",
+      "returncode": -6,
+      "wall_ns": 234382917,
+      "trace": [
+        "NATIVE_OWNERSHIP 667 2586 855 10074 216419 74120 557997 1383342 63368797 17636126",
+        "NATIVE_PACKET 38892835 5208 1321 119125 2776854 946564 56339708 20706998 63146588",
+        "LIVE_NODE_ALIASES 0 0 7",
+        "LIVE_STATE_MAP 205738 258469 58",
+        "LIVE_NODE_CONFLICT 134972 12 30709 -1 35947"
+      ]
+    },
+    {
+      "pair": "635475:635492:189882",
+      "returncode": -6,
+      "wall_ns": 231582204,
+      "trace": [
+        "NATIVE_OWNERSHIP 2860 4003 3964 13549 376978 368178 1382531 3644899 35761370 64694908",
+        "NATIVE_PACKET 50670112 6404 1617 162209 2682234 920335 68991003 27467668 35376262",
+        "NATIVE_PUBLICATION_ERROR 1479188 !memcmp(live_append(local_types, at), owner_row(types, bt, 173), 173)"
+      ]
+    },
+    {
+      "pair": "548235:548343:549756",
+      "returncode": -6,
+      "wall_ns": 274282573,
+      "trace": [
+        "NATIVE_OWNERSHIP 7 498 645 1855 17490 63309 139879 177049 1783419 14734683",
+        "NATIVE_PACKET 3948192 1092 287 32517 2911882 1185503 9386385 3000132 1761669",
+        "LIVE_NODE_ALIASES 0 0 0",
+        "LIVE_STATE_MAP 43300 239628 3",
+        "LIVE_NODE_PROJECT 1302152 25101 7543 409957 15069601 314189 260018",
+        "LIVE_STATE_FAST 29",
+        "LIVE_STATE_PROJECT 23331682 4236465",
+        "LIVE_NODE_VERIFIED 1302152 5126629",
+        "LIVE_STATE_ROW 58 1780 32:44:38 33:203:97 34:51:119 35:52:51 36:31:88 37:119:189 38:171:66 39:48:59",
+        "LIVE_STATE_ROW 58 1781 32:89:59 33:124:54 34:247:103 35:166:244 36:209:54 37:151:96 38:127:44 39:44:187",
+        "LIVE_STATE_ROW 58 1783 32:9:56 33:189:74 34:109:190 35:95:139 36:69:153 37:177:235 38:104:198 39:15:32 48:24:96 49:4:6",
+        "LIVE_STATE_ROW 58 1784 32:15:174 33:221:213 34:190:70 35:118:96 36:128:114 37:50:23 38:186:52 39:40:231 48:255:8 49:255:1 50:255:0 51:255:0 52:255:0 53:255:0 54:255:0 55:255:0",
+        "LIVE_STATE_ROW 58 1787 32:230:250 33:9:164 34:58:132 35:204:161 36:53:64 37:151:113 38:213:158 39:241:120",
+        "LIVE_STATE_ROW 58 1788 32:225:120 33:133:250 34:120:223 35:85:24 36:201:225 37:32:159 38:247:179 39:156:230 48:255:85 49:255:2 50:255:0 51:255:0 52:255:0 53:255:0 54:255:0 55:255:0",
+        "LIVE_STATE_DIFF 58 28",
+        "LIVE_STATE_ROW 60 28 0:15:255 1:7:255 2:0:255 3:0:255",
+        "LIVE_STATE_ROW 60 145 0:255:254 1:255:6 2:255:0 3:255:0",
+        "LIVE_STATE_ROW 60 183 0:8:255 1:7:255 2:0:255 3:0:255",
+        "LIVE_STATE_ROW 60 198 0:103:13 1:4:7",
+        "LIVE_STATE_ROW 60 294 0:255:244 1:255:6 2:255:0 3:255:0",
+        "LIVE_STATE_ROW 60 349 1:6:255 2:0:255 3:0:255",
+        "LIVE_STATE_DIFF 60 56",
+        "LIVE_STATE_VERIFIED 34 2 12511366",
+        "NATIVE_PUBLICATION_ERROR 1480389 !differing || getenv(\"GOOSE_NATIVE_STATE_DIAGNOSTICS\") != NULL"
+      ]
+    },
+    {
+      "pair": "9246:9854:660668",
+      "returncode": -6,
+      "wall_ns": 254670768,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479006 array.len == before->array.len",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    },
+    {
+      "pair": "9417:9854:660668",
+      "returncode": -6,
+      "wall_ns": 237384470,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479006 array.len == before->array.len",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    },
+    {
+      "pair": "9674:9854:660668",
+      "returncode": 0,
+      "wall_ns": 1541783967,
+      "trace": [
+        "NATIVE_OWNERSHIP 68 1991 1566 22061 40050 119190 421217 839046 47472570 26132036",
+        "NATIVE_PACKET 18690804 6201 1565 246850 2946493 993454 54938146 14670643 47427440",
+        "LIVE_NODE_ALIASES 0 0 0",
+        "LIVE_STATE_MAP 200709 665476 44",
+        "LIVE_NODE_PROJECT 1341126 189296 35049 1100444 15278570 2169137 884145",
+        "LIVE_STATE_FAST 29",
+        "LIVE_STATE_PROJECT 27033510 4515244",
+        "LIVE_NODE_VERIFIED 1341126 4687292",
+        "LIVE_STATE_VERIFIED 38 0 11853620",
+        "LOOK_PREDECESSOR 27963857885596 27963861273056 9208 137438961920 1246796 28401 76240 0 1557 54258 2859 53548 9440 110 942 0 76 1755 102 109",
+        "LOOK_EARLY 27963858903660 27963913826466 9208 137438961920 1246796 28401 76240 0 1557 54258 2859 53548 36802 2129 10038 0 49 19573 959 2147",
+        "LOOK_SERIAL 27963982521241 27964020218169 9208 137438961920 1306077 29951 82238 0 1829 64500 3560 56432 35049 2105 9972 0 47 19080 909 2147"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "pair": "9721:9854:660668",
+      "returncode": 0,
+      "wall_ns": 1526446438,
+      "trace": [
+        "NATIVE_OWNERSHIP 68 1991 1312 22061 40089 83710 432298 895764 52671169 23041444",
+        "NATIVE_PACKET 18531520 6205 1565 246850 2860333 1195863 56374317 15223801 52625950",
+        "LIVE_NODE_ALIASES 0 0 0",
+        "LIVE_STATE_MAP 201899 547837 44",
+        "LIVE_NODE_PROJECT 1341126 189296 35049 960135 15198390 2111497 828946",
+        "LIVE_STATE_FAST 29",
+        "LIVE_STATE_PROJECT 26475243 4274815",
+        "LIVE_NODE_VERIFIED 1341126 4689412",
+        "LIVE_STATE_VERIFIED 38 0 11918849",
+        "LOOK_PREDECESSOR 27965409493275 27965429317888 9208 137438961920 1256254 28513 77184 0 1633 56016 2961 53657 48741 1426 4976 0 189 8332 589 2480",
+        "LOOK_EARLY 27965410738398 27965467095575 9208 137438961920 1256254 28513 77184 0 1633 56016 2961 53657 36802 2129 10038 0 49 19573 959 2147",
+        "LOOK_SERIAL 27965535308443 27965575263808 9208 137438961920 1306077 29951 82238 0 1829 64500 3560 56432 35049 2105 9972 0 47 19080 909 2147"
+      ],
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "pair": "9246:9603:323611",
+      "returncode": -6,
+      "wall_ns": 285258407,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1478921 size <= sizeof native_shared->data - native_shared->bytes",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    },
+    {
+      "pair": "9417:9721:546908",
+      "returncode": -6,
+      "wall_ns": 201404762,
+      "trace": [
+        "NATIVE_OWNERSHIP 315 1612 5659 4781 115440 501297 809705 623146 -43222725 83739406",
+        "NATIVE_PACKET 17180326 3085 786 81031 2743244 1025844 26845732 9767372 -43343875",
+        "NATIVE_PUBLICATION_ERROR 1479188 !memcmp(live_append(local_types, at), owner_row(types, bt, 173), 173)"
+      ]
+    },
+    {
+      "pair": "1038202:1038519:1034809",
+      "returncode": -6,
+      "wall_ns": 388365730,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479006 array.len == before->array.len",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    },
+    {
+      "pair": "188418:189256:226773",
+      "returncode": -6,
+      "wall_ns": 219115458,
+      "trace": [
+        "NATIVE_OWNERSHIP 1367 3336 2117 11495 292329 193679 977995 2148087 60571123 30591720",
+        "NATIVE_PACKET 43423773 5812 1469 147294 2676644 927895 62717950 24532215 60272394",
+        "NATIVE_PUBLICATION_ERROR 1479188 !memcmp(live_append(local_types, at), owner_row(types, bt, 173), 173)"
+      ]
+    },
+    {
+      "pair": "188432:189256:226773",
+      "returncode": -6,
+      "wall_ns": 220856028,
+      "trace": [
+        "NATIVE_OWNERSHIP 1195 3155 1885 11318 272349 169329 769816 1911049 60388954 29261238",
+        "NATIVE_PACKET 42434652 5796 1467 143607 2641795 909894 61847645 23960589 60110585",
+        "NATIVE_PUBLICATION_ERROR 1479188 !memcmp(live_append(local_types, at), owner_row(types, bt, 173), 173)"
+      ]
+    },
+    {
+      "pair": "698462:698743:787324",
+      "returncode": -6,
+      "wall_ns": 282865242,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479006 array.len == before->array.len",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    },
+    {
+      "pair": "698483:698743:787324",
+      "returncode": -6,
+      "wall_ns": 288278930,
+      "trace": [
+        "NATIVE_PUBLICATION_ERROR 1479006 array.len == before->array.len",
+        "goosew-direct: state-fast/direct-trace.c:1478176: void native_owner_demand(GRef, GRef): Assertion `n == 1 && marker == 'W'' failed."
+      ]
+    }
+  ]
+}
