@@ -1,0 +1,183 @@
+{
+  "compiler": "a01d606518fdc656f90e96bccb472324207ecf2a5fb4e7a8bee36385b7ee62f3",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "pairs": 7,
+  "summary": {
+    "install": {
+      "wall_ms": 1628.503,
+      "versus_ordinary": {
+        "paired_ms": 4.594,
+        "wins": 3,
+        "resampled_median_ms": [
+          -139.541,
+          29.979
+        ]
+      },
+      "versus_frozen_inputs": {
+        "paired_ms": 0.0,
+        "wins": 0,
+        "resampled_median_ms": [
+          0.0,
+          0.0
+        ]
+      },
+      "packet_late_ms": -14.734,
+      "packet_ready": 7,
+      "pure_check_ms": 285.812,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 10.394,
+        "wins": 1,
+        "resampled_median_ms": [
+          4.432,
+          12.284
+        ]
+      },
+      "lifetime_ms": 1191.757,
+      "lifetime_versus_ordinary": {
+        "paired_ms": -7.159,
+        "wins": 4,
+        "resampled_median_ms": [
+          -116.14,
+          5.059
+        ]
+      }
+    },
+    "install-deferred": {
+      "wall_ms": 1632.416,
+      "versus_ordinary": {
+        "paired_ms": 33.892,
+        "wins": 3,
+        "resampled_median_ms": [
+          -23.99,
+          65.646
+        ]
+      },
+      "versus_frozen_inputs": {
+        "paired_ms": 3.913,
+        "wins": 3,
+        "resampled_median_ms": [
+          -71.983,
+          130.666
+        ]
+      },
+      "packet_late_ms": -4.923,
+      "packet_ready": 7,
+      "copy": {
+        "late_ms": -0.994,
+        "elapsed_ms": 0.003
+      },
+      "prefix": {
+        "late_ms": 13.211,
+        "elapsed_ms": 13.219
+      },
+      "donor_offset_ms": -1.466,
+      "copy_done_ms": 19.177,
+      "prefix_done_ms": 54.749,
+      "first_reader_bodies": [
+        1362494
+      ],
+      "versus_eager_receipt": {
+        "paired_ms": -22.21,
+        "wins": 4,
+        "resampled_median_ms": [
+          -91.207,
+          54.27
+        ]
+      },
+      "pure_check_ms": 291.482,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 17.596,
+        "wins": 0,
+        "resampled_median_ms": [
+          10.39,
+          22.513
+        ]
+      },
+      "lifetime_ms": 1211.756,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 5.676,
+        "wins": 3,
+        "resampled_median_ms": [
+          -25.92,
+          49.131
+        ]
+      }
+    },
+    "install-receipt": {
+      "wall_ms": 1620.388,
+      "versus_ordinary": {
+        "paired_ms": -4.588,
+        "wins": 5,
+        "resampled_median_ms": [
+          -17.915,
+          156.852
+        ]
+      },
+      "versus_frozen_inputs": {
+        "paired_ms": -1.244,
+        "wins": 4,
+        "resampled_median_ms": [
+          -15.746,
+          71.091
+        ]
+      },
+      "packet_late_ms": 14.709,
+      "packet_ready": 0,
+      "copy": {
+        "late_ms": -1.696,
+        "elapsed_ms": 0.002
+      },
+      "prefix": {
+        "late_ms": 29.409,
+        "elapsed_ms": 29.419
+      },
+      "donor_offset_ms": -1.38,
+      "copy_done_ms": 19.289,
+      "prefix_done_ms": 52.773,
+      "pure_check_ms": 300.249,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 22.622,
+        "wins": 0,
+        "resampled_median_ms": [
+          14.778,
+          29.822
+        ]
+      },
+      "lifetime_ms": 1202.282,
+      "lifetime_versus_ordinary": {
+        "paired_ms": -14.717,
+        "wins": 5,
+        "resampled_median_ms": [
+          -37.855,
+          123.083
+        ]
+      }
+    },
+    "ordinary": {
+      "wall_ms": 1598.524,
+      "pure_check_ms": 275.976,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 0.0,
+        "wins": 0,
+        "resampled_median_ms": [
+          0.0,
+          0.0
+        ]
+      },
+      "lifetime_ms": 1198.917,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 0.0,
+        "wins": 0,
+        "resampled_median_ms": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "proof": []
+}

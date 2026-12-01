@@ -1,0 +1,304 @@
+{
+  "compiler": "a01d606518fdc656f90e96bccb472324207ecf2a5fb4e7a8bee36385b7ee62f3",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "pairs": 9,
+  "summary": {
+    "install": {
+      "wall_ms": 1558.198,
+      "versus_ordinary": {
+        "paired_ms": 62.929,
+        "wins": 2,
+        "resampled_median_ms": [
+          -22.375,
+          198.399
+        ]
+      },
+      "versus_frozen_inputs": {
+        "paired_ms": 0.0,
+        "wins": 0,
+        "resampled_median_ms": [
+          0.0,
+          0.0
+        ]
+      },
+      "packet_late_ms": -17.253,
+      "packet_ready": 9
+    },
+    "install-deferred": {
+      "wall_ms": 1621.423,
+      "versus_ordinary": {
+        "paired_ms": 103.73,
+        "wins": 1,
+        "resampled_median_ms": [
+          33.732,
+          202.538
+        ]
+      },
+      "versus_frozen_inputs": {
+        "paired_ms": 21.238,
+        "wins": 4,
+        "resampled_median_ms": [
+          -132.202,
+          158.023
+        ]
+      },
+      "packet_late_ms": -6.5,
+      "packet_ready": 8,
+      "copy": {
+        "late_ms": -1.284,
+        "elapsed_ms": 0.002
+      },
+      "prefix": {
+        "late_ms": 11.77,
+        "elapsed_ms": 11.779
+      },
+      "donor_offset_ms": -1.269,
+      "copy_done_ms": 19.391,
+      "prefix_done_ms": 53.401,
+      "first_reader_bodies": [
+        1362494
+      ],
+      "versus_eager_receipt": {
+        "paired_ms": 13.57,
+        "wins": 4,
+        "resampled_median_ms": [
+          -88.788,
+          115.125
+        ]
+      }
+    },
+    "install-receipt": {
+      "wall_ms": 1599.813,
+      "versus_ordinary": {
+        "paired_ms": 61.484,
+        "wins": 0,
+        "resampled_median_ms": [
+          20.161,
+          112.441
+        ]
+      },
+      "versus_frozen_inputs": {
+        "paired_ms": 34.303,
+        "wins": 3,
+        "resampled_median_ms": [
+          -9.594,
+          62.247
+        ]
+      },
+      "packet_late_ms": 13.506,
+      "packet_ready": 0,
+      "copy": {
+        "late_ms": -1.036,
+        "elapsed_ms": 0.002
+      },
+      "prefix": {
+        "late_ms": 30.828,
+        "elapsed_ms": 30.839
+      },
+      "donor_offset_ms": -1.388,
+      "copy_done_ms": 19.214,
+      "prefix_done_ms": 53.523
+    },
+    "ordinary": {
+      "wall_ms": 1513.961
+    }
+  },
+  "proof": [
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-receipt",
+      "jobs": 1,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 1,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-receipt",
+      "jobs": 1,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 1,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-receipt",
+      "jobs": 4,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 4,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-receipt",
+      "jobs": 4,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 4,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-receipt",
+      "jobs": 8,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 8,
+      "kind": "wasm",
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-receipt",
+      "jobs": 8,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 8,
+      "kind": "ir",
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    }
+  ]
+}

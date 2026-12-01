@@ -1,0 +1,84 @@
+--- overlap-measure.py
++++ receipt-measure.py
+@@ -37,6 +37,9 @@
+ p.add_argument('--profile-parts', action='store_true')
+ p.add_argument('--serial-spans', action='store_true')
+ p.add_argument('--prefix-trace', action='store_true')
++p.add_argument('--live-prepare-inputs', action='store_true')
++p.add_argument('--compare-live-inputs', action='store_true')
++p.add_argument('--deferred-prepare-prefix', action='store_true')
+ p.add_argument('--continue-prepare', action='store_true')
+ p.add_argument('--continued-delta', action='store_true')
+ p.add_argument('--compare-continuation', action='store_true')
+@@ -185,7 +188,6 @@
+     assert not (args.launch_mirror or args.mirror_guards or args.mirror_pages)
+ if args.prepare_install:
+     assert args.stream_callee == 1028544 and args.prepare_copy_root
+-    assert not args.prepare_origins and not args.prepare_root_trace
+     assert not args.only or args.only == 'install'
+ 
+ has_gate = args.window_gate_ms is not None or bool(args.compare_window_gate)
+@@ -252,6 +254,9 @@
+         name = name.removesuffix('-overlap')
+         delta = args.continued_delta or name.endswith('-delta')
+         name = name.removesuffix('-delta')
++        deferred_inputs = args.deferred_prepare_prefix or name.endswith('-deferred')
++        live_inputs = args.live_prepare_inputs or deferred_inputs or name.endswith('-receipt')
++        name = name.removesuffix('-deferred').removesuffix('-receipt')
+         alternate = name.endswith('-alternate')
+         name = name.removesuffix('-alternate')
+         shard_copy = args.shard_mirror_copy or name.endswith('-sharded')
+@@ -428,8 +433,11 @@
+             if args.prepare_copy_root:
+                 assert args.prepare_body_roots
+                 e['GOOSE_NATIVE_PREPARE_COPY_ROOT'] = '1'
++            if live_inputs:
++                e['GOOSE_NATIVE_LIVE_PREPARE_INPUTS'] = '1'
++            if deferred_inputs:
++                e['GOOSE_NATIVE_DEFER_PREPARE_PREFIX'] = '1'
+             if args.prepare_root_trace:
+-                assert args.prepare_origins
+                 e['GOOSE_NATIVE_PREPARE_ROOT_TRACE'] = '1'
+             if args.prepare_origins:
+                 assert args.only == 'audit-second' and args.stream_callee == 1028544
+@@ -607,6 +615,12 @@
+             replica_ok = replica_ok and markers == (encoded_packets if jobs > 1 else 0)
+         if body_publication and regular != 'ordinary' and not args.expect_sparse_reject:
+             replica_ok = replica_ok and sum(line.startswith(b'LIVE_BODY_PUBLICATION') for line in lines) == expected_packets
++        if live_inputs and regular != 'ordinary':
++            waits = [line.split()[1] for line in lines if line.startswith(b'LIVE_PREP_INPUT_WAIT ')]
++            replica_ok = replica_ok and sorted(waits) == [b'copy', b'prefix']
++            replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_INPUT_SPAN ') for line in lines)
++        if deferred_inputs and regular != 'ordinary':
++            replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_PREFIX_FIRST_USE ') for line in lines)
+         if args.continue_prepare and regular == 'install':
+             replica_ok = replica_ok and sum(line.startswith(b'LIVE_CONTINUE_READY ')
+                                             for line in lines) == 1
+@@ -639,6 +653,8 @@
+         print(mode, jobs, kind, index, f'{wall/1e6:.1f}', success, events, flush=True)
+ 
+     modes = ['ordinary', 'install']
++    if args.compare_live_inputs:
++        modes.extend(('install-receipt', 'install-deferred'))
+     if args.compare_continuation:
+         assert args.continue_prepare and args.no_proof and not args.only
+         assert not args.continued_delta and not args.dual_hybrid_plan
+@@ -734,7 +750,8 @@
+     elif args.prepare_install and not args.no_proof:
+         for jobs in (1, 4, 8):
+             for kind in ('wasm', 'ir'):
+-                run('install', jobs, kind, -1)
++                for mode in modes:
++                    run(mode, jobs, kind, -1)
+     elif not args.no_proof:
+         run('trial', 8, 'wasm', -1)
+         run('audit-second', 8, 'wasm', -1)
+@@ -798,7 +815,7 @@
+                 for mode in modes[1:]:
+                     run(mode, jobs, kind, -1)
+ 
+-ordinary = {r['round']: r for r in rows if r['arm'] == 'ordinary' and r['success']}
++ordinary = {r['round']: r for r in rows if r['arm'] == 'ordinary' and r['success'] and r['round'] >= 0}
+ summary = {}
+ for mode in modes[1:]:
+     paired = [r for r in rows if r['arm'] == mode and r['success'] and r['round'] in ordinary]
