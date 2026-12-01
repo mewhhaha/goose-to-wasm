@@ -1,0 +1,34 @@
+{
+  "runs": [
+    {
+      "rows": 5162,
+      "entry_ns": 111210,
+      "publish_ns": 94510,
+      "validate_ns": 232178,
+      "lead_ns": 3939077,
+      "appended_bytes": 351498
+    },
+    {
+      "rows": 5162,
+      "entry_ns": 115129,
+      "publish_ns": 73749,
+      "validate_ns": 233049,
+      "lead_ns": 5163650,
+      "appended_bytes": 351498
+    },
+    {
+      "rows": 5162,
+      "entry_ns": 108960,
+      "publish_ns": 71610,
+      "validate_ns": 248558,
+      "lead_ns": 4811592,
+      "appended_bytes": 351498
+    }
+  ],
+  "median_ns": {
+    "entry_ns": 111210,
+    "publish_ns": 73749,
+    "validate_ns": 233049,
+    "lead_ns": 4811592
+  }
+}

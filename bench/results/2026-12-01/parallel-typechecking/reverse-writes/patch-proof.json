@@ -1,0 +1,58 @@
+{
+  "runs": [
+    {
+      "rows": 5162,
+      "entry_ns": 113030,
+      "publish_ns": 86160,
+      "validate_ns": 286948,
+      "lead_ns": 6334073,
+      "appended_bytes": 351498
+    },
+    {
+      "rows": 5162,
+      "entry_ns": 123609,
+      "publish_ns": 71740,
+      "validate_ns": 297788,
+      "lead_ns": 4769252,
+      "appended_bytes": 351498
+    },
+    {
+      "rows": 5162,
+      "entry_ns": 100850,
+      "publish_ns": 69950,
+      "validate_ns": 231628,
+      "lead_ns": 6307753,
+      "appended_bytes": 351498
+    },
+    {
+      "rows": 5162,
+      "entry_ns": 105360,
+      "publish_ns": 71859,
+      "validate_ns": 227869,
+      "lead_ns": 4808892,
+      "appended_bytes": 351498
+    },
+    {
+      "rows": 5162,
+      "entry_ns": 113169,
+      "publish_ns": 78180,
+      "validate_ns": 230099,
+      "lead_ns": 5675877,
+      "appended_bytes": 351498
+    },
+    {
+      "rows": 5162,
+      "entry_ns": 100210,
+      "publish_ns": 75149,
+      "validate_ns": 260329,
+      "lead_ns": 7028469,
+      "appended_bytes": 351498
+    }
+  ],
+  "median_ns": {
+    "entry_ns": 109195.0,
+    "publish_ns": 73504.0,
+    "validate_ns": 245978.5,
+    "lead_ns": 5991815.0
+  }
+}

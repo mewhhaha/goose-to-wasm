@@ -1,0 +1,3044 @@
+[
+  {
+    "ownership": {
+      "nodes": [
+        [
+          1306077,
+          1334928,
+          1338644
+        ],
+        [
+          1306077,
+          1349571,
+          1353287
+        ]
+      ],
+      "types": [
+        [
+          29951,
+          30399,
+          30435
+        ],
+        [
+          29951,
+          30819,
+          30855
+        ]
+      ],
+      "symbols": [
+        [
+          82238,
+          84982,
+          85346
+        ],
+        [
+          82238,
+          87437,
+          87801
+        ]
+      ],
+      "scopes": [
+        [
+          64500,
+          68821,
+          69580
+        ],
+        [
+          64500,
+          72260,
+          73019
+        ]
+      ],
+      "tokens": [
+        [
+          1766229,
+          1766308,
+          1766308
+        ],
+        [
+          1766229,
+          1766441,
+          1766441
+        ]
+      ],
+      "text": [
+        [
+          7538733,
+          7540334,
+          7540334
+        ],
+        [
+          7538733,
+          7543144,
+          7543144
+        ]
+      ],
+      "effects": [
+        [
+          56432,
+          63987,
+          64563
+        ],
+        [
+          56432,
+          63435,
+          64011
+        ]
+      ],
+      "need_frames": [
+        [
+          3560,
+          4026,
+          4123
+        ],
+        [
+          3560,
+          4361,
+          4458
+        ]
+      ],
+      "specializations": [
+        [
+          1829,
+          2004,
+          2022
+        ],
+        [
+          1829,
+          2150,
+          2168
+        ]
+      ],
+      "bindings": [
+        [
+          2844,
+          3126,
+          3144
+        ],
+        [
+          2844,
+          3471,
+          3489
+        ]
+      ],
+      "operators": [
+        [
+          70,
+          80,
+          80
+        ],
+        [
+          70,
+          86,
+          86
+        ]
+      ],
+      "roots": [
+        [
+          40278,
+          46725,
+          48242
+        ],
+        [
+          40278,
+          48891,
+          50408
+        ]
+      ],
+      "return_roots": [
+        [
+          4218,
+          4882,
+          5352
+        ],
+        [
+          4218,
+          4967,
+          5437
+        ]
+      ],
+      "variables": [
+        [
+          48720,
+          50662,
+          50982
+        ],
+        [
+          48720,
+          52089,
+          52409
+        ]
+      ],
+      "integers": [
+        [
+          215964,
+          234188,
+          238498
+        ],
+        [
+          215964,
+          241663,
+          245973
+        ]
+      ],
+      "binding_work": [
+        [
+          12402,
+          13433,
+          13531
+        ],
+        [
+          12402,
+          14531,
+          14629
+        ]
+      ],
+      "intervals": [
+        [
+          716,
+          802,
+          802
+        ],
+        [
+          716,
+          1012,
+          1012
+        ]
+      ],
+      "syntax": [
+        [
+          71771,
+          80711,
+          80711
+        ],
+        [
+          71771,
+          91794,
+          91794
+        ]
+      ],
+      "environments": [
+        [
+          50,
+          50,
+          50
+        ],
+        [
+          50,
+          102,
+          102
+        ]
+      ],
+      "extras": [
+        [
+          25054,
+          26913,
+          26966
+        ],
+        [
+          25054,
+          28569,
+          28622
+        ]
+      ],
+      "need_edges": [
+        [
+          20197,
+          21654,
+          21776
+        ],
+        [
+          20197,
+          23106,
+          23228
+        ]
+      ],
+      "flow": [
+        [
+          184166,
+          198517,
+          200904
+        ],
+        [
+          184166,
+          211311,
+          213698
+        ]
+      ]
+    },
+    "tables": {
+      "P_nodes": {
+        "id": 4,
+        "width": 64,
+        "writes": [
+          5162,
+          5162
+        ],
+        "resize": [
+          [
+            1334928,
+            1338644
+          ],
+          [
+            1349571,
+            1353287
+          ]
+        ],
+        "append_equal_bytes": 228762,
+        "paired_in_common_prefix": 5162,
+        "same_raw_row_key": 5162,
+        "same_raw_row_pair": 675,
+        "same_raw_row_result": 675
+      },
+      "P_types": {
+        "id": 5,
+        "width": 173,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            30399,
+            30435
+          ],
+          [
+            30819,
+            30855
+          ]
+        ],
+        "append_equal_bytes": 6156,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extra_direct": {
+        "id": 7,
+        "width": 4,
+        "writes": [
+          53,
+          53
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extras": {
+        "id": 8,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            26913,
+            26966
+          ],
+          [
+            28569,
+            28622
+          ]
+        ],
+        "append_equal_bytes": 1592,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_symbols": {
+        "id": 10,
+        "width": 112,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84982,
+            85346
+          ],
+          [
+            87437,
+            87801
+          ]
+        ],
+        "append_equal_bytes": 39592,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_properties": {
+        "id": 13,
+        "width": 1,
+        "writes": [
+          15,
+          15
+        ],
+        "resize": [
+          [
+            243187,
+            243475
+          ],
+          [
+            246522,
+            246835
+          ]
+        ],
+        "append_equal_bytes": 220,
+        "same_raw_row_key": 15,
+        "same_raw_row_pair": 15,
+        "same_raw_row_result": 15
+      },
+      "P_type_buckets": {
+        "id": 15,
+        "width": 16,
+        "writes": [
+          36,
+          37
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 18,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_links": {
+        "id": 16,
+        "width": 16,
+        "writes": [
+          17,
+          19
+        ],
+        "resize": [
+          [
+            30399,
+            30435
+          ],
+          [
+            30818,
+            30855
+          ]
+        ],
+        "append_equal_bytes": 289,
+        "same_raw_row_key": 10,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_scan_marks": {
+        "id": 17,
+        "width": 8,
+        "writes": [
+          30,
+          30
+        ],
+        "resize": [
+          [
+            30397,
+            30433
+          ],
+          [
+            30819,
+            30853
+          ]
+        ],
+        "append_equal_bytes": 272,
+        "same_raw_row_key": 30,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_instantiation_stack": {
+        "id": 21,
+        "width": 16,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_scopes": {
+        "id": 30,
+        "width": 94,
+        "writes": [
+          65,
+          65
+        ],
+        "resize": [
+          [
+            68821,
+            69580
+          ],
+          [
+            72260,
+            73019
+          ]
+        ],
+        "append_equal_bytes": 68790,
+        "paired_in_common_prefix": 65,
+        "same_raw_row_key": 65,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variables": {
+        "id": 31,
+        "width": 84,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            50662,
+            50982
+          ],
+          [
+            52089,
+            52409
+          ]
+        ],
+        "append_equal_bytes": 25152,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variable_lookup": {
+        "id": 32,
+        "width": 8,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84981,
+            85346
+          ],
+          [
+            87436,
+            87801
+          ]
+        ],
+        "append_equal_bytes": 2280,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_roots": {
+        "id": 33,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            46725,
+            48242
+          ],
+          [
+            48891,
+            50408
+          ]
+        ],
+        "append_equal_bytes": 20190,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_root_nodes": {
+        "id": 34,
+        "width": 4,
+        "writes": [
+          1277,
+          1277
+        ],
+        "resize": [
+          [
+            1334914,
+            1338631
+          ],
+          [
+            1349533,
+            1353274
+          ]
+        ],
+        "append_equal_bytes": 13708,
+        "same_raw_row_key": 1277,
+        "same_raw_row_pair": 551,
+        "same_raw_row_result": 551
+      },
+      "C_root_symbols": {
+        "id": 35,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84990,
+            85354
+          ],
+          [
+            87445,
+            87809
+          ]
+        ],
+        "append_equal_bytes": 1092,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effects": {
+        "id": 36,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            63987,
+            64563
+          ],
+          [
+            63435,
+            64011
+          ]
+        ],
+        "append_equal_bytes": 17436,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_lists": {
+        "id": 37,
+        "width": 20,
+        "writes": [
+          78,
+          78
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 78,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_table": {
+        "id": 38,
+        "width": 8,
+        "writes": [
+          322,
+          322
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 208,
+        "same_raw_row_pair": 187,
+        "same_raw_row_result": 187
+      },
+      "C_reparse_body_tok": {
+        "id": 49,
+        "width": 4,
+        "writes": [
+          75,
+          75
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 75,
+        "same_raw_row_pair": 75,
+        "same_raw_row_result": 75
+      },
+      "C_node_nonnegative": {
+        "id": 55,
+        "width": 8,
+        "writes": [
+          513,
+          513
+        ],
+        "resize": [
+          [
+            1334910,
+            1338627
+          ],
+          [
+            1349547,
+            1353270
+          ]
+        ],
+        "append_equal_bytes": 29049,
+        "same_raw_row_key": 513,
+        "same_raw_row_pair": 510,
+        "same_raw_row_result": 510
+      },
+      "C_return_roots": {
+        "id": 56,
+        "width": 40,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            4882,
+            5352
+          ],
+          [
+            4967,
+            5437
+          ]
+        ],
+        "append_equal_bytes": 18262,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_return_root_lists": {
+        "id": 57,
+        "width": 20,
+        "writes": [
+          78,
+          78
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 78,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specializations": {
+        "id": 58,
+        "width": 56,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          [
+            2004,
+            2022
+          ],
+          [
+            2150,
+            2168
+          ]
+        ],
+        "append_equal_bytes": 858,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specialization_rows": {
+        "id": 59,
+        "width": 16,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_spec_hash_table": {
+        "id": 60,
+        "width": 4,
+        "writes": [
+          18,
+          18
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 11,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_bindings": {
+        "id": 61,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            3126,
+            3144
+          ],
+          [
+            3471,
+            3489
+          ]
+        ],
+        "append_equal_bytes": 450,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_frames": {
+        "id": 64,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            4026,
+            4123
+          ],
+          [
+            4361,
+            4458
+          ]
+        ],
+        "append_equal_bytes": 1322,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_edges": {
+        "id": 65,
+        "width": 24,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            21654,
+            21776
+          ],
+          [
+            23106,
+            23228
+          ]
+        ],
+        "append_equal_bytes": 2642,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_checking": {
+        "id": 68,
+        "width": 56,
+        "writes": [
+          6,
+          6
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 5,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_loop_stack": {
+        "id": 69,
+        "width": 114,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_integer_work": {
+        "id": 70,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            234188,
+            238498
+          ],
+          [
+            241663,
+            245973
+          ]
+        ],
+        "append_equal_bytes": 64336,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_binding_work": {
+        "id": 71,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            13433,
+            13531
+          ],
+          [
+            14531,
+            14629
+          ]
+        ],
+        "append_equal_bytes": 2448,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_narrowed_variables": {
+        "id": 75,
+        "width": 8,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      }
+    },
+    "scalar": {
+      "program": [
+        [
+          144,
+          160
+        ],
+        [
+          144,
+          160
+        ]
+      ],
+      "checker": [
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          702,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1011,
+          1027,
+          1035
+        ],
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          702,
+          709,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1011,
+          1027,
+          1035
+        ]
+      ]
+    }
+  },
+  {
+    "ownership": {
+      "nodes": [
+        [
+          1306077,
+          1334928,
+          1338644
+        ],
+        [
+          1306077,
+          1349571,
+          1353287
+        ]
+      ],
+      "types": [
+        [
+          29951,
+          30399,
+          30435
+        ],
+        [
+          29951,
+          30819,
+          30855
+        ]
+      ],
+      "symbols": [
+        [
+          82238,
+          84982,
+          85346
+        ],
+        [
+          82238,
+          87437,
+          87801
+        ]
+      ],
+      "scopes": [
+        [
+          64500,
+          68821,
+          69580
+        ],
+        [
+          64500,
+          72260,
+          73019
+        ]
+      ],
+      "tokens": [
+        [
+          1766229,
+          1766308,
+          1766308
+        ],
+        [
+          1766229,
+          1766441,
+          1766441
+        ]
+      ],
+      "text": [
+        [
+          7538733,
+          7540334,
+          7540334
+        ],
+        [
+          7538733,
+          7543144,
+          7543144
+        ]
+      ],
+      "effects": [
+        [
+          56432,
+          63987,
+          64563
+        ],
+        [
+          56432,
+          63435,
+          64011
+        ]
+      ],
+      "need_frames": [
+        [
+          3560,
+          4026,
+          4123
+        ],
+        [
+          3560,
+          4361,
+          4458
+        ]
+      ],
+      "specializations": [
+        [
+          1829,
+          2004,
+          2022
+        ],
+        [
+          1829,
+          2150,
+          2168
+        ]
+      ],
+      "bindings": [
+        [
+          2844,
+          3126,
+          3144
+        ],
+        [
+          2844,
+          3471,
+          3489
+        ]
+      ],
+      "operators": [
+        [
+          70,
+          80,
+          80
+        ],
+        [
+          70,
+          86,
+          86
+        ]
+      ],
+      "roots": [
+        [
+          40278,
+          46725,
+          48242
+        ],
+        [
+          40278,
+          48891,
+          50408
+        ]
+      ],
+      "return_roots": [
+        [
+          4218,
+          4882,
+          5352
+        ],
+        [
+          4218,
+          4967,
+          5437
+        ]
+      ],
+      "variables": [
+        [
+          48720,
+          50662,
+          50982
+        ],
+        [
+          48720,
+          52089,
+          52409
+        ]
+      ],
+      "integers": [
+        [
+          215964,
+          234188,
+          238498
+        ],
+        [
+          215964,
+          241663,
+          245973
+        ]
+      ],
+      "binding_work": [
+        [
+          12402,
+          13433,
+          13531
+        ],
+        [
+          12402,
+          14531,
+          14629
+        ]
+      ],
+      "intervals": [
+        [
+          716,
+          802,
+          802
+        ],
+        [
+          716,
+          1012,
+          1012
+        ]
+      ],
+      "syntax": [
+        [
+          71771,
+          80711,
+          80711
+        ],
+        [
+          71771,
+          91794,
+          91794
+        ]
+      ],
+      "environments": [
+        [
+          50,
+          50,
+          50
+        ],
+        [
+          50,
+          102,
+          102
+        ]
+      ],
+      "extras": [
+        [
+          25054,
+          26913,
+          26966
+        ],
+        [
+          25054,
+          28569,
+          28622
+        ]
+      ],
+      "need_edges": [
+        [
+          20197,
+          21654,
+          21776
+        ],
+        [
+          20197,
+          23106,
+          23228
+        ]
+      ],
+      "flow": [
+        [
+          184166,
+          198517,
+          200904
+        ],
+        [
+          184166,
+          211311,
+          213698
+        ]
+      ]
+    },
+    "tables": {
+      "P_nodes": {
+        "id": 4,
+        "width": 64,
+        "writes": [
+          5162,
+          5162
+        ],
+        "resize": [
+          [
+            1334928,
+            1338644
+          ],
+          [
+            1349571,
+            1353287
+          ]
+        ],
+        "append_equal_bytes": 228762,
+        "paired_in_common_prefix": 5162,
+        "same_raw_row_key": 5162,
+        "same_raw_row_pair": 675,
+        "same_raw_row_result": 675
+      },
+      "P_types": {
+        "id": 5,
+        "width": 173,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            30399,
+            30435
+          ],
+          [
+            30819,
+            30855
+          ]
+        ],
+        "append_equal_bytes": 6156,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extra_direct": {
+        "id": 7,
+        "width": 4,
+        "writes": [
+          53,
+          53
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extras": {
+        "id": 8,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            26913,
+            26966
+          ],
+          [
+            28569,
+            28622
+          ]
+        ],
+        "append_equal_bytes": 1592,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_symbols": {
+        "id": 10,
+        "width": 112,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84982,
+            85346
+          ],
+          [
+            87437,
+            87801
+          ]
+        ],
+        "append_equal_bytes": 39592,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_properties": {
+        "id": 13,
+        "width": 1,
+        "writes": [
+          15,
+          15
+        ],
+        "resize": [
+          [
+            243187,
+            243475
+          ],
+          [
+            246522,
+            246835
+          ]
+        ],
+        "append_equal_bytes": 220,
+        "same_raw_row_key": 15,
+        "same_raw_row_pair": 15,
+        "same_raw_row_result": 15
+      },
+      "P_type_buckets": {
+        "id": 15,
+        "width": 16,
+        "writes": [
+          36,
+          37
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 18,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_links": {
+        "id": 16,
+        "width": 16,
+        "writes": [
+          17,
+          19
+        ],
+        "resize": [
+          [
+            30399,
+            30435
+          ],
+          [
+            30818,
+            30855
+          ]
+        ],
+        "append_equal_bytes": 289,
+        "same_raw_row_key": 10,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_scan_marks": {
+        "id": 17,
+        "width": 8,
+        "writes": [
+          30,
+          30
+        ],
+        "resize": [
+          [
+            30397,
+            30433
+          ],
+          [
+            30819,
+            30853
+          ]
+        ],
+        "append_equal_bytes": 272,
+        "same_raw_row_key": 30,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_instantiation_stack": {
+        "id": 21,
+        "width": 16,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_scopes": {
+        "id": 30,
+        "width": 94,
+        "writes": [
+          65,
+          65
+        ],
+        "resize": [
+          [
+            68821,
+            69580
+          ],
+          [
+            72260,
+            73019
+          ]
+        ],
+        "append_equal_bytes": 68790,
+        "paired_in_common_prefix": 65,
+        "same_raw_row_key": 65,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variables": {
+        "id": 31,
+        "width": 84,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            50662,
+            50982
+          ],
+          [
+            52089,
+            52409
+          ]
+        ],
+        "append_equal_bytes": 25152,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variable_lookup": {
+        "id": 32,
+        "width": 8,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84981,
+            85346
+          ],
+          [
+            87436,
+            87801
+          ]
+        ],
+        "append_equal_bytes": 2280,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_roots": {
+        "id": 33,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            46725,
+            48242
+          ],
+          [
+            48891,
+            50408
+          ]
+        ],
+        "append_equal_bytes": 20190,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_root_nodes": {
+        "id": 34,
+        "width": 4,
+        "writes": [
+          1277,
+          1277
+        ],
+        "resize": [
+          [
+            1334914,
+            1338631
+          ],
+          [
+            1349533,
+            1353274
+          ]
+        ],
+        "append_equal_bytes": 13708,
+        "same_raw_row_key": 1277,
+        "same_raw_row_pair": 551,
+        "same_raw_row_result": 551
+      },
+      "C_root_symbols": {
+        "id": 35,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84990,
+            85354
+          ],
+          [
+            87445,
+            87809
+          ]
+        ],
+        "append_equal_bytes": 1092,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effects": {
+        "id": 36,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            63987,
+            64563
+          ],
+          [
+            63435,
+            64011
+          ]
+        ],
+        "append_equal_bytes": 17436,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_lists": {
+        "id": 37,
+        "width": 20,
+        "writes": [
+          78,
+          78
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 78,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_table": {
+        "id": 38,
+        "width": 8,
+        "writes": [
+          322,
+          322
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 208,
+        "same_raw_row_pair": 187,
+        "same_raw_row_result": 187
+      },
+      "C_reparse_body_tok": {
+        "id": 49,
+        "width": 4,
+        "writes": [
+          75,
+          75
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 75,
+        "same_raw_row_pair": 75,
+        "same_raw_row_result": 75
+      },
+      "C_node_nonnegative": {
+        "id": 55,
+        "width": 8,
+        "writes": [
+          513,
+          513
+        ],
+        "resize": [
+          [
+            1334910,
+            1338627
+          ],
+          [
+            1349547,
+            1353270
+          ]
+        ],
+        "append_equal_bytes": 29049,
+        "same_raw_row_key": 513,
+        "same_raw_row_pair": 510,
+        "same_raw_row_result": 510
+      },
+      "C_return_roots": {
+        "id": 56,
+        "width": 40,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            4882,
+            5352
+          ],
+          [
+            4967,
+            5437
+          ]
+        ],
+        "append_equal_bytes": 18262,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_return_root_lists": {
+        "id": 57,
+        "width": 20,
+        "writes": [
+          78,
+          78
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 78,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specializations": {
+        "id": 58,
+        "width": 56,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          [
+            2004,
+            2022
+          ],
+          [
+            2150,
+            2168
+          ]
+        ],
+        "append_equal_bytes": 858,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specialization_rows": {
+        "id": 59,
+        "width": 16,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_spec_hash_table": {
+        "id": 60,
+        "width": 4,
+        "writes": [
+          18,
+          18
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 11,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_bindings": {
+        "id": 61,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            3126,
+            3144
+          ],
+          [
+            3471,
+            3489
+          ]
+        ],
+        "append_equal_bytes": 450,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_frames": {
+        "id": 64,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            4026,
+            4123
+          ],
+          [
+            4361,
+            4458
+          ]
+        ],
+        "append_equal_bytes": 1322,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_edges": {
+        "id": 65,
+        "width": 24,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            21654,
+            21776
+          ],
+          [
+            23106,
+            23228
+          ]
+        ],
+        "append_equal_bytes": 2642,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_checking": {
+        "id": 68,
+        "width": 56,
+        "writes": [
+          6,
+          6
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 5,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_loop_stack": {
+        "id": 69,
+        "width": 114,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_integer_work": {
+        "id": 70,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            234188,
+            238498
+          ],
+          [
+            241663,
+            245973
+          ]
+        ],
+        "append_equal_bytes": 64336,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_binding_work": {
+        "id": 71,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            13433,
+            13531
+          ],
+          [
+            14531,
+            14629
+          ]
+        ],
+        "append_equal_bytes": 2448,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_narrowed_variables": {
+        "id": 75,
+        "width": 8,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      }
+    },
+    "scalar": {
+      "program": [
+        [
+          144,
+          160
+        ],
+        [
+          144,
+          160
+        ]
+      ],
+      "checker": [
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          702,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1011,
+          1027,
+          1035
+        ],
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          702,
+          709,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1011,
+          1027,
+          1035
+        ]
+      ]
+    }
+  },
+  {
+    "ownership": {
+      "nodes": [
+        [
+          1306077,
+          1334928,
+          1338644
+        ],
+        [
+          1306077,
+          1349571,
+          1353287
+        ]
+      ],
+      "types": [
+        [
+          29951,
+          30399,
+          30435
+        ],
+        [
+          29951,
+          30819,
+          30855
+        ]
+      ],
+      "symbols": [
+        [
+          82238,
+          84982,
+          85346
+        ],
+        [
+          82238,
+          87437,
+          87801
+        ]
+      ],
+      "scopes": [
+        [
+          64500,
+          68821,
+          69580
+        ],
+        [
+          64500,
+          72260,
+          73019
+        ]
+      ],
+      "tokens": [
+        [
+          1766229,
+          1766308,
+          1766308
+        ],
+        [
+          1766229,
+          1766441,
+          1766441
+        ]
+      ],
+      "text": [
+        [
+          7538733,
+          7540334,
+          7540334
+        ],
+        [
+          7538733,
+          7543144,
+          7543144
+        ]
+      ],
+      "effects": [
+        [
+          56432,
+          63987,
+          64563
+        ],
+        [
+          56432,
+          63435,
+          64011
+        ]
+      ],
+      "need_frames": [
+        [
+          3560,
+          4026,
+          4123
+        ],
+        [
+          3560,
+          4361,
+          4458
+        ]
+      ],
+      "specializations": [
+        [
+          1829,
+          2004,
+          2022
+        ],
+        [
+          1829,
+          2150,
+          2168
+        ]
+      ],
+      "bindings": [
+        [
+          2844,
+          3126,
+          3144
+        ],
+        [
+          2844,
+          3471,
+          3489
+        ]
+      ],
+      "operators": [
+        [
+          70,
+          80,
+          80
+        ],
+        [
+          70,
+          86,
+          86
+        ]
+      ],
+      "roots": [
+        [
+          40278,
+          46725,
+          48242
+        ],
+        [
+          40278,
+          48891,
+          50408
+        ]
+      ],
+      "return_roots": [
+        [
+          4218,
+          4882,
+          5352
+        ],
+        [
+          4218,
+          4967,
+          5437
+        ]
+      ],
+      "variables": [
+        [
+          48720,
+          50662,
+          50982
+        ],
+        [
+          48720,
+          52089,
+          52409
+        ]
+      ],
+      "integers": [
+        [
+          215964,
+          234188,
+          238498
+        ],
+        [
+          215964,
+          241663,
+          245973
+        ]
+      ],
+      "binding_work": [
+        [
+          12402,
+          13433,
+          13531
+        ],
+        [
+          12402,
+          14531,
+          14629
+        ]
+      ],
+      "intervals": [
+        [
+          716,
+          802,
+          802
+        ],
+        [
+          716,
+          1012,
+          1012
+        ]
+      ],
+      "syntax": [
+        [
+          71771,
+          80711,
+          80711
+        ],
+        [
+          71771,
+          91794,
+          91794
+        ]
+      ],
+      "environments": [
+        [
+          50,
+          50,
+          50
+        ],
+        [
+          50,
+          102,
+          102
+        ]
+      ],
+      "extras": [
+        [
+          25054,
+          26913,
+          26966
+        ],
+        [
+          25054,
+          28569,
+          28622
+        ]
+      ],
+      "need_edges": [
+        [
+          20197,
+          21654,
+          21776
+        ],
+        [
+          20197,
+          23106,
+          23228
+        ]
+      ],
+      "flow": [
+        [
+          184166,
+          198517,
+          200904
+        ],
+        [
+          184166,
+          211311,
+          213698
+        ]
+      ]
+    },
+    "tables": {
+      "P_nodes": {
+        "id": 4,
+        "width": 64,
+        "writes": [
+          5162,
+          5162
+        ],
+        "resize": [
+          [
+            1334928,
+            1338644
+          ],
+          [
+            1349571,
+            1353287
+          ]
+        ],
+        "append_equal_bytes": 228762,
+        "paired_in_common_prefix": 5162,
+        "same_raw_row_key": 5162,
+        "same_raw_row_pair": 675,
+        "same_raw_row_result": 675
+      },
+      "P_types": {
+        "id": 5,
+        "width": 173,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            30399,
+            30435
+          ],
+          [
+            30819,
+            30855
+          ]
+        ],
+        "append_equal_bytes": 6156,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extra_direct": {
+        "id": 7,
+        "width": 4,
+        "writes": [
+          53,
+          53
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extras": {
+        "id": 8,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            26913,
+            26966
+          ],
+          [
+            28569,
+            28622
+          ]
+        ],
+        "append_equal_bytes": 1592,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_symbols": {
+        "id": 10,
+        "width": 112,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84982,
+            85346
+          ],
+          [
+            87437,
+            87801
+          ]
+        ],
+        "append_equal_bytes": 39592,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_properties": {
+        "id": 13,
+        "width": 1,
+        "writes": [
+          15,
+          15
+        ],
+        "resize": [
+          [
+            243187,
+            243475
+          ],
+          [
+            246522,
+            246835
+          ]
+        ],
+        "append_equal_bytes": 220,
+        "same_raw_row_key": 15,
+        "same_raw_row_pair": 15,
+        "same_raw_row_result": 15
+      },
+      "P_type_buckets": {
+        "id": 15,
+        "width": 16,
+        "writes": [
+          36,
+          37
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 18,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_links": {
+        "id": 16,
+        "width": 16,
+        "writes": [
+          17,
+          19
+        ],
+        "resize": [
+          [
+            30399,
+            30435
+          ],
+          [
+            30818,
+            30855
+          ]
+        ],
+        "append_equal_bytes": 289,
+        "same_raw_row_key": 10,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_scan_marks": {
+        "id": 17,
+        "width": 8,
+        "writes": [
+          30,
+          30
+        ],
+        "resize": [
+          [
+            30397,
+            30433
+          ],
+          [
+            30819,
+            30853
+          ]
+        ],
+        "append_equal_bytes": 272,
+        "same_raw_row_key": 30,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_instantiation_stack": {
+        "id": 21,
+        "width": 16,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_scopes": {
+        "id": 30,
+        "width": 94,
+        "writes": [
+          65,
+          65
+        ],
+        "resize": [
+          [
+            68821,
+            69580
+          ],
+          [
+            72260,
+            73019
+          ]
+        ],
+        "append_equal_bytes": 68790,
+        "paired_in_common_prefix": 65,
+        "same_raw_row_key": 65,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variables": {
+        "id": 31,
+        "width": 84,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            50662,
+            50982
+          ],
+          [
+            52089,
+            52409
+          ]
+        ],
+        "append_equal_bytes": 25152,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variable_lookup": {
+        "id": 32,
+        "width": 8,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84981,
+            85346
+          ],
+          [
+            87436,
+            87801
+          ]
+        ],
+        "append_equal_bytes": 2280,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_roots": {
+        "id": 33,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            46725,
+            48242
+          ],
+          [
+            48891,
+            50408
+          ]
+        ],
+        "append_equal_bytes": 20190,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_root_nodes": {
+        "id": 34,
+        "width": 4,
+        "writes": [
+          1277,
+          1277
+        ],
+        "resize": [
+          [
+            1334914,
+            1338631
+          ],
+          [
+            1349533,
+            1353274
+          ]
+        ],
+        "append_equal_bytes": 13708,
+        "same_raw_row_key": 1277,
+        "same_raw_row_pair": 551,
+        "same_raw_row_result": 551
+      },
+      "C_root_symbols": {
+        "id": 35,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            84990,
+            85354
+          ],
+          [
+            87445,
+            87809
+          ]
+        ],
+        "append_equal_bytes": 1092,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effects": {
+        "id": 36,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            63987,
+            64563
+          ],
+          [
+            63435,
+            64011
+          ]
+        ],
+        "append_equal_bytes": 17436,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_lists": {
+        "id": 37,
+        "width": 20,
+        "writes": [
+          78,
+          78
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 78,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_table": {
+        "id": 38,
+        "width": 8,
+        "writes": [
+          322,
+          322
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 208,
+        "same_raw_row_pair": 187,
+        "same_raw_row_result": 187
+      },
+      "C_reparse_body_tok": {
+        "id": 49,
+        "width": 4,
+        "writes": [
+          75,
+          75
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 75,
+        "same_raw_row_pair": 75,
+        "same_raw_row_result": 75
+      },
+      "C_node_nonnegative": {
+        "id": 55,
+        "width": 8,
+        "writes": [
+          513,
+          513
+        ],
+        "resize": [
+          [
+            1334910,
+            1338627
+          ],
+          [
+            1349547,
+            1353270
+          ]
+        ],
+        "append_equal_bytes": 29049,
+        "same_raw_row_key": 513,
+        "same_raw_row_pair": 510,
+        "same_raw_row_result": 510
+      },
+      "C_return_roots": {
+        "id": 56,
+        "width": 40,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            4882,
+            5352
+          ],
+          [
+            4967,
+            5437
+          ]
+        ],
+        "append_equal_bytes": 18262,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_return_root_lists": {
+        "id": 57,
+        "width": 20,
+        "writes": [
+          78,
+          78
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 78,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specializations": {
+        "id": 58,
+        "width": 56,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          [
+            2004,
+            2022
+          ],
+          [
+            2150,
+            2168
+          ]
+        ],
+        "append_equal_bytes": 858,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specialization_rows": {
+        "id": 59,
+        "width": 16,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_spec_hash_table": {
+        "id": 60,
+        "width": 4,
+        "writes": [
+          18,
+          18
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 11,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_bindings": {
+        "id": 61,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            3126,
+            3144
+          ],
+          [
+            3471,
+            3489
+          ]
+        ],
+        "append_equal_bytes": 450,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_frames": {
+        "id": 64,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            4026,
+            4123
+          ],
+          [
+            4361,
+            4458
+          ]
+        ],
+        "append_equal_bytes": 1322,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_edges": {
+        "id": 65,
+        "width": 24,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            21654,
+            21776
+          ],
+          [
+            23106,
+            23228
+          ]
+        ],
+        "append_equal_bytes": 2642,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_checking": {
+        "id": 68,
+        "width": 56,
+        "writes": [
+          6,
+          6
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 5,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_loop_stack": {
+        "id": 69,
+        "width": 114,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_integer_work": {
+        "id": 70,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            234188,
+            238498
+          ],
+          [
+            241663,
+            245973
+          ]
+        ],
+        "append_equal_bytes": 64336,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_binding_work": {
+        "id": 71,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            13433,
+            13531
+          ],
+          [
+            14531,
+            14629
+          ]
+        ],
+        "append_equal_bytes": 2448,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_narrowed_variables": {
+        "id": 75,
+        "width": 8,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      }
+    },
+    "scalar": {
+      "program": [
+        [
+          144,
+          160
+        ],
+        [
+          144,
+          160
+        ]
+      ],
+      "checker": [
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          702,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1011,
+          1027,
+          1035
+        ],
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          702,
+          709,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1011,
+          1027,
+          1035
+        ]
+      ]
+    }
+  }
+]

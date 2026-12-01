@@ -1,0 +1,28 @@
+--- previous-measure.py
++++ measure.py
+@@ -73,6 +73,10 @@
+ p.add_argument('--profile-complete-pack', action='store_true')
+ p.add_argument('--reverse-body-trace', action='store_true')
+ p.add_argument('--reverse-typed-rows', action='store_true')
++p.add_argument('--reverse-write-trace', type=Path)
++p.add_argument('--reverse-parse', choices=('shadow', 'install'))
++p.add_argument('--reverse-node-scope', type=Path)
++p.add_argument('--reverse-node-trace', action='store_true')
+ p.add_argument('--complete-pack', choices=('vector', 'shards', 'both', 'ranges'))
+ p.add_argument('--compare-complete-pack', choices=('screen', 'finalists', 'vector', 'shards', 'both', 'ranges'))
+ p.add_argument('--defer-root-adds', action='store_true')
+@@ -584,6 +588,14 @@
+                 e['GOOSE_NATIVE_REVERSE_BODY_TRACE'] = '1'
+             if args.reverse_typed_rows:
+                 e['GOOSE_NATIVE_REVERSE_TYPED_ROWS'] = '1'
++            if args.reverse_write_trace:
++                e['GOOSE_NATIVE_REVERSE_WRITE_TRACE'] = str(args.reverse_write_trace.resolve())
++            if args.reverse_parse:
++                e['GOOSE_NATIVE_REVERSE_PARSE'] = args.reverse_parse
++            if args.reverse_node_scope:
++                e['GOOSE_NATIVE_REVERSE_NODE_SCOPE'] = str(args.reverse_node_scope.resolve())
++                if args.reverse_node_trace:
++                    e['GOOSE_NATIVE_REVERSE_NODE_TRACE'] = '1'
+             if args.function_alias:
+                 e['GOOSE_NATIVE_FUNCTION_DECLARATION_ALIASES'] = '1'
+             if args.exchange:

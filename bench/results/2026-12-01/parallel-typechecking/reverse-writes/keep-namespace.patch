@@ -1,0 +1,25 @@
+--- unresolved.py
++++ node-patch-transfer.py
+@@ -88,11 +88,21 @@
+             continue;
+         }
+         unsigned external = 0;
++        LiveNode result = patch->after;
++        /* Stable name and type-name rows carry a parser namespace token in
++           scope. This field is outside the patch when the kind and value are
++           unchanged. Keep the receiver's guarded entry value. */
++        const bool keep_namespace = result.kind == patch->before.kind &&
++                                    (result.kind == NK_NAME || result.kind == NK_TYPE_NAME) &&
++                                    result.scope == patch->before.scope;
++        if (keep_namespace) result.scope = -1;
+         reverse_relocation = (ReverseRelocation){common, s->begin, at, s->end, &external};
+         reverse_node_tracing = patch->node;
+-        reverse_node_prediction[i] = live_move_node(patch->after, patch->tags);
++        result = live_move_node(result, patch->tags);
+         reverse_node_tracing = -1;
+         reverse_relocation = (ReverseRelocation){0};
++        if (keep_namespace) result.scope = patch->before.scope;
++        reverse_node_prediction[i] = result;
+         external_rows += external != 0;
+     }
+     reverse_node_compares = !entry_mismatch;

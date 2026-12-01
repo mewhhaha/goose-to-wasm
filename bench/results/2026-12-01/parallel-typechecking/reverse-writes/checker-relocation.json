@@ -1,0 +1,211 @@
+{
+  "P_node_extras": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      53,
+      53
+    ],
+    "appended_keys_match": 53,
+    "appended_rows_match": 53
+  },
+  "C_scopes": {
+    "writes": [
+      65,
+      65
+    ],
+    "inherited_equal": 65,
+    "inherited_equal_after_relocation": 65,
+    "inherited_same_key": 65,
+    "appended": [
+      759,
+      759
+    ],
+    "appended_keys_match": 759,
+    "appended_rows_match": 759
+  },
+  "C_variables": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      320,
+      320
+    ],
+    "appended_keys_match": 320,
+    "appended_rows_match": 320
+  },
+  "C_variable_lookup": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      365,
+      365
+    ],
+    "appended_keys_match": 364,
+    "appended_rows_match": 364,
+    "unmatched_source_defaults": 1,
+    "unmatched_receiver_defaults": 1
+  },
+  "C_root_nodes": {
+    "writes": [
+      1277,
+      1277
+    ],
+    "inherited_equal": 1277,
+    "inherited_equal_after_relocation": 1277,
+    "inherited_same_key": 1277,
+    "appended": [
+      3717,
+      3741
+    ],
+    "appended_keys_match": 3703,
+    "appended_rows_match": 3703,
+    "unmatched_source_defaults": 14,
+    "unmatched_receiver_defaults": 38
+  },
+  "C_root_symbols": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      364,
+      364
+    ],
+    "appended_keys_match": 363,
+    "appended_rows_match": 363,
+    "unmatched_source_defaults": 1,
+    "unmatched_receiver_defaults": 1
+  },
+  "C_effect_lists": {
+    "writes": [
+      78,
+      78
+    ],
+    "inherited_equal": 78,
+    "inherited_equal_after_relocation": 78,
+    "inherited_same_key": 78
+  },
+  "C_reparse_body_tok": {
+    "writes": [
+      75,
+      75
+    ],
+    "inherited_equal": 75,
+    "inherited_equal_after_relocation": 75,
+    "inherited_same_key": 75
+  },
+  "C_node_nonnegative": {
+    "writes": [
+      513,
+      513
+    ],
+    "inherited_equal": 513,
+    "inherited_equal_after_relocation": 513,
+    "inherited_same_key": 513,
+    "appended": [
+      3717,
+      3723
+    ],
+    "appended_keys_match": 3699,
+    "appended_rows_match": 3699,
+    "unmatched_source_defaults": 18,
+    "unmatched_receiver_defaults": 24
+  },
+  "C_return_root_lists": {
+    "writes": [
+      78,
+      78
+    ],
+    "inherited_equal": 78,
+    "inherited_equal_after_relocation": 78,
+    "inherited_same_key": 78
+  },
+  "C_need_frames": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      97,
+      97
+    ],
+    "appended_keys_match": 97,
+    "appended_rows_match": 97
+  },
+  "C_need_edges": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      122,
+      122
+    ],
+    "appended_keys_match": 122,
+    "appended_rows_match": 122
+  },
+  "C_integer_work": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      4310,
+      4310
+    ],
+    "appended_keys_match": 4310,
+    "appended_rows_match": 4138
+  },
+  "C_binding_work": {
+    "writes": [
+      0,
+      0
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 0,
+    "inherited_same_key": 0,
+    "appended": [
+      98,
+      98
+    ],
+    "appended_keys_match": 98,
+    "appended_rows_match": 98
+  },
+  "C_narrowed_variables": {
+    "writes": [
+      1,
+      1
+    ],
+    "inherited_equal": 0,
+    "inherited_equal_after_relocation": 1,
+    "inherited_same_key": 1
+  }
+}
