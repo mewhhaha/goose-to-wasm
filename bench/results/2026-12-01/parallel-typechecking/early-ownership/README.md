@@ -97,17 +97,11 @@ demand with serial encoding. The two workers' tapes also match
 events is evidence of overlap in their work. It does not time the
 cost of those events.
 
-Instrument those paired events during checking to find the biggest
-repeated subtree. A worker can send a sealed body result while it
-continues checking the rest of the group. A receiving worker can
-then validate the effect and specialization inputs before reusing
-the result. This would remove duplicate checks and give the
-coordinator smaller results to install closer to demand. It requires
-versioned body state and ordered ID assignment for each publication.
-The [ready-body measurements](../../../2026-11-30/parallel-typechecking/ready-groups/README.md)
-show about 91 ms of checking in ready groups on the larger workload.
-That window is the measured opportunity. The attainable cold gain
-depends on publication costs and verified reuse.
+The [overlap follow-up](../worker-overlap/README.md) times
+these matches. Under 1 ms of duplicated body checks has a producer
+ready when the second worker needs it. The same report traces
+the larger `prepare` group inside the server build and identifies
+the first difference in its ordered state projection.
 
 ## Reproduce
 

@@ -1,0 +1,162 @@
+{
+  "assumed_cost_ms": {
+    "1028193": 10.183,
+    "1037136": 20.34
+  },
+  "summary_ms": {
+    "1ms_ready": 12.262692,
+    "1ms_wait": 12.262692,
+    "5ms_ready": 5.909666,
+    "5ms_wait": 5.909666
+  },
+  "samples": [
+    {
+      "window": "RUN stream 10092:10311:1038700 wasm 0",
+      "two_install_saving_ms": 35.956783,
+      "build": [
+        {
+          "call": 1038519,
+          "body_ms": 23.537787,
+          "ready_at_demand_ms": 21.273507
+        }
+      ],
+      "next_options": [
+        {
+          "extra_handoff_ms": 1,
+          "wait": false,
+          "function_ids": [
+            1034313,
+            1028544,
+            1036362
+          ],
+          "extra_saving_ms": 19.01591
+        },
+        {
+          "extra_handoff_ms": 1,
+          "wait": true,
+          "function_ids": [
+            1034313,
+            1028544,
+            1036362
+          ],
+          "extra_saving_ms": 19.01591
+        },
+        {
+          "extra_handoff_ms": 5,
+          "wait": false,
+          "function_ids": [
+            1028544
+          ],
+          "extra_saving_ms": 13.771445
+        },
+        {
+          "extra_handoff_ms": 5,
+          "wait": true,
+          "function_ids": [
+            1028544
+          ],
+          "extra_saving_ms": 13.771445
+        }
+      ]
+    },
+    {
+      "window": "RUN stream 9854:10311:1038700 wasm 0",
+      "two_install_saving_ms": 38.669548,
+      "build": [
+        {
+          "call": 1038519,
+          "body_ms": 23.024563,
+          "ready_at_demand_ms": null
+        }
+      ],
+      "next_options": [
+        {
+          "extra_handoff_ms": 1,
+          "wait": false,
+          "function_ids": [
+            1034313,
+            392788,
+            510779
+          ],
+          "extra_saving_ms": 4.78448
+        },
+        {
+          "extra_handoff_ms": 1,
+          "wait": true,
+          "function_ids": [
+            1034313,
+            392788,
+            884796,
+            452364
+          ],
+          "extra_saving_ms": 4.835229
+        },
+        {
+          "extra_handoff_ms": 5,
+          "wait": false,
+          "function_ids": [
+            884796
+          ],
+          "extra_saving_ms": 0.604257
+        },
+        {
+          "extra_handoff_ms": 5,
+          "wait": true,
+          "function_ids": [
+            884484
+          ],
+          "extra_saving_ms": 0.81559
+        }
+      ]
+    },
+    {
+      "window": "RUN stream 9721:10311:1038700 wasm 0",
+      "two_install_saving_ms": 39.19051,
+      "build": [
+        {
+          "call": 1038519,
+          "body_ms": 23.294373,
+          "ready_at_demand_ms": 38.762454
+        }
+      ],
+      "next_options": [
+        {
+          "extra_handoff_ms": 1,
+          "wait": false,
+          "function_ids": [
+            1034313,
+            392788,
+            884093
+          ],
+          "extra_saving_ms": 12.262692
+        },
+        {
+          "extra_handoff_ms": 1,
+          "wait": true,
+          "function_ids": [
+            1034313,
+            392788,
+            884093
+          ],
+          "extra_saving_ms": 12.262692
+        },
+        {
+          "extra_handoff_ms": 5,
+          "wait": false,
+          "function_ids": [
+            884093
+          ],
+          "extra_saving_ms": 5.909666
+        },
+        {
+          "extra_handoff_ms": 5,
+          "wait": true,
+          "function_ids": [
+            884093
+          ],
+          "extra_saving_ms": 5.909666
+        }
+      ]
+    }
+  ]
+}
