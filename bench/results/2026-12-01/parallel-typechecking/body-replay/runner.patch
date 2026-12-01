@@ -1,0 +1,58 @@
+--- previous-measure.py
++++ measure.py
+@@ -77,6 +77,11 @@
+ p.add_argument('--reverse-parse', choices=('shadow', 'install'))
+ p.add_argument('--reverse-node-scope', type=Path)
+ p.add_argument('--reverse-node-trace', action='store_true')
++p.add_argument('--reverse-replay', choices=('stage', 'install'))
++p.add_argument('--compare-replay', action='store_true')
++p.add_argument('--only-jobs', type=int, choices=(1, 4, 8), default=8)
++p.add_argument('--reverse-timing', action='store_true')
++p.add_argument('--reverse-scope-trace', choices=('rows', 'hash'))
+ p.add_argument('--complete-pack', choices=('vector', 'shards', 'both', 'ranges'))
+ p.add_argument('--compare-complete-pack', choices=('screen', 'finalists', 'vector', 'shards', 'both', 'ranges'))
+ p.add_argument('--defer-root-adds', action='store_true')
+@@ -282,6 +287,8 @@
+     def run(mode, jobs, kind, index):
+         e = env.copy()
+         name, _, other_launch = mode.partition('@')
++        replay = 'install' if name.endswith('-replay') else args.reverse_replay
++        name = name.removesuffix('-replay')
+         pack_mode = args.complete_pack
+         for variant in ('vector', 'shards', 'both', 'ranges'):
+             suffix = '-complete-' + variant
+@@ -592,10 +599,16 @@
+                 e['GOOSE_NATIVE_REVERSE_WRITE_TRACE'] = str(args.reverse_write_trace.resolve())
+             if args.reverse_parse:
+                 e['GOOSE_NATIVE_REVERSE_PARSE'] = args.reverse_parse
+-            if args.reverse_node_scope:
++            if args.reverse_timing or args.compare_replay:
++                e['GOOSE_NATIVE_REVERSE_TIMING'] = '1'
++            if args.reverse_scope_trace:
++                e['GOOSE_NATIVE_REVERSE_SCOPE_TRACE'] = args.reverse_scope_trace
++            if args.reverse_node_scope and (replay or not args.compare_replay):
+                 e['GOOSE_NATIVE_REVERSE_NODE_SCOPE'] = str(args.reverse_node_scope.resolve())
+                 if args.reverse_node_trace:
+                     e['GOOSE_NATIVE_REVERSE_NODE_TRACE'] = '1'
++                if replay:
++                    e['GOOSE_NATIVE_REVERSE_REPLAY'] = replay
+             if args.function_alias:
+                 e['GOOSE_NATIVE_FUNCTION_DECLARATION_ALIASES'] = '1'
+             if args.exchange:
+@@ -966,12 +979,15 @@
+         modes.extend(('install-dual-shared-replica', 'install-dual-dispose', 'install-dual-shared-replica-dispose'))
+     modes.extend(f'install-dual-schedule-{jobs}-{nice}' for jobs, nice in args.schedule)
+     modes.extend(f'install@{launch}' for launch in args.compare_launch)
++    if args.compare_replay:
++        assert modes == ['ordinary', 'install'] and args.reverse_node_scope and not args.reverse_replay
++        modes.append('install-replay')
+     for index in range(args.rounds if args.only is None else 0):
+         shift = index % len(modes)
+         for mode in modes[shift:] + modes[:shift]:
+             run(mode, 8, 'wasm', index)
+     if args.only:
+-        run(args.only, 8, args.output_kind, -1)
++        run(args.only, args.only_jobs, args.output_kind, -1)
+     elif args.prepare_install and not args.no_proof:
+         for jobs in (1, 4, 8):
+             for kind in ('wasm', 'ir'):

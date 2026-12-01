@@ -1,0 +1,10 @@
+{
+  "outputs": 13,
+  "bypasses": 6,
+  "jobs": [
+    1,
+    4,
+    8
+  ],
+  "correct_fallbacks": 1
+}
