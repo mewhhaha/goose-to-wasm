@@ -1,0 +1,206 @@
+{
+  "inputs": {
+    "readiness_ms": {
+      "compile": 87.77499999999999,
+      "init_open": 62.421,
+      "complete": 79.826
+    },
+    "merge_ms": {
+      "compile": 14.938,
+      "init_open": 12.302,
+      "complete": 17.337
+    },
+    "early_prefix_ms": 15.641,
+    "pair_prefix_ms": 20.284999999999997,
+    "pair_between_ms": 1.343
+  },
+  "models": {
+    "early_0_pair_1_lead_0": {
+      "rows": [
+        {
+          "trace": "trace-1.tsv.gz",
+          "wait_ms": {
+            "init_open": 0,
+            "complete": 0
+          },
+          "delta_ms": -12.598
+        },
+        {
+          "trace": "trace-2.tsv.gz",
+          "wait_ms": {
+            "init_open": 0,
+            "complete": 0
+          },
+          "delta_ms": -11.591
+        },
+        {
+          "trace": "trace-3.tsv.gz",
+          "wait_ms": {
+            "init_open": 0,
+            "complete": 0
+          },
+          "delta_ms": -8.614
+        }
+      ],
+      "median_ms": -11.591
+    },
+    "early_1_pair_0_lead_0": {
+      "rows": [
+        {
+          "trace": "trace-1.tsv.gz",
+          "wait_ms": {
+            "compile": 0
+          },
+          "delta_ms": -9.049
+        },
+        {
+          "trace": "trace-2.tsv.gz",
+          "wait_ms": {
+            "compile": 0
+          },
+          "delta_ms": -10.911
+        },
+        {
+          "trace": "trace-3.tsv.gz",
+          "wait_ms": {
+            "compile": 0
+          },
+          "delta_ms": -9.346
+        }
+      ],
+      "median_ms": -9.346
+    },
+    "early_1_pair_1_lead_0": {
+      "rows": [
+        {
+          "trace": "trace-1.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 8.025,
+            "complete": 3.534
+          },
+          "delta_ms": -10.088
+        },
+        {
+          "trace": "trace-2.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 5.572,
+            "complete": 3.5
+          },
+          "delta_ms": -13.429
+        },
+        {
+          "trace": "trace-3.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 9.169,
+            "complete": 3.538
+          },
+          "delta_ms": -5.254
+        }
+      ],
+      "median_ms": -10.088
+    },
+    "early_1_pair_1_lead_10": {
+      "rows": [
+        {
+          "trace": "trace-1.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 0,
+            "complete": 1.559
+          },
+          "delta_ms": -20.088
+        },
+        {
+          "trace": "trace-2.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 0,
+            "complete": 0
+          },
+          "delta_ms": -22.502
+        },
+        {
+          "trace": "trace-3.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 0,
+            "complete": 2.706
+          },
+          "delta_ms": -15.254
+        }
+      ],
+      "median_ms": -20.088
+    },
+    "early_1_pair_1_lead_20": {
+      "rows": [
+        {
+          "trace": "trace-1.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 0,
+            "complete": 0
+          },
+          "delta_ms": -21.647
+        },
+        {
+          "trace": "trace-2.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 0,
+            "complete": 0
+          },
+          "delta_ms": -22.502
+        },
+        {
+          "trace": "trace-3.tsv.gz",
+          "wait_ms": {
+            "compile": 0,
+            "init_open": 0,
+            "complete": 0
+          },
+          "delta_ms": -17.961
+        }
+      ],
+      "median_ms": -21.647
+    }
+  },
+  "validate_bodies_cut": {
+    "call": 635492,
+    "rows": [
+      {
+        "trace": "trace-1.tsv.gz",
+        "lead_ms": 12.495,
+        "wait_ms": {
+          "compile": 0,
+          "init_open": 0,
+          "complete": 0
+        },
+        "delta_ms": -21.647
+      },
+      {
+        "trace": "trace-2.tsv.gz",
+        "lead_ms": 12.274,
+        "wait_ms": {
+          "compile": 0,
+          "init_open": 0,
+          "complete": 0
+        },
+        "delta_ms": -22.502
+      },
+      {
+        "trace": "trace-3.tsv.gz",
+        "lead_ms": 11.64,
+        "wait_ms": {
+          "compile": 0,
+          "init_open": 0,
+          "complete": 1.066
+        },
+        "delta_ms": -16.895
+      }
+    ],
+    "median_ms": -21.647
+  }
+}

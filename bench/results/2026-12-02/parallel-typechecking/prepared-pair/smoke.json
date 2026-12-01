@@ -1,0 +1,308 @@
+{
+  "compiler": "6b1733874ba620248ee1e1103461517dcb7766ae05342c503280bc0b1d4b0c54",
+  "options": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/goose-pair-image.uBePIO/goosew-pair",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 9721,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1530675460,
+      "cpu_pressure_us": 4653,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 47355035,
+      "typecheck_ns": 1408602718,
+      "lifetime_ns": 1128785494,
+      "optimize_ns": 12531837,
+      "backend_ns": 41125931,
+      "pure_check_ns": 279817224
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1564423144,
+      "cpu_pressure_us": 8448,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          14187578,
+          1638300,
+          50889785,
+          4790712,
+          -11876931
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          13096674,
+          1468502,
+          64513835,
+          5083130,
+          -15860488
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 45838524,
+      "typecheck_ns": 1446335010,
+      "lifetime_ns": 1167824577,
+      "optimize_ns": 11675552,
+      "backend_ns": 40444885,
+      "pure_check_ns": 278510433
+    },
+    {
+      "arm": "install-pair-fallocate",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1510293588,
+      "cpu_pressure_us": 6092,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          11346344,
+          1582951,
+          41357730,
+          4750012,
+          -17918646
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          10347800,
+          1421702,
+          59426645,
+          4745972,
+          -16075177
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 45196867,
+      "typecheck_ns": 1396336941,
+      "lifetime_ns": 1137344625,
+      "optimize_ns": 10754317,
+      "backend_ns": 36938716,
+      "pure_check_ns": 258992316
+    },
+    {
+      "arm": "install-pair-touch",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1491004930,
+      "cpu_pressure_us": 5607,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          11024866,
+          1460811,
+          41006702,
+          4503274,
+          -16383065
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          10015042,
+          1504211,
+          60782107,
+          4860581,
+          -12017231
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 43714346,
+      "typecheck_ns": 1377302441,
+      "lifetime_ns": 1124748208,
+      "optimize_ns": 11238715,
+      "backend_ns": 36572788,
+      "pure_check_ns": 252554233
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 1,
+      "wall_ms": 33.747684,
+      "wall_wins": 0,
+      "pure_check_ms": -1.306791,
+      "pure_check_wins": 1,
+      "lifetime_ms": 39.039083,
+      "lifetime_wins": 0
+    },
+    "install-pair-fallocate": {
+      "paired": 1,
+      "wall_ms": -20.381872,
+      "wall_wins": 1,
+      "pure_check_ms": -20.824908,
+      "pure_check_wins": 1,
+      "lifetime_ms": 8.559131,
+      "lifetime_wins": 0
+    },
+    "install-pair-touch": {
+      "paired": 1,
+      "wall_ms": -39.67053,
+      "wall_wins": 1,
+      "pure_check_ms": -27.262991,
+      "pure_check_wins": 1,
+      "lifetime_ms": -4.037286,
+      "lifetime_wins": 1
+    }
+  }
+}
