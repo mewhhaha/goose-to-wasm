@@ -1,0 +1,277 @@
+{
+  "compiler": "ac683d2e1b90216b5251f876efe92b4fd9d8fec49a8aef1ab556cd3be3127c3b",
+  "options": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/goose-prepared-compile.aNmxDc/goosew-prepared",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    11.88232421875,
+    14.541015625,
+    15.2353515625
+  ],
+  "rows": [
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1798611535,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 50223,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13067014,
+        0,
+        0,
+        247270,
+        24212278,
+        21400,
+        77534075,
+        21058538,
+        3987475
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prepared": []
+    },
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 2561320868,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 360320,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13067014,
+        0,
+        0,
+        247270,
+        83691296,
+        121240,
+        77216046,
+        22056112,
+        -6899197
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prepared": []
+    },
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3626633084,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 42266,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13072686,
+        0,
+        0,
+        247270,
+        49304362,
+        336138,
+        60105304,
+        20407932,
+        -10853742
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prepared": []
+    },
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1703397885,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 28902,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13067014,
+        0,
+        0,
+        247270,
+        19295359,
+        28790,
+        62615978,
+        21079998,
+        -4995269
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prepared": []
+    },
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3443374968,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 32213,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13072686,
+        0,
+        0,
+        247270,
+        20955549,
+        27970,
+        66220046,
+        20969589,
+        -4800530
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prepared": []
+    },
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1661888112,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 24630,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13067014,
+        0,
+        0,
+        247270,
+        19192730,
+        11299,
+        62314061,
+        19978835,
+        -5926103
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prepared": []
+    },
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3488559413,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 37302,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13072686,
+        0,
+        0,
+        247270,
+        24033520,
+        16370,
+        65211553,
+        21947703,
+        -8031490
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prepared": []
+    }
+  ],
+  "load_end": [
+    9.83642578125,
+    13.90478515625,
+    15.0107421875
+  ]
+}

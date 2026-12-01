@@ -1,0 +1,74 @@
+[
+  {
+    "kind": "wasm",
+    "jobs": 1,
+    "original_bytes": 104386560,
+    "observed_bytes": 67514368,
+    "extent_count": 53,
+    "first_touch_bytes": {
+      "setup": 0,
+      "check": 65359872,
+      "publish": 2154496
+    }
+  },
+  {
+    "kind": "ir",
+    "jobs": 1,
+    "original_bytes": 104394752,
+    "observed_bytes": 67518464,
+    "extent_count": 54,
+    "first_touch_bytes": {
+      "setup": 0,
+      "check": 65363968,
+      "publish": 2154496
+    }
+  },
+  {
+    "kind": "wasm",
+    "jobs": 4,
+    "original_bytes": 105922560,
+    "observed_bytes": 52015104,
+    "extent_count": 53,
+    "first_touch_bytes": {
+      "setup": 0,
+      "check": 49860608,
+      "publish": 2154496
+    }
+  },
+  {
+    "kind": "ir",
+    "jobs": 4,
+    "original_bytes": 105930752,
+    "observed_bytes": 52019200,
+    "extent_count": 54,
+    "first_touch_bytes": {
+      "setup": 0,
+      "check": 49864704,
+      "publish": 2154496
+    }
+  },
+  {
+    "kind": "wasm",
+    "jobs": 8,
+    "original_bytes": 105922560,
+    "observed_bytes": 52015104,
+    "extent_count": 53,
+    "first_touch_bytes": {
+      "setup": 0,
+      "check": 49860608,
+      "publish": 2154496
+    }
+  },
+  {
+    "kind": "ir",
+    "jobs": 8,
+    "original_bytes": 105930752,
+    "observed_bytes": 52019200,
+    "extent_count": 54,
+    "first_touch_bytes": {
+      "setup": 0,
+      "check": 49864704,
+      "publish": 2154496
+    }
+  }
+]
