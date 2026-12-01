@@ -79,10 +79,15 @@ def summarize(report):
             refs.append("direct-compact")
         if mode == "direct-isolated" and "direct-parallel" in trials[0]:
             refs.append("direct-parallel")
+        if mode == "direct-patchwise" and "direct-parallel" in trials[0]:
+            refs.append("direct-parallel")
+        pair_fields = ("cold_ms", "pure_check_ms", "lifetime_ms",
+                       "launch_to_demand_ms", "ready_after_demand_ms",
+                       "join_wait_ms", "pack_ms", "stage_rows_ms", "stage_indexes_ms")
+        if mode == "direct-patchwise":
+            pair_fields += ("plan_ms", "publish_ms")
         for ref in refs:
-            for field in ("cold_ms", "pure_check_ms", "lifetime_ms",
-                          "launch_to_demand_ms", "ready_after_demand_ms",
-                          "join_wait_ms", "pack_ms", "stage_rows_ms", "stage_indexes_ms"):
+            for field in pair_fields:
                 if field in stats[mode] and field in trials[0][ref]:
                     pairs = [t[mode][field] - t[ref][field] for t in trials]
                     stats[mode][f"paired_{field}_vs_{ref}"] = round(median(pairs), 3)

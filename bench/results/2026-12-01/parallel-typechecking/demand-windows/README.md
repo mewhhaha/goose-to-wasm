@@ -152,6 +152,10 @@ dependencies would need to reduce both the extra checks and the
 amount published at any one call. It requires changing allocation,
 call continuations, and dependency scheduling together.
 
+The [sparse join follow-up](../sparse-join/README.md) reduces the
+time spent staging and publishing relocation results. The
+single-checkpoint compiler remains slower than ordinary checking.
+
 ## Reproduce
 
 Generate the C and runner from the
