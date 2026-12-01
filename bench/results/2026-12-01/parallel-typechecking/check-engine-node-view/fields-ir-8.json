@@ -1,0 +1,292 @@
+{
+  "compiler": "a19e99bda20312d2048ca956c7dadf7f553ad7c54ef27a31a3d44d8dd8241e11",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 226773,
+  "jobs": 8,
+  "kind": "ir",
+  "trace": false,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": 265628,
+  "transfer_plan": {
+    "244625": "dcc58776aa6708458e3ac5fed5a8abc637eacd960699fa69d99164e3dd5ef08b",
+    "286275": "cd21751e8daea235deb2b94f6b464129e422845d1b500c82674018b4fa2cf478",
+    "294074": "a403ed9773d606822202a616a31626b0f4131bd93901faa62a83053061a23458",
+    "265628": "abc3d1afbf6d75c0678a67a7d35ac62dda7bb1c91eb41df4845b0e1ca4e37fc0"
+  },
+  "node_plan": null,
+  "rows": [
+    {
+      "transfer": [],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": null,
+      "specs": null,
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 3726459894,
+      "cpu_pressure_us": 30769,
+      "exit": 0,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "transfer": [],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": null,
+      "specs": "dcbbcabfde4c3371419b58de3d3289cd51699878c0c13da74c3bb2ab3c64d0d1",
+      "cut": "o177",
+      "round": 0,
+      "wall_ns": 3633501503,
+      "cpu_pressure_us": 26413,
+      "exit": 0,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          138764314859073,
+          138764314867033,
+          138764365609149,
+          138764400721716
+        ]
+      ],
+      "worker": [],
+      "tapes": [
+        [
+          0,
+          138764365609149,
+          138764400721716,
+          138764400721986,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "match": true
+    },
+    {
+      "transfer": [
+        [
+          "publish",
+          "1",
+          "265628",
+          "1089193"
+        ],
+        [
+          "ready",
+          "0",
+          "265628",
+          "12308549"
+        ],
+        [
+          "installed",
+          "0",
+          "265628",
+          "3288981"
+        ],
+        [
+          "publish",
+          "1",
+          "294074",
+          "466768"
+        ],
+        [
+          "ready",
+          "0",
+          "294074",
+          "12327408"
+        ],
+        [
+          "installed",
+          "0",
+          "294074",
+          "424338"
+        ],
+        [
+          "publish",
+          "1",
+          "244625",
+          "864775"
+        ],
+        [
+          "ready",
+          "0",
+          "244625",
+          "4767032"
+        ],
+        [
+          "installed",
+          "0",
+          "244625",
+          "802515"
+        ],
+        [
+          "publish",
+          "1",
+          "286275",
+          "861385"
+        ],
+        [
+          "finished",
+          "1",
+          "286275",
+          "0"
+        ],
+        [
+          "ready",
+          "0",
+          "286275",
+          "1991379"
+        ],
+        [
+          "installed",
+          "0",
+          "286275",
+          "437367"
+        ]
+      ],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [
+        [
+          3591,
+          240,
+          2252357
+        ]
+      ],
+      "phases": null,
+      "specs": "dcbbcabfde4c3371419b58de3d3289cd51699878c0c13da74c3bb2ab3c64d0d1",
+      "cut": "x177",
+      "round": 0,
+      "wall_ns": 3713242554,
+      "cpu_pressure_us": 43223,
+      "exit": 0,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          138768292582705,
+          138768295314769,
+          138768350404440,
+          138768382610194
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          138768350404440,
+          138768382610194,
+          138768382610314,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          138768295307549,
+          138768379424442,
+          138768379426162,
+          59179,
+          23963,
+          0,
+          0,
+          1764,
+          515,
+          1138,
+          0
+        ]
+      ],
+      "match": true
+    }
+  ]
+}

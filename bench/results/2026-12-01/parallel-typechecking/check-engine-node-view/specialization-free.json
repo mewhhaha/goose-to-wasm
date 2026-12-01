@@ -1,0 +1,26 @@
+[
+  {
+    "root_ns": 71901900,
+    "subtrees": 1225,
+    "total_ns": 31836594,
+    "median_ns": 6820,
+    "subtrees_at_least_100_us": 63,
+    "large_total_ns": 16691596
+  },
+  {
+    "root_ns": 75270530,
+    "subtrees": 1225,
+    "total_ns": 32607929,
+    "median_ns": 7500,
+    "subtrees_at_least_100_us": 63,
+    "large_total_ns": 17191078
+  },
+  {
+    "root_ns": 79721565,
+    "subtrees": 1225,
+    "total_ns": 33540801,
+    "median_ns": 7660,
+    "subtrees_at_least_100_us": 66,
+    "large_total_ns": 17730697
+  }
+]

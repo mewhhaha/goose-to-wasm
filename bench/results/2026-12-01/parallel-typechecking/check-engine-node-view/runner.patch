@@ -1,0 +1,62 @@
+--- measure-copy.py
++++ measure-view.py
+@@ -72,7 +72,9 @@
+     spec_output.unlink(missing_ok=True)
+     phase_output.unlink(missing_ok=True)
+     if cut != 'ordinary':
+-        engine_cut = cut[2:] if cut.startswith('s:') else (cut[1:] if cut[0] in 'iqatumohdvz' else cut)
++        engine_cut = cut[2:] if cut.startswith('s:') else (cut[1:] if cut[0] in 'iqatumohdvzefxy' else cut)
++        if cut.startswith(('e', 'f', 'x', 'y')):
++            job['GOOSE_ENGINE_CHECKED_VIEW'] = 'eager' if cut.startswith(('f', 'y')) else 'write'
+         if args.node_track:
+             job['GOOSE_ENGINE_NODE_TRACK'] = '1'
+         if args.node_plan and cut.startswith(('d', 'v', 'z')):
+@@ -82,17 +84,17 @@
+             if cut.startswith('z'):
+                 job['GOOSE_ENGINE_NODE_COPY'] = '1'
+         job['GOOSE_ENGINE_LANE'] = f'{engine_cut}:{args.target}'
+-        if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 'u', 'd', 'v', 'z', 's:')):
++        if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 'u', 'd', 'v', 'z', 'x', 'y', 's:')):
+             job['GOOSE_ENGINE_TRANSFER_PLAN'] = str(args.transfer_plan.resolve())
+             if args.transfer_group:
+                 job['GOOSE_ENGINE_TRANSFER_GROUP'] = '1'
+             if args.transfer_expanded:
+                 job['GOOSE_ENGINE_TRANSFER_EXPANDED'] = '1'
+-        if args.annotation and cut.startswith(('a', 't', 'u', 'd', 'v', 'z')):
++        if args.annotation and cut.startswith(('a', 't', 'u', 'd', 'v', 'z', 'x', 'y')):
+             job['GOOSE_ENGINE_TRANSFER_PRELUDE'] = '1'
+         if args.observe:
+             job['GOOSE_ENGINE_LANE_RUSAGE'] = '1'
+-        if cut.startswith(('o', 'm')):
++        if cut.startswith(('o', 'm', 'e', 'f')):
+             job['GOOSE_ENGINE_LANE_CONTROL'] = 'observe'
+         if cut.startswith('h'):
+             job['GOOSE_ENGINE_LANE_CONTROL'] = 'idle'
+@@ -102,9 +104,9 @@
+                 job['GOOSE_ENGINE_TEMPLATE_COORDINATOR'] = '1'
+         if args.audit_specializations:
+             job['GOOSE_ENGINE_TRANSFER_AUDIT'] = str(spec_output)
+-        if cut.startswith(('i', 'q', 'a', 't', 'u', 'd', 'v', 'z')):
++        if cut.startswith(('i', 'q', 'a', 't', 'u', 'd', 'v', 'z', 'x', 'y')):
+             job['GOOSE_ENGINE_TRANSFER_INSTALL'] = '1'
+-        if cut.startswith(('q', 'a', 't', 'u', 'd', 'v', 'z')):
++        if cut.startswith(('q', 'a', 't', 'u', 'd', 'v', 'z', 'x', 'y')):
+             job['GOOSE_ENGINE_TRANSFER_STOP'] = '1'
+         if args.trace or args.trace_effects:
+             job['GOOSE_ENGINE_LANE_TRACE'] = '1'
+@@ -151,13 +153,14 @@
+              if line.startswith(b'LIVE_ENGINE_LANE_MARK ')]
+     node_maps = numbers(b'LIVE_ENGINE_LANE_NODE_MAP ')
+     node_misses = numbers(b'LIVE_ENGINE_LANE_NODE_MISS ')
++    checked_view = numbers(b'LIVE_ENGINE_LANE_CHECKED_VIEW ')
+     phases = None
+     if phase_output.exists():
+         data = json.loads(phase_output.read_bytes())
+         phases = {name: data[name] for name in ('parse_ns', 'typecheck_ns', 'lifetime_ns',
+                                                 'optimize_ns', 'backend_ns')}
+     specs = digest(spec_output) if spec_output.exists() else None
+-    result = dict(transfer=transfers, marks=marks, node_maps=node_maps, node_misses=node_misses, phases=phases, specs=specs, cut=cut, round=index, wall_ns=wall_ns,
++    result = dict(transfer=transfers, marks=marks, node_maps=node_maps, node_misses=node_misses, checked_view=checked_view, phases=phases, specs=specs, cut=cut, round=index, wall_ns=wall_ns,
+                   cpu_pressure_us=pressure() - start_pressure, exit=process.returncode,
+                   output=output_hash, warnings=warning_hash, bases=bases, window=window,
+                   worker=worker, tapes=tapes,

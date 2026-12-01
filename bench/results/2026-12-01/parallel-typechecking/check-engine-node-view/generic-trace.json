@@ -1,0 +1,206 @@
+{
+  "compiler": "f22be2cc3b06b9ad298317785f5e2c44c77033b869dee1455316e79263dbf904",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 226773,
+  "jobs": 8,
+  "kind": "wasm",
+  "trace": false,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": 265628,
+  "transfer_plan": {
+    "244625": "8548c51e94a62553c62f231ab1b5f58fb825284c105bf776bd8d6809c9aa67bf",
+    "286275": "4bc3667614d023b104632b948e90346de0fe8fd53c44b90c257ec185261d93c1",
+    "294074": "be64572381cdde2a7afba4cb65b4a1b4ded75242da9508f5294780c675a10cf0"
+  },
+  "node_plan": null,
+  "rows": [
+    {
+      "transfer": [],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": null,
+      "specs": null,
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 22393671578,
+      "cpu_pressure_us": 760342,
+      "exit": 1,
+      "output": null,
+      "warnings": "179c212c60941701d150d0821db858a9420572a5674e5c255c075127d63a8831",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": false
+    },
+    {
+      "transfer": [],
+      "marks": [
+        [
+          "launch",
+          "138334869262929",
+          "1463077",
+          "65321",
+          "24996",
+          "208",
+          "1193"
+        ],
+        [
+          "launched",
+          "138334869399718",
+          "1463208",
+          "65327",
+          "24999",
+          "208",
+          "1193"
+        ],
+        [
+          "prelude",
+          "138335352466623",
+          "1913890",
+          "81852",
+          "36638",
+          "208",
+          "1551"
+        ],
+        [
+          "prelude-return",
+          "138335535094781",
+          "2087060",
+          "88075",
+          "37501",
+          "208",
+          "1725"
+        ],
+        [
+          "demand",
+          "138335549581166",
+          "2101442",
+          "88076",
+          "37536",
+          "208",
+          "1733"
+        ],
+        [
+          "returned",
+          "138336046410010",
+          "2572876",
+          "103474",
+          "41096",
+          "208",
+          "2193"
+        ],
+        [
+          "reaped",
+          "138336048975915",
+          "2573341",
+          "105543",
+          "41096",
+          "208",
+          "2195"
+        ]
+      ],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [
+        [
+          3613,
+          244,
+          2558345
+        ]
+      ],
+      "phases": null,
+      "specs": "dcbbcabfde4c3371419b58de3d3289cd51699878c0c13da74c3bb2ab3c64d0d1",
+      "cut": "e177",
+      "round": 0,
+      "wall_ns": 21428687538,
+      "cpu_pressure_us": 276818,
+      "exit": 1,
+      "output": null,
+      "warnings": "179c212c60941701d150d0821db858a9420572a5674e5c255c075127d63a8831",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          138334869252619,
+          138334869398518,
+          138335549577296,
+          138336041561459
+        ]
+      ],
+      "worker": [],
+      "tapes": [
+        [
+          0,
+          138335549577296,
+          138336041561459,
+          138336041562289,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "match": false
+    }
+  ]
+}
