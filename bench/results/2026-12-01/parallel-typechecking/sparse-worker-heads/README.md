@@ -63,10 +63,8 @@ and the serial row installs account for 1.9 ms. Rebuilding the effect
 index takes 0.05 ms.
 [Join breakdown](joins.json) · [Profile trace](merge-profile.log.gz)
 
-The immediate experiment is to signal ownership as soon as the worker
-finishes checking. The join can then build its map while rows encode.
-The packet keeps a separate readiness check. The profile suggests
-roughly 2–3 ms of coordinator mapping work is available for overlap.
+The [ownership-first follow-up](../early-ownership/README.md)
+builds the ordered ID map while the worker is still encoding rows.
 The larger design is to publish a sealed result for each finished body
 and start a dependent check as soon as its prerequisite results arrive.
 The [ready-body survey](../../../2026-11-30/parallel-typechecking/ready-groups/README.md)

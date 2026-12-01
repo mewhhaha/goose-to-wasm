@@ -1,0 +1,98 @@
+{
+  "plain": {
+    "compiler": "ee30810241fd33ffa1ad5ea5f4b4a8a48f3cca98195b2528a21f998fe5c70360",
+    "rounds": 24,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1555.446,
+        "cpu_pressure_pct": 0.976
+      },
+      "install": {
+        "wall_ms": 1536.643,
+        "cpu_pressure_pct": 0.97,
+        "packets": [
+          {
+            "bytes": 5932883.0,
+            "saved_pages": 849.0,
+            "software_faults": 227.0,
+            "changed_rows": 61688.0,
+            "launch_ms": 11.173,
+            "setup_ms": 1.462,
+            "check_ms": 38.06,
+            "pack_ms": 7.366,
+            "ready_after_demand_ms": -0.049
+          },
+          {
+            "bytes": 7958294.0,
+            "saved_pages": 1551.0,
+            "software_faults": 404.0,
+            "changed_rows": 76759.0,
+            "launch_ms": 10.27,
+            "setup_ms": 1.488,
+            "check_ms": 60.555,
+            "pack_ms": 8.778,
+            "ready_after_demand_ms": 9.798
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": -7.456,
+            "wall_wins": 14,
+            "wall_interval_ms": [
+              -44.056,
+              13.004
+            ]
+          }
+        }
+      }
+    }
+  },
+  "plain-repeat": {
+    "compiler": "ee30810241fd33ffa1ad5ea5f4b4a8a48f3cca98195b2528a21f998fe5c70360",
+    "rounds": 24,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1487.64,
+        "cpu_pressure_pct": 0.586
+      },
+      "install": {
+        "wall_ms": 1552.25,
+        "cpu_pressure_pct": 0.576,
+        "packets": [
+          {
+            "bytes": 5932883.0,
+            "saved_pages": 849.0,
+            "software_faults": 227.0,
+            "changed_rows": 61688.0,
+            "launch_ms": 11.297,
+            "setup_ms": 1.482,
+            "check_ms": 39.836,
+            "pack_ms": 7.488,
+            "ready_after_demand_ms": 0.294
+          },
+          {
+            "bytes": 7958294.0,
+            "saved_pages": 1551.0,
+            "software_faults": 404.0,
+            "changed_rows": 76759.0,
+            "launch_ms": 10.432,
+            "setup_ms": 1.52,
+            "check_ms": 61.679,
+            "pack_ms": 8.797,
+            "ready_after_demand_ms": 9.703
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 16.311,
+            "wall_wins": 8,
+            "wall_interval_ms": [
+              -11.695,
+              42.021
+            ]
+          }
+        }
+      }
+    }
+  }
+}

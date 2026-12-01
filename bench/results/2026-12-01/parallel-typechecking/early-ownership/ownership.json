@@ -1,0 +1,53 @@
+{
+  "rounds": 12,
+  "arms": {
+    "install": {
+      "initOpen": {
+        "packet_relative_ms": -0.345,
+        "pack_ms": 7.232,
+        "tape_relative_ms": -0.477,
+        "map_ms": 1.296,
+        "join_ms": 10.486
+      },
+      "complete": {
+        "packet_relative_ms": 9.48,
+        "pack_ms": 8.216,
+        "tape_relative_ms": 9.883,
+        "map_ms": 2.67,
+        "join_ms": 21.933
+      }
+    },
+    "install-early-ownership": {
+      "initOpen": {
+        "packet_relative_ms": -0.212,
+        "pack_ms": 7.364,
+        "tape_relative_ms": -7.817,
+        "map_ms": 1.306,
+        "join_ms": 10.183
+      },
+      "complete": {
+        "packet_relative_ms": 10.837,
+        "pack_ms": 8.653,
+        "tape_relative_ms": 2.551,
+        "map_ms": 2.676,
+        "join_ms": 20.34
+      }
+    }
+  },
+  "paired": {
+    "initOpen": {
+      "packet_relative_ms": -0.039,
+      "pack_ms": 0.274,
+      "tape_relative_ms": -7.369,
+      "map_ms": -0.005,
+      "join_ms": -0.236
+    },
+    "complete": {
+      "packet_relative_ms": 0.977,
+      "pack_ms": 0.527,
+      "tape_relative_ms": -7.475,
+      "map_ms": -0.018,
+      "join_ms": -1.985
+    }
+  }
+}
