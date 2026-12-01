@@ -1,0 +1,127 @@
+{
+  "compiler": "bc2c16805c969700cd12233bf509674e902eb988c13070d62a37e45f0088eae4",
+  "options": [
+    "/tmp/goose-early-two-checkpoints.US2wGO/goosew-packed",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 9854,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "audit-second",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 3354637534,
+      "cpu_pressure_us": 1011735,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          0
+        ]
+      ],
+      "audits": [
+        [
+          40,
+          0
+        ]
+      ],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3301010,
+          1573580,
+          48384692,
+          4070715,
+          -7953851
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3301010,
+          1573580,
+          122274597,
+          8232049,
+          36653824
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ],
+      "parse_ns": 53427151,
+      "typecheck_ns": 2615064403,
+      "lifetime_ns": 2127662446,
+      "optimize_ns": 82103194,
+      "backend_ns": 423961887,
+      "pure_check_ns": 487401957
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 0
+    }
+  }
+}

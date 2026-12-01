@@ -1,0 +1,2119 @@
+{
+  "compiler": "bc2c16805c969700cd12233bf509674e902eb988c13070d62a37e45f0088eae4",
+  "options": [
+    "/tmp/goose-early-two-checkpoints.US2wGO/goosew-packed",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 9854,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": true,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1399142036,
+      "cpu_pressure_us": 8843,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1516830143,
+      "cpu_pressure_us": 6730,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3000381,
+          1359392,
+          41540905,
+          7695342,
+          -1671690
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3000381,
+          1359392,
+          110827539,
+          15613825,
+          44427558
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1493611226,
+      "cpu_pressure_us": 7083,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2901372,
+          1259392,
+          45180143,
+          3803616,
+          -3313230
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2901372,
+          1259392,
+          112796048,
+          7904201,
+          37514200
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1570413715,
+      "cpu_pressure_us": 8254,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2945432,
+          1335931,
+          43628423,
+          9005454,
+          205709
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2945432,
+          1335931,
+          115565211,
+          16059131,
+          45790209
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1488818916,
+      "cpu_pressure_us": 6974,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2861482,
+          1290042,
+          43516733,
+          3815617,
+          -3998165
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2861482,
+          1290042,
+          110924589,
+          7519544,
+          36398126
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1413500078,
+      "cpu_pressure_us": 5512,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1511549117,
+      "cpu_pressure_us": 8545,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3009142,
+          1423531,
+          45380442,
+          3985995,
+          -4680061
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3009142,
+          1423531,
+          113047046,
+          7695383,
+          33481175
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1429860048,
+      "cpu_pressure_us": 4468,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1515898111,
+      "cpu_pressure_us": 8930,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3130721,
+          1419901,
+          43472603,
+          7977041,
+          -1618570
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3130721,
+          1419901,
+          113765241,
+          15879532,
+          46291115
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1418134810,
+      "cpu_pressure_us": 5150,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1519766817,
+      "cpu_pressure_us": 10680,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3069941,
+          1296842,
+          43611372,
+          8604628,
+          927615
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3069941,
+          1296842,
+          122023181,
+          16440839,
+          51807082
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1515363304,
+      "cpu_pressure_us": 4409,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2941162,
+          1436531,
+          44555847,
+          3506288,
+          -4060935
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2941162,
+          1436531,
+          109149340,
+          7145306,
+          34010991
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1526664495,
+      "cpu_pressure_us": 8577,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2870473,
+          1251542,
+          43280794,
+          8061991,
+          -479577
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2870473,
+          1251542,
+          113443843,
+          15706834,
+          46307586
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1543865239,
+      "cpu_pressure_us": 7262,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3007882,
+          1295372,
+          43465463,
+          3692928,
+          -5292887
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3007882,
+          1295372,
+          108931221,
+          7521254,
+          34223720
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1507174944,
+      "cpu_pressure_us": 10729,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1519882666,
+      "cpu_pressure_us": 6755,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2893042,
+          1385501,
+          45730390,
+          3851356,
+          -1754859
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2893042,
+          1385501,
+          111588765,
+          6999727,
+          36625735
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1417881122,
+      "cpu_pressure_us": 8401,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1505488125,
+      "cpu_pressure_us": 6054,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2909982,
+          1285712,
+          43965230,
+          8017081,
+          361568
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2909982,
+          1285712,
+          114177069,
+          16068591,
+          47979395
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1409040548,
+      "cpu_pressure_us": 7708,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1540492090,
+      "cpu_pressure_us": 6031,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2987392,
+          1293732,
+          42959356,
+          7971951,
+          281658
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2987392,
+          1293732,
+          112612658,
+          16287810,
+          46777672
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 2346818270,
+      "cpu_pressure_us": 292310,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2886762,
+          1282723,
+          43652922,
+          3743467,
+          -5073888
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2886762,
+          1282723,
+          111780333,
+          7371075,
+          34563828
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 2216823617,
+      "cpu_pressure_us": 106265,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          4297254,
+          2144257,
+          62966333,
+          9249233,
+          -14124254
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          4297254,
+          2144257,
+          157231354,
+          20774623,
+          54133318
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1734563179,
+      "cpu_pressure_us": 20057,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3482518,
+          1611540,
+          47364790,
+          4972289,
+          -2282936
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3482518,
+          1611540,
+          117855367,
+          7890451,
+          37959577
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1546647023,
+      "cpu_pressure_us": 15593,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1697793025,
+      "cpu_pressure_us": 15308,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3310240,
+          1412841,
+          47546538,
+          4581952,
+          -1805629
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3310240,
+          1412841,
+          118076465,
+          8095840,
+          39128739
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1765654438,
+      "cpu_pressure_us": 42710,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1570657137,
+      "cpu_pressure_us": 5543,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3130801,
+          1144043,
+          44218218,
+          8035411,
+          -1416701
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3130801,
+          1144043,
+          114424097,
+          15996482,
+          46490805
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 9,
+      "wall_ns": 1456703046,
+      "cpu_pressure_us": 3976,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 9,
+      "wall_ns": 1592890530,
+      "cpu_pressure_us": 3452,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3207500,
+          1431961,
+          42509549,
+          8005411,
+          -1101154
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3207500,
+          1431961,
+          112425470,
+          16318440,
+          46051787
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 9,
+      "wall_ns": 1596297839,
+      "cpu_pressure_us": 5528,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3131131,
+          1295492,
+          45425911,
+          3879487,
+          -2761873
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3131131,
+          1295492,
+          112890927,
+          7632793,
+          38456694
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 10,
+      "wall_ns": 1542145121,
+      "cpu_pressure_us": 5287,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3003011,
+          1309202,
+          44014630,
+          8123290,
+          -883135
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3003011,
+          1309202,
+          114032000,
+          16738627,
+          47195250
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 10,
+      "wall_ns": 1536295278,
+      "cpu_pressure_us": 4438,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2965642,
+          1291692,
+          43419163,
+          4188545,
+          -3364919
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2965642,
+          1291692,
+          109721026,
+          7402745,
+          35740961
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 10,
+      "wall_ns": 1459373600,
+      "cpu_pressure_us": 5015,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 11,
+      "wall_ns": 1541942703,
+      "cpu_pressure_us": 5873,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3055851,
+          1387442,
+          45205722,
+          3838576,
+          -5032819
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3055851,
+          1387442,
+          112985006,
+          7651993,
+          34622468
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 11,
+      "wall_ns": 1467030803,
+      "cpu_pressure_us": 5266,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 11,
+      "wall_ns": 1597679611,
+      "cpu_pressure_us": 6127,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3201421,
+          1370221,
+          44362768,
+          8544948,
+          -560566
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3201421,
+          1370221,
+          119260638,
+          17305194,
+          50436921
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 12,
+      "wall_ns": 1748647784,
+      "cpu_pressure_us": 26907,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 12,
+      "wall_ns": 1848114144,
+      "cpu_pressure_us": 55442,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          2928272,
+          1314742,
+          45888339,
+          8537377,
+          487587
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          2928272,
+          1314742,
+          120270022,
+          17254094,
+          50110033
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    },
+    {
+      "arm": "install-stream-pack",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 12,
+      "wall_ns": 1582077508,
+      "cpu_pressure_us": 12343,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          7625144,
+          4921,
+          1245,
+          61972,
+          3175630,
+          1985678,
+          47957166,
+          5242948,
+          -1624060
+        ],
+        [
+          16404240,
+          8809,
+          2219,
+          134965,
+          3175630,
+          1985678,
+          118505323,
+          8393968,
+          40447082
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          3725,
+          0
+        ],
+        [
+          1,
+          0,
+          29
+        ]
+      ],
+      "shared": [
+        [
+          15263144,
+          11648
+        ],
+        [
+          33283410,
+          17360
+        ]
+      ]
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 13,
+      "wall_ms": 101.632007,
+      "wall_wins": 1
+    },
+    "install-stream-pack": {
+      "paired": 13,
+      "wall_ms": 81.689069,
+      "wall_wins": 2
+    }
+  }
+}

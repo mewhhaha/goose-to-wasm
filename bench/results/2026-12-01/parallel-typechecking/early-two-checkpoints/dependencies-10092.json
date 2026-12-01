@@ -1,0 +1,90 @@
+{
+  "compiler": "52f21a5fd89a79b85c1de40d27c184b05143de58770a928be4728d9a7fa2ccb9",
+  "options": [
+    "/tmp/goose-early-two-checkpoints.US2wGO/goosew-dependencies",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 10092,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "trial",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 571554486,
+      "cpu_pressure_us": 1996,
+      "returncode": -6,
+      "success": false,
+      "output": null,
+      "warnings": "de25f493e2a030af329f5f01121c9f9249da8508936bfa0a119d0a5c8f638731",
+      "checkpoints": [],
+      "audits": [
+        [
+          32,
+          8
+        ]
+      ],
+      "packets": [
+        [
+          17330050,
+          5091,
+          1289,
+          74952,
+          2436325,
+          848405,
+          64866681,
+          13170239,
+          -79250973
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          12288,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          50335186,
+          12832
+        ]
+      ]
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 0
+    }
+  }
+}

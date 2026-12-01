@@ -1,0 +1,193 @@
+{
+  "ordinary": {
+    "medians": {
+      "lifetime": 1296.607359,
+      "pure_check": 279.866778,
+      "wall": 1713.724089
+    },
+    "paired": {
+      "install": {
+        "lifetime": {
+          "count": 9,
+          "median_ms": -18.417365,
+          "wins": 6,
+          "interval_ms": [
+            -74.836699,
+            52.506966
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": -81.477468,
+          "wins": 8,
+          "interval_ms": [
+            -116.626472,
+            -50.786498
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": -99.748626,
+          "wins": 8,
+          "interval_ms": [
+            -177.242429,
+            -12.94828
+          ]
+        }
+      }
+    }
+  },
+  "install": {
+    "medians": {
+      "complete_bytes": 16.40424,
+      "complete_encode": 17.024095,
+      "complete_ready": 51.728882,
+      "lifetime": 1244.100393,
+      "open_bytes": 7.625144,
+      "open_encode": 8.475588,
+      "open_ready": -0.836255,
+      "pure_check": 355.448412,
+      "wall": 1735.425939
+    },
+    "paired": {
+      "ordinary": {
+        "lifetime": {
+          "count": 9,
+          "median_ms": 18.417365,
+          "wins": 3,
+          "interval_ms": [
+            -52.506966,
+            74.836699
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": 81.477468,
+          "wins": 1,
+          "interval_ms": [
+            50.786498,
+            116.626472
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": 99.748626,
+          "wins": 1,
+          "interval_ms": [
+            12.94828,
+            177.242429
+          ]
+        }
+      }
+    }
+  },
+  "install-stream-pack": {
+    "medians": {
+      "complete_bytes": 16.40424,
+      "complete_encode": 7.911991,
+      "complete_ready": 39.312698,
+      "lifetime": 1192.140753,
+      "open_bytes": 7.625144,
+      "open_encode": 3.825006,
+      "open_ready": -3.931415,
+      "pure_check": 326.083752,
+      "wall": 1653.876141
+    },
+    "paired": {
+      "ordinary": {
+        "lifetime": {
+          "count": 9,
+          "median_ms": 47.445718,
+          "wins": 3,
+          "interval_ms": [
+            -104.466606,
+            105.795379
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": 58.388259,
+          "wins": 1,
+          "interval_ms": [
+            36.905923,
+            91.888723
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": 124.035317,
+          "wins": 3,
+          "interval_ms": [
+            -62.115468,
+            211.604937
+          ]
+        }
+      },
+      "install": {
+        "complete_encode": {
+          "count": 9,
+          "median_ms": -8.774777,
+          "wins": 9,
+          "interval_ms": [
+            -9.849139,
+            -6.736578
+          ]
+        },
+        "complete_ready": {
+          "count": 9,
+          "median_ms": -9.5907,
+          "wins": 8,
+          "interval_ms": [
+            -18.947333,
+            -7.538453
+          ]
+        },
+        "lifetime": {
+          "count": 9,
+          "median_ms": 17.450182,
+          "wins": 4,
+          "interval_ms": [
+            -51.95964,
+            92.871579
+          ]
+        },
+        "open_encode": {
+          "count": 9,
+          "median_ms": -4.560172,
+          "wins": 9,
+          "interval_ms": [
+            -8.689596,
+            -4.186514
+          ]
+        },
+        "open_ready": {
+          "count": 9,
+          "median_ms": -2.069167,
+          "wins": 7,
+          "interval_ms": [
+            -12.237175,
+            0.07947
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": -19.975338,
+          "wins": 7,
+          "interval_ms": [
+            -30.7481,
+            6.253721
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": 18.892824,
+          "wins": 4,
+          "interval_ms": [
+            -81.549798,
+            104.724135
+          ]
+        }
+      }
+    }
+  }
+}

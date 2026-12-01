@@ -1,0 +1,44 @@
+{
+  "ordinary": {
+    "medians": {
+      "wall": 1677.348945
+    },
+    "paired": {
+      "install": {
+        "wall": {
+          "count": 15,
+          "median_ms": -91.142442,
+          "wins": 13,
+          "interval_ms": [
+            -154.593774,
+            -63.097324
+          ]
+        }
+      }
+    }
+  },
+  "install": {
+    "medians": {
+      "complete_bytes": 16.821396,
+      "complete_encode": 8.424608,
+      "complete_ready": 20.944382,
+      "open_bytes": 8.042524,
+      "open_encode": 4.172864,
+      "open_ready": -22.969179,
+      "wall": 1773.899053
+    },
+    "paired": {
+      "ordinary": {
+        "wall": {
+          "count": 15,
+          "median_ms": 91.142442,
+          "wins": 2,
+          "interval_ms": [
+            63.097324,
+            154.593774
+          ]
+        }
+      }
+    }
+  }
+}

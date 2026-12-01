@@ -1,0 +1,66 @@
+[
+  {
+    "symbol": 17710,
+    "declaration": 393962,
+    "flags": 4,
+    "name": "value",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_payload.goose",
+    "line": 168
+  },
+  {
+    "symbol": 1627,
+    "declaration": 337042,
+    "flags": 10,
+    "name": "inactive",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/composite_resolution_cache.goose",
+    "line": 38
+  },
+  {
+    "symbol": 1649,
+    "declaration": 337833,
+    "flags": 10,
+    "name": "inactive",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/epoch_resolution_cache.goose",
+    "line": 25
+  },
+  {
+    "symbol": 11320,
+    "declaration": 156471,
+    "flags": 10,
+    "name": "inactive_scalars",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/effects.goose",
+    "line": 465
+  },
+  {
+    "symbol": 11322,
+    "declaration": 156522,
+    "flags": 10,
+    "name": "inactive_rows",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/effects.goose",
+    "line": 479
+  },
+  {
+    "symbol": 11323,
+    "declaration": 156527,
+    "flags": 10,
+    "name": "inactive_labels",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/effects.goose",
+    "line": 480
+  },
+  {
+    "symbol": 11681,
+    "declaration": 145475,
+    "flags": 10,
+    "name": "inactive_variable_views",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+    "line": 2179
+  },
+  {
+    "symbol": 11683,
+    "declaration": 145485,
+    "flags": 10,
+    "name": "inactive_projection_resolutions",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/types.goose",
+    "line": 2181
+  }
+]

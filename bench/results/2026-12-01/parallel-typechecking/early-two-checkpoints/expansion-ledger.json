@@ -1,0 +1,91 @@
+{
+  "compiler": "3599b5c4dc07fafc86ff12e93e01b1f7464cab9679308e69aeed63553c6fe6f1",
+  "options": [
+    "/tmp/goose-early-two-checkpoints.US2wGO/goosew-unique",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 10092,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "trial",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1777940736,
+      "cpu_pressure_us": 12597,
+      "returncode": 0,
+      "success": false,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [
+        [
+          17330050,
+          5091,
+          1289,
+          74952,
+          2721563,
+          835715,
+          67648581,
+          13682705,
+          -92600147
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          12288,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          50335186,
+          12832
+        ]
+      ],
+      "parse_ns": 47583405,
+      "typecheck_ns": 1631585982,
+      "lifetime_ns": 1178899303,
+      "optimize_ns": 13011229,
+      "backend_ns": 58784967,
+      "pure_check_ns": 452686679
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 0
+    }
+  }
+}
