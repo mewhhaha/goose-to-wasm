@@ -1,0 +1,92 @@
+{
+  "compiler": "718f048c97e7789c6e796c691bbac0e3b741bf4d6be4bf69faa34df4077716c6",
+  "options": [
+    "/tmp/goose-before-open/goosew-indexes",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    9.24609375,
+    6.689453125,
+    5.853515625
+  ],
+  "rows": [
+    {
+      "arm": "mirror-backed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1623832273,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 14910,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        13067014,
+        3287,
+        834,
+        247270,
+        5349773,
+        684467,
+        55737522,
+        11155814,
+        -33473513
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prefix": {
+        "wall_ns": 106446389,
+        "user_ns": 83275000,
+        "system_ns": 18826000,
+        "minor_faults": 12903
+      },
+      "join": {
+        "wall_ns": 11830681,
+        "user_ns": 5777000,
+        "system_ns": 5987000,
+        "minor_faults": 2007
+      },
+      "pure_check_ns": 270695388,
+      "lifetime_ns": 1220942635
+    }
+  ],
+  "load_end": [
+    8.82568359375,
+    6.64453125,
+    5.84326171875
+  ]
+}

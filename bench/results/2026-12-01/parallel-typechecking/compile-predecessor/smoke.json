@@ -1,0 +1,345 @@
+{
+  "compiler": "cd3afe94ecdec0c4120642c90f2dcdcf48f26e1fc8e8a9297bad6fc5f97ef976",
+  "options": [
+    "/tmp/goose-before-open/goosew-standalone",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    3.0,
+    4.3994140625,
+    5.3994140625
+  ],
+  "rows": [
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1608172820,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": false,
+      "packet": [],
+      "ledger": [],
+      "compared": [],
+      "prefix": {
+        "wall_ns": 76648589,
+        "user_ns": 70664000,
+        "system_ns": 5947000,
+        "minor_faults": 3620
+      },
+      "join": {
+        "wall_ns": 35757340,
+        "user_ns": 35810000,
+        "system_ns": 0,
+        "minor_faults": 410
+      },
+      "pure_check_ns": 248493697,
+      "lifetime_ns": 1232810109
+    },
+    {
+      "arm": "unpatched",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1954701403,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20473134,
+        6185,
+        1562,
+        247366,
+        2591765,
+        1012034,
+        62029245,
+        16513663,
+        -28913470
+      ],
+      "ledger": [],
+      "compared": [],
+      "prefix": {
+        "wall_ns": 111097377,
+        "user_ns": 76714000,
+        "system_ns": 31985000,
+        "minor_faults": 17123
+      },
+      "join": {
+        "wall_ns": 12966004,
+        "user_ns": 7931000,
+        "system_ns": 4996000,
+        "minor_faults": 2092
+      },
+      "pure_check_ns": 290807439,
+      "lifetime_ns": 1497798160
+    },
+    {
+      "arm": "direct",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1839346310,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20473134,
+        6185,
+        1562,
+        247366,
+        3197871,
+        1099674,
+        70328186,
+        17114519,
+        -21194776
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prefix": {
+        "wall_ns": 112981816,
+        "user_ns": 74930000,
+        "system_ns": 34383000,
+        "minor_faults": 16921
+      },
+      "join": {
+        "wall_ns": 13878268,
+        "user_ns": 6809000,
+        "system_ns": 5909000,
+        "minor_faults": 2069
+      },
+      "pure_check_ns": 318505496,
+      "lifetime_ns": 1340856663
+    },
+    {
+      "arm": "wide",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1751081970,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        15039512,
+        6185,
+        1562,
+        247366,
+        2986102,
+        987864,
+        62317894,
+        15131931,
+        -29326577
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prefix": {
+        "wall_ns": 110790218,
+        "user_ns": 84724000,
+        "system_ns": 23899000,
+        "minor_faults": 17035
+      },
+      "join": {
+        "wall_ns": 14271686,
+        "user_ns": 8132000,
+        "system_ns": 5038000,
+        "minor_faults": 1588
+      },
+      "pure_check_ns": 278882409,
+      "lifetime_ns": 1300278622
+    },
+    {
+      "arm": "shards",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1861489950,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        15039512,
+        6185,
+        1562,
+        247366,
+        2876793,
+        956614,
+        70093208,
+        14421825,
+        -34483417
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prefix": {
+        "wall_ns": 122879667,
+        "user_ns": 89302000,
+        "system_ns": 27836000,
+        "minor_faults": 17288
+      },
+      "join": {
+        "wall_ns": 13617000,
+        "user_ns": 8045000,
+        "system_ns": 4004000,
+        "minor_faults": 1651
+      },
+      "pure_check_ns": 299842446,
+      "lifetime_ns": 1404022681
+    },
+    {
+      "arm": "inventory",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1741662465,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20473134,
+        5201,
+        5201,
+        247366,
+        3124641,
+        868565,
+        141765466,
+        22468658,
+        41961743
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [],
+      "prefix": {
+        "wall_ns": 126309387,
+        "user_ns": 84031000,
+        "system_ns": 36722000,
+        "minor_faults": 16936
+      },
+      "join": {
+        "wall_ns": 73382228,
+        "user_ns": 10906000,
+        "system_ns": 6419000,
+        "minor_faults": 2080
+      },
+      "pure_check_ns": 364205367,
+      "lifetime_ns": 1240562903
+    },
+    {
+      "arm": "trial",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1735069713,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": false,
+      "packet": [
+        20473134,
+        6185,
+        1562,
+        247366,
+        2888663,
+        1019864,
+        61974346,
+        16488123,
+        -27361709
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [
+        39,
+        0,
+        12831834
+      ],
+      "prefix": {
+        "wall_ns": 109775645,
+        "user_ns": 77775000,
+        "system_ns": 27951000,
+        "minor_faults": 17130
+      },
+      "join": {
+        "wall_ns": 117753647,
+        "user_ns": 83720000,
+        "system_ns": 32147000,
+        "minor_faults": 13094
+      },
+      "pure_check_ns": 375554390,
+      "lifetime_ns": 1221827943
+    }
+  ],
+  "load_end": [
+    3.16015625,
+    4.36376953125,
+    5.37060546875
+  ]
+}

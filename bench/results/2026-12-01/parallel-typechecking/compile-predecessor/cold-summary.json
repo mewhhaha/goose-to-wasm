@@ -1,0 +1,29 @@
+{
+  "ordinary": {
+    "medians_ms": {
+      "wall": 1560.36709
+    },
+    "paired_ms": {}
+  },
+  "mirror-indexes": {
+    "medians_ms": {
+      "check_worker": 58.967541,
+      "pack": 11.915595,
+      "ready_relative_to_demand": -22.562675,
+      "wall": 1561.306347
+    },
+    "paired_ms": {
+      "ordinary": {
+        "wall": {
+          "count": 25,
+          "median_ms": -8.008938,
+          "wins": 13,
+          "interval_ms": [
+            -37.46768,
+            25.094269
+          ]
+        }
+      }
+    }
+  }
+}

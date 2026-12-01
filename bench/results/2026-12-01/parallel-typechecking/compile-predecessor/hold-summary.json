@@ -1,0 +1,699 @@
+{
+  "ordinary": {
+    "medians_ms": {
+      "join_system": 1.492,
+      "join_user": 37.143,
+      "join_wall": 39.138035,
+      "lifetime": 1192.718871,
+      "prefix_system": 6.875,
+      "prefix_user": 77.416,
+      "prefix_wall": 87.857847,
+      "pure_check": 270.11317,
+      "through_demand": 126.986147,
+      "wall": 1601.393678
+    },
+    "paired_ms": {
+      "indexes": {
+        "join_system": {
+          "count": 7,
+          "median_ms": -1.896,
+          "wins": 6,
+          "interval_ms": [
+            -4.221,
+            -1.168
+          ]
+        },
+        "join_user": {
+          "count": 7,
+          "median_ms": 28.691,
+          "wins": 0,
+          "interval_ms": [
+            28.488,
+            32.045
+          ]
+        },
+        "join_wall": {
+          "count": 7,
+          "median_ms": 27.952138,
+          "wins": 0,
+          "interval_ms": [
+            27.889049,
+            28.783965
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": -68.442238,
+          "wins": 7,
+          "interval_ms": [
+            -116.004342,
+            -33.651461
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": -24.509,
+          "wins": 7,
+          "interval_ms": [
+            -27.342,
+            -18.23
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": -1.319,
+          "wins": 4,
+          "interval_ms": [
+            -6.894,
+            5.911
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": -26.472067,
+          "wins": 7,
+          "interval_ms": [
+            -30.824785,
+            -21.625739
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": -12.719657,
+          "wins": 5,
+          "interval_ms": [
+            -30.152409,
+            1.396661
+          ]
+        },
+        "through_demand": {
+          "count": 7,
+          "median_ms": 3.094764,
+          "wins": 2,
+          "interval_ms": [
+            -5.641155,
+            6.26331
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": -98.203235,
+          "wins": 6,
+          "interval_ms": [
+            -132.915734,
+            -58.665183
+          ]
+        }
+      }
+    }
+  },
+  "hold": {
+    "medians_ms": {
+      "lifetime": 1213.612257,
+      "prefix_system": 34.714,
+      "prefix_user": 75.694,
+      "prefix_wall": 117.368635,
+      "pure_check": 306.678091,
+      "wall": 1640.841644
+    },
+    "paired_ms": {
+      "ordinary": {
+        "lifetime": {
+          "count": 7,
+          "median_ms": 28.518982,
+          "wins": 2,
+          "interval_ms": [
+            -19.164732,
+            82.865574
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": 30.14,
+          "wins": 0,
+          "interval_ms": [
+            21.116,
+            31.541
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": -3.255,
+          "wins": 4,
+          "interval_ms": [
+            -4.942,
+            5.943
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": 28.451747,
+          "wins": 0,
+          "interval_ms": [
+            21.056239,
+            35.647091
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": 40.446704,
+          "wins": 1,
+          "interval_ms": [
+            12.75691,
+            44.264288
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": 75.376541,
+          "wins": 1,
+          "interval_ms": [
+            20.279179,
+            131.092444
+          ]
+        }
+      },
+      "indexes": {
+        "lifetime": {
+          "count": 7,
+          "median_ms": -53.781449,
+          "wins": 5,
+          "interval_ms": [
+            -135.169074,
+            6.037542
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": 7.142,
+          "wins": 3,
+          "interval_ms": [
+            -4.102,
+            13.311
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": -4.574,
+          "wins": 4,
+          "interval_ms": [
+            -9.439,
+            11.854
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": 2.15043,
+          "wins": 2,
+          "interval_ms": [
+            -0.601666,
+            8.547231
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": 22.139461,
+          "wins": 0,
+          "interval_ms": [
+            11.853812,
+            41.843365
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": -23.266291,
+          "wins": 4,
+          "interval_ms": [
+            -112.636555,
+            42.76974
+          ]
+        }
+      }
+    }
+  },
+  "hold-mirror": {
+    "medians_ms": {
+      "lifetime": 1168.289314,
+      "prefix_system": 18.95,
+      "prefix_user": 82.153,
+      "prefix_wall": 106.563396,
+      "pure_check": 293.965383,
+      "wall": 1597.626885
+    },
+    "paired_ms": {
+      "ordinary": {
+        "lifetime": {
+          "count": 7,
+          "median_ms": 26.15904,
+          "wins": 2,
+          "interval_ms": [
+            -44.013018,
+            81.67248
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": 14.903,
+          "wins": 0,
+          "interval_ms": [
+            11.288,
+            20.815
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": 4.737,
+          "wins": 2,
+          "interval_ms": [
+            -3.269,
+            7.865
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": 17.782026,
+          "wins": 0,
+          "interval_ms": [
+            11.454938,
+            24.841852
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": 15.239816,
+          "wins": 1,
+          "interval_ms": [
+            12.696802,
+            34.157856
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": 73.895873,
+          "wins": 2,
+          "interval_ms": [
+            -42.816693,
+            115.314261
+          ]
+        }
+      },
+      "indexes": {
+        "lifetime": {
+          "count": 7,
+          "median_ms": -77.664479,
+          "wins": 4,
+          "interval_ms": [
+            -176.268499,
+            13.230242
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": -8.622,
+          "wins": 6,
+          "interval_ms": [
+            -17.351,
+            -2.997
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": 6.546,
+          "wins": 3,
+          "interval_ms": [
+            -7.479,
+            16.051
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": -7.810063,
+          "wins": 5,
+          "interval_ms": [
+            -9.990783,
+            1.015255
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": 15.164318,
+          "wins": 1,
+          "interval_ms": [
+            2.520159,
+            23.830189
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": -59.824335,
+          "wins": 4,
+          "interval_ms": [
+            -175.732427,
+            17.111026
+          ]
+        }
+      }
+    }
+  },
+  "indexes": {
+    "medians_ms": {
+      "check_worker": 62.947183,
+      "join_system": 3.888,
+      "join_user": 6.501,
+      "join_wall": 11.091897,
+      "lifetime": 1271.70156,
+      "pack": 11.903535,
+      "prefix_system": 31.489,
+      "prefix_user": 81.224,
+      "prefix_wall": 112.546329,
+      "pure_check": 291.445224,
+      "ready_relative_to_demand": -33.219682,
+      "through_demand": 126.500734,
+      "wall": 1703.938858
+    },
+    "paired_ms": {
+      "ordinary": {
+        "join_system": {
+          "count": 7,
+          "median_ms": 1.896,
+          "wins": 1,
+          "interval_ms": [
+            1.168,
+            4.221
+          ]
+        },
+        "join_user": {
+          "count": 7,
+          "median_ms": -28.691,
+          "wins": 7,
+          "interval_ms": [
+            -32.045,
+            -28.488
+          ]
+        },
+        "join_wall": {
+          "count": 7,
+          "median_ms": -27.952138,
+          "wins": 7,
+          "interval_ms": [
+            -28.783965,
+            -27.889049
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": 68.442238,
+          "wins": 0,
+          "interval_ms": [
+            33.651461,
+            116.004342
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": 24.509,
+          "wins": 0,
+          "interval_ms": [
+            18.23,
+            27.342
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": 1.319,
+          "wins": 3,
+          "interval_ms": [
+            -5.911,
+            6.894
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": 26.472067,
+          "wins": 0,
+          "interval_ms": [
+            21.625739,
+            30.824785
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": 12.719657,
+          "wins": 2,
+          "interval_ms": [
+            -1.396661,
+            30.152409
+          ]
+        },
+        "through_demand": {
+          "count": 7,
+          "median_ms": -3.094764,
+          "wins": 5,
+          "interval_ms": [
+            -6.26331,
+            5.641155
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": 98.203235,
+          "wins": 1,
+          "interval_ms": [
+            58.665183,
+            132.915734
+          ]
+        }
+      }
+    }
+  },
+  "mirror-indexes": {
+    "medians_ms": {
+      "check_worker": 61.7411,
+      "join_system": 4.01,
+      "join_user": 6.098,
+      "join_wall": 11.422665,
+      "lifetime": 1201.344265,
+      "pack": 11.740565,
+      "prefix_system": 19.3,
+      "prefix_user": 80.984,
+      "prefix_wall": 107.477317,
+      "pure_check": 269.58714,
+      "ready_relative_to_demand": -23.725287,
+      "through_demand": 118.96629,
+      "wall": 1585.67019
+    },
+    "paired_ms": {
+      "ordinary": {
+        "join_system": {
+          "count": 7,
+          "median_ms": 2.536,
+          "wins": 0,
+          "interval_ms": [
+            0.997,
+            3.401
+          ]
+        },
+        "join_user": {
+          "count": 7,
+          "median_ms": -31.069,
+          "wins": 7,
+          "interval_ms": [
+            -31.573,
+            -29.635
+          ]
+        },
+        "join_wall": {
+          "count": 7,
+          "median_ms": -28.133108,
+          "wins": 7,
+          "interval_ms": [
+            -28.440955,
+            -27.08345
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": 36.767199,
+          "wins": 3,
+          "interval_ms": [
+            -29.988095,
+            129.164047
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": 15.253,
+          "wins": 0,
+          "interval_ms": [
+            10.651,
+            20.334
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": 3.785,
+          "wins": 2,
+          "interval_ms": [
+            -1.311,
+            11.782
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": 18.988312,
+          "wins": 0,
+          "interval_ms": [
+            17.722775,
+            28.858083
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": -5.551224,
+          "wins": 5,
+          "interval_ms": [
+            -16.87401,
+            0.525907
+          ]
+        },
+        "through_demand": {
+          "count": 7,
+          "median_ms": -9.360675,
+          "wins": 5,
+          "interval_ms": [
+            -11.445065,
+            0.417128
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": 14.313137,
+          "wins": 3,
+          "interval_ms": [
+            -31.813535,
+            130.77898
+          ]
+        }
+      },
+      "indexes": {
+        "check_worker": {
+          "count": 7,
+          "median_ms": -2.612518,
+          "wins": 4,
+          "interval_ms": [
+            -5.716543,
+            7.247797
+          ]
+        },
+        "join_system": {
+          "count": 7,
+          "median_ms": 0.839,
+          "wins": 3,
+          "interval_ms": [
+            -1.61,
+            1.969
+          ]
+        },
+        "join_user": {
+          "count": 7,
+          "median_ms": -1.204,
+          "wins": 4,
+          "interval_ms": [
+            -1.753,
+            0.988
+          ]
+        },
+        "join_wall": {
+          "count": 7,
+          "median_ms": 0.330768,
+          "wins": 3,
+          "interval_ms": [
+            -0.866546,
+            0.819696
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": -29.769393,
+          "wins": 4,
+          "interval_ms": [
+            -98.430333,
+            72.765849
+          ]
+        },
+        "pack": {
+          "count": 7,
+          "median_ms": -0.420489,
+          "wins": 4,
+          "interval_ms": [
+            -2.216159,
+            2.359949
+          ]
+        },
+        "prefix_system": {
+          "count": 7,
+          "median_ms": -7.733,
+          "wins": 6,
+          "interval_ms": [
+            -14.831,
+            -0.275
+          ]
+        },
+        "prefix_user": {
+          "count": 7,
+          "median_ms": -0.532,
+          "wins": 4,
+          "interval_ms": [
+            -5.521,
+            10.463
+          ]
+        },
+        "prefix_wall": {
+          "count": 7,
+          "median_ms": -9.773164,
+          "wins": 5,
+          "interval_ms": [
+            -10.895159,
+            9.952274
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": -21.742768,
+          "wins": 5,
+          "interval_ms": [
+            -32.10488,
+            15.608369
+          ]
+        },
+        "ready_relative_to_demand": {
+          "count": 7,
+          "median_ms": 9.884664,
+          "wins": 0,
+          "interval_ms": [
+            5.498094,
+            11.377496
+          ]
+        },
+        "through_demand": {
+          "count": 7,
+          "median_ms": -8.350301,
+          "wins": 5,
+          "interval_ms": [
+            -14.077714,
+            9.936694
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": -40.213655,
+          "wins": 4,
+          "interval_ms": [
+            -124.72882,
+            16.672526
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "table": 3,
+    "pages": 13764,
+    "accessed": 10344,
+    "writes": 1228,
+    "copied_window_writes": 1228,
+    "windows": 6
+  },
+  {
+    "table": 4,
+    "pages": 16681,
+    "accessed": 4309,
+    "writes": 10337,
+    "copied_window_writes": 10337,
+    "windows": 24
+  },
+  {
+    "table": 5,
+    "pages": 995,
+    "accessed": 571,
+    "writes": 648,
+    "copied_window_writes": 648,
+    "windows": 2
+  },
+  {
+    "table": 10,
+    "pages": 1452,
+    "accessed": 1120,
+    "writes": 980,
+    "copied_window_writes": 980,
+    "windows": 3
+  },
+  {
+    "table": 30,
+    "pages": 499,
+    "accessed": 131,
+    "writes": 100,
+    "copied_window_writes": 100,
+    "windows": 1
+  },
+  {
+    "table": 31,
+    "pages": 557,
+    "accessed": 141,
+    "writes": 148,
+    "copied_window_writes": 148,
+    "windows": 2
+  },
+  {
+    "table": 34,
+    "pages": 1043,
+    "accessed": 295,
+    "writes": 611,
+    "copied_window_writes": 611,
+    "windows": 3
+  },
+  {
+    "table": 37,
+    "pages": 5212,
+    "accessed": 988,
+    "writes": 4200,
+    "copied_window_writes": 4200,
+    "windows": 11
+  },
+  {
+    "table": 47,
+    "pages": 1043,
+    "accessed": 291,
+    "writes": 532,
+    "copied_window_writes": 532,
+    "windows": 3
+  },
+  {
+    "table": 49,
+    "pages": 1032,
+    "accessed": 252,
+    "writes": 737,
+    "copied_window_writes": 737,
+    "windows": 3
+  },
+  {
+    "table": 55,
+    "pages": 2085,
+    "accessed": 529,
+    "writes": 1824,
+    "copied_window_writes": 1824,
+    "windows": 5
+  },
+  {
+    "table": 57,
+    "pages": 5207,
+    "accessed": 931,
+    "writes": 4184,
+    "copied_window_writes": 4184,
+    "windows": 11
+  },
+  {
+    "table": 59,
+    "pages": 3513,
+    "accessed": 44,
+    "writes": 2774,
+    "copied_window_writes": 2774,
+    "windows": 7
+  }
+]
