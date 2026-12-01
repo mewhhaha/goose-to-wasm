@@ -1,0 +1,49 @@
+--- deferred-measure.py
++++ receipt-measure.py
+@@ -58,6 +58,8 @@
+ p.add_argument('--compare-join-index', action='store_true')
+ p.add_argument('--compare-selected-joins', action='store_true')
+ p.add_argument('--compare-selected-live', action='store_true')
++p.add_argument('--compare-codec-receipts', action='store_true')
++p.add_argument('--compare-receipt-finalists', action='store_true')
+ p.add_argument('--defer-root-adds', action='store_true')
+ p.add_argument('--compare-deferred-adds', action='store_true')
+ p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
+@@ -263,7 +265,14 @@
+         name, _, other_launch = mode.partition('@')
+         arena = args.arena or name.endswith('-arena')
+         name = name.removesuffix('-arena')
+-        sibling = args.sibling_peers and (
++        tokens = args.sibling_peers
++        for variant, requested in [('get', [565615]), ('both', [565106, 565615])]:
++            suffix = '-receipt-' + variant
++            if name.endswith(suffix):
++                tokens = requested
++                name = name.removesuffix(suffix)
++                break
++        sibling = tokens and (
+             not args.compare_sibling_peers or name.endswith('-sibling-peers'))
+         name = name.removesuffix('-sibling-peers')
+         early_ownership = args.early_ownership or name.endswith('-early-ownership')
+@@ -525,7 +534,7 @@
+             if sibling:
+                 assert dual and args.root_input and not args.exchange
+                 e['GOOSE_NATIVE_SIBLING_REUSE'] = '1'
+-                e['GOOSE_LEASE_EXCHANGE'] = 'ready:' + ','.join(map(str, args.sibling_peers))
++                e['GOOSE_LEASE_EXCHANGE'] = 'ready:' + ','.join(map(str, tokens))
+             if args.profile_parts:
+                 e['GOOSE_NATIVE_MERGE_PROFILE'] = '1'
+             if dual:
+@@ -744,6 +753,12 @@
+         assert args.three_checkpoints and args.predict_prepare_prefix and args.compose_capture_spans
+         modes = ['ordinary', 'install', 'install-join-parallel-index-encode',
+                  'install-join-all-index-encode']
++    if args.compare_codec_receipts:
++        assert args.three_checkpoints and args.compose_capture_spans and not args.sibling_peers
++        modes = ['ordinary', 'install', 'install-receipt-get', 'install-receipt-both']
++    if args.compare_receipt_finalists:
++        assert args.three_checkpoints and args.compose_capture_spans and not args.sibling_peers
++        modes = ['ordinary', 'install', 'install-receipt-both', 'install-join-all-receipt-both']
+     if args.compare_selected_live:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
+         modes = ['ordinary', 'install-join-parallel-index-encode',

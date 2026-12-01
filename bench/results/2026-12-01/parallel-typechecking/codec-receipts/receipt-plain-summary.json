@@ -1,0 +1,737 @@
+{
+  "compiler": "6d4fd1033efb6af3c1401ab427a73f60b88baa2d8306b378b87bea82a870f465",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 23,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1654.749
+    },
+    "install": {
+      "wall_ms": 1720.876,
+      "all_checkpoints_installed": 23,
+      "versus_ordinary": {
+        "paired_ms": 44.713,
+        "wins": 6,
+        "resampled_median_ms": [
+          29.673,
+          55.71
+        ]
+      },
+      "receipts": {},
+      "receipt_lead_ms": {},
+      "prepare_worker_ms": 99.649,
+      "prepare_encode_ms": 7.501,
+      "prepare_late_ms": 21.327,
+      "prepare_bytes": 8555818,
+      "ready_at_prepare": 0
+    },
+    "install-receipt-both": {
+      "wall_ms": 1701.418,
+      "all_checkpoints_installed": 23,
+      "versus_ordinary": {
+        "paired_ms": 10.231,
+        "wins": 11,
+        "resampled_median_ms": [
+          -50.723,
+          31.168
+        ]
+      },
+      "versus_prior_pipeline": {
+        "paired_ms": -45.798,
+        "wins": 16,
+        "resampled_median_ms": [
+          -59.399,
+          -15.513
+        ]
+      },
+      "receipts": {
+        "325417": 23,
+        "325700": 23
+      },
+      "receipt_lead_ms": {
+        "325417": 25.048,
+        "325700": 10.258
+      },
+      "prepare_worker_ms": 77.301,
+      "prepare_encode_ms": 6.865,
+      "prepare_late_ms": -2.749,
+      "prepare_bytes": 6835464,
+      "ready_at_prepare": 16
+    },
+    "install-join-all-receipt-both": {
+      "wall_ms": 1678.833,
+      "all_checkpoints_installed": 23,
+      "versus_ordinary": {
+        "paired_ms": 16.016,
+        "wins": 11,
+        "resampled_median_ms": [
+          -21.929,
+          94.038
+        ]
+      },
+      "versus_prior_pipeline": {
+        "paired_ms": -19.093,
+        "wins": 12,
+        "resampled_median_ms": [
+          -69.589,
+          28.411
+        ]
+      },
+      "receipts": {
+        "325417": 23,
+        "325700": 23
+      },
+      "receipt_lead_ms": {
+        "325417": 25.329,
+        "325700": 10.879
+      },
+      "prepare_worker_ms": 78.465,
+      "prepare_encode_ms": 6.806,
+      "prepare_late_ms": -0.505,
+      "prepare_bytes": 6835464,
+      "ready_at_prepare": 16
+    }
+  },
+  "proof": [
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install-receipt-both",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 28515062
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 12898081
+        }
+      }
+    },
+    {
+      "arm": "install-join-all-receipt-both",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 22059372
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 9354499
+        }
+      }
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install-receipt-both",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 25400027
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 9366929
+        }
+      }
+    },
+    {
+      "arm": "install-join-all-receipt-both",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 23325823
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 10052313
+        }
+      }
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install-receipt-both",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 27535271
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 13052681
+        }
+      }
+    },
+    {
+      "arm": "install-join-all-receipt-both",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 23864389
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 9793625
+        }
+      }
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install-receipt-both",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 24109947
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 9632117
+        }
+      }
+    },
+    {
+      "arm": "install-join-all-receipt-both",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 24412936
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 11442043
+        }
+      }
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install-receipt-both",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 26275832
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 9452409
+        }
+      }
+    },
+    {
+      "arm": "install-join-all-receipt-both",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 23900760
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 10687820
+        }
+      }
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {}
+    },
+    {
+      "arm": "install-receipt-both",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 25593399
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 11917491
+        }
+      }
+    },
+    {
+      "arm": "install-join-all-receipt-both",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "success": true,
+      "receipts": {
+        "325417": {
+          "effects": 1,
+          "lead_ns": 25215801
+        },
+        "325700": {
+          "effects": 433,
+          "lead_ns": 10140544
+        }
+      }
+    }
+  ]
+}
