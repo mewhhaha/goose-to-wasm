@@ -90,6 +90,9 @@ the worker. The worker checked the whole subtree after the rejection.
 [Frame counts](frame-duplicates.json.gz) · [Module receipt](peer-module.log.gz) ·
 [Shape rejection](prepare-shape.log.gz) · [Effect-root rejection](prepare-roots.log.gz).
 
+The [dependency replay](../dependency-closure/README.md) resolves these
+locals and measures the worker's reduced body check.
+
 ## Verification
 
 Both direct launch cuts produced the pinned checked IR, Wasm, and four

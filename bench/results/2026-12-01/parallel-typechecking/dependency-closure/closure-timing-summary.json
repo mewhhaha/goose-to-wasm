@@ -1,0 +1,71 @@
+{
+  "direct-363316": {
+    "rounds": 9,
+    "medians": {
+      "publication_relative_to_demand_ms": 55.877,
+      "publication_relative_to_finish_ms": 29.462,
+      "launch_to_demand_ms": 58.071,
+      "worker_check_ms": 93.357,
+      "pack_ms": 12.367,
+      "cold_wall_ms": 1853.497,
+      "worker_frames": 1956,
+      "ordered_frames": 850,
+      "receipt_applied": 0,
+      "ordered-body_user_ms": 20.175,
+      "ordered-body_kernel_ms": 6.025,
+      "ordered-body_uncharged_ms": 0.098,
+      "ordered-body_minor_faults": 2793,
+      "worker-body_user_ms": 61.071,
+      "worker-body_kernel_ms": 25.894,
+      "worker-body_uncharged_ms": 7.699,
+      "worker-body_minor_faults": 15310
+    },
+    "receipt_applied_rounds": 0,
+    "ready_by_demand_rounds": 0,
+    "paired_cold_vs_ordinary_ms": 92.47
+  },
+  "direct-replay-363316": {
+    "rounds": 9,
+    "medians": {
+      "publication_relative_to_demand_ms": 48.298,
+      "publication_relative_to_finish_ms": 22.932,
+      "launch_to_demand_ms": 58.111,
+      "worker_check_ms": 86.343,
+      "pack_ms": 10.913,
+      "cold_wall_ms": 1807.58,
+      "worker_frames": 1681,
+      "ordered_frames": 850,
+      "receipt_applied": 1,
+      "ordered-body_user_ms": 21.886,
+      "ordered-body_kernel_ms": 4.98,
+      "ordered-body_uncharged_ms": 0.137,
+      "ordered-body_minor_faults": 2794,
+      "worker-body_user_ms": 61.138,
+      "worker-body_kernel_ms": 21.006,
+      "worker-body_uncharged_ms": 6.724,
+      "worker-body_minor_faults": 13869
+    },
+    "receipt_applied_rounds": 9,
+    "ready_by_demand_rounds": 0,
+    "paired_cold_vs_ordinary_ms": 114.526,
+    "paired_changes": {
+      "publication_relative_to_demand_ms": -7.523,
+      "publication_relative_to_finish_ms": -6.54,
+      "launch_to_demand_ms": 0.04,
+      "worker_check_ms": -8.357,
+      "pack_ms": -1.856,
+      "cold_wall_ms": -24.906,
+      "worker_frames": -275,
+      "ordered_frames": 0,
+      "ordered-body_user_ms": 1.769,
+      "ordered-body_kernel_ms": -1.97,
+      "ordered-body_uncharged_ms": -0.128,
+      "ordered-body_minor_faults": 2,
+      "worker-body_user_ms": 2.451,
+      "worker-body_kernel_ms": -6.45,
+      "worker-body_uncharged_ms": -0.904,
+      "worker-body_minor_faults": -1441
+    }
+  },
+  "ordinary_cold_wall_ms": 1725.737
+}

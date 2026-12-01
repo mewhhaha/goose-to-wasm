@@ -1,0 +1,26 @@
+{
+  "direct-325635": {
+    "rounds": 5,
+    "medians": {
+      "publication_relative_to_demand_ms": 38.431,
+      "publication_relative_to_finish_ms": 10.361,
+      "launch_to_demand_ms": 25.233,
+      "worker_check_ms": 48.888,
+      "pack_ms": 6.858,
+      "cold_wall_ms": 1724.438,
+      "worker_frames": 870,
+      "ordered_frames": 850,
+      "receipt_applied": 0,
+      "ordered-body_user_ms": 18.948,
+      "ordered-body_kernel_ms": 7.924,
+      "ordered-body_uncharged_ms": 0.219,
+      "ordered-body_minor_faults": 3908,
+      "worker-body_user_ms": 38.224,
+      "worker-body_kernel_ms": 12.095,
+      "worker-body_uncharged_ms": -0.111,
+      "worker-body_minor_faults": 7478
+    },
+    "receipt_applied_rounds": 0,
+    "ready_by_demand_rounds": 0
+  }
+}
