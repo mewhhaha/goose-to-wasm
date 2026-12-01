@@ -1,0 +1,192 @@
+{
+  "ordinary": {
+    "median_ms": {
+      "wall": 1955.517,
+      "pure_check": 306.724,
+      "lifetime": 1456.628
+    },
+    "against": {
+      "install": {
+        "wall": {
+          "pairs": 7,
+          "median_ms": -3.816,
+          "interval_ms": [
+            -185.833,
+            60.84
+          ],
+          "wins": 4
+        },
+        "pure_check": {
+          "pairs": 7,
+          "median_ms": -28.872,
+          "interval_ms": [
+            -38.075,
+            -15.356
+          ],
+          "wins": 7
+        },
+        "lifetime": {
+          "pairs": 7,
+          "median_ms": 30.658,
+          "interval_ms": [
+            -141.843,
+            64.913
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "median_pressure_us": 78139
+  },
+  "install": {
+    "median_ms": {
+      "wall": 2089.707,
+      "pure_check": 338.835,
+      "lifetime": 1567.36,
+      "open_join": 16.725,
+      "complete_join": 15.916,
+      "early_joins": 32.224,
+      "prepare_join": 35.952
+    },
+    "against": {
+      "ordinary": {
+        "wall": {
+          "pairs": 7,
+          "median_ms": 3.816,
+          "interval_ms": [
+            -60.84,
+            185.833
+          ],
+          "wins": 3
+        },
+        "pure_check": {
+          "pairs": 7,
+          "median_ms": 28.872,
+          "interval_ms": [
+            15.356,
+            38.075
+          ],
+          "wins": 0
+        },
+        "lifetime": {
+          "pairs": 7,
+          "median_ms": -30.658,
+          "interval_ms": [
+            -64.913,
+            141.843
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "median_pressure_us": 78873
+  },
+  "adopt-both": {
+    "median_ms": {
+      "wall": 1996.72,
+      "pure_check": 341.604,
+      "lifetime": 1483.042,
+      "open_join": 13.669,
+      "complete_join": 14.812,
+      "early_joins": 28.42,
+      "prepare_join": 43.742
+    },
+    "against": {
+      "ordinary": {
+        "wall": {
+          "pairs": 7,
+          "median_ms": 55.579,
+          "interval_ms": [
+            14.786,
+            107.414
+          ],
+          "wins": 1
+        },
+        "pure_check": {
+          "pairs": 7,
+          "median_ms": 41.362,
+          "interval_ms": [
+            2.296,
+            43.2
+          ],
+          "wins": 1
+        },
+        "lifetime": {
+          "pairs": 7,
+          "median_ms": 55.318,
+          "interval_ms": [
+            -47.618,
+            61.175
+          ],
+          "wins": 2
+        }
+      },
+      "install": {
+        "wall": {
+          "pairs": 7,
+          "median_ms": -14.979,
+          "interval_ms": [
+            -132.916,
+            93.351
+          ],
+          "wins": 4
+        },
+        "pure_check": {
+          "pairs": 7,
+          "median_ms": -0.96,
+          "interval_ms": [
+            -19.932,
+            7.403
+          ],
+          "wins": 4
+        },
+        "lifetime": {
+          "pairs": 7,
+          "median_ms": -18.33,
+          "interval_ms": [
+            -138.673,
+            90.844
+          ],
+          "wins": 4
+        },
+        "open_join": {
+          "pairs": 7,
+          "median_ms": -2.55,
+          "interval_ms": [
+            -3.033,
+            -0.466
+          ],
+          "wins": 6
+        },
+        "complete_join": {
+          "pairs": 7,
+          "median_ms": -0.386,
+          "interval_ms": [
+            -2.662,
+            -0.012
+          ],
+          "wins": 6
+        },
+        "early_joins": {
+          "pairs": 7,
+          "median_ms": -2.935,
+          "interval_ms": [
+            -3.195,
+            -0.793
+          ],
+          "wins": 6
+        },
+        "prepare_join": {
+          "pairs": 7,
+          "median_ms": 10.218,
+          "interval_ms": [
+            -6.125,
+            16.964
+          ],
+          "wins": 2
+        }
+      }
+    },
+    "median_pressure_us": 68785
+  }
+}

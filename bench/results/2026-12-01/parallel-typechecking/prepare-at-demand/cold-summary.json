@@ -1,0 +1,141 @@
+{
+  "ordinary": {
+    "median_ms": {
+      "wall": 1661.882
+    },
+    "against": {
+      "install": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": -59.242,
+          "interval_ms": [
+            -121.845,
+            9.874
+          ],
+          "wins": 9
+        }
+      }
+    },
+    "median_pressure_us": 19002
+  },
+  "install": {
+    "median_ms": {
+      "wall": 1775.572
+    },
+    "against": {
+      "ordinary": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 59.242,
+          "interval_ms": [
+            -9.874,
+            121.845
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "median_pressure_us": 26199
+  },
+  "adopt-both": {
+    "median_ms": {
+      "wall": 1789.487
+    },
+    "against": {
+      "ordinary": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 41.578,
+          "interval_ms": [
+            -6.367,
+            94.296
+          ],
+          "wins": 5
+        }
+      },
+      "install": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 23.931,
+          "interval_ms": [
+            -27.349,
+            52.386
+          ],
+          "wins": 6
+        }
+      }
+    },
+    "median_pressure_us": 26480
+  },
+  "install-prepare-at-demand": {
+    "median_ms": {
+      "wall": 1778.002
+    },
+    "against": {
+      "ordinary": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 67.858,
+          "interval_ms": [
+            26.592,
+            107.499
+          ],
+          "wins": 2
+        }
+      },
+      "install": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 48.993,
+          "interval_ms": [
+            -32.651,
+            97.185
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "median_pressure_us": 26943
+  },
+  "adopt-both-prepare-at-demand": {
+    "median_ms": {
+      "wall": 1829.304
+    },
+    "against": {
+      "ordinary": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 94.862,
+          "interval_ms": [
+            7.2,
+            180.345
+          ],
+          "wins": 3
+        }
+      },
+      "install": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 7.913,
+          "interval_ms": [
+            -66.051,
+            105.67
+          ],
+          "wins": 6
+        }
+      },
+      "adopt-both": {
+        "wall": {
+          "pairs": 13,
+          "median_ms": 53.284,
+          "interval_ms": [
+            -49.182,
+            98.181
+          ],
+          "wins": 5
+        }
+      }
+    },
+    "median_pressure_us": 33375
+  }
+}

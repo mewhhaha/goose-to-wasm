@@ -1,0 +1,160 @@
+--- replay-measure.py
++++ demand-measure.py
+@@ -119,6 +119,8 @@
+ p.add_argument('--reverse-node-trace', action='store_true')
+ p.add_argument('--reverse-replay', choices=('stage', 'install'))
+ p.add_argument('--ordered-replay', choices=('stage', 'install'))
++p.add_argument('--prepare-at-demand', action='store_true')
++p.add_argument('--compare-prepare-at-demand', action='store_true')
+ p.add_argument('--compare-ordered-replay', action='store_true')
+ p.add_argument('--require-ordered-replay', type=int, action='append')
+ p.add_argument('--compare-replay', action='store_true')
+@@ -347,6 +349,9 @@
+         previous = arm == 'previous-combined'
+         inline = arm == 'inline-combined'
+         mode = 'adopt-combined' if previous or inline else arm.removeprefix('reference-')
++        prepare_at_demand = (args.prepare_at_demand or mode.endswith('-prepare-at-demand')) and mode != 'ordinary'
++        trace_prepare_demand = args.prepare_at_demand and prepare_at_demand
++        mode = mode.removesuffix('-prepare-at-demand')
+         e = env.copy()
+         snapshot_mode = mode.removeprefix('snapshot-') if mode.startswith('snapshot-') else ''
+         file_mode, _, writer_mode = snapshot_mode.partition('-')
+@@ -763,6 +768,11 @@
+                     e['GOOSE_NATIVE_PREPARE_FUNCTION'] = str(args.prepare_function)
+             if args.profile_overlap or args.reverse_body_trace:
+                 e['GOOSE_NATIVE_PROFILE_OVERLAP'] = '1'
++            if prepare_at_demand:
++                assert triple and regular == 'install' and not args.three_audit_prepare
++                e['GOOSE_PREPARE_AT_DEMAND'] = '1'
++                if trace_prepare_demand:
++                    e['GOOSE_NATIVE_PROFILE_OVERLAP'] = '1'
+             if args.reverse_body_trace:
+                 e['GOOSE_NATIVE_REVERSE_BODY_TRACE'] = '1'
+             if args.reverse_typed_rows:
+@@ -930,14 +940,17 @@
+         wanted = {'ordinary': [], 'trial': [(0, 1028193, 0), (1, 1037136, 0)],
+                   'install': [(0, 1028193, 1), (1, 1037136, 1)],
+                   'audit-second': [(0, 1028193, 1), (1, 1037136, 0)]}[regular]
+-        if predicted and triple and regular != 'ordinary' and not args.prediction_miss:
++        abandoned_prepare = prepare_at_demand and not trace_prepare_demand
++        if predicted and triple and regular != 'ordinary' and not args.prediction_miss and not abandoned_prepare:
+             if b'LIVE_PREP_PREDICTION_VALIDATED\n' not in lines:
+                 trace.write(proc.stderr)
+                 raise RuntimeError('missing validation of the predicted prepare roots')
+         if args.prepare_install and regular != 'ordinary':
+             wanted[1] = (1, args.stream_callee, int(regular != 'audit-second'))
+         if triple and regular != 'ordinary':
+-            wanted[1:] = [(1, 1037136, 1), (2, 1028544, 1)]
++            wanted[1:] = [(1, 1037136, 1)]
++            if not prepare_at_demand:
++                wanted.append((2, 1028544, 1))
+         if args.expect_abandoned_packet:
+             assert regular == 'install' and early_ownership and args.only == 'install'
+             wanted = [(0, 1028193, 1)]
+@@ -985,26 +998,32 @@
+         expected_packets = 1 if args.expect_abandoned_packet else 3 if triple else 2
+         continued = args.continue_prepare and regular == 'install'
+         encoded_packets = expected_packets + int(continued)
++        minimum_encoded = encoded_packets - int(abandoned_prepare)
+         if index_tails and regular != 'ordinary' and not args.expect_sparse_reject:
+             counts = [line.split()[1:] for line in lines if line.startswith(b'LIVE_BODY_INDEX_TAIL ')]
+-            replica_ok = replica_ok and sum(int(row[0]) == 37 for row in counts) == encoded_packets
++            replica_ok = replica_ok and minimum_encoded <= sum(int(row[0]) == 37 for row in counts) <= encoded_packets
+         if index_bounds and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sum(line.startswith(b'LIVE_BODY_INDEX_BOUNDS ') for line in lines)
+-            replica_ok = replica_ok and markers == expected_packets - int(rejected_prepare)
++            replica_ok = replica_ok and markers == expected_packets - int(rejected_prepare or prepare_at_demand)
+         if early_ownership and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sorted(line.split()[1] for line in lines if line.startswith(b'LIVE_EARLY_OWNERSHIP '))
+             expected_owners = [b'0', b'1', b'1'] if triple else [b'0', b'1', b'2'] if continued else [b'0', b'1']
+-            replica_ok = replica_ok and markers == expected_owners
++            replica_ok = replica_ok and (markers == expected_owners or
++                                         (abandoned_prepare and markers == [b'0', b'1']))
+             if args.expect_abandoned_packet:
+                 replica_ok = replica_ok and b'NATIVE_WORKER_REJECTED 80 0\n' in lines
+         if index_encode and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sum(line.startswith(b'LIVE_BODY_INDEX_ENCODE ') for line in lines)
+-            expected = (encoded_packets if jobs > 2 else 0) - int(sharded_pack and jobs == 4)
+-            replica_ok = replica_ok and markers == expected
++            adjustment = int(sharded_pack and jobs == 4)
++            replica_ok = replica_ok and (
++                minimum_encoded - adjustment <= markers <= encoded_packets - adjustment
++                if jobs > 2 else markers == 0)
+         if pack_split and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sum(line.startswith(b'LIVE_WORKER_PACK_SPLIT ') for line in lines)
+-            expected = (encoded_packets if jobs > 1 else 0) - int(sharded_pack)
+-            replica_ok = replica_ok and markers == expected
++            adjustment = int(sharded_pack)
++            replica_ok = replica_ok and (
++                minimum_encoded - adjustment <= markers <= encoded_packets - adjustment
++                if jobs > 1 else markers == 0)
+         if sharded_pack and regular != 'ordinary' and not args.expect_sparse_reject and not args.stream_inventory and not args.expect_second_guard_reject:
+             markers = sum(line.startswith(b'LIVE_COMPLETE_PACK_SHARDS ') for line in lines)
+             replica_ok = replica_ok and markers == (2 if stream_pack == 'both' else 1)
+@@ -1012,20 +1031,22 @@
+             markers = sum(line.startswith(b'LIVE_COMPLETE_NODE_RANGES ') for line in lines)
+             replica_ok = replica_ok and markers == 1
+         if body_publication and regular != 'ordinary' and not args.expect_sparse_reject:
+-            replica_ok = replica_ok and sum(line.startswith(b'LIVE_BODY_PUBLICATION') for line in lines) == expected_packets
++            published = sum(line.startswith(b'LIVE_BODY_PUBLICATION') for line in lines)
++            replica_ok = replica_ok and expected_packets - int(abandoned_prepare) <= published <= expected_packets
+         if join in ('parallel', 'all') and triple and jobs > 1 and regular != 'ordinary':
+-            replica_ok = replica_ok and sum(line.startswith(b'LIVE_JOIN_DOMAIN_WORKERS ') for line in lines) == 3
++            replica_ok &= sum(line.startswith(b'LIVE_JOIN_DOMAIN_WORKERS ') for line in lines) == (
++                2 if prepare_at_demand else 3)
+         if restore and (triple or (dual and args.payload_first_root)) and regular == 'install':
+             replica_ok = replica_ok and any(line.startswith(f'LIVE_PREP_HUGE_RESTORE {restore} '.encode())
+                                             for line in lines)
+         if defer_adds and triple and regular != 'ordinary':
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_PENDING_ADDS ') for line in lines)
+-        if live_inputs and regular != 'ordinary':
++        if live_inputs and regular != 'ordinary' and not abandoned_prepare:
+             waits = [line.split()[1] for line in lines if line.startswith(b'LIVE_PREP_INPUT_WAIT ')]
+             expected_waits = [b'prefix'] if args.expect_prepare_copy_reject else [b'copy', b'prefix']
+             replica_ok = replica_ok and sorted(waits) == expected_waits
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_INPUT_SPAN ') for line in lines)
+-        if deferred_inputs and regular != 'ordinary':
++        if deferred_inputs and regular != 'ordinary' and not abandoned_prepare:
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_PREFIX_FIRST_USE ') for line in lines)
+         if args.continue_prepare and regular == 'install':
+             replica_ok = replica_ok and sum(line.startswith(b'LIVE_CONTINUE_READY ')
+@@ -1091,7 +1112,19 @@
+             if release:
+                 released = [int(line.split()[1]) for line in lines if line.startswith(b'LIVE_ASYNC_SNAPSHOT_RELEASE ')]
+                 replica_ok &= len(released) == 1 and released[0] > 0
+-        if args.require_ordered_replay is not None and regular != 'ordinary':
++        if adoption and jobs > 1 and regular != 'ordinary':
++            prep = [list(map(int, line.split()[1:])) for line in lines
++                    if line.startswith(b'LIVE_ADOPTION_PREP ')]
++            replica_ok &= (sorted(row[0] for row in prep) == [0, 1] and
++                           all(any(row[1:3]) for row in prep))
++        if trace_prepare_demand:
++            replica_ok &= any(line.startswith(b'LIVE_PREP_AT_DEMAND ') for line in lines)
++            replica_ok &= b'NATIVE_WORKER_REJECTED 0 0\n' in lines
++        elif prepare_at_demand:
++            replica_ok &= b'LIVE_PREP_CHECKED_IN_ORDER\n' in lines
++            replica_ok &= any(line in (b'NATIVE_WORKER_REJECTED 0 0\n',
++                                      b'NATIVE_WORKER_REJECTED -1 15\n') for line in lines)
++        if args.require_ordered_replay is not None and regular != 'ordinary' and (not prepare_at_demand or trace_prepare_demand):
+             installed = [int(line.split()[1]) for line in lines
+                          if line.startswith(b'LIVE_REPLAY_INSTALLED ')]
+             expected = args.require_ordered_replay if ordered_replay == 'install' else []
+@@ -1321,7 +1354,7 @@
+         modes = ['ordinary', 'install', 'install-async-image', 'install-async-copy-four',
+                  'install-async-release', 'install-async-release-four']
+     if args.compare_adoption:
+-        assert args.no_proof and not args.only and not args.adoption and not args.two_join_plan
++        assert not args.only and not args.adoption and not args.two_join_plan
+         modes = ['ordinary', 'install', *('adopt-' + arm for arm in args.compare_adoption)]
+     if args.baseline_compiler:
+         assert args.compare_adoption and not args.affinity_library
+@@ -1334,6 +1367,9 @@
+         modes = ['reference-ordinary', 'ordinary', 'previous-combined', 'adopt-combined']
+         if args.inline_installer:
+             modes.insert(-1, 'inline-combined')
++    if args.compare_prepare_at_demand:
++        assert modes[:2] == ['ordinary', 'install'] and args.ordered_replay == 'install' and not args.only
++        modes.extend([f'{arm}-prepare-at-demand' for arm in modes[1:]])
+     if args.compare_ordered_replay:
+         assert modes == ['ordinary', 'install'] and not args.ordered_replay and not args.only
+         modes.append('install-ordered-replay')

@@ -1,0 +1,4375 @@
+[
+  {
+    "trace": "initial-trace.log.gz",
+    "ordered_ms": 22.808,
+    "ordered_bodies": 610,
+    "completed_worker_bodies": 1783,
+    "unique_shapes": 383,
+    "gross_us": 12168.852,
+    "advanced_us": 12168.852,
+    "gross": [
+      {
+        "fn": 441967,
+        "token": 761723,
+        "name": "canonical",
+        "duration_us": 998.714,
+        "lead_us": 14118.472
+      },
+      {
+        "fn": 1602866,
+        "token": 636350,
+        "name": "loadWithParseWorkers",
+        "duration_us": 725.216,
+        "lead_us": 13872.983
+      },
+      {
+        "fn": 1551430,
+        "token": 677384,
+        "name": "interfaceWith",
+        "duration_us": 581.896,
+        "lead_us": 97423.601
+      },
+      {
+        "fn": 1563928,
+        "token": 1001685,
+        "name": "projectType",
+        "duration_us": 562.326,
+        "lead_us": 79270.815
+      },
+      {
+        "fn": 417777,
+        "token": 721746,
+        "name": "clone",
+        "duration_us": 542.636,
+        "lead_us": 15015.427
+      },
+      {
+        "fn": 881824,
+        "token": 1491294,
+        "name": "prepareRetainedWithSymbols",
+        "duration_us": 370.188,
+        "lead_us": 13695.324
+      },
+      {
+        "fn": 419707,
+        "token": 725159,
+        "name": "collect",
+        "duration_us": 364.368,
+        "lead_us": 98372.155
+      },
+      {
+        "fn": 508171,
+        "token": 875373,
+        "name": "get",
+        "duration_us": 280.648,
+        "lead_us": 49678.299
+      },
+      {
+        "fn": 1553007,
+        "token": 726758,
+        "name": "pdqContext",
+        "duration_us": 257.418,
+        "lead_us": 97419.611
+      },
+      {
+        "fn": 881998,
+        "token": 1491608,
+        "name": "prepareWithRetainedCore",
+        "duration_us": 251.208,
+        "lead_us": 14053.182
+      },
+      {
+        "fn": 1567157,
+        "token": 1005311,
+        "name": "projectScheme",
+        "duration_us": 230.788,
+        "lead_us": 79298.935
+      },
+      {
+        "fn": 1562381,
+        "token": 1001007,
+        "name": "initialize",
+        "duration_us": 204.268,
+        "lead_us": 80533.397
+      },
+      {
+        "fn": 450718,
+        "token": 777001,
+        "name": "checkProjectToFirstDiagnosticWithWorkers",
+        "duration_us": 164.069,
+        "lead_us": 16871.134
+      },
+      {
+        "fn": 508873,
+        "token": 876777,
+        "name": "get",
+        "duration_us": 156.359,
+        "lead_us": 49743.779
+      },
+      {
+        "fn": 1594508,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 145.399,
+        "lead_us": 49479.901
+      },
+      {
+        "fn": 1569935,
+        "token": 1007386,
+        "name": "parameterPatterns",
+        "duration_us": 145.259,
+        "lead_us": 78939.437
+      },
+      {
+        "fn": 1593690,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 144.949,
+        "lead_us": 49589.15
+      },
+      {
+        "fn": 508711,
+        "token": 876453,
+        "name": "get",
+        "duration_us": 143.879,
+        "lead_us": 49791.378
+      },
+      {
+        "fn": 1601714,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 133.349,
+        "lead_us": 14912.607
+      },
+      {
+        "fn": 508306,
+        "token": 875643,
+        "name": "get",
+        "duration_us": 129.669,
+        "lead_us": 50734.553
+      },
+      {
+        "fn": 397344,
+        "token": 687543,
+        "name": "mutable",
+        "duration_us": 128.779,
+        "lead_us": 97256.582
+      },
+      {
+        "fn": 1580185,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 123.609,
+        "lead_us": 50995.141
+      },
+      {
+        "fn": 507969,
+        "token": 874968,
+        "name": "put",
+        "duration_us": 123.279,
+        "lead_us": 52334.683
+      },
+      {
+        "fn": 881236,
+        "token": 1490363,
+        "name": "planModules",
+        "duration_us": 119.959,
+        "lead_us": 14275.021
+      },
+      {
+        "fn": 1579340,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 113.259,
+        "lead_us": 52368.893
+      },
+      {
+        "fn": 1596505,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 109.039,
+        "lead_us": 16221.259
+      },
+      {
+        "fn": 883297,
+        "token": 1493731,
+        "name": "revisedCallLiteral",
+        "duration_us": 107.329,
+        "lead_us": 14010.783
+      },
+      {
+        "fn": 1573240,
+        "token": 1009442,
+        "name": "projectPredicate",
+        "duration_us": 106.859,
+        "lead_us": 78271.671
+      },
+      {
+        "fn": 1579627,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 102.369,
+        "lead_us": 52192.064
+      },
+      {
+        "fn": 1583995,
+        "token": 848302,
+        "name": "get",
+        "duration_us": 97.54,
+        "lead_us": 50561.504
+      },
+      {
+        "fn": 1563229,
+        "token": 1001301,
+        "name": "deinit",
+        "duration_us": 89.0,
+        "lead_us": 80565.196
+      },
+      {
+        "fn": 1559778,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 86.04,
+        "lead_us": 90384.815
+      },
+      {
+        "fn": 508819,
+        "token": 876669,
+        "name": "get",
+        "duration_us": 84.619,
+        "lead_us": 50749.363
+      },
+      {
+        "fn": 508495,
+        "token": 876021,
+        "name": "get",
+        "duration_us": 80.579,
+        "lead_us": 50265.946
+      },
+      {
+        "fn": 1596923,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 77.569,
+        "lead_us": 16105.46
+      },
+      {
+        "fn": 588281,
+        "token": 1008906,
+        "name": "deinit",
+        "duration_us": 76.75,
+        "lead_us": 76143.454
+      },
+      {
+        "fn": 1577175,
+        "token": 848231,
+        "name": "put",
+        "duration_us": 73.53,
+        "lead_us": 52450.322
+      },
+      {
+        "fn": 508036,
+        "token": 875103,
+        "name": "get",
+        "duration_us": 71.989,
+        "lead_us": 50696.883
+      },
+      {
+        "fn": 508009,
+        "token": 875049,
+        "name": "get",
+        "duration_us": 71.89,
+        "lead_us": 50441.664
+      },
+      {
+        "fn": 508063,
+        "token": 875157,
+        "name": "get",
+        "duration_us": 70.25,
+        "lead_us": 50388.915
+      },
+      {
+        "fn": 508144,
+        "token": 875319,
+        "name": "get",
+        "duration_us": 69.22,
+        "lead_us": 49930.688
+      },
+      {
+        "fn": 508522,
+        "token": 876075,
+        "name": "get",
+        "duration_us": 66.879,
+        "lead_us": 50550.235
+      },
+      {
+        "fn": 508549,
+        "token": 876129,
+        "name": "get",
+        "duration_us": 66.46,
+        "lead_us": 50039.937
+      },
+      {
+        "fn": 508738,
+        "token": 876507,
+        "name": "get",
+        "duration_us": 66.409,
+        "lead_us": 49881.228
+      },
+      {
+        "fn": 508198,
+        "token": 875427,
+        "name": "get",
+        "duration_us": 64.86,
+        "lead_us": 50732.643
+      },
+      {
+        "fn": 508414,
+        "token": 875859,
+        "name": "get",
+        "duration_us": 64.75,
+        "lead_us": 49858.328
+      },
+      {
+        "fn": 508333,
+        "token": 875697,
+        "name": "get",
+        "duration_us": 64.42,
+        "lead_us": 49753.989
+      },
+      {
+        "fn": 508576,
+        "token": 876183,
+        "name": "get",
+        "duration_us": 63.96,
+        "lead_us": 50085.047
+      },
+      {
+        "fn": 880061,
+        "token": 1488488,
+        "name": "adoptPersistent",
+        "duration_us": 63.839,
+        "lead_us": 48263.389
+      },
+      {
+        "fn": 508684,
+        "token": 876399,
+        "name": "get",
+        "duration_us": 63.429,
+        "lead_us": 49819.729
+      },
+      {
+        "fn": 509062,
+        "token": 877155,
+        "name": "get",
+        "duration_us": 63.16,
+        "lead_us": 50509.474
+      },
+      {
+        "fn": 508441,
+        "token": 875913,
+        "name": "get",
+        "duration_us": 61.85,
+        "lead_us": 49825.628
+      },
+      {
+        "fn": 508117,
+        "token": 875265,
+        "name": "get",
+        "duration_us": 60.039,
+        "lead_us": 49762.389
+      },
+      {
+        "fn": 1597816,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 59.999,
+        "lead_us": 15915.051
+      },
+      {
+        "fn": 508252,
+        "token": 875535,
+        "name": "get",
+        "duration_us": 58.839,
+        "lead_us": 49531.521
+      },
+      {
+        "fn": 508603,
+        "token": 876237,
+        "name": "get",
+        "duration_us": 57.89,
+        "lead_us": 49990.157
+      },
+      {
+        "fn": 508846,
+        "token": 876723,
+        "name": "get",
+        "duration_us": 57.28,
+        "lead_us": 49731.509
+      },
+      {
+        "fn": 507982,
+        "token": 874995,
+        "name": "get",
+        "duration_us": 57.17,
+        "lead_us": 49735.089
+      },
+      {
+        "fn": 508225,
+        "token": 875481,
+        "name": "get",
+        "duration_us": 57.1,
+        "lead_us": 50659.013
+      },
+      {
+        "fn": 508468,
+        "token": 875967,
+        "name": "get",
+        "duration_us": 56.389,
+        "lead_us": 49788.949
+      },
+      {
+        "fn": 508765,
+        "token": 876561,
+        "name": "get",
+        "duration_us": 56.329,
+        "lead_us": 49900.089
+      },
+      {
+        "fn": 508360,
+        "token": 875751,
+        "name": "get",
+        "duration_us": 55.87,
+        "lead_us": 50244.286
+      },
+      {
+        "fn": 508657,
+        "token": 876345,
+        "name": "get",
+        "duration_us": 55.17,
+        "lead_us": 50354.795
+      },
+      {
+        "fn": 508630,
+        "token": 876291,
+        "name": "get",
+        "duration_us": 54.94,
+        "lead_us": 49790.648
+      },
+      {
+        "fn": 508279,
+        "token": 875589,
+        "name": "get",
+        "duration_us": 54.229,
+        "lead_us": 50628.274
+      },
+      {
+        "fn": 880308,
+        "token": 1488908,
+        "name": "sameGraph",
+        "duration_us": 53.59,
+        "lead_us": 14428.52
+      },
+      {
+        "fn": 508900,
+        "token": 876831,
+        "name": "get",
+        "duration_us": 52.79,
+        "lead_us": 49809.088
+      },
+      {
+        "fn": 508387,
+        "token": 875805,
+        "name": "get",
+        "duration_us": 52.639,
+        "lead_us": 49834.159
+      },
+      {
+        "fn": 508090,
+        "token": 875211,
+        "name": "get",
+        "duration_us": 52.05,
+        "lead_us": 50315.226
+      },
+      {
+        "fn": 508792,
+        "token": 876615,
+        "name": "get",
+        "duration_us": 51.72,
+        "lead_us": 49862.798
+      },
+      {
+        "fn": 1597398,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 50.85,
+        "lead_us": 16032.39
+      },
+      {
+        "fn": 395271,
+        "token": 684051,
+        "name": "mutable",
+        "duration_us": 48.48,
+        "lead_us": 48338.708
+      },
+      {
+        "fn": 396096,
+        "token": 685467,
+        "name": "mutable",
+        "duration_us": 46.06,
+        "lead_us": 98662.533
+      },
+      {
+        "fn": 1575393,
+        "token": 1009079,
+        "name": "projectSchemeSummary",
+        "duration_us": 42.859,
+        "lead_us": 77652.565
+      },
+      {
+        "fn": 508320,
+        "token": 875670,
+        "name": "put",
+        "duration_us": 42.089,
+        "lead_us": 52457.752
+      },
+      {
+        "fn": 399216,
+        "token": 690669,
+        "name": "mutable",
+        "duration_us": 39.9,
+        "lead_us": 97567.49
+      },
+      {
+        "fn": 508644,
+        "token": 876318,
+        "name": "put",
+        "duration_us": 38.589,
+        "lead_us": 52467.962
+      },
+      {
+        "fn": 1548214,
+        "token": 128594,
+        "name": "get",
+        "duration_us": 37.76,
+        "lead_us": 101052.068
+      },
+      {
+        "fn": 509130,
+        "token": 877290,
+        "name": "put",
+        "duration_us": 37.13,
+        "lead_us": 76830.579
+      },
+      {
+        "fn": 1554867,
+        "token": 677125,
+        "name": "implementations",
+        "duration_us": 36.73,
+        "lead_us": 97598.27
+      },
+      {
+        "fn": 508050,
+        "token": 875130,
+        "name": "put",
+        "duration_us": 36.24,
+        "lead_us": 52458.882
+      },
+      {
+        "fn": 880121,
+        "token": 1488604,
+        "name": "prepareRetainableProject",
+        "duration_us": 34.839,
+        "lead_us": 14007.303
+      },
+      {
+        "fn": 1581100,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 31.56,
+        "lead_us": 50957.662
+      },
+      {
+        "fn": 399840,
+        "token": 691711,
+        "name": "mutable",
+        "duration_us": 31.48,
+        "lead_us": 97329.401
+      },
+      {
+        "fn": 408888,
+        "token": 706802,
+        "name": "mutable",
+        "duration_us": 30.7,
+        "lead_us": 96937.424
+      },
+      {
+        "fn": 402024,
+        "token": 695340,
+        "name": "mutable",
+        "duration_us": 29.869,
+        "lead_us": 97214.403
+      },
+      {
+        "fn": 508293,
+        "token": 875616,
+        "name": "put",
+        "duration_us": 29.67,
+        "lead_us": 52562.372
+      },
+      {
+        "fn": 510218,
+        "token": 879273,
+        "name": "selectUnitNames",
+        "duration_us": 29.13,
+        "lead_us": 88215.998
+      },
+      {
+        "fn": 406392,
+        "token": 702634,
+        "name": "mutable",
+        "duration_us": 29.04,
+        "lead_us": 97165.562
+      },
+      {
+        "fn": 368560,
+        "token": 638838,
+        "name": "validateReuseMask",
+        "duration_us": 27.579,
+        "lead_us": 100480.302
+      },
+      {
+        "fn": 1581152,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 27.51,
+        "lead_us": 50943.142
+      },
+      {
+        "fn": 397968,
+        "token": 688585,
+        "name": "mutable",
+        "duration_us": 26.53,
+        "lead_us": 97346.091
+      },
+      {
+        "fn": 508509,
+        "token": 876048,
+        "name": "put",
+        "duration_us": 26.2,
+        "lead_us": 52478.852
+      },
+      {
+        "fn": 881182,
+        "token": 1490273,
+        "name": "needsLiveValues",
+        "duration_us": 26.02,
+        "lead_us": 90055.897
+      },
+      {
+        "fn": 508617,
+        "token": 876264,
+        "name": "put",
+        "duration_us": 25.8,
+        "lead_us": 52453.482
+      },
+      {
+        "fn": 508023,
+        "token": 875076,
+        "name": "put",
+        "duration_us": 25.49,
+        "lead_us": 52533.232
+      },
+      {
+        "fn": 402648,
+        "token": 696382,
+        "name": "mutable",
+        "duration_us": 25.43,
+        "lead_us": 97100.323
+      },
+      {
+        "fn": 508671,
+        "token": 876372,
+        "name": "put",
+        "duration_us": 25.31,
+        "lead_us": 52386.962
+      },
+      {
+        "fn": 508563,
+        "token": 876156,
+        "name": "put",
+        "duration_us": 24.449,
+        "lead_us": 52442.703
+      },
+      {
+        "fn": 508374,
+        "token": 875778,
+        "name": "put",
+        "duration_us": 24.32,
+        "lead_us": 52458.512
+      },
+      {
+        "fn": 508131,
+        "token": 875292,
+        "name": "put",
+        "duration_us": 23.46,
+        "lead_us": 52411.092
+      },
+      {
+        "fn": 508806,
+        "token": 876642,
+        "name": "put",
+        "duration_us": 23.36,
+        "lead_us": 52557.821
+      },
+      {
+        "fn": 880186,
+        "token": 1488723,
+        "name": "entryOnlyEdit",
+        "duration_us": 23.2,
+        "lead_us": 14506.319
+      },
+      {
+        "fn": 403272,
+        "token": 697424,
+        "name": "mutable",
+        "duration_us": 22.86,
+        "lead_us": 97037.213
+      },
+      {
+        "fn": 1594410,
+        "token": 858035,
+        "name": "get",
+        "duration_us": 22.68,
+        "lead_us": 49688.719
+      },
+      {
+        "fn": 402336,
+        "token": 695861,
+        "name": "mutable",
+        "duration_us": 22.66,
+        "lead_us": 97129.943
+      },
+      {
+        "fn": 508428,
+        "token": 875886,
+        "name": "put",
+        "duration_us": 22.47,
+        "lead_us": 52373.803
+      },
+      {
+        "fn": 879843,
+        "token": 1488093,
+        "name": "adopt",
+        "duration_us": 22.44,
+        "lead_us": 15061.116
+      },
+      {
+        "fn": 508212,
+        "token": 875454,
+        "name": "put",
+        "duration_us": 22.24,
+        "lead_us": 52525.132
+      },
+      {
+        "fn": 508401,
+        "token": 875832,
+        "name": "put",
+        "duration_us": 22.18,
+        "lead_us": 52465.352
+      },
+      {
+        "fn": 508752,
+        "token": 876534,
+        "name": "put",
+        "duration_us": 21.92,
+        "lead_us": 52405.233
+      },
+      {
+        "fn": 508185,
+        "token": 875400,
+        "name": "put",
+        "duration_us": 21.76,
+        "lead_us": 52550.891
+      },
+      {
+        "fn": 508239,
+        "token": 875508,
+        "name": "put",
+        "duration_us": 21.39,
+        "lead_us": 52234.763
+      },
+      {
+        "fn": 406080,
+        "token": 702113,
+        "name": "mutable",
+        "duration_us": 21.16,
+        "lead_us": 97005.803
+      },
+      {
+        "fn": 508833,
+        "token": 876696,
+        "name": "put",
+        "duration_us": 21.15,
+        "lead_us": 52477.532
+      },
+      {
+        "fn": 1594452,
+        "token": 854941,
+        "name": "get",
+        "duration_us": 21.15,
+        "lead_us": 49682.789
+      },
+      {
+        "fn": 507996,
+        "token": 875022,
+        "name": "put",
+        "duration_us": 21.13,
+        "lead_us": 52464.382
+      },
+      {
+        "fn": 508725,
+        "token": 876480,
+        "name": "put",
+        "duration_us": 21.009,
+        "lead_us": 52471.952
+      },
+      {
+        "fn": 508077,
+        "token": 875184,
+        "name": "put",
+        "duration_us": 20.77,
+        "lead_us": 52485.112
+      },
+      {
+        "fn": 397656,
+        "token": 688064,
+        "name": "mutable",
+        "duration_us": 20.61,
+        "lead_us": 97324.512
+      },
+      {
+        "fn": 508158,
+        "token": 875346,
+        "name": "put",
+        "duration_us": 20.46,
+        "lead_us": 52435.542
+      },
+      {
+        "fn": 508860,
+        "token": 876750,
+        "name": "put",
+        "duration_us": 20.25,
+        "lead_us": 52358.353
+      },
+      {
+        "fn": 509049,
+        "token": 877128,
+        "name": "put",
+        "duration_us": 20.18,
+        "lead_us": 52472.802
+      },
+      {
+        "fn": 508482,
+        "token": 875994,
+        "name": "put",
+        "duration_us": 20.15,
+        "lead_us": 52472.992
+      },
+      {
+        "fn": 1579563,
+        "token": 857982,
+        "name": "put",
+        "duration_us": 20.07,
+        "lead_us": 52397.752
+      },
+      {
+        "fn": 400776,
+        "token": 693274,
+        "name": "mutable",
+        "duration_us": 20.02,
+        "lead_us": 97273.122
+      },
+      {
+        "fn": 508266,
+        "token": 875562,
+        "name": "put",
+        "duration_us": 19.93,
+        "lead_us": 52514.202
+      },
+      {
+        "fn": 1579594,
+        "token": 854888,
+        "name": "put",
+        "duration_us": 19.79,
+        "lead_us": 52381.673
+      },
+      {
+        "fn": 508347,
+        "token": 875724,
+        "name": "put",
+        "duration_us": 19.74,
+        "lead_us": 52465.972
+      },
+      {
+        "fn": 508698,
+        "token": 876426,
+        "name": "put",
+        "duration_us": 19.68,
+        "lead_us": 52385.082
+      },
+      {
+        "fn": 508536,
+        "token": 876102,
+        "name": "put",
+        "duration_us": 19.64,
+        "lead_us": 52439.242
+      },
+      {
+        "fn": 877158,
+        "token": 1483269,
+        "name": "copyResultBytes",
+        "duration_us": 19.21,
+        "lead_us": 90323.515
+      },
+      {
+        "fn": 1594171,
+        "token": 791175,
+        "name": "allocate",
+        "duration_us": 19.01,
+        "lead_us": 49699.35
+      },
+      {
+        "fn": 402960,
+        "token": 696903,
+        "name": "mutable",
+        "duration_us": 18.999,
+        "lead_us": 97068.494
+      },
+      {
+        "fn": 396408,
+        "token": 685980,
+        "name": "mutable",
+        "duration_us": 18.71,
+        "lead_us": 97946.898
+      },
+      {
+        "fn": 508887,
+        "token": 876804,
+        "name": "put",
+        "duration_us": 18.639,
+        "lead_us": 52353.263
+      },
+      {
+        "fn": 508590,
+        "token": 876210,
+        "name": "put",
+        "duration_us": 18.21,
+        "lead_us": 52431.062
+      },
+      {
+        "fn": 508779,
+        "token": 876588,
+        "name": "put",
+        "duration_us": 18.01,
+        "lead_us": 52395.393
+      },
+      {
+        "fn": 508455,
+        "token": 875940,
+        "name": "put",
+        "duration_us": 17.97,
+        "lead_us": 52371.803
+      },
+      {
+        "fn": 508104,
+        "token": 875238,
+        "name": "put",
+        "duration_us": 17.72,
+        "lead_us": 52344.462
+      },
+      {
+        "fn": 401712,
+        "token": 694827,
+        "name": "mutable",
+        "duration_us": 16.42,
+        "lead_us": 48345.368
+      },
+      {
+        "fn": 879058,
+        "token": 1486625,
+        "name": "coreCodeName",
+        "duration_us": 13.95,
+        "lead_us": 15089.706
+      },
+      {
+        "fn": 877411,
+        "token": 1483761,
+        "name": "scanUnitFork",
+        "duration_us": 11.94,
+        "lead_us": 15102.665
+      },
+      {
+        "fn": 881343,
+        "token": 1490531,
+        "name": "includeDependents",
+        "duration_us": 11.93,
+        "lead_us": 14312.321
+      },
+      {
+        "fn": 395931,
+        "token": 685185,
+        "name": "mutable",
+        "duration_us": 10.79,
+        "lead_us": 48357.878
+      },
+      {
+        "fn": 877779,
+        "token": 1484387,
+        "name": "diagnosticFilename",
+        "duration_us": 9.42,
+        "lead_us": 90413.075
+      },
+      {
+        "fn": 443927,
+        "token": 765369,
+        "name": "allocateModuleDebits",
+        "duration_us": 8.43,
+        "lead_us": 89652.149
+      },
+      {
+        "fn": 420407,
+        "token": 726287,
+        "name": "rewrite",
+        "duration_us": 8.29,
+        "lead_us": 98694.603
+      },
+      {
+        "fn": 1024165,
+        "token": 1734191,
+        "name": "releaseMask",
+        "duration_us": 5.74,
+        "lead_us": 101390.316
+      },
+      {
+        "fn": 392488,
+        "token": 678694,
+        "name": "checkWords",
+        "duration_us": 5.57,
+        "lead_us": 98714.993
+      },
+      {
+        "fn": 1569273,
+        "token": 1006790,
+        "name": "copiedList",
+        "duration_us": 4.88,
+        "lead_us": 79310.365
+      },
+      {
+        "fn": 1598330,
+        "token": 24607,
+        "name": "none",
+        "duration_us": 4.61,
+        "lead_us": 15888.801
+      },
+      {
+        "fn": 510193,
+        "token": 879235,
+        "name": "cpuMicros",
+        "duration_us": 4.37,
+        "lead_us": 81005.824
+      },
+      {
+        "fn": 877194,
+        "token": 1483331,
+        "name": "releaseResultBytes",
+        "duration_us": 4.12,
+        "lead_us": 15052.936
+      },
+      {
+        "fn": 67683,
+        "token": 125763,
+        "name": "outsideView",
+        "duration_us": 2.88,
+        "lead_us": 51250.31
+      },
+      {
+        "fn": 1559729,
+        "token": 5401,
+        "name": "min",
+        "duration_us": 1.49,
+        "lead_us": 90716.203
+      },
+      {
+        "fn": 57897,
+        "token": 109254,
+        "name": "persist_kill_child",
+        "duration_us": 0.17,
+        "lead_us": 51288.84
+      },
+      {
+        "fn": 57846,
+        "token": 109138,
+        "name": "persist_edge",
+        "duration_us": 0.14,
+        "lead_us": 89638.78
+      }
+    ],
+    "advanced": [
+      {
+        "fn": 441967,
+        "token": 761723,
+        "name": "canonical",
+        "duration_us": 998.714,
+        "lead_us": 14118.472
+      },
+      {
+        "fn": 1602866,
+        "token": 636350,
+        "name": "loadWithParseWorkers",
+        "duration_us": 725.216,
+        "lead_us": 13872.983
+      },
+      {
+        "fn": 1551430,
+        "token": 677384,
+        "name": "interfaceWith",
+        "duration_us": 581.896,
+        "lead_us": 97423.601
+      },
+      {
+        "fn": 1563928,
+        "token": 1001685,
+        "name": "projectType",
+        "duration_us": 562.326,
+        "lead_us": 79270.815
+      },
+      {
+        "fn": 417777,
+        "token": 721746,
+        "name": "clone",
+        "duration_us": 542.636,
+        "lead_us": 15015.427
+      },
+      {
+        "fn": 881824,
+        "token": 1491294,
+        "name": "prepareRetainedWithSymbols",
+        "duration_us": 370.188,
+        "lead_us": 13695.324
+      },
+      {
+        "fn": 419707,
+        "token": 725159,
+        "name": "collect",
+        "duration_us": 364.368,
+        "lead_us": 98372.155
+      },
+      {
+        "fn": 508171,
+        "token": 875373,
+        "name": "get",
+        "duration_us": 280.648,
+        "lead_us": 49678.299
+      },
+      {
+        "fn": 1553007,
+        "token": 726758,
+        "name": "pdqContext",
+        "duration_us": 257.418,
+        "lead_us": 97419.611
+      },
+      {
+        "fn": 881998,
+        "token": 1491608,
+        "name": "prepareWithRetainedCore",
+        "duration_us": 251.208,
+        "lead_us": 14053.182
+      },
+      {
+        "fn": 1567157,
+        "token": 1005311,
+        "name": "projectScheme",
+        "duration_us": 230.788,
+        "lead_us": 79298.935
+      },
+      {
+        "fn": 1562381,
+        "token": 1001007,
+        "name": "initialize",
+        "duration_us": 204.268,
+        "lead_us": 80533.397
+      },
+      {
+        "fn": 450718,
+        "token": 777001,
+        "name": "checkProjectToFirstDiagnosticWithWorkers",
+        "duration_us": 164.069,
+        "lead_us": 16871.134
+      },
+      {
+        "fn": 508873,
+        "token": 876777,
+        "name": "get",
+        "duration_us": 156.359,
+        "lead_us": 49743.779
+      },
+      {
+        "fn": 1594508,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 145.399,
+        "lead_us": 49479.901
+      },
+      {
+        "fn": 1569935,
+        "token": 1007386,
+        "name": "parameterPatterns",
+        "duration_us": 145.259,
+        "lead_us": 78939.437
+      },
+      {
+        "fn": 1593690,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 144.949,
+        "lead_us": 49589.15
+      },
+      {
+        "fn": 508711,
+        "token": 876453,
+        "name": "get",
+        "duration_us": 143.879,
+        "lead_us": 49791.378
+      },
+      {
+        "fn": 1601714,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 133.349,
+        "lead_us": 14912.607
+      },
+      {
+        "fn": 508306,
+        "token": 875643,
+        "name": "get",
+        "duration_us": 129.669,
+        "lead_us": 50734.553
+      },
+      {
+        "fn": 397344,
+        "token": 687543,
+        "name": "mutable",
+        "duration_us": 128.779,
+        "lead_us": 97256.582
+      },
+      {
+        "fn": 1580185,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 123.609,
+        "lead_us": 50995.141
+      },
+      {
+        "fn": 507969,
+        "token": 874968,
+        "name": "put",
+        "duration_us": 123.279,
+        "lead_us": 52334.683
+      },
+      {
+        "fn": 881236,
+        "token": 1490363,
+        "name": "planModules",
+        "duration_us": 119.959,
+        "lead_us": 14275.021
+      },
+      {
+        "fn": 1579340,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 113.259,
+        "lead_us": 52368.893
+      },
+      {
+        "fn": 1596505,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 109.039,
+        "lead_us": 16221.259
+      },
+      {
+        "fn": 883297,
+        "token": 1493731,
+        "name": "revisedCallLiteral",
+        "duration_us": 107.329,
+        "lead_us": 14010.783
+      },
+      {
+        "fn": 1573240,
+        "token": 1009442,
+        "name": "projectPredicate",
+        "duration_us": 106.859,
+        "lead_us": 78271.671
+      },
+      {
+        "fn": 1579627,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 102.369,
+        "lead_us": 52192.064
+      },
+      {
+        "fn": 1583995,
+        "token": 848302,
+        "name": "get",
+        "duration_us": 97.54,
+        "lead_us": 50561.504
+      },
+      {
+        "fn": 1563229,
+        "token": 1001301,
+        "name": "deinit",
+        "duration_us": 89.0,
+        "lead_us": 80565.196
+      },
+      {
+        "fn": 1559778,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 86.04,
+        "lead_us": 90384.815
+      },
+      {
+        "fn": 508819,
+        "token": 876669,
+        "name": "get",
+        "duration_us": 84.619,
+        "lead_us": 50749.363
+      },
+      {
+        "fn": 508495,
+        "token": 876021,
+        "name": "get",
+        "duration_us": 80.579,
+        "lead_us": 50265.946
+      },
+      {
+        "fn": 1596923,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 77.569,
+        "lead_us": 16105.46
+      },
+      {
+        "fn": 588281,
+        "token": 1008906,
+        "name": "deinit",
+        "duration_us": 76.75,
+        "lead_us": 76143.454
+      },
+      {
+        "fn": 1577175,
+        "token": 848231,
+        "name": "put",
+        "duration_us": 73.53,
+        "lead_us": 52450.322
+      },
+      {
+        "fn": 508036,
+        "token": 875103,
+        "name": "get",
+        "duration_us": 71.989,
+        "lead_us": 50696.883
+      },
+      {
+        "fn": 508009,
+        "token": 875049,
+        "name": "get",
+        "duration_us": 71.89,
+        "lead_us": 50441.664
+      },
+      {
+        "fn": 508063,
+        "token": 875157,
+        "name": "get",
+        "duration_us": 70.25,
+        "lead_us": 50388.915
+      },
+      {
+        "fn": 508144,
+        "token": 875319,
+        "name": "get",
+        "duration_us": 69.22,
+        "lead_us": 49930.688
+      },
+      {
+        "fn": 508522,
+        "token": 876075,
+        "name": "get",
+        "duration_us": 66.879,
+        "lead_us": 50550.235
+      },
+      {
+        "fn": 508549,
+        "token": 876129,
+        "name": "get",
+        "duration_us": 66.46,
+        "lead_us": 50039.937
+      },
+      {
+        "fn": 508738,
+        "token": 876507,
+        "name": "get",
+        "duration_us": 66.409,
+        "lead_us": 49881.228
+      },
+      {
+        "fn": 508198,
+        "token": 875427,
+        "name": "get",
+        "duration_us": 64.86,
+        "lead_us": 50732.643
+      },
+      {
+        "fn": 508414,
+        "token": 875859,
+        "name": "get",
+        "duration_us": 64.75,
+        "lead_us": 49858.328
+      },
+      {
+        "fn": 508333,
+        "token": 875697,
+        "name": "get",
+        "duration_us": 64.42,
+        "lead_us": 49753.989
+      },
+      {
+        "fn": 508576,
+        "token": 876183,
+        "name": "get",
+        "duration_us": 63.96,
+        "lead_us": 50085.047
+      },
+      {
+        "fn": 880061,
+        "token": 1488488,
+        "name": "adoptPersistent",
+        "duration_us": 63.839,
+        "lead_us": 48263.389
+      },
+      {
+        "fn": 508684,
+        "token": 876399,
+        "name": "get",
+        "duration_us": 63.429,
+        "lead_us": 49819.729
+      },
+      {
+        "fn": 509062,
+        "token": 877155,
+        "name": "get",
+        "duration_us": 63.16,
+        "lead_us": 50509.474
+      },
+      {
+        "fn": 508441,
+        "token": 875913,
+        "name": "get",
+        "duration_us": 61.85,
+        "lead_us": 49825.628
+      },
+      {
+        "fn": 508117,
+        "token": 875265,
+        "name": "get",
+        "duration_us": 60.039,
+        "lead_us": 49762.389
+      },
+      {
+        "fn": 1597816,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 59.999,
+        "lead_us": 15915.051
+      },
+      {
+        "fn": 508252,
+        "token": 875535,
+        "name": "get",
+        "duration_us": 58.839,
+        "lead_us": 49531.521
+      },
+      {
+        "fn": 508603,
+        "token": 876237,
+        "name": "get",
+        "duration_us": 57.89,
+        "lead_us": 49990.157
+      },
+      {
+        "fn": 508846,
+        "token": 876723,
+        "name": "get",
+        "duration_us": 57.28,
+        "lead_us": 49731.509
+      },
+      {
+        "fn": 507982,
+        "token": 874995,
+        "name": "get",
+        "duration_us": 57.17,
+        "lead_us": 49735.089
+      },
+      {
+        "fn": 508225,
+        "token": 875481,
+        "name": "get",
+        "duration_us": 57.1,
+        "lead_us": 50659.013
+      },
+      {
+        "fn": 508468,
+        "token": 875967,
+        "name": "get",
+        "duration_us": 56.389,
+        "lead_us": 49788.949
+      },
+      {
+        "fn": 508765,
+        "token": 876561,
+        "name": "get",
+        "duration_us": 56.329,
+        "lead_us": 49900.089
+      },
+      {
+        "fn": 508360,
+        "token": 875751,
+        "name": "get",
+        "duration_us": 55.87,
+        "lead_us": 50244.286
+      },
+      {
+        "fn": 508657,
+        "token": 876345,
+        "name": "get",
+        "duration_us": 55.17,
+        "lead_us": 50354.795
+      },
+      {
+        "fn": 508630,
+        "token": 876291,
+        "name": "get",
+        "duration_us": 54.94,
+        "lead_us": 49790.648
+      },
+      {
+        "fn": 508279,
+        "token": 875589,
+        "name": "get",
+        "duration_us": 54.229,
+        "lead_us": 50628.274
+      },
+      {
+        "fn": 880308,
+        "token": 1488908,
+        "name": "sameGraph",
+        "duration_us": 53.59,
+        "lead_us": 14428.52
+      },
+      {
+        "fn": 508900,
+        "token": 876831,
+        "name": "get",
+        "duration_us": 52.79,
+        "lead_us": 49809.088
+      },
+      {
+        "fn": 508387,
+        "token": 875805,
+        "name": "get",
+        "duration_us": 52.639,
+        "lead_us": 49834.159
+      },
+      {
+        "fn": 508090,
+        "token": 875211,
+        "name": "get",
+        "duration_us": 52.05,
+        "lead_us": 50315.226
+      },
+      {
+        "fn": 508792,
+        "token": 876615,
+        "name": "get",
+        "duration_us": 51.72,
+        "lead_us": 49862.798
+      },
+      {
+        "fn": 1597398,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 50.85,
+        "lead_us": 16032.39
+      },
+      {
+        "fn": 395271,
+        "token": 684051,
+        "name": "mutable",
+        "duration_us": 48.48,
+        "lead_us": 48338.708
+      },
+      {
+        "fn": 396096,
+        "token": 685467,
+        "name": "mutable",
+        "duration_us": 46.06,
+        "lead_us": 98662.533
+      },
+      {
+        "fn": 1575393,
+        "token": 1009079,
+        "name": "projectSchemeSummary",
+        "duration_us": 42.859,
+        "lead_us": 77652.565
+      },
+      {
+        "fn": 508320,
+        "token": 875670,
+        "name": "put",
+        "duration_us": 42.089,
+        "lead_us": 52457.752
+      },
+      {
+        "fn": 399216,
+        "token": 690669,
+        "name": "mutable",
+        "duration_us": 39.9,
+        "lead_us": 97567.49
+      },
+      {
+        "fn": 508644,
+        "token": 876318,
+        "name": "put",
+        "duration_us": 38.589,
+        "lead_us": 52467.962
+      },
+      {
+        "fn": 1548214,
+        "token": 128594,
+        "name": "get",
+        "duration_us": 37.76,
+        "lead_us": 101052.068
+      },
+      {
+        "fn": 509130,
+        "token": 877290,
+        "name": "put",
+        "duration_us": 37.13,
+        "lead_us": 76830.579
+      },
+      {
+        "fn": 1554867,
+        "token": 677125,
+        "name": "implementations",
+        "duration_us": 36.73,
+        "lead_us": 97598.27
+      },
+      {
+        "fn": 508050,
+        "token": 875130,
+        "name": "put",
+        "duration_us": 36.24,
+        "lead_us": 52458.882
+      },
+      {
+        "fn": 880121,
+        "token": 1488604,
+        "name": "prepareRetainableProject",
+        "duration_us": 34.839,
+        "lead_us": 14007.303
+      },
+      {
+        "fn": 1581100,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 31.56,
+        "lead_us": 50957.662
+      },
+      {
+        "fn": 399840,
+        "token": 691711,
+        "name": "mutable",
+        "duration_us": 31.48,
+        "lead_us": 97329.401
+      },
+      {
+        "fn": 408888,
+        "token": 706802,
+        "name": "mutable",
+        "duration_us": 30.7,
+        "lead_us": 96937.424
+      },
+      {
+        "fn": 402024,
+        "token": 695340,
+        "name": "mutable",
+        "duration_us": 29.869,
+        "lead_us": 97214.403
+      },
+      {
+        "fn": 508293,
+        "token": 875616,
+        "name": "put",
+        "duration_us": 29.67,
+        "lead_us": 52562.372
+      },
+      {
+        "fn": 510218,
+        "token": 879273,
+        "name": "selectUnitNames",
+        "duration_us": 29.13,
+        "lead_us": 88215.998
+      },
+      {
+        "fn": 406392,
+        "token": 702634,
+        "name": "mutable",
+        "duration_us": 29.04,
+        "lead_us": 97165.562
+      },
+      {
+        "fn": 368560,
+        "token": 638838,
+        "name": "validateReuseMask",
+        "duration_us": 27.579,
+        "lead_us": 100480.302
+      },
+      {
+        "fn": 1581152,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 27.51,
+        "lead_us": 50943.142
+      },
+      {
+        "fn": 397968,
+        "token": 688585,
+        "name": "mutable",
+        "duration_us": 26.53,
+        "lead_us": 97346.091
+      },
+      {
+        "fn": 508509,
+        "token": 876048,
+        "name": "put",
+        "duration_us": 26.2,
+        "lead_us": 52478.852
+      },
+      {
+        "fn": 881182,
+        "token": 1490273,
+        "name": "needsLiveValues",
+        "duration_us": 26.02,
+        "lead_us": 90055.897
+      },
+      {
+        "fn": 508617,
+        "token": 876264,
+        "name": "put",
+        "duration_us": 25.8,
+        "lead_us": 52453.482
+      },
+      {
+        "fn": 508023,
+        "token": 875076,
+        "name": "put",
+        "duration_us": 25.49,
+        "lead_us": 52533.232
+      },
+      {
+        "fn": 402648,
+        "token": 696382,
+        "name": "mutable",
+        "duration_us": 25.43,
+        "lead_us": 97100.323
+      },
+      {
+        "fn": 508671,
+        "token": 876372,
+        "name": "put",
+        "duration_us": 25.31,
+        "lead_us": 52386.962
+      },
+      {
+        "fn": 508563,
+        "token": 876156,
+        "name": "put",
+        "duration_us": 24.449,
+        "lead_us": 52442.703
+      },
+      {
+        "fn": 508374,
+        "token": 875778,
+        "name": "put",
+        "duration_us": 24.32,
+        "lead_us": 52458.512
+      },
+      {
+        "fn": 508131,
+        "token": 875292,
+        "name": "put",
+        "duration_us": 23.46,
+        "lead_us": 52411.092
+      },
+      {
+        "fn": 508806,
+        "token": 876642,
+        "name": "put",
+        "duration_us": 23.36,
+        "lead_us": 52557.821
+      },
+      {
+        "fn": 880186,
+        "token": 1488723,
+        "name": "entryOnlyEdit",
+        "duration_us": 23.2,
+        "lead_us": 14506.319
+      },
+      {
+        "fn": 403272,
+        "token": 697424,
+        "name": "mutable",
+        "duration_us": 22.86,
+        "lead_us": 97037.213
+      },
+      {
+        "fn": 1594410,
+        "token": 858035,
+        "name": "get",
+        "duration_us": 22.68,
+        "lead_us": 49688.719
+      },
+      {
+        "fn": 402336,
+        "token": 695861,
+        "name": "mutable",
+        "duration_us": 22.66,
+        "lead_us": 97129.943
+      },
+      {
+        "fn": 508428,
+        "token": 875886,
+        "name": "put",
+        "duration_us": 22.47,
+        "lead_us": 52373.803
+      },
+      {
+        "fn": 879843,
+        "token": 1488093,
+        "name": "adopt",
+        "duration_us": 22.44,
+        "lead_us": 15061.116
+      },
+      {
+        "fn": 508212,
+        "token": 875454,
+        "name": "put",
+        "duration_us": 22.24,
+        "lead_us": 52525.132
+      },
+      {
+        "fn": 508401,
+        "token": 875832,
+        "name": "put",
+        "duration_us": 22.18,
+        "lead_us": 52465.352
+      },
+      {
+        "fn": 508752,
+        "token": 876534,
+        "name": "put",
+        "duration_us": 21.92,
+        "lead_us": 52405.233
+      },
+      {
+        "fn": 508185,
+        "token": 875400,
+        "name": "put",
+        "duration_us": 21.76,
+        "lead_us": 52550.891
+      },
+      {
+        "fn": 508239,
+        "token": 875508,
+        "name": "put",
+        "duration_us": 21.39,
+        "lead_us": 52234.763
+      },
+      {
+        "fn": 406080,
+        "token": 702113,
+        "name": "mutable",
+        "duration_us": 21.16,
+        "lead_us": 97005.803
+      },
+      {
+        "fn": 508833,
+        "token": 876696,
+        "name": "put",
+        "duration_us": 21.15,
+        "lead_us": 52477.532
+      },
+      {
+        "fn": 1594452,
+        "token": 854941,
+        "name": "get",
+        "duration_us": 21.15,
+        "lead_us": 49682.789
+      },
+      {
+        "fn": 507996,
+        "token": 875022,
+        "name": "put",
+        "duration_us": 21.13,
+        "lead_us": 52464.382
+      },
+      {
+        "fn": 508725,
+        "token": 876480,
+        "name": "put",
+        "duration_us": 21.009,
+        "lead_us": 52471.952
+      },
+      {
+        "fn": 508077,
+        "token": 875184,
+        "name": "put",
+        "duration_us": 20.77,
+        "lead_us": 52485.112
+      },
+      {
+        "fn": 397656,
+        "token": 688064,
+        "name": "mutable",
+        "duration_us": 20.61,
+        "lead_us": 97324.512
+      },
+      {
+        "fn": 508158,
+        "token": 875346,
+        "name": "put",
+        "duration_us": 20.46,
+        "lead_us": 52435.542
+      },
+      {
+        "fn": 508860,
+        "token": 876750,
+        "name": "put",
+        "duration_us": 20.25,
+        "lead_us": 52358.353
+      },
+      {
+        "fn": 509049,
+        "token": 877128,
+        "name": "put",
+        "duration_us": 20.18,
+        "lead_us": 52472.802
+      },
+      {
+        "fn": 508482,
+        "token": 875994,
+        "name": "put",
+        "duration_us": 20.15,
+        "lead_us": 52472.992
+      },
+      {
+        "fn": 1579563,
+        "token": 857982,
+        "name": "put",
+        "duration_us": 20.07,
+        "lead_us": 52397.752
+      },
+      {
+        "fn": 400776,
+        "token": 693274,
+        "name": "mutable",
+        "duration_us": 20.02,
+        "lead_us": 97273.122
+      },
+      {
+        "fn": 508266,
+        "token": 875562,
+        "name": "put",
+        "duration_us": 19.93,
+        "lead_us": 52514.202
+      },
+      {
+        "fn": 1579594,
+        "token": 854888,
+        "name": "put",
+        "duration_us": 19.79,
+        "lead_us": 52381.673
+      },
+      {
+        "fn": 508347,
+        "token": 875724,
+        "name": "put",
+        "duration_us": 19.74,
+        "lead_us": 52465.972
+      },
+      {
+        "fn": 508698,
+        "token": 876426,
+        "name": "put",
+        "duration_us": 19.68,
+        "lead_us": 52385.082
+      },
+      {
+        "fn": 508536,
+        "token": 876102,
+        "name": "put",
+        "duration_us": 19.64,
+        "lead_us": 52439.242
+      },
+      {
+        "fn": 877158,
+        "token": 1483269,
+        "name": "copyResultBytes",
+        "duration_us": 19.21,
+        "lead_us": 90323.515
+      },
+      {
+        "fn": 1594171,
+        "token": 791175,
+        "name": "allocate",
+        "duration_us": 19.01,
+        "lead_us": 49699.35
+      },
+      {
+        "fn": 402960,
+        "token": 696903,
+        "name": "mutable",
+        "duration_us": 18.999,
+        "lead_us": 97068.494
+      },
+      {
+        "fn": 396408,
+        "token": 685980,
+        "name": "mutable",
+        "duration_us": 18.71,
+        "lead_us": 97946.898
+      },
+      {
+        "fn": 508887,
+        "token": 876804,
+        "name": "put",
+        "duration_us": 18.639,
+        "lead_us": 52353.263
+      },
+      {
+        "fn": 508590,
+        "token": 876210,
+        "name": "put",
+        "duration_us": 18.21,
+        "lead_us": 52431.062
+      },
+      {
+        "fn": 508779,
+        "token": 876588,
+        "name": "put",
+        "duration_us": 18.01,
+        "lead_us": 52395.393
+      },
+      {
+        "fn": 508455,
+        "token": 875940,
+        "name": "put",
+        "duration_us": 17.97,
+        "lead_us": 52371.803
+      },
+      {
+        "fn": 508104,
+        "token": 875238,
+        "name": "put",
+        "duration_us": 17.72,
+        "lead_us": 52344.462
+      },
+      {
+        "fn": 401712,
+        "token": 694827,
+        "name": "mutable",
+        "duration_us": 16.42,
+        "lead_us": 48345.368
+      },
+      {
+        "fn": 879058,
+        "token": 1486625,
+        "name": "coreCodeName",
+        "duration_us": 13.95,
+        "lead_us": 15089.706
+      },
+      {
+        "fn": 877411,
+        "token": 1483761,
+        "name": "scanUnitFork",
+        "duration_us": 11.94,
+        "lead_us": 15102.665
+      },
+      {
+        "fn": 881343,
+        "token": 1490531,
+        "name": "includeDependents",
+        "duration_us": 11.93,
+        "lead_us": 14312.321
+      },
+      {
+        "fn": 395931,
+        "token": 685185,
+        "name": "mutable",
+        "duration_us": 10.79,
+        "lead_us": 48357.878
+      },
+      {
+        "fn": 877779,
+        "token": 1484387,
+        "name": "diagnosticFilename",
+        "duration_us": 9.42,
+        "lead_us": 90413.075
+      },
+      {
+        "fn": 443927,
+        "token": 765369,
+        "name": "allocateModuleDebits",
+        "duration_us": 8.43,
+        "lead_us": 89652.149
+      },
+      {
+        "fn": 420407,
+        "token": 726287,
+        "name": "rewrite",
+        "duration_us": 8.29,
+        "lead_us": 98694.603
+      },
+      {
+        "fn": 1024165,
+        "token": 1734191,
+        "name": "releaseMask",
+        "duration_us": 5.74,
+        "lead_us": 101390.316
+      },
+      {
+        "fn": 392488,
+        "token": 678694,
+        "name": "checkWords",
+        "duration_us": 5.57,
+        "lead_us": 98714.993
+      },
+      {
+        "fn": 1569273,
+        "token": 1006790,
+        "name": "copiedList",
+        "duration_us": 4.88,
+        "lead_us": 79310.365
+      },
+      {
+        "fn": 1598330,
+        "token": 24607,
+        "name": "none",
+        "duration_us": 4.61,
+        "lead_us": 15888.801
+      },
+      {
+        "fn": 510193,
+        "token": 879235,
+        "name": "cpuMicros",
+        "duration_us": 4.37,
+        "lead_us": 81005.824
+      },
+      {
+        "fn": 877194,
+        "token": 1483331,
+        "name": "releaseResultBytes",
+        "duration_us": 4.12,
+        "lead_us": 15052.936
+      },
+      {
+        "fn": 67683,
+        "token": 125763,
+        "name": "outsideView",
+        "duration_us": 2.88,
+        "lead_us": 51250.31
+      },
+      {
+        "fn": 1559729,
+        "token": 5401,
+        "name": "min",
+        "duration_us": 1.49,
+        "lead_us": 90716.203
+      },
+      {
+        "fn": 57897,
+        "token": 109254,
+        "name": "persist_kill_child",
+        "duration_us": 0.17,
+        "lead_us": 51288.84
+      },
+      {
+        "fn": 57846,
+        "token": 109138,
+        "name": "persist_edge",
+        "duration_us": 0.14,
+        "lead_us": 89638.78
+      }
+    ]
+  },
+  {
+    "trace": "demand-2.log.gz",
+    "ordered_ms": 22.123,
+    "ordered_bodies": 610,
+    "completed_worker_bodies": 1783,
+    "unique_shapes": 383,
+    "gross_us": 11938.534,
+    "advanced_us": 10334.173,
+    "gross": [
+      {
+        "fn": 441967,
+        "token": 761723,
+        "name": "canonical",
+        "duration_us": 886.184,
+        "lead_us": 9657.23
+      },
+      {
+        "fn": 1602866,
+        "token": 636350,
+        "name": "loadWithParseWorkers",
+        "duration_us": 704.046,
+        "lead_us": 9032.844
+      },
+      {
+        "fn": 1551430,
+        "token": 677384,
+        "name": "interfaceWith",
+        "duration_us": 690.885,
+        "lead_us": 93761.558
+      },
+      {
+        "fn": 1563928,
+        "token": 1001685,
+        "name": "projectType",
+        "duration_us": 537.507,
+        "lead_us": 76975.242
+      },
+      {
+        "fn": 417777,
+        "token": 721746,
+        "name": "clone",
+        "duration_us": 520.337,
+        "lead_us": 10524.075
+      },
+      {
+        "fn": 419707,
+        "token": 725159,
+        "name": "collect",
+        "duration_us": 366.258,
+        "lead_us": 94690.891
+      },
+      {
+        "fn": 881824,
+        "token": 1491294,
+        "name": "prepareRetainedWithSymbols",
+        "duration_us": 319.229,
+        "lead_us": 8787.185
+      },
+      {
+        "fn": 1553007,
+        "token": 726758,
+        "name": "pdqContext",
+        "duration_us": 292.358,
+        "lead_us": 93887.587
+      },
+      {
+        "fn": 881998,
+        "token": 1491608,
+        "name": "prepareWithRetainedCore",
+        "duration_us": 241.428,
+        "lead_us": 9221.563
+      },
+      {
+        "fn": 1567157,
+        "token": 1005311,
+        "name": "projectScheme",
+        "duration_us": 236.969,
+        "lead_us": 77035.881
+      },
+      {
+        "fn": 508873,
+        "token": 876777,
+        "name": "get",
+        "duration_us": 210.449,
+        "lead_us": 44468.204
+      },
+      {
+        "fn": 1562381,
+        "token": 1001007,
+        "name": "initialize",
+        "duration_us": 202.069,
+        "lead_us": 78216.624
+      },
+      {
+        "fn": 508711,
+        "token": 876453,
+        "name": "get",
+        "duration_us": 183.919,
+        "lead_us": 44437.644
+      },
+      {
+        "fn": 450718,
+        "token": 777001,
+        "name": "checkProjectToFirstDiagnosticWithWorkers",
+        "duration_us": 159.379,
+        "lead_us": 12231.284
+      },
+      {
+        "fn": 1594508,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 158.969,
+        "lead_us": 43699.499
+      },
+      {
+        "fn": 1593690,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 141.979,
+        "lead_us": 43872.358
+      },
+      {
+        "fn": 1569935,
+        "token": 1007386,
+        "name": "parameterPatterns",
+        "duration_us": 141.789,
+        "lead_us": 76671.923
+      },
+      {
+        "fn": 1573240,
+        "token": 1009442,
+        "name": "projectPredicate",
+        "duration_us": 140.229,
+        "lead_us": 75878.949
+      },
+      {
+        "fn": 508090,
+        "token": 875211,
+        "name": "get",
+        "duration_us": 117.109,
+        "lead_us": 44738.892
+      },
+      {
+        "fn": 881236,
+        "token": 1490363,
+        "name": "planModules",
+        "duration_us": 112.959,
+        "lead_us": 9412.782
+      },
+      {
+        "fn": 508306,
+        "token": 875643,
+        "name": "get",
+        "duration_us": 109.589,
+        "lead_us": 45379.028
+      },
+      {
+        "fn": 507969,
+        "token": 874968,
+        "name": "put",
+        "duration_us": 103.489,
+        "lead_us": 47204.427
+      },
+      {
+        "fn": 1579340,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 98.099,
+        "lead_us": 47102.488
+      },
+      {
+        "fn": 397344,
+        "token": 687543,
+        "name": "mutable",
+        "duration_us": 97.889,
+        "lead_us": 93831.558
+      },
+      {
+        "fn": 508657,
+        "token": 876345,
+        "name": "get",
+        "duration_us": 96.899,
+        "lead_us": 44720.483
+      },
+      {
+        "fn": 1579627,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 95.439,
+        "lead_us": 46953.978
+      },
+      {
+        "fn": 1559778,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 95.309,
+        "lead_us": 87684.685
+      },
+      {
+        "fn": 1601714,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 95.109,
+        "lead_us": 10259.416
+      },
+      {
+        "fn": 1583995,
+        "token": 848302,
+        "name": "get",
+        "duration_us": 94.28,
+        "lead_us": 45045.44
+      },
+      {
+        "fn": 1563229,
+        "token": 1001301,
+        "name": "deinit",
+        "duration_us": 91.909,
+        "lead_us": 78253.114
+      },
+      {
+        "fn": 1596505,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 90.319,
+        "lead_us": 11639.898
+      },
+      {
+        "fn": 508549,
+        "token": 876129,
+        "name": "get",
+        "duration_us": 84.95,
+        "lead_us": 44597.153
+      },
+      {
+        "fn": 508144,
+        "token": 875319,
+        "name": "get",
+        "duration_us": 84.129,
+        "lead_us": 44522.014
+      },
+      {
+        "fn": 508576,
+        "token": 876183,
+        "name": "get",
+        "duration_us": 82.579,
+        "lead_us": 44617.853
+      },
+      {
+        "fn": 508495,
+        "token": 876021,
+        "name": "get",
+        "duration_us": 81.479,
+        "lead_us": 44756.302
+      },
+      {
+        "fn": 883297,
+        "token": 1493731,
+        "name": "revisedCallLiteral",
+        "duration_us": 79.679,
+        "lead_us": 9276.463
+      },
+      {
+        "fn": 1580185,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 79.01,
+        "lead_us": 45781.965
+      },
+      {
+        "fn": 508414,
+        "token": 875859,
+        "name": "get",
+        "duration_us": 76.929,
+        "lead_us": 44402.004
+      },
+      {
+        "fn": 588281,
+        "token": 1008906,
+        "name": "deinit",
+        "duration_us": 76.289,
+        "lead_us": 73826.812
+      },
+      {
+        "fn": 508738,
+        "token": 876507,
+        "name": "get",
+        "duration_us": 75.459,
+        "lead_us": 44416.385
+      },
+      {
+        "fn": 508603,
+        "token": 876237,
+        "name": "get",
+        "duration_us": 74.21,
+        "lead_us": 44568.663
+      },
+      {
+        "fn": 1577175,
+        "token": 848231,
+        "name": "put",
+        "duration_us": 73.589,
+        "lead_us": 47383.146
+      },
+      {
+        "fn": 508900,
+        "token": 876831,
+        "name": "get",
+        "duration_us": 73.2,
+        "lead_us": 44588.583
+      },
+      {
+        "fn": 508117,
+        "token": 875265,
+        "name": "get",
+        "duration_us": 73.069,
+        "lead_us": 44506.664
+      },
+      {
+        "fn": 508684,
+        "token": 876399,
+        "name": "get",
+        "duration_us": 72.1,
+        "lead_us": 44455.894
+      },
+      {
+        "fn": 508009,
+        "token": 875049,
+        "name": "get",
+        "duration_us": 71.759,
+        "lead_us": 44886.032
+      },
+      {
+        "fn": 508360,
+        "token": 875751,
+        "name": "get",
+        "duration_us": 71.57,
+        "lead_us": 44737.972
+      },
+      {
+        "fn": 508441,
+        "token": 875913,
+        "name": "get",
+        "duration_us": 71.409,
+        "lead_us": 44515.234
+      },
+      {
+        "fn": 508171,
+        "token": 875373,
+        "name": "get",
+        "duration_us": 71.19,
+        "lead_us": 44428.844
+      },
+      {
+        "fn": 508765,
+        "token": 876561,
+        "name": "get",
+        "duration_us": 70.99,
+        "lead_us": 44502.303
+      },
+      {
+        "fn": 507982,
+        "token": 874995,
+        "name": "get",
+        "duration_us": 70.8,
+        "lead_us": 44472.494
+      },
+      {
+        "fn": 1596923,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 68.16,
+        "lead_us": 11556.588
+      },
+      {
+        "fn": 508792,
+        "token": 876615,
+        "name": "get",
+        "duration_us": 66.699,
+        "lead_us": 44480.734
+      },
+      {
+        "fn": 396096,
+        "token": 685467,
+        "name": "mutable",
+        "duration_us": 66.689,
+        "lead_us": 94968.46
+      },
+      {
+        "fn": 508468,
+        "token": 875967,
+        "name": "get",
+        "duration_us": 66.41,
+        "lead_us": 44496.084
+      },
+      {
+        "fn": 508063,
+        "token": 875157,
+        "name": "get",
+        "duration_us": 64.88,
+        "lead_us": 44789.552
+      },
+      {
+        "fn": 508252,
+        "token": 875535,
+        "name": "get",
+        "duration_us": 64.6,
+        "lead_us": 43735.888
+      },
+      {
+        "fn": 508522,
+        "token": 876075,
+        "name": "get",
+        "duration_us": 62.42,
+        "lead_us": 45015.06
+      },
+      {
+        "fn": 508819,
+        "token": 876669,
+        "name": "get",
+        "duration_us": 61.11,
+        "lead_us": 45368.138
+      },
+      {
+        "fn": 509062,
+        "token": 877155,
+        "name": "get",
+        "duration_us": 58.09,
+        "lead_us": 44960.531
+      },
+      {
+        "fn": 508198,
+        "token": 875427,
+        "name": "get",
+        "duration_us": 57.309,
+        "lead_us": 45324.058
+      },
+      {
+        "fn": 1597816,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 57.02,
+        "lead_us": 11374.259
+      },
+      {
+        "fn": 508846,
+        "token": 876723,
+        "name": "get",
+        "duration_us": 55.4,
+        "lead_us": 44096.676
+      },
+      {
+        "fn": 880061,
+        "token": 1488488,
+        "name": "adoptPersistent",
+        "duration_us": 54.309,
+        "lead_us": 42224.218
+      },
+      {
+        "fn": 508036,
+        "token": 875103,
+        "name": "get",
+        "duration_us": 54.21,
+        "lead_us": 45281.448
+      },
+      {
+        "fn": 508630,
+        "token": 876291,
+        "name": "get",
+        "duration_us": 53.59,
+        "lead_us": 44302.065
+      },
+      {
+        "fn": 508333,
+        "token": 875697,
+        "name": "get",
+        "duration_us": 53.559,
+        "lead_us": 44188.186
+      },
+      {
+        "fn": 508387,
+        "token": 875805,
+        "name": "get",
+        "duration_us": 52.46,
+        "lead_us": 44392.524
+      },
+      {
+        "fn": 508225,
+        "token": 875481,
+        "name": "get",
+        "duration_us": 52.14,
+        "lead_us": 45219.949
+      },
+      {
+        "fn": 880308,
+        "token": 1488908,
+        "name": "sameGraph",
+        "duration_us": 51.97,
+        "lead_us": 9584.191
+      },
+      {
+        "fn": 508279,
+        "token": 875589,
+        "name": "get",
+        "duration_us": 51.799,
+        "lead_us": 45132.73
+      },
+      {
+        "fn": 1597398,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 49.489,
+        "lead_us": 11472.399
+      },
+      {
+        "fn": 1554867,
+        "token": 677125,
+        "name": "implementations",
+        "duration_us": 45.37,
+        "lead_us": 94114.636
+      },
+      {
+        "fn": 399216,
+        "token": 690669,
+        "name": "mutable",
+        "duration_us": 42.17,
+        "lead_us": 94095.185
+      },
+      {
+        "fn": 395271,
+        "token": 684051,
+        "name": "mutable",
+        "duration_us": 41.55,
+        "lead_us": 42341.667
+      },
+      {
+        "fn": 509130,
+        "token": 877290,
+        "name": "put",
+        "duration_us": 39.86,
+        "lead_us": 74471.958
+      },
+      {
+        "fn": 1575393,
+        "token": 1009079,
+        "name": "projectSchemeSummary",
+        "duration_us": 39.16,
+        "lead_us": 75333.972
+      },
+      {
+        "fn": 1548214,
+        "token": 128594,
+        "name": "get",
+        "duration_us": 39.01,
+        "lead_us": 98109.211
+      },
+      {
+        "fn": 399840,
+        "token": 691711,
+        "name": "mutable",
+        "duration_us": 37.27,
+        "lead_us": 93864.547
+      },
+      {
+        "fn": 880121,
+        "token": 1488604,
+        "name": "prepareRetainableProject",
+        "duration_us": 36.79,
+        "lead_us": 9042.824
+      },
+      {
+        "fn": 510218,
+        "token": 879273,
+        "name": "selectUnitNames",
+        "duration_us": 35.809,
+        "lead_us": 85760.028
+      },
+      {
+        "fn": 406392,
+        "token": 702634,
+        "name": "mutable",
+        "duration_us": 35.69,
+        "lead_us": 93740.278
+      },
+      {
+        "fn": 402024,
+        "token": 695340,
+        "name": "mutable",
+        "duration_us": 33.3,
+        "lead_us": 93779.827
+      },
+      {
+        "fn": 881182,
+        "token": 1490273,
+        "name": "needsLiveValues",
+        "duration_us": 30.469,
+        "lead_us": 87470.837
+      },
+      {
+        "fn": 508293,
+        "token": 875616,
+        "name": "put",
+        "duration_us": 30.44,
+        "lead_us": 47519.885
+      },
+      {
+        "fn": 397968,
+        "token": 688585,
+        "name": "mutable",
+        "duration_us": 26.27,
+        "lead_us": 93892.567
+      },
+      {
+        "fn": 402648,
+        "token": 696382,
+        "name": "mutable",
+        "duration_us": 26.26,
+        "lead_us": 93693.118
+      },
+      {
+        "fn": 1581100,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 26.26,
+        "lead_us": 45705.546
+      },
+      {
+        "fn": 402336,
+        "token": 695861,
+        "name": "mutable",
+        "duration_us": 26.25,
+        "lead_us": 93715.327
+      },
+      {
+        "fn": 408888,
+        "token": 706802,
+        "name": "mutable",
+        "duration_us": 26.11,
+        "lead_us": 93536.629
+      },
+      {
+        "fn": 508509,
+        "token": 876048,
+        "name": "put",
+        "duration_us": 25.61,
+        "lead_us": 47415.255
+      },
+      {
+        "fn": 406080,
+        "token": 702113,
+        "name": "mutable",
+        "duration_us": 25.369,
+        "lead_us": 93581.479
+      },
+      {
+        "fn": 368560,
+        "token": 638838,
+        "name": "validateReuseMask",
+        "duration_us": 24.95,
+        "lead_us": 96907.288
+      },
+      {
+        "fn": 508023,
+        "token": 875076,
+        "name": "put",
+        "duration_us": 24.82,
+        "lead_us": 47482.025
+      },
+      {
+        "fn": 508212,
+        "token": 875454,
+        "name": "put",
+        "duration_us": 24.21,
+        "lead_us": 47473.745
+      },
+      {
+        "fn": 1594171,
+        "token": 791175,
+        "name": "allocate",
+        "duration_us": 23.9,
+        "lead_us": 44040.516
+      },
+      {
+        "fn": 396408,
+        "token": 685980,
+        "name": "mutable",
+        "duration_us": 23.73,
+        "lead_us": 94400.763
+      },
+      {
+        "fn": 508131,
+        "token": 875292,
+        "name": "put",
+        "duration_us": 22.85,
+        "lead_us": 47305.756
+      },
+      {
+        "fn": 880186,
+        "token": 1488723,
+        "name": "entryOnlyEdit",
+        "duration_us": 22.76,
+        "lead_us": 9656.79
+      },
+      {
+        "fn": 402960,
+        "token": 696903,
+        "name": "mutable",
+        "duration_us": 22.43,
+        "lead_us": 93657.848
+      },
+      {
+        "fn": 508428,
+        "token": 875886,
+        "name": "put",
+        "duration_us": 22.38,
+        "lead_us": 47256.267
+      },
+      {
+        "fn": 1594410,
+        "token": 858035,
+        "name": "get",
+        "duration_us": 22.289,
+        "lead_us": 44007.547
+      },
+      {
+        "fn": 508185,
+        "token": 875400,
+        "name": "put",
+        "duration_us": 22.17,
+        "lead_us": 47504.194
+      },
+      {
+        "fn": 508644,
+        "token": 876318,
+        "name": "put",
+        "duration_us": 21.95,
+        "lead_us": 47381.775
+      },
+      {
+        "fn": 508806,
+        "token": 876642,
+        "name": "put",
+        "duration_us": 21.83,
+        "lead_us": 47516.675
+      },
+      {
+        "fn": 403272,
+        "token": 697424,
+        "name": "mutable",
+        "duration_us": 21.8,
+        "lead_us": 93624.949
+      },
+      {
+        "fn": 1581152,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 21.48,
+        "lead_us": 45684.036
+      },
+      {
+        "fn": 400776,
+        "token": 693274,
+        "name": "mutable",
+        "duration_us": 21.33,
+        "lead_us": 93829.637
+      },
+      {
+        "fn": 508050,
+        "token": 875130,
+        "name": "put",
+        "duration_us": 21.3,
+        "lead_us": 47394.355
+      },
+      {
+        "fn": 508563,
+        "token": 876156,
+        "name": "put",
+        "duration_us": 21.22,
+        "lead_us": 47337.666
+      },
+      {
+        "fn": 1594452,
+        "token": 854941,
+        "name": "get",
+        "duration_us": 20.47,
+        "lead_us": 43972.417
+      },
+      {
+        "fn": 509049,
+        "token": 877128,
+        "name": "put",
+        "duration_us": 20.41,
+        "lead_us": 47412.796
+      },
+      {
+        "fn": 508860,
+        "token": 876750,
+        "name": "put",
+        "duration_us": 20.39,
+        "lead_us": 47237.196
+      },
+      {
+        "fn": 397656,
+        "token": 688064,
+        "name": "mutable",
+        "duration_us": 20.309,
+        "lead_us": 93870.857
+      },
+      {
+        "fn": 508347,
+        "token": 875724,
+        "name": "put",
+        "duration_us": 20.299,
+        "lead_us": 47354.206
+      },
+      {
+        "fn": 877158,
+        "token": 1483269,
+        "name": "copyResultBytes",
+        "duration_us": 20.04,
+        "lead_us": 87668.326
+      },
+      {
+        "fn": 508374,
+        "token": 875778,
+        "name": "put",
+        "duration_us": 19.99,
+        "lead_us": 47241.946
+      },
+      {
+        "fn": 508752,
+        "token": 876534,
+        "name": "put",
+        "duration_us": 19.799,
+        "lead_us": 47299.997
+      },
+      {
+        "fn": 508482,
+        "token": 875994,
+        "name": "put",
+        "duration_us": 19.77,
+        "lead_us": 47361.906
+      },
+      {
+        "fn": 508698,
+        "token": 876426,
+        "name": "put",
+        "duration_us": 19.63,
+        "lead_us": 47270.716
+      },
+      {
+        "fn": 508266,
+        "token": 875562,
+        "name": "put",
+        "duration_us": 19.39,
+        "lead_us": 47466.705
+      },
+      {
+        "fn": 1579563,
+        "token": 857982,
+        "name": "put",
+        "duration_us": 19.37,
+        "lead_us": 47175.327
+      },
+      {
+        "fn": 508320,
+        "token": 875670,
+        "name": "put",
+        "duration_us": 19.3,
+        "lead_us": 47222.807
+      },
+      {
+        "fn": 508671,
+        "token": 876372,
+        "name": "put",
+        "duration_us": 19.24,
+        "lead_us": 47278.896
+      },
+      {
+        "fn": 1579594,
+        "token": 854888,
+        "name": "put",
+        "duration_us": 19.12,
+        "lead_us": 47155.317
+      },
+      {
+        "fn": 508725,
+        "token": 876480,
+        "name": "put",
+        "duration_us": 18.93,
+        "lead_us": 47270.547
+      },
+      {
+        "fn": 508536,
+        "token": 876102,
+        "name": "put",
+        "duration_us": 18.75,
+        "lead_us": 47330.426
+      },
+      {
+        "fn": 508158,
+        "token": 875346,
+        "name": "put",
+        "duration_us": 18.73,
+        "lead_us": 47284.656
+      },
+      {
+        "fn": 879843,
+        "token": 1488093,
+        "name": "adopt",
+        "duration_us": 18.52,
+        "lead_us": 10327.185
+      },
+      {
+        "fn": 508239,
+        "token": 875508,
+        "name": "put",
+        "duration_us": 18.27,
+        "lead_us": 47017.258
+      },
+      {
+        "fn": 507996,
+        "token": 875022,
+        "name": "put",
+        "duration_us": 18.219,
+        "lead_us": 47403.076
+      },
+      {
+        "fn": 508779,
+        "token": 876588,
+        "name": "put",
+        "duration_us": 18.21,
+        "lead_us": 47287.326
+      },
+      {
+        "fn": 508401,
+        "token": 875832,
+        "name": "put",
+        "duration_us": 18.09,
+        "lead_us": 47254.277
+      },
+      {
+        "fn": 508077,
+        "token": 875184,
+        "name": "put",
+        "duration_us": 18.04,
+        "lead_us": 47376.736
+      },
+      {
+        "fn": 508617,
+        "token": 876264,
+        "name": "put",
+        "duration_us": 17.93,
+        "lead_us": 47232.016
+      },
+      {
+        "fn": 508455,
+        "token": 875940,
+        "name": "put",
+        "duration_us": 17.9,
+        "lead_us": 47251.427
+      },
+      {
+        "fn": 508104,
+        "token": 875238,
+        "name": "put",
+        "duration_us": 17.78,
+        "lead_us": 47215.437
+      },
+      {
+        "fn": 508833,
+        "token": 876696,
+        "name": "put",
+        "duration_us": 17.69,
+        "lead_us": 47216.577
+      },
+      {
+        "fn": 508887,
+        "token": 876804,
+        "name": "put",
+        "duration_us": 17.29,
+        "lead_us": 47227.506
+      },
+      {
+        "fn": 508590,
+        "token": 876210,
+        "name": "put",
+        "duration_us": 17.21,
+        "lead_us": 47322.176
+      },
+      {
+        "fn": 401712,
+        "token": 694827,
+        "name": "mutable",
+        "duration_us": 15.07,
+        "lead_us": 42334.427
+      },
+      {
+        "fn": 881343,
+        "token": 1490531,
+        "name": "includeDependents",
+        "duration_us": 12.89,
+        "lead_us": 9479.081
+      },
+      {
+        "fn": 877779,
+        "token": 1484387,
+        "name": "diagnosticFilename",
+        "duration_us": 12.82,
+        "lead_us": 87730.405
+      },
+      {
+        "fn": 395931,
+        "token": 685185,
+        "name": "mutable",
+        "duration_us": 10.96,
+        "lead_us": 42346.776
+      },
+      {
+        "fn": 443927,
+        "token": 765369,
+        "name": "allocateModuleDebits",
+        "duration_us": 10.57,
+        "lead_us": 87349.108
+      },
+      {
+        "fn": 879058,
+        "token": 1486625,
+        "name": "coreCodeName",
+        "duration_us": 10.02,
+        "lead_us": 10498.065
+      },
+      {
+        "fn": 420407,
+        "token": 726287,
+        "name": "rewrite",
+        "duration_us": 9.32,
+        "lead_us": 95022.439
+      },
+      {
+        "fn": 510193,
+        "token": 879235,
+        "name": "cpuMicros",
+        "duration_us": 6.65,
+        "lead_us": 78681.271
+      },
+      {
+        "fn": 877411,
+        "token": 1483761,
+        "name": "scanUnitFork",
+        "duration_us": 6.37,
+        "lead_us": 10527.254
+      },
+      {
+        "fn": 392488,
+        "token": 678694,
+        "name": "checkWords",
+        "duration_us": 6.15,
+        "lead_us": 95033.579
+      },
+      {
+        "fn": 1569273,
+        "token": 1006790,
+        "name": "copiedList",
+        "duration_us": 5.39,
+        "lead_us": 77055.201
+      },
+      {
+        "fn": 1024165,
+        "token": 1734191,
+        "name": "releaseMask",
+        "duration_us": 5.1,
+        "lead_us": 98384.849
+      },
+      {
+        "fn": 1598330,
+        "token": 24607,
+        "name": "none",
+        "duration_us": 4.26,
+        "lead_us": 11348.169
+      },
+      {
+        "fn": 877194,
+        "token": 1483331,
+        "name": "releaseResultBytes",
+        "duration_us": 4.09,
+        "lead_us": 10218.286
+      },
+      {
+        "fn": 67683,
+        "token": 125763,
+        "name": "outsideView",
+        "duration_us": 2.44,
+        "lead_us": 46055.904
+      },
+      {
+        "fn": 1559729,
+        "token": 5401,
+        "name": "min",
+        "duration_us": 1.609,
+        "lead_us": 87985.994
+      },
+      {
+        "fn": 57846,
+        "token": 109138,
+        "name": "persist_edge",
+        "duration_us": 0.12,
+        "lead_us": 87339.118
+      },
+      {
+        "fn": 57897,
+        "token": 109254,
+        "name": "persist_kill_child",
+        "duration_us": 0.12,
+        "lead_us": 46073.194
+      }
+    ],
+    "advanced": [
+      {
+        "fn": 441967,
+        "token": 761723,
+        "name": "canonical",
+        "duration_us": 886.184,
+        "lead_us": 9657.23
+      },
+      {
+        "fn": 1551430,
+        "token": 677384,
+        "name": "interfaceWith",
+        "duration_us": 690.885,
+        "lead_us": 93761.558
+      },
+      {
+        "fn": 1563928,
+        "token": 1001685,
+        "name": "projectType",
+        "duration_us": 537.507,
+        "lead_us": 76975.242
+      },
+      {
+        "fn": 417777,
+        "token": 721746,
+        "name": "clone",
+        "duration_us": 520.337,
+        "lead_us": 10524.075
+      },
+      {
+        "fn": 419707,
+        "token": 725159,
+        "name": "collect",
+        "duration_us": 366.258,
+        "lead_us": 94690.891
+      },
+      {
+        "fn": 1553007,
+        "token": 726758,
+        "name": "pdqContext",
+        "duration_us": 292.358,
+        "lead_us": 93887.587
+      },
+      {
+        "fn": 1567157,
+        "token": 1005311,
+        "name": "projectScheme",
+        "duration_us": 236.969,
+        "lead_us": 77035.881
+      },
+      {
+        "fn": 508873,
+        "token": 876777,
+        "name": "get",
+        "duration_us": 210.449,
+        "lead_us": 44468.204
+      },
+      {
+        "fn": 1562381,
+        "token": 1001007,
+        "name": "initialize",
+        "duration_us": 202.069,
+        "lead_us": 78216.624
+      },
+      {
+        "fn": 508711,
+        "token": 876453,
+        "name": "get",
+        "duration_us": 183.919,
+        "lead_us": 44437.644
+      },
+      {
+        "fn": 450718,
+        "token": 777001,
+        "name": "checkProjectToFirstDiagnosticWithWorkers",
+        "duration_us": 159.379,
+        "lead_us": 12231.284
+      },
+      {
+        "fn": 1594508,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 158.969,
+        "lead_us": 43699.499
+      },
+      {
+        "fn": 1593690,
+        "token": 777728,
+        "name": "get",
+        "duration_us": 141.979,
+        "lead_us": 43872.358
+      },
+      {
+        "fn": 1569935,
+        "token": 1007386,
+        "name": "parameterPatterns",
+        "duration_us": 141.789,
+        "lead_us": 76671.923
+      },
+      {
+        "fn": 1573240,
+        "token": 1009442,
+        "name": "projectPredicate",
+        "duration_us": 140.229,
+        "lead_us": 75878.949
+      },
+      {
+        "fn": 508090,
+        "token": 875211,
+        "name": "get",
+        "duration_us": 117.109,
+        "lead_us": 44738.892
+      },
+      {
+        "fn": 508306,
+        "token": 875643,
+        "name": "get",
+        "duration_us": 109.589,
+        "lead_us": 45379.028
+      },
+      {
+        "fn": 507969,
+        "token": 874968,
+        "name": "put",
+        "duration_us": 103.489,
+        "lead_us": 47204.427
+      },
+      {
+        "fn": 1579340,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 98.099,
+        "lead_us": 47102.488
+      },
+      {
+        "fn": 397344,
+        "token": 687543,
+        "name": "mutable",
+        "duration_us": 97.889,
+        "lead_us": 93831.558
+      },
+      {
+        "fn": 508657,
+        "token": 876345,
+        "name": "get",
+        "duration_us": 96.899,
+        "lead_us": 44720.483
+      },
+      {
+        "fn": 1579627,
+        "token": 777669,
+        "name": "put",
+        "duration_us": 95.439,
+        "lead_us": 46953.978
+      },
+      {
+        "fn": 1559778,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 95.309,
+        "lead_us": 87684.685
+      },
+      {
+        "fn": 1601714,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 95.109,
+        "lead_us": 10259.416
+      },
+      {
+        "fn": 1583995,
+        "token": 848302,
+        "name": "get",
+        "duration_us": 94.28,
+        "lead_us": 45045.44
+      },
+      {
+        "fn": 1563229,
+        "token": 1001301,
+        "name": "deinit",
+        "duration_us": 91.909,
+        "lead_us": 78253.114
+      },
+      {
+        "fn": 1596505,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 90.319,
+        "lead_us": 11639.898
+      },
+      {
+        "fn": 508549,
+        "token": 876129,
+        "name": "get",
+        "duration_us": 84.95,
+        "lead_us": 44597.153
+      },
+      {
+        "fn": 508144,
+        "token": 875319,
+        "name": "get",
+        "duration_us": 84.129,
+        "lead_us": 44522.014
+      },
+      {
+        "fn": 508576,
+        "token": 876183,
+        "name": "get",
+        "duration_us": 82.579,
+        "lead_us": 44617.853
+      },
+      {
+        "fn": 508495,
+        "token": 876021,
+        "name": "get",
+        "duration_us": 81.479,
+        "lead_us": 44756.302
+      },
+      {
+        "fn": 1580185,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 79.01,
+        "lead_us": 45781.965
+      },
+      {
+        "fn": 508414,
+        "token": 875859,
+        "name": "get",
+        "duration_us": 76.929,
+        "lead_us": 44402.004
+      },
+      {
+        "fn": 588281,
+        "token": 1008906,
+        "name": "deinit",
+        "duration_us": 76.289,
+        "lead_us": 73826.812
+      },
+      {
+        "fn": 508738,
+        "token": 876507,
+        "name": "get",
+        "duration_us": 75.459,
+        "lead_us": 44416.385
+      },
+      {
+        "fn": 508603,
+        "token": 876237,
+        "name": "get",
+        "duration_us": 74.21,
+        "lead_us": 44568.663
+      },
+      {
+        "fn": 1577175,
+        "token": 848231,
+        "name": "put",
+        "duration_us": 73.589,
+        "lead_us": 47383.146
+      },
+      {
+        "fn": 508900,
+        "token": 876831,
+        "name": "get",
+        "duration_us": 73.2,
+        "lead_us": 44588.583
+      },
+      {
+        "fn": 508117,
+        "token": 875265,
+        "name": "get",
+        "duration_us": 73.069,
+        "lead_us": 44506.664
+      },
+      {
+        "fn": 508684,
+        "token": 876399,
+        "name": "get",
+        "duration_us": 72.1,
+        "lead_us": 44455.894
+      },
+      {
+        "fn": 508009,
+        "token": 875049,
+        "name": "get",
+        "duration_us": 71.759,
+        "lead_us": 44886.032
+      },
+      {
+        "fn": 508360,
+        "token": 875751,
+        "name": "get",
+        "duration_us": 71.57,
+        "lead_us": 44737.972
+      },
+      {
+        "fn": 508441,
+        "token": 875913,
+        "name": "get",
+        "duration_us": 71.409,
+        "lead_us": 44515.234
+      },
+      {
+        "fn": 508171,
+        "token": 875373,
+        "name": "get",
+        "duration_us": 71.19,
+        "lead_us": 44428.844
+      },
+      {
+        "fn": 508765,
+        "token": 876561,
+        "name": "get",
+        "duration_us": 70.99,
+        "lead_us": 44502.303
+      },
+      {
+        "fn": 507982,
+        "token": 874995,
+        "name": "get",
+        "duration_us": 70.8,
+        "lead_us": 44472.494
+      },
+      {
+        "fn": 1596923,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 68.16,
+        "lead_us": 11556.588
+      },
+      {
+        "fn": 508792,
+        "token": 876615,
+        "name": "get",
+        "duration_us": 66.699,
+        "lead_us": 44480.734
+      },
+      {
+        "fn": 396096,
+        "token": 685467,
+        "name": "mutable",
+        "duration_us": 66.689,
+        "lead_us": 94968.46
+      },
+      {
+        "fn": 508468,
+        "token": 875967,
+        "name": "get",
+        "duration_us": 66.41,
+        "lead_us": 44496.084
+      },
+      {
+        "fn": 508063,
+        "token": 875157,
+        "name": "get",
+        "duration_us": 64.88,
+        "lead_us": 44789.552
+      },
+      {
+        "fn": 508252,
+        "token": 875535,
+        "name": "get",
+        "duration_us": 64.6,
+        "lead_us": 43735.888
+      },
+      {
+        "fn": 508522,
+        "token": 876075,
+        "name": "get",
+        "duration_us": 62.42,
+        "lead_us": 45015.06
+      },
+      {
+        "fn": 508819,
+        "token": 876669,
+        "name": "get",
+        "duration_us": 61.11,
+        "lead_us": 45368.138
+      },
+      {
+        "fn": 509062,
+        "token": 877155,
+        "name": "get",
+        "duration_us": 58.09,
+        "lead_us": 44960.531
+      },
+      {
+        "fn": 508198,
+        "token": 875427,
+        "name": "get",
+        "duration_us": 57.309,
+        "lead_us": 45324.058
+      },
+      {
+        "fn": 1597816,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 57.02,
+        "lead_us": 11374.259
+      },
+      {
+        "fn": 508846,
+        "token": 876723,
+        "name": "get",
+        "duration_us": 55.4,
+        "lead_us": 44096.676
+      },
+      {
+        "fn": 880061,
+        "token": 1488488,
+        "name": "adoptPersistent",
+        "duration_us": 54.309,
+        "lead_us": 42224.218
+      },
+      {
+        "fn": 508036,
+        "token": 875103,
+        "name": "get",
+        "duration_us": 54.21,
+        "lead_us": 45281.448
+      },
+      {
+        "fn": 508630,
+        "token": 876291,
+        "name": "get",
+        "duration_us": 53.59,
+        "lead_us": 44302.065
+      },
+      {
+        "fn": 508333,
+        "token": 875697,
+        "name": "get",
+        "duration_us": 53.559,
+        "lead_us": 44188.186
+      },
+      {
+        "fn": 508387,
+        "token": 875805,
+        "name": "get",
+        "duration_us": 52.46,
+        "lead_us": 44392.524
+      },
+      {
+        "fn": 508225,
+        "token": 875481,
+        "name": "get",
+        "duration_us": 52.14,
+        "lead_us": 45219.949
+      },
+      {
+        "fn": 508279,
+        "token": 875589,
+        "name": "get",
+        "duration_us": 51.799,
+        "lead_us": 45132.73
+      },
+      {
+        "fn": 1597398,
+        "token": 1481115,
+        "name": "publishedDiagnostic",
+        "duration_us": 49.489,
+        "lead_us": 11472.399
+      },
+      {
+        "fn": 1554867,
+        "token": 677125,
+        "name": "implementations",
+        "duration_us": 45.37,
+        "lead_us": 94114.636
+      },
+      {
+        "fn": 399216,
+        "token": 690669,
+        "name": "mutable",
+        "duration_us": 42.17,
+        "lead_us": 94095.185
+      },
+      {
+        "fn": 395271,
+        "token": 684051,
+        "name": "mutable",
+        "duration_us": 41.55,
+        "lead_us": 42341.667
+      },
+      {
+        "fn": 509130,
+        "token": 877290,
+        "name": "put",
+        "duration_us": 39.86,
+        "lead_us": 74471.958
+      },
+      {
+        "fn": 1575393,
+        "token": 1009079,
+        "name": "projectSchemeSummary",
+        "duration_us": 39.16,
+        "lead_us": 75333.972
+      },
+      {
+        "fn": 1548214,
+        "token": 128594,
+        "name": "get",
+        "duration_us": 39.01,
+        "lead_us": 98109.211
+      },
+      {
+        "fn": 399840,
+        "token": 691711,
+        "name": "mutable",
+        "duration_us": 37.27,
+        "lead_us": 93864.547
+      },
+      {
+        "fn": 510218,
+        "token": 879273,
+        "name": "selectUnitNames",
+        "duration_us": 35.809,
+        "lead_us": 85760.028
+      },
+      {
+        "fn": 406392,
+        "token": 702634,
+        "name": "mutable",
+        "duration_us": 35.69,
+        "lead_us": 93740.278
+      },
+      {
+        "fn": 402024,
+        "token": 695340,
+        "name": "mutable",
+        "duration_us": 33.3,
+        "lead_us": 93779.827
+      },
+      {
+        "fn": 881182,
+        "token": 1490273,
+        "name": "needsLiveValues",
+        "duration_us": 30.469,
+        "lead_us": 87470.837
+      },
+      {
+        "fn": 508293,
+        "token": 875616,
+        "name": "put",
+        "duration_us": 30.44,
+        "lead_us": 47519.885
+      },
+      {
+        "fn": 397968,
+        "token": 688585,
+        "name": "mutable",
+        "duration_us": 26.27,
+        "lead_us": 93892.567
+      },
+      {
+        "fn": 402648,
+        "token": 696382,
+        "name": "mutable",
+        "duration_us": 26.26,
+        "lead_us": 93693.118
+      },
+      {
+        "fn": 1581100,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 26.26,
+        "lead_us": 45705.546
+      },
+      {
+        "fn": 402336,
+        "token": 695861,
+        "name": "mutable",
+        "duration_us": 26.25,
+        "lead_us": 93715.327
+      },
+      {
+        "fn": 408888,
+        "token": 706802,
+        "name": "mutable",
+        "duration_us": 26.11,
+        "lead_us": 93536.629
+      },
+      {
+        "fn": 508509,
+        "token": 876048,
+        "name": "put",
+        "duration_us": 25.61,
+        "lead_us": 47415.255
+      },
+      {
+        "fn": 406080,
+        "token": 702113,
+        "name": "mutable",
+        "duration_us": 25.369,
+        "lead_us": 93581.479
+      },
+      {
+        "fn": 368560,
+        "token": 638838,
+        "name": "validateReuseMask",
+        "duration_us": 24.95,
+        "lead_us": 96907.288
+      },
+      {
+        "fn": 508023,
+        "token": 875076,
+        "name": "put",
+        "duration_us": 24.82,
+        "lead_us": 47482.025
+      },
+      {
+        "fn": 508212,
+        "token": 875454,
+        "name": "put",
+        "duration_us": 24.21,
+        "lead_us": 47473.745
+      },
+      {
+        "fn": 1594171,
+        "token": 791175,
+        "name": "allocate",
+        "duration_us": 23.9,
+        "lead_us": 44040.516
+      },
+      {
+        "fn": 396408,
+        "token": 685980,
+        "name": "mutable",
+        "duration_us": 23.73,
+        "lead_us": 94400.763
+      },
+      {
+        "fn": 508131,
+        "token": 875292,
+        "name": "put",
+        "duration_us": 22.85,
+        "lead_us": 47305.756
+      },
+      {
+        "fn": 402960,
+        "token": 696903,
+        "name": "mutable",
+        "duration_us": 22.43,
+        "lead_us": 93657.848
+      },
+      {
+        "fn": 508428,
+        "token": 875886,
+        "name": "put",
+        "duration_us": 22.38,
+        "lead_us": 47256.267
+      },
+      {
+        "fn": 1594410,
+        "token": 858035,
+        "name": "get",
+        "duration_us": 22.289,
+        "lead_us": 44007.547
+      },
+      {
+        "fn": 508185,
+        "token": 875400,
+        "name": "put",
+        "duration_us": 22.17,
+        "lead_us": 47504.194
+      },
+      {
+        "fn": 508644,
+        "token": 876318,
+        "name": "put",
+        "duration_us": 21.95,
+        "lead_us": 47381.775
+      },
+      {
+        "fn": 508806,
+        "token": 876642,
+        "name": "put",
+        "duration_us": 21.83,
+        "lead_us": 47516.675
+      },
+      {
+        "fn": 403272,
+        "token": 697424,
+        "name": "mutable",
+        "duration_us": 21.8,
+        "lead_us": 93624.949
+      },
+      {
+        "fn": 1581152,
+        "token": 683763,
+        "name": "alloc",
+        "duration_us": 21.48,
+        "lead_us": 45684.036
+      },
+      {
+        "fn": 400776,
+        "token": 693274,
+        "name": "mutable",
+        "duration_us": 21.33,
+        "lead_us": 93829.637
+      },
+      {
+        "fn": 508050,
+        "token": 875130,
+        "name": "put",
+        "duration_us": 21.3,
+        "lead_us": 47394.355
+      },
+      {
+        "fn": 508563,
+        "token": 876156,
+        "name": "put",
+        "duration_us": 21.22,
+        "lead_us": 47337.666
+      },
+      {
+        "fn": 1594452,
+        "token": 854941,
+        "name": "get",
+        "duration_us": 20.47,
+        "lead_us": 43972.417
+      },
+      {
+        "fn": 509049,
+        "token": 877128,
+        "name": "put",
+        "duration_us": 20.41,
+        "lead_us": 47412.796
+      },
+      {
+        "fn": 508860,
+        "token": 876750,
+        "name": "put",
+        "duration_us": 20.39,
+        "lead_us": 47237.196
+      },
+      {
+        "fn": 397656,
+        "token": 688064,
+        "name": "mutable",
+        "duration_us": 20.309,
+        "lead_us": 93870.857
+      },
+      {
+        "fn": 508347,
+        "token": 875724,
+        "name": "put",
+        "duration_us": 20.299,
+        "lead_us": 47354.206
+      },
+      {
+        "fn": 877158,
+        "token": 1483269,
+        "name": "copyResultBytes",
+        "duration_us": 20.04,
+        "lead_us": 87668.326
+      },
+      {
+        "fn": 508374,
+        "token": 875778,
+        "name": "put",
+        "duration_us": 19.99,
+        "lead_us": 47241.946
+      },
+      {
+        "fn": 508752,
+        "token": 876534,
+        "name": "put",
+        "duration_us": 19.799,
+        "lead_us": 47299.997
+      },
+      {
+        "fn": 508482,
+        "token": 875994,
+        "name": "put",
+        "duration_us": 19.77,
+        "lead_us": 47361.906
+      },
+      {
+        "fn": 508698,
+        "token": 876426,
+        "name": "put",
+        "duration_us": 19.63,
+        "lead_us": 47270.716
+      },
+      {
+        "fn": 508266,
+        "token": 875562,
+        "name": "put",
+        "duration_us": 19.39,
+        "lead_us": 47466.705
+      },
+      {
+        "fn": 1579563,
+        "token": 857982,
+        "name": "put",
+        "duration_us": 19.37,
+        "lead_us": 47175.327
+      },
+      {
+        "fn": 508320,
+        "token": 875670,
+        "name": "put",
+        "duration_us": 19.3,
+        "lead_us": 47222.807
+      },
+      {
+        "fn": 508671,
+        "token": 876372,
+        "name": "put",
+        "duration_us": 19.24,
+        "lead_us": 47278.896
+      },
+      {
+        "fn": 1579594,
+        "token": 854888,
+        "name": "put",
+        "duration_us": 19.12,
+        "lead_us": 47155.317
+      },
+      {
+        "fn": 508725,
+        "token": 876480,
+        "name": "put",
+        "duration_us": 18.93,
+        "lead_us": 47270.547
+      },
+      {
+        "fn": 508536,
+        "token": 876102,
+        "name": "put",
+        "duration_us": 18.75,
+        "lead_us": 47330.426
+      },
+      {
+        "fn": 508158,
+        "token": 875346,
+        "name": "put",
+        "duration_us": 18.73,
+        "lead_us": 47284.656
+      },
+      {
+        "fn": 508239,
+        "token": 875508,
+        "name": "put",
+        "duration_us": 18.27,
+        "lead_us": 47017.258
+      },
+      {
+        "fn": 507996,
+        "token": 875022,
+        "name": "put",
+        "duration_us": 18.219,
+        "lead_us": 47403.076
+      },
+      {
+        "fn": 508779,
+        "token": 876588,
+        "name": "put",
+        "duration_us": 18.21,
+        "lead_us": 47287.326
+      },
+      {
+        "fn": 508401,
+        "token": 875832,
+        "name": "put",
+        "duration_us": 18.09,
+        "lead_us": 47254.277
+      },
+      {
+        "fn": 508077,
+        "token": 875184,
+        "name": "put",
+        "duration_us": 18.04,
+        "lead_us": 47376.736
+      },
+      {
+        "fn": 508617,
+        "token": 876264,
+        "name": "put",
+        "duration_us": 17.93,
+        "lead_us": 47232.016
+      },
+      {
+        "fn": 508455,
+        "token": 875940,
+        "name": "put",
+        "duration_us": 17.9,
+        "lead_us": 47251.427
+      },
+      {
+        "fn": 508104,
+        "token": 875238,
+        "name": "put",
+        "duration_us": 17.78,
+        "lead_us": 47215.437
+      },
+      {
+        "fn": 508833,
+        "token": 876696,
+        "name": "put",
+        "duration_us": 17.69,
+        "lead_us": 47216.577
+      },
+      {
+        "fn": 508887,
+        "token": 876804,
+        "name": "put",
+        "duration_us": 17.29,
+        "lead_us": 47227.506
+      },
+      {
+        "fn": 508590,
+        "token": 876210,
+        "name": "put",
+        "duration_us": 17.21,
+        "lead_us": 47322.176
+      },
+      {
+        "fn": 401712,
+        "token": 694827,
+        "name": "mutable",
+        "duration_us": 15.07,
+        "lead_us": 42334.427
+      },
+      {
+        "fn": 877779,
+        "token": 1484387,
+        "name": "diagnosticFilename",
+        "duration_us": 12.82,
+        "lead_us": 87730.405
+      },
+      {
+        "fn": 395931,
+        "token": 685185,
+        "name": "mutable",
+        "duration_us": 10.96,
+        "lead_us": 42346.776
+      },
+      {
+        "fn": 443927,
+        "token": 765369,
+        "name": "allocateModuleDebits",
+        "duration_us": 10.57,
+        "lead_us": 87349.108
+      },
+      {
+        "fn": 879058,
+        "token": 1486625,
+        "name": "coreCodeName",
+        "duration_us": 10.02,
+        "lead_us": 10498.065
+      },
+      {
+        "fn": 420407,
+        "token": 726287,
+        "name": "rewrite",
+        "duration_us": 9.32,
+        "lead_us": 95022.439
+      },
+      {
+        "fn": 510193,
+        "token": 879235,
+        "name": "cpuMicros",
+        "duration_us": 6.65,
+        "lead_us": 78681.271
+      },
+      {
+        "fn": 877411,
+        "token": 1483761,
+        "name": "scanUnitFork",
+        "duration_us": 6.37,
+        "lead_us": 10527.254
+      },
+      {
+        "fn": 392488,
+        "token": 678694,
+        "name": "checkWords",
+        "duration_us": 6.15,
+        "lead_us": 95033.579
+      },
+      {
+        "fn": 1569273,
+        "token": 1006790,
+        "name": "copiedList",
+        "duration_us": 5.39,
+        "lead_us": 77055.201
+      },
+      {
+        "fn": 1024165,
+        "token": 1734191,
+        "name": "releaseMask",
+        "duration_us": 5.1,
+        "lead_us": 98384.849
+      },
+      {
+        "fn": 1598330,
+        "token": 24607,
+        "name": "none",
+        "duration_us": 4.26,
+        "lead_us": 11348.169
+      },
+      {
+        "fn": 67683,
+        "token": 125763,
+        "name": "outsideView",
+        "duration_us": 2.44,
+        "lead_us": 46055.904
+      },
+      {
+        "fn": 1559729,
+        "token": 5401,
+        "name": "min",
+        "duration_us": 1.609,
+        "lead_us": 87985.994
+      },
+      {
+        "fn": 57846,
+        "token": 109138,
+        "name": "persist_edge",
+        "duration_us": 0.12,
+        "lead_us": 87339.118
+      },
+      {
+        "fn": 57897,
+        "token": 109254,
+        "name": "persist_kill_child",
+        "duration_us": 0.12,
+        "lead_us": 46073.194
+      }
+    ]
+  }
+]
