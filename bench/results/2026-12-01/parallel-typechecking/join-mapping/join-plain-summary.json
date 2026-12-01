@@ -1,0 +1,623 @@
+{
+  "compiler": "583dd20a249a9be88016c14908ac0c1aaa93dc9a53008798f5d48dc26ff8d056",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 19,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1470.583
+    },
+    "install": {
+      "wall_ms": 1479.189,
+      "versus_ordinary": {
+        "paired_ms": -8.412,
+        "wins": 11,
+        "resampled_median_ms": [
+          -16.639,
+          36.931
+        ]
+      },
+      "join": [
+        {
+          "match_ms": 0.421,
+          "maps_ms": 0.926,
+          "tape_late_ms": -8.595,
+          "report_ms": 0.166,
+          "packet_late_ms": -0.752,
+          "total_measured_ms": 1.519
+        },
+        {
+          "match_ms": 1.007,
+          "maps_ms": 1.459,
+          "tape_late_ms": -1.683,
+          "report_ms": 0.276,
+          "packet_late_ms": 7.469,
+          "total_measured_ms": 2.751
+        },
+        {
+          "match_ms": 1.721,
+          "maps_ms": 3.281,
+          "tape_late_ms": -3.817,
+          "report_ms": 0.565,
+          "packet_late_ms": 5.335,
+          "total_measured_ms": 5.532
+        }
+      ]
+    },
+    "install-join-parallel-index-encode": {
+      "wall_ms": 1460.291,
+      "versus_ordinary": {
+        "paired_ms": -11.402,
+        "wins": 11,
+        "resampled_median_ms": [
+          -24.534,
+          22.203
+        ]
+      },
+      "versus_prior_join": {
+        "paired_ms": -35.003,
+        "wins": 13,
+        "resampled_median_ms": [
+          -59.071,
+          3.991
+        ]
+      },
+      "join": [
+        {
+          "match_ms": 0.423,
+          "maps_ms": 0.503,
+          "tape_late_ms": -9.132,
+          "report_ms": 0.168,
+          "packet_late_ms": -3.435,
+          "total_measured_ms": 1.093
+        },
+        {
+          "match_ms": 1.016,
+          "maps_ms": 0.766,
+          "tape_late_ms": -0.236,
+          "report_ms": 0.286,
+          "packet_late_ms": 6.907,
+          "total_measured_ms": 2.071
+        },
+        {
+          "match_ms": 1.735,
+          "maps_ms": 1.146,
+          "tape_late_ms": -0.564,
+          "report_ms": 0.571,
+          "packet_late_ms": 6.339,
+          "total_measured_ms": 3.488
+        }
+      ]
+    },
+    "install-join-all-index-encode": {
+      "wall_ms": 1458.067,
+      "versus_ordinary": {
+        "paired_ms": 9.414,
+        "wins": 8,
+        "resampled_median_ms": [
+          -26.09,
+          33.869
+        ]
+      },
+      "versus_prior_join": {
+        "paired_ms": -7.302,
+        "wins": 10,
+        "resampled_median_ms": [
+          -42.942,
+          32.392
+        ]
+      },
+      "join": [
+        {
+          "match_ms": 0.418,
+          "maps_ms": 0.471,
+          "tape_late_ms": -8.357,
+          "report_ms": 0.0,
+          "packet_late_ms": -2.093,
+          "total_measured_ms": 0.888
+        },
+        {
+          "match_ms": 0.606,
+          "maps_ms": 0.487,
+          "tape_late_ms": -0.569,
+          "report_ms": 0.0,
+          "packet_late_ms": 6.533,
+          "total_measured_ms": 1.189
+        },
+        {
+          "match_ms": 0.693,
+          "maps_ms": 1.032,
+          "tape_late_ms": 0.208,
+          "report_ms": 0.0,
+          "packet_late_ms": 7.086,
+          "total_measured_ms": 1.743
+        }
+      ]
+    }
+  },
+  "proof": [
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-parallel-index-encode",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-all-index-encode",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-parallel-index-encode",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-all-index-encode",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-parallel-index-encode",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-all-index-encode",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-parallel-index-encode",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-all-index-encode",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-parallel-index-encode",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-all-index-encode",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-parallel-index-encode",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-join-all-index-encode",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    }
+  ]
+}

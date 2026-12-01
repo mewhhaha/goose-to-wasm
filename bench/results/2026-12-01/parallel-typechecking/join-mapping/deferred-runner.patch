@@ -1,0 +1,61 @@
+--- join-measure.py
++++ deferred-measure.py
+@@ -55,6 +55,11 @@
+ p.add_argument('--compare-seams', action='store_true')
+ p.add_argument('--join-plan', choices=('reuse', 'parallel', 'compact', 'all'))
+ p.add_argument('--compare-joins', action='store_true')
++p.add_argument('--compare-join-index', action='store_true')
++p.add_argument('--compare-selected-joins', action='store_true')
++p.add_argument('--compare-selected-live', action='store_true')
++p.add_argument('--defer-root-adds', action='store_true')
++p.add_argument('--compare-deferred-adds', action='store_true')
+ p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
+ p.add_argument('--join-map-trace', action='store_true')
+ p.add_argument('--compare-restored-inputs', action='store_true')
+@@ -273,6 +278,8 @@
+         name = name.removesuffix('-overlap')
+         delta = args.continued_delta or name.endswith('-delta')
+         name = name.removesuffix('-delta')
++        defer_adds = args.defer_root_adds or name.endswith('-defer-adds')
++        name = name.removesuffix('-defer-adds')
+         join = args.join_plan
+         for variant in ('reuse', 'parallel', 'compact', 'all'):
+             suffix = '-join-' + variant
+@@ -486,6 +493,8 @@
+                 e['GOOSE_NATIVE_PREDICT_PREPARE_PREFIX'] = '1'
+                 if args.prediction_miss:
+                     e['GOOSE_NATIVE_PREPARE_PREDICTION_MISS'] = '1'
++            if defer_adds and triple:
++                e['GOOSE_NATIVE_DEFER_PREPARE_ROOT_ADDS'] = '1'
+             if join and triple:
+                 e['GOOSE_NATIVE_JOIN_PLAN'] = join
+             if args.join_map_trace:
+@@ -687,6 +696,8 @@
+         if restore and triple and regular != 'ordinary':
+             replica_ok = replica_ok and any(line.startswith(f'LIVE_PREP_HUGE_RESTORE {restore} '.encode())
+                                             for line in lines)
++        if defer_adds and triple and regular != 'ordinary':
++            replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_PENDING_ADDS ') for line in lines)
+         if live_inputs and regular != 'ordinary':
+             waits = [line.split()[1] for line in lines if line.startswith(b'LIVE_PREP_INPUT_WAIT ')]
+             replica_ok = replica_ok and sorted(waits) == [b'copy', b'prefix']
+@@ -729,6 +740,19 @@
+         assert args.three_checkpoints and args.compose_capture_spans and not args.join_plan
+         contenders = args.compare_join_finalists or ('reuse', 'parallel', 'compact', 'all')
+         modes.extend(f'install-join-{variant}' for variant in contenders)
++    if args.compare_selected_joins:
++        assert args.three_checkpoints and args.predict_prepare_prefix and args.compose_capture_spans
++        modes = ['ordinary', 'install', 'install-join-parallel-index-encode',
++                 'install-join-all-index-encode']
++    if args.compare_selected_live:
++        assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
++        modes = ['ordinary', 'install-join-parallel-index-encode',
++                 'install-predicted-join-parallel-index-encode']
++    if args.compare_join_index:
++        modes.append('install-join-all-index-encode')
++    if args.compare_deferred_adds:
++        assert not args.predict_prepare_prefix and args.three_checkpoints
++        modes = ['ordinary', 'install', 'install-defer-adds', 'install-predicted']
+     if args.compare_restored_inputs:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
+         modes = ['ordinary', 'install-restore-seam', 'install-predicted-restore-seam']

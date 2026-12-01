@@ -1,0 +1,58 @@
+--- restore-measure.py
++++ join-measure.py
+@@ -53,6 +53,10 @@
+ p.add_argument('--prediction-miss', action='store_true')
+ p.add_argument('--restore-prepare-pages', choices=('seam', 'full'))
+ p.add_argument('--compare-seams', action='store_true')
++p.add_argument('--join-plan', choices=('reuse', 'parallel', 'compact', 'all'))
++p.add_argument('--compare-joins', action='store_true')
++p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
++p.add_argument('--join-map-trace', action='store_true')
+ p.add_argument('--compare-restored-inputs', action='store_true')
+ p.add_argument('--deferred-prepare-prefix', action='store_true')
+ p.add_argument('--continue-prepare', action='store_true')
+@@ -269,6 +273,13 @@
+         name = name.removesuffix('-overlap')
+         delta = args.continued_delta or name.endswith('-delta')
+         name = name.removesuffix('-delta')
++        join = args.join_plan
++        for variant in ('reuse', 'parallel', 'compact', 'all'):
++            suffix = '-join-' + variant
++            if name.endswith(suffix):
++                join = variant
++                name = name.removesuffix(suffix)
++                break
+         restore = args.restore_prepare_pages
+         for variant in ('seam', 'full'):
+             suffix = '-restore-' + variant
+@@ -475,6 +486,10 @@
+                 e['GOOSE_NATIVE_PREDICT_PREPARE_PREFIX'] = '1'
+                 if args.prediction_miss:
+                     e['GOOSE_NATIVE_PREPARE_PREDICTION_MISS'] = '1'
++            if join and triple:
++                e['GOOSE_NATIVE_JOIN_PLAN'] = join
++            if args.join_map_trace:
++                e['GOOSE_NATIVE_JOIN_MAP_TRACE'] = '1'
+             if restore and triple:
+                 e['GOOSE_NATIVE_RESTORE_PREPARE_PAGES'] = restore
+             if args.compose_capture_spans:
+@@ -667,6 +682,8 @@
+             replica_ok = replica_ok and markers == (encoded_packets if jobs > 1 else 0)
+         if body_publication and regular != 'ordinary' and not args.expect_sparse_reject:
+             replica_ok = replica_ok and sum(line.startswith(b'LIVE_BODY_PUBLICATION') for line in lines) == expected_packets
++        if join in ('parallel', 'all') and triple and jobs > 1 and regular != 'ordinary':
++            replica_ok = replica_ok and sum(line.startswith(b'LIVE_JOIN_DOMAIN_WORKERS ') for line in lines) == 3
+         if restore and triple and regular != 'ordinary':
+             replica_ok = replica_ok and any(line.startswith(f'LIVE_PREP_HUGE_RESTORE {restore} '.encode())
+                                             for line in lines)
+@@ -708,6 +725,10 @@
+         print(mode, jobs, kind, index, f'{wall/1e6:.1f}', success, events, flush=True)
+ 
+     modes = ['ordinary', 'install']
++    if args.compare_joins or args.compare_join_finalists:
++        assert args.three_checkpoints and args.compose_capture_spans and not args.join_plan
++        contenders = args.compare_join_finalists or ('reuse', 'parallel', 'compact', 'all')
++        modes.extend(f'install-join-{variant}' for variant in contenders)
+     if args.compare_restored_inputs:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
+         modes = ['ordinary', 'install-restore-seam', 'install-predicted-restore-seam']
