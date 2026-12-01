@@ -1,0 +1,3650 @@
+[
+  {
+    "cut": "177",
+    "target": 226773,
+    "round": 0,
+    "stable_identities": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 20.5,
+          "groups": 185,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3282.841,
+              "lead_us": 17686.618
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1525.981,
+              "lead_us": 28194.506
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1055.204,
+              "lead_us": 32563.501
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1023.054,
+              "lead_us": 32486.551
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 950.074,
+              "lead_us": 32633.57
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 668.626,
+              "lead_us": 20065.804
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 648.066,
+              "lead_us": 28686.323
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 496.297,
+              "lead_us": 21247.326
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 420.517,
+              "lead_us": 25646.111
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 414.748,
+              "lead_us": 29083.771
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 363.858,
+              "lead_us": 30437.643
+            },
+            {
+              "node": 232984,
+              "token": 412553,
+              "duration_us": 354.508,
+              "lead_us": 29281.04
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 14.48,
+          "groups": 38,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3282.841,
+              "lead_us": 17686.618
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1993.588,
+              "lead_us": 18387.583
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1525.981,
+              "lead_us": 28194.506
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1055.204,
+              "lead_us": 32563.501
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1023.054,
+              "lead_us": 32486.551
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 950.074,
+              "lead_us": 32633.57
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 668.626,
+              "lead_us": 20065.804
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 648.066,
+              "lead_us": 28686.323
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 496.297,
+              "lead_us": 21247.326
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 420.517,
+              "lead_us": 25646.111
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 414.748,
+              "lead_us": 29083.771
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 363.858,
+              "lead_us": 30437.643
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 7.147,
+          "groups": 8,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3282.841,
+              "lead_us": 17686.618
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1993.588,
+              "lead_us": 18387.583
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1525.981,
+              "lead_us": 28194.506
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1055.204,
+              "lead_us": 32563.501
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1023.054,
+              "lead_us": 32486.551
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 950.074,
+              "lead_us": 32633.57
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 668.626,
+              "lead_us": 20065.804
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 648.066,
+              "lead_us": 28686.323
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 20.5,
+          "groups": 185,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3282.841,
+              "lead_us": 17686.618
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1525.981,
+              "lead_us": 28194.506
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1055.204,
+              "lead_us": 32563.501
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1023.054,
+              "lead_us": 32486.551
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 950.074,
+              "lead_us": 32633.57
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 668.626,
+              "lead_us": 20065.804
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 648.066,
+              "lead_us": 28686.323
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 496.297,
+              "lead_us": 21247.326
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 420.517,
+              "lead_us": 25646.111
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 414.748,
+              "lead_us": 29083.771
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 363.858,
+              "lead_us": 30437.643
+            },
+            {
+              "node": 232984,
+              "token": 412553,
+              "duration_us": 354.508,
+              "lead_us": 29281.04
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 14.48,
+          "groups": 38,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3282.841,
+              "lead_us": 17686.618
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1993.588,
+              "lead_us": 18387.583
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1525.981,
+              "lead_us": 28194.506
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1055.204,
+              "lead_us": 32563.501
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1023.054,
+              "lead_us": 32486.551
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 950.074,
+              "lead_us": 32633.57
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 668.626,
+              "lead_us": 20065.804
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 648.066,
+              "lead_us": 28686.323
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 496.297,
+              "lead_us": 21247.326
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 420.517,
+              "lead_us": 25646.111
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 414.748,
+              "lead_us": 29083.771
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 363.858,
+              "lead_us": 30437.643
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 7.147,
+          "groups": 8,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3282.841,
+              "lead_us": 17686.618
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1993.588,
+              "lead_us": 18387.583
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1525.981,
+              "lead_us": 28194.506
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1055.204,
+              "lead_us": 32563.501
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1023.054,
+              "lead_us": 32486.551
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 950.074,
+              "lead_us": 32633.57
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 668.626,
+              "lead_us": 20065.804
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 648.066,
+              "lead_us": 28686.323
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "177",
+    "target": 226773,
+    "round": 1,
+    "stable_identities": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 20.284,
+          "groups": 177,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3131.692,
+              "lead_us": 18025.985
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1561.621,
+              "lead_us": 27009.623
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1184.963,
+              "lead_us": 30797.251
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1139.943,
+              "lead_us": 31475.708
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1077.633,
+              "lead_us": 31320.049
+            },
+            {
+              "node": 1199826,
+              "token": 1060117,
+              "duration_us": 708.926,
+              "lead_us": 19618.506
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 664.476,
+              "lead_us": 20490.711
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 416.407,
+              "lead_us": 24939.055
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 415.067,
+              "lead_us": 21325.646
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 412.678,
+              "lead_us": 27793.909
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 348.958,
+              "lead_us": 28061.257
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 341.758,
+              "lead_us": 29026.941
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 13.769,
+          "groups": 38,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3131.692,
+              "lead_us": 18025.985
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1880.459,
+              "lead_us": 17642.217
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1561.621,
+              "lead_us": 27009.623
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1184.963,
+              "lead_us": 30797.251
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1139.943,
+              "lead_us": 31475.708
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1077.633,
+              "lead_us": 31320.049
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 664.476,
+              "lead_us": 20490.711
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 416.407,
+              "lead_us": 24939.055
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 415.067,
+              "lead_us": 21325.646
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 412.678,
+              "lead_us": 27793.909
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 348.958,
+              "lead_us": 28061.257
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 341.758,
+              "lead_us": 29026.941
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 7.141,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3131.692,
+              "lead_us": 18025.985
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1880.459,
+              "lead_us": 17642.217
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1561.621,
+              "lead_us": 27009.623
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1184.963,
+              "lead_us": 30797.251
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1139.943,
+              "lead_us": 31475.708
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1077.633,
+              "lead_us": 31320.049
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 664.476,
+              "lead_us": 20490.711
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 20.284,
+          "groups": 177,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3131.692,
+              "lead_us": 18025.985
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1561.621,
+              "lead_us": 27009.623
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1184.963,
+              "lead_us": 30797.251
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1139.943,
+              "lead_us": 31475.708
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1077.633,
+              "lead_us": 31320.049
+            },
+            {
+              "node": 1199826,
+              "token": 1060117,
+              "duration_us": 708.926,
+              "lead_us": 19618.506
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 664.476,
+              "lead_us": 20490.711
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 416.407,
+              "lead_us": 24939.055
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 415.067,
+              "lead_us": 21325.646
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 412.678,
+              "lead_us": 27793.909
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 348.958,
+              "lead_us": 28061.257
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 341.758,
+              "lead_us": 29026.941
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 13.769,
+          "groups": 38,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3131.692,
+              "lead_us": 18025.985
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1880.459,
+              "lead_us": 17642.217
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1561.621,
+              "lead_us": 27009.623
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1184.963,
+              "lead_us": 30797.251
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1139.943,
+              "lead_us": 31475.708
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1077.633,
+              "lead_us": 31320.049
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 664.476,
+              "lead_us": 20490.711
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 416.407,
+              "lead_us": 24939.055
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 415.067,
+              "lead_us": 21325.646
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 412.678,
+              "lead_us": 27793.909
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 348.958,
+              "lead_us": 28061.257
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 341.758,
+              "lead_us": 29026.941
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 7.141,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3131.692,
+              "lead_us": 18025.985
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 1880.459,
+              "lead_us": 17642.217
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1561.621,
+              "lead_us": 27009.623
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1184.963,
+              "lead_us": 30797.251
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1139.943,
+              "lead_us": 31475.708
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1077.633,
+              "lead_us": 31320.049
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 664.476,
+              "lead_us": 20490.711
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "177",
+    "target": 226773,
+    "round": 2,
+    "stable_identities": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 21.618,
+          "groups": 114,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 3777.488,
+              "lead_us": 61705.242
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2581.885,
+              "lead_us": 33638.285
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1939.689,
+              "lead_us": 70661.129
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1475.971,
+              "lead_us": 76046.238
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 661.537,
+              "lead_us": 31742.095
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 599.107,
+              "lead_us": 32819.959
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 566.997,
+              "lead_us": 67827.356
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 555.077,
+              "lead_us": 45533.945
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 539.497,
+              "lead_us": 71368.025
+            },
+            {
+              "node": 232984,
+              "token": 412553,
+              "duration_us": 486.037,
+              "lead_us": 35337.045
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 471.297,
+              "lead_us": 50420.887
+            },
+            {
+              "node": 258171,
+              "token": 453526,
+              "duration_us": 452.857,
+              "lead_us": 43576.897
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 16.343,
+          "groups": 42,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 3777.488,
+              "lead_us": 61705.242
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2581.885,
+              "lead_us": 33638.285
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1939.689,
+              "lead_us": 70661.129
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1475.971,
+              "lead_us": 76046.238
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 661.537,
+              "lead_us": 31742.095
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 606.887,
+              "lead_us": 19158.388
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 599.107,
+              "lead_us": 32819.959
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 566.997,
+              "lead_us": 67827.356
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 555.077,
+              "lead_us": 45533.945
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 539.497,
+              "lead_us": 71368.025
+            },
+            {
+              "node": 232984,
+              "token": 412553,
+              "duration_us": 486.037,
+              "lead_us": 35337.045
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 471.297,
+              "lead_us": 50420.887
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 8.304,
+          "groups": 10,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 3777.488,
+              "lead_us": 61705.242
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2581.885,
+              "lead_us": 33638.285
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1939.689,
+              "lead_us": 70661.129
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1475.971,
+              "lead_us": 76046.238
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 661.537,
+              "lead_us": 31742.095
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 606.887,
+              "lead_us": 19158.388
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 599.107,
+              "lead_us": 32819.959
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 566.997,
+              "lead_us": 67827.356
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 555.077,
+              "lead_us": 45533.945
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 539.497,
+              "lead_us": 71368.025
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 21.618,
+          "groups": 114,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 3777.488,
+              "lead_us": 61705.242
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2581.885,
+              "lead_us": 33638.285
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1939.689,
+              "lead_us": 70661.129
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1475.971,
+              "lead_us": 76046.238
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 661.537,
+              "lead_us": 31742.095
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 599.107,
+              "lead_us": 32819.959
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 566.997,
+              "lead_us": 67827.356
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 555.077,
+              "lead_us": 45533.945
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 539.497,
+              "lead_us": 71368.025
+            },
+            {
+              "node": 232984,
+              "token": 412553,
+              "duration_us": 486.037,
+              "lead_us": 35337.045
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 471.297,
+              "lead_us": 50420.887
+            },
+            {
+              "node": 258171,
+              "token": 453526,
+              "duration_us": 452.857,
+              "lead_us": 43576.897
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 16.343,
+          "groups": 42,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 3777.488,
+              "lead_us": 61705.242
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2581.885,
+              "lead_us": 33638.285
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1939.689,
+              "lead_us": 70661.129
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1475.971,
+              "lead_us": 76046.238
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 661.537,
+              "lead_us": 31742.095
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 606.887,
+              "lead_us": 19158.388
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 599.107,
+              "lead_us": 32819.959
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 566.997,
+              "lead_us": 67827.356
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 555.077,
+              "lead_us": 45533.945
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 539.497,
+              "lead_us": 71368.025
+            },
+            {
+              "node": 232984,
+              "token": 412553,
+              "duration_us": 486.037,
+              "lead_us": 35337.045
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 471.297,
+              "lead_us": 50420.887
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 8.304,
+          "groups": 10,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 3777.488,
+              "lead_us": 61705.242
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2581.885,
+              "lead_us": 33638.285
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1939.689,
+              "lead_us": 70661.129
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1475.971,
+              "lead_us": 76046.238
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 661.537,
+              "lead_us": 31742.095
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 606.887,
+              "lead_us": 19158.388
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 599.107,
+              "lead_us": 32819.959
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 566.997,
+              "lead_us": 67827.356
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 555.077,
+              "lead_us": 45533.945
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 539.497,
+              "lead_us": 71368.025
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "177",
+    "target": 226773,
+    "round": 0,
+    "stable_identities": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 18.613,
+          "groups": 194,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1837.409,
+              "lead_us": 25512.132
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1596.281,
+              "lead_us": 20272.342
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1229.363,
+              "lead_us": 24820.196
+            },
+            {
+              "node": 1200530,
+              "token": 1056323,
+              "duration_us": 1029.314,
+              "lead_us": 16891.912
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 934.044,
+              "lead_us": 25264.634
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 567.667,
+              "lead_us": 25868.829
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 528.457,
+              "lead_us": 26183.098
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 525.237,
+              "lead_us": 18357.573
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 422.828,
+              "lead_us": 20951.188
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 385.927,
+              "lead_us": 24570.647
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 362.818,
+              "lead_us": 21408.335
+            },
+            {
+              "node": 301035,
+              "token": 524296,
+              "duration_us": 325.109,
+              "lead_us": 18588.222
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 18.373,
+          "groups": 44,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 4225.855,
+              "lead_us": 11933.171
+            },
+            {
+              "node": 286352,
+              "token": 500400,
+              "duration_us": 2150.247,
+              "lead_us": 15815.478
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1837.409,
+              "lead_us": 25512.132
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1596.281,
+              "lead_us": 20272.342
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1229.363,
+              "lead_us": 24820.196
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 1149.773,
+              "lead_us": 15696.349
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 934.044,
+              "lead_us": 25264.634
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 575.787,
+              "lead_us": 15090.332
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 567.667,
+              "lead_us": 25868.829
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 528.457,
+              "lead_us": 26183.098
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 525.237,
+              "lead_us": 18357.573
+            },
+            {
+              "node": 284054,
+              "token": 496645,
+              "duration_us": 425.577,
+              "lead_us": 17650.308
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 12.028,
+          "groups": 11,
+          "largest": [
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 4357.755,
+              "lead_us": 13831.719
+            },
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 4225.855,
+              "lead_us": 11933.171
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1837.409,
+              "lead_us": 25512.132
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1596.281,
+              "lead_us": 20272.342
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1229.363,
+              "lead_us": 24820.196
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 1149.773,
+              "lead_us": 15696.349
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 934.044,
+              "lead_us": 25264.634
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 575.787,
+              "lead_us": 15090.332
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 567.667,
+              "lead_us": 25868.829
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 528.457,
+              "lead_us": 26183.098
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 525.237,
+              "lead_us": 18357.573
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 18.613,
+          "groups": 194,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1837.409,
+              "lead_us": 25512.132
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1596.281,
+              "lead_us": 20272.342
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1229.363,
+              "lead_us": 24820.196
+            },
+            {
+              "node": 1200530,
+              "token": 1056323,
+              "duration_us": 1029.314,
+              "lead_us": 16891.912
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 934.044,
+              "lead_us": 25264.634
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 567.667,
+              "lead_us": 25868.829
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 528.457,
+              "lead_us": 26183.098
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 525.237,
+              "lead_us": 18357.573
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 422.828,
+              "lead_us": 20951.188
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 385.927,
+              "lead_us": 24570.647
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 362.818,
+              "lead_us": 21408.335
+            },
+            {
+              "node": 301035,
+              "token": 524296,
+              "duration_us": 325.109,
+              "lead_us": 18588.222
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 18.373,
+          "groups": 44,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 4225.855,
+              "lead_us": 11933.171
+            },
+            {
+              "node": 286352,
+              "token": 500400,
+              "duration_us": 2150.247,
+              "lead_us": 15815.478
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1837.409,
+              "lead_us": 25512.132
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1596.281,
+              "lead_us": 20272.342
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1229.363,
+              "lead_us": 24820.196
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 1149.773,
+              "lead_us": 15696.349
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 934.044,
+              "lead_us": 25264.634
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 575.787,
+              "lead_us": 15090.332
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 567.667,
+              "lead_us": 25868.829
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 528.457,
+              "lead_us": 26183.098
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 525.237,
+              "lead_us": 18357.573
+            },
+            {
+              "node": 284054,
+              "token": 496645,
+              "duration_us": 425.577,
+              "lead_us": 17650.308
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 12.028,
+          "groups": 11,
+          "largest": [
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 4357.755,
+              "lead_us": 13831.719
+            },
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 4225.855,
+              "lead_us": 11933.171
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1837.409,
+              "lead_us": 25512.132
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 1596.281,
+              "lead_us": 20272.342
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1229.363,
+              "lead_us": 24820.196
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 1149.773,
+              "lead_us": 15696.349
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 934.044,
+              "lead_us": 25264.634
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 575.787,
+              "lead_us": 15090.332
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 567.667,
+              "lead_us": 25868.829
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 528.457,
+              "lead_us": 26183.098
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 525.237,
+              "lead_us": 18357.573
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "r265628",
+    "target": 226773,
+    "round": 0,
+    "stable_identities": {
+      "matched": 744,
+      "estimates": {
+        "0": {
+          "savings_ms": 2.774,
+          "groups": 10,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1090.414,
+              "lead_us": 2273.287
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1055.254,
+              "lead_us": 1917.678
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 166.629,
+              "lead_us": 3242.811
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 147.319,
+              "lead_us": 2776.664
+            },
+            {
+              "node": 604734,
+              "token": 1036422,
+              "duration_us": 104.759,
+              "lead_us": 2691.084
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 70.65,
+              "lead_us": 3312.941
+            },
+            {
+              "node": 281802,
+              "token": 492963,
+              "duration_us": 52.659,
+              "lead_us": 3344.901
+            },
+            {
+              "node": 605312,
+              "token": 1037346,
+              "duration_us": 41.76,
+              "lead_us": 2735.644
+            },
+            {
+              "node": 1144297,
+              "token": 122353,
+              "duration_us": 24.42,
+              "lead_us": 3362.57
+            },
+            {
+              "node": 278169,
+              "token": 486792,
+              "duration_us": 19.68,
+              "lead_us": 3359.85
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 2.452,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1090.414,
+              "lead_us": 2273.287
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1055.254,
+              "lead_us": 1917.678
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 433.187,
+              "lead_us": 2253.297
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 166.629,
+              "lead_us": 3242.811
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 158.879,
+              "lead_us": 2616.275
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 147.319,
+              "lead_us": 2776.664
+            },
+            {
+              "node": 1152654,
+              "token": 112650,
+              "duration_us": 100.469,
+              "lead_us": 2679.625
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 1.722,
+          "groups": 3,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1090.414,
+              "lead_us": 2273.287
+            },
+            {
+              "node": 144155,
+              "token": 251761,
+              "duration_us": 1076.084,
+              "lead_us": 1345.902
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1055.254,
+              "lead_us": 1917.678
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 744,
+      "estimates": {
+        "0": {
+          "savings_ms": 2.774,
+          "groups": 10,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1090.414,
+              "lead_us": 2273.287
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1055.254,
+              "lead_us": 1917.678
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 166.629,
+              "lead_us": 3242.811
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 147.319,
+              "lead_us": 2776.664
+            },
+            {
+              "node": 604734,
+              "token": 1036422,
+              "duration_us": 104.759,
+              "lead_us": 2691.084
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 70.65,
+              "lead_us": 3312.941
+            },
+            {
+              "node": 281802,
+              "token": 492963,
+              "duration_us": 52.659,
+              "lead_us": 3344.901
+            },
+            {
+              "node": 605312,
+              "token": 1037346,
+              "duration_us": 41.76,
+              "lead_us": 2735.644
+            },
+            {
+              "node": 1144297,
+              "token": 122353,
+              "duration_us": 24.42,
+              "lead_us": 3362.57
+            },
+            {
+              "node": 278169,
+              "token": 486792,
+              "duration_us": 19.68,
+              "lead_us": 3359.85
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 2.452,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1090.414,
+              "lead_us": 2273.287
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1055.254,
+              "lead_us": 1917.678
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 433.187,
+              "lead_us": 2253.297
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 166.629,
+              "lead_us": 3242.811
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 158.879,
+              "lead_us": 2616.275
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 147.319,
+              "lead_us": 2776.664
+            },
+            {
+              "node": 1152654,
+              "token": 112650,
+              "duration_us": 100.469,
+              "lead_us": 2679.625
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 1.722,
+          "groups": 3,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1090.414,
+              "lead_us": 2273.287
+            },
+            {
+              "node": 144155,
+              "token": 251761,
+              "duration_us": 1076.084,
+              "lead_us": 1345.902
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1055.254,
+              "lead_us": 1917.678
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "r229338",
+    "target": 226773,
+    "round": 0,
+    "stable_identities": {
+      "matched": 769,
+      "estimates": {
+        "0": {
+          "savings_ms": 1.404,
+          "groups": 28,
+          "largest": [
+            {
+              "node": 274788,
+              "token": 481226,
+              "duration_us": 251.449,
+              "lead_us": 964.394
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 174.829,
+              "lead_us": 1009.834
+            },
+            {
+              "node": 1180842,
+              "token": 112650,
+              "duration_us": 128.109,
+              "lead_us": 1517.642
+            },
+            {
+              "node": 1180314,
+              "token": 478243,
+              "duration_us": 115.97,
+              "lead_us": 1313.822
+            },
+            {
+              "node": 275036,
+              "token": 481618,
+              "duration_us": 106.409,
+              "lead_us": 1163.734
+            },
+            {
+              "node": 1144619,
+              "token": 122353,
+              "duration_us": 92.409,
+              "lead_us": 584.437
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 77.539,
+              "lead_us": 715.726
+            },
+            {
+              "node": 1181066,
+              "token": 112703,
+              "duration_us": 71.879,
+              "lead_us": 1341.153
+            },
+            {
+              "node": 1178080,
+              "token": 122353,
+              "duration_us": 67.85,
+              "lead_us": 1023.894
+            },
+            {
+              "node": 281802,
+              "token": 492963,
+              "duration_us": 52.72,
+              "lead_us": 1032.294
+            },
+            {
+              "node": 1145133,
+              "token": 726394,
+              "duration_us": 43.499,
+              "lead_us": 591.757
+            },
+            {
+              "node": 315354,
+              "token": 547960,
+              "duration_us": 32.64,
+              "lead_us": 597.246
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 1.106,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 141802,
+              "token": 247947,
+              "duration_us": 586.206,
+              "lead_us": 816.416
+            },
+            {
+              "node": 1144787,
+              "token": 726758,
+              "duration_us": 425.197,
+              "lead_us": 121.559
+            },
+            {
+              "node": 274788,
+              "token": 481226,
+              "duration_us": 251.449,
+              "lead_us": 964.394
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 174.829,
+              "lead_us": 1009.834
+            },
+            {
+              "node": 270836,
+              "token": 474571,
+              "duration_us": 146.129,
+              "lead_us": 1088.504
+            },
+            {
+              "node": 1180314,
+              "token": 478243,
+              "duration_us": 115.97,
+              "lead_us": 1313.822
+            },
+            {
+              "node": 275036,
+              "token": 481618,
+              "duration_us": 106.409,
+              "lead_us": 1163.734
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 0.593,
+          "groups": 3,
+          "largest": [
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 868.065,
+              "lead_us": 536.017
+            },
+            {
+              "node": 303097,
+              "token": 527653,
+              "duration_us": 705.586,
+              "lead_us": 441.757
+            },
+            {
+              "node": 304384,
+              "token": 529679,
+              "duration_us": 518.897,
+              "lead_us": 626.816
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 769,
+      "estimates": {
+        "0": {
+          "savings_ms": 1.404,
+          "groups": 28,
+          "largest": [
+            {
+              "node": 274788,
+              "token": 481226,
+              "duration_us": 251.449,
+              "lead_us": 964.394
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 174.829,
+              "lead_us": 1009.834
+            },
+            {
+              "node": 1180842,
+              "token": 112650,
+              "duration_us": 128.109,
+              "lead_us": 1517.642
+            },
+            {
+              "node": 1180314,
+              "token": 478243,
+              "duration_us": 115.97,
+              "lead_us": 1313.822
+            },
+            {
+              "node": 275036,
+              "token": 481618,
+              "duration_us": 106.409,
+              "lead_us": 1163.734
+            },
+            {
+              "node": 1144619,
+              "token": 122353,
+              "duration_us": 92.409,
+              "lead_us": 584.437
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 77.539,
+              "lead_us": 715.726
+            },
+            {
+              "node": 1181066,
+              "token": 112703,
+              "duration_us": 71.879,
+              "lead_us": 1341.153
+            },
+            {
+              "node": 1178080,
+              "token": 122353,
+              "duration_us": 67.85,
+              "lead_us": 1023.894
+            },
+            {
+              "node": 281802,
+              "token": 492963,
+              "duration_us": 52.72,
+              "lead_us": 1032.294
+            },
+            {
+              "node": 1145133,
+              "token": 726394,
+              "duration_us": 43.499,
+              "lead_us": 591.757
+            },
+            {
+              "node": 315354,
+              "token": 547960,
+              "duration_us": 32.64,
+              "lead_us": 597.246
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 1.106,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 141802,
+              "token": 247947,
+              "duration_us": 586.206,
+              "lead_us": 816.416
+            },
+            {
+              "node": 1144787,
+              "token": 726758,
+              "duration_us": 425.197,
+              "lead_us": 121.559
+            },
+            {
+              "node": 274788,
+              "token": 481226,
+              "duration_us": 251.449,
+              "lead_us": 964.394
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 174.829,
+              "lead_us": 1009.834
+            },
+            {
+              "node": 270836,
+              "token": 474571,
+              "duration_us": 146.129,
+              "lead_us": 1088.504
+            },
+            {
+              "node": 1180314,
+              "token": 478243,
+              "duration_us": 115.97,
+              "lead_us": 1313.822
+            },
+            {
+              "node": 275036,
+              "token": 481618,
+              "duration_us": 106.409,
+              "lead_us": 1163.734
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 0.593,
+          "groups": 3,
+          "largest": [
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 868.065,
+              "lead_us": 536.017
+            },
+            {
+              "node": 303097,
+              "token": 527653,
+              "duration_us": 705.586,
+              "lead_us": 441.757
+            },
+            {
+              "node": 304384,
+              "token": 529679,
+              "duration_us": 518.897,
+              "lead_us": 626.816
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "177",
+    "target": 226773,
+    "round": 1,
+    "stable_identities": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 20.742,
+          "groups": 160,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3252.391,
+              "lead_us": 17646.417
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2664.934,
+              "lead_us": 23350.595
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1346.982,
+              "lead_us": 27109.783
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1191.433,
+              "lead_us": 27451.331
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1081.534,
+              "lead_us": 27003.433
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 497.687,
+              "lead_us": 25542.392
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 479.887,
+              "lead_us": 23154.915
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 476.677,
+              "lead_us": 20578.83
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 396.617,
+              "lead_us": 25546.612
+            },
+            {
+              "node": 234508,
+              "token": 415100,
+              "duration_us": 388.768,
+              "lead_us": 25688.91
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 380.938,
+              "lead_us": 25135.164
+            },
+            {
+              "node": 301035,
+              "token": 524296,
+              "duration_us": 376.387,
+              "lead_us": 23387.764
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 16.296,
+          "groups": 38,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3252.391,
+              "lead_us": 17646.417
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2664.934,
+              "lead_us": 23350.595
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 2022.319,
+              "lead_us": 18087.335
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1346.982,
+              "lead_us": 27109.783
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1191.433,
+              "lead_us": 27451.331
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1081.534,
+              "lead_us": 27003.433
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 662.886,
+              "lead_us": 19877.204
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 497.687,
+              "lead_us": 25542.392
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 479.887,
+              "lead_us": 23154.915
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 476.677,
+              "lead_us": 20578.83
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 396.617,
+              "lead_us": 25546.612
+            },
+            {
+              "node": 234508,
+              "token": 415100,
+              "duration_us": 388.768,
+              "lead_us": 25688.91
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 8.722,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3252.391,
+              "lead_us": 17646.417
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2664.934,
+              "lead_us": 23350.595
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 2022.319,
+              "lead_us": 18087.335
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1346.982,
+              "lead_us": 27109.783
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1191.433,
+              "lead_us": 27451.331
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1081.534,
+              "lead_us": 27003.433
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 662.886,
+              "lead_us": 19877.204
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 683,
+      "estimates": {
+        "0": {
+          "savings_ms": 20.742,
+          "groups": 160,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3252.391,
+              "lead_us": 17646.417
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2664.934,
+              "lead_us": 23350.595
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1346.982,
+              "lead_us": 27109.783
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1191.433,
+              "lead_us": 27451.331
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1081.534,
+              "lead_us": 27003.433
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 497.687,
+              "lead_us": 25542.392
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 479.887,
+              "lead_us": 23154.915
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 476.677,
+              "lead_us": 20578.83
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 396.617,
+              "lead_us": 25546.612
+            },
+            {
+              "node": 234508,
+              "token": 415100,
+              "duration_us": 388.768,
+              "lead_us": 25688.91
+            },
+            {
+              "node": 257055,
+              "token": 451653,
+              "duration_us": 380.938,
+              "lead_us": 25135.164
+            },
+            {
+              "node": 301035,
+              "token": 524296,
+              "duration_us": 376.387,
+              "lead_us": 23387.764
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 16.296,
+          "groups": 38,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3252.391,
+              "lead_us": 17646.417
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2664.934,
+              "lead_us": 23350.595
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 2022.319,
+              "lead_us": 18087.335
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1346.982,
+              "lead_us": 27109.783
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1191.433,
+              "lead_us": 27451.331
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1081.534,
+              "lead_us": 27003.433
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 662.886,
+              "lead_us": 19877.204
+            },
+            {
+              "node": 243403,
+              "token": 429849,
+              "duration_us": 497.687,
+              "lead_us": 25542.392
+            },
+            {
+              "node": 296081,
+              "token": 516276,
+              "duration_us": 479.887,
+              "lead_us": 23154.915
+            },
+            {
+              "node": 1179828,
+              "token": 482106,
+              "duration_us": 476.677,
+              "lead_us": 20578.83
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 396.617,
+              "lead_us": 25546.612
+            },
+            {
+              "node": 234508,
+              "token": 415100,
+              "duration_us": 388.768,
+              "lead_us": 25688.91
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 8.722,
+          "groups": 7,
+          "largest": [
+            {
+              "node": 244625,
+              "token": 431787,
+              "duration_us": 3252.391,
+              "lead_us": 17646.417
+            },
+            {
+              "node": 294074,
+              "token": 513093,
+              "duration_us": 2664.934,
+              "lead_us": 23350.595
+            },
+            {
+              "node": 286275,
+              "token": 500272,
+              "duration_us": 2022.319,
+              "lead_us": 18087.335
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1346.982,
+              "lead_us": 27109.783
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 1191.433,
+              "lead_us": 27451.331
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1081.534,
+              "lead_us": 27003.433
+            },
+            {
+              "node": 282593,
+              "token": 494271,
+              "duration_us": 662.886,
+              "lead_us": 19877.204
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "r265628",
+    "target": 226773,
+    "round": 1,
+    "stable_identities": {
+      "matched": 744,
+      "estimates": {
+        "0": {
+          "savings_ms": 3.355,
+          "groups": 20,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1176.814,
+              "lead_us": 2736.054
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 966.434,
+              "lead_us": 2603.485
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 319.038,
+              "lead_us": 3117.032
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 214.879,
+              "lead_us": 3515.46
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 155.649,
+              "lead_us": 3334.83
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 143.11,
+              "lead_us": 3400.92
+            },
+            {
+              "node": 1152654,
+              "token": 112650,
+              "duration_us": 110.989,
+              "lead_us": 3456.28
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 77.0,
+              "lead_us": 3679.098
+            },
+            {
+              "node": 281802,
+              "token": 492963,
+              "duration_us": 76.67,
+              "lead_us": 3680.818
+            },
+            {
+              "node": 1144297,
+              "token": 122353,
+              "duration_us": 27.999,
+              "lead_us": 3740.419
+            },
+            {
+              "node": 278169,
+              "token": 486792,
+              "duration_us": 22.819,
+              "lead_us": 3726.719
+            },
+            {
+              "node": 312311,
+              "token": 542913,
+              "duration_us": 20.28,
+              "lead_us": 3380.73
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 2.633,
+          "groups": 10,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1176.814,
+              "lead_us": 2736.054
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 966.434,
+              "lead_us": 2603.485
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 319.038,
+              "lead_us": 3117.032
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 293.759,
+              "lead_us": 2783.074
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 214.879,
+              "lead_us": 3515.46
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 155.649,
+              "lead_us": 3334.83
+            },
+            {
+              "node": 255563,
+              "token": 449237,
+              "duration_us": 149.489,
+              "lead_us": 2643.695
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 143.11,
+              "lead_us": 3400.92
+            },
+            {
+              "node": 1152654,
+              "token": 112650,
+              "duration_us": 110.989,
+              "lead_us": 3456.28
+            },
+            {
+              "node": 242901,
+              "token": 429015,
+              "duration_us": 103.1,
+              "lead_us": 3205.921
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 1.711,
+          "groups": 3,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1176.814,
+              "lead_us": 2736.054
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1068.244,
+              "lead_us": 1780.799
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 966.434,
+              "lead_us": 2603.485
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 744,
+      "estimates": {
+        "0": {
+          "savings_ms": 3.355,
+          "groups": 20,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1176.814,
+              "lead_us": 2736.054
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 966.434,
+              "lead_us": 2603.485
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 319.038,
+              "lead_us": 3117.032
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 214.879,
+              "lead_us": 3515.46
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 155.649,
+              "lead_us": 3334.83
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 143.11,
+              "lead_us": 3400.92
+            },
+            {
+              "node": 1152654,
+              "token": 112650,
+              "duration_us": 110.989,
+              "lead_us": 3456.28
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 77.0,
+              "lead_us": 3679.098
+            },
+            {
+              "node": 281802,
+              "token": 492963,
+              "duration_us": 76.67,
+              "lead_us": 3680.818
+            },
+            {
+              "node": 1144297,
+              "token": 122353,
+              "duration_us": 27.999,
+              "lead_us": 3740.419
+            },
+            {
+              "node": 278169,
+              "token": 486792,
+              "duration_us": 22.819,
+              "lead_us": 3726.719
+            },
+            {
+              "node": 312311,
+              "token": 542913,
+              "duration_us": 20.28,
+              "lead_us": 3380.73
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 2.633,
+          "groups": 10,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1176.814,
+              "lead_us": 2736.054
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 966.434,
+              "lead_us": 2603.485
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 319.038,
+              "lead_us": 3117.032
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 293.759,
+              "lead_us": 2783.074
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 214.879,
+              "lead_us": 3515.46
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 155.649,
+              "lead_us": 3334.83
+            },
+            {
+              "node": 255563,
+              "token": 449237,
+              "duration_us": 149.489,
+              "lead_us": 2643.695
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 143.11,
+              "lead_us": 3400.92
+            },
+            {
+              "node": 1152654,
+              "token": 112650,
+              "duration_us": 110.989,
+              "lead_us": 3456.28
+            },
+            {
+              "node": 242901,
+              "token": 429015,
+              "duration_us": 103.1,
+              "lead_us": 3205.921
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 1.711,
+          "groups": 3,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1176.814,
+              "lead_us": 2736.054
+            },
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1068.244,
+              "lead_us": 1780.799
+            },
+            {
+              "node": 315608,
+              "token": 548394,
+              "duration_us": 966.434,
+              "lead_us": 2603.485
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  },
+  {
+    "cut": "r229338",
+    "target": 226773,
+    "round": 1,
+    "stable_identities": {
+      "matched": 769,
+      "estimates": {
+        "0": {
+          "savings_ms": 5.134,
+          "groups": 61,
+          "largest": [
+            {
+              "node": 1148475,
+              "token": 243887,
+              "duration_us": 1289.703,
+              "lead_us": 1989.048
+            },
+            {
+              "node": 315072,
+              "token": 547480,
+              "duration_us": 1023.415,
+              "lead_us": 936.074
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 537.697,
+              "lead_us": 4216.606
+            },
+            {
+              "node": 1146582,
+              "token": 726758,
+              "duration_us": 408.728,
+              "lead_us": 1641.291
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 203.099,
+              "lead_us": 1708.12
+            },
+            {
+              "node": 242901,
+              "token": 429015,
+              "duration_us": 194.509,
+              "lead_us": 3812.618
+            },
+            {
+              "node": 313444,
+              "token": 544808,
+              "duration_us": 128.109,
+              "lead_us": 3995.017
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 95.459,
+              "lead_us": 1659.47
+            },
+            {
+              "node": 1153716,
+              "token": 122631,
+              "duration_us": 85.98,
+              "lead_us": 3522.769
+            },
+            {
+              "node": 227121,
+              "token": 402780,
+              "duration_us": 83.16,
+              "lead_us": 4035.706
+            },
+            {
+              "node": 231930,
+              "token": 410721,
+              "duration_us": 79.89,
+              "lead_us": 3870.347
+            },
+            {
+              "node": 1152237,
+              "token": 122353,
+              "duration_us": 73.919,
+              "lead_us": 3306.711
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 5.036,
+          "groups": 18,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1660.87,
+              "lead_us": 399.638
+            },
+            {
+              "node": 1148475,
+              "token": 243887,
+              "duration_us": 1289.703,
+              "lead_us": 1989.048
+            },
+            {
+              "node": 1158498,
+              "token": 112794,
+              "duration_us": 598.046,
+              "lead_us": 3909.938
+            },
+            {
+              "node": 287461,
+              "token": 502208,
+              "duration_us": 475.897,
+              "lead_us": 4267.655
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 357.618,
+              "lead_us": 3055.802
+            },
+            {
+              "node": 190489,
+              "token": 342075,
+              "duration_us": 301.268,
+              "lead_us": 4835.492
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 273.569,
+              "lead_us": 3058.152
+            },
+            {
+              "node": 307816,
+              "token": 535517,
+              "duration_us": 273.558,
+              "lead_us": 3814.058
+            },
+            {
+              "node": 291682,
+              "token": 509198,
+              "duration_us": 270.499,
+              "lead_us": 4797.662
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 203.099,
+              "lead_us": 1708.12
+            },
+            {
+              "node": 242901,
+              "token": 429015,
+              "duration_us": 194.509,
+              "lead_us": 3812.618
+            },
+            {
+              "node": 316633,
+              "token": 550026,
+              "duration_us": 171.859,
+              "lead_us": 3451.91
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 4.336,
+          "groups": 11,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1926.439,
+              "lead_us": 2010.788
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1660.87,
+              "lead_us": 399.638
+            },
+            {
+              "node": 1148475,
+              "token": 243887,
+              "duration_us": 1289.703,
+              "lead_us": 1989.048
+            },
+            {
+              "node": 285998,
+              "token": 499758,
+              "duration_us": 869.255,
+              "lead_us": 3641.439
+            },
+            {
+              "node": 289305,
+              "token": 505291,
+              "duration_us": 828.135,
+              "lead_us": 4209.865
+            },
+            {
+              "node": 205391,
+              "token": 367105,
+              "duration_us": 606.876,
+              "lead_us": 4290.766
+            },
+            {
+              "node": 142585,
+              "token": 249212,
+              "duration_us": 589.217,
+              "lead_us": 4349.454
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 537.697,
+              "lead_us": 4216.606
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 512.737,
+              "lead_us": 3000.982
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 509.567,
+              "lead_us": 4499.334
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 505.087,
+              "lead_us": 3470.16
+            }
+          ]
+        }
+      }
+    },
+    "with_source_tokens": {
+      "matched": 769,
+      "estimates": {
+        "0": {
+          "savings_ms": 5.134,
+          "groups": 61,
+          "largest": [
+            {
+              "node": 1148475,
+              "token": 243887,
+              "duration_us": 1289.703,
+              "lead_us": 1989.048
+            },
+            {
+              "node": 315072,
+              "token": 547480,
+              "duration_us": 1023.415,
+              "lead_us": 936.074
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 537.697,
+              "lead_us": 4216.606
+            },
+            {
+              "node": 1146582,
+              "token": 726758,
+              "duration_us": 408.728,
+              "lead_us": 1641.291
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 203.099,
+              "lead_us": 1708.12
+            },
+            {
+              "node": 242901,
+              "token": 429015,
+              "duration_us": 194.509,
+              "lead_us": 3812.618
+            },
+            {
+              "node": 313444,
+              "token": 544808,
+              "duration_us": 128.109,
+              "lead_us": 3995.017
+            },
+            {
+              "node": 314210,
+              "token": 546082,
+              "duration_us": 95.459,
+              "lead_us": 1659.47
+            },
+            {
+              "node": 1153716,
+              "token": 122631,
+              "duration_us": 85.98,
+              "lead_us": 3522.769
+            },
+            {
+              "node": 227121,
+              "token": 402780,
+              "duration_us": 83.16,
+              "lead_us": 4035.706
+            },
+            {
+              "node": 231930,
+              "token": 410721,
+              "duration_us": 79.89,
+              "lead_us": 3870.347
+            },
+            {
+              "node": 1152237,
+              "token": 122353,
+              "duration_us": 73.919,
+              "lead_us": 3306.711
+            }
+          ]
+        },
+        "100000": {
+          "savings_ms": 5.036,
+          "groups": 18,
+          "largest": [
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1660.87,
+              "lead_us": 399.638
+            },
+            {
+              "node": 1148475,
+              "token": 243887,
+              "duration_us": 1289.703,
+              "lead_us": 1989.048
+            },
+            {
+              "node": 1158498,
+              "token": 112794,
+              "duration_us": 598.046,
+              "lead_us": 3909.938
+            },
+            {
+              "node": 287461,
+              "token": 502208,
+              "duration_us": 475.897,
+              "lead_us": 4267.655
+            },
+            {
+              "node": 312469,
+              "token": 543197,
+              "duration_us": 357.618,
+              "lead_us": 3055.802
+            },
+            {
+              "node": 190489,
+              "token": 342075,
+              "duration_us": 301.268,
+              "lead_us": 4835.492
+            },
+            {
+              "node": 1151200,
+              "token": 112650,
+              "duration_us": 273.569,
+              "lead_us": 3058.152
+            },
+            {
+              "node": 307816,
+              "token": 535517,
+              "duration_us": 273.558,
+              "lead_us": 3814.058
+            },
+            {
+              "node": 291682,
+              "token": 509198,
+              "duration_us": 270.499,
+              "lead_us": 4797.662
+            },
+            {
+              "node": 270243,
+              "token": 473617,
+              "duration_us": 203.099,
+              "lead_us": 1708.12
+            },
+            {
+              "node": 242901,
+              "token": 429015,
+              "duration_us": 194.509,
+              "lead_us": 3812.618
+            },
+            {
+              "node": 316633,
+              "token": 550026,
+              "duration_us": 171.859,
+              "lead_us": 3451.91
+            }
+          ]
+        },
+        "500000": {
+          "savings_ms": 4.336,
+          "groups": 11,
+          "largest": [
+            {
+              "node": 254267,
+              "token": 447117,
+              "duration_us": 1926.439,
+              "lead_us": 2010.788
+            },
+            {
+              "node": 314513,
+              "token": 546585,
+              "duration_us": 1660.87,
+              "lead_us": 399.638
+            },
+            {
+              "node": 1148475,
+              "token": 243887,
+              "duration_us": 1289.703,
+              "lead_us": 1989.048
+            },
+            {
+              "node": 285998,
+              "token": 499758,
+              "duration_us": 869.255,
+              "lead_us": 3641.439
+            },
+            {
+              "node": 289305,
+              "token": 505291,
+              "duration_us": 828.135,
+              "lead_us": 4209.865
+            },
+            {
+              "node": 205391,
+              "token": 367105,
+              "duration_us": 606.876,
+              "lead_us": 4290.766
+            },
+            {
+              "node": 142585,
+              "token": 249212,
+              "duration_us": 589.217,
+              "lead_us": 4349.454
+            },
+            {
+              "node": 287427,
+              "token": 502145,
+              "duration_us": 537.697,
+              "lead_us": 4216.606
+            },
+            {
+              "node": 605708,
+              "token": 1037986,
+              "duration_us": 512.737,
+              "lead_us": 3000.982
+            },
+            {
+              "node": 239524,
+              "token": 423365,
+              "duration_us": 509.567,
+              "lead_us": 4499.334
+            },
+            {
+              "node": 253484,
+              "token": 445845,
+              "duration_us": 505.087,
+              "lead_us": 3470.16
+            }
+          ]
+        }
+      }
+    },
+    "ordered_bodies": 1038
+  }
+]

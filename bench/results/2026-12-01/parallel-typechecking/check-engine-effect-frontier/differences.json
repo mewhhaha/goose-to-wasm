@@ -1,0 +1,2600 @@
+{
+  "244625": {
+    "read_key_counts": [
+      762,
+      762
+    ],
+    "mismatches": [
+      {
+        "ordered": {
+          "ns": 133659279674475,
+          "fn": 303219,
+          "call": 303319,
+          "token": 528001,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 89,
+          "mask": 65535,
+          "name": "letStatementBody",
+          "callee_name": "annotation"
+        },
+        "worker": {
+          "ns": 133659256682035,
+          "fn": 303219,
+          "call": 303319,
+          "token": 528001,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 77,
+          "mask": 3840,
+          "name": "letStatementBody",
+          "callee_name": "annotation"
+        },
+        "ordered_only": [
+          [
+            5034,
+            0
+          ],
+          [
+            5034,
+            2
+          ],
+          [
+            5073,
+            0
+          ],
+          [
+            5073,
+            2
+          ],
+          [
+            5074,
+            0
+          ],
+          [
+            5074,
+            2
+          ],
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659280244131,
+          "fn": 303219,
+          "call": 303748,
+          "token": 528660,
+          "callee": 260159,
+          "callee_token": 456883,
+          "checked": true,
+          "count": 105,
+          "mask": 255,
+          "name": "letStatementBody",
+          "callee_name": "pattern"
+        },
+        "worker": {
+          "ns": 133659257241532,
+          "fn": 303219,
+          "call": 303748,
+          "token": 528660,
+          "callee": 260159,
+          "callee_token": 456883,
+          "checked": true,
+          "count": 109,
+          "mask": 4095,
+          "name": "letStatementBody",
+          "callee_name": "pattern"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659280319741,
+          "fn": 303097,
+          "call": 303170,
+          "token": 527758,
+          "callee": 303219,
+          "callee_token": 527845,
+          "checked": true,
+          "count": 117,
+          "mask": 65535,
+          "name": "letStatement",
+          "callee_name": "letStatementBody"
+        },
+        "worker": {
+          "ns": 133659257308601,
+          "fn": 303097,
+          "call": 303170,
+          "token": 527758,
+          "callee": 303219,
+          "callee_token": 527845,
+          "checked": true,
+          "count": 113,
+          "mask": 4095,
+          "name": "letStatement",
+          "callee_name": "letStatementBody"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659280364241,
+          "fn": 305802,
+          "call": 305824,
+          "token": 532139,
+          "callee": 303097,
+          "callee_token": 527653,
+          "checked": true,
+          "count": 117,
+          "mask": 65535,
+          "name": "statement",
+          "callee_name": "letStatement"
+        },
+        "worker": {
+          "ns": 133659257376721,
+          "fn": 305802,
+          "call": 305824,
+          "token": 532139,
+          "callee": 303097,
+          "callee_token": 527653,
+          "checked": true,
+          "count": 113,
+          "mask": 4095,
+          "name": "statement",
+          "callee_name": "letStatement"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659281155676,
+          "fn": 305083,
+          "call": 305134,
+          "token": 530914,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 89,
+          "mask": 65535,
+          "name": "useStatement",
+          "callee_name": "annotation"
+        },
+        "worker": {
+          "ns": 133659258130757,
+          "fn": 305083,
+          "call": 305134,
+          "token": 530914,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 77,
+          "mask": 3840,
+          "name": "useStatement",
+          "callee_name": "annotation"
+        },
+        "ordered_only": [
+          [
+            5034,
+            0
+          ],
+          [
+            5034,
+            2
+          ],
+          [
+            5073,
+            0
+          ],
+          [
+            5073,
+            2
+          ],
+          [
+            5074,
+            0
+          ],
+          [
+            5074,
+            2
+          ],
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659281202956,
+          "fn": 305802,
+          "call": 305861,
+          "token": 532203,
+          "callee": 305083,
+          "callee_token": 530838,
+          "checked": true,
+          "count": 89,
+          "mask": 65535,
+          "name": "statement",
+          "callee_name": "useStatement"
+        },
+        "worker": {
+          "ns": 133659258174886,
+          "fn": 305802,
+          "call": 305861,
+          "token": 532203,
+          "callee": 305083,
+          "callee_token": 530838,
+          "checked": true,
+          "count": 77,
+          "mask": 3840,
+          "name": "statement",
+          "callee_name": "useStatement"
+        },
+        "ordered_only": [
+          [
+            5034,
+            0
+          ],
+          [
+            5034,
+            2
+          ],
+          [
+            5073,
+            0
+          ],
+          [
+            5073,
+            2
+          ],
+          [
+            5074,
+            0
+          ],
+          [
+            5074,
+            2
+          ],
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659281948842,
+          "fn": 307071,
+          "call": 307244,
+          "token": 534519,
+          "callee": 260159,
+          "callee_token": 456883,
+          "checked": true,
+          "count": 105,
+          "mask": 255,
+          "name": "loopStatementBody",
+          "callee_name": "pattern"
+        },
+        "worker": {
+          "ns": 133659258980742,
+          "fn": 307071,
+          "call": 307244,
+          "token": 534519,
+          "callee": 260159,
+          "callee_token": 456883,
+          "checked": true,
+          "count": 109,
+          "mask": 4095,
+          "name": "loopStatementBody",
+          "callee_name": "pattern"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659282044481,
+          "fn": 306717,
+          "call": 307038,
+          "token": 534152,
+          "callee": 307071,
+          "callee_token": 534226,
+          "checked": true,
+          "count": 118,
+          "mask": 255,
+          "name": "loopStatementDispatch",
+          "callee_name": "loopStatementBody"
+        },
+        "worker": {
+          "ns": 133659259082161,
+          "fn": 306717,
+          "call": 307038,
+          "token": 534152,
+          "callee": 307071,
+          "callee_token": 534226,
+          "checked": true,
+          "count": 122,
+          "mask": 4095,
+          "name": "loopStatementDispatch",
+          "callee_name": "loopStatementBody"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659282079961,
+          "fn": 306667,
+          "call": 306708,
+          "token": 533612,
+          "callee": 306717,
+          "callee_token": 533635,
+          "checked": true,
+          "count": 115,
+          "mask": 255,
+          "name": "loopStatement",
+          "callee_name": "loopStatementDispatch"
+        },
+        "worker": {
+          "ns": 133659259120481,
+          "fn": 306667,
+          "call": 306708,
+          "token": 533612,
+          "callee": 306717,
+          "callee_token": 533635,
+          "checked": true,
+          "count": 119,
+          "mask": 4095,
+          "name": "loopStatement",
+          "callee_name": "loopStatementDispatch"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659282115761,
+          "fn": 305802,
+          "call": 305872,
+          "token": 532226,
+          "callee": 306667,
+          "callee_token": 533551,
+          "checked": true,
+          "count": 115,
+          "mask": 255,
+          "name": "statement",
+          "callee_name": "loopStatement"
+        },
+        "worker": {
+          "ns": 133659259135001,
+          "fn": 305802,
+          "call": 305872,
+          "token": 532226,
+          "callee": 306667,
+          "callee_token": 533551,
+          "checked": true,
+          "count": 119,
+          "mask": 4095,
+          "name": "statement",
+          "callee_name": "loopStatement"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659282275060,
+          "fn": 310149,
+          "call": 310193,
+          "token": 539496,
+          "callee": 260159,
+          "callee_token": 456883,
+          "checked": true,
+          "count": 105,
+          "mask": 255,
+          "name": "conditionalBody",
+          "callee_name": "pattern"
+        },
+        "worker": {
+          "ns": 133659259291780,
+          "fn": 310149,
+          "call": 310193,
+          "token": 539496,
+          "callee": 260159,
+          "callee_token": 456883,
+          "checked": true,
+          "count": 109,
+          "mask": 4095,
+          "name": "conditionalBody",
+          "callee_name": "pattern"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659282366329,
+          "fn": 309951,
+          "call": 310114,
+          "token": 539351,
+          "callee": 310149,
+          "callee_token": 539425,
+          "checked": true,
+          "count": 107,
+          "mask": 255,
+          "name": "conditional",
+          "callee_name": "conditionalBody"
+        },
+        "worker": {
+          "ns": 133659259387480,
+          "fn": 309951,
+          "call": 310114,
+          "token": 539351,
+          "callee": 310149,
+          "callee_token": 539425,
+          "checked": true,
+          "count": 111,
+          "mask": 4095,
+          "name": "conditional",
+          "callee_name": "conditionalBody"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659282380919,
+          "fn": 305802,
+          "call": 305901,
+          "token": 532279,
+          "callee": 309951,
+          "callee_token": 539108,
+          "checked": true,
+          "count": 107,
+          "mask": 255,
+          "name": "statement",
+          "callee_name": "conditional"
+        },
+        "worker": {
+          "ns": 133659259402179,
+          "fn": 305802,
+          "call": 305901,
+          "token": 532279,
+          "callee": 309951,
+          "callee_token": 539108,
+          "checked": true,
+          "count": 111,
+          "mask": 4095,
+          "name": "statement",
+          "callee_name": "conditional"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659282971976,
+          "fn": 305238,
+          "call": 305286,
+          "token": 531178,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 89,
+          "mask": 65535,
+          "name": "comptimeForStatement",
+          "callee_name": "annotation"
+        },
+        "worker": {
+          "ns": 133659260053286,
+          "fn": 305238,
+          "call": 305286,
+          "token": 531178,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 77,
+          "mask": 3840,
+          "name": "comptimeForStatement",
+          "callee_name": "annotation"
+        },
+        "ordered_only": [
+          [
+            5034,
+            0
+          ],
+          [
+            5034,
+            2
+          ],
+          [
+            5073,
+            0
+          ],
+          [
+            5073,
+            2
+          ],
+          [
+            5074,
+            0
+          ],
+          [
+            5074,
+            2
+          ],
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659283173895,
+          "fn": 305802,
+          "call": 305919,
+          "token": 532309,
+          "callee": 305238,
+          "callee_token": 531107,
+          "checked": true,
+          "count": 102,
+          "mask": 65535,
+          "name": "statement",
+          "callee_name": "comptimeForStatement"
+        },
+        "worker": {
+          "ns": 133659260226225,
+          "fn": 305802,
+          "call": 305919,
+          "token": 532309,
+          "callee": 305238,
+          "callee_token": 531107,
+          "checked": true,
+          "count": 90,
+          "mask": 3840,
+          "name": "statement",
+          "callee_name": "comptimeForStatement"
+        },
+        "ordered_only": [
+          [
+            5034,
+            0
+          ],
+          [
+            5034,
+            2
+          ],
+          [
+            5073,
+            0
+          ],
+          [
+            5073,
+            2
+          ],
+          [
+            5074,
+            0
+          ],
+          [
+            5074,
+            2
+          ],
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659283222145,
+          "fn": 306080,
+          "call": 306156,
+          "token": 532703,
+          "callee": 305802,
+          "callee_token": 532101,
+          "checked": true,
+          "count": 137,
+          "mask": 65535,
+          "name": "suite",
+          "callee_name": "statement"
+        },
+        "worker": {
+          "ns": 133659260272845,
+          "fn": 306080,
+          "call": 306156,
+          "token": 532703,
+          "callee": 305802,
+          "callee_token": 532101,
+          "checked": true,
+          "count": 133,
+          "mask": 4095,
+          "name": "suite",
+          "callee_name": "statement"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659283252564,
+          "fn": 244747,
+          "call": 245143,
+          "token": 432611,
+          "callee": 306080,
+          "callee_token": 532588,
+          "checked": true,
+          "count": 137,
+          "mask": 65535,
+          "name": "providerBlockLabels",
+          "callee_name": "suite"
+        },
+        "worker": {
+          "ns": 133659260299434,
+          "fn": 244747,
+          "call": 245143,
+          "token": 432611,
+          "callee": 306080,
+          "callee_token": 532588,
+          "checked": true,
+          "count": 133,
+          "mask": 4095,
+          "name": "providerBlockLabels",
+          "callee_name": "suite"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659283301064,
+          "fn": 244625,
+          "call": 244716,
+          "token": 431916,
+          "callee": 244747,
+          "callee_token": 431982,
+          "checked": true,
+          "count": 138,
+          "mask": 65535,
+          "name": "providerBlock",
+          "callee_name": "providerBlockLabels"
+        },
+        "worker": {
+          "ns": 133659260342504,
+          "fn": 244625,
+          "call": 244716,
+          "token": 431916,
+          "callee": 244747,
+          "callee_token": 431982,
+          "checked": true,
+          "count": 134,
+          "mask": 4095,
+          "name": "providerBlock",
+          "callee_name": "providerBlockLabels"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      }
+    ],
+    "first_ordered": {
+      "5787": {
+        "ns": 133659279662225,
+        "fn": 303219,
+        "root": 5787,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5788": {
+        "ns": 133659279665155,
+        "fn": 303219,
+        "root": 5788,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5171": {
+        "ns": 133659279677745,
+        "fn": 303219,
+        "root": 5171,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5073": {
+        "ns": 133659279679035,
+        "fn": 303219,
+        "root": 5073,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5074": {
+        "ns": 133659279679585,
+        "fn": 303219,
+        "root": 5074,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5034": {
+        "ns": 133659279681185,
+        "fn": 303219,
+        "root": 5034,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5850": {
+        "ns": 133659279682295,
+        "fn": 303219,
+        "root": 5850,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5849": {
+        "ns": 133659279683375,
+        "fn": 303219,
+        "root": 5849,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      }
+    },
+    "first_worker": {
+      "5787": {
+        "ns": 133659256670255,
+        "fn": 303219,
+        "root": 5787,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5788": {
+        "ns": 133659256671615,
+        "fn": 303219,
+        "root": 5788,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5073": {
+        "ns": 133659256696975,
+        "fn": 303219,
+        "root": 5073,
+        "kind": 0,
+        "call": 303358,
+        "callee": 269565,
+        "name": "letStatementBody",
+        "callee_name": "beginQualification"
+      },
+      "5074": {
+        "ns": 133659256697595,
+        "fn": 303219,
+        "root": 5074,
+        "kind": 0,
+        "call": 303358,
+        "callee": 269565,
+        "name": "letStatementBody",
+        "callee_name": "beginQualification"
+      },
+      "5034": {
+        "ns": 133659256699255,
+        "fn": 303219,
+        "root": 5034,
+        "kind": 0,
+        "call": 303358,
+        "callee": 269565,
+        "name": "letStatementBody",
+        "callee_name": "beginQualification"
+      },
+      "5171": {
+        "ns": 133659257244202,
+        "fn": 303219,
+        "root": 5171,
+        "kind": 0,
+        "call": 303748,
+        "callee": 260159,
+        "name": "letStatementBody",
+        "callee_name": "pattern"
+      }
+    }
+  },
+  "286275": {
+    "read_key_counts": [
+      584,
+      584
+    ],
+    "mismatches": [
+      {
+        "ordered": {
+          "ns": 133659288859303,
+          "fn": 286158,
+          "call": 286242,
+          "token": 500201,
+          "callee": 280451,
+          "callee_token": 490749,
+          "checked": true,
+          "count": 95,
+          "mask": 65535,
+          "name": "scheduledFrame",
+          "callee_name": "beginGlobal"
+        },
+        "worker": {
+          "ns": 133659266038092,
+          "fn": 286158,
+          "call": 286242,
+          "token": 500201,
+          "callee": 280451,
+          "callee_token": 490749,
+          "checked": true,
+          "count": 89,
+          "mask": 3903,
+          "name": "scheduledFrame",
+          "callee_name": "beginGlobal"
+        },
+        "ordered_only": [
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659288929982,
+          "fn": 286352,
+          "call": 286402,
+          "token": 500481,
+          "callee": 286158,
+          "callee_token": 500056,
+          "checked": true,
+          "count": 97,
+          "mask": 65535,
+          "name": "pushScheduled",
+          "callee_name": "scheduledFrame"
+        },
+        "worker": {
+          "ns": 133659266081262,
+          "fn": 286352,
+          "call": 286402,
+          "token": 500481,
+          "callee": 286158,
+          "callee_token": 500056,
+          "checked": true,
+          "count": 91,
+          "mask": 3903,
+          "name": "pushScheduled",
+          "callee_name": "scheduledFrame"
+        },
+        "ordered_only": [
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659288966102,
+          "fn": 286418,
+          "call": 286443,
+          "token": 500542,
+          "callee": 286352,
+          "callee_token": 500400,
+          "checked": true,
+          "count": 100,
+          "mask": 65535,
+          "name": "inferScheduledWork",
+          "callee_name": "pushScheduled"
+        },
+        "worker": {
+          "ns": 133659266117511,
+          "fn": 286418,
+          "call": 286443,
+          "token": 500542,
+          "callee": 286352,
+          "callee_token": 500400,
+          "checked": true,
+          "count": 94,
+          "mask": 3903,
+          "name": "inferScheduledWork",
+          "callee_name": "pushScheduled"
+        },
+        "ordered_only": [
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289019122,
+          "fn": 286418,
+          "call": 286566,
+          "token": 500730,
+          "callee": 286352,
+          "callee_token": 500400,
+          "checked": true,
+          "count": 100,
+          "mask": 65535,
+          "name": "inferScheduledWork",
+          "callee_name": "pushScheduled"
+        },
+        "worker": {
+          "ns": 133659266159081,
+          "fn": 286418,
+          "call": 286566,
+          "token": 500730,
+          "callee": 286352,
+          "callee_token": 500400,
+          "checked": true,
+          "count": 94,
+          "mask": 3903,
+          "name": "inferScheduledWork",
+          "callee_name": "pushScheduled"
+        },
+        "ordered_only": [
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289098001,
+          "fn": 284054,
+          "call": 284232,
+          "token": 496922,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferEntryKernelDecl",
+          "callee_name": "expression"
+        },
+        "worker": {
+          "ns": 133659266244621,
+          "fn": 284054,
+          "call": 284232,
+          "token": 496922,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferEntryKernelDecl",
+          "callee_name": "expression"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289396610,
+          "fn": 285449,
+          "call": 285474,
+          "token": 498897,
+          "callee": 284054,
+          "callee_token": 496645,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferDeclarationNode",
+          "callee_name": "inferEntryKernelDecl"
+        },
+        "worker": {
+          "ns": 133659266562009,
+          "fn": 285449,
+          "call": 285474,
+          "token": 498897,
+          "callee": 284054,
+          "callee_token": 496645,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferDeclarationNode",
+          "callee_name": "inferEntryKernelDecl"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289623138,
+          "fn": 285449,
+          "call": 285508,
+          "token": 498948,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferDeclarationNode",
+          "callee_name": "expression"
+        },
+        "worker": {
+          "ns": 133659266763008,
+          "fn": 285449,
+          "call": 285508,
+          "token": 498948,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferDeclarationNode",
+          "callee_name": "expression"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289719068,
+          "fn": 283307,
+          "call": 283445,
+          "token": 495603,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferTraitConstRecord",
+          "callee_name": "expression"
+        },
+        "worker": {
+          "ns": 133659266860957,
+          "fn": 283307,
+          "call": 283445,
+          "token": 495603,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferTraitConstRecord",
+          "callee_name": "expression"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289783857,
+          "fn": 285449,
+          "call": 285657,
+          "token": 499173,
+          "callee": 283307,
+          "callee_token": 495393,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferDeclarationNode",
+          "callee_name": "inferTraitConstRecord"
+        },
+        "worker": {
+          "ns": 133659266896287,
+          "fn": 285449,
+          "call": 285657,
+          "token": 499173,
+          "callee": 283307,
+          "callee_token": 495393,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferDeclarationNode",
+          "callee_name": "inferTraitConstRecord"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289846297,
+          "fn": 299673,
+          "call": 299824,
+          "token": 522337,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "taggedExpression",
+          "callee_name": "expression"
+        },
+        "worker": {
+          "ns": 133659266951967,
+          "fn": 299673,
+          "call": 299824,
+          "token": 522337,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "taggedExpression",
+          "callee_name": "expression"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289864037,
+          "fn": 299673,
+          "call": 299850,
+          "token": 522365,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "taggedExpression",
+          "callee_name": "expression"
+        },
+        "worker": {
+          "ns": 133659266968267,
+          "fn": 299673,
+          "call": 299850,
+          "token": 522365,
+          "callee": 299287,
+          "callee_token": 521406,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "taggedExpression",
+          "callee_name": "expression"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289876857,
+          "fn": 299673,
+          "call": 299881,
+          "token": 522401,
+          "callee": 299673,
+          "callee_token": 522085,
+          "checked": false,
+          "count": 156,
+          "mask": 65535,
+          "name": "taggedExpression",
+          "callee_name": "taggedExpression"
+        },
+        "worker": {
+          "ns": 133659266979307,
+          "fn": 299673,
+          "call": 299881,
+          "token": 522401,
+          "callee": 299673,
+          "callee_token": 522085,
+          "checked": false,
+          "count": 152,
+          "mask": 4095,
+          "name": "taggedExpression",
+          "callee_name": "taggedExpression"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659289985196,
+          "fn": 285667,
+          "call": 285687,
+          "token": 499214,
+          "callee": 299673,
+          "callee_token": 522085,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferDeclarationBody",
+          "callee_name": "taggedExpression"
+        },
+        "worker": {
+          "ns": 133659267102496,
+          "fn": 285667,
+          "call": 285687,
+          "token": 499214,
+          "callee": 299673,
+          "callee_token": 522085,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferDeclarationBody",
+          "callee_name": "taggedExpression"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659290029096,
+          "fn": 285449,
+          "call": 285664,
+          "token": 499183,
+          "callee": 285667,
+          "callee_token": 499191,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferDeclarationNode",
+          "callee_name": "inferDeclarationBody"
+        },
+        "worker": {
+          "ns": 133659267118596,
+          "fn": 285449,
+          "call": 285664,
+          "token": 499183,
+          "callee": 285667,
+          "callee_token": 499191,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferDeclarationNode",
+          "callee_name": "inferDeclarationBody"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659290034186,
+          "fn": 286418,
+          "call": 286622,
+          "token": 500842,
+          "callee": 285449,
+          "callee_token": 498855,
+          "checked": true,
+          "count": 156,
+          "mask": 65535,
+          "name": "inferScheduledWork",
+          "callee_name": "inferDeclarationNode"
+        },
+        "worker": {
+          "ns": 133659267123146,
+          "fn": 286418,
+          "call": 286622,
+          "token": 500842,
+          "callee": 285449,
+          "callee_token": 498855,
+          "checked": true,
+          "count": 152,
+          "mask": 4095,
+          "name": "inferScheduledWork",
+          "callee_name": "inferDeclarationNode"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659290068836,
+          "fn": 286418,
+          "call": 286721,
+          "token": 500975,
+          "callee": 286352,
+          "callee_token": 500400,
+          "checked": true,
+          "count": 100,
+          "mask": 65535,
+          "name": "inferScheduledWork",
+          "callee_name": "pushScheduled"
+        },
+        "worker": {
+          "ns": 133659267157046,
+          "fn": 286418,
+          "call": 286721,
+          "token": 500975,
+          "callee": 286352,
+          "callee_token": 500400,
+          "checked": true,
+          "count": 94,
+          "mask": 3903,
+          "name": "inferScheduledWork",
+          "callee_name": "pushScheduled"
+        },
+        "ordered_only": [
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659290087006,
+          "fn": 286418,
+          "call": 286784,
+          "token": 501099,
+          "callee": 281485,
+          "callee_token": 492476,
+          "checked": true,
+          "count": 146,
+          "mask": 255,
+          "name": "inferScheduledWork",
+          "callee_name": "finishGlobal"
+        },
+        "worker": {
+          "ns": 133659267179525,
+          "fn": 286418,
+          "call": 286784,
+          "token": 501099,
+          "callee": 281485,
+          "callee_token": 492476,
+          "checked": true,
+          "count": 150,
+          "mask": 4095,
+          "name": "inferScheduledWork",
+          "callee_name": "finishGlobal"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659290104076,
+          "fn": 286418,
+          "call": 286844,
+          "token": 501194,
+          "callee": 282232,
+          "callee_token": 493704,
+          "checked": true,
+          "count": 133,
+          "mask": 255,
+          "name": "inferScheduledWork",
+          "callee_name": "finishComponent"
+        },
+        "worker": {
+          "ns": 133659267196045,
+          "fn": 286418,
+          "call": 286844,
+          "token": 501194,
+          "callee": 282232,
+          "callee_token": 493704,
+          "checked": true,
+          "count": 140,
+          "mask": 4095,
+          "name": "inferScheduledWork",
+          "callee_name": "finishComponent"
+        },
+        "ordered_only": [],
+        "worker_only": [
+          [
+            5787,
+            0
+          ],
+          [
+            5787,
+            2
+          ],
+          [
+            5788,
+            0
+          ],
+          [
+            5788,
+            2
+          ]
+        ]
+      },
+      {
+        "ordered": {
+          "ns": 133659290298204,
+          "fn": 286275,
+          "call": 286304,
+          "token": 500313,
+          "callee": 286418,
+          "callee_token": 500518,
+          "checked": true,
+          "count": 196,
+          "mask": 65535,
+          "name": "inferScheduledGlobal",
+          "callee_name": "inferScheduledWork"
+        },
+        "worker": {
+          "ns": 133659267485914,
+          "fn": 286275,
+          "call": 286304,
+          "token": 500313,
+          "callee": 286418,
+          "callee_token": 500518,
+          "checked": true,
+          "count": 192,
+          "mask": 4095,
+          "name": "inferScheduledGlobal",
+          "callee_name": "inferScheduledWork"
+        },
+        "ordered_only": [
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      }
+    ],
+    "first_ordered": {
+      "5787": {
+        "ns": 133659288861503,
+        "fn": 286158,
+        "root": 5787,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5788": {
+        "ns": 133659288863133,
+        "fn": 286158,
+        "root": 5788,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5073": {
+        "ns": 133659288864213,
+        "fn": 286158,
+        "root": 5073,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5074": {
+        "ns": 133659288864753,
+        "fn": 286158,
+        "root": 5074,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5034": {
+        "ns": 133659288866383,
+        "fn": 286158,
+        "root": 5034,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5171": {
+        "ns": 133659288893993,
+        "fn": 286158,
+        "root": 5171,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5850": {
+        "ns": 133659288895273,
+        "fn": 286158,
+        "root": 5850,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5849": {
+        "ns": 133659288896302,
+        "fn": 286158,
+        "root": 5849,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      }
+    },
+    "first_worker": {
+      "5787": {
+        "ns": 133659266040422,
+        "fn": 286158,
+        "root": 5787,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5788": {
+        "ns": 133659266041882,
+        "fn": 286158,
+        "root": 5788,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5073": {
+        "ns": 133659266042972,
+        "fn": 286158,
+        "root": 5073,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5074": {
+        "ns": 133659266043532,
+        "fn": 286158,
+        "root": 5074,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5034": {
+        "ns": 133659266045152,
+        "fn": 286158,
+        "root": 5034,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5171": {
+        "ns": 133659266255411,
+        "fn": 284054,
+        "root": 5171,
+        "kind": 0,
+        "call": 284232,
+        "callee": 299287,
+        "name": "inferEntryKernelDecl",
+        "callee_name": "expression"
+      }
+    }
+  },
+  "294074": {
+    "read_key_counts": [
+      352,
+      352
+    ],
+    "mismatches": [
+      {
+        "ordered": {
+          "ns": 133659265997922,
+          "fn": 294277,
+          "call": 294738,
+          "token": 514129,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 89,
+          "mask": 65535,
+          "name": "lambdaExpressionBody",
+          "callee_name": "annotation"
+        },
+        "worker": {
+          "ns": 133659239011985,
+          "fn": 294277,
+          "call": 294738,
+          "token": 514129,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 77,
+          "mask": 3840,
+          "name": "lambdaExpressionBody",
+          "callee_name": "annotation"
+        },
+        "ordered_only": [
+          [
+            5034,
+            0
+          ],
+          [
+            5034,
+            2
+          ],
+          [
+            5073,
+            0
+          ],
+          [
+            5073,
+            2
+          ],
+          [
+            5074,
+            0
+          ],
+          [
+            5074,
+            2
+          ],
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659266128521,
+          "fn": 294277,
+          "call": 295017,
+          "token": 514576,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 89,
+          "mask": 65535,
+          "name": "lambdaExpressionBody",
+          "callee_name": "annotation"
+        },
+        "worker": {
+          "ns": 133659239101684,
+          "fn": 294277,
+          "call": 295017,
+          "token": 514576,
+          "callee": 265628,
+          "callee_token": 465812,
+          "checked": true,
+          "count": 77,
+          "mask": 3840,
+          "name": "lambdaExpressionBody",
+          "callee_name": "annotation"
+        },
+        "ordered_only": [
+          [
+            5034,
+            0
+          ],
+          [
+            5034,
+            2
+          ],
+          [
+            5073,
+            0
+          ],
+          [
+            5073,
+            2
+          ],
+          [
+            5074,
+            0
+          ],
+          [
+            5074,
+            2
+          ],
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      },
+      {
+        "ordered": {
+          "ns": 133659268196870,
+          "fn": 294074,
+          "call": 294125,
+          "token": 513180,
+          "callee": 294277,
+          "callee_token": 513417,
+          "checked": true,
+          "count": 102,
+          "mask": 65535,
+          "name": "lambdaExpression",
+          "callee_name": "lambdaExpressionBody"
+        },
+        "worker": {
+          "ns": 133659240651165,
+          "fn": 294074,
+          "call": 294125,
+          "token": 513180,
+          "callee": 294277,
+          "callee_token": 513417,
+          "checked": true,
+          "count": 96,
+          "mask": 3903,
+          "name": "lambdaExpression",
+          "callee_name": "lambdaExpressionBody"
+        },
+        "ordered_only": [
+          [
+            5171,
+            0
+          ],
+          [
+            5171,
+            2
+          ],
+          [
+            5849,
+            0
+          ],
+          [
+            5849,
+            2
+          ],
+          [
+            5850,
+            0
+          ],
+          [
+            5850,
+            2
+          ]
+        ],
+        "worker_only": []
+      }
+    ],
+    "first_ordered": {
+      "5787": {
+        "ns": 133659265933622,
+        "fn": 294277,
+        "root": 5787,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5788": {
+        "ns": 133659265935082,
+        "fn": 294277,
+        "root": 5788,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5171": {
+        "ns": 133659266002162,
+        "fn": 294277,
+        "root": 5171,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5073": {
+        "ns": 133659266004532,
+        "fn": 294277,
+        "root": 5073,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5074": {
+        "ns": 133659266005302,
+        "fn": 294277,
+        "root": 5074,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5034": {
+        "ns": 133659266008002,
+        "fn": 294277,
+        "root": 5034,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5850": {
+        "ns": 133659266009532,
+        "fn": 294277,
+        "root": 5850,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5849": {
+        "ns": 133659266015652,
+        "fn": 294277,
+        "root": 5849,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      }
+    },
+    "first_worker": {
+      "5787": {
+        "ns": 133659238957675,
+        "fn": 294277,
+        "root": 5787,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5788": {
+        "ns": 133659238958855,
+        "fn": 294277,
+        "root": 5788,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5073": {
+        "ns": 133659239402073,
+        "fn": 248017,
+        "root": 5073,
+        "kind": 0,
+        "call": 248469,
+        "callee": 259098,
+        "name": "checkEffectRecordValue",
+        "callee_name": "shorthand"
+      },
+      "5074": {
+        "ns": 133659239402703,
+        "fn": 248017,
+        "root": 5074,
+        "kind": 0,
+        "call": 248469,
+        "callee": 259098,
+        "name": "checkEffectRecordValue",
+        "callee_name": "shorthand"
+      },
+      "5034": {
+        "ns": 133659239404463,
+        "fn": 248017,
+        "root": 5034,
+        "kind": 0,
+        "call": 248469,
+        "callee": 259098,
+        "name": "checkEffectRecordValue",
+        "callee_name": "shorthand"
+      }
+    }
+  }
+}

@@ -1,0 +1,515 @@
+{
+  "244625": {
+    "read_key_counts": [
+      762,
+      762
+    ],
+    "mismatches": [],
+    "first_ordered": {
+      "5787": {
+        "ns": 134064094138734,
+        "fn": 303219,
+        "root": 5787,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5788": {
+        "ns": 134064094147724,
+        "fn": 303219,
+        "root": 5788,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5171": {
+        "ns": 134064094166094,
+        "fn": 303219,
+        "root": 5171,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5073": {
+        "ns": 134064094167964,
+        "fn": 303219,
+        "root": 5073,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5074": {
+        "ns": 134064094168704,
+        "fn": 303219,
+        "root": 5074,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5034": {
+        "ns": 134064094171453,
+        "fn": 303219,
+        "root": 5034,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5850": {
+        "ns": 134064094173083,
+        "fn": 303219,
+        "root": 5850,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5849": {
+        "ns": 134064094174943,
+        "fn": 303219,
+        "root": 5849,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      }
+    },
+    "first_worker": {
+      "5787": {
+        "ns": 134064068951669,
+        "fn": 303219,
+        "root": 5787,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5788": {
+        "ns": 134064068953839,
+        "fn": 303219,
+        "root": 5788,
+        "kind": 0,
+        "call": 303288,
+        "callee": 205391,
+        "name": "letStatementBody",
+        "callee_name": "collectAnnotationNames"
+      },
+      "5171": {
+        "ns": 134064068984579,
+        "fn": 303219,
+        "root": 5171,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5073": {
+        "ns": 134064068986839,
+        "fn": 303219,
+        "root": 5073,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5074": {
+        "ns": 134064068987729,
+        "fn": 303219,
+        "root": 5074,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5034": {
+        "ns": 134064068990199,
+        "fn": 303219,
+        "root": 5034,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5850": {
+        "ns": 134064068991959,
+        "fn": 303219,
+        "root": 5850,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      },
+      "5849": {
+        "ns": 134064068993679,
+        "fn": 303219,
+        "root": 5849,
+        "kind": 0,
+        "call": 303319,
+        "callee": 265628,
+        "name": "letStatementBody",
+        "callee_name": "annotation"
+      }
+    }
+  },
+  "286275": {
+    "read_key_counts": [
+      584,
+      584
+    ],
+    "mismatches": [],
+    "first_ordered": {
+      "5787": {
+        "ns": 134064120114713,
+        "fn": 286158,
+        "root": 5787,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5788": {
+        "ns": 134064120116693,
+        "fn": 286158,
+        "root": 5788,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5073": {
+        "ns": 134064120118223,
+        "fn": 286158,
+        "root": 5073,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5074": {
+        "ns": 134064120119033,
+        "fn": 286158,
+        "root": 5074,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5034": {
+        "ns": 134064120121323,
+        "fn": 286158,
+        "root": 5034,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5171": {
+        "ns": 134064120155093,
+        "fn": 286158,
+        "root": 5171,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5850": {
+        "ns": 134064120156743,
+        "fn": 286158,
+        "root": 5850,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5849": {
+        "ns": 134064120158273,
+        "fn": 286158,
+        "root": 5849,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      }
+    },
+    "first_worker": {
+      "5787": {
+        "ns": 134064093101910,
+        "fn": 286158,
+        "root": 5787,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5788": {
+        "ns": 134064093104030,
+        "fn": 286158,
+        "root": 5788,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5073": {
+        "ns": 134064093105640,
+        "fn": 286158,
+        "root": 5073,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5074": {
+        "ns": 134064093106380,
+        "fn": 286158,
+        "root": 5074,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5034": {
+        "ns": 134064093108810,
+        "fn": 286158,
+        "root": 5034,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5171": {
+        "ns": 134064093113090,
+        "fn": 286158,
+        "root": 5171,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5850": {
+        "ns": 134064093114560,
+        "fn": 286158,
+        "root": 5850,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      },
+      "5849": {
+        "ns": 134064093116450,
+        "fn": 286158,
+        "root": 5849,
+        "kind": 0,
+        "call": 286242,
+        "callee": 280451,
+        "name": "scheduledFrame",
+        "callee_name": "beginGlobal"
+      }
+    }
+  },
+  "294074": {
+    "read_key_counts": [
+      352,
+      352
+    ],
+    "mismatches": [],
+    "first_ordered": {
+      "5787": {
+        "ns": 134064045645864,
+        "fn": 294277,
+        "root": 5787,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5788": {
+        "ns": 134064045647814,
+        "fn": 294277,
+        "root": 5788,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5171": {
+        "ns": 134064045727714,
+        "fn": 294277,
+        "root": 5171,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5073": {
+        "ns": 134064045729594,
+        "fn": 294277,
+        "root": 5073,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5074": {
+        "ns": 134064045730324,
+        "fn": 294277,
+        "root": 5074,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5034": {
+        "ns": 134064045733374,
+        "fn": 294277,
+        "root": 5034,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5850": {
+        "ns": 134064045735444,
+        "fn": 294277,
+        "root": 5850,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5849": {
+        "ns": 134064045737154,
+        "fn": 294277,
+        "root": 5849,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      }
+    },
+    "first_worker": {
+      "5787": {
+        "ns": 134063998882275,
+        "fn": 294277,
+        "root": 5787,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5788": {
+        "ns": 134063998884355,
+        "fn": 294277,
+        "root": 5788,
+        "kind": 0,
+        "call": 294553,
+        "callee": 240571,
+        "name": "lambdaExpressionBody",
+        "callee_name": "capabilityDescriptorAnnotation"
+      },
+      "5171": {
+        "ns": 134063998989164,
+        "fn": 294277,
+        "root": 5171,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5073": {
+        "ns": 134063998991524,
+        "fn": 294277,
+        "root": 5073,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5074": {
+        "ns": 134063998992424,
+        "fn": 294277,
+        "root": 5074,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5034": {
+        "ns": 134063998995184,
+        "fn": 294277,
+        "root": 5034,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5850": {
+        "ns": 134063998997124,
+        "fn": 294277,
+        "root": 5850,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      },
+      "5849": {
+        "ns": 134063998999094,
+        "fn": 294277,
+        "root": 5849,
+        "kind": 0,
+        "call": 294738,
+        "callee": 265628,
+        "name": "lambdaExpressionBody",
+        "callee_name": "annotation"
+      }
+    }
+  }
+}
