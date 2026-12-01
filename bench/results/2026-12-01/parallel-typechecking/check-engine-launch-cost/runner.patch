@@ -1,0 +1,73 @@
+--- measure.py
++++ measure.py
+@@ -31,6 +31,9 @@
+ parser.add_argument('--transfer-plan', type=Path)
+ parser.add_argument('--transfer-group', action='store_true')
+ parser.add_argument('--transfer-expanded', action='store_true')
++parser.add_argument('--annotation', action='store_true')
++parser.add_argument('--observe', action='store_true')
++parser.add_argument('--empty-head-file', type=Path)
+ parser.add_argument('--audit-specializations', action='store_true')
+ parser.add_argument('--phase-stats', action='store_true')
+ args = parser.parse_args()
+@@ -67,19 +70,29 @@
+     spec_output.unlink(missing_ok=True)
+     phase_output.unlink(missing_ok=True)
+     if cut != 'ordinary':
+-        engine_cut = cut.removeprefix('i').removeprefix('q').removeprefix('s:')
++        engine_cut = cut.removeprefix('i').removeprefix('q').removeprefix('a').removeprefix('t').removeprefix('o').removeprefix('h').removeprefix('s:')
+         job['GOOSE_ENGINE_LANE'] = f'{engine_cut}:{args.target}'
+-        if args.transfer_plan and cut.startswith(('i', 'q', 's:')):
++        if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 's:')):
+             job['GOOSE_ENGINE_TRANSFER_PLAN'] = str(args.transfer_plan.resolve())
+             if args.transfer_group:
+                 job['GOOSE_ENGINE_TRANSFER_GROUP'] = '1'
+             if args.transfer_expanded:
+                 job['GOOSE_ENGINE_TRANSFER_EXPANDED'] = '1'
++        if args.annotation and cut.startswith(('a', 't')):
++            job['GOOSE_ENGINE_TRANSFER_PRELUDE'] = '1'
++        if args.observe:
++            job['GOOSE_ENGINE_LANE_RUSAGE'] = '1'
++        if cut.startswith('o'):
++            job['GOOSE_ENGINE_LANE_CONTROL'] = 'observe'
++        if cut.startswith('h'):
++            job['GOOSE_ENGINE_LANE_CONTROL'] = 'idle'
++        if cut.startswith('t') and args.empty_head_file:
++            job['GOOSE_ENGINE_TEMPLATE_HEADS'] = str(args.empty_head_file.resolve())
+         if args.audit_specializations:
+             job['GOOSE_ENGINE_TRANSFER_AUDIT'] = str(spec_output)
+-        if cut.startswith(('i', 'q')):
++        if cut.startswith(('i', 'q', 'a', 't')):
+             job['GOOSE_ENGINE_TRANSFER_INSTALL'] = '1'
+-        if cut.startswith('q'):
++        if cut.startswith(('q', 'a', 't')):
+             job['GOOSE_ENGINE_TRANSFER_STOP'] = '1'
+         if args.trace or args.trace_effects:
+             job['GOOSE_ENGINE_LANE_TRACE'] = '1'
+@@ -122,13 +135,15 @@
+     warning_hash = sha256(warnings).hexdigest()
+     transfers = [line.decode().strip().split()[1:] for line in messages
+                  if line.startswith(b'LIVE_ENGINE_LANE_TRANSFER ')]
++    marks = [line.decode().strip().split()[1:] for line in messages
++             if line.startswith(b'LIVE_ENGINE_LANE_MARK ')]
+     phases = None
+     if phase_output.exists():
+         data = json.loads(phase_output.read_bytes())
+         phases = {name: data[name] for name in ('parse_ns', 'typecheck_ns', 'lifetime_ns',
+                                                 'optimize_ns', 'backend_ns')}
+     specs = digest(spec_output) if spec_output.exists() else None
+-    result = dict(transfer=transfers, phases=phases, specs=specs, cut=cut, round=index, wall_ns=wall_ns,
++    result = dict(transfer=transfers, marks=marks, phases=phases, specs=specs, cut=cut, round=index, wall_ns=wall_ns,
+                   cpu_pressure_us=pressure() - start_pressure, exit=process.returncode,
+                   output=output_hash, warnings=warning_hash, bases=bases, window=window,
+                   worker=worker, tapes=tapes,
+@@ -160,7 +175,8 @@
+ plans = None
+ if args.transfer_plan:
+     plans = ({body: digest(Path(f'{args.transfer_plan}.{body}'))
+-              for body in (244625, 286275, 294074, 254267, 314513, 315608)[:6 if args.transfer_expanded else 3]}
++              for body in ((244625, 286275, 294074, 254267, 314513, 315608)[:6 if args.transfer_expanded else 3]
++                           + ((265628,) if args.annotation else ()))}
+              if args.transfer_group
+              else digest(args.transfer_plan))
+ args.report.write_text(json.dumps(dict(compiler=digest(compiler), command=flags, reference=reference,

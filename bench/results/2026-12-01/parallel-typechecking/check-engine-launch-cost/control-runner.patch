@@ -1,0 +1,41 @@
+--- measure.py
++++ measure.py
+@@ -70,29 +70,31 @@
+     spec_output.unlink(missing_ok=True)
+     phase_output.unlink(missing_ok=True)
+     if cut != 'ordinary':
+-        engine_cut = cut.removeprefix('i').removeprefix('q').removeprefix('a').removeprefix('t').removeprefix('o').removeprefix('h').removeprefix('s:')
++        engine_cut = cut.removeprefix('i').removeprefix('q').removeprefix('a').removeprefix('t').removeprefix('u').removeprefix('m').removeprefix('o').removeprefix('h').removeprefix('s:')
+         job['GOOSE_ENGINE_LANE'] = f'{engine_cut}:{args.target}'
+-        if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 's:')):
++        if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 'u', 's:')):
+             job['GOOSE_ENGINE_TRANSFER_PLAN'] = str(args.transfer_plan.resolve())
+             if args.transfer_group:
+                 job['GOOSE_ENGINE_TRANSFER_GROUP'] = '1'
+             if args.transfer_expanded:
+                 job['GOOSE_ENGINE_TRANSFER_EXPANDED'] = '1'
+-        if args.annotation and cut.startswith(('a', 't')):
++        if args.annotation and cut.startswith(('a', 't', 'u')):
+             job['GOOSE_ENGINE_TRANSFER_PRELUDE'] = '1'
+         if args.observe:
+             job['GOOSE_ENGINE_LANE_RUSAGE'] = '1'
+-        if cut.startswith('o'):
++        if cut.startswith(('o', 'm')):
+             job['GOOSE_ENGINE_LANE_CONTROL'] = 'observe'
+         if cut.startswith('h'):
+             job['GOOSE_ENGINE_LANE_CONTROL'] = 'idle'
+-        if cut.startswith('t') and args.empty_head_file:
++        if cut.startswith(('t','u','m')) and args.empty_head_file:
+             job['GOOSE_ENGINE_TEMPLATE_HEADS'] = str(args.empty_head_file.resolve())
++            if cut.startswith(('u', 'm')):
++                job['GOOSE_ENGINE_TEMPLATE_COORDINATOR'] = '1'
+         if args.audit_specializations:
+             job['GOOSE_ENGINE_TRANSFER_AUDIT'] = str(spec_output)
+-        if cut.startswith(('i', 'q', 'a', 't')):
++        if cut.startswith(('i', 'q', 'a', 't', 'u')):
+             job['GOOSE_ENGINE_TRANSFER_INSTALL'] = '1'
+-        if cut.startswith(('q', 'a', 't')):
++        if cut.startswith(('q', 'a', 't', 'u')):
+             job['GOOSE_ENGINE_TRANSFER_STOP'] = '1'
+         if args.trace or args.trace_effects:
+             job['GOOSE_ENGINE_LANE_TRACE'] = '1'

@@ -1,0 +1,19 @@
+--- measure.py
++++ measure.py
+@@ -33,6 +33,7 @@
+ parser.add_argument('--transfer-expanded', action='store_true')
+ parser.add_argument('--annotation', action='store_true')
+ parser.add_argument('--observe', action='store_true')
++parser.add_argument('--page-inventory', action='store_true')
+ parser.add_argument('--empty-head-file', type=Path)
+ parser.add_argument('--audit-specializations', action='store_true')
+ parser.add_argument('--phase-stats', action='store_true')
+@@ -80,6 +81,8 @@
+                 job['GOOSE_ENGINE_TRANSFER_EXPANDED'] = '1'
+         if args.annotation and cut.startswith(('a', 't', 'u')):
+             job['GOOSE_ENGINE_TRANSFER_PRELUDE'] = '1'
++        if args.page_inventory:
++            job['GOOSE_ENGINE_PAGE_INVENTORY'] = '1'
+         if args.observe:
+             job['GOOSE_ENGINE_LANE_RUSAGE'] = '1'
+         if cut.startswith(('o', 'm')):
