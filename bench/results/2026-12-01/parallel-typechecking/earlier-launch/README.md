@@ -138,6 +138,11 @@ of 18,902 anchored nodes makes duplicate removal and ordered
 allocation a concrete design to test. Exact state equivalence
 and a cold speedup still require an actual installation.
 
+The [allocation planning follow-up](../ownership-plan/README.md)
+builds a proposed map from the ownership records before running
+the ordered check. It recovers the node IDs and specialization
+order verified by this oracle.
+
 ## Reproduce
 
 Generate the C and runner from the
