@@ -168,6 +168,9 @@ remaining cold gap. The early path also needs the durable
 effect and root rows to relocate and install in order, and
 its preparation adds latency.
 
+The [direct launch experiment](../direct-build/README.md) implements this
+earlier launch and measures how repeated checks delay publication.
+
 A larger redesign would give workers private scratch and
 stable identities for durable rows, with an ordered
 coordinator receiving completed body state and specialization
