@@ -1,0 +1,35 @@
+{
+  "runs": 24,
+  "candidate": {
+    "1-ir": {
+      "applied": true,
+      "precheck_ms": 17.183234,
+      "lead_ms": 54.540124
+    },
+    "1-wasm": {
+      "applied": true,
+      "precheck_ms": 14.81404,
+      "lead_ms": 52.157229
+    },
+    "4-ir": {
+      "applied": true,
+      "precheck_ms": 16.169642,
+      "lead_ms": 34.920826
+    },
+    "4-wasm": {
+      "applied": true,
+      "precheck_ms": 15.402796,
+      "lead_ms": 33.841943
+    },
+    "8-ir": {
+      "applied": true,
+      "precheck_ms": 15.395187,
+      "lead_ms": 31.358571
+    },
+    "8-wasm": {
+      "applied": true,
+      "precheck_ms": 17.004477,
+      "lead_ms": 32.269354
+    }
+  }
+}

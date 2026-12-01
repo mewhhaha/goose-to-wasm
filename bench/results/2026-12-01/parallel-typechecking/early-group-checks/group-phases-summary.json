@@ -1,0 +1,267 @@
+{
+  "runs": 28,
+  "candidate": {
+    "0": {
+      "applied": true,
+      "precheck_ms": 15.551779,
+      "lead_ms": 33.140915
+    },
+    "1": {
+      "applied": true,
+      "precheck_ms": 14.623385,
+      "lead_ms": 31.115388
+    },
+    "2": {
+      "applied": true,
+      "precheck_ms": 15.625239,
+      "lead_ms": 32.551259
+    },
+    "3": {
+      "applied": true,
+      "precheck_ms": 15.345961,
+      "lead_ms": 33.443893
+    },
+    "4": {
+      "applied": true,
+      "precheck_ms": 15.56422,
+      "lead_ms": 37.257608
+    },
+    "5": {
+      "applied": true,
+      "precheck_ms": 15.267321,
+      "lead_ms": 30.813141
+    },
+    "6": {
+      "applied": true,
+      "precheck_ms": 16.084746,
+      "lead_ms": 36.444774
+    }
+  },
+  "medians_ms": {
+    "ordinary": {
+      "cold_wall": 1520.34748,
+      "pure_check": 252.418899
+    },
+    "install-replay-scratch": {
+      "cold_wall": 1483.740724,
+      "complete_ready_relative_to_demand": 1.273282,
+      "coordinator_through_open_join": 72.914237,
+      "coordinator_through_prepare_join": 102.908222,
+      "open_prefix_system": 16.949,
+      "open_ready_relative_to_demand": -3.569427,
+      "prepare_check": 60.582086,
+      "prepare_ready_relative_to_demand": -7.228503,
+      "pure_check": 246.34033
+    },
+    "install-replay-scratch-keyed": {
+      "cold_wall": 1499.675643,
+      "complete_ready_relative_to_demand": 1.508681,
+      "coordinator_through_open_join": 73.040096,
+      "coordinator_through_prepare_join": 101.450642,
+      "open_prefix_system": 16.59,
+      "open_ready_relative_to_demand": -3.155119,
+      "prepare_check": 58.043864,
+      "prepare_ready_relative_to_demand": -7.73731,
+      "pure_check": 240.706637
+    },
+    "install-replay-scratch-group": {
+      "cold_wall": 1496.100022,
+      "complete_ready_relative_to_demand": -4.882148,
+      "coordinator_through_open_join": 79.980301,
+      "coordinator_through_prepare_join": 106.057774,
+      "open_prefix_system": 17.514,
+      "open_ready_relative_to_demand": -8.148718,
+      "prepare_check": 49.902096,
+      "prepare_ready_relative_to_demand": -22.962581,
+      "pure_check": 243.966316
+    }
+  },
+  "paired_ms": {
+    "ordinary": {
+      "cold_wall": {
+        "count": 7,
+        "median_ms": 10.320501,
+        "wins": 3,
+        "interval_ms": [
+          -67.903933,
+          32.736406
+        ]
+      },
+      "pure_check": {
+        "count": 7,
+        "median_ms": -6.840427,
+        "wins": 4,
+        "interval_ms": [
+          -14.765826,
+          3.075749
+        ]
+      }
+    },
+    "install-replay-scratch": {
+      "cold_wall": {
+        "count": 7,
+        "median_ms": 1.300455,
+        "wins": 3,
+        "interval_ms": [
+          -110.003791,
+          54.529043
+        ]
+      },
+      "complete_ready_relative_to_demand": {
+        "count": 7,
+        "median_ms": -5.99541,
+        "wins": 6,
+        "interval_ms": [
+          -8.117338,
+          -3.274828
+        ]
+      },
+      "coordinator_through_open_join": {
+        "count": 7,
+        "median_ms": 5.764663,
+        "wins": 2,
+        "interval_ms": [
+          -6.907524,
+          6.380448
+        ]
+      },
+      "coordinator_through_prepare_join": {
+        "count": 7,
+        "median_ms": 3.429828,
+        "wins": 2,
+        "interval_ms": [
+          -11.134257,
+          6.10992
+        ]
+      },
+      "open_prefix_system": {
+        "count": 7,
+        "median_ms": 4.696,
+        "wins": 1,
+        "interval_ms": [
+          0.489,
+          6.704
+        ]
+      },
+      "open_ready_relative_to_demand": {
+        "count": 7,
+        "median_ms": -3.976534,
+        "wins": 5,
+        "interval_ms": [
+          -6.571218,
+          0.624455
+        ]
+      },
+      "prepare_check": {
+        "count": 7,
+        "median_ms": -10.190494,
+        "wins": 7,
+        "interval_ms": [
+          -13.657631,
+          -9.132241
+        ]
+      },
+      "prepare_ready_relative_to_demand": {
+        "count": 7,
+        "median_ms": -16.093925,
+        "wins": 6,
+        "interval_ms": [
+          -16.86611,
+          -12.513058
+        ]
+      },
+      "pure_check": {
+        "count": 7,
+        "median_ms": -4.526541,
+        "wins": 4,
+        "interval_ms": [
+          -10.893319,
+          2.450594
+        ]
+      }
+    },
+    "install-replay-scratch-keyed": {
+      "cold_wall": {
+        "count": 7,
+        "median_ms": -4.16195,
+        "wins": 4,
+        "interval_ms": [
+          -35.03583,
+          44.667222
+        ]
+      },
+      "complete_ready_relative_to_demand": {
+        "count": 7,
+        "median_ms": -5.879341,
+        "wins": 7,
+        "interval_ms": [
+          -12.576468,
+          -4.377702
+        ]
+      },
+      "coordinator_through_open_join": {
+        "count": 7,
+        "median_ms": 6.19753,
+        "wins": 0,
+        "interval_ms": [
+          3.832745,
+          7.961719
+        ]
+      },
+      "coordinator_through_prepare_join": {
+        "count": 7,
+        "median_ms": 4.53716,
+        "wins": 2,
+        "interval_ms": [
+          -1.051943,
+          6.821977
+        ]
+      },
+      "open_prefix_system": {
+        "count": 7,
+        "median_ms": 3.528,
+        "wins": 2,
+        "interval_ms": [
+          -0.939,
+          8.194
+        ]
+      },
+      "open_ready_relative_to_demand": {
+        "count": 7,
+        "median_ms": -5.398146,
+        "wins": 7,
+        "interval_ms": [
+          -6.29094,
+          -3.325479
+        ]
+      },
+      "prepare_check": {
+        "count": 7,
+        "median_ms": -8.141768,
+        "wins": 7,
+        "interval_ms": [
+          -13.958939,
+          -6.132812
+        ]
+      },
+      "prepare_ready_relative_to_demand": {
+        "count": 7,
+        "median_ms": -14.692944,
+        "wins": 7,
+        "interval_ms": [
+          -16.347513,
+          -10.80504
+        ]
+      },
+      "pure_check": {
+        "count": 7,
+        "median_ms": 5.159757,
+        "wins": 1,
+        "interval_ms": [
+          1.454081,
+          6.739607
+        ]
+      }
+    }
+  }
+}

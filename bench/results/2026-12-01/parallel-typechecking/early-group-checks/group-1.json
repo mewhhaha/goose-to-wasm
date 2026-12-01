@@ -1,0 +1,389 @@
+{
+  "complete": {
+    "root": {
+      "event": 1803,
+      "function": 450332,
+      "token": 776384,
+      "frame": 4483,
+      "name": "runProjectChecks",
+      "line": 100,
+      "file": "project_check_workers.goose",
+      "check_ns": 26646102,
+      "frames": 435,
+      "node_growth": 35108,
+      "categories": {
+        "dynamic_without_body": {
+          "calls": 1,
+          "targets": 1
+        },
+        "earlier_body": {
+          "calls": 20,
+          "need_edges": 20,
+          "targets": 15
+        },
+        "earlier_dynamic_unrecorded": {
+          "calls": 4,
+          "need_edges": 4,
+          "targets": 1
+        },
+        "launch_prefix": {
+          "calls": 901,
+          "need_edges": 896,
+          "targets": 93
+        },
+        "within": {
+          "calls": 1417,
+          "need_edges": 983,
+          "targets": 434
+        }
+      },
+      "earlier_targets": [
+        57679,
+        349179,
+        362759,
+        440623,
+        440973,
+        441166,
+        441229,
+        441616,
+        441641,
+        446287,
+        448089,
+        448125,
+        1342955,
+        1343133,
+        1343344
+      ],
+      "active_targets": [],
+      "missing_body_targets": [
+        1362333
+      ]
+    },
+    "child_groups": [
+      {
+        "event": 1805,
+        "function": 450068,
+        "token": 775933,
+        "frame": 4484,
+        "name": "answerBatch",
+        "line": 53,
+        "file": "project_check_workers.goose",
+        "check_ns": 12280123,
+        "frames": 191,
+        "node_growth": 11605,
+        "categories": {
+          "dynamic_without_body": {
+            "calls": 1,
+            "targets": 1
+          },
+          "earlier_body": {
+            "calls": 17,
+            "need_edges": 17,
+            "targets": 13
+          },
+          "earlier_dynamic_unrecorded": {
+            "calls": 4,
+            "need_edges": 4,
+            "targets": 1
+          },
+          "launch_prefix": {
+            "calls": 32,
+            "need_edges": 31,
+            "targets": 16
+          },
+          "within": {
+            "calls": 1101,
+            "need_edges": 911,
+            "targets": 190
+          }
+        },
+        "earlier_targets": [
+          57679,
+          349179,
+          440623,
+          441166,
+          441229,
+          441616,
+          441641,
+          446287,
+          448089,
+          448125,
+          1342955,
+          1343133,
+          1343344
+        ],
+        "active_targets": [],
+        "missing_body_targets": [
+          1362333
+        ]
+      },
+      {
+        "event": 2313,
+        "function": 450294,
+        "token": 776316,
+        "frame": 4678,
+        "name": "checkBatchLocally",
+        "line": 94,
+        "file": "project_check_workers.goose",
+        "check_ns": 40800,
+        "frames": 1,
+        "node_growth": 3,
+        "categories": {
+          "earlier_body": {
+            "calls": 1,
+            "need_edges": 1,
+            "targets": 1
+          }
+        },
+        "earlier_targets": [
+          449980
+        ],
+        "active_targets": [],
+        "missing_body_targets": []
+      },
+      {
+        "event": 2314,
+        "function": 450156,
+        "token": 776094,
+        "frame": 4679,
+        "name": "collectBatch",
+        "line": 71,
+        "file": "project_check_workers.goose",
+        "check_ns": 14057171,
+        "frames": 242,
+        "node_growth": 23320,
+        "categories": {
+          "earlier_body": {
+            "calls": 5,
+            "need_edges": 5,
+            "targets": 3
+          },
+          "launch_prefix": {
+            "calls": 861,
+            "need_edges": 859,
+            "targets": 83
+          },
+          "within": {
+            "calls": 308,
+            "need_edges": 67,
+            "targets": 241
+          }
+        },
+        "earlier_targets": [
+          440973,
+          441229,
+          447664
+        ],
+        "active_targets": [],
+        "missing_body_targets": []
+      }
+    ]
+  },
+  "second": {
+    "root": {
+      "event": 1940,
+      "function": 450332,
+      "token": 776384,
+      "frame": 4546,
+      "name": "runProjectChecks",
+      "line": 100,
+      "file": "project_check_workers.goose",
+      "check_ns": 13279336,
+      "frames": 244,
+      "node_growth": 23238,
+      "categories": {
+        "earlier_body": {
+          "calls": 66,
+          "need_edges": 66,
+          "targets": 30
+        },
+        "launch_prefix": {
+          "calls": 797,
+          "need_edges": 791,
+          "targets": 92
+        },
+        "within": {
+          "calls": 291,
+          "need_edges": 48,
+          "targets": 243
+        }
+      },
+      "earlier_targets": [
+        57679,
+        349392,
+        350441,
+        350498,
+        362759,
+        440623,
+        440973,
+        441100,
+        441166,
+        441229,
+        441616,
+        441641,
+        446287,
+        448089,
+        448125,
+        450963,
+        451882,
+        509400,
+        1329047,
+        1331636,
+        1331657,
+        1332024,
+        1354183,
+        1359358,
+        1359767,
+        1374754,
+        1375475,
+        1375656,
+        1375731,
+        1376105
+      ],
+      "active_targets": [],
+      "missing_body_targets": [],
+      "coverage": {
+        "donor_bodies": 440,
+        "receiver_bodies": 250,
+        "receiver_events_without_donor": []
+      }
+    },
+    "child_groups": [
+      {
+        "event": 1942,
+        "function": 450068,
+        "token": 775933,
+        "frame": 4547,
+        "name": "answerBatch",
+        "line": 53,
+        "file": "project_check_workers.goose",
+        "check_ns": 744835,
+        "frames": 7,
+        "node_growth": 605,
+        "categories": {
+          "earlier_body": {
+            "calls": 34,
+            "need_edges": 34,
+            "targets": 22
+          },
+          "launch_prefix": {
+            "calls": 25,
+            "need_edges": 23,
+            "targets": 12
+          },
+          "within": {
+            "calls": 6,
+            "targets": 6
+          }
+        },
+        "earlier_targets": [
+          57679,
+          349392,
+          350441,
+          350498,
+          440623,
+          441100,
+          441166,
+          441229,
+          441616,
+          441641,
+          446287,
+          448089,
+          448125,
+          450963,
+          509400,
+          1329047,
+          1331636,
+          1331657,
+          1332024,
+          1354183,
+          1359358,
+          1359767
+        ],
+        "active_targets": [],
+        "missing_body_targets": [],
+        "coverage": {
+          "donor_bodies": 192,
+          "receiver_bodies": 9,
+          "receiver_events_without_donor": []
+        }
+      },
+      {
+        "event": 1952,
+        "function": 450294,
+        "token": 776316,
+        "frame": 4554,
+        "name": "checkBatchLocally",
+        "line": 94,
+        "file": "project_check_workers.goose",
+        "check_ns": 85609,
+        "frames": 1,
+        "node_growth": 3,
+        "categories": {
+          "earlier_body": {
+            "calls": 1,
+            "need_edges": 1,
+            "targets": 1
+          }
+        },
+        "earlier_targets": [
+          449980
+        ],
+        "active_targets": [],
+        "missing_body_targets": [],
+        "coverage": {
+          "donor_bodies": 1,
+          "receiver_bodies": 1,
+          "receiver_events_without_donor": []
+        }
+      },
+      {
+        "event": 1953,
+        "function": 450156,
+        "token": 776094,
+        "frame": 4555,
+        "name": "collectBatch",
+        "line": 71,
+        "file": "project_check_workers.goose",
+        "check_ns": 12246094,
+        "frames": 235,
+        "node_growth": 22450,
+        "categories": {
+          "earlier_body": {
+            "calls": 34,
+            "need_edges": 34,
+            "targets": 9
+          },
+          "launch_prefix": {
+            "calls": 764,
+            "need_edges": 762,
+            "targets": 82
+          },
+          "within": {
+            "calls": 277,
+            "need_edges": 43,
+            "targets": 234
+          }
+        },
+        "earlier_targets": [
+          440973,
+          441229,
+          447664,
+          451882,
+          1374754,
+          1375475,
+          1375656,
+          1375731,
+          1376105
+        ],
+        "active_targets": [],
+        "missing_body_targets": [],
+        "coverage": {
+          "donor_bodies": 244,
+          "receiver_bodies": 237,
+          "receiver_events_without_donor": []
+        }
+      }
+    ]
+  }
+}
