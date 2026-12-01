@@ -198,6 +198,9 @@ specialization order. A cold speedup remains an estimate until the
 worker replaces ordered checking in the benchmark.
 [Earlier scratch experiment](../../../2026-11-30/parallel-typechecking/persistent-checker/README.md#reclaiming-checker-scratch).
 
+The [next experiment](../scratch-handoff/README.md) discards the
+call-local list suffix and installs the trimmed body at demand.
+
 ## Reproduce
 
 Start with the changed-field merge C and runner from the
