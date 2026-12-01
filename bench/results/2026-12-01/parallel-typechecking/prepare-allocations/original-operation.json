@@ -1,0 +1,203 @@
+{
+  "node_lengths": [
+    1548094,
+    1607412,
+    1607143,
+    1548159
+  ],
+  "worker_operation": {
+    "slot": 73,
+    "function": 1306909,
+    "canonical_id": 1548159,
+    "token": 1766251,
+    "opcode": 37,
+    "type": 29977,
+    "symbol": 82382,
+    "key_words": 0,
+    "operands": {
+      "0": {
+        "id": 14201,
+        "kind": 8,
+        "element": -1,
+        "declaration": 1019785,
+        "flags": 0,
+        "token": -1,
+        "arguments": -1,
+        "pool": 706,
+        "index_type": -1
+      },
+      "1": {
+        "id": 14201,
+        "kind": 8,
+        "element": -1,
+        "declaration": 1019785,
+        "flags": 0,
+        "token": -1,
+        "arguments": -1,
+        "pool": 706,
+        "index_type": -1
+      }
+    },
+    "allocation": [
+      {
+        "parent": 67,
+        "category": 5,
+        "function": 1306909,
+        "nodes": [
+          1306909,
+          1306922
+        ],
+        "types": [
+          29977,
+          29977
+        ],
+        "tokens": [
+          1766251,
+          1766254
+        ],
+        "specs": [
+          1838,
+          1838
+        ]
+      }
+    ]
+  },
+  "canonical_operand_ids": {
+    "0": 14201,
+    "1": 14201
+  },
+  "predecessor_exact_operands": [
+    {
+      "slot": 95,
+      "function": 1471755,
+      "canonical_id": 1471755,
+      "token": 1766960,
+      "opcode": 37,
+      "type": 35075,
+      "symbol": 102789,
+      "key_words": 0,
+      "operands": {
+        "0": {
+          "id": 14201,
+          "kind": 8,
+          "element": -1,
+          "declaration": 1019785,
+          "flags": 0,
+          "token": -1,
+          "arguments": -1,
+          "pool": 706,
+          "index_type": -1
+        },
+        "1": {
+          "id": 14201,
+          "kind": 8,
+          "element": -1,
+          "declaration": 1019785,
+          "flags": 0,
+          "token": -1,
+          "arguments": -1,
+          "pool": 706,
+          "index_type": -1
+        }
+      },
+      "allocation": [
+        {
+          "parent": 2882,
+          "category": 5,
+          "function": 1471755,
+          "nodes": [
+            1471755,
+            1471768
+          ],
+          "types": [
+            35075,
+            35075
+          ],
+          "tokens": [
+            1766960,
+            1766963
+          ],
+          "specs": [
+            2405,
+            2405
+          ]
+        }
+      ]
+    }
+  ],
+  "ordered_first_divergent_node": {
+    "kind": 17,
+    "token": 1760939,
+    "type": -1,
+    "symbol": 51287
+  },
+  "serial_event_containing_first_divergence": [
+    {
+      "parent": -1,
+      "category": 1,
+      "function": 1028544,
+      "nodes": [
+        1548094,
+        1607143
+      ],
+      "types": [
+        36416,
+        37569
+      ],
+      "tokens": [
+        1767247,
+        1767278
+      ],
+      "specs": [
+        3013,
+        3327
+      ]
+    },
+    {
+      "parent": 0,
+      "category": 1,
+      "function": 1028792,
+      "nodes": [
+        1548095,
+        1602459
+      ],
+      "types": [
+        36416,
+        37510
+      ],
+      "tokens": [
+        1767247,
+        1767276
+      ],
+      "specs": [
+        3013,
+        3313
+      ]
+    },
+    {
+      "parent": 1,
+      "category": 1,
+      "function": 1024181,
+      "nodes": [
+        1548118,
+        1548836
+      ],
+      "types": [
+        36419,
+        36451
+      ],
+      "tokens": [
+        1767247,
+        1767247
+      ],
+      "specs": [
+        3013,
+        3020
+      ]
+    }
+  ],
+  "operation_counts": {
+    "W": 13,
+    "P": 32
+  }
+}

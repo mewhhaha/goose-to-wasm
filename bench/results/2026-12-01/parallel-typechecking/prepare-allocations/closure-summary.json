@@ -1,0 +1,86 @@
+{
+  "worker": {
+    "function": 1379258,
+    "canonical_id": 1491297,
+    "kind": 3,
+    "token": 773472,
+    "flags": 140874927321344,
+    "owner": -1,
+    "canonical_owner": -1,
+    "origin": -1,
+    "canonical_origin": -1,
+    "captures": 1379616,
+    "type": 31264,
+    "result": 31263,
+    "canonical_result": 35431,
+    "symbol": 88228,
+    "key_words": 0,
+    "allocation_events": [
+      {
+        "event": 1890,
+        "category": 11,
+        "exclusive": {
+          "nodes": 0,
+          "types": 2,
+          "tokens": 0,
+          "specializations": 0
+        }
+      },
+      {
+        "event": 1891,
+        "category": 1,
+        "exclusive": {
+          "nodes": 241,
+          "types": 9,
+          "tokens": 0,
+          "specializations": 0
+        }
+      }
+    ]
+  },
+  "coordinator": {
+    "function": 1491297,
+    "canonical_id": 1491297,
+    "kind": 3,
+    "token": 773472,
+    "flags": 140874927321344,
+    "owner": -1,
+    "canonical_owner": -1,
+    "origin": -1,
+    "canonical_origin": -1,
+    "captures": 1491655,
+    "type": 35432,
+    "result": 35431,
+    "canonical_result": 35431,
+    "symbol": 104621,
+    "key_words": 0,
+    "allocation_events": [
+      {
+        "event": 3488,
+        "category": 11,
+        "exclusive": {
+          "nodes": 0,
+          "types": 2,
+          "tokens": 0,
+          "specializations": 0
+        }
+      },
+      {
+        "event": 3489,
+        "category": 1,
+        "exclusive": {
+          "nodes": 241,
+          "types": 9,
+          "tokens": 0,
+          "specializations": 0
+        }
+      }
+    ]
+  },
+  "node_lengths": [
+    1548094,
+    1607375,
+    1607143,
+    1596425
+  ]
+}

@@ -118,16 +118,11 @@ audit mode.
 [Structural keys](prepare-alias-keys.log.gz) · [Other cuts](prepare-548343.log.gz),
 [10092](prepare-10092.log.gz)
 
-The next implementation target is the first divergent allocation
-group in `prepare`. Trace the specialization and capture origins on
-both sides of that group, then keep the already ordered rows when the
-closure identities and types agree. This needs a byte-exact full
-projection before testing actual installation. The longer path is to
-publish body-owned rows by specialization key as a worker completes
-each dependency, preserving ordered canonical IDs. The replay shows
-why publishing an inner group can have more leverage than waiting for
-the enclosing `build` result. The savings remain modeled until the
-additional group is installed and timed.
+The [allocation follow-up](../prepare-allocations/README.md)
+matches the duplicated operation, closure, and declaration spans in
+`prepare`. Its complete node and symbol tables now match the ordered
+check byte for byte. Remaining mismatches include root and effect
+lists, so the larger result stays in the audit.
 
 ## Reproduce
 
