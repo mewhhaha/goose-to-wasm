@@ -1,0 +1,8 @@
+{
+  "compared": 10061,
+  "differing": 0,
+  "seconds": {
+    "baseline": 44.256,
+    "candidate": 42.956
+  }
+}

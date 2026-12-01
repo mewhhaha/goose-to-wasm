@@ -1,0 +1,93 @@
+{
+  "ordinary": {
+    "medians": {
+      "cold_wall_ms": 1601.111
+    },
+    "rounds": 9,
+    "applied": 0,
+    "ready_by_demand": 0,
+    "ready_by_ordered_finish": 0,
+    "paired_vs_direct": {
+      "cold_wall_ms": -38.299
+    },
+    "cold_wall_wins_vs_direct": 8
+  },
+  "direct": {
+    "medians": {
+      "cold_wall_ms": 1639.41,
+      "launch_to_demand_ms": 55.785,
+      "publication_relative_to_demand_ms": 23.793,
+      "publication_relative_to_finish_ms": -1.145,
+      "check_ms": 64.283,
+      "pack_ms": 7.982,
+      "worker_frames": 1252,
+      "applied": 1,
+      "effects": 769,
+      "read_ms": 1.2,
+      "index_ms": 1.056,
+      "worker-body_user_ms": 47.097,
+      "worker-body_kernel_ms": 11.583,
+      "worker-body_minor_faults": 9323,
+      "ordered-body_user_ms": 18.948,
+      "ordered-body_kernel_ms": 5.953,
+      "ordered-body_minor_faults": 2795
+    },
+    "rounds": 9,
+    "applied": 9,
+    "ready_by_demand": 0,
+    "ready_by_ordered_finish": 8,
+    "paired_vs_ordinary": {
+      "cold_wall_ms": 38.299
+    },
+    "cold_wall_wins_vs_ordinary": 1
+  },
+  "direct-extra": {
+    "medians": {
+      "cold_wall_ms": 1666.405,
+      "launch_to_demand_ms": 56.256,
+      "publication_relative_to_demand_ms": 21.087,
+      "publication_relative_to_finish_ms": -3.731,
+      "check_ms": 63.145,
+      "pack_ms": 7.487,
+      "worker_frames": 1154,
+      "applied": 1,
+      "effects": 769,
+      "read_ms": 1.218,
+      "index_ms": 1.072,
+      "worker-body_user_ms": 43.223,
+      "worker-body_kernel_ms": 13.257,
+      "worker-body_minor_faults": 8888,
+      "ordered-body_user_ms": 19.897,
+      "ordered-body_kernel_ms": 4.978,
+      "ordered-body_minor_faults": 2795
+    },
+    "rounds": 9,
+    "applied": 9,
+    "ready_by_demand": 0,
+    "ready_by_ordered_finish": 8,
+    "paired_vs_ordinary": {
+      "cold_wall_ms": 59.656
+    },
+    "cold_wall_wins_vs_ordinary": 0,
+    "paired_vs_direct": {
+      "applied": 0,
+      "check_ms": -2.217,
+      "cold_wall_ms": 19.965,
+      "effects": 0,
+      "index_ms": -0.016,
+      "launch_to_demand_ms": -0.007,
+      "ordered-body_kernel_ms": -0.027,
+      "ordered-body_minor_faults": 0,
+      "ordered-body_user_ms": -0.035,
+      "pack_ms": -0.567,
+      "publication_relative_to_demand_ms": -2.761,
+      "publication_relative_to_finish_ms": -2.561,
+      "read_ms": -0.019,
+      "worker-body_kernel_ms": 1.61,
+      "worker-body_minor_faults": -435,
+      "worker-body_user_ms": -3.195,
+      "worker_frames": -98
+    },
+    "cold_wall_wins_vs_direct": 3
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "ordinary": {
+    "medians": {
+      "cold_wall_ms": 1587.507
+    },
+    "rounds": 9,
+    "applied": 0,
+    "ready_by_demand": 0,
+    "ready_by_ordered_finish": 0,
+    "paired_vs_direct": {
+      "cold_wall_ms": -98.185
+    },
+    "cold_wall_wins_vs_direct": 7
+  },
+  "direct": {
+    "medians": {
+      "cold_wall_ms": 1703.69,
+      "launch_to_demand_ms": 55.98,
+      "publication_relative_to_demand_ms": 51.579,
+      "publication_relative_to_finish_ms": 26.0,
+      "check_ms": 90.255,
+      "pack_ms": 10.015,
+      "worker_frames": 1661,
+      "applied": 0,
+      "ordered-body_user_ms": 19.914,
+      "ordered-body_kernel_ms": 4.961,
+      "ordered-body_minor_faults": 2795,
+      "worker-body_user_ms": 60.295,
+      "worker-body_kernel_ms": 24.765,
+      "worker-body_minor_faults": 13654
+    },
+    "rounds": 9,
+    "applied": 0,
+    "ready_by_demand": 0,
+    "ready_by_ordered_finish": 0,
+    "paired_vs_ordinary": {
+      "cold_wall_ms": 98.185
+    },
+    "cold_wall_wins_vs_ordinary": 2
+  },
+  "direct-keyed": {
+    "medians": {
+      "cold_wall_ms": 1648.523,
+      "launch_to_demand_ms": 56.827,
+      "publication_relative_to_demand_ms": 33.753,
+      "publication_relative_to_finish_ms": 8.582,
+      "check_ms": 75.853,
+      "pack_ms": 8.092,
+      "worker_frames": 1252,
+      "applied": 1,
+      "effects": 769,
+      "ordered-body_user_ms": 19.659,
+      "ordered-body_kernel_ms": 5.137,
+      "ordered-body_minor_faults": 2795,
+      "worker-body_user_ms": 54.799,
+      "worker-body_kernel_ms": 14.926,
+      "worker-body_minor_faults": 9318
+    },
+    "rounds": 9,
+    "applied": 9,
+    "ready_by_demand": 0,
+    "ready_by_ordered_finish": 0,
+    "paired_vs_ordinary": {
+      "cold_wall_ms": 85.253
+    },
+    "cold_wall_wins_vs_ordinary": 2,
+    "paired_vs_direct": {
+      "applied": 1,
+      "check_ms": -14.285,
+      "cold_wall_ms": -41.168,
+      "launch_to_demand_ms": 0.746,
+      "ordered-body_kernel_ms": 1.007,
+      "ordered-body_minor_faults": 0,
+      "ordered-body_user_ms": -0.96,
+      "pack_ms": -2.052,
+      "publication_relative_to_demand_ms": -17.051,
+      "publication_relative_to_finish_ms": -17.314,
+      "worker-body_kernel_ms": -9.427,
+      "worker-body_minor_faults": -4336,
+      "worker-body_user_ms": -5.065,
+      "worker_frames": -409
+    },
+    "cold_wall_wins_vs_direct": 6
+  }
+}

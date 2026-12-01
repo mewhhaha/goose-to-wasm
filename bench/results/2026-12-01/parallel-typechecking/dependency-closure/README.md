@@ -101,6 +101,9 @@ against the worker's local types, effects, and return roots. The 118 entries
 measure the size of this subtree, with its time savings still unknown.
 [Specialization keys](keyed.log.gz).
 
+The [keyed specialization experiment](../keyed-specialization/README.md)
+routes the result across those two IDs and measures the saved work.
+
 A larger change can use the same specialization identity to assign
 each body to one worker, with workers owning scratch data and the
 coordinator committing durable results in order. It would also replace the
