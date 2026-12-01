@@ -93,6 +93,7 @@ which remaining shared scratch mappings are worth excluding from the
 forks. Closing the measured kernel-time gap would recover up to about
 26 ms in this series, before paying for any extra staging. Varying
 the copy job size has only the remaining 3.8 ms of copy time to save.
+[Coordinator prefix follow-up](../prepare-prefix-cost/README.md)
 
 The larger change is to schedule resumable body slices against
 immutable inputs and keep their mutable allocations private, so they

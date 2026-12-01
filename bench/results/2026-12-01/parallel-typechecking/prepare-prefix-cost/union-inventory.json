@@ -1,0 +1,123 @@
+{
+  "tables": [
+    {
+      "name": "T_P_nodes",
+      "table": 4,
+      "pages": 20408,
+      "first": 3768,
+      "second": 4794,
+      "common": 1377,
+      "copied": 7185,
+      "ordered_writes": 18197,
+      "overlapping_writes": 6900
+    },
+    {
+      "name": "T_P_types",
+      "table": 5,
+      "pages": 1266,
+      "first": 642,
+      "second": 752,
+      "common": 455,
+      "copied": 939,
+      "ordered_writes": 897,
+      "overlapping_writes": 617
+    },
+    {
+      "name": "T_P_symbols",
+      "table": 10,
+      "pages": 2249,
+      "first": 767,
+      "second": 1301,
+      "common": 643,
+      "copied": 1425,
+      "ordered_writes": 1262,
+      "overlapping_writes": 605
+    },
+    {
+      "name": "T_C_variables",
+      "table": 31,
+      "pages": 1000,
+      "first": 147,
+      "second": 176,
+      "common": 104,
+      "copied": 219,
+      "ordered_writes": 570,
+      "overlapping_writes": 57
+    },
+    {
+      "name": "T_C_root_nodes",
+      "table": 34,
+      "pages": 1276,
+      "first": 231,
+      "second": 256,
+      "common": 108,
+      "copied": 379,
+      "ordered_writes": 792,
+      "overlapping_writes": 290
+    },
+    {
+      "name": "T_C_effect_lists",
+      "table": 37,
+      "pages": 6376,
+      "first": 745,
+      "second": 1028,
+      "common": 257,
+      "copied": 1516,
+      "ordered_writes": 5217,
+      "overlapping_writes": 1374
+    },
+    {
+      "name": "T_C_reparse_body_tok",
+      "table": 49,
+      "pages": 1032,
+      "first": 180,
+      "second": 254,
+      "common": 80,
+      "copied": 354,
+      "ordered_writes": 622,
+      "overlapping_writes": 257
+    },
+    {
+      "name": "T_C_node_nonnegative",
+      "table": 55,
+      "pages": 2551,
+      "first": 371,
+      "second": 423,
+      "common": 131,
+      "copied": 663,
+      "ordered_writes": 1945,
+      "overlapping_writes": 595
+    },
+    {
+      "name": "T_C_return_root_lists",
+      "table": 57,
+      "pages": 6373,
+      "first": 498,
+      "second": 919,
+      "common": 202,
+      "copied": 1215,
+      "ordered_writes": 5135,
+      "overlapping_writes": 1042
+    },
+    {
+      "name": "T_C_specialization_rows",
+      "table": 59,
+      "pages": 5086,
+      "first": 356,
+      "second": 338,
+      "common": 48,
+      "copied": 646,
+      "ordered_writes": 4347,
+      "overlapping_writes": 594
+    }
+  ],
+  "totals": {
+    "pages": 47617,
+    "first": 7705,
+    "second": 10241,
+    "common": 3405,
+    "copied": 14541,
+    "ordered_writes": 38984,
+    "overlapping_writes": 12331
+  }
+}
