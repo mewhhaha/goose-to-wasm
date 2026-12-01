@@ -1,0 +1,48 @@
+--- guarded-runner
++++ cohort-runner
+@@ -546,6 +546,7 @@
+             name = name.removesuffix('-pin').removesuffix('-reserve')
+             e['BLOT_CHECKER_FORK_CPU'] = str(args.affinity_cpu) + suffix
+         launch = int(other_launch) if other_launch else args.launch
++        early_payload = args.payload_first_root and launch == 9721
+         detach = args.dispose_packet or name.endswith('-dispose')
+         name = name.removesuffix('-dispose')
+         shared_replica = args.shared_replica or name.endswith('-shared-replica')
+@@ -648,7 +649,7 @@
+                     e.update(GOOSE_NATIVE_PRIVATE_JOBS=str(setting[0]), GOOSE_NATIVE_PRIVATE_NICE=str(setting[1]))
+             if args.structural_keys:
+                 e['GOOSE_NATIVE_STRUCTURAL_INSTANCE_KEYS'] = '1'
+-            if args.instance_aliases:
++            if args.instance_aliases and (not args.compare_launch or early_payload):
+                 e['GOOSE_NATIVE_INSTANCE_ALIASES'] = '1'
+             if args.extra_alias:
+                 e['GOOSE_NATIVE_DIRECT_EXTRA_ALIASES'] = '1'
+@@ -802,15 +803,14 @@
+                     e['GOOSE_NATIVE_SIBLING_BODY_MODE'] = args.sibling_body_mode
+             if args.early_origin:
+                 e['GOOSE_NATIVE_EARLY_ORIGIN'] = '1'
+-            if args.omit_empty_events:
++            if args.omit_empty_events and (not args.compare_launch or early_payload):
+                 e['GOOSE_NATIVE_EARLY_EMPTY_EVENTS'] = '1'
+-            if args.early_mapped_declarations:
++            if args.early_mapped_declarations and (not args.compare_launch or early_payload):
+                 e['GOOSE_NATIVE_MAPPED_DECLARATIONS'] = '1'
+-            if args.early_type_declarations:
++            if args.early_type_declarations and (not args.compare_launch or early_payload):
+                 assert args.early_mapped_declarations
+                 e['GOOSE_NATIVE_EARLY_TYPE_DECLARATIONS'] = '1'
+-            if args.payload_first_root:
+-                assert args.launch == 9721 and not args.compare_launch
++            if early_payload:
+                 e['GOOSE_NATIVE_PAYLOAD_FIRST_ROOT'] = '1'
+                 if args.payload_root_miss:
+                     e['GOOSE_NATIVE_PAYLOAD_FIRST_MISS'] = '1'
+@@ -1039,7 +1039,7 @@
+             replica_ok = replica_ok and directories == [[stage, directory.encode()] for stage in (b'0', b'1', b'1')]
+         shadow = args.shadow_group and regular != 'ordinary'
+         shadow_ok = not shadow or b'LIVE_SHADOW_GROUP\n' in proc.stderr
+-        if args.payload_first_root and regular != 'ordinary' and not (snapshot_variant and args.expect_sparse_reject) and not args.expect_second_guard_reject:
++        if early_payload and regular != 'ordinary' and not (snapshot_variant and args.expect_sparse_reject) and not args.expect_second_guard_reject:
+             if args.payload_root_miss:
+                 assert args.only == 'install' and not stream_pack
+                 wanted = []

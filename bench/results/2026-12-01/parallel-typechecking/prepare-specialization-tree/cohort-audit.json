@@ -1,0 +1,134 @@
+{
+  "compiler": "f876855f3ce7700766072024c886ea84f2b2099dfcf2907d74d84343e890262f",
+  "reference": null,
+  "previous": null,
+  "inline": null,
+  "options": [
+    "/tmp/goose-prepare-instances.xyr5gx/goosew-cohort",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 9721,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": true,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 520769891,
+      "cpu_pressure_us": 7464,
+      "returncode": -6,
+      "success": false,
+      "output": null,
+      "warnings": "de25f493e2a030af329f5f01121c9f9249da8508936bfa0a119d0a5c8f638731",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [
+        [
+          35,
+          3
+        ]
+      ],
+      "packets": [
+        [
+          6320678,
+          4790,
+          1212,
+          66062,
+          4512177,
+          1204474,
+          53008711,
+          8255858,
+          -20044569
+        ],
+        [
+          7956062,
+          4772,
+          1209,
+          76725,
+          2944565,
+          989935,
+          69964155,
+          9297593,
+          -19945209
+        ],
+        [
+          13460871,
+          6923,
+          1746,
+          139514,
+          3794621,
+          937415,
+          146884105,
+          13117244,
+          44803343
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          11212444,
+          4832
+        ],
+        [
+          10450268,
+          4832
+        ],
+        [
+          16707180,
+          4832
+        ]
+      ]
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 0
+    }
+  }
+}
