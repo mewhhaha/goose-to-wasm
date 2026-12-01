@@ -1,0 +1,31 @@
+{
+  "series": {
+    "restore-cold": {
+      "paired": 25,
+      "wall_ms": -7.487,
+      "wall_wins": 15,
+      "wall_interval_ms": [
+        -22.203,
+        24.701
+      ]
+    },
+    "restore-repeat": {
+      "paired": 25,
+      "wall_ms": 0.886,
+      "wall_wins": 12,
+      "wall_interval_ms": [
+        -25.296,
+        24.341
+      ]
+    }
+  },
+  "combined": {
+    "paired": 50,
+    "wall_ms": -2.781,
+    "wall_wins": 27,
+    "wall_interval_ms": [
+      -11.995,
+      12.489
+    ]
+  }
+}

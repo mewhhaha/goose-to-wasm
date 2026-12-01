@@ -1,0 +1,16 @@
+{
+  "limit": 12617,
+  "returncodes": [
+    1,
+    1
+  ],
+  "installed": [
+    [
+      0,
+      1028193,
+      1
+    ]
+  ],
+  "diagnostics_equal": true,
+  "diagnostics_sha256": "5247e56f0e7418ac64a94f8ac4f526218c0c924241f88d356867af7aa029a125"
+}
