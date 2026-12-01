@@ -103,7 +103,8 @@ including the root inputs they observed. That would move repeated
 allocation matching out of the join. The earlier server trace assigns
 about 19 ms of ordered work to `prepare`. The amount an actual install
 can save remains unknown.
-[Server trace](../worker-overlap/archive-replay.json)
+[Server trace](../worker-overlap/archive-replay.json) ·
+[Root-order follow-up](../prepare-roots/README.md)
 
 ## Reproduce
 
