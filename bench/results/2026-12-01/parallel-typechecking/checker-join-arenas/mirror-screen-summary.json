@@ -1,0 +1,634 @@
+{
+  "runs": 28,
+  "paths": {
+    "ordinary": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {},
+      "5": {},
+      "6": {}
+    },
+    "install-replay-scratch-keyed": {
+      "0": {
+        "copied_pages": 15106
+      },
+      "1": {
+        "copied_pages": 15106
+      },
+      "2": {
+        "copied_pages": 15106
+      },
+      "3": {
+        "copied_pages": 15106
+      },
+      "4": {
+        "copied_pages": 15106
+      },
+      "5": {
+        "copied_pages": 15106
+      },
+      "6": {
+        "copied_pages": 15106
+      }
+    },
+    "install-replay-scratch-group": {
+      "0": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "1": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "2": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "3": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "4": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "5": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "6": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      }
+    },
+    "install-replay-scratch-group-isolated": {
+      "0": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "1": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "2": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "3": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "4": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "5": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      },
+      "6": {
+        "copied_pages": 15106,
+        "effects_used": 441,
+        "group_certified": true
+      }
+    }
+  },
+  "ordinary": {
+    "medians_ms": {
+      "cpu_pressure": 39.034,
+      "lifetime": 1275.133054,
+      "pure_check": 271.986246,
+      "wall": 1674.57579
+    },
+    "paired_ms": {
+      "install-replay-scratch-keyed": {
+        "cpu_pressure": {
+          "count": 7,
+          "median_ms": -4.924,
+          "wins": 4,
+          "interval_ms": [
+            -11.48,
+            155.798
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": -21.356998,
+          "wins": 4,
+          "interval_ms": [
+            -41.009386,
+            409.896536
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": 5.868153,
+          "wins": 2,
+          "interval_ms": [
+            -8.462548,
+            29.232548
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": 16.879365,
+          "wins": 3,
+          "interval_ms": [
+            -45.751048,
+            256.973862
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed": {
+    "medians_ms": {
+      "complete_body": 60.234557,
+      "complete_ready": -1.063364,
+      "cpu_pressure": 57.932,
+      "first_join": 11.512129,
+      "joins": 34.819886,
+      "lifetime": 1295.519152,
+      "open_body": 41.714072,
+      "open_ready": -5.00051,
+      "prepare_body": 61.300841,
+      "prepare_ready": -13.445046,
+      "pure_check": 271.888556,
+      "scope_on_coordinator": 3.20118,
+      "snapshot_setup": 10.375656,
+      "through_final_join": 115.860672,
+      "through_first_join": 83.97305,
+      "wall": 1710.665141
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 7,
+          "median_ms": 4.924,
+          "wins": 3,
+          "interval_ms": [
+            -155.798,
+            11.48
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": 21.356998,
+          "wins": 3,
+          "interval_ms": [
+            -409.896536,
+            41.009386
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": -5.868153,
+          "wins": 5,
+          "interval_ms": [
+            -29.232548,
+            8.462548
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": -16.879365,
+          "wins": 4,
+          "interval_ms": [
+            -256.973862,
+            45.751048
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-group": {
+    "medians_ms": {
+      "complete_body": 59.898759,
+      "complete_ready": -2.698853,
+      "cpu_pressure": 54.47,
+      "early_group_lead": 35.068323,
+      "first_join": 11.204151,
+      "joins": 32.055783,
+      "lifetime": 1299.158074,
+      "open_body": 40.625559,
+      "open_ready": -9.245383,
+      "prepare_body": 52.357605,
+      "prepare_ready": -23.811543,
+      "pure_check": 272.759631,
+      "scope_on_coordinator": 3.536818,
+      "snapshot_setup": 9.115724,
+      "through_final_join": 113.968934,
+      "through_first_join": 84.784315,
+      "wall": 1719.390906
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 7,
+          "median_ms": 1.668,
+          "wins": 3,
+          "interval_ms": [
+            -260.647,
+            15.436
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": -2.018728,
+          "wins": 4,
+          "interval_ms": [
+            -40.607754,
+            64.274073
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": -4.571762,
+          "wins": 5,
+          "interval_ms": [
+            -30.051143,
+            0.611697
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": -1.101242,
+          "wins": 4,
+          "interval_ms": [
+            -384.193604,
+            45.606948
+          ]
+        }
+      },
+      "install-replay-scratch-keyed": {
+        "complete_body": {
+          "count": 7,
+          "median_ms": -3.630797,
+          "wins": 4,
+          "interval_ms": [
+            -6.089142,
+            1.57329
+          ]
+        },
+        "complete_ready": {
+          "count": 7,
+          "median_ms": 0.466446,
+          "wins": 3,
+          "interval_ms": [
+            -12.813771,
+            1.516321
+          ]
+        },
+        "cpu_pressure": {
+          "count": 7,
+          "median_ms": 4.693,
+          "wins": 3,
+          "interval_ms": [
+            -17.896,
+            15.075
+          ]
+        },
+        "first_join": {
+          "count": 7,
+          "median_ms": -0.785306,
+          "wins": 6,
+          "interval_ms": [
+            -15.546284,
+            -0.212689
+          ]
+        },
+        "joins": {
+          "count": 7,
+          "median_ms": -2.88285,
+          "wins": 7,
+          "interval_ms": [
+            -16.095136,
+            -1.484371
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": 36.440455,
+          "wins": 2,
+          "interval_ms": [
+            -41.670651,
+            78.878002
+          ]
+        },
+        "open_body": {
+          "count": 7,
+          "median_ms": -0.788885,
+          "wins": 4,
+          "interval_ms": [
+            -16.669366,
+            0.892095
+          ]
+        },
+        "open_ready": {
+          "count": 7,
+          "median_ms": -5.113699,
+          "wins": 7,
+          "interval_ms": [
+            -23.674224,
+            -1.667549
+          ]
+        },
+        "prepare_body": {
+          "count": 7,
+          "median_ms": -11.37498,
+          "wins": 7,
+          "interval_ms": [
+            -13.537646,
+            -5.712255
+          ]
+        },
+        "prepare_ready": {
+          "count": 7,
+          "median_ms": -9.244642,
+          "wins": 6,
+          "interval_ms": [
+            -11.763648,
+            -4.737921
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": -0.818595,
+          "wins": 4,
+          "interval_ms": [
+            -60.211898,
+            6.47985
+          ]
+        },
+        "scope_on_coordinator": {
+          "count": 7,
+          "median_ms": -0.00953,
+          "wins": 4,
+          "interval_ms": [
+            -1.266192,
+            0.335638
+          ]
+        },
+        "snapshot_setup": {
+          "count": 7,
+          "median_ms": -0.235319,
+          "wins": 4,
+          "interval_ms": [
+            -3.23701,
+            0.201429
+          ]
+        },
+        "through_final_join": {
+          "count": 7,
+          "median_ms": -1.891738,
+          "wins": 5,
+          "interval_ms": [
+            -13.798704,
+            0.408088
+          ]
+        },
+        "through_first_join": {
+          "count": 7,
+          "median_ms": 0.811265,
+          "wins": 3,
+          "interval_ms": [
+            -13.239968,
+            2.864133
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": 42.846756,
+          "wins": 3,
+          "interval_ms": [
+            -98.883841,
+            97.679556
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-group-isolated": {
+    "medians_ms": {
+      "complete_body": 65.184137,
+      "complete_ready": 1.145643,
+      "cpu_pressure": 55.197,
+      "early_group_lead": 29.917735,
+      "first_join": 12.065515,
+      "helper_remap": 1.998638,
+      "joins": 35.814527,
+      "lifetime": 1330.821158,
+      "open_body": 42.406417,
+      "open_ready": -4.469652,
+      "prepare_body": 58.699656,
+      "prepare_ready": -19.199591,
+      "pure_check": 270.075749,
+      "scope_on_coordinator": 3.370451,
+      "snapshot_setup": 9.453841,
+      "through_final_join": 116.002982,
+      "through_first_join": 84.386138,
+      "wall": 1738.92123
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 7,
+          "median_ms": 4.989,
+          "wins": 3,
+          "interval_ms": [
+            -239.575,
+            16.163
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": -3.24259,
+          "wins": 4,
+          "interval_ms": [
+            -339.002666,
+            55.688104
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": -1.32858,
+          "wins": 5,
+          "interval_ms": [
+            -14.404421,
+            2.247346
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": 4.028907,
+          "wins": 3,
+          "interval_ms": [
+            -370.21293,
+            64.34544
+          ]
+        }
+      },
+      "install-replay-scratch-keyed": {
+        "complete_body": {
+          "count": 7,
+          "median_ms": 2.352976,
+          "wins": 1,
+          "interval_ms": [
+            1.027934,
+            42.764895
+          ]
+        },
+        "complete_ready": {
+          "count": 7,
+          "median_ms": 4.008765,
+          "wins": 2,
+          "interval_ms": [
+            -0.420368,
+            7.925491
+          ]
+        },
+        "cpu_pressure": {
+          "count": 7,
+          "median_ms": 2.765,
+          "wins": 3,
+          "interval_ms": [
+            -17.169,
+            391.844
+          ]
+        },
+        "first_join": {
+          "count": 7,
+          "median_ms": -0.836855,
+          "wins": 4,
+          "interval_ms": [
+            -16.656017,
+            2.355286
+          ]
+        },
+        "joins": {
+          "count": 7,
+          "median_ms": -4.532371,
+          "wins": 4,
+          "interval_ms": [
+            -16.237899,
+            3.45877
+          ]
+        },
+        "lifetime": {
+          "count": 7,
+          "median_ms": 30.687251,
+          "wins": 3,
+          "interval_ms": [
+            -44.251976,
+            442.86375
+          ]
+        },
+        "open_body": {
+          "count": 7,
+          "median_ms": 2.966651,
+          "wins": 1,
+          "interval_ms": [
+            0.04375,
+            18.670524
+          ]
+        },
+        "open_ready": {
+          "count": 7,
+          "median_ms": -0.397357,
+          "wins": 4,
+          "interval_ms": [
+            -18.898493,
+            3.536989
+          ]
+        },
+        "prepare_body": {
+          "count": 7,
+          "median_ms": -4.374154,
+          "wins": 5,
+          "interval_ms": [
+            -6.727108,
+            24.637757
+          ]
+        },
+        "prepare_ready": {
+          "count": 7,
+          "median_ms": -6.252562,
+          "wins": 6,
+          "interval_ms": [
+            -27.625319,
+            -4.760031
+          ]
+        },
+        "pure_check": {
+          "count": 7,
+          "median_ms": 2.135155,
+          "wins": 2,
+          "interval_ms": [
+            -6.215202,
+            68.432477
+          ]
+        },
+        "scope_on_coordinator": {
+          "count": 7,
+          "median_ms": 0.169271,
+          "wins": 3,
+          "interval_ms": [
+            -0.050461,
+            3.571219
+          ]
+        },
+        "snapshot_setup": {
+          "count": 7,
+          "median_ms": -1.463701,
+          "wins": 6,
+          "interval_ms": [
+            -3.871506,
+            -0.545846
+          ]
+        },
+        "through_final_join": {
+          "count": 7,
+          "median_ms": 1.7074,
+          "wins": 3,
+          "interval_ms": [
+            -6.104461,
+            56.564841
+          ]
+        },
+        "through_first_join": {
+          "count": 7,
+          "median_ms": -0.355827,
+          "wins": 4,
+          "interval_ms": [
+            -4.080524,
+            39.676065
+          ]
+        },
+        "wall": {
+          "count": 7,
+          "median_ms": -26.900112,
+          "wins": 4,
+          "interval_ms": [
+            -57.189848,
+            595.479215
+          ]
+        }
+      }
+    }
+  }
+}

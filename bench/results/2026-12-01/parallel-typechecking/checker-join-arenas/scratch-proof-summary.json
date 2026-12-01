@@ -1,0 +1,109 @@
+{
+  "runs": 24,
+  "paths": {
+    "ordinary": {
+      "1-wasm": {},
+      "1-ir": {},
+      "4-wasm": {},
+      "4-ir": {},
+      "8-wasm": {},
+      "8-ir": {}
+    },
+    "install-replay-scratch-keyed": {
+      "1-wasm": {
+        "copied_pages": 15140
+      },
+      "1-ir": {
+        "copied_pages": 15174
+      },
+      "4-wasm": {
+        "copied_pages": 15686
+      },
+      "4-ir": {
+        "copied_pages": 15140
+      },
+      "8-wasm": {
+        "copied_pages": 15106
+      },
+      "8-ir": {
+        "copied_pages": 15140
+      }
+    },
+    "install-replay-scratch-keyed-scopes-stable": {
+      "1-wasm": {
+        "copied_pages": 15140,
+        "stable_scopes": 3
+      },
+      "1-ir": {
+        "copied_pages": 15174,
+        "stable_scopes": 3
+      },
+      "4-wasm": {
+        "copied_pages": 15686,
+        "stable_scopes": 3
+      },
+      "4-ir": {
+        "copied_pages": 15652,
+        "stable_scopes": 3
+      },
+      "8-wasm": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "8-ir": {
+        "copied_pages": 15140,
+        "stable_scopes": 3
+      }
+    },
+    "install-replay-scratch-keyed-partial-scopes-stable": {
+      "1-wasm": {
+        "borrowed": [
+          8,
+          94953472
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "1-ir": {
+        "borrowed": [
+          7,
+          97050624
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "4-wasm": {
+        "borrowed": [
+          7,
+          97050624
+        ],
+        "copied_pages": 10694,
+        "stable_scopes": 3
+      },
+      "4-ir": {
+        "borrowed": [
+          8,
+          94953472
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "8-wasm": {
+        "borrowed": [
+          7,
+          97050624
+        ],
+        "copied_pages": 10694,
+        "stable_scopes": 3
+      },
+      "8-ir": {
+        "borrowed": [
+          8,
+          94953472
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      }
+    }
+  }
+}

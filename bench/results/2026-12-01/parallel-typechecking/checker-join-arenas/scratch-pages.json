@@ -1,0 +1,332 @@
+{
+  "compiler": "92b772a694b8e8faeaa862e692b7f27a47dade27dbdac78b8223739321ce65b2",
+  "options": [
+    "/tmp/goose-checker-joins/goosew-scratch-final",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 9854,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": true,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 3438365759,
+      "cpu_pressure_us": 1304954,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": []
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 2808617022,
+      "cpu_pressure_us": 664927,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          39843417,
+          4801093,
+          171502679,
+          16018090,
+          22258805
+        ],
+        [
+          7958294,
+          284,
+          85,
+          76759,
+          36486646,
+          3037863,
+          124119944,
+          15966621,
+          -99805220
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          39057031,
+          2402547,
+          211814643,
+          17897850,
+          -63318375
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ]
+    },
+    {
+      "arm": "install-replay-scratch-keyed-scopes-stable",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 3698653028,
+      "cpu_pressure_us": 1619754,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          30574129,
+          4380855,
+          120990462,
+          26919659,
+          -27123578
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          27037348,
+          2061359,
+          129351075,
+          22130466,
+          -73242199
+        ],
+        [
+          7699515,
+          239,
+          73,
+          60524,
+          28634620,
+          1730340,
+          107307808,
+          19312312,
+          -145304936
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10935040,
+          7784
+        ]
+      ]
+    },
+    {
+      "arm": "install-replay-scratch-keyed-partial-scopes-stable",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 2274392557,
+      "cpu_pressure_us": 117720,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          15202184,
+          1455992,
+          49887781,
+          8376313,
+          -23926966
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          13409525,
+          1346372,
+          70240066,
+          7259160,
+          -30558028
+        ],
+        [
+          7253272,
+          239,
+          73,
+          60524,
+          14096631,
+          1293382,
+          72154226,
+          8356443,
+          -49600392
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          9888836,
+          7784
+        ]
+      ]
+    }
+  ],
+  "summary": {
+    "install-replay-scratch-keyed": {
+      "paired": 1,
+      "wall_ms": -629.748737,
+      "wall_wins": 1
+    },
+    "install-replay-scratch-keyed-scopes-stable": {
+      "paired": 1,
+      "wall_ms": 260.287269,
+      "wall_wins": 0
+    },
+    "install-replay-scratch-keyed-partial-scopes-stable": {
+      "paired": 1,
+      "wall_ms": -1163.973202,
+      "wall_wins": 1
+    }
+  }
+}

@@ -1,0 +1,1015 @@
+{
+  "runs": 100,
+  "paths": {
+    "ordinary": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {},
+      "5": {},
+      "6": {},
+      "7": {},
+      "8": {},
+      "9": {},
+      "10": {},
+      "11": {},
+      "12": {},
+      "13": {},
+      "14": {},
+      "15": {},
+      "16": {},
+      "17": {},
+      "18": {},
+      "19": {},
+      "20": {},
+      "21": {},
+      "22": {},
+      "23": {},
+      "24": {}
+    },
+    "install-replay-scratch-keyed": {
+      "0": {
+        "copied_pages": 15106
+      },
+      "1": {
+        "copied_pages": 15686
+      },
+      "2": {
+        "copied_pages": 15106
+      },
+      "3": {
+        "copied_pages": 15106
+      },
+      "4": {
+        "copied_pages": 15686
+      },
+      "5": {
+        "copied_pages": 15106
+      },
+      "6": {
+        "copied_pages": 15106
+      },
+      "7": {
+        "copied_pages": 15106
+      },
+      "8": {
+        "copied_pages": 15106
+      },
+      "9": {
+        "copied_pages": 15106
+      },
+      "10": {
+        "copied_pages": 15106
+      },
+      "11": {
+        "copied_pages": 15106
+      },
+      "12": {
+        "copied_pages": 15106
+      },
+      "13": {
+        "copied_pages": 15106
+      },
+      "14": {
+        "copied_pages": 15106
+      },
+      "15": {
+        "copied_pages": 15106
+      },
+      "16": {
+        "copied_pages": 15106
+      },
+      "17": {
+        "copied_pages": 15106
+      },
+      "18": {
+        "copied_pages": 15106
+      },
+      "19": {
+        "copied_pages": 15106
+      },
+      "20": {
+        "copied_pages": 15106
+      },
+      "21": {
+        "copied_pages": 15106
+      },
+      "22": {
+        "copied_pages": 15106
+      },
+      "23": {
+        "copied_pages": 15106
+      },
+      "24": {
+        "copied_pages": 15106
+      }
+    },
+    "install-replay-scratch-keyed-scopes-stable": {
+      "0": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "1": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "2": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "3": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "4": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "5": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "6": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "7": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "8": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "9": {
+        "copied_pages": 15686,
+        "stable_scopes": 3
+      },
+      "10": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "11": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "12": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "13": {
+        "copied_pages": 15686,
+        "stable_scopes": 3
+      },
+      "14": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "15": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "16": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "17": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "18": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "19": {
+        "copied_pages": 15686,
+        "stable_scopes": 3
+      },
+      "20": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "21": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "22": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "23": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      },
+      "24": {
+        "copied_pages": 15106,
+        "stable_scopes": 3
+      }
+    },
+    "install-replay-scratch-keyed-partial-scopes-stable": {
+      "0": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "1": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "2": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "3": {
+        "borrowed": [
+          7,
+          97050624
+        ],
+        "copied_pages": 10694,
+        "stable_scopes": 3
+      },
+      "4": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "5": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "6": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "7": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "8": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "9": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "10": {
+        "borrowed": [
+          7,
+          97050624
+        ],
+        "copied_pages": 10694,
+        "stable_scopes": 3
+      },
+      "11": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "12": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "13": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "14": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "15": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "16": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "17": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "18": {
+        "borrowed": [
+          7,
+          97050624
+        ],
+        "copied_pages": 10694,
+        "stable_scopes": 3
+      },
+      "19": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "20": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "21": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "22": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "23": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      },
+      "24": {
+        "borrowed": [
+          9,
+          92856320
+        ],
+        "copied_pages": 10182,
+        "stable_scopes": 3
+      }
+    }
+  },
+  "ordinary": {
+    "medians_ms": {
+      "cpu_pressure": 38.093,
+      "wall": 1746.406501
+    },
+    "paired_ms": {
+      "install-replay-scratch-keyed": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": -6.702,
+          "wins": 17,
+          "interval_ms": [
+            -15.797,
+            1.462
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": -3.734917,
+          "wins": 13,
+          "interval_ms": [
+            -81.998043,
+            57.674528
+          ]
+        }
+      },
+      "install-replay-scratch-keyed-scopes-stable": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": -3.453,
+          "wins": 14,
+          "interval_ms": [
+            -13.797,
+            5.411
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 2.519282,
+          "wins": 12,
+          "interval_ms": [
+            -36.578326,
+            39.058342
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed": {
+    "medians_ms": {
+      "complete_body": 63.078101,
+      "complete_ready": 1.360353,
+      "cpu_pressure": 37.383,
+      "first_join": 11.594856,
+      "open_body": 42.186638,
+      "open_ready": -4.948723,
+      "prepare_body": 64.285829,
+      "prepare_ready": -11.471047,
+      "snapshot_setup": 9.763097,
+      "through_final_join": 116.357199,
+      "through_first_join": 83.501561,
+      "wall": 1748.187097
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 6.702,
+          "wins": 8,
+          "interval_ms": [
+            -1.462,
+            15.797
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 3.734917,
+          "wins": 12,
+          "interval_ms": [
+            -57.674528,
+            81.998043
+          ]
+        }
+      },
+      "install-replay-scratch-keyed-scopes-stable": {
+        "complete_body": {
+          "count": 25,
+          "median_ms": -0.357678,
+          "wins": 13,
+          "interval_ms": [
+            -4.278917,
+            3.167363
+          ]
+        },
+        "complete_ready": {
+          "count": 25,
+          "median_ms": 2.778014,
+          "wins": 9,
+          "interval_ms": [
+            -1.340112,
+            5.923777
+          ]
+        },
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": -0.62,
+          "wins": 14,
+          "interval_ms": [
+            -7.095,
+            4.815
+          ]
+        },
+        "first_join": {
+          "count": 25,
+          "median_ms": 0.13701,
+          "wins": 12,
+          "interval_ms": [
+            -2.505456,
+            1.076905
+          ]
+        },
+        "open_body": {
+          "count": 25,
+          "median_ms": 0.409587,
+          "wins": 12,
+          "interval_ms": [
+            -6.307585,
+            3.227293
+          ]
+        },
+        "open_ready": {
+          "count": 25,
+          "median_ms": 0.379718,
+          "wins": 12,
+          "interval_ms": [
+            -4.793513,
+            3.460351
+          ]
+        },
+        "prepare_body": {
+          "count": 25,
+          "median_ms": -0.607505,
+          "wins": 13,
+          "interval_ms": [
+            -6.155276,
+            2.250608
+          ]
+        },
+        "prepare_ready": {
+          "count": 25,
+          "median_ms": -0.909194,
+          "wins": 15,
+          "interval_ms": [
+            -3.46198,
+            2.383217
+          ]
+        },
+        "snapshot_setup": {
+          "count": 25,
+          "median_ms": -0.692555,
+          "wins": 18,
+          "interval_ms": [
+            -1.542281,
+            -0.091829
+          ]
+        },
+        "through_final_join": {
+          "count": 25,
+          "median_ms": -5.76863,
+          "wins": 13,
+          "interval_ms": [
+            -12.289122,
+            7.284309
+          ]
+        },
+        "through_first_join": {
+          "count": 25,
+          "median_ms": -2.671225,
+          "wins": 13,
+          "interval_ms": [
+            -9.551939,
+            2.661456
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": -6.121454,
+          "wins": 14,
+          "interval_ms": [
+            -63.629661,
+            35.20344
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed-scopes-stable": {
+    "medians_ms": {
+      "complete_body": 65.232884,
+      "complete_ready": 0.223078,
+      "cpu_pressure": 35.764,
+      "first_join": 13.085608,
+      "open_body": 43.367762,
+      "open_ready": -4.047398,
+      "prepare_body": 65.014778,
+      "prepare_ready": -11.651365,
+      "snapshot_setup": 10.097094,
+      "through_final_join": 120.838496,
+      "through_first_join": 86.559805,
+      "wall": 1753.276022
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 3.453,
+          "wins": 11,
+          "interval_ms": [
+            -5.411,
+            13.797
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": -2.519282,
+          "wins": 13,
+          "interval_ms": [
+            -39.058342,
+            36.578326
+          ]
+        }
+      },
+      "install-replay-scratch-keyed": {
+        "complete_body": {
+          "count": 25,
+          "median_ms": 0.357678,
+          "wins": 12,
+          "interval_ms": [
+            -3.167363,
+            4.278917
+          ]
+        },
+        "complete_ready": {
+          "count": 25,
+          "median_ms": -2.778014,
+          "wins": 16,
+          "interval_ms": [
+            -5.923777,
+            1.340112
+          ]
+        },
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 0.62,
+          "wins": 11,
+          "interval_ms": [
+            -4.815,
+            7.095
+          ]
+        },
+        "first_join": {
+          "count": 25,
+          "median_ms": -0.13701,
+          "wins": 13,
+          "interval_ms": [
+            -1.076905,
+            2.505456
+          ]
+        },
+        "open_body": {
+          "count": 25,
+          "median_ms": -0.409587,
+          "wins": 13,
+          "interval_ms": [
+            -3.227293,
+            6.307585
+          ]
+        },
+        "open_ready": {
+          "count": 25,
+          "median_ms": -0.379718,
+          "wins": 13,
+          "interval_ms": [
+            -3.460351,
+            4.793513
+          ]
+        },
+        "prepare_body": {
+          "count": 25,
+          "median_ms": 0.607505,
+          "wins": 12,
+          "interval_ms": [
+            -2.250608,
+            6.155276
+          ]
+        },
+        "prepare_ready": {
+          "count": 25,
+          "median_ms": 0.909194,
+          "wins": 10,
+          "interval_ms": [
+            -2.383217,
+            3.46198
+          ]
+        },
+        "snapshot_setup": {
+          "count": 25,
+          "median_ms": 0.692555,
+          "wins": 7,
+          "interval_ms": [
+            0.091829,
+            1.542281
+          ]
+        },
+        "through_final_join": {
+          "count": 25,
+          "median_ms": 5.76863,
+          "wins": 12,
+          "interval_ms": [
+            -7.284309,
+            12.289122
+          ]
+        },
+        "through_first_join": {
+          "count": 25,
+          "median_ms": 2.671225,
+          "wins": 12,
+          "interval_ms": [
+            -2.661456,
+            9.551939
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 6.121454,
+          "wins": 11,
+          "interval_ms": [
+            -35.20344,
+            63.629661
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed-partial-scopes-stable": {
+    "medians_ms": {
+      "complete_body": 62.408294,
+      "complete_ready": -0.986725,
+      "cpu_pressure": 34.978,
+      "first_join": 11.560525,
+      "open_body": 40.557906,
+      "open_ready": -7.266401,
+      "prepare_body": 63.15294,
+      "prepare_ready": -14.666298,
+      "snapshot_setup": 6.888752,
+      "through_final_join": 114.748558,
+      "through_first_join": 81.208211,
+      "wall": 1769.593718
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 8.09,
+          "wins": 11,
+          "interval_ms": [
+            -3.491,
+            10.298
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 27.322006,
+          "wins": 10,
+          "interval_ms": [
+            -17.72764,
+            97.420843
+          ]
+        }
+      },
+      "install-replay-scratch-keyed": {
+        "complete_body": {
+          "count": 25,
+          "median_ms": -2.016599,
+          "wins": 16,
+          "interval_ms": [
+            -4.656175,
+            1.634021
+          ]
+        },
+        "complete_ready": {
+          "count": 25,
+          "median_ms": -1.711041,
+          "wins": 16,
+          "interval_ms": [
+            -6.884382,
+            0.211569
+          ]
+        },
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 1.284,
+          "wins": 12,
+          "interval_ms": [
+            -5.394,
+            15.549
+          ]
+        },
+        "first_join": {
+          "count": 25,
+          "median_ms": 0.447978,
+          "wins": 11,
+          "interval_ms": [
+            -1.012935,
+            1.414322
+          ]
+        },
+        "open_body": {
+          "count": 25,
+          "median_ms": -0.961376,
+          "wins": 14,
+          "interval_ms": [
+            -3.384252,
+            2.376967
+          ]
+        },
+        "open_ready": {
+          "count": 25,
+          "median_ms": -2.416947,
+          "wins": 19,
+          "interval_ms": [
+            -5.348522,
+            -0.28318
+          ]
+        },
+        "prepare_body": {
+          "count": 25,
+          "median_ms": 0.03337,
+          "wins": 12,
+          "interval_ms": [
+            -4.860994,
+            2.135069
+          ]
+        },
+        "prepare_ready": {
+          "count": 25,
+          "median_ms": -2.843364,
+          "wins": 16,
+          "interval_ms": [
+            -5.923338,
+            0.461897
+          ]
+        },
+        "snapshot_setup": {
+          "count": 25,
+          "median_ms": -2.639995,
+          "wins": 18,
+          "interval_ms": [
+            -3.177633,
+            -1.446362
+          ]
+        },
+        "through_final_join": {
+          "count": 25,
+          "median_ms": -2.950804,
+          "wins": 14,
+          "interval_ms": [
+            -9.186669,
+            3.060563
+          ]
+        },
+        "through_first_join": {
+          "count": 25,
+          "median_ms": -0.403848,
+          "wins": 14,
+          "interval_ms": [
+            -5.190032,
+            5.214791
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 27.252396,
+          "wins": 9,
+          "interval_ms": [
+            -8.300279,
+            92.812569
+          ]
+        }
+      },
+      "install-replay-scratch-keyed-scopes-stable": {
+        "complete_body": {
+          "count": 25,
+          "median_ms": -0.692176,
+          "wins": 14,
+          "interval_ms": [
+            -6.577065,
+            3.263681
+          ]
+        },
+        "complete_ready": {
+          "count": 25,
+          "median_ms": -0.960605,
+          "wins": 15,
+          "interval_ms": [
+            -3.333781,
+            2.989583
+          ]
+        },
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 3.117,
+          "wins": 12,
+          "interval_ms": [
+            -3.833,
+            13.937
+          ]
+        },
+        "first_join": {
+          "count": 25,
+          "median_ms": 0.221718,
+          "wins": 12,
+          "interval_ms": [
+            -2.609536,
+            2.109368
+          ]
+        },
+        "open_body": {
+          "count": 25,
+          "median_ms": -0.189528,
+          "wins": 13,
+          "interval_ms": [
+            -6.021957,
+            0.512187
+          ]
+        },
+        "open_ready": {
+          "count": 25,
+          "median_ms": -3.837309,
+          "wins": 17,
+          "interval_ms": [
+            -6.755702,
+            0.595346
+          ]
+        },
+        "prepare_body": {
+          "count": 25,
+          "median_ms": 0.342568,
+          "wins": 12,
+          "interval_ms": [
+            -5.739089,
+            2.759574
+          ]
+        },
+        "prepare_ready": {
+          "count": 25,
+          "median_ms": -3.332332,
+          "wins": 18,
+          "interval_ms": [
+            -6.346634,
+            -0.181439
+          ]
+        },
+        "snapshot_setup": {
+          "count": 25,
+          "median_ms": -3.000464,
+          "wins": 20,
+          "interval_ms": [
+            -3.72978,
+            -2.205169
+          ]
+        },
+        "through_final_join": {
+          "count": 25,
+          "median_ms": -0.248199,
+          "wins": 15,
+          "interval_ms": [
+            -9.228559,
+            2.004509
+          ]
+        },
+        "through_first_join": {
+          "count": 25,
+          "median_ms": -2.572496,
+          "wins": 15,
+          "interval_ms": [
+            -9.915755,
+            1.71232
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 20.724714,
+          "wins": 10,
+          "interval_ms": [
+            -36.377265,
+            84.554898
+          ]
+        }
+      }
+    }
+  }
+}

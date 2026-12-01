@@ -1,0 +1,2162 @@
+{
+  "compiler": "b066e8f548f2cabeb1559f33439bc563628c670ecac2eb7d81b3eb4dc420e244",
+  "options": [
+    "/tmp/goose-checker-joins/goosew-isolate",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 9854,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1562582147,
+      "cpu_pressure_us": 9853,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 44753112,
+      "typecheck_ns": 1435181627,
+      "lifetime_ns": 1176742679,
+      "optimize_ns": 11789437,
+      "backend_ns": 49339384,
+      "pure_check_ns": 258438948
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1593511166,
+      "cpu_pressure_us": 17058,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          16842726,
+          1467681,
+          37347528,
+          5656785,
+          -8012391
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          13883604,
+          1507091,
+          58097080,
+          6552479,
+          -2259346
+        ],
+        [
+          7544484,
+          239,
+          73,
+          60524,
+          15750052,
+          1295443,
+          58069860,
+          8189569,
+          -11561178
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10515052,
+          7784
+        ]
+      ],
+      "parse_ns": 46406113,
+      "typecheck_ns": 1462265679,
+      "lifetime_ns": 1209694884,
+      "optimize_ns": 12845531,
+      "backend_ns": 49974800,
+      "pure_check_ns": 252570795
+    },
+    {
+      "arm": "install-replay-scratch-group",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1561480905,
+      "cpu_pressure_us": 11521,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          16311939,
+          1271672,
+          38239623,
+          5654205,
+          -9679940
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          14229272,
+          1432481,
+          59670370,
+          7148416,
+          -889584
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          15211986,
+          1438341,
+          52357605,
+          6492590,
+          -20983740
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 47865973,
+      "typecheck_ns": 1427074878,
+      "lifetime_ns": 1168024233,
+      "optimize_ns": 12556652,
+      "backend_ns": 51671740,
+      "pure_check_ns": 259050645
+    },
+    {
+      "arm": "install-replay-scratch-group-isolated",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1566611054,
+      "cpu_pressure_us": 14842,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          15176776,
+          1516450,
+          42112089,
+          5848504,
+          -1952068
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          13130538,
+          1441312,
+          59602060,
+          5158908,
+          -2679714
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          14237412,
+          1471690,
+          51342752,
+          8442578,
+          -19199591
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 46393112,
+      "typecheck_ns": 1439325453,
+      "lifetime_ns": 1182215085,
+      "optimize_ns": 12588562,
+      "backend_ns": 45916875,
+      "pure_check_ns": 257110368
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1525338500,
+      "cpu_pressure_us": 9880,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          16057371,
+          1404511,
+          37438658,
+          5903893,
+          -5000510
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          13979394,
+          1382711,
+          60234557,
+          5442306,
+          3021441
+        ],
+        [
+          7737106,
+          239,
+          73,
+          60524,
+          14972357,
+          1510031,
+          61048992,
+          7167955,
+          -8078400
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          11031632,
+          7784
+        ]
+      ],
+      "parse_ns": 44745463,
+      "typecheck_ns": 1399605229,
+      "lifetime_ns": 1151174788,
+      "optimize_ns": 11810277,
+      "backend_ns": 48979717,
+      "pure_check_ns": 248430441
+    },
+    {
+      "arm": "install-replay-scratch-group",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1623018056,
+      "cpu_pressure_us": 24955,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          16523507,
+          1450701,
+          38368643,
+          5806024,
+          -11393579
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          14484410,
+          1424831,
+          56603760,
+          4691730,
+          -9792330
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          15510894,
+          1431061,
+          49674012,
+          5817214,
+          -27933717
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 48046402,
+      "typecheck_ns": 1487020549,
+      "lifetime_ns": 1230052790,
+      "optimize_ns": 13138578,
+      "backend_ns": 52243607,
+      "pure_check_ns": 256967759
+    },
+    {
+      "arm": "install-replay-scratch-group-isolated",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1564843987,
+      "cpu_pressure_us": 32148,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          15458724,
+          1339232,
+          40405309,
+          5737685,
+          -1463521
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          13474636,
+          1435481,
+          62587533,
+          6617299,
+          7175876
+        ],
+        [
+          7426924,
+          231,
+          71,
+          58123,
+          14463720,
+          1212053,
+          58699656,
+          6626279,
+          -14211282
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10005538,
+          7784
+        ]
+      ],
+      "parse_ns": 47353376,
+      "typecheck_ns": 1431646112,
+      "lifetime_ns": 1181862039,
+      "optimize_ns": 12874591,
+      "backend_ns": 48165461,
+      "pure_check_ns": 249784073
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1625675560,
+      "cpu_pressure_us": 32414,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 47490136,
+      "typecheck_ns": 1496260012,
+      "lifetime_ns": 1232071518,
+      "optimize_ns": 11113571,
+      "backend_ns": 48538299,
+      "pure_check_ns": 264188494
+    },
+    {
+      "arm": "install-replay-scratch-group",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1697227237,
+      "cpu_pressure_us": 54470,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          16563418,
+          1197232,
+          40925187,
+          5712745,
+          -7018156
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          14390611,
+          1458511,
+          58067061,
+          5581935,
+          -5893133
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          15531654,
+          1225973,
+          51040484,
+          5962642,
+          -25208694
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 46376373,
+      "typecheck_ns": 1558012320,
+      "lifetime_ns": 1299158074,
+      "optimize_ns": 14159912,
+      "backend_ns": 55257488,
+      "pure_check_ns": 258854246
+    },
+    {
+      "arm": "install-replay-scratch-group-isolated",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1738921230,
+      "cpu_pressure_us": 55197,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          17494052,
+          1747189,
+          42406417,
+          6132342,
+          -4557962
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          14556980,
+          1722779,
+          65184137,
+          5276117,
+          1145643
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          15980721,
+          1355782,
+          56905757,
+          6316151,
+          -18205077
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 48981487,
+      "typecheck_ns": 1596494512,
+      "lifetime_ns": 1330821158,
+      "optimize_ns": 13584236,
+      "backend_ns": 53413340,
+      "pure_check_ns": 265673354
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1674575790,
+      "cpu_pressure_us": 39034,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 48961286,
+      "typecheck_ns": 1538559062,
+      "lifetime_ns": 1275133054,
+      "optimize_ns": 13943544,
+      "backend_ns": 52923832,
+      "pure_check_ns": 263426008
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1796111078,
+      "cpu_pressure_us": 72366,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          17681531,
+          1223352,
+          41714072,
+          7098426,
+          -6228131
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          15638383,
+          1172943,
+          64156203,
+          7228515,
+          -1063364
+        ],
+        [
+          7432703,
+          239,
+          73,
+          60524,
+          16687517,
+          1180573,
+          64578130,
+          7438934,
+          -13445046
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10308274,
+          7784
+        ]
+      ],
+      "parse_ns": 46403223,
+      "typecheck_ns": 1654693483,
+      "lifetime_ns": 1382804927,
+      "optimize_ns": 16806236,
+      "backend_ns": 55895694,
+      "pure_check_ns": 271888556
+    },
+    {
+      "arm": "install-replay-scratch-group-isolated",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1636846975,
+      "cpu_pressure_us": 45051,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          18290967,
+          1393932,
+          42959394,
+          5800054,
+          -9278602
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          15767053,
+          1660660,
+          64358371,
+          7294895,
+          -1866528
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          17084945,
+          1635260,
+          56926687,
+          6144032,
+          -21733056
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 54175155,
+      "typecheck_ns": 1493866459,
+      "lifetime_ns": 1221554746,
+      "optimize_ns": 12367654,
+      "backend_ns": 51534961,
+      "pure_check_ns": 272311713
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1630793102,
+      "cpu_pressure_us": 37362,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 47071398,
+      "typecheck_ns": 1497671837,
+      "lifetime_ns": 1224797336,
+      "optimize_ns": 12384863,
+      "backend_ns": 52624075,
+      "pure_check_ns": 272874501
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1676544150,
+      "cpu_pressure_us": 42286,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          16281659,
+          1211083,
+          42915644,
+          5821934,
+          -6160232
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          14154423,
+          1488931,
+          59688670,
+          5192238,
+          -5875293
+        ],
+        [
+          7263469,
+          239,
+          73,
+          60524,
+          15185396,
+          1457351,
+          61300841,
+          7843341,
+          -15480494
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          9919448,
+          7784
+        ]
+      ],
+      "parse_ns": 48190741,
+      "typecheck_ns": 1535983280,
+      "lifetime_ns": 1265806722,
+      "optimize_ns": 13637896,
+      "backend_ns": 54916030,
+      "pure_check_ns": 270176558
+    },
+    {
+      "arm": "install-replay-scratch-group",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1719390906,
+      "cpu_pressure_us": 50594,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          17005445,
+          1244383,
+          39855913,
+          5867133,
+          -9958749
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          14544111,
+          1386271,
+          59898759,
+          5754164,
+          -5408847
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          15932152,
+          1201493,
+          52041417,
+          6246762,
+          -24725136
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 50074430,
+      "typecheck_ns": 1569641172,
+      "lifetime_ns": 1296881541,
+      "optimize_ns": 14407961,
+      "backend_ns": 58959225,
+      "pure_check_ns": 272759631
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1727544506,
+      "cpu_pressure_us": 46452,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 55544737,
+      "typecheck_ns": 1583362397,
+      "lifetime_ns": 1275896832,
+      "optimize_ns": 14372011,
+      "backend_ns": 52332167,
+      "pure_check_ns": 307465565
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1710665141,
+      "cpu_pressure_us": 57932,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          17732631,
+          1693189,
+          40600509,
+          10126107,
+          -473257
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          15773273,
+          1280192,
+          59704910,
+          7277915,
+          -951034
+        ],
+        [
+          7668438,
+          239,
+          73,
+          60524,
+          16739137,
+          1198342,
+          59358563,
+          12757201,
+          -11874676
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10899204,
+          7784
+        ]
+      ],
+      "parse_ns": 47321617,
+      "typecheck_ns": 1575486847,
+      "lifetime_ns": 1297253830,
+      "optimize_ns": 11873687,
+      "backend_ns": 51732729,
+      "pure_check_ns": 278233017
+    },
+    {
+      "arm": "install-replay-scratch-group",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1773151454,
+      "cpu_pressure_us": 62625,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          19066112,
+          1262742,
+          40625559,
+          7168735,
+          -5586956
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          16700237,
+          1277322,
+          65146326,
+          4774391,
+          565287
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          17771600,
+          1334322,
+          57255955,
+          6422041,
+          -17572731
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 51882509,
+      "typecheck_ns": 1617585327,
+      "lifetime_ns": 1340170905,
+      "optimize_ns": 16083401,
+      "backend_ns": 60457746,
+      "pure_check_ns": 277414422
+    },
+    {
+      "arm": "install-replay-scratch-group-isolated",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 2306144356,
+      "cpu_pressure_us": 449776,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          16795236,
+          1643870,
+          65136027,
+          15840802,
+          -870614
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          14766579,
+          1460271,
+          102469805,
+          14507630,
+          7449433
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          15772212,
+          1641570,
+          83996320,
+          13764865,
+          -39627105
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 69379461,
+      "typecheck_ns": 2086783074,
+      "lifetime_ns": 1740117580,
+      "optimize_ns": 15678153,
+      "backend_ns": 67271983,
+      "pure_check_ns": 346665494
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1885672170,
+      "cpu_pressure_us": 170196,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          22153203,
+          1750889,
+          58302209,
+          6710169,
+          14428841
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          20019716,
+          1761659,
+          68889694,
+          9934958,
+          -5061329
+        ],
+        [
+          7370875,
+          239,
+          73,
+          60524,
+          21040310,
+          1236762,
+          68065969,
+          10008078,
+          -19073622
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10142810,
+          7784
+        ]
+      ],
+      "parse_ns": 149822453,
+      "typecheck_ns": 1632433337,
+      "lifetime_ns": 1295519152,
+      "optimize_ns": 15895931,
+      "backend_ns": 57946832,
+      "pure_check_ns": 336914185
+    },
+    {
+      "arm": "install-replay-scratch-group",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1758452428,
+      "cpu_pressure_us": 65347,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          18867733,
+          1320312,
+          41632843,
+          5732814,
+          -9245383
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          16561738,
+          1273882,
+          63857175,
+          7998840,
+          -2698853
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          17778800,
+          1512411,
+          56295951,
+          6855788,
+          -23811543
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 51003435,
+      "typecheck_ns": 1608661894,
+      "lifetime_ns": 1331959607,
+      "optimize_ns": 14865238,
+      "backend_ns": 58194500,
+      "pure_check_ns": 276702287
+    },
+    {
+      "arm": "install-replay-scratch-group-isolated",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1772433102,
+      "cpu_pressure_us": 86419,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          17749530,
+          1329162,
+          41062616,
+          7635403,
+          -4469652
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          15204316,
+          1567850,
+          66687557,
+          6390881,
+          2864162
+        ],
+        [
+          7426924,
+          231,
+          71,
+          58123,
+          16481548,
+          1238082,
+          61651909,
+          7427234,
+          -14839328
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10005538,
+          7784
+        ]
+      ],
+      "parse_ns": 51614111,
+      "typecheck_ns": 1620943359,
+      "lifetime_ns": 1350867610,
+      "optimize_ns": 15628743,
+      "backend_ns": 59236734,
+      "pure_check_ns": 270075749
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 2142646032,
+      "cpu_pressure_us": 325994,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 53290900,
+      "typecheck_ns": 1977401934,
+      "lifetime_ns": 1705415688,
+      "optimize_ns": 16972085,
+      "backend_ns": 64192783,
+      "pure_check_ns": 271986246
+    },
+    {
+      "arm": "install-replay-scratch-group",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 3496580987,
+      "cpu_pressure_us": 1727594,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          18684274,
+          1270432,
+          45197931,
+          8582106,
+          -7805492
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          15620363,
+          1993138,
+          85525181,
+          7264025,
+          10411276
+        ],
+        [
+          7426924,
+          231,
+          71,
+          58123,
+          17094724,
+          1530720,
+          76419418,
+          7205715,
+          -23097497
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          10005538,
+          7784
+        ]
+      ],
+      "parse_ns": 57246835,
+      "typecheck_ns": 3121908235,
+      "lifetime_ns": 2818835860,
+      "optimize_ns": 49431704,
+      "backend_ns": 202023790,
+      "pure_check_ns": 303072375
+    },
+    {
+      "arm": "install-replay-scratch-group-isolated",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 3861842899,
+      "cpu_pressure_us": 2112857,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          45243020,
+          4028505,
+          150893726,
+          23568174,
+          -114145525
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          33275104,
+          8731926,
+          311009046,
+          13526496,
+          -21178129
+        ],
+        [
+          6748769,
+          231,
+          71,
+          57230,
+          39987412,
+          11759068,
+          289740167,
+          23575164,
+          -73701284
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          8903748,
+          7784
+        ]
+      ],
+      "parse_ns": 142620617,
+      "typecheck_ns": 3392585633,
+      "lifetime_ns": 2520440948,
+      "optimize_ns": 44445554,
+      "backend_ns": 169196694,
+      "pure_check_ns": 872144685
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 4516628083,
+      "cpu_pressure_us": 2485498,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 270383247,
+      "typecheck_ns": 3812507838,
+      "lifetime_ns": 2859443614,
+      "optimize_ns": 64121353,
+      "backend_ns": 275274168,
+      "pure_check_ns": 953064224
+    },
+    {
+      "arm": "install-replay-scratch-keyed",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 2940088677,
+      "cpu_pressure_us": 790940,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          5932883,
+          230,
+          70,
+          61688,
+          48394220,
+          5387937,
+          132223202,
+          20955630,
+          67352833
+        ],
+        [
+          7958274,
+          284,
+          85,
+          76758,
+          45283849,
+          5099649,
+          227200125,
+          11384359,
+          49007147
+        ],
+        [
+          7778977,
+          239,
+          73,
+          60524,
+          46912849,
+          6545710,
+          200795948,
+          14761319,
+          -46075965
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          10719264,
+          7784
+        ],
+        [
+          10450268,
+          7784
+        ],
+        [
+          11107944,
+          7784
+        ]
+      ],
+      "parse_ns": 138998941,
+      "typecheck_ns": 2678955301,
+      "lifetime_ns": 2037325700,
+      "optimize_ns": 18081758,
+      "backend_ns": 64058384,
+      "pure_check_ns": 641629601
+    }
+  ],
+  "summary": {
+    "install-replay-scratch-keyed": {
+      "paired": 7,
+      "wall_ms": -16.879365,
+      "wall_wins": 4,
+      "pure_check_ms": -5.868153,
+      "pure_check_wins": 5,
+      "lifetime_ms": 21.356998,
+      "lifetime_wins": 3
+    },
+    "install-replay-scratch-group": {
+      "paired": 7,
+      "wall_ms": -1.101242,
+      "wall_wins": 4,
+      "pure_check_ms": -4.571762,
+      "pure_check_wins": 5,
+      "lifetime_ms": -2.018728,
+      "lifetime_wins": 4
+    },
+    "install-replay-scratch-group-isolated": {
+      "paired": 7,
+      "wall_ms": 4.028907,
+      "wall_wins": 3,
+      "pure_check_ms": -1.32858,
+      "pure_check_wins": 5,
+      "lifetime_ms": -3.24259,
+      "lifetime_wins": 4
+    }
+  }
+}
