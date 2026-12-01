@@ -1,0 +1,8 @@
+{
+  "source_sha256": "ac20a1352fd93521c356d17f54b72c4f4671619d3dd0034452c5bdb220451b3d",
+  "profile_sha256": "ac9f55fccf6df77e0a9eecac053eb32023058d0abb3792006cda149bd4986182",
+  "compiler_sha256": "9e26a80bef2d23016fab13f0c1f77294902b35ebc294e0e19d0697a2e5c5ec6f",
+  "clang": "clang version 23.1.5",
+  "functions_reported": 4028,
+  "mismatched_functions": 3
+}

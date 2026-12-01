@@ -1,0 +1,100 @@
+{
+  "medians": {
+    "reference-ordinary": {
+      "wall_ms": 1576.276322
+    },
+    "ordinary": {
+      "wall_ms": 1562.338841
+    },
+    "adopt-combined": {
+      "node_appends_ms": 2.758962,
+      "node_prefix_ms": 1.389302,
+      "nodes.0.appends": 1.375351,
+      "nodes.0.mapping": 3.10448,
+      "nodes.0.prefix": 0.623626,
+      "nodes.0.storage": 0.00014,
+      "nodes.1.appends": 1.369712,
+      "nodes.1.mapping": 2.869531,
+      "nodes.1.prefix": 0.757355,
+      "nodes.1.storage": 9e-05,
+      "packet.complete.encode_ms": 5.529334,
+      "packet.complete.ready_ms": -9.518419,
+      "packet.open.encode_ms": 5.423245,
+      "packet.open.ready_ms": -12.897936,
+      "snapshot.copied_pages": 15548,
+      "snapshot.setup_ms": 8.313466,
+      "snapshot.windows": 20,
+      "span.first-join.faults": 1537,
+      "span.first-join.system_ms": 2.968,
+      "span.first-join.user_ms": 8.0,
+      "span.first-join.wall_ms": 12.169911,
+      "span.first-prefix.faults": 5879,
+      "span.first-prefix.system_ms": 15.4,
+      "span.first-prefix.user_ms": 55.924,
+      "span.first-prefix.wall_ms": 74.643716,
+      "span.join.faults": 1073,
+      "span.join.system_ms": 5.917,
+      "span.join.user_ms": 7.762,
+      "span.join.wall_ms": 14.023049,
+      "span.prefix.faults": 7687,
+      "span.prefix.system_ms": 19.514,
+      "span.prefix.user_ms": 65.983,
+      "span.prefix.wall_ms": 89.202922,
+      "through_return_ms": 103.468569,
+      "through_return_without_packet_wait_ms": 103.468569,
+      "wall_ms": 1559.193858
+    }
+  },
+  "paired": {
+    "reference-ordinary": {
+      "ordinary": {
+        "wall_ms": {
+          "count": 31,
+          "median_ms": 25.482792000000018,
+          "wins": 8,
+          "interval_ms": [
+            16.627050000000054,
+            44.45859500000006
+          ]
+        }
+      }
+    },
+    "ordinary": {
+      "reference-ordinary": {
+        "wall_ms": {
+          "count": 31,
+          "median_ms": -25.482792000000018,
+          "wins": 23,
+          "interval_ms": [
+            -44.45859500000006,
+            -16.627050000000054
+          ]
+        }
+      }
+    },
+    "adopt-combined": {
+      "ordinary": {
+        "wall_ms": {
+          "count": 31,
+          "median_ms": 13.372225000000071,
+          "wins": 9,
+          "interval_ms": [
+            5.689663999999993,
+            27.84033999999997
+          ]
+        }
+      },
+      "reference-ordinary": {
+        "wall_ms": {
+          "count": 31,
+          "median_ms": -11.598575999999866,
+          "wins": 19,
+          "interval_ms": [
+            -23.888216000000057,
+            2.3575479999999516
+          ]
+        }
+      }
+    }
+  }
+}

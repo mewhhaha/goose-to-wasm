@@ -1,0 +1,8 @@
+{
+  "source": "/tmp/goose-adopt-plan.8XhD4b/adoption-final.c",
+  "source_sha256": "4064b1aa75937dfc3d0792e0adcc79c0d008765c900aececc73b049a15a98274",
+  "profile_sha256": "ac9f55fccf6df77e0a9eecac053eb32023058d0abb3792006cda149bd4986182",
+  "compiler_sha256": "b95a5e2e74c3244244045cdddc913ef0436d3b490b7233ccf8d482719a861e63",
+  "trainer_sha256": "b009402df07336c6f8e04ec1fa29c15f5886908a57fa51a7f60788aaf20b8448",
+  "clang": "clang version 23.1.5"
+}

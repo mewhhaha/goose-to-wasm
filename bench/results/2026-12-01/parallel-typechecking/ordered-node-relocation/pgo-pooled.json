@@ -1,0 +1,20 @@
+{
+  "ordinary": {
+    "count": 48,
+    "median_ms": -21.129359,
+    "wins": 32,
+    "interval_ms": [
+      -26.953115500000003,
+      -3.282236
+    ]
+  },
+  "reference-ordinary": {
+    "count": 48,
+    "median_ms": -4.277819,
+    "wins": 26,
+    "interval_ms": [
+      -24.787741,
+      19.409291500000002
+    ]
+  }
+}

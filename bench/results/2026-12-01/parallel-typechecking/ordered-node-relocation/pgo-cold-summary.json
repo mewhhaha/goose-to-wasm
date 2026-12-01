@@ -1,0 +1,456 @@
+{
+  "medians": {
+    "reference-ordinary": {
+      "wall_ms": 1528.116897
+    },
+    "ordinary": {
+      "wall_ms": 1515.210339
+    },
+    "previous-combined": {
+      "node_appends_ms": 5.301652,
+      "node_prefix_ms": 1.852927,
+      "nodes.0.appends": 2.780711,
+      "nodes.0.mapping": 2.81518,
+      "nodes.0.prefix": 0.865934,
+      "nodes.0.storage": 0.00012,
+      "nodes.1.appends": 2.488783,
+      "nodes.1.mapping": 2.8765,
+      "nodes.1.prefix": 0.986993,
+      "nodes.1.storage": 8e-05,
+      "packet.complete.encode_ms": 5.248633,
+      "packet.complete.ready_ms": -8.236373,
+      "packet.open.encode_ms": 5.348863,
+      "packet.open.ready_ms": -12.029367,
+      "snapshot.copied_pages": 15548,
+      "snapshot.setup_ms": 7.889025,
+      "snapshot.windows": 20,
+      "span.first-join.faults": 1552,
+      "span.first-join.system_ms": 3.23,
+      "span.first-join.user_ms": 8.096,
+      "span.first-join.wall_ms": 12.213975,
+      "span.first-prefix.faults": 6219,
+      "span.first-prefix.system_ms": 16.207,
+      "span.first-prefix.user_ms": 53.435,
+      "span.first-prefix.wall_ms": 72.320582,
+      "span.join.faults": 1073,
+      "span.join.system_ms": 5.095,
+      "span.join.user_ms": 8.983,
+      "span.join.wall_ms": 14.593888,
+      "span.prefix.faults": 8003,
+      "span.prefix.system_ms": 19.888,
+      "span.prefix.user_ms": 62.901,
+      "span.prefix.wall_ms": 87.544729,
+      "through_return_ms": 102.351088,
+      "through_return_without_packet_wait_ms": 102.351088,
+      "wall_ms": 1534.31237
+    },
+    "adopt-combined": {
+      "node_appends_ms": 2.76044,
+      "node_prefix_ms": 1.5203190000000002,
+      "nodes.0.appends": 1.36941,
+      "nodes.0.mapping": 2.99465,
+      "nodes.0.prefix": 0.651206,
+      "nodes.0.storage": 0.00012,
+      "nodes.1.appends": 1.389681,
+      "nodes.1.mapping": 3.022789,
+      "nodes.1.prefix": 0.787594,
+      "nodes.1.storage": 8e-05,
+      "packet.complete.encode_ms": 5.489212,
+      "packet.complete.ready_ms": -8.148654,
+      "packet.open.encode_ms": 5.189624,
+      "packet.open.ready_ms": -11.724528,
+      "snapshot.copied_pages": 15548,
+      "snapshot.setup_ms": 8.035435,
+      "snapshot.windows": 20,
+      "span.first-join.faults": 1553,
+      "span.first-join.system_ms": 3.112,
+      "span.first-join.user_ms": 7.841,
+      "span.first-join.wall_ms": 11.989717,
+      "span.first-prefix.faults": 6182,
+      "span.first-prefix.system_ms": 15.767,
+      "span.first-prefix.user_ms": 51.602,
+      "span.first-prefix.wall_ms": 72.593003,
+      "span.join.faults": 1073,
+      "span.join.system_ms": 5.179,
+      "span.join.user_ms": 7.89,
+      "span.join.wall_ms": 13.930344,
+      "span.prefix.faults": 7875,
+      "span.prefix.system_ms": 20.084,
+      "span.prefix.user_ms": 61.452,
+      "span.prefix.wall_ms": 87.417239,
+      "through_return_ms": 102.134311,
+      "through_return_without_packet_wait_ms": 102.134311,
+      "wall_ms": 1491.649034
+    }
+  },
+  "paired": {
+    "reference-ordinary": {
+      "ordinary": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": 30.28224399999999,
+          "wins": 9,
+          "interval_ms": [
+            -31.993321999999807,
+            46.07912099999999
+          ]
+        }
+      },
+      "previous-combined": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": -15.792572999999948,
+          "wins": 11,
+          "interval_ms": [
+            -45.29600400000004,
+            26.977089999999862
+          ]
+        }
+      }
+    },
+    "ordinary": {
+      "reference-ordinary": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": -30.28224399999999,
+          "wins": 12,
+          "interval_ms": [
+            -46.07912099999999,
+            31.993321999999807
+          ]
+        }
+      },
+      "previous-combined": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": -8.945422000000008,
+          "wins": 12,
+          "interval_ms": [
+            -50.4256620000001,
+            30.93411200000014
+          ]
+        }
+      }
+    },
+    "previous-combined": {
+      "ordinary": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": 8.945422000000008,
+          "wins": 9,
+          "interval_ms": [
+            -30.93411200000014,
+            50.4256620000001
+          ]
+        }
+      },
+      "reference-ordinary": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": 15.792572999999948,
+          "wins": 10,
+          "interval_ms": [
+            -26.977089999999862,
+            45.29600400000004
+          ]
+        }
+      }
+    },
+    "adopt-combined": {
+      "ordinary": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": -25.00441499999988,
+          "wins": 14,
+          "interval_ms": [
+            -61.81920999999989,
+            4.163193999999976
+          ]
+        }
+      },
+      "reference-ordinary": {
+        "wall_ms": {
+          "count": 21,
+          "median_ms": -24.089075999999977,
+          "wins": 15,
+          "interval_ms": [
+            -44.593816999999945,
+            -1.5714319999999589
+          ]
+        }
+      },
+      "previous-combined": {
+        "node_appends_ms": {
+          "count": 21,
+          "median_ms": -2.55384,
+          "wins": 21,
+          "interval_ms": [
+            -3.0162899999999997,
+            -2.340224
+          ]
+        },
+        "node_prefix_ms": {
+          "count": 21,
+          "median_ms": -0.298667,
+          "wins": 19,
+          "interval_ms": [
+            -0.6585840000000002,
+            -0.21792800000000012
+          ]
+        },
+        "nodes.0.appends": {
+          "count": 21,
+          "median_ms": -1.4463889999999997,
+          "wins": 21,
+          "interval_ms": [
+            -1.5068500000000002,
+            -1.365901
+          ]
+        },
+        "nodes.0.mapping": {
+          "count": 21,
+          "median_ms": 0.08712000000000009,
+          "wins": 7,
+          "interval_ms": [
+            -0.021640000000000104,
+            0.25910800000000034
+          ]
+        },
+        "nodes.0.prefix": {
+          "count": 21,
+          "median_ms": -0.13017900000000004,
+          "wins": 19,
+          "interval_ms": [
+            -0.21916800000000003,
+            -0.08599899999999994
+          ]
+        },
+        "nodes.0.storage": {
+          "count": 21,
+          "median_ms": 3.999999999999998e-05,
+          "wins": 9,
+          "interval_ms": [
+            -1.9999999999999985e-05,
+            5.000000000000001e-05
+          ]
+        },
+        "nodes.1.appends": {
+          "count": 21,
+          "median_ms": -1.0991020000000002,
+          "wins": 21,
+          "interval_ms": [
+            -1.217041,
+            -1.0095930000000002
+          ]
+        },
+        "nodes.1.mapping": {
+          "count": 21,
+          "median_ms": 0.08105999999999991,
+          "wins": 10,
+          "interval_ms": [
+            -0.08297899999999991,
+            0.27693699999999977
+          ]
+        },
+        "nodes.1.prefix": {
+          "count": 21,
+          "median_ms": -0.16848799999999997,
+          "wins": 20,
+          "interval_ms": [
+            -0.31481800000000004,
+            -0.11327900000000002
+          ]
+        },
+        "nodes.1.storage": {
+          "count": 21,
+          "median_ms": 1e-05,
+          "wins": 7,
+          "interval_ms": [
+            -1.0000000000000013e-05,
+            1.0000000000000013e-05
+          ]
+        },
+        "packet.complete.encode_ms": {
+          "count": 21,
+          "median_ms": 0.18352900000000005,
+          "wins": 7,
+          "interval_ms": [
+            -0.0033700000000003176,
+            0.4825669999999995
+          ]
+        },
+        "packet.complete.ready_ms": {
+          "count": 21,
+          "median_ms": 0.6932140000000012,
+          "wins": 9,
+          "interval_ms": [
+            -1.1291820000000001,
+            2.9156200000000005
+          ]
+        },
+        "packet.open.encode_ms": {
+          "count": 21,
+          "median_ms": -0.19605899999999998,
+          "wins": 15,
+          "interval_ms": [
+            -0.38322699999999976,
+            -0.035410000000000615
+          ]
+        },
+        "packet.open.ready_ms": {
+          "count": 21,
+          "median_ms": -0.527296999999999,
+          "wins": 13,
+          "interval_ms": [
+            -1.1590629999999997,
+            2.266775000000001
+          ]
+        },
+        "snapshot.setup_ms": {
+          "count": 21,
+          "median_ms": -0.13892900000000008,
+          "wins": 11,
+          "interval_ms": [
+            -0.22879800000000117,
+            0.20753900000000058
+          ]
+        },
+        "span.first-join.system_ms": {
+          "count": 21,
+          "median_ms": 0.21499999999999986,
+          "wins": 10,
+          "interval_ms": [
+            -0.31800000000000006,
+            1.007
+          ]
+        },
+        "span.first-join.user_ms": {
+          "count": 21,
+          "median_ms": -0.4739999999999993,
+          "wins": 12,
+          "interval_ms": [
+            -1.7440000000000007,
+            0.2530000000000001
+          ]
+        },
+        "span.first-join.wall_ms": {
+          "count": 21,
+          "median_ms": -0.04052000000000078,
+          "wins": 11,
+          "interval_ms": [
+            -0.7488250000000001,
+            0.30347800000000014
+          ]
+        },
+        "span.first-prefix.system_ms": {
+          "count": 21,
+          "median_ms": -0.33800000000000097,
+          "wins": 11,
+          "interval_ms": [
+            -1.0139999999999993,
+            0.6819999999999986
+          ]
+        },
+        "span.first-prefix.user_ms": {
+          "count": 21,
+          "median_ms": -1.3190000000000026,
+          "wins": 11,
+          "interval_ms": [
+            -3.338000000000001,
+            1.7119999999999962
+          ]
+        },
+        "span.first-prefix.wall_ms": {
+          "count": 21,
+          "median_ms": 0.24699799999999072,
+          "wins": 10,
+          "interval_ms": [
+            -4.239050000000006,
+            1.6132789999999915
+          ]
+        },
+        "span.join.system_ms": {
+          "count": 21,
+          "median_ms": 0.21499999999999986,
+          "wins": 9,
+          "interval_ms": [
+            -0.19700000000000006,
+            1.1550000000000002
+          ]
+        },
+        "span.join.user_ms": {
+          "count": 21,
+          "median_ms": -1.3920000000000012,
+          "wins": 17,
+          "interval_ms": [
+            -1.7460000000000004,
+            -1.0690000000000008
+          ]
+        },
+        "span.join.wall_ms": {
+          "count": 21,
+          "median_ms": -0.9468939999999986,
+          "wins": 14,
+          "interval_ms": [
+            -1.179722,
+            0.11204899999999895
+          ]
+        },
+        "span.prefix.system_ms": {
+          "count": 21,
+          "median_ms": -0.1490000000000009,
+          "wins": 11,
+          "interval_ms": [
+            -1.230999999999998,
+            2.9830000000000005
+          ]
+        },
+        "span.prefix.user_ms": {
+          "count": 21,
+          "median_ms": -2.0790000000000006,
+          "wins": 13,
+          "interval_ms": [
+            -3.794000000000004,
+            1.669000000000004
+          ]
+        },
+        "span.prefix.wall_ms": {
+          "count": 21,
+          "median_ms": 0.15283900000000017,
+          "wins": 10,
+          "interval_ms": [
+            -4.918395000000004,
+            1.9613360000000029
+          ]
+        },
+        "through_return_ms": {
+          "count": 21,
+          "median_ms": -0.7086550000000074,
+          "wins": 11,
+          "interval_ms": [
+            -5.5082319999999925,
+            1.336199999999991
+          ]
+        },
+        "through_return_without_packet_wait_ms": {
+          "count": 21,
+          "median_ms": -0.7086550000000074,
+          "wins": 11,
+          "interval_ms": [
+            -5.5082319999999925,
+            1.336199999999991
+          ]
+        },
+        "wall_ms": {
+          "count": 21,
+          "median_ms": -15.210133999999925,
+          "wins": 11,
+          "interval_ms": [
+            -68.94146999999998,
+            8.563514000000168
+          ]
+        }
+      }
+    }
+  }
+}
