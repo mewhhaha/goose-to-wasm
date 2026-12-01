@@ -1,0 +1,52 @@
+--- previous-runner
++++ earlier-prepare-runner
+@@ -73,6 +73,9 @@
+ p.add_argument('--live-prepare-inputs', action='store_true')
+ p.add_argument('--compare-live-inputs', action='store_true')
+ p.add_argument('--three-checkpoints', action='store_true')
++prepare_rejection = p.add_mutually_exclusive_group()
++prepare_rejection.add_argument('--expect-prepare-copy-reject', action='store_true')
++prepare_rejection.add_argument('--expect-prepare-spec-reject', action='store_true')
+ p.add_argument('--three-audit-prepare', action='store_true')
+ p.add_argument('--type-audit', action='store_true')
+ p.add_argument('--prune-owned-types', action='store_true')
+@@ -968,6 +971,7 @@
+             replica_ok = replica_ok and markers == (3 if triple else 2) + int(isolated)
+             if isolated_group:
+                 replica_ok = replica_ok and isolated
++        rejected_prepare = args.expect_prepare_copy_reject or args.expect_prepare_spec_reject
+         expected_packets = 1 if args.expect_abandoned_packet else 3 if triple else 2
+         continued = args.continue_prepare and regular == 'install'
+         encoded_packets = expected_packets + int(continued)
+@@ -976,7 +980,7 @@
+             replica_ok = replica_ok and sum(int(row[0]) == 37 for row in counts) == encoded_packets
+         if index_bounds and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sum(line.startswith(b'LIVE_BODY_INDEX_BOUNDS ') for line in lines)
+-            replica_ok = replica_ok and markers == expected_packets
++            replica_ok = replica_ok and markers == expected_packets - int(rejected_prepare)
+         if early_ownership and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sorted(line.split()[1] for line in lines if line.startswith(b'LIVE_EARLY_OWNERSHIP '))
+             expected_owners = [b'0', b'1', b'1'] if triple else [b'0', b'1', b'2'] if continued else [b'0', b'1']
+@@ -1008,7 +1012,8 @@
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_PENDING_ADDS ') for line in lines)
+         if live_inputs and regular != 'ordinary':
+             waits = [line.split()[1] for line in lines if line.startswith(b'LIVE_PREP_INPUT_WAIT ')]
+-            replica_ok = replica_ok and sorted(waits) == [b'copy', b'prefix']
++            expected_waits = [b'prefix'] if args.expect_prepare_copy_reject else [b'copy', b'prefix']
++            replica_ok = replica_ok and sorted(waits) == expected_waits
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_INPUT_SPAN ') for line in lines)
+         if deferred_inputs and regular != 'ordinary':
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_PREP_PREFIX_FIRST_USE ') for line in lines)
+@@ -1055,6 +1060,12 @@
+                 replica_ok = replica_ok and lost_page and any(line.startswith(b'LIVE_KEYED_HOLE ') for line in lines)
+             elif not args.expect_second_guard_reject:
+                 replica_ok = replica_ok and not lost_page
++        if rejected_prepare:
++            assert triple and regular == 'install' and args.only == 'install'
++            wanted = [(0, 1028193, 1), (1, 1037136, 1)]
++            marker = (b'LIVE_PREP_COPY_REJECT ' if args.expect_prepare_copy_reject
++                      else b'LIVE_PREP_SPEC_REJECT\n')
++            replica_ok &= sum(line.startswith(marker) for line in lines) == 1
+         if args.stream_inventory and regular != 'ordinary':
+             replica_ok = replica_ok and all(any(line.startswith(tag) for line in lines) for tag in
+                 (b'LIVE_DUAL_ACCESS_TABLE ', b'LIVE_ORDERED_WRITE '))

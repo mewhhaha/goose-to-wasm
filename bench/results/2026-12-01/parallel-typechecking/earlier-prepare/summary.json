@@ -1,0 +1,38 @@
+{
+  "timings": {
+    "guarded-cold": {
+      "pairs": 9,
+      "ordinary_wall_median_ms": 1808.11,
+      "installed_wall_median_ms": 1762.7,
+      "paired_delta_median_ms": -23.6,
+      "paired_delta_interval_ms": [
+        -210.82,
+        63.61
+      ],
+      "installed_wins": 5,
+      "prepare_packet_to_demand_median_ms": 16.48
+    },
+    "guarded-repeat": {
+      "pairs": 13,
+      "ordinary_wall_median_ms": 1633.07,
+      "installed_wall_median_ms": 1659.84,
+      "paired_delta_median_ms": 9.98,
+      "paired_delta_interval_ms": [
+        -20.28,
+        36.27
+      ],
+      "installed_wins": 6,
+      "prepare_packet_to_demand_median_ms": 16.53
+    }
+  },
+  "spec_probe": {
+    "new_spec_rows": 342,
+    "duplicates_with_exact_prior_bindings": 14,
+    "enclosing_worker_body": 1350560,
+    "rows_inside_that_body": 28,
+    "body_specialization_span": [
+      2054,
+      2085
+    ]
+  }
+}

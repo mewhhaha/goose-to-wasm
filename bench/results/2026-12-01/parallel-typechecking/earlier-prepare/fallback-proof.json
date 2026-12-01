@@ -1,0 +1,776 @@
+[
+  {
+    "compiler": "a0a2ce7d305d6df27034b70e2e492a9fb5c6d14aaf073c7c5a6a27d66745f965",
+    "reference": null,
+    "previous": null,
+    "inline": null,
+    "options": [
+      "/tmp/goose-earlier-prepare.7gBhLx/goosew-guarded",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0"
+    ],
+    "launch": 9721,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "copied": false,
+    "freeze": true,
+    "plain_output": true,
+    "expected": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "rows": [
+      {
+        "arm": "install",
+        "jobs": 1,
+        "kind": "ir",
+        "round": -1,
+        "wall_ns": 3589414675,
+        "cpu_pressure_us": 93793,
+        "returncode": 0,
+        "success": true,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "checkpoints": [
+          [
+            0,
+            1028193,
+            1
+          ],
+          [
+            1,
+            1037136,
+            1
+          ]
+        ],
+        "audits": [],
+        "packets": [
+          [
+            6320678,
+            4790,
+            1212,
+            66062,
+            2563611,
+            952076,
+            52269342,
+            12963181,
+            -34606849
+          ],
+          [
+            7956062,
+            4772,
+            1209,
+            76725,
+            1346955,
+            995626,
+            72954224,
+            22958883,
+            -44469382
+          ],
+          [
+            13460871,
+            6923,
+            1746,
+            139514,
+            1944653,
+            947646,
+            193773516,
+            18394661,
+            40004259
+          ]
+        ],
+        "frozen": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "shared": [
+          [
+            11212444,
+            4832
+          ],
+          [
+            10450268,
+            4832
+          ],
+          [
+            16707180,
+            4832
+          ]
+        ]
+      }
+    ],
+    "summary": {
+      "install": {
+        "paired": 0
+      }
+    }
+  },
+  {
+    "compiler": "a0a2ce7d305d6df27034b70e2e492a9fb5c6d14aaf073c7c5a6a27d66745f965",
+    "reference": null,
+    "previous": null,
+    "inline": null,
+    "options": [
+      "/tmp/goose-earlier-prepare.7gBhLx/goosew-guarded",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0"
+    ],
+    "launch": 9721,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "copied": false,
+    "freeze": true,
+    "plain_output": true,
+    "expected": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "rows": [
+      {
+        "arm": "install",
+        "jobs": 1,
+        "kind": "wasm",
+        "round": -1,
+        "wall_ns": 2182441986,
+        "cpu_pressure_us": 64829,
+        "returncode": 0,
+        "success": true,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "checkpoints": [
+          [
+            0,
+            1028193,
+            1
+          ],
+          [
+            1,
+            1037136,
+            1
+          ]
+        ],
+        "audits": [],
+        "packets": [
+          [
+            6318086,
+            4786,
+            1211,
+            66062,
+            3755675,
+            1088516,
+            56986453,
+            11798926,
+            -15308211
+          ],
+          [
+            7954350,
+            4768,
+            1208,
+            76725,
+            2613670,
+            967116,
+            82108108,
+            12880241,
+            -10074441
+          ],
+          [
+            13457679,
+            6919,
+            1745,
+            139514,
+            3199707,
+            979787,
+            142783637,
+            17689672,
+            34876707
+          ]
+        ],
+        "frozen": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "shared": [
+          [
+            11212444,
+            4832
+          ],
+          [
+            10450268,
+            4832
+          ],
+          [
+            16707180,
+            4832
+          ]
+        ]
+      }
+    ],
+    "summary": {
+      "install": {
+        "paired": 0
+      }
+    }
+  },
+  {
+    "compiler": "a0a2ce7d305d6df27034b70e2e492a9fb5c6d14aaf073c7c5a6a27d66745f965",
+    "reference": null,
+    "previous": null,
+    "inline": null,
+    "options": [
+      "/tmp/goose-earlier-prepare.7gBhLx/goosew-guarded",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0"
+    ],
+    "launch": 9721,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "copied": false,
+    "freeze": true,
+    "plain_output": true,
+    "expected": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "rows": [
+      {
+        "arm": "install",
+        "jobs": 4,
+        "kind": "ir",
+        "round": -1,
+        "wall_ns": 3549549038,
+        "cpu_pressure_us": 35711,
+        "returncode": 0,
+        "success": true,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "checkpoints": [
+          [
+            0,
+            1028193,
+            1
+          ],
+          [
+            1,
+            1037136,
+            1
+          ]
+        ],
+        "audits": [],
+        "packets": [
+          [
+            6320678,
+            4790,
+            1212,
+            66062,
+            4266913,
+            986066,
+            53859855,
+            9517874,
+            -26151600
+          ],
+          [
+            7956062,
+            4772,
+            1209,
+            76725,
+            2682539,
+            1165486,
+            76754747,
+            9208925,
+            -24471287
+          ],
+          [
+            13460871,
+            6923,
+            1746,
+            139514,
+            3349497,
+            1075906,
+            135958072,
+            13218279,
+            22163145
+          ]
+        ],
+        "frozen": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "shared": [
+          [
+            11212444,
+            4832
+          ],
+          [
+            10450268,
+            4832
+          ],
+          [
+            16707180,
+            4832
+          ]
+        ]
+      }
+    ],
+    "summary": {
+      "install": {
+        "paired": 0
+      }
+    }
+  },
+  {
+    "compiler": "a0a2ce7d305d6df27034b70e2e492a9fb5c6d14aaf073c7c5a6a27d66745f965",
+    "reference": null,
+    "previous": null,
+    "inline": null,
+    "options": [
+      "/tmp/goose-earlier-prepare.7gBhLx/goosew-guarded",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0"
+    ],
+    "launch": 9721,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "copied": false,
+    "freeze": true,
+    "plain_output": true,
+    "expected": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "rows": [
+      {
+        "arm": "install",
+        "jobs": 4,
+        "kind": "wasm",
+        "round": -1,
+        "wall_ns": 1843078209,
+        "cpu_pressure_us": 20328,
+        "returncode": 0,
+        "success": true,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "checkpoints": [
+          [
+            0,
+            1028193,
+            1
+          ],
+          [
+            1,
+            1037136,
+            1
+          ]
+        ],
+        "audits": [],
+        "packets": [
+          [
+            6318086,
+            4786,
+            1211,
+            66062,
+            5570298,
+            915537,
+            55284618,
+            7672661,
+            -20920760
+          ],
+          [
+            7954350,
+            4768,
+            1208,
+            76725,
+            3739565,
+            1311435,
+            73276930,
+            8737126,
+            -19988244
+          ],
+          [
+            13457679,
+            6919,
+            1745,
+            139514,
+            4630792,
+            951556,
+            137387475,
+            14045506,
+            33668591
+          ]
+        ],
+        "frozen": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "shared": [
+          [
+            11212444,
+            4832
+          ],
+          [
+            10450268,
+            4832
+          ],
+          [
+            16707180,
+            4832
+          ]
+        ]
+      }
+    ],
+    "summary": {
+      "install": {
+        "paired": 0
+      }
+    }
+  },
+  {
+    "compiler": "a0a2ce7d305d6df27034b70e2e492a9fb5c6d14aaf073c7c5a6a27d66745f965",
+    "reference": null,
+    "previous": null,
+    "inline": null,
+    "options": [
+      "/tmp/goose-earlier-prepare.7gBhLx/goosew-guarded",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0"
+    ],
+    "launch": 9721,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "copied": false,
+    "freeze": true,
+    "plain_output": true,
+    "expected": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "rows": [
+      {
+        "arm": "install",
+        "jobs": 8,
+        "kind": "ir",
+        "round": -1,
+        "wall_ns": 3584961981,
+        "cpu_pressure_us": 34387,
+        "returncode": 0,
+        "success": true,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "checkpoints": [
+          [
+            0,
+            1028193,
+            1
+          ],
+          [
+            1,
+            1037136,
+            1
+          ]
+        ],
+        "audits": [],
+        "packets": [
+          [
+            6320678,
+            4790,
+            1212,
+            66062,
+            4619122,
+            989046,
+            52760429,
+            7864239,
+            -22128766
+          ],
+          [
+            7956062,
+            4772,
+            1209,
+            76725,
+            3011968,
+            1034726,
+            70523240,
+            10506500,
+            -19381696
+          ],
+          [
+            13460871,
+            6923,
+            1746,
+            139514,
+            3834705,
+            997676,
+            141007580,
+            13800747,
+            38279873
+          ]
+        ],
+        "frozen": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "shared": [
+          [
+            11212444,
+            4832
+          ],
+          [
+            10450268,
+            4832
+          ],
+          [
+            16707180,
+            4832
+          ]
+        ]
+      }
+    ],
+    "summary": {
+      "install": {
+        "paired": 0
+      }
+    }
+  },
+  {
+    "compiler": "a0a2ce7d305d6df27034b70e2e492a9fb5c6d14aaf073c7c5a6a27d66745f965",
+    "reference": null,
+    "previous": null,
+    "inline": null,
+    "options": [
+      "/tmp/goose-earlier-prepare.7gBhLx/goosew-guarded",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0"
+    ],
+    "launch": 9721,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "copied": false,
+    "freeze": true,
+    "plain_output": true,
+    "expected": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "rows": [
+      {
+        "arm": "install",
+        "jobs": 8,
+        "kind": "wasm",
+        "round": -1,
+        "wall_ns": 1779536237,
+        "cpu_pressure_us": 15701,
+        "returncode": 0,
+        "success": true,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "checkpoints": [
+          [
+            0,
+            1028193,
+            1
+          ],
+          [
+            1,
+            1037136,
+            1
+          ]
+        ],
+        "audits": [],
+        "packets": [
+          [
+            6318086,
+            4786,
+            1211,
+            66062,
+            4852062,
+            995276,
+            54451311,
+            8304298,
+            -18091330
+          ],
+          [
+            7954350,
+            4768,
+            1208,
+            76725,
+            3301908,
+            971306,
+            69397633,
+            10243201,
+            -18934487
+          ],
+          [
+            13457679,
+            6919,
+            1745,
+            139514,
+            4077295,
+            1223255,
+            135991677,
+            13552478,
+            35269184
+          ]
+        ],
+        "frozen": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "shared": [
+          [
+            11212444,
+            4832
+          ],
+          [
+            10450268,
+            4832
+          ],
+          [
+            16707180,
+            4832
+          ]
+        ]
+      }
+    ],
+    "summary": {
+      "install": {
+        "paired": 0
+      }
+    }
+  }
+]
