@@ -1,0 +1,36 @@
+{
+  "ordinary": {
+    "medians": {
+      "wall": 2827.050417
+    },
+    "paired": {}
+  },
+  "readonly-sparse-checkout": {
+    "medians": {
+      "arena_freeze": 0.446797,
+      "arena_frozen_mb": 45.088768,
+      "borrowed_mb": 36.261888,
+      "check_worker": 86.633275,
+      "copied_mb": 69.660672,
+      "image_mb": 238.26432,
+      "pack": 25.351907,
+      "ready_relative_to_demand": -25.832076,
+      "reclaim": 15.334833,
+      "setup": 19.813263,
+      "wall": 2813.177972
+    },
+    "paired": {
+      "ordinary": {
+        "wall": {
+          "count": 35,
+          "median_ms": -13.826487,
+          "wins": 19,
+          "interval_ms": [
+            -62.641527,
+            41.4488
+          ]
+        }
+      }
+    }
+  }
+}

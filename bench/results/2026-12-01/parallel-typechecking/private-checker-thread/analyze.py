@@ -55,7 +55,7 @@ with gzip.open(args.report.with_suffix('.log.gz'), 'rt') as log:
             metrics['reclaim'] = int(parts[0])
         elif metrics is not None and tag == 'LIVE_CHECKOUT_BORROWED':
             metrics['borrowed_mb'] = int(parts[0])
-        elif metrics is not None and tag == 'LIVE_ARENA_PRIVATE':
+        elif metrics is not None and tag in ('LIVE_ARENA_PRIVATE', 'LIVE_ARENA_READONLY'):
             _, size, duration = map(int, parts)
             metrics['arena_frozen_mb'] = size
             metrics['arena_freeze'] = duration

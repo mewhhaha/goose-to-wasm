@@ -1,0 +1,41 @@
+{
+  "compiler": "39a4541cacbb81b5bd0a619b4e69c1fbe735090feb6f34d5c37d57d7d084dc20",
+  "plan": "2704d8ce16e03a1db77c1736d7f725301ad26e6c2d82baa9e58bed97f2aadbc4",
+  "observed": [
+    {
+      "bytes": 2097152,
+      "permissions": "rw-s"
+    },
+    {
+      "bytes": 3145728,
+      "permissions": "rw-s"
+    },
+    {
+      "bytes": 11534336,
+      "permissions": "rw-s"
+    },
+    {
+      "bytes": 1048576,
+      "permissions": "rw-s"
+    },
+    {
+      "bytes": 20971520,
+      "permissions": "rw-s"
+    },
+    {
+      "bytes": 3145728,
+      "permissions": "rw-s"
+    },
+    {
+      "bytes": 1048576,
+      "permissions": "rw-s"
+    },
+    {
+      "bytes": 2097152,
+      "permissions": "rw-s"
+    }
+  ],
+  "bytes": 45088768,
+  "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+  "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+}

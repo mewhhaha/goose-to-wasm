@@ -1,0 +1,428 @@
+{
+  "ordinary": {
+    "medians": {
+      "join_system": 2.004,
+      "join_user": 55.373,
+      "join_wall": 56.49023,
+      "lifetime": 2216.294529,
+      "prefix_system": 8.629,
+      "prefix_user": 115.871,
+      "prefix_wall": 125.453107,
+      "pure_check": 405.817063,
+      "through_demand": 190.201464,
+      "wall": 2802.029465
+    },
+    "paired": {
+      "arena-control": {
+        "join_system": {
+          "count": 13,
+          "median_ms": -0.023,
+          "wins": 7,
+          "interval_ms": [
+            -1.893,
+            1.697
+          ]
+        },
+        "join_user": {
+          "count": 13,
+          "median_ms": 1.428,
+          "wins": 6,
+          "interval_ms": [
+            -4.322,
+            5.704
+          ]
+        },
+        "join_wall": {
+          "count": 13,
+          "median_ms": 2.499514,
+          "wins": 6,
+          "interval_ms": [
+            -4.55953,
+            7.470241
+          ]
+        },
+        "lifetime": {
+          "count": 13,
+          "median_ms": 56.291567,
+          "wins": 5,
+          "interval_ms": [
+            -68.87242,
+            164.278112
+          ]
+        },
+        "prefix_system": {
+          "count": 13,
+          "median_ms": 0.002,
+          "wins": 6,
+          "interval_ms": [
+            -4.928,
+            1.787
+          ]
+        },
+        "prefix_user": {
+          "count": 13,
+          "median_ms": 4.472,
+          "wins": 6,
+          "interval_ms": [
+            -14.283,
+            18.18
+          ]
+        },
+        "prefix_wall": {
+          "count": 13,
+          "median_ms": 5.030077,
+          "wins": 5,
+          "interval_ms": [
+            -17.045548,
+            19.634162
+          ]
+        },
+        "pure_check": {
+          "count": 13,
+          "median_ms": 6.349547,
+          "wins": 6,
+          "interval_ms": [
+            -17.068758,
+            27.843859
+          ]
+        },
+        "through_demand": {
+          "count": 13,
+          "median_ms": 13.480904,
+          "wins": 5,
+          "interval_ms": [
+            -24.102925,
+            23.886125
+          ]
+        },
+        "wall": {
+          "count": 13,
+          "median_ms": 54.714467,
+          "wins": 5,
+          "interval_ms": [
+            -39.853957,
+            106.07376
+          ]
+        }
+      }
+    }
+  },
+  "arena-control": {
+    "medians": {
+      "join_system": 2.935,
+      "join_user": 51.783,
+      "join_wall": 54.946764,
+      "lifetime": 2181.198898,
+      "prefix_system": 9.245,
+      "prefix_user": 112.553,
+      "prefix_wall": 121.471529,
+      "pure_check": 401.05105,
+      "through_demand": 182.194291,
+      "wall": 2775.694118
+    },
+    "paired": {
+      "ordinary": {
+        "join_system": {
+          "count": 13,
+          "median_ms": 0.023,
+          "wins": 6,
+          "interval_ms": [
+            -1.697,
+            1.893
+          ]
+        },
+        "join_user": {
+          "count": 13,
+          "median_ms": -1.428,
+          "wins": 7,
+          "interval_ms": [
+            -5.704,
+            4.322
+          ]
+        },
+        "join_wall": {
+          "count": 13,
+          "median_ms": -2.499514,
+          "wins": 7,
+          "interval_ms": [
+            -7.470241,
+            4.55953
+          ]
+        },
+        "lifetime": {
+          "count": 13,
+          "median_ms": -56.291567,
+          "wins": 8,
+          "interval_ms": [
+            -164.278112,
+            68.87242
+          ]
+        },
+        "prefix_system": {
+          "count": 13,
+          "median_ms": -0.002,
+          "wins": 7,
+          "interval_ms": [
+            -1.787,
+            4.928
+          ]
+        },
+        "prefix_user": {
+          "count": 13,
+          "median_ms": -4.472,
+          "wins": 7,
+          "interval_ms": [
+            -18.18,
+            14.283
+          ]
+        },
+        "prefix_wall": {
+          "count": 13,
+          "median_ms": -5.030077,
+          "wins": 8,
+          "interval_ms": [
+            -19.634162,
+            17.045548
+          ]
+        },
+        "pure_check": {
+          "count": 13,
+          "median_ms": -6.349547,
+          "wins": 7,
+          "interval_ms": [
+            -27.843859,
+            17.068758
+          ]
+        },
+        "through_demand": {
+          "count": 13,
+          "median_ms": -13.480904,
+          "wins": 8,
+          "interval_ms": [
+            -23.886125,
+            24.102925
+          ]
+        },
+        "wall": {
+          "count": 13,
+          "median_ms": -54.714467,
+          "wins": 8,
+          "interval_ms": [
+            -106.07376,
+            39.853957
+          ]
+        }
+      }
+    }
+  },
+  "readonly-sparse-checkout": {
+    "medians": {
+      "arena_freeze": 0.432697,
+      "arena_frozen_mb": 45.088768,
+      "borrowed_mb": 36.261888,
+      "check_worker": 82.078137,
+      "copied_mb": 69.660672,
+      "image_mb": 238.26432,
+      "join_system": 4.458,
+      "join_user": 9.463,
+      "join_wall": 22.073177,
+      "lifetime": 2184.334073,
+      "pack": 24.881548,
+      "prefix_system": 25.438,
+      "prefix_user": 125.226,
+      "prefix_wall": 155.328044,
+      "pure_check": 396.494189,
+      "ready_relative_to_demand": -20.489057,
+      "reclaim": 14.662765,
+      "setup": 18.877808,
+      "through_demand": 177.63457,
+      "wall": 2786.127081
+    },
+    "paired": {
+      "ordinary": {
+        "join_system": {
+          "count": 13,
+          "median_ms": 2.742,
+          "wins": 1,
+          "interval_ms": [
+            2.511,
+            3.099
+          ]
+        },
+        "join_user": {
+          "count": 13,
+          "median_ms": -43.284,
+          "wins": 13,
+          "interval_ms": [
+            -53.444,
+            -37.528
+          ]
+        },
+        "join_wall": {
+          "count": 13,
+          "median_ms": -34.652573,
+          "wins": 13,
+          "interval_ms": [
+            -45.029118,
+            -28.314057
+          ]
+        },
+        "lifetime": {
+          "count": 13,
+          "median_ms": -15.396484,
+          "wins": 7,
+          "interval_ms": [
+            -95.141016,
+            28.620153
+          ]
+        },
+        "prefix_system": {
+          "count": 13,
+          "median_ms": 17.088,
+          "wins": 0,
+          "interval_ms": [
+            14.411,
+            21.497
+          ]
+        },
+        "prefix_user": {
+          "count": 13,
+          "median_ms": 4.33,
+          "wins": 3,
+          "interval_ms": [
+            1.839,
+            9.786
+          ]
+        },
+        "prefix_wall": {
+          "count": 13,
+          "median_ms": 25.595254,
+          "wins": 0,
+          "interval_ms": [
+            20.339267,
+            33.161084
+          ]
+        },
+        "pure_check": {
+          "count": 13,
+          "median_ms": -0.429319,
+          "wins": 7,
+          "interval_ms": [
+            -34.676324,
+            7.762899
+          ]
+        },
+        "through_demand": {
+          "count": 13,
+          "median_ms": -15.065181,
+          "wins": 11,
+          "interval_ms": [
+            -23.046579,
+            -1.858888
+          ]
+        },
+        "wall": {
+          "count": 13,
+          "median_ms": -58.112557,
+          "wins": 8,
+          "interval_ms": [
+            -82.986766,
+            65.630566
+          ]
+        }
+      },
+      "arena-control": {
+        "join_system": {
+          "count": 13,
+          "median_ms": 2.122,
+          "wins": 0,
+          "interval_ms": [
+            1.24,
+            3.516
+          ]
+        },
+        "join_user": {
+          "count": 13,
+          "median_ms": -41.856,
+          "wins": 13,
+          "interval_ms": [
+            -54.731,
+            -39.557
+          ]
+        },
+        "join_wall": {
+          "count": 13,
+          "median_ms": -32.873587,
+          "wins": 13,
+          "interval_ms": [
+            -43.170619,
+            -31.058278
+          ]
+        },
+        "lifetime": {
+          "count": 13,
+          "median_ms": -21.213537,
+          "wins": 7,
+          "interval_ms": [
+            -40.750018,
+            45.799718
+          ]
+        },
+        "prefix_system": {
+          "count": 13,
+          "median_ms": 17.09,
+          "wins": 0,
+          "interval_ms": [
+            15.215,
+            18.871
+          ]
+        },
+        "prefix_user": {
+          "count": 13,
+          "median_ms": 11.389,
+          "wins": 3,
+          "interval_ms": [
+            0.2,
+            19.556
+          ]
+        },
+        "prefix_wall": {
+          "count": 13,
+          "median_ms": 29.498449,
+          "wins": 1,
+          "interval_ms": [
+            17.087149,
+            38.63642
+          ]
+        },
+        "pure_check": {
+          "count": 13,
+          "median_ms": -4.321902,
+          "wins": 7,
+          "interval_ms": [
+            -15.681626,
+            13.295564
+          ]
+        },
+        "through_demand": {
+          "count": 13,
+          "median_ms": -5.443954,
+          "wins": 10,
+          "interval_ms": [
+            -18.722919,
+            -0.21189
+          ]
+        },
+        "wall": {
+          "count": 13,
+          "median_ms": -12.249863,
+          "wins": 7,
+          "interval_ms": [
+            -60.846136,
+            29.88602
+          ]
+        }
+      }
+    }
+  }
+}

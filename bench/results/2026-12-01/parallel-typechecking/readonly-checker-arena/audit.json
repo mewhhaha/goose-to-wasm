@@ -1,0 +1,96 @@
+{
+  "compiler": "39a4541cacbb81b5bd0a619b4e69c1fbe735090feb6f34d5c37d57d7d084dc20",
+  "options": [
+    "/tmp/goose-readonly-checker.shnvII/goosew-tuned",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    7.64794921875,
+    12.44873046875,
+    11.14501953125
+  ],
+  "rows": [
+    {
+      "arm": "trial-tuned-readonly-sparse-checkout",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 3474035218,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 258810,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": false,
+      "packet": [
+        13067014,
+        0,
+        0,
+        247270,
+        20662432,
+        24270,
+        97699969,
+        23323934,
+        -32683482
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": [
+        39,
+        0,
+        26546383
+      ],
+      "prefix": {
+        "wall_ns": 174451936,
+        "user_ns": 146936000,
+        "system_ns": 22772000,
+        "minor_faults": 4465
+      },
+      "join": {
+        "wall_ns": 206730272,
+        "user_ns": 152272000,
+        "system_ns": 42500000,
+        "minor_faults": 13143
+      },
+      "pure_check_ns": 639278387,
+      "lifetime_ns": 2599510599
+    }
+  ],
+  "load_end": [
+    8.07666015625,
+    12.4580078125,
+    11.1552734375
+  ]
+}
