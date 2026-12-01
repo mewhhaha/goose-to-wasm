@@ -111,6 +111,10 @@ call. The edge journal eliminates the need to rerun bodies to obtain
 their call-edge ordering. The late launch still needs a shorter wait
 before replacing a 24 ms ordered check can reduce cold wall time.
 
+The [installation follow-up](../ordered-install/README.md) replaces the
+ordered call with the staged worker result and compares the resulting
+Blot2 IR, Wasm, diagnostics, and cold wall time.
+
 An architectural change would have workers record durable table writes
 during checking and publish them in dependency order. A coordinator
 could then merge those operations as they become ready. This requires

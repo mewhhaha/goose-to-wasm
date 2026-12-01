@@ -1,0 +1,37 @@
+{
+  "compiler": "ff6abc579b05106605749a212f9444b25013723388a330b1c4c849aa074872c8",
+  "rounds": 9,
+  "medians": {
+    "ordinary": {
+      "cold_ms": 1739.872,
+      "paired_cold_vs_ordinary_ms": 0.0
+    },
+    "direct-install": {
+      "allocation_plan_ms": 22.104,
+      "stage_rows_ms": 43.313,
+      "rebuild_indexes_ms": 24.651,
+      "publication_ms": 51.834,
+      "ordered_body_ms": 0.0,
+      "checking_frames": 850,
+      "launch_to_demand_ms": 26.698,
+      "ready_after_demand_ms": 51.195,
+      "cold_ms": 1974.13,
+      "paired_cold_vs_ordinary_ms": 234.935
+    },
+    "direct-sparse": {
+      "allocation_plan_ms": 21.554,
+      "stage_rows_ms": 43.349,
+      "rebuild_indexes_ms": 24.354,
+      "published_mib": 21.175,
+      "publication_ms": 14.504,
+      "ordered_body_ms": 0.0,
+      "checking_frames": 850,
+      "launch_to_demand_ms": 24.957,
+      "ready_after_demand_ms": 51.535,
+      "cold_ms": 1858.457,
+      "paired_cold_vs_ordinary_ms": 162.372,
+      "paired_cold_vs_direct-install_ms": -128.13,
+      "paired_publication_vs_direct-install_ms": -38.208
+    }
+  }
+}

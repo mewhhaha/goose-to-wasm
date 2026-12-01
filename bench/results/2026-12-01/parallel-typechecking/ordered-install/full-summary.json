@@ -1,0 +1,30 @@
+{
+  "compiler": "0a52da12a9241efae2d538103d60c0c48f0db33dba9aae8cd65a59ac955e0ea7",
+  "rounds": 9,
+  "medians": {
+    "ordinary": {
+      "cold_ms": 1555.589,
+      "paired_cold_vs_ordinary_ms": 0.0
+    },
+    "direct": {
+      "allocation_plan_ms": 21.226,
+      "ordered_body_ms": 24.747,
+      "checking_frames": 850,
+      "launch_to_demand_ms": 24.791,
+      "ready_after_demand_ms": 49.66,
+      "cold_ms": 1796.336,
+      "paired_cold_vs_ordinary_ms": 234.986
+    },
+    "direct-install": {
+      "allocation_plan_ms": 20.222,
+      "publication_ms": 51.673,
+      "ordered_body_ms": 0.0,
+      "checking_frames": 850,
+      "launch_to_demand_ms": 24.583,
+      "ready_after_demand_ms": 49.505,
+      "cold_ms": 1738.888,
+      "paired_cold_vs_ordinary_ms": 200.113,
+      "paired_cold_vs_direct_ms": -39.666
+    }
+  }
+}
