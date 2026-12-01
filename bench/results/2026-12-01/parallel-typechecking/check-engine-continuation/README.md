@@ -83,13 +83,19 @@ warnings. These are inclusive medians from the instrumented build.
 | ↳ ↳ `importCatalog` | 12.73 ms | 177 |
 | ↳ `validateModuleBodies` | 7.58 ms | 139 |
 
-The shorter follow-up is to check whether the ordinary `effectHeaders`
-and `validateMemberRequirements` checks reach disjoint specializations
-and can share a launch image. The two account for roughly 46 ms of
-checked work. Overlapping the two could recover at most the smaller
-13 ms before repeated callee work, validation and installation. Profile the two call boundaries and reject any
-reuse that depends on a specialization still being created by the
-coordinator.
+The checked call graph rules out these calls as an inexpensive
+pair for a speculative launch. Of the distinct bodies checked
+under `effectHeaders`, 387 are reachable from
+`validateMemberRequirements` in the final checked IR. They account
+for 12.45 ms of the earlier check at the median. Starting the later
+check after the earlier result instead leaves 0.63–2.60 ms before
+ordinary demand, bounding the gap by the parent's unattributed
+time. The earlier `importCatalog` also supplies 296 reachable
+bodies, two directly called by `validateMemberRequirements`.
+A static checked call graph does not capture all mutable checker
+reads. These figures measure the existing call dependency and
+show how little clean launch time these boundaries leave.
+[Dependency counts and gap bounds](dependencies.json).
 
 A larger change would leave shared parsed declarations immutable,
 give workers separate checked nodes and local state, and reserve
@@ -135,3 +141,7 @@ resume C to produce a profiling executable. Its C SHA-256 begins
 the same frozen inputs with `--wasm-stats` to obtain function
 names. Pass the uncompressed tree log and those statistics to
 `tree-summary.py`.
+
+To check those dependencies, dump checked IR with `--dump-ir` on
+the same frozen inputs and pass that dump and the uncompressed
+tree log to `dependencies.py`.

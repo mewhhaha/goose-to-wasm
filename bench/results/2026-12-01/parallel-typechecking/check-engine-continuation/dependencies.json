@@ -1,0 +1,58 @@
+{
+  "entry": 226773,
+  "reachable": 1770,
+  "direct": 3,
+  "earlier_groups": {
+    "229338": [
+      {
+        "shared": 387,
+        "direct": 0,
+        "exclusive_ms": 11.952
+      },
+      {
+        "shared": 387,
+        "direct": 0,
+        "exclusive_ms": 12.45
+      },
+      {
+        "shared": 387,
+        "direct": 0,
+        "exclusive_ms": 13.333
+      }
+    ],
+    "1091573": [
+      {
+        "shared": 296,
+        "direct": 2,
+        "exclusive_ms": 5.84
+      },
+      {
+        "shared": 296,
+        "direct": 2,
+        "exclusive_ms": 6.847
+      },
+      {
+        "shared": 296,
+        "direct": 2,
+        "exclusive_ms": 6.078
+      }
+    ]
+  },
+  "gaps_after_effect_headers": [
+    {
+      "earlier_ms": 12.235,
+      "min_gap_ms": 0.634,
+      "max_gap_ms": 1.088
+    },
+    {
+      "earlier_ms": 12.856,
+      "min_gap_ms": 0.65,
+      "max_gap_ms": 2.599
+    },
+    {
+      "earlier_ms": 13.719,
+      "min_gap_ms": 0.643,
+      "max_gap_ms": 1.222
+    }
+  ]
+}
