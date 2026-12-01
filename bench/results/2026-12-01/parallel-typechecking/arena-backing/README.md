@@ -163,6 +163,10 @@ With the experiment disabled, all 10,061 usual equivalence
 comparisons match the previous compiler.
 [Ordinary equivalence](ordinary-equivalence.json).
 
+The [body index publication follow-up](../body-index-publish/README.md)
+keeps the ordinary coordinator mappings and ships populated
+index entries from the workers.
+
 ## Reproduce
 
 Generate the [guarded worker compiler and runner](../launch-mirror/README.md#reproduce).

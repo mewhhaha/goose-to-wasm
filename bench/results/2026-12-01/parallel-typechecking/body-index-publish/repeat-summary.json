@@ -1,0 +1,31 @@
+{
+  "series": {
+    "plain-repeat": {
+      "paired": 24,
+      "wall_ms": -9.582,
+      "wall_wins": 15,
+      "wall_interval_ms": [
+        -15.317,
+        9.185
+      ]
+    },
+    "plain-followup": {
+      "paired": 24,
+      "wall_ms": 7.302,
+      "wall_wins": 11,
+      "wall_interval_ms": [
+        -5.113,
+        25.573
+      ]
+    }
+  },
+  "combined": {
+    "paired": 48,
+    "wall_ms": -2.023,
+    "wall_wins": 26,
+    "wall_interval_ms": [
+      -9.795,
+      10.777
+    ]
+  }
+}

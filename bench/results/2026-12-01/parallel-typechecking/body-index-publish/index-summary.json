@@ -1,0 +1,128 @@
+{
+  "phase-9854": {
+    "install": {
+      "packet_0_inline_bytes": 7543760,
+      "packet_0_shared_bytes": 15263144,
+      "packet_0_total_bytes": 22806904,
+      "packet_1_inline_bytes": 9162370,
+      "packet_1_shared_bytes": 15203396,
+      "packet_1_total_bytes": 24365766,
+      "project_tables_ms": 5.383,
+      "finish_indexes_ms": 1.514,
+      "first-join_ms": 13.033,
+      "join_ms": 21.427
+    },
+    "install-index-tails": {
+      "packet_0_inline_bytes": 5932883,
+      "packet_0_shared_bytes": 10719264,
+      "packet_0_total_bytes": 16652147,
+      "packet_1_inline_bytes": 7958294,
+      "packet_1_shared_bytes": 10450268,
+      "packet_1_total_bytes": 18408562,
+      "project_tables_ms": 4.541,
+      "finish_indexes_ms": 1.341,
+      "first-join_ms": 11.536,
+      "join_ms": 23.356,
+      "indexed_rows_dense": 1532051,
+      "indexed_rows_sent": 110552,
+      "indexed_tail_before_bytes": 13072691,
+      "indexed_tail_after_bytes": 960730
+    },
+    "install-index-bounds": {
+      "packet_0_inline_bytes": 5932883,
+      "packet_0_shared_bytes": 10719264,
+      "packet_0_total_bytes": 16652147,
+      "packet_1_inline_bytes": 7958294,
+      "packet_1_shared_bytes": 10450268,
+      "packet_1_total_bytes": 18408562,
+      "project_tables_ms": 4.163,
+      "finish_indexes_ms": 1.532,
+      "first-join_ms": 10.643,
+      "join_ms": 22.202,
+      "indexed_rows_dense": 1532051,
+      "indexed_rows_sent": 110552,
+      "indexed_tail_before_bytes": 13072691,
+      "indexed_tail_after_bytes": 960730
+    }
+  },
+  "phase-548343": {
+    "install": {
+      "packet_0_inline_bytes": 7633068,
+      "packet_0_shared_bytes": 15363504,
+      "packet_0_total_bytes": 22996572,
+      "packet_1_inline_bytes": 9153102,
+      "packet_1_shared_bytes": 15112452,
+      "packet_1_total_bytes": 24265554,
+      "project_tables_ms": 4.784,
+      "finish_indexes_ms": 1.12,
+      "first-join_ms": 12.716,
+      "join_ms": 14.542
+    },
+    "install-index-tails": {
+      "packet_0_inline_bytes": 6018830,
+      "packet_0_shared_bytes": 10790944,
+      "packet_0_total_bytes": 16809774,
+      "packet_1_inline_bytes": 7957598,
+      "packet_1_shared_bytes": 10450268,
+      "packet_1_total_bytes": 18407866,
+      "project_tables_ms": 4.692,
+      "finish_indexes_ms": 1.376,
+      "first-join_ms": 11.685,
+      "join_ms": 15.184,
+      "indexed_rows_dense": 1503507,
+      "indexed_rows_sent": 110594,
+      "indexed_tail_before_bytes": 13005620,
+      "indexed_tail_after_bytes": 961134
+    },
+    "install-index-bounds": {
+      "packet_0_inline_bytes": 6018830,
+      "packet_0_shared_bytes": 10790944,
+      "packet_0_total_bytes": 16809774,
+      "packet_1_inline_bytes": 7957598,
+      "packet_1_shared_bytes": 10450268,
+      "packet_1_total_bytes": 18407866,
+      "project_tables_ms": 4.144,
+      "finish_indexes_ms": 1.18,
+      "first-join_ms": 11.313,
+      "join_ms": 14.371,
+      "indexed_rows_dense": 1503507,
+      "indexed_rows_sent": 110594,
+      "indexed_tail_before_bytes": 13005620,
+      "indexed_tail_after_bytes": 961134
+    }
+  },
+  "encode-phase": {
+    "install": {
+      "packet_0_inline_bytes": 5932883,
+      "packet_0_shared_bytes": 10719264,
+      "packet_0_total_bytes": 16652147,
+      "packet_1_inline_bytes": 7958294,
+      "packet_1_shared_bytes": 10450268,
+      "packet_1_total_bytes": 18408562,
+      "project_tables_ms": 4.061,
+      "finish_indexes_ms": 1.353,
+      "first-join_ms": 10.517,
+      "join_ms": 21.927,
+      "indexed_rows_dense": 1532051,
+      "indexed_rows_sent": 110552,
+      "indexed_tail_before_bytes": 13072691,
+      "indexed_tail_after_bytes": 960730
+    },
+    "install-index-encode": {
+      "packet_0_inline_bytes": 5932883,
+      "packet_0_shared_bytes": 10719264,
+      "packet_0_total_bytes": 16652147,
+      "packet_1_inline_bytes": 7958294,
+      "packet_1_shared_bytes": 10450268,
+      "packet_1_total_bytes": 18408562,
+      "project_tables_ms": 3.95,
+      "finish_indexes_ms": 1.513,
+      "first-join_ms": 10.345,
+      "join_ms": 21.581,
+      "indexed_rows_dense": 1532051,
+      "indexed_rows_sent": 110552,
+      "indexed_tail_before_bytes": 13072691,
+      "indexed_tail_after_bytes": 960730
+    }
+  }
+}
