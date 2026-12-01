@@ -1,0 +1,65 @@
+{
+  "compiler": "06df5480e70812c3695183307af394a4dd0bcb3a1cf3de317f7342ce40f29b14",
+  "options": [
+    "/tmp/goose-private-checker-thread/goosew-publish",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    10.20703125,
+    10.67919921875,
+    8.11181640625
+  ],
+  "rows": [
+    {
+      "arm": "fast-sparse-checkout",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1624770139,
+      "returncode": 0,
+      "exact": true,
+      "success": false,
+      "cpu_pressure_us": 14967,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": false,
+      "packet": [],
+      "ledger": [],
+      "compared": [],
+      "pure_check_ns": 279832310,
+      "lifetime_ns": 1210730714
+    }
+  ],
+  "load_end": [
+    9.7099609375,
+    10.56787109375,
+    8.08935546875
+  ]
+}

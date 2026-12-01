@@ -1,0 +1,33 @@
+{
+  "ordinary": {
+    "medians": {
+      "wall": 1650.017584
+    },
+    "paired": {}
+  },
+  "fast-sparse-checkout": {
+    "medians": {
+      "check_worker": 63.221311,
+      "copied_mb": 105.92256,
+      "image_mb": 238.26432,
+      "pack": 20.323138,
+      "ready_relative_to_demand": -11.286717,
+      "reclaim": 13.079968,
+      "setup": 19.88506,
+      "wall": 1631.870832
+    },
+    "paired": {
+      "ordinary": {
+        "wall": {
+          "count": 25,
+          "median_ms": 2.584006,
+          "wins": 12,
+          "interval_ms": [
+            -48.498972,
+            51.655663
+          ]
+        }
+      }
+    }
+  }
+}
