@@ -1,0 +1,285 @@
+{
+  "reference-ordinary": {
+    "wall_median_ms": 1668.830506,
+    "paired": {
+      "reference-install": {
+        "count": 15,
+        "median_ms": -40.35914700000012,
+        "wins": 11,
+        "interval_ms": [
+          -50.64766600000007,
+          -2.11611599999992
+        ]
+      },
+      "ordinary": {
+        "count": 15,
+        "median_ms": -28.44974000000002,
+        "wins": 8,
+        "interval_ms": [
+          -66.58636300000012,
+          66.26502200000004
+        ]
+      },
+      "install-row-workers": {
+        "count": 15,
+        "median_ms": -5.225317000000132,
+        "wins": 8,
+        "interval_ms": [
+          -49.95563600000014,
+          41.01384299999996
+        ]
+      },
+      "install-row-both": {
+        "count": 15,
+        "median_ms": -70.12544599999978,
+        "wins": 10,
+        "interval_ms": [
+          -93.15765800000008,
+          9.424488999999994
+        ]
+      }
+    }
+  },
+  "reference-install": {
+    "wall_median_ms": 1710.730377,
+    "copied_pages": 15548,
+    "paired": {
+      "reference-ordinary": {
+        "count": 15,
+        "median_ms": 40.35914700000012,
+        "wins": 4,
+        "interval_ms": [
+          2.11611599999992,
+          50.64766600000007
+        ]
+      },
+      "ordinary": {
+        "count": 15,
+        "median_ms": 24.95271200000002,
+        "wins": 6,
+        "interval_ms": [
+          -34.29666999999995,
+          82.36582300000009
+        ]
+      },
+      "install-row-workers": {
+        "count": 15,
+        "median_ms": 12.069311999999854,
+        "wins": 7,
+        "interval_ms": [
+          -31.64162299999998,
+          58.62578100000019
+        ]
+      },
+      "install-row-both": {
+        "count": 15,
+        "median_ms": -29.175632000000178,
+        "wins": 8,
+        "interval_ms": [
+          -59.10497899999996,
+          52.15073300000017
+        ]
+      }
+    },
+    "through_return_paired": {
+      "install-row-workers": {
+        "count": 15,
+        "median_ms": -9.412459999999992,
+        "wins": 14,
+        "interval_ms": [
+          -17.673116999999987,
+          -7.666889999999988
+        ]
+      },
+      "install-row-both": {
+        "count": 15,
+        "median_ms": -18.969590999999998,
+        "wins": 15,
+        "interval_ms": [
+          -21.785737000000005,
+          -12.977021999999995
+        ]
+      }
+    }
+  },
+  "ordinary": {
+    "wall_median_ms": 1746.68771,
+    "paired": {
+      "reference-ordinary": {
+        "count": 15,
+        "median_ms": 28.44974000000002,
+        "wins": 7,
+        "interval_ms": [
+          -66.26502200000004,
+          66.58636300000012
+        ]
+      },
+      "reference-install": {
+        "count": 15,
+        "median_ms": -24.95271200000002,
+        "wins": 9,
+        "interval_ms": [
+          -82.36582300000009,
+          34.29666999999995
+        ]
+      },
+      "install-row-workers": {
+        "count": 15,
+        "median_ms": -3.4360099999998965,
+        "wins": 8,
+        "interval_ms": [
+          -83.38728199999991,
+          30.936811000000034
+        ]
+      },
+      "install-row-both": {
+        "count": 15,
+        "median_ms": -31.24277400000005,
+        "wins": 9,
+        "interval_ms": [
+          -59.180409000000054,
+          60.19632200000001
+        ]
+      }
+    }
+  },
+  "install-row-workers": {
+    "wall_median_ms": 1676.378256,
+    "copied_pages": 9131,
+    "worker": {
+      "changed": 52399.5,
+      "full_rows": 18205.5,
+      "projected_for_owner": 1463.5
+    },
+    "paired": {
+      "reference-ordinary": {
+        "count": 15,
+        "median_ms": 5.225317000000132,
+        "wins": 7,
+        "interval_ms": [
+          -41.01384299999996,
+          49.95563600000014
+        ]
+      },
+      "reference-install": {
+        "count": 15,
+        "median_ms": -12.069311999999854,
+        "wins": 8,
+        "interval_ms": [
+          -58.62578100000019,
+          31.64162299999998
+        ]
+      },
+      "ordinary": {
+        "count": 15,
+        "median_ms": 3.4360099999998965,
+        "wins": 7,
+        "interval_ms": [
+          -30.936811000000034,
+          83.38728199999991
+        ]
+      },
+      "install-row-both": {
+        "count": 15,
+        "median_ms": -27.395874999999933,
+        "wins": 8,
+        "interval_ms": [
+          -67.91484400000013,
+          46.63205100000005
+        ]
+      }
+    },
+    "through_return_paired": {
+      "reference-install": {
+        "count": 15,
+        "median_ms": 9.412459999999996,
+        "wins": 1,
+        "interval_ms": [
+          7.666890000000002,
+          17.67311699999998
+        ]
+      },
+      "install-row-both": {
+        "count": 15,
+        "median_ms": -7.571430999999976,
+        "wins": 12,
+        "interval_ms": [
+          -12.356024999999992,
+          -0.4803880000000085
+        ]
+      }
+    }
+  },
+  "install-row-both": {
+    "wall_median_ms": 1738.903788,
+    "copied_pages": 9131,
+    "worker": {
+      "changed": 52399.5,
+      "full_rows": 18205.5,
+      "projected_for_owner": 1463.5
+    },
+    "coordinator": {
+      "changed": 254057,
+      "full_rows": 73466,
+      "projected_for_owner": 1
+    },
+    "paired": {
+      "reference-ordinary": {
+        "count": 15,
+        "median_ms": 70.12544599999978,
+        "wins": 5,
+        "interval_ms": [
+          -9.424488999999994,
+          93.15765800000008
+        ]
+      },
+      "reference-install": {
+        "count": 15,
+        "median_ms": 29.175632000000178,
+        "wins": 7,
+        "interval_ms": [
+          -52.15073300000017,
+          59.10497899999996
+        ]
+      },
+      "ordinary": {
+        "count": 15,
+        "median_ms": 31.24277400000005,
+        "wins": 6,
+        "interval_ms": [
+          -60.19632200000001,
+          59.180409000000054
+        ]
+      },
+      "install-row-workers": {
+        "count": 15,
+        "median_ms": 27.395874999999933,
+        "wins": 7,
+        "interval_ms": [
+          -46.63205100000005,
+          67.91484400000013
+        ]
+      }
+    },
+    "through_return_paired": {
+      "reference-install": {
+        "count": 15,
+        "median_ms": 18.969590999999998,
+        "wins": 0,
+        "interval_ms": [
+          12.977021999999987,
+          21.785737000000008
+        ]
+      },
+      "install-row-workers": {
+        "count": 15,
+        "median_ms": 7.571430999999976,
+        "wins": 3,
+        "interval_ms": [
+          0.4803880000000049,
+          12.356024999999988
+        ]
+      }
+    }
+  }
+}

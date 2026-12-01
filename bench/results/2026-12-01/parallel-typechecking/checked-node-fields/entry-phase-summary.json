@@ -1,0 +1,1496 @@
+{
+  "medians": {
+    "reference-ordinary": {
+      "backend_ms": 47.152489,
+      "lifetime_ms": 1245.4493075,
+      "prefix.between.faults": 6.0,
+      "prefix.between.system_ms": 0.0,
+      "prefix.between.user_ms": 0.0,
+      "prefix.between.wall_ms": 0.231614,
+      "prefix.open.faults": 723.0,
+      "prefix.open.system_ms": 0.4695,
+      "prefix.open.user_ms": 19.124499999999998,
+      "prefix.open.wall_ms": 20.249791000000002,
+      "prefix.to_open.faults": 699.0,
+      "prefix.to_open.system_ms": 1.984,
+      "prefix.to_open.user_ms": 54.1535,
+      "prefix.to_open.wall_ms": 56.7751955,
+      "pure_check_ms": 268.8785245,
+      "span.join.faults": 530.5,
+      "span.join.system_ms": 1.9215,
+      "span.join.user_ms": 38.263999999999996,
+      "span.join.wall_ms": 40.1842005,
+      "span.prefix.faults": 1428.0,
+      "span.prefix.system_ms": 3.0185,
+      "span.prefix.user_ms": 72.262,
+      "span.prefix.wall_ms": 77.340145,
+      "through_return_ms": 118.5422705,
+      "through_return_without_packet_wait_ms": 118.5422705,
+      "wall_ms": 1650.533079
+    },
+    "reference-install": {
+      "backend_ms": 51.5633375,
+      "lifetime_ms": 1224.755416,
+      "merge.0.close": 1.0085950000000001,
+      "merge.0.effect_index": 0.041555,
+      "merge.0.extra_index": 0.14171899999999998,
+      "merge.0.handoff": 0.038364999999999996,
+      "merge.0.join_concurrent": 0.00015,
+      "merge.0.merge_plain": 0.004905,
+      "merge.0.name_index": 0.032835,
+      "merge.0.node_apply": 2.7427960000000002,
+      "merge.0.ownership": 2.6813215,
+      "merge.0.prepare_concurrent": 0.7451165,
+      "merge.0.rows": 3.418102,
+      "merge.0.scope_count": 0.011895,
+      "merge.0.spec_index": 0.737976,
+      "merge.0.syntax": 0.0594445,
+      "merge.0.text": 0.011804499999999999,
+      "merge.0.token_columns": 0.00084,
+      "merge.0.token_intern": 0.006235,
+      "merge.0.type_index": 0.8775955,
+      "merge.0.wait_scopes": 0.000245,
+      "merge.1.close": 1.9689644999999998,
+      "merge.1.effect_index": 0.063235,
+      "merge.1.extra_index": 0.207264,
+      "merge.1.handoff": 0.03922,
+      "merge.1.join_concurrent": 0.7813209999999999,
+      "merge.1.merge_plain": 0.007255,
+      "merge.1.name_index": 0.041674,
+      "merge.1.node_apply": 3.1391835,
+      "merge.1.ownership": 3.365883,
+      "merge.1.prepare_concurrent": 0.6577115,
+      "merge.1.rows": 2.678451,
+      "merge.1.scope_count": 0.0119645,
+      "merge.1.spec_index": 0.20582899999999998,
+      "merge.1.syntax": 0.6580865,
+      "merge.1.text": 0.016994500000000003,
+      "merge.1.token_columns": 0.00152,
+      "merge.1.token_intern": 0.018535,
+      "merge.1.type_index": 0.5352275,
+      "merge.1.wait_scopes": 0.000325,
+      "nodes.0.appends": 2.897925,
+      "nodes.0.mapping": 2.7312715,
+      "nodes.0.prefix": 0.758246,
+      "nodes.0.storage": 0.000125,
+      "nodes.1.appends": 2.8512655000000002,
+      "nodes.1.mapping": 3.1374185,
+      "nodes.1.prefix": 0.8848405,
+      "nodes.1.storage": 8e-05,
+      "packet.complete.encode_ms": 4.997755,
+      "packet.complete.ready_ms": -11.5399915,
+      "packet.open.encode_ms": 5.1729635,
+      "packet.open.ready_ms": -14.1998175,
+      "prefix.activate_parent.faults": 26.0,
+      "prefix.activate_parent.system_ms": 1.7445,
+      "prefix.activate_parent.user_ms": 0.0,
+      "prefix.activate_parent.wall_ms": 1.532832,
+      "prefix.between.faults": 230.0,
+      "prefix.between.system_ms": 0.008,
+      "prefix.between.user_ms": 1.963,
+      "prefix.between.wall_ms": 1.6024815000000001,
+      "prefix.fork_open.faults": 15.0,
+      "prefix.fork_open.system_ms": 1.022,
+      "prefix.fork_open.user_ms": 0.0955,
+      "prefix.fork_open.wall_ms": 1.0349495,
+      "prefix.fork_prepare.faults": 14.0,
+      "prefix.fork_prepare.system_ms": 0.9955,
+      "prefix.fork_prepare.user_ms": 0.0,
+      "prefix.fork_prepare.wall_ms": 1.5648875,
+      "prefix.launch_predecessor.faults": 2327.0,
+      "prefix.launch_predecessor.system_ms": 1.899,
+      "prefix.launch_predecessor.user_ms": 16.3185,
+      "prefix.launch_predecessor.wall_ms": 18.260152499999997,
+      "prefix.launch_setup.faults": 1883.5,
+      "prefix.launch_setup.system_ms": 4.6335,
+      "prefix.launch_setup.user_ms": 1.533,
+      "prefix.launch_setup.wall_ms": 8.176643499999999,
+      "prefix.metadata.faults": 13.0,
+      "prefix.metadata.system_ms": 0.0,
+      "prefix.metadata.user_ms": 0.0,
+      "prefix.metadata.wall_ms": 0.12954949999999998,
+      "prefix.open.faults": 2388.5,
+      "prefix.open.system_ms": 4.9925,
+      "prefix.open.user_ms": 8.4265,
+      "prefix.open.wall_ms": 13.7715245,
+      "prefix.pool_shutdown.faults": 0.0,
+      "prefix.pool_shutdown.system_ms": 0.097,
+      "prefix.pool_shutdown.user_ms": 0.371,
+      "prefix.pool_shutdown.wall_ms": 1.4744329999999999,
+      "prefix.to_open.faults": 2268.0,
+      "prefix.to_open.system_ms": 3.5570000000000004,
+      "prefix.to_open.user_ms": 42.6475,
+      "prefix.to_open.wall_ms": 46.762487,
+      "pure_check_ms": 264.6953525,
+      "snapshot.copied_pages": 15548.0,
+      "snapshot.setup_ms": 8.168183500000001,
+      "snapshot.windows": 20.0,
+      "span.first-join.faults": 2385.5,
+      "span.first-join.system_ms": 3.9935,
+      "span.first-join.user_ms": 8.3765,
+      "span.first-join.wall_ms": 12.7852545,
+      "span.first-prefix.faults": 6617.0,
+      "span.first-prefix.system_ms": 15.593499999999999,
+      "span.first-prefix.user_ms": 61.0075,
+      "span.first-prefix.wall_ms": 79.414211,
+      "span.join.faults": 1966.0,
+      "span.join.system_ms": 6.8465,
+      "span.join.user_ms": 9.3225,
+      "span.join.wall_ms": 17.519386,
+      "span.prefix.faults": 9233.0,
+      "span.prefix.system_ms": 19.592,
+      "span.prefix.user_ms": 71.31200000000001,
+      "span.prefix.wall_ms": 94.7569225,
+      "through_return_ms": 111.87523099999999,
+      "through_return_without_packet_wait_ms": 111.87523099999999,
+      "wall_ms": 1622.7491300000002
+    },
+    "ordinary": {
+      "backend_ms": 49.3373885,
+      "lifetime_ms": 1221.3140720000001,
+      "prefix.between.faults": 6.0,
+      "prefix.between.system_ms": 0.0,
+      "prefix.between.user_ms": 0.0,
+      "prefix.between.wall_ms": 0.2381385,
+      "prefix.open.faults": 723.0,
+      "prefix.open.system_ms": 2.0650000000000004,
+      "prefix.open.user_ms": 18.627499999999998,
+      "prefix.open.wall_ms": 21.052697000000002,
+      "prefix.to_open.faults": 655.0,
+      "prefix.to_open.system_ms": 0.9375,
+      "prefix.to_open.user_ms": 55.420500000000004,
+      "prefix.to_open.wall_ms": 56.775495,
+      "pure_check_ms": 272.22163850000004,
+      "span.join.faults": 530.0,
+      "span.join.system_ms": 2.2225,
+      "span.join.user_ms": 39.792500000000004,
+      "span.join.wall_ms": 42.853331999999995,
+      "span.prefix.faults": 1384.0,
+      "span.prefix.system_ms": 3.0045,
+      "span.prefix.user_ms": 74.9985,
+      "span.prefix.wall_ms": 78.82450850000001,
+      "through_return_ms": 123.45145099999999,
+      "through_return_without_packet_wait_ms": 123.45145099999999,
+      "wall_ms": 1624.1380199999999
+    },
+    "install-row-workers": {
+      "backend_ms": 49.481787499999996,
+      "lifetime_ms": 1228.1057234999998,
+      "merge.0.close": 1.00046,
+      "merge.0.effect_index": 0.0393,
+      "merge.0.extra_index": 0.138909,
+      "merge.0.handoff": 0.03858,
+      "merge.0.join_concurrent": 0.00026000000000000003,
+      "merge.0.merge_plain": 0.004144999999999999,
+      "merge.0.name_index": 0.036235,
+      "merge.0.node_apply": 2.892245,
+      "merge.0.ownership": 2.7437009999999997,
+      "merge.0.prepare_concurrent": 0.7213615,
+      "merge.0.rows": 2.9515095000000002,
+      "merge.0.scope_count": 0.012015,
+      "merge.0.spec_index": 0.7082915,
+      "merge.0.syntax": 0.057929999999999995,
+      "merge.0.text": 0.0117795,
+      "merge.0.token_columns": 0.0008849999999999999,
+      "merge.0.token_intern": 0.00652,
+      "merge.0.type_index": 0.8542305,
+      "merge.0.wait_scopes": 0.000265,
+      "merge.1.close": 1.923765,
+      "merge.1.effect_index": 0.06428500000000001,
+      "merge.1.extra_index": 0.203934,
+      "merge.1.handoff": 0.036675,
+      "merge.1.join_concurrent": 0.828866,
+      "merge.1.merge_plain": 0.00641,
+      "merge.1.name_index": 0.04118,
+      "merge.1.node_apply": 3.3933275,
+      "merge.1.ownership": 3.5515274999999997,
+      "merge.1.prepare_concurrent": 0.597447,
+      "merge.1.rows": 2.4860275000000005,
+      "merge.1.scope_count": 0.01129,
+      "merge.1.spec_index": 0.20942850000000002,
+      "merge.1.syntax": 0.647497,
+      "merge.1.text": 0.017919499999999998,
+      "merge.1.token_columns": 0.001425,
+      "merge.1.token_intern": 0.0187,
+      "merge.1.type_index": 0.48958199999999996,
+      "merge.1.wait_scopes": 0.000255,
+      "nodes.0.appends": 2.674601,
+      "nodes.0.mapping": 2.878775,
+      "nodes.0.prefix": 1.418358,
+      "nodes.0.storage": 0.00011999999999999999,
+      "nodes.1.appends": 2.6227665,
+      "nodes.1.mapping": 3.3920075,
+      "nodes.1.prefix": 1.635212,
+      "nodes.1.storage": 8e-05,
+      "packet.complete.encode_ms": 4.275838,
+      "packet.complete.ready_ms": -14.171307500000001,
+      "packet.open.encode_ms": 4.064304,
+      "packet.open.ready_ms": -19.504261,
+      "prefix.activate_parent.faults": 24.5,
+      "prefix.activate_parent.system_ms": 0.9835,
+      "prefix.activate_parent.user_ms": 0.0,
+      "prefix.activate_parent.wall_ms": 0.9905845,
+      "prefix.between.faults": 238.0,
+      "prefix.between.system_ms": 0.0155,
+      "prefix.between.user_ms": 1.976,
+      "prefix.between.wall_ms": 1.7135415,
+      "prefix.fork_open.faults": 15.5,
+      "prefix.fork_open.system_ms": 0.99,
+      "prefix.fork_open.user_ms": 0.0,
+      "prefix.fork_open.wall_ms": 0.9942655,
+      "prefix.fork_prepare.faults": 14.5,
+      "prefix.fork_prepare.system_ms": 1.1935,
+      "prefix.fork_prepare.user_ms": 0.061,
+      "prefix.fork_prepare.wall_ms": 1.4758975,
+      "prefix.launch_predecessor.faults": 3682.0,
+      "prefix.launch_predecessor.system_ms": 5.9765,
+      "prefix.launch_predecessor.user_ms": 15.3765,
+      "prefix.launch_predecessor.wall_ms": 21.296431499999997,
+      "prefix.launch_setup.faults": 718.5,
+      "prefix.launch_setup.system_ms": 3.0549999999999997,
+      "prefix.launch_setup.user_ms": 0.0,
+      "prefix.launch_setup.wall_ms": 5.3343125,
+      "prefix.metadata.faults": 13.0,
+      "prefix.metadata.system_ms": 0.0,
+      "prefix.metadata.user_ms": 0.0,
+      "prefix.metadata.wall_ms": 0.1379845,
+      "prefix.open.faults": 2395.5,
+      "prefix.open.system_ms": 5.0009999999999994,
+      "prefix.open.user_ms": 8.038,
+      "prefix.open.wall_ms": 13.347192,
+      "prefix.pool_shutdown.faults": 0.0,
+      "prefix.pool_shutdown.system_ms": 0.0795,
+      "prefix.pool_shutdown.user_ms": 0.377,
+      "prefix.pool_shutdown.wall_ms": 1.5087329999999999,
+      "prefix.to_open.faults": 5953.5,
+      "prefix.to_open.system_ms": 10.029499999999999,
+      "prefix.to_open.user_ms": 40.085499999999996,
+      "prefix.to_open.wall_ms": 51.4878785,
+      "pure_check_ms": 279.14135,
+      "snapshot.copied_pages": 9131.0,
+      "snapshot.setup_ms": 5.3252675,
+      "snapshot.windows": 16.0,
+      "span.first-join.faults": 2392.5,
+      "span.first-join.system_ms": 4.011,
+      "span.first-join.user_ms": 8.0365,
+      "span.first-join.wall_ms": 12.3893165,
+      "span.first-prefix.faults": 10446.5,
+      "span.first-prefix.system_ms": 22.5265,
+      "span.first-prefix.user_ms": 55.9225,
+      "span.first-prefix.wall_ms": 84.213246,
+      "span.join.faults": 2003.5,
+      "span.join.system_ms": 13.4815,
+      "span.join.user_ms": 9.268,
+      "span.join.wall_ms": 24.787209,
+      "span.prefix.faults": 13078.0,
+      "span.prefix.system_ms": 26.700499999999998,
+      "span.prefix.user_ms": 66.395,
+      "span.prefix.wall_ms": 99.133015,
+      "through_return_ms": 124.1900665,
+      "through_return_without_packet_wait_ms": 124.1900665,
+      "wall_ms": 1633.8450315
+    },
+    "install-row-both": {
+      "backend_ms": 49.196879499999994,
+      "lifetime_ms": 1228.581211,
+      "merge.0.close": 1.014985,
+      "merge.0.effect_index": 0.03121,
+      "merge.0.extra_index": 0.142434,
+      "merge.0.handoff": 0.038895,
+      "merge.0.join_concurrent": 0.000265,
+      "merge.0.merge_plain": 0.0037749999999999997,
+      "merge.0.name_index": 0.033935,
+      "merge.0.node_apply": 2.86698,
+      "merge.0.ownership": 2.5735270000000003,
+      "merge.0.prepare_concurrent": 0.6978915,
+      "merge.0.rows": 2.92376,
+      "merge.0.scope_count": 0.01301,
+      "merge.0.spec_index": 0.755706,
+      "merge.0.syntax": 0.058525,
+      "merge.0.text": 0.011890000000000001,
+      "merge.0.token_columns": 0.001015,
+      "merge.0.token_intern": 0.00625,
+      "merge.0.type_index": 0.824281,
+      "merge.0.wait_scopes": 0.00042,
+      "merge.1.close": 2.037505,
+      "merge.1.effect_index": 0.057025,
+      "merge.1.extra_index": 0.218534,
+      "merge.1.handoff": 0.037984500000000004,
+      "merge.1.join_concurrent": 0.6821315,
+      "merge.1.merge_plain": 0.00645,
+      "merge.1.name_index": 0.060425,
+      "merge.1.node_apply": 3.104419,
+      "merge.1.ownership": 3.4391724999999997,
+      "merge.1.prepare_concurrent": 0.5839725,
+      "merge.1.rows": 2.544017,
+      "merge.1.scope_count": 0.013670000000000002,
+      "merge.1.spec_index": 0.232524,
+      "merge.1.syntax": 0.6279415,
+      "merge.1.text": 0.017105000000000002,
+      "merge.1.token_columns": 0.001435,
+      "merge.1.token_intern": 0.01812,
+      "merge.1.type_index": 0.533097,
+      "merge.1.wait_scopes": 0.00026999999999999995,
+      "nodes.0.appends": 2.8622050000000003,
+      "nodes.0.mapping": 2.851035,
+      "nodes.0.prefix": 0.8534105000000001,
+      "nodes.0.storage": 7.500000000000001e-05,
+      "nodes.1.appends": 2.88449,
+      "nodes.1.mapping": 3.102789,
+      "nodes.1.prefix": 1.0203,
+      "nodes.1.storage": 8e-05,
+      "packet.complete.encode_ms": 4.0008495,
+      "packet.complete.ready_ms": -31.396155,
+      "packet.open.encode_ms": 3.849896,
+      "packet.open.ready_ms": -36.4876085,
+      "prefix.activate_parent.faults": 26.5,
+      "prefix.activate_parent.system_ms": 0.9915,
+      "prefix.activate_parent.user_ms": 0.0,
+      "prefix.activate_parent.wall_ms": 1.136484,
+      "prefix.between.faults": 231.0,
+      "prefix.between.system_ms": 0.048,
+      "prefix.between.user_ms": 0.992,
+      "prefix.between.wall_ms": 1.5885915000000002,
+      "prefix.fork_open.faults": 15.5,
+      "prefix.fork_open.system_ms": 1.004,
+      "prefix.fork_open.user_ms": 0.0,
+      "prefix.fork_open.wall_ms": 1.057045,
+      "prefix.fork_prepare.faults": 14.5,
+      "prefix.fork_prepare.system_ms": 1.5150000000000001,
+      "prefix.fork_prepare.user_ms": 0.0,
+      "prefix.fork_prepare.wall_ms": 1.3661984999999999,
+      "prefix.launch_predecessor.faults": 2752.0,
+      "prefix.launch_predecessor.system_ms": 4.9165,
+      "prefix.launch_predecessor.user_ms": 20.223,
+      "prefix.launch_predecessor.wall_ms": 25.8339185,
+      "prefix.launch_setup.faults": 900.5,
+      "prefix.launch_setup.system_ms": 3.0335,
+      "prefix.launch_setup.user_ms": 0.0855,
+      "prefix.launch_setup.wall_ms": 5.009079,
+      "prefix.metadata.faults": 12.0,
+      "prefix.metadata.system_ms": 0.0,
+      "prefix.metadata.user_ms": 0.0,
+      "prefix.metadata.wall_ms": 0.1266945,
+      "prefix.open.faults": 2347.0,
+      "prefix.open.system_ms": 4.9825,
+      "prefix.open.user_ms": 9.105,
+      "prefix.open.wall_ms": 13.055113,
+      "prefix.pool_shutdown.faults": 0.0,
+      "prefix.pool_shutdown.system_ms": 0.1055,
+      "prefix.pool_shutdown.user_ms": 0.4675,
+      "prefix.pool_shutdown.wall_ms": 1.4452625000000001,
+      "prefix.to_open.faults": 2535.0,
+      "prefix.to_open.system_ms": 3.8205,
+      "prefix.to_open.user_ms": 61.19,
+      "prefix.to_open.wall_ms": 65.8830585,
+      "pure_check_ms": 295.27398,
+      "snapshot.copied_pages": 9131.0,
+      "snapshot.setup_ms": 4.999104,
+      "snapshot.windows": 16.0,
+      "span.first-join.faults": 2344.0,
+      "span.first-join.system_ms": 3.9465000000000003,
+      "span.first-join.user_ms": 9.105,
+      "span.first-join.wall_ms": 12.0771735,
+      "span.first-prefix.faults": 6270.5,
+      "span.first-prefix.system_ms": 15.048,
+      "span.first-prefix.user_ms": 81.93,
+      "span.first-prefix.wall_ms": 102.1804435,
+      "span.join.faults": 1824.0,
+      "span.join.system_ms": 6.1545000000000005,
+      "span.join.user_ms": 9.974,
+      "span.join.wall_ms": 16.59438,
+      "span.prefix.faults": 8845.5,
+      "span.prefix.system_ms": 18.9905,
+      "span.prefix.user_ms": 92.212,
+      "span.prefix.wall_ms": 116.93024349999999,
+      "through_return_ms": 133.945091,
+      "through_return_without_packet_wait_ms": 133.945091,
+      "wall_ms": 1649.263519
+    },
+    "columns-install-row-both": {
+      "backend_ms": 50.918096000000006,
+      "lifetime_ms": 1245.794581,
+      "merge.0.close": 1.021595,
+      "merge.0.effect_index": 0.03741,
+      "merge.0.extra_index": 0.1415345,
+      "merge.0.handoff": 0.0391945,
+      "merge.0.join_concurrent": 0.0793445,
+      "merge.0.merge_plain": 0.0037549999999999997,
+      "merge.0.name_index": 0.032735,
+      "merge.0.node_apply": 2.8933305000000002,
+      "merge.0.ownership": 2.4867175,
+      "merge.0.prepare_concurrent": 0.691611,
+      "merge.0.rows": 2.8321855,
+      "merge.0.scope_count": 0.01223,
+      "merge.0.spec_index": 0.729346,
+      "merge.0.syntax": 0.058249499999999996,
+      "merge.0.text": 0.011189500000000002,
+      "merge.0.token_columns": 0.00089,
+      "merge.0.token_intern": 0.005975,
+      "merge.0.type_index": 0.8587705,
+      "merge.0.wait_scopes": 0.00026000000000000003,
+      "merge.1.close": 2.0357700000000003,
+      "merge.1.effect_index": 0.06861,
+      "merge.1.extra_index": 0.2490085,
+      "merge.1.handoff": 0.038275,
+      "merge.1.join_concurrent": 0.559932,
+      "merge.1.merge_plain": 0.006315,
+      "merge.1.name_index": 0.0466145,
+      "merge.1.node_apply": 3.348763,
+      "merge.1.ownership": 3.3347135000000003,
+      "merge.1.prepare_concurrent": 0.580872,
+      "merge.1.rows": 2.6260520000000005,
+      "merge.1.scope_count": 0.01431,
+      "merge.1.spec_index": 0.21914899999999998,
+      "merge.1.syntax": 0.641472,
+      "merge.1.text": 0.0159845,
+      "merge.1.token_columns": 0.00156,
+      "merge.1.token_intern": 0.018795,
+      "merge.1.type_index": 0.483687,
+      "merge.1.wait_scopes": 0.00029,
+      "nodes.0.appends": 2.8944155,
+      "nodes.0.mapping": 2.8793155,
+      "nodes.0.prefix": 1.2204585,
+      "nodes.0.storage": 8e-05,
+      "nodes.1.appends": 2.6173415,
+      "nodes.1.mapping": 3.347208,
+      "nodes.1.prefix": 1.568667,
+      "nodes.1.storage": 8e-05,
+      "packet.complete.encode_ms": 4.057219,
+      "packet.complete.ready_ms": -18.970423500000003,
+      "packet.open.encode_ms": 3.7165410000000003,
+      "packet.open.ready_ms": -24.5107255,
+      "prefix.activate_parent.faults": 28.0,
+      "prefix.activate_parent.system_ms": 0.7965,
+      "prefix.activate_parent.user_ms": 0.0,
+      "prefix.activate_parent.wall_ms": 1.1021845,
+      "prefix.between.faults": 238.0,
+      "prefix.between.system_ms": 0.0015,
+      "prefix.between.user_ms": 1.6720000000000002,
+      "prefix.between.wall_ms": 1.7194859999999998,
+      "prefix.fork_open.faults": 15.0,
+      "prefix.fork_open.system_ms": 1.0355,
+      "prefix.fork_open.user_ms": 0.0,
+      "prefix.fork_open.wall_ms": 0.96808,
+      "prefix.fork_prepare.faults": 14.0,
+      "prefix.fork_prepare.system_ms": 1.0845,
+      "prefix.fork_prepare.user_ms": 0.0,
+      "prefix.fork_prepare.wall_ms": 1.378413,
+      "prefix.launch_predecessor.faults": 4166.0,
+      "prefix.launch_predecessor.system_ms": 6.2625,
+      "prefix.launch_predecessor.user_ms": 22.8615,
+      "prefix.launch_predecessor.wall_ms": 28.7334935,
+      "prefix.launch_setup.faults": 827.5,
+      "prefix.launch_setup.system_ms": 2.402,
+      "prefix.launch_setup.user_ms": 0.7555,
+      "prefix.launch_setup.wall_ms": 5.123244,
+      "prefix.metadata.faults": 13.0,
+      "prefix.metadata.system_ms": 0.0,
+      "prefix.metadata.user_ms": 0.0,
+      "prefix.metadata.wall_ms": 0.143259,
+      "prefix.open.faults": 2346.0,
+      "prefix.open.system_ms": 5.996,
+      "prefix.open.user_ms": 7.4895,
+      "prefix.open.wall_ms": 13.327147499999999,
+      "prefix.pool_shutdown.faults": 0.0,
+      "prefix.pool_shutdown.system_ms": 0.0655,
+      "prefix.pool_shutdown.user_ms": 0.5575,
+      "prefix.pool_shutdown.wall_ms": 1.5380075,
+      "prefix.to_open.faults": 5864.0,
+      "prefix.to_open.system_ms": 7.851999999999999,
+      "prefix.to_open.user_ms": 43.032,
+      "prefix.to_open.wall_ms": 52.148064500000004,
+      "pure_check_ms": 289.485375,
+      "snapshot.copied_pages": 9131.0,
+      "snapshot.setup_ms": 5.115379,
+      "snapshot.windows": 16.0,
+      "span.first-join.faults": 2343.0,
+      "span.first-join.system_ms": 4.965999999999999,
+      "span.first-join.user_ms": 7.3795,
+      "span.first-join.wall_ms": 12.458017,
+      "span.first-prefix.faults": 11048.0,
+      "span.first-prefix.system_ms": 19.502499999999998,
+      "span.first-prefix.user_ms": 66.8935,
+      "span.first-prefix.wall_ms": 92.1034655,
+      "span.join.faults": 1824.0,
+      "span.join.system_ms": 11.791,
+      "span.join.user_ms": 10.178999999999998,
+      "span.join.wall_ms": 23.314762,
+      "span.prefix.faults": 13628.5,
+      "span.prefix.system_ms": 25.465,
+      "span.prefix.user_ms": 76.4875,
+      "span.prefix.wall_ms": 107.6614165,
+      "through_return_ms": 130.5861845,
+      "through_return_without_packet_wait_ms": 130.5861845,
+      "wall_ms": 1668.4631709999999
+    }
+  },
+  "paired": {
+    "reference-ordinary": {
+      "ordinary": {
+        "backend_ms": {
+          "count": 6,
+          "median_ms": -1.4516375000000004,
+          "wins": 3,
+          "interval_ms": [
+            -14.631815499999998,
+            12.5364155
+          ]
+        },
+        "lifetime_ms": {
+          "count": 6,
+          "median_ms": 34.59194750000006,
+          "wins": 2,
+          "interval_ms": [
+            -83.98294899999985,
+            121.30046500000003
+          ]
+        },
+        "prefix.between.system_ms": {
+          "count": 6,
+          "median_ms": 0.0,
+          "wins": 0,
+          "interval_ms": [
+            0.0,
+            0.0
+          ]
+        },
+        "prefix.between.user_ms": {
+          "count": 6,
+          "median_ms": 0.0,
+          "wins": 1,
+          "interval_ms": [
+            -0.498,
+            0.1285
+          ]
+        },
+        "prefix.between.wall_ms": {
+          "count": 6,
+          "median_ms": -0.0083545,
+          "wins": 3,
+          "interval_ms": [
+            -0.0487205,
+            0.021994999999999987
+          ]
+        },
+        "prefix.open.system_ms": {
+          "count": 6,
+          "median_ms": -1.8975,
+          "wins": 4,
+          "interval_ms": [
+            -2.6655,
+            0.945
+          ]
+        },
+        "prefix.open.user_ms": {
+          "count": 6,
+          "median_ms": -0.6995000000000005,
+          "wins": 4,
+          "interval_ms": [
+            -1.9204999999999988,
+            1.8905000000000012
+          ]
+        },
+        "prefix.open.wall_ms": {
+          "count": 6,
+          "median_ms": -0.7445170000000001,
+          "wins": 5,
+          "interval_ms": [
+            -3.2181935,
+            0.1555944999999994
+          ]
+        },
+        "prefix.to_open.system_ms": {
+          "count": 6,
+          "median_ms": 0.9935,
+          "wins": 0,
+          "interval_ms": [
+            0.7009999999999998,
+            2.1719999999999997
+          ]
+        },
+        "prefix.to_open.user_ms": {
+          "count": 6,
+          "median_ms": -0.9394999999999989,
+          "wins": 4,
+          "interval_ms": [
+            -6.946999999999996,
+            1.9604999999999997
+          ]
+        },
+        "prefix.to_open.wall_ms": {
+          "count": 6,
+          "median_ms": 0.29818900000000426,
+          "wins": 2,
+          "interval_ms": [
+            -6.020414000000006,
+            3.269073500000001
+          ]
+        },
+        "pure_check_ms": {
+          "count": 6,
+          "median_ms": -3.343114000000014,
+          "wins": 4,
+          "interval_ms": [
+            -30.614398000000023,
+            15.207592000000005
+          ]
+        },
+        "span.join.system_ms": {
+          "count": 6,
+          "median_ms": 1.2805,
+          "wins": 2,
+          "interval_ms": [
+            -2.048,
+            2.5949999999999998
+          ]
+        },
+        "span.join.user_ms": {
+          "count": 6,
+          "median_ms": -1.6170000000000009,
+          "wins": 5,
+          "interval_ms": [
+            -5.275500000000001,
+            -0.24849999999999994
+          ]
+        },
+        "span.join.wall_ms": {
+          "count": 6,
+          "median_ms": -2.6713664999999978,
+          "wins": 4,
+          "interval_ms": [
+            -5.336907,
+            2.2446429999999964
+          ]
+        },
+        "span.prefix.system_ms": {
+          "count": 6,
+          "median_ms": -0.357,
+          "wins": 3,
+          "interval_ms": [
+            -1.3330000000000002,
+            1.9385
+          ]
+        },
+        "span.prefix.user_ms": {
+          "count": 6,
+          "median_ms": -2.2535000000000025,
+          "wins": 5,
+          "interval_ms": [
+            -7.473499999999993,
+            2.7020000000000053
+          ]
+        },
+        "span.prefix.wall_ms": {
+          "count": 6,
+          "median_ms": -1.4286715,
+          "wins": 4,
+          "interval_ms": [
+            -7.934285500000001,
+            3.0670845
+          ]
+        },
+        "through_return_ms": {
+          "count": 6,
+          "median_ms": -5.490216999999994,
+          "wins": 4,
+          "interval_ms": [
+            -11.881013499999995,
+            5.311727499999996
+          ]
+        },
+        "through_return_without_packet_wait_ms": {
+          "count": 6,
+          "median_ms": -5.490216999999994,
+          "wins": 4,
+          "interval_ms": [
+            -11.881013499999995,
+            5.311727499999996
+          ]
+        },
+        "wall_ms": {
+          "count": 6,
+          "median_ms": 42.986598999999956,
+          "wins": 2,
+          "interval_ms": [
+            -131.23082250000004,
+            140.34416150000004
+          ]
+        }
+      }
+    },
+    "reference-install": {
+      "ordinary": {
+        "backend_ms": {
+          "count": 6,
+          "median_ms": 0.2868840000000006,
+          "wins": 3,
+          "interval_ms": [
+            -4.614846,
+            12.657274999999998
+          ]
+        },
+        "lifetime_ms": {
+          "count": 6,
+          "median_ms": -10.162991499999976,
+          "wins": 3,
+          "interval_ms": [
+            -78.21423549999997,
+            140.2925264999999
+          ]
+        },
+        "prefix.between.system_ms": {
+          "count": 6,
+          "median_ms": 0.008,
+          "wins": 0,
+          "interval_ms": [
+            0.002,
+            0.0205
+          ]
+        },
+        "prefix.between.user_ms": {
+          "count": 6,
+          "median_ms": 1.8780000000000001,
+          "wins": 0,
+          "interval_ms": [
+            0.982,
+            1.994
+          ]
+        },
+        "prefix.between.wall_ms": {
+          "count": 6,
+          "median_ms": 1.3649925,
+          "wins": 0,
+          "interval_ms": [
+            1.3169585000000001,
+            1.536002
+          ]
+        },
+        "prefix.open.system_ms": {
+          "count": 6,
+          "median_ms": 2.4124999999999996,
+          "wins": 0,
+          "interval_ms": [
+            1.4324999999999997,
+            6.457000000000001
+          ]
+        },
+        "prefix.open.user_ms": {
+          "count": 6,
+          "median_ms": -10.201,
+          "wins": 6,
+          "interval_ms": [
+            -15.123999999999999,
+            -8.2725
+          ]
+        },
+        "prefix.open.wall_ms": {
+          "count": 6,
+          "median_ms": -7.6207555000000005,
+          "wins": 6,
+          "interval_ms": [
+            -9.3983975,
+            -6.305142999999999
+          ]
+        },
+        "prefix.to_open.system_ms": {
+          "count": 6,
+          "median_ms": 3.093,
+          "wins": 2,
+          "interval_ms": [
+            -0.7545,
+            4.496
+          ]
+        },
+        "prefix.to_open.user_ms": {
+          "count": 6,
+          "median_ms": -14.160499999999999,
+          "wins": 6,
+          "interval_ms": [
+            -16.2115,
+            -8.701
+          ]
+        },
+        "prefix.to_open.wall_ms": {
+          "count": 6,
+          "median_ms": -11.350982000000002,
+          "wins": 6,
+          "interval_ms": [
+            -12.855009500000001,
+            -7.652856499999999
+          ]
+        },
+        "pure_check_ms": {
+          "count": 6,
+          "median_ms": -9.715314500000005,
+          "wins": 4,
+          "interval_ms": [
+            -24.79709650000001,
+            14.779398499999985
+          ]
+        },
+        "span.join.system_ms": {
+          "count": 6,
+          "median_ms": 4.4670000000000005,
+          "wins": 0,
+          "interval_ms": [
+            1.7990000000000002,
+            8.2235
+          ]
+        },
+        "span.join.user_ms": {
+          "count": 6,
+          "median_ms": -30.322499999999998,
+          "wins": 6,
+          "interval_ms": [
+            -32.5585,
+            -28.497999999999998
+          ]
+        },
+        "span.join.wall_ms": {
+          "count": 6,
+          "median_ms": -23.404275499999997,
+          "wins": 6,
+          "interval_ms": [
+            -28.120026000000003,
+            -21.925103
+          ]
+        },
+        "span.prefix.system_ms": {
+          "count": 6,
+          "median_ms": 16.604999999999997,
+          "wins": 0,
+          "interval_ms": [
+            13.618000000000002,
+            22.719500000000004
+          ]
+        },
+        "span.prefix.user_ms": {
+          "count": 6,
+          "median_ms": -5.174499999999995,
+          "wins": 5,
+          "interval_ms": [
+            -10.154999999999998,
+            0.6574999999999989
+          ]
+        },
+        "span.prefix.wall_ms": {
+          "count": 6,
+          "median_ms": 14.194457999999997,
+          "wins": 0,
+          "interval_ms": [
+            11.861459499999995,
+            21.706064499999997
+          ]
+        },
+        "through_return_ms": {
+          "count": 6,
+          "median_ms": -10.394626500000001,
+          "wins": 6,
+          "interval_ms": [
+            -13.925568000000005,
+            -1.3672279999999972
+          ]
+        },
+        "through_return_without_packet_wait_ms": {
+          "count": 6,
+          "median_ms": -10.394626500000001,
+          "wins": 6,
+          "interval_ms": [
+            -13.925568000000005,
+            -1.3672279999999972
+          ]
+        },
+        "wall_ms": {
+          "count": 6,
+          "median_ms": -15.061465500000054,
+          "wins": 3,
+          "interval_ms": [
+            -106.97824750000007,
+            161.0774140000001
+          ]
+        }
+      }
+    },
+    "ordinary": {},
+    "install-row-workers": {
+      "ordinary": {
+        "backend_ms": {
+          "count": 6,
+          "median_ms": -0.8242510000000003,
+          "wins": 3,
+          "interval_ms": [
+            -8.067218999999998,
+            6.430612
+          ]
+        },
+        "lifetime_ms": {
+          "count": 6,
+          "median_ms": 8.344185999999922,
+          "wins": 2,
+          "interval_ms": [
+            -9.164085999999998,
+            24.81315649999999
+          ]
+        },
+        "prefix.between.system_ms": {
+          "count": 6,
+          "median_ms": 0.0155,
+          "wins": 0,
+          "interval_ms": [
+            0.004,
+            0.7345
+          ]
+        },
+        "prefix.between.user_ms": {
+          "count": 6,
+          "median_ms": 1.6179999999999999,
+          "wins": 0,
+          "interval_ms": [
+            0.5975,
+            1.9835
+          ]
+        },
+        "prefix.between.wall_ms": {
+          "count": 6,
+          "median_ms": 1.4885825000000001,
+          "wins": 0,
+          "interval_ms": [
+            1.368743,
+            1.6411765
+          ]
+        },
+        "prefix.open.system_ms": {
+          "count": 6,
+          "median_ms": 2.907,
+          "wins": 1,
+          "interval_ms": [
+            -0.3725000000000003,
+            5.1775
+          ]
+        },
+        "prefix.open.user_ms": {
+          "count": 6,
+          "median_ms": -9.99,
+          "wins": 6,
+          "interval_ms": [
+            -13.675999999999998,
+            -8.471
+          ]
+        },
+        "prefix.open.wall_ms": {
+          "count": 6,
+          "median_ms": -7.3934025000000005,
+          "wins": 6,
+          "interval_ms": [
+            -9.6003965,
+            -7.124684
+          ]
+        },
+        "prefix.to_open.system_ms": {
+          "count": 6,
+          "median_ms": 9.572999999999999,
+          "wins": 0,
+          "interval_ms": [
+            6.57,
+            10.816
+          ]
+        },
+        "prefix.to_open.user_ms": {
+          "count": 6,
+          "median_ms": -16.104,
+          "wins": 6,
+          "interval_ms": [
+            -18.2405,
+            -13.0775
+          ]
+        },
+        "prefix.to_open.wall_ms": {
+          "count": 6,
+          "median_ms": -5.812715499999996,
+          "wins": 6,
+          "interval_ms": [
+            -9.878139500000003,
+            -3.068049000000002
+          ]
+        },
+        "pure_check_ms": {
+          "count": 6,
+          "median_ms": 2.1823545000000024,
+          "wins": 1,
+          "interval_ms": [
+            -5.481450999999993,
+            15.558980500000018
+          ]
+        },
+        "span.join.system_ms": {
+          "count": 6,
+          "median_ms": 10.523,
+          "wins": 0,
+          "interval_ms": [
+            9.9095,
+            12.144
+          ]
+        },
+        "span.join.user_ms": {
+          "count": 6,
+          "median_ms": -30.204,
+          "wins": 6,
+          "interval_ms": [
+            -32.63850000000001,
+            -26.853499999999997
+          ]
+        },
+        "span.join.wall_ms": {
+          "count": 6,
+          "median_ms": -18.4058115,
+          "wins": 6,
+          "interval_ms": [
+            -20.401150500000004,
+            -14.2770375
+          ]
+        },
+        "span.prefix.system_ms": {
+          "count": 6,
+          "median_ms": 23.424,
+          "wins": 0,
+          "interval_ms": [
+            20.182000000000002,
+            27.475499999999997
+          ]
+        },
+        "span.prefix.user_ms": {
+          "count": 6,
+          "median_ms": -10.82,
+          "wins": 6,
+          "interval_ms": [
+            -13.338000000000001,
+            -2.5004999999999953
+          ]
+        },
+        "span.prefix.wall_ms": {
+          "count": 6,
+          "median_ms": 20.122892999999998,
+          "wins": 0,
+          "interval_ms": [
+            16.084318000000003,
+            23.1978315
+          ]
+        },
+        "through_return_ms": {
+          "count": 6,
+          "median_ms": -0.2782575000000094,
+          "wins": 3,
+          "interval_ms": [
+            -2.3214934999999883,
+            8.920794
+          ]
+        },
+        "through_return_without_packet_wait_ms": {
+          "count": 6,
+          "median_ms": -0.2782575000000094,
+          "wins": 3,
+          "interval_ms": [
+            -2.3214934999999883,
+            8.920794
+          ]
+        },
+        "wall_ms": {
+          "count": 6,
+          "median_ms": 15.1021760000001,
+          "wins": 2,
+          "interval_ms": [
+            -23.83146450000004,
+            36.97605849999991
+          ]
+        }
+      }
+    },
+    "install-row-both": {
+      "ordinary": {
+        "backend_ms": {
+          "count": 6,
+          "median_ms": 0.24800350000000293,
+          "wins": 3,
+          "interval_ms": [
+            -9.186762999999996,
+            6.674060999999999
+          ]
+        },
+        "lifetime_ms": {
+          "count": 6,
+          "median_ms": 20.142069499999934,
+          "wins": 2,
+          "interval_ms": [
+            -65.8866569999999,
+            56.68319749999989
+          ]
+        },
+        "prefix.between.system_ms": {
+          "count": 6,
+          "median_ms": 0.048,
+          "wins": 0,
+          "interval_ms": [
+            0.011000000000000001,
+            0.311
+          ]
+        },
+        "prefix.between.user_ms": {
+          "count": 6,
+          "median_ms": 0.992,
+          "wins": 1,
+          "interval_ms": [
+            0.315,
+            1.951
+          ]
+        },
+        "prefix.between.wall_ms": {
+          "count": 6,
+          "median_ms": 1.335698,
+          "wins": 0,
+          "interval_ms": [
+            1.306823,
+            1.3700230000000002
+          ]
+        },
+        "prefix.open.system_ms": {
+          "count": 6,
+          "median_ms": 2.273,
+          "wins": 0,
+          "interval_ms": [
+            0.9174999999999995,
+            3.5415
+          ]
+        },
+        "prefix.open.user_ms": {
+          "count": 6,
+          "median_ms": -10.2485,
+          "wins": 6,
+          "interval_ms": [
+            -10.972999999999999,
+            -8.652999999999999
+          ]
+        },
+        "prefix.open.wall_ms": {
+          "count": 6,
+          "median_ms": -7.7171005,
+          "wins": 6,
+          "interval_ms": [
+            -9.1329085,
+            -5.016935
+          ]
+        },
+        "prefix.to_open.system_ms": {
+          "count": 6,
+          "median_ms": 2.6265,
+          "wins": 0,
+          "interval_ms": [
+            1.395,
+            5.0955
+          ]
+        },
+        "prefix.to_open.user_ms": {
+          "count": 6,
+          "median_ms": 7.557999999999996,
+          "wins": 0,
+          "interval_ms": [
+            3.4185000000000016,
+            9.025500000000001
+          ]
+        },
+        "prefix.to_open.wall_ms": {
+          "count": 6,
+          "median_ms": 9.059234,
+          "wins": 0,
+          "interval_ms": [
+            7.867314500000003,
+            17.0008045
+          ]
+        },
+        "pure_check_ms": {
+          "count": 6,
+          "median_ms": 25.36883949999998,
+          "wins": 0,
+          "interval_ms": [
+            15.638801999999998,
+            33.1767705
+          ]
+        },
+        "span.join.system_ms": {
+          "count": 6,
+          "median_ms": 3.7405,
+          "wins": 0,
+          "interval_ms": [
+            2.2185,
+            5.631
+          ]
+        },
+        "span.join.user_ms": {
+          "count": 6,
+          "median_ms": -30.837500000000002,
+          "wins": 6,
+          "interval_ms": [
+            -32.332,
+            -26.718
+          ]
+        },
+        "span.join.wall_ms": {
+          "count": 6,
+          "median_ms": -25.221827,
+          "wins": 6,
+          "interval_ms": [
+            -28.634148500000002,
+            -22.039263
+          ]
+        },
+        "span.prefix.system_ms": {
+          "count": 6,
+          "median_ms": 16.4765,
+          "wins": 0,
+          "interval_ms": [
+            13.5075,
+            19.686500000000002
+          ]
+        },
+        "span.prefix.user_ms": {
+          "count": 6,
+          "median_ms": 18.925000000000004,
+          "wins": 0,
+          "interval_ms": [
+            15.1145,
+            23.96650000000001
+          ]
+        },
+        "span.prefix.wall_ms": {
+          "count": 6,
+          "median_ms": 38.751742500000006,
+          "wins": 0,
+          "interval_ms": [
+            37.4551645,
+            48.7549065
+          ]
+        },
+        "through_return_ms": {
+          "count": 6,
+          "median_ms": 12.839365000000008,
+          "wins": 0,
+          "interval_ms": [
+            9.5115665,
+            26.715643500000002
+          ]
+        },
+        "through_return_without_packet_wait_ms": {
+          "count": 6,
+          "median_ms": 12.839365000000008,
+          "wins": 0,
+          "interval_ms": [
+            9.5115665,
+            26.715643500000002
+          ]
+        },
+        "wall_ms": {
+          "count": 6,
+          "median_ms": 37.10488650000002,
+          "wins": 2,
+          "interval_ms": [
+            -48.20787900000005,
+            85.34130999999991
+          ]
+        }
+      }
+    },
+    "columns-install-row-both": {
+      "ordinary": {
+        "backend_ms": {
+          "count": 6,
+          "median_ms": 0.3008874999999982,
+          "wins": 3,
+          "interval_ms": [
+            -7.372757499999995,
+            6.9263045000000005
+          ]
+        },
+        "lifetime_ms": {
+          "count": 6,
+          "median_ms": 2.110593999999992,
+          "wins": 3,
+          "interval_ms": [
+            -70.59728499999994,
+            105.24446249999994
+          ]
+        },
+        "prefix.between.system_ms": {
+          "count": 6,
+          "median_ms": 0.0015,
+          "wins": 0,
+          "interval_ms": [
+            0.0,
+            0.14049999999999999
+          ]
+        },
+        "prefix.between.user_ms": {
+          "count": 6,
+          "median_ms": 1.309,
+          "wins": 0,
+          "interval_ms": [
+            0.9910000000000001,
+            1.8355000000000001
+          ]
+        },
+        "prefix.between.wall_ms": {
+          "count": 6,
+          "median_ms": 1.4933370000000001,
+          "wins": 0,
+          "interval_ms": [
+            1.277364,
+            1.7870305000000002
+          ]
+        },
+        "prefix.open.system_ms": {
+          "count": 6,
+          "median_ms": 3.4515,
+          "wins": 0,
+          "interval_ms": [
+            1.9309999999999998,
+            3.9539999999999997
+          ]
+        },
+        "prefix.open.user_ms": {
+          "count": 6,
+          "median_ms": -10.544999999999998,
+          "wins": 6,
+          "interval_ms": [
+            -13.536999999999999,
+            -9.744
+          ]
+        },
+        "prefix.open.wall_ms": {
+          "count": 6,
+          "median_ms": -7.651231500000001,
+          "wins": 6,
+          "interval_ms": [
+            -9.867825,
+            -6.336482
+          ]
+        },
+        "prefix.to_open.system_ms": {
+          "count": 6,
+          "median_ms": 7.1145,
+          "wins": 0,
+          "interval_ms": [
+            5.7555,
+            8.25
+          ]
+        },
+        "prefix.to_open.user_ms": {
+          "count": 6,
+          "median_ms": -13.564,
+          "wins": 6,
+          "interval_ms": [
+            -16.7125,
+            -8.3325
+          ]
+        },
+        "prefix.to_open.wall_ms": {
+          "count": 6,
+          "median_ms": -6.009914500000001,
+          "wins": 6,
+          "interval_ms": [
+            -9.245313000000003,
+            -2.2928789999999957
+          ]
+        },
+        "pure_check_ms": {
+          "count": 6,
+          "median_ms": 9.71816549999997,
+          "wins": 1,
+          "interval_ms": [
+            -3.544421,
+            42.40925949999999
+          ]
+        },
+        "span.join.system_ms": {
+          "count": 6,
+          "median_ms": 10.141,
+          "wins": 0,
+          "interval_ms": [
+            7.277,
+            11.454
+          ]
+        },
+        "span.join.user_ms": {
+          "count": 6,
+          "median_ms": -29.944499999999998,
+          "wins": 6,
+          "interval_ms": [
+            -32.0105,
+            -26.874
+          ]
+        },
+        "span.join.wall_ms": {
+          "count": 6,
+          "median_ms": -19.810498999999997,
+          "wins": 6,
+          "interval_ms": [
+            -22.472465,
+            -15.088212500000001
+          ]
+        },
+        "span.prefix.system_ms": {
+          "count": 6,
+          "median_ms": 21.953,
+          "wins": 0,
+          "interval_ms": [
+            19.916,
+            23.877
+          ]
+        },
+        "span.prefix.user_ms": {
+          "count": 6,
+          "median_ms": 0.9724999999999966,
+          "wins": 2,
+          "interval_ms": [
+            -4.724499999999999,
+            9.716500000000003
+          ]
+        },
+        "span.prefix.wall_ms": {
+          "count": 6,
+          "median_ms": 28.4170345,
+          "wins": 0,
+          "interval_ms": [
+            20.186207499999995,
+            39.17777
+          ]
+        },
+        "through_return_ms": {
+          "count": 6,
+          "median_ms": 6.647906500000005,
+          "wins": 1,
+          "interval_ms": [
+            -0.327628499999996,
+            24.089557500000005
+          ]
+        },
+        "through_return_without_packet_wait_ms": {
+          "count": 6,
+          "median_ms": 6.647906500000005,
+          "wins": 1,
+          "interval_ms": [
+            -0.327628499999996,
+            24.089557500000005
+          ]
+        },
+        "wall_ms": {
+          "count": 6,
+          "median_ms": -11.141562499999964,
+          "wins": 3,
+          "interval_ms": [
+            -68.2498025000001,
+            160.04409249999992
+          ]
+        }
+      }
+    }
+  }
+}
