@@ -1,0 +1,10 @@
+--- old-measure.py
++++ producer-measure.py
+@@ -518,6 +518,7 @@
+                 e['GOOSE_NATIVE_DEFER_PREPARE_PREFIX'] = '1'
+             if args.prepare_root_trace:
+                 e['GOOSE_NATIVE_PREPARE_ROOT_TRACE'] = '1'
++                e['GOOSE_NATIVE_EARLY_ROOT_PROBE'] = '1'
+             if args.prepare_origins:
+                 assert args.only == 'audit-second' and args.stream_callee == 1028544
+                 e['GOOSE_NATIVE_PREPARE_ORIGINS'] = '1'

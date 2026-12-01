@@ -1,0 +1,40 @@
+--- old-measure.py
++++ lazy-measure.py
+@@ -60,6 +60,8 @@
+ p.add_argument('--compare-selected-live', action='store_true')
+ p.add_argument('--compare-codec-receipts', action='store_true')
+ p.add_argument('--compare-receipt-finalists', action='store_true')
++p.add_argument('--lazy-prepare-copies', action='store_true')
++p.add_argument('--compare-lazy-copies', action='store_true')
+ p.add_argument('--defer-root-adds', action='store_true')
+ p.add_argument('--compare-deferred-adds', action='store_true')
+ p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
+@@ -263,6 +265,8 @@
+     def run(mode, jobs, kind, index):
+         e = env.copy()
+         name, _, other_launch = mode.partition('@')
++        lazy_copies = args.lazy_prepare_copies or name.endswith('-lazy')
++        name = name.removesuffix('-lazy')
+         arena = args.arena or name.endswith('-arena')
+         name = name.removesuffix('-arena')
+         tokens = args.sibling_peers
+@@ -504,6 +508,9 @@
+                     e['GOOSE_NATIVE_PREPARE_PREDICTION_MISS'] = '1'
+             if defer_adds and triple:
+                 e['GOOSE_NATIVE_DEFER_PREPARE_ROOT_ADDS'] = '1'
++            if lazy_copies:
++                assert triple and not predicted and not defer_adds
++                e['GOOSE_NATIVE_LAZY_PREPARE_COPIES'] = '1'
+             if join and triple:
+                 e['GOOSE_NATIVE_JOIN_PLAN'] = join
+             if args.join_map_trace:
+@@ -759,6 +766,9 @@
+     if args.compare_receipt_finalists:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.sibling_peers
+         modes = ['ordinary', 'install', 'install-receipt-both', 'install-join-all-receipt-both']
++    if args.compare_lazy_copies:
++        assert args.three_checkpoints and args.sibling_peers and not args.lazy_prepare_copies
++        modes = ['ordinary', 'install', 'install-lazy']
+     if args.compare_selected_live:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
+         modes = ['ordinary', 'install-join-parallel-index-encode',

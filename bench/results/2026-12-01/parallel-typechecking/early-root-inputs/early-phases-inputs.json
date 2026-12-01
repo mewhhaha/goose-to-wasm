@@ -1,0 +1,24 @@
+{
+  "medians": {
+    "install": {
+      "slowest_init_ms": 10.997,
+      "copy_ms": 0.0,
+      "prefix_ms": 17.148,
+      "complete_ready_ms": 8.694,
+      "prepare_ready_ms": -3.406,
+      "cpu_pressure_permille": 24.7
+    },
+    "install-early-root": {
+      "slowest_init_ms": 0.029,
+      "copy_ms": 11.883,
+      "prefix_ms": 16.786,
+      "complete_ready_ms": 6.42,
+      "prepare_ready_ms": -2.15,
+      "producer_start_ms": 1.595,
+      "producer_check_ms": 0.481,
+      "producer_lead_ms": 28.633,
+      "cpu_pressure_permille": 38.7
+    }
+  },
+  "proof": []
+}

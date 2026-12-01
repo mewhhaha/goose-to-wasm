@@ -1,0 +1,54 @@
+--- old-measure.py
++++ early-measure.py
+@@ -60,6 +60,9 @@
+ p.add_argument('--compare-selected-live', action='store_true')
+ p.add_argument('--compare-codec-receipts', action='store_true')
+ p.add_argument('--compare-receipt-finalists', action='store_true')
++p.add_argument('--early-root-input', action='store_true')
++p.add_argument('--early-root-miss', action='store_true')
++p.add_argument('--compare-early-root', action='store_true')
+ p.add_argument('--defer-root-adds', action='store_true')
+ p.add_argument('--compare-deferred-adds', action='store_true')
+ p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
+@@ -263,6 +266,8 @@
+     def run(mode, jobs, kind, index):
+         e = env.copy()
+         name, _, other_launch = mode.partition('@')
++        early_root = args.early_root_input or name.endswith('-early-root')
++        name = name.removesuffix('-early-root')
+         arena = args.arena or name.endswith('-arena')
+         name = name.removesuffix('-arena')
+         tokens = args.sibling_peers
+@@ -504,6 +509,11 @@
+                     e['GOOSE_NATIVE_PREPARE_PREDICTION_MISS'] = '1'
+             if defer_adds and triple:
+                 e['GOOSE_NATIVE_DEFER_PREPARE_ROOT_ADDS'] = '1'
++            if early_root:
++                assert triple
++                e['GOOSE_NATIVE_EARLY_ROOT_INPUT'] = '1'
++                if args.early_root_miss:
++                    e['GOOSE_NATIVE_EARLY_ROOT_MISS'] = '1'
+             if join and triple:
+                 e['GOOSE_NATIVE_JOIN_PLAN'] = join
+             if args.join_map_trace:
+@@ -720,6 +730,10 @@
+             replica_ok = replica_ok and lines.count(b'LIVE_CONTINUE_ENCODER\n') == 1
+         if args.direct_first and regular != 'ordinary':
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_DIRECT_FIRST') for line in lines)
++        if early_root and not args.early_root_miss and regular != 'ordinary':
++            certificates = sorted(int(line.split()[1]) for line in lines
++                                  if line.startswith(b'LIVE_EARLY_ROOT_CERTIFIED '))
++            replica_ok = replica_ok and certificates == [1028544, 1037136]
+         if args.require_sibling_application and sibling and regular != 'ordinary':
+             replica_ok = replica_ok and any(line.startswith(b'LIVE_CALLEE_REUSE ') for line in lines)
+         shadow = args.shadow_group and regular != 'ordinary'
+@@ -759,6 +773,9 @@
+     if args.compare_receipt_finalists:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.sibling_peers
+         modes = ['ordinary', 'install', 'install-receipt-both', 'install-join-all-receipt-both']
++    if args.compare_early_root:
++        assert args.three_checkpoints and args.sibling_peers and not args.early_root_input
++        modes = ['ordinary', 'install', 'install-early-root']
+     if args.compare_selected_live:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
+         modes = ['ordinary', 'install-join-parallel-index-encode',

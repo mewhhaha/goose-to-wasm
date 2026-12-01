@@ -1,0 +1,151 @@
+{
+  "medians": {
+    "install": {
+      "slowest_init_ms": 10.099,
+      "copy_ms": 0.0,
+      "prefix_ms": 14.323,
+      "complete_ready_ms": 8.634,
+      "prepare_ready_ms": -1.538,
+      "cpu_pressure_permille": 21.7
+    },
+    "install-early-root": {
+      "slowest_init_ms": 0.022,
+      "copy_ms": 8.547,
+      "prefix_ms": 15.809,
+      "complete_ready_ms": 5.37,
+      "prepare_ready_ms": -2.804,
+      "producer_start_ms": 1.508,
+      "producer_check_ms": 0.432,
+      "producer_lead_ms": 23.983,
+      "cpu_pressure_permille": 18.0
+    }
+  },
+  "proof": [
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "wasm",
+      "certified": []
+    },
+    {
+      "arm": "install-early-root",
+      "jobs": 1,
+      "kind": "wasm",
+      "certified": [
+        [
+          1037136,
+          0
+        ],
+        [
+          1028544,
+          4
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "ir",
+      "certified": []
+    },
+    {
+      "arm": "install-early-root",
+      "jobs": 1,
+      "kind": "ir",
+      "certified": [
+        [
+          1037136,
+          0
+        ],
+        [
+          1028544,
+          4
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "wasm",
+      "certified": []
+    },
+    {
+      "arm": "install-early-root",
+      "jobs": 4,
+      "kind": "wasm",
+      "certified": [
+        [
+          1037136,
+          0
+        ],
+        [
+          1028544,
+          4
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "ir",
+      "certified": []
+    },
+    {
+      "arm": "install-early-root",
+      "jobs": 4,
+      "kind": "ir",
+      "certified": [
+        [
+          1037136,
+          0
+        ],
+        [
+          1028544,
+          4
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "certified": []
+    },
+    {
+      "arm": "install-early-root",
+      "jobs": 8,
+      "kind": "wasm",
+      "certified": [
+        [
+          1037136,
+          0
+        ],
+        [
+          1028544,
+          4
+        ]
+      ]
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "ir",
+      "certified": []
+    },
+    {
+      "arm": "install-early-root",
+      "jobs": 8,
+      "kind": "ir",
+      "certified": [
+        [
+          1037136,
+          0
+        ],
+        [
+          1028544,
+          4
+        ]
+      ]
+    }
+  ]
+}
