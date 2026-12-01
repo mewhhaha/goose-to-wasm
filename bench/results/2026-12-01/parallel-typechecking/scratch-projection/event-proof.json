@@ -1,0 +1,14 @@
+{
+  "595523": {
+    "events": 29,
+    "first_raw_scratch_difference": 0,
+    "removed_sender_rows": 8,
+    "all_projected_cursors_match": true
+  },
+  "596370": {
+    "events": 37,
+    "first_raw_scratch_difference": 0,
+    "removed_sender_rows": 33,
+    "all_projected_cursors_match": true
+  }
+}

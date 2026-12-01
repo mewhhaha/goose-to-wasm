@@ -1,0 +1,489 @@
+{
+  "runs": [
+    {
+      "trace": "frames-1.log.gz",
+      "sender_ns": 5543455,
+      "receiver_ns": 5047678,
+      "lead_ns": 776655,
+      "receiver_calls": 149,
+      "sender_calls": 159,
+      "receiver_only": [
+        {
+          "node": 57613,
+          "name": "thread_cpu_ns",
+          "source": "native.goose",
+          "duration_ns": 80,
+          "parent": "cpuNanos",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 441641,
+          "name": "deinit",
+          "source": "project_check_owners.goose",
+          "duration_ns": 21569,
+          "parent": "appendDiagnostics",
+          "peer_checked_outside": true
+        }
+      ],
+      "sender_only": [
+        {
+          "node": 57676,
+          "name": "platform_is_linux",
+          "source": "native.goose",
+          "duration_ns": 80,
+          "parent": "thread_cpu_available",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331636,
+          "name": "none",
+          "source": "option.goose",
+          "duration_ns": 1960,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331657,
+          "name": "none",
+          "source": "option.goose",
+          "duration_ns": 16800,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 442895,
+          "name": "push",
+          "source": "project_check_engine.goose",
+          "duration_ns": 171839,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331780,
+          "name": "ensure",
+          "source": "pooled_buffer.goose",
+          "duration_ns": 25519,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1332024,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 3920,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 440623,
+          "name": "canonicalOwnedDiagnostic",
+          "source": "project_check_owners.goose",
+          "duration_ns": 99100,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 440598,
+          "name": "canonicalDiagnosticText",
+          "source": "project_check_owners.goose",
+          "duration_ns": 9400,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 360693,
+          "name": "canonicalOwnedDiagnostic",
+          "source": "project.goose",
+          "duration_ns": 40910,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1332102,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 3320,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 441166,
+          "name": "moduleSlots",
+          "source": "project_check_owners.goose",
+          "duration_ns": 81510,
+          "parent": "publishModule",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1334872,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 4080,
+          "parent": "moduleSlots",
+          "peer_checked_outside": true
+        }
+      ],
+      "canonical_ns": 2216026,
+      "selected_coverage_ns": 2932570,
+      "uncovered_ns": 2115108,
+      "selected": [
+        [
+          350253,
+          "traceModule",
+          88099
+        ],
+        [
+          445334,
+          "appendCatalog",
+          101419
+        ],
+        [
+          445573,
+          "importExport",
+          244528
+        ],
+        [
+          444515,
+          "moduleOrigins",
+          135359
+        ],
+        [
+          323785,
+          "checkModuleWithPrivateExecution",
+          147139
+        ],
+        [
+          441229,
+          "canonicalModule",
+          2216026
+        ]
+      ]
+    },
+    {
+      "trace": "frames-2.log.gz",
+      "sender_ns": 5561445,
+      "receiver_ns": 4787789,
+      "lead_ns": 1769529,
+      "receiver_calls": 149,
+      "sender_calls": 159,
+      "receiver_only": [
+        {
+          "node": 57613,
+          "name": "thread_cpu_ns",
+          "source": "native.goose",
+          "duration_ns": 80,
+          "parent": "cpuNanos",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 441641,
+          "name": "deinit",
+          "source": "project_check_owners.goose",
+          "duration_ns": 14739,
+          "parent": "appendDiagnostics",
+          "peer_checked_outside": true
+        }
+      ],
+      "sender_only": [
+        {
+          "node": 57676,
+          "name": "platform_is_linux",
+          "source": "native.goose",
+          "duration_ns": 80,
+          "parent": "thread_cpu_available",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331636,
+          "name": "none",
+          "source": "option.goose",
+          "duration_ns": 1620,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331657,
+          "name": "none",
+          "source": "option.goose",
+          "duration_ns": 16170,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 442895,
+          "name": "push",
+          "source": "project_check_engine.goose",
+          "duration_ns": 168709,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331780,
+          "name": "ensure",
+          "source": "pooled_buffer.goose",
+          "duration_ns": 25140,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1332024,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 3780,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 440623,
+          "name": "canonicalOwnedDiagnostic",
+          "source": "project_check_owners.goose",
+          "duration_ns": 96989,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 440598,
+          "name": "canonicalDiagnosticText",
+          "source": "project_check_owners.goose",
+          "duration_ns": 8540,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 360693,
+          "name": "canonicalOwnedDiagnostic",
+          "source": "project.goose",
+          "duration_ns": 42630,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1332102,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 3930,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 441166,
+          "name": "moduleSlots",
+          "source": "project_check_owners.goose",
+          "duration_ns": 84900,
+          "parent": "publishModule",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1334872,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 4040,
+          "parent": "moduleSlots",
+          "peer_checked_outside": true
+        }
+      ],
+      "canonical_ns": 1979657,
+      "selected_coverage_ns": 2818930,
+      "uncovered_ns": 1968859,
+      "selected": [
+        [
+          350253,
+          "traceModule",
+          191778
+        ],
+        [
+          445334,
+          "appendCatalog",
+          106749
+        ],
+        [
+          445573,
+          "importExport",
+          253688
+        ],
+        [
+          444515,
+          "moduleOrigins",
+          135999
+        ],
+        [
+          323785,
+          "checkModuleWithPrivateExecution",
+          151059
+        ],
+        [
+          441229,
+          "canonicalModule",
+          1979657
+        ]
+      ]
+    },
+    {
+      "trace": "frames-3.log.gz",
+      "sender_ns": 5371726,
+      "receiver_ns": 4850200,
+      "lead_ns": 1847148,
+      "receiver_calls": 149,
+      "sender_calls": 159,
+      "receiver_only": [
+        {
+          "node": 57613,
+          "name": "thread_cpu_ns",
+          "source": "native.goose",
+          "duration_ns": 80,
+          "parent": "cpuNanos",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 441641,
+          "name": "deinit",
+          "source": "project_check_owners.goose",
+          "duration_ns": 16030,
+          "parent": "appendDiagnostics",
+          "peer_checked_outside": true
+        }
+      ],
+      "sender_only": [
+        {
+          "node": 57676,
+          "name": "platform_is_linux",
+          "source": "native.goose",
+          "duration_ns": 80,
+          "parent": "thread_cpu_available",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331636,
+          "name": "none",
+          "source": "option.goose",
+          "duration_ns": 1710,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331657,
+          "name": "none",
+          "source": "option.goose",
+          "duration_ns": 16660,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 442895,
+          "name": "push",
+          "source": "project_check_engine.goose",
+          "duration_ns": 172899,
+          "parent": "diagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1331780,
+          "name": "ensure",
+          "source": "pooled_buffer.goose",
+          "duration_ns": 26329,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1332024,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 3660,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 440623,
+          "name": "canonicalOwnedDiagnostic",
+          "source": "project_check_owners.goose",
+          "duration_ns": 99410,
+          "parent": "push",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 440598,
+          "name": "canonicalDiagnosticText",
+          "source": "project_check_owners.goose",
+          "duration_ns": 9590,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 360693,
+          "name": "canonicalOwnedDiagnostic",
+          "source": "project.goose",
+          "duration_ns": 42190,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1332102,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 3180,
+          "parent": "canonicalOwnedDiagnostic",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 441166,
+          "name": "moduleSlots",
+          "source": "project_check_owners.goose",
+          "duration_ns": 83029,
+          "parent": "publishModule",
+          "peer_checked_outside": true
+        },
+        {
+          "node": 1334872,
+          "name": "same_slice_identity",
+          "source": "option.goose",
+          "duration_ns": 4350,
+          "parent": "moduleSlots",
+          "peer_checked_outside": true
+        }
+      ],
+      "canonical_ns": 2216126,
+      "selected_coverage_ns": 2937272,
+      "uncovered_ns": 1912928,
+      "selected": [
+        [
+          350253,
+          "traceModule",
+          73620
+        ],
+        [
+          445334,
+          "appendCatalog",
+          112169
+        ],
+        [
+          445573,
+          "importExport",
+          241159
+        ],
+        [
+          444515,
+          "moduleOrigins",
+          135009
+        ],
+        [
+          323785,
+          "checkModuleWithPrivateExecution",
+          159189
+        ],
+        [
+          441229,
+          "canonicalModule",
+          2216126
+        ]
+      ]
+    }
+  ],
+  "medians": {
+    "sender_ns": 5543455,
+    "receiver_ns": 4850200,
+    "lead_ns": 1769529,
+    "canonical_ns": 2216026,
+    "selected_coverage_ns": 2932570,
+    "uncovered_ns": 1968859
+  }
+}

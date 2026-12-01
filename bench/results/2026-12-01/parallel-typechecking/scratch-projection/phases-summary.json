@@ -1,0 +1,104 @@
+{
+  "local": {
+    "595523": {
+      "delta": {
+        "count": 7,
+        "median_ms": -0.07682,
+        "wins": 7,
+        "interval_ms": [
+          -0.089279,
+          -0.0728
+        ]
+      },
+      "check_ms": 0.271359,
+      "replay_ms": 0.193629
+    },
+    "596370": {
+      "delta": {
+        "count": 7,
+        "median_ms": -0.246668,
+        "wins": 7,
+        "interval_ms": [
+          -0.292768,
+          -0.186189
+        ]
+      },
+      "check_ms": 0.626536,
+      "replay_ms": 0.386798
+    }
+  },
+  "pure_check": {
+    "medians_ms": {
+      "ordinary": 256.26602,
+      "install": 253.176461,
+      "install-replay": 248.896701,
+      "install-replay-scratch": 249.879747
+    },
+    "delta": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": -4.808702,
+        "wins": 6,
+        "interval_ms": [
+          -14.457184,
+          -2.074239
+        ]
+      },
+      "install-replay": {
+        "count": 7,
+        "median_ms": -0.585097,
+        "wins": 4,
+        "interval_ms": [
+          -1.8179,
+          7.889042
+        ]
+      }
+    }
+  },
+  "wall_ms": {
+    "ordinary": 1523.414654,
+    "install": 1531.675887,
+    "install-replay": 1546.029556,
+    "install-replay-scratch": 1513.033319
+  },
+  "wall_vs": {
+    "ordinary": {
+      "count": 7,
+      "median_ms": -9.766203,
+      "wins": 5,
+      "interval_ms": [
+        -11.696371,
+        45.976871
+      ]
+    },
+    "install-replay": {
+      "count": 7,
+      "median_ms": -40.831139,
+      "wins": 6,
+      "interval_ms": [
+        -57.420545,
+        -29.545501
+      ]
+    }
+  },
+  "receipts": {
+    "install-replay": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17
+    ],
+    "install-replay-scratch": [
+      19,
+      19,
+      19,
+      18,
+      19,
+      19,
+      19
+    ]
+  }
+}
