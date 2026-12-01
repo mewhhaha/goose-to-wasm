@@ -1,0 +1,238 @@
+{
+  "compiler": "371e9e7c9168b05c29969a9a0aa81ca6ccdb8ca2a7b97f1e466937782882e24e",
+  "options": [
+    "/tmp/goose-private-checker-thread/goosew-phase-access",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    7.09765625,
+    9.1357421875,
+    8.55126953125
+  ],
+  "rows": [
+    {
+      "arm": "inventory",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1959636870,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 17674,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20473134,
+        5201,
+        5201,
+        247366,
+        1116013,
+        995655,
+        159857311,
+        18035310,
+        51899842
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": []
+    },
+    {
+      "arm": "inventory",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3555086545,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 19219,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20478806,
+        5202,
+        5202,
+        247366,
+        1112874,
+        1177843,
+        151038430,
+        18098089,
+        64067773
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": []
+    },
+    {
+      "arm": "inventory",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 2282056095,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 97860,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20473134,
+        5201,
+        5201,
+        247366,
+        1785820,
+        1028675,
+        156047362,
+        26184024,
+        78222175
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": []
+    },
+    {
+      "arm": "inventory",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 4636162197,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 129066,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20478806,
+        5202,
+        5202,
+        247366,
+        3009684,
+        1470301,
+        205013310,
+        26935230,
+        42385434
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": []
+    },
+    {
+      "arm": "inventory",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1808525168,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 30018,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20473134,
+        5201,
+        5201,
+        247366,
+        6478514,
+        1913839,
+        163361791,
+        18809505,
+        22209486
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": []
+    },
+    {
+      "arm": "inventory",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3594773129,
+      "returncode": 0,
+      "exact": true,
+      "success": true,
+      "cpu_pressure_us": 204815,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "installed": true,
+      "packet": [
+        20478806,
+        5202,
+        5202,
+        247366,
+        2933854,
+        1104594,
+        132521382,
+        18405198,
+        40358625
+      ],
+      "ledger": [
+        4849,
+        679,
+        0,
+        5758
+      ],
+      "compared": []
+    }
+  ],
+  "load_end": [
+    8.2373046875,
+    9.25830078125,
+    8.60400390625
+  ]
+}

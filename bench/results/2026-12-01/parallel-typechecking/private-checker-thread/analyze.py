@@ -11,6 +11,7 @@ from statistics import median
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('report', type=Path)
 p.add_argument('output', type=Path)
+p.add_argument('--compare', action='append', default=[])
 args = p.parse_args()
 here = Path(__file__).resolve().parent
 estimate = runpy.run_path(str(here.parent / 'batched-replay/batch-evaluate.py'))['estimate']
@@ -52,6 +53,12 @@ with gzip.open(args.report.with_suffix('.log.gz'), 'rt') as log:
             metrics['copied_mb'] = int(parts[0])
         elif metrics is not None and tag == 'LIVE_CHECKOUT_RECLAIM':
             metrics['reclaim'] = int(parts[0])
+        elif metrics is not None and tag == 'LIVE_CHECKOUT_BORROWED':
+            metrics['borrowed_mb'] = int(parts[0])
+        elif metrics is not None and tag == 'LIVE_ARENA_PRIVATE':
+            _, size, duration = map(int, parts)
+            metrics['arena_frozen_mb'] = size
+            metrics['arena_freeze'] = duration
 
 first = arms.get('ordinary') or next(iter(arms.values()))
 summary = {}
@@ -61,7 +68,7 @@ for arm, rows in arms.items():
     s = dict(medians={field: median(row[field] for row in rows.values()) / 1e6
                       for field in sorted(fields)})
     s['paired'] = {}
-    for baseline in ('ordinary', 'mirror-indexes', 'checkout', 'sparse-checkout'):
+    for baseline in ('ordinary', 'mirror-indexes', 'checkout', 'sparse-checkout', *args.compare):
         if baseline == arm or baseline not in arms:
             continue
         counterpart = arms[baseline]
