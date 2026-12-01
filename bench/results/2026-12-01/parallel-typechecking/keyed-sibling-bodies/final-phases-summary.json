@@ -1,0 +1,136 @@
+{
+  "keyed": {
+    "0": {
+      "effects": 143,
+      "imported": 35,
+      "published": 63,
+      "requested": 39
+    },
+    "1": {
+      "effects": 59,
+      "imported": 14,
+      "published": 63,
+      "requested": 23
+    },
+    "2": {
+      "effects": 39,
+      "imported": 11,
+      "published": 63,
+      "requested": 45
+    },
+    "3": {
+      "effects": 59,
+      "imported": 14,
+      "published": 63,
+      "requested": 24
+    },
+    "4": {
+      "effects": 30,
+      "imported": 8,
+      "published": 63,
+      "requested": 48
+    },
+    "5": {
+      "effects": 55,
+      "imported": 13,
+      "published": 63,
+      "requested": 35
+    },
+    "6": {
+      "effects": 43,
+      "imported": 10,
+      "published": 63,
+      "requested": 29
+    }
+  },
+  "medians_ms": {
+    "install-replay-scratch": {
+      "decoder_ns": 11.225675,
+      "prepare_ns": 59.007101,
+      "prepare_ready_ns": -12.495318,
+      "pure_check_ns": 256.297348,
+      "wall_ns": 1515.934261
+    },
+    "install-replay-scratch-keyed": {
+      "decoder_ns": 9.397146,
+      "prepare_ns": 58.371424,
+      "prepare_ready_ns": -14.05815,
+      "pure_check_ns": 256.509587,
+      "wall_ns": 1483.241121
+    },
+    "ordinary": {
+      "pure_check_ns": 252.617309,
+      "wall_ns": 1495.915918
+    }
+  },
+  "paired_ms": {
+    "install-replay-scratch": {
+      "decoder_ns": {
+        "count": 7,
+        "interval_ms": [
+          -2.928164,
+          -0.774505
+        ],
+        "median_ms": -2.154917,
+        "wins": 7
+      },
+      "prepare_ns": {
+        "count": 7,
+        "interval_ms": [
+          -0.646947,
+          0.223619
+        ],
+        "median_ms": -0.624917,
+        "wins": 4
+      },
+      "prepare_ready_ns": {
+        "count": 7,
+        "interval_ms": [
+          -3.986798,
+          -0.314019
+        ],
+        "median_ms": -1.562832,
+        "wins": 7
+      },
+      "pure_check_ns": {
+        "count": 7,
+        "interval_ms": [
+          -0.838575,
+          7.640656
+        ],
+        "median_ms": 2.375827,
+        "wins": 2
+      },
+      "wall_ns": {
+        "count": 7,
+        "interval_ms": [
+          -79.239174,
+          12.11955
+        ],
+        "median_ms": -31.623877,
+        "wins": 4
+      }
+    },
+    "ordinary": {
+      "pure_check_ns": {
+        "count": 7,
+        "interval_ms": [
+          0.477117,
+          10.824778
+        ],
+        "median_ms": 5.049751,
+        "wins": 1
+      },
+      "wall_ns": {
+        "count": 7,
+        "interval_ms": [
+          -16.883253,
+          27.378353
+        ],
+        "median_ms": -7.402157,
+        "wins": 4
+      }
+    }
+  },
+  "runs": 21
+}

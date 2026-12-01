@@ -1,0 +1,212 @@
+{
+  "keyed": {
+    "0": {
+      "effects": 59,
+      "imported": 14,
+      "published": 63,
+      "requested": 51
+    },
+    "1": {
+      "effects": 67,
+      "imported": 17,
+      "published": 63,
+      "requested": 48
+    },
+    "2": {
+      "effects": 55,
+      "imported": 13,
+      "published": 63,
+      "requested": 42
+    },
+    "3": {
+      "effects": 39,
+      "imported": 9,
+      "published": 63,
+      "requested": 53
+    },
+    "4": {
+      "effects": 65,
+      "imported": 16,
+      "published": 63,
+      "requested": 43
+    },
+    "5": {
+      "effects": 37,
+      "imported": 10,
+      "published": 63,
+      "requested": 26
+    },
+    "6": {
+      "effects": 31,
+      "imported": 7,
+      "published": 63,
+      "requested": 49
+    },
+    "7": {
+      "effects": 65,
+      "imported": 15,
+      "published": 63,
+      "requested": 54
+    },
+    "8": {
+      "effects": 53,
+      "imported": 13,
+      "published": 63,
+      "requested": 52
+    },
+    "9": {
+      "effects": 55,
+      "imported": 13,
+      "published": 63,
+      "requested": 28
+    },
+    "10": {
+      "effects": 79,
+      "imported": 19,
+      "published": 63,
+      "requested": 30
+    },
+    "11": {
+      "effects": 111,
+      "imported": 27,
+      "published": 63,
+      "requested": 39
+    },
+    "12": {
+      "effects": 71,
+      "imported": 17,
+      "published": 63,
+      "requested": 40
+    },
+    "13": {
+      "effects": 67,
+      "imported": 16,
+      "published": 63,
+      "requested": 43
+    },
+    "14": {
+      "effects": 47,
+      "imported": 12,
+      "published": 63,
+      "requested": 53
+    },
+    "15": {
+      "effects": 55,
+      "imported": 13,
+      "published": 63,
+      "requested": 39
+    },
+    "16": {
+      "effects": 0,
+      "imported": 0,
+      "published": 63,
+      "requested": 0
+    },
+    "17": {
+      "effects": 40,
+      "imported": 11,
+      "published": 63,
+      "requested": 27
+    },
+    "18": {
+      "effects": 37,
+      "imported": 10,
+      "published": 63,
+      "requested": 31
+    },
+    "19": {
+      "effects": 20,
+      "imported": 7,
+      "published": 63,
+      "requested": 38
+    },
+    "20": {
+      "effects": 59,
+      "imported": 14,
+      "published": 63,
+      "requested": 49
+    },
+    "21": {
+      "effects": 51,
+      "imported": 12,
+      "published": 63,
+      "requested": 31
+    },
+    "22": {
+      "effects": 69,
+      "imported": 17,
+      "published": 63,
+      "requested": 39
+    },
+    "23": {
+      "effects": 49,
+      "imported": 12,
+      "published": 63,
+      "requested": 52
+    },
+    "24": {
+      "effects": 71,
+      "imported": 17,
+      "published": 63,
+      "requested": 38
+    }
+  },
+  "medians_ms": {
+    "install-replay-scratch": {
+      "prepare_ns": 60.280983,
+      "prepare_ready_ns": -7.465577,
+      "wall_ns": 1503.243663
+    },
+    "install-replay-scratch-keyed": {
+      "prepare_ns": 57.031342,
+      "prepare_ready_ns": -9.547545,
+      "wall_ns": 1490.630465
+    },
+    "ordinary": {
+      "wall_ns": 1492.495621
+    }
+  },
+  "paired_ms": {
+    "install-replay-scratch": {
+      "prepare_ns": {
+        "count": 25,
+        "interval_ms": [
+          -4.096617,
+          -2.422797
+        ],
+        "median_ms": -3.220122,
+        "wins": 22
+      },
+      "prepare_ready_ns": {
+        "count": 25,
+        "interval_ms": [
+          -2.785784,
+          -0.858195
+        ],
+        "median_ms": -2.101028,
+        "wins": 20
+      },
+      "wall_ns": {
+        "count": 25,
+        "interval_ms": [
+          -51.146447,
+          7.447257
+        ],
+        "median_ms": -24.485909,
+        "wins": 16
+      }
+    },
+    "ordinary": {
+      "wall_ns": {
+        "count": 25,
+        "interval_ms": [
+          -35.603845,
+          18.750752
+        ],
+        "median_ms": -2.672305,
+        "wins": 13
+      }
+    }
+  },
+  "runs": 75
+}

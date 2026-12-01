@@ -1,0 +1,1307 @@
+{
+  "decoder": [
+    {
+      "trace": "current-1.log.gz",
+      "sender_ns": 11807600,
+      "receiver_ns": 11416403,
+      "head_start_ns": 1006994,
+      "publication_late_ns": 10800606
+    },
+    {
+      "trace": "current-2.log.gz",
+      "sender_ns": 12197008,
+      "receiver_ns": 12275418,
+      "head_start_ns": 3423320,
+      "publication_late_ns": 8773688
+    },
+    {
+      "trace": "current-3.log.gz",
+      "sender_ns": 15239210,
+      "receiver_ns": 11811880,
+      "head_start_ns": 3308281,
+      "publication_late_ns": 11930929
+    }
+  ],
+  "availability": {
+    "all": {
+      "0": {
+        "eligible": 166,
+        "ceiling_ns": 5271936,
+        "largest": [
+          {
+            "receiver": 1385056,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1370130,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107113317566,
+                107107113671734,
+                455697,
+                false
+              ],
+              [
+                107108760884185,
+                107108761251343,
+                2651775,
+                false
+              ],
+              [
+                107110417683180,
+                107110418063278,
+                2666035,
+                false
+              ]
+            ],
+            "median_ns": 367158,
+            "earliest_lead_ns": 455697,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1384180,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1369190,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107112778849,
+                107107113104647,
+                575147,
+                false
+              ],
+              [
+                107108760345958,
+                107108760673856,
+                2842384,
+                false
+              ],
+              [
+                107110417127453,
+                107110417467921,
+                3006353,
+                false
+              ]
+            ],
+            "median_ns": 327898,
+            "earliest_lead_ns": 575147,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1389298,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1374545,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107115228975,
+                107107115526083,
+                348208,
+                false
+              ],
+              [
+                107108763062162,
+                107108763383590,
+                2846493,
+                false
+              ],
+              [
+                107110419677358,
+                107110419981566,
+                1724830,
+                false
+              ]
+            ],
+            "median_ns": 304208,
+            "earliest_lead_ns": 348208,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1387951,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1373198,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107114593628,
+                107107114839097,
+                417857,
+                false
+              ],
+              [
+                107108762378556,
+                107108762646694,
+                2888713,
+                false
+              ],
+              [
+                107110419030312,
+                107110419280090,
+                2137258,
+                false
+              ]
+            ],
+            "median_ns": 249778,
+            "earliest_lead_ns": 417857,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1395295,
+            "name": "get",
+            "receiver_token": 777868,
+            "sender": 1380542,
+            "sender_token": 777868,
+            "stable": false,
+            "intervals": [
+              [
+                107107118470346,
+                107107118696754,
+                405938,
+                false
+              ],
+              [
+                107108766198493,
+                107108766478622,
+                2757684,
+                false
+              ],
+              [
+                107110422839269,
+                107110423084198,
+                303838,
+                false
+              ]
+            ],
+            "median_ns": 244929,
+            "earliest_lead_ns": 303838,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1386419,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1371630,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107113910823,
+                107107114118101,
+                511657,
+                false
+              ],
+              [
+                107108761551071,
+                107108761767429,
+                2821454,
+                false
+              ],
+              [
+                107110418312926,
+                107110418529615,
+                2606585,
+                false
+              ]
+            ],
+            "median_ns": 216358,
+            "earliest_lead_ns": 511657,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1393864,
+            "name": "get",
+            "receiver_token": 777868,
+            "sender": 1379111,
+            "sender_token": 777868,
+            "stable": false,
+            "intervals": [
+              [
+                107107117773730,
+                107107117970678,
+                427568,
+                false
+              ],
+              [
+                107108765536717,
+                107108765731956,
+                2809823,
+                false
+              ],
+              [
+                107110422140073,
+                107110422358542,
+                668636,
+                false
+              ]
+            ],
+            "median_ns": 196948,
+            "earliest_lead_ns": 427568,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1389997,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1375244,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107115565583,
+                107107115749681,
+                449978,
+                false
+              ],
+              [
+                107108763426009,
+                107108763619978,
+                2976622,
+                false
+              ],
+              [
+                107110420027386,
+                107110420218155,
+                1725030,
+                false
+              ]
+            ],
+            "median_ns": 190769,
+            "earliest_lead_ns": 449978,
+            "equal_root_sizes": false
+          }
+        ]
+      },
+      "1500000": {
+        "eligible": 227,
+        "ceiling_ns": 9760621,
+        "largest": [
+          {
+            "receiver": 1384047,
+            "name": "get",
+            "receiver_token": 777967,
+            "sender": 1369057,
+            "sender_token": 777967,
+            "stable": false,
+            "intervals": [
+              [
+                107107112719259,
+                107107114144411,
+                -705006,
+                false
+              ],
+              [
+                107108760279328,
+                107108761793959,
+                1524021,
+                false
+              ],
+              [
+                107110417061653,
+                107110418556785,
+                1316862,
+                false
+              ]
+            ],
+            "median_ns": 1495132,
+            "earliest_lead_ns": -705006,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1398579,
+            "name": "get",
+            "receiver_token": 825882,
+            "sender": 1383826,
+            "sender_token": 825882,
+            "stable": false,
+            "intervals": [
+              [
+                107107120275975,
+                107107121471298,
+                -707696,
+                true
+              ],
+              [
+                107108768403530,
+                107108769610283,
+                2002378,
+                true
+              ],
+              [
+                107110424796638,
+                107110426013821,
+                -1385222,
+                true
+              ]
+            ],
+            "median_ns": 1206753,
+            "earliest_lead_ns": -1385222,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 329763,
+            "name": "restorePacketStore",
+            "receiver_token": 572922,
+            "sender": 329763,
+            "sender_token": 572922,
+            "stable": true,
+            "intervals": [
+              [
+                107107118726154,
+                107107119457320,
+                -201809,
+                false
+              ],
+              [
+                107108766519201,
+                107108767394036,
+                2185867,
+                false
+              ],
+              [
+                107110423118308,
+                107110423891473,
+                -597546,
+                false
+              ]
+            ],
+            "median_ns": 773165,
+            "earliest_lead_ns": -597546,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1400382,
+            "name": "get",
+            "receiver_token": 777967,
+            "sender": 1385629,
+            "sender_token": 777967,
+            "stable": false,
+            "intervals": [
+              [
+                107107121862316,
+                107107122488002,
+                -174909,
+                false
+              ],
+              [
+                107108770028951,
+                107108770773636,
+                2596625,
+                false
+              ],
+              [
+                107110426426228,
+                107110427192094,
+                -863035,
+                false
+              ]
+            ],
+            "median_ns": 744685,
+            "earliest_lead_ns": -863035,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1390935,
+            "name": "get",
+            "receiver_token": 849479,
+            "sender": 1376182,
+            "sender_token": 849479,
+            "stable": false,
+            "intervals": [
+              [
+                107107115869281,
+                107107116609746,
+                -45729,
+                false
+              ],
+              [
+                107108763743938,
+                107108764419204,
+                2487115,
+                false
+              ],
+              [
+                107110420340644,
+                107110421014570,
+                867475,
+                false
+              ]
+            ],
+            "median_ns": 675266,
+            "earliest_lead_ns": -45729,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1397117,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1382364,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107119623109,
+                107107119938287,
+                189329,
+                false
+              ],
+              [
+                107108767595825,
+                107108767995003,
+                2737824,
+                false
+              ],
+              [
+                107110424072942,
+                107110424408700,
+                -385438,
+                false
+              ]
+            ],
+            "median_ns": 335758,
+            "earliest_lead_ns": -385438,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1389298,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1374545,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107115228975,
+                107107115526083,
+                348208,
+                false
+              ],
+              [
+                107108763062162,
+                107108763383590,
+                2846493,
+                false
+              ],
+              [
+                107110419677358,
+                107110419981566,
+                1724830,
+                false
+              ]
+            ],
+            "median_ns": 304208,
+            "earliest_lead_ns": 348208,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1387951,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1373198,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107114593628,
+                107107114839097,
+                417857,
+                false
+              ],
+              [
+                107108762378556,
+                107108762646694,
+                2888713,
+                false
+              ],
+              [
+                107110419030312,
+                107110419280090,
+                2137258,
+                false
+              ]
+            ],
+            "median_ns": 249778,
+            "earliest_lead_ns": 417857,
+            "equal_root_sizes": false
+          }
+        ]
+      },
+      "4000000": {
+        "eligible": 231,
+        "ceiling_ns": 10631677,
+        "largest": [
+          {
+            "receiver": 326216,
+            "name": "get",
+            "receiver_token": 566536,
+            "sender": 326216,
+            "sender_token": 566536,
+            "stable": true,
+            "intervals": [
+              [
+                107107115770521,
+                107107119467950,
+                -3169612,
+                false
+              ],
+              [
+                107108763641088,
+                107108767406786,
+                -705096,
+                false
+              ],
+              [
+                107110420239015,
+                107110423903083,
+                -3494229,
+                false
+              ]
+            ],
+            "median_ns": 3697429,
+            "earliest_lead_ns": -3494229,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1398124,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1383371,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107120106886,
+                107107122595131,
+                -2032978,
+                false
+              ],
+              [
+                107108768198422,
+                107108770895995,
+                663096,
+                false
+              ],
+              [
+                107110424583999,
+                107110427309253,
+                -2814353,
+                false
+              ]
+            ],
+            "median_ns": 2697573,
+            "earliest_lead_ns": -2814353,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1384047,
+            "name": "get",
+            "receiver_token": 777967,
+            "sender": 1369057,
+            "sender_token": 777967,
+            "stable": false,
+            "intervals": [
+              [
+                107107112719259,
+                107107114144411,
+                -705006,
+                false
+              ],
+              [
+                107108760279328,
+                107108761793959,
+                1524021,
+                false
+              ],
+              [
+                107110417061653,
+                107110418556785,
+                1316862,
+                false
+              ]
+            ],
+            "median_ns": 1495132,
+            "earliest_lead_ns": -705006,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1397117,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1382364,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107119623109,
+                107107119938287,
+                189329,
+                false
+              ],
+              [
+                107108767595825,
+                107108767995003,
+                2737824,
+                false
+              ],
+              [
+                107110424072942,
+                107110424408700,
+                -385438,
+                false
+              ]
+            ],
+            "median_ns": 335758,
+            "earliest_lead_ns": -385438,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1389298,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1374545,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107115228975,
+                107107115526083,
+                348208,
+                false
+              ],
+              [
+                107108763062162,
+                107108763383590,
+                2846493,
+                false
+              ],
+              [
+                107110419677358,
+                107110419981566,
+                1724830,
+                false
+              ]
+            ],
+            "median_ns": 304208,
+            "earliest_lead_ns": 348208,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1387951,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1373198,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107114593628,
+                107107114839097,
+                417857,
+                false
+              ],
+              [
+                107108762378556,
+                107108762646694,
+                2888713,
+                false
+              ],
+              [
+                107110419030312,
+                107110419280090,
+                2137258,
+                false
+              ]
+            ],
+            "median_ns": 249778,
+            "earliest_lead_ns": 417857,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 1389997,
+            "name": "get",
+            "receiver_token": 777728,
+            "sender": 1375244,
+            "sender_token": 777728,
+            "stable": false,
+            "intervals": [
+              [
+                107107115565583,
+                107107115749681,
+                449978,
+                false
+              ],
+              [
+                107108763426009,
+                107108763619978,
+                2976622,
+                false
+              ],
+              [
+                107110420027386,
+                107110420218155,
+                1725030,
+                false
+              ]
+            ],
+            "median_ns": 190769,
+            "earliest_lead_ns": 449978,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 325201,
+            "name": "attachCheckedPacket",
+            "receiver_token": 564638,
+            "sender": 325201,
+            "sender_token": 564638,
+            "stable": true,
+            "intervals": [
+              [
+                107107123855674,
+                107107123997533,
+                483137,
+                false
+              ],
+              [
+                107108772243298,
+                107108772421907,
+                3336511,
+                false
+              ],
+              [
+                107110428456406,
+                107110428629915,
+                -277728,
+                false
+              ]
+            ],
+            "median_ns": 173509,
+            "earliest_lead_ns": -277728,
+            "equal_root_sizes": false
+          }
+        ]
+      }
+    },
+    "stable": {
+      "0": {
+        "eligible": 38,
+        "ceiling_ns": 826013,
+        "largest": [
+          {
+            "receiver": 326333,
+            "name": "get",
+            "receiver_token": 566748,
+            "sender": 326333,
+            "sender_token": 566748,
+            "stable": true,
+            "intervals": [
+              [
+                107107119482530,
+                107107119578829,
+                421588,
+                true
+              ],
+              [
+                107108767427546,
+                107108767542036,
+                2954873,
+                true
+              ],
+              [
+                107110423921843,
+                107110424026832,
+                27010,
+                true
+              ]
+            ],
+            "median_ns": 104989,
+            "earliest_lead_ns": 27010,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 508954,
+            "name": "get",
+            "receiver_token": 876939,
+            "sender": 508954,
+            "sender_token": 876939,
+            "stable": true,
+            "intervals": [
+              [
+                107107115118565,
+                107107115195165,
+                570406,
+                false
+              ],
+              [
+                107108762945192,
+                107108763026322,
+                3072101,
+                false
+              ],
+              [
+                107110419562529,
+                107110419643348,
+                2101998,
+                false
+              ]
+            ],
+            "median_ns": 80819,
+            "earliest_lead_ns": 570406,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 156874,
+            "name": "restore",
+            "receiver_token": 273078,
+            "sender": 156874,
+            "sender_token": 273078,
+            "stable": true,
+            "intervals": [
+              [
+                107107119229831,
+                107107119302461,
+                477217,
+                true
+              ],
+              [
+                107108767125348,
+                107108767206867,
+                2993173,
+                true
+              ],
+              [
+                107110423662064,
+                107110423736934,
+                180178,
+                true
+              ]
+            ],
+            "median_ns": 74870,
+            "earliest_lead_ns": 180178,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 146511,
+            "name": "restore",
+            "receiver_token": 255934,
+            "sender": 146511,
+            "sender_token": 255934,
+            "stable": true,
+            "intervals": [
+              [
+                107107118822623,
+                107107118881773,
+                568116,
+                true
+              ],
+              [
+                107108766638221,
+                107108766708590,
+                3014593,
+                true
+              ],
+              [
+                107110423223317,
+                107110423283657,
+                428317,
+                true
+              ]
+            ],
+            "median_ns": 60340,
+            "earliest_lead_ns": 428317,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 148533,
+            "name": "restore",
+            "receiver_token": 259480,
+            "sender": 148533,
+            "sender_token": 259480,
+            "stable": true,
+            "intervals": [
+              [
+                107107119056772,
+                107107119103032,
+                541337,
+                true
+              ],
+              [
+                107108766913739,
+                107108766969769,
+                3027032,
+                true
+              ],
+              [
+                107110423460646,
+                107110423516395,
+                309109,
+                true
+              ]
+            ],
+            "median_ns": 55749,
+            "earliest_lead_ns": 309109,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 147522,
+            "name": "restore",
+            "receiver_token": 257707,
+            "sender": 147522,
+            "sender_token": 257707,
+            "stable": true,
+            "intervals": [
+              [
+                107107118953493,
+                107107119008662,
+                550737,
+                true
+              ],
+              [
+                107108766796320,
+                107108766858759,
+                3019933,
+                true
+              ],
+              [
+                107110423354776,
+                107110423406206,
+                362668,
+                true
+              ]
+            ],
+            "median_ns": 55169,
+            "earliest_lead_ns": 362668,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 157558,
+            "name": "restore",
+            "receiver_token": 274274,
+            "sender": 157558,
+            "sender_token": 274274,
+            "stable": true,
+            "intervals": [
+              [
+                107107119321981,
+                107107119373290,
+                484898,
+                true
+              ],
+              [
+                107108767229667,
+                107108767291967,
+                3015012,
+                true
+              ],
+              [
+                107110423756214,
+                107110423807054,
+                163929,
+                true
+              ]
+            ],
+            "median_ns": 51309,
+            "earliest_lead_ns": 163929,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 145837,
+            "name": "restore",
+            "receiver_token": 254752,
+            "sender": 145837,
+            "sender_token": 254752,
+            "stable": true,
+            "intervals": [
+              [
+                107107118755094,
+                107107118796474,
+                602217,
+                true
+              ],
+              [
+                107108766555731,
+                107108766606671,
+                3025862,
+                true
+              ],
+              [
+                107110423150097,
+                107110423198677,
+                493857,
+                true
+              ]
+            ],
+            "median_ns": 48580,
+            "earliest_lead_ns": 493857,
+            "equal_root_sizes": true
+          }
+        ]
+      },
+      "1500000": {
+        "eligible": 41,
+        "ceiling_ns": 1132482,
+        "largest": [
+          {
+            "receiver": 329763,
+            "name": "restorePacketStore",
+            "receiver_token": 572922,
+            "sender": 329763,
+            "sender_token": 572922,
+            "stable": true,
+            "intervals": [
+              [
+                107107118726154,
+                107107119457320,
+                -201809,
+                false
+              ],
+              [
+                107108766519201,
+                107108767394036,
+                2185867,
+                false
+              ],
+              [
+                107110423118308,
+                107110423891473,
+                -597546,
+                false
+              ]
+            ],
+            "median_ns": 773165,
+            "earliest_lead_ns": -597546,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 325201,
+            "name": "attachCheckedPacket",
+            "receiver_token": 564638,
+            "sender": 325201,
+            "sender_token": 564638,
+            "stable": true,
+            "intervals": [
+              [
+                107107123855674,
+                107107123997533,
+                483137,
+                false
+              ],
+              [
+                107108772243298,
+                107108772421907,
+                3336511,
+                false
+              ],
+              [
+                107110428456406,
+                107110428629915,
+                -277728,
+                false
+              ]
+            ],
+            "median_ns": 173509,
+            "earliest_lead_ns": -277728,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 326333,
+            "name": "get",
+            "receiver_token": 566748,
+            "sender": 326333,
+            "sender_token": 566748,
+            "stable": true,
+            "intervals": [
+              [
+                107107119482530,
+                107107119578829,
+                421588,
+                true
+              ],
+              [
+                107108767427546,
+                107108767542036,
+                2954873,
+                true
+              ],
+              [
+                107110423921843,
+                107110424026832,
+                27010,
+                true
+              ]
+            ],
+            "median_ns": 104989,
+            "earliest_lead_ns": 27010,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 508954,
+            "name": "get",
+            "receiver_token": 876939,
+            "sender": 508954,
+            "sender_token": 876939,
+            "stable": true,
+            "intervals": [
+              [
+                107107115118565,
+                107107115195165,
+                570406,
+                false
+              ],
+              [
+                107108762945192,
+                107108763026322,
+                3072101,
+                false
+              ],
+              [
+                107110419562529,
+                107110419643348,
+                2101998,
+                false
+              ]
+            ],
+            "median_ns": 80819,
+            "earliest_lead_ns": 570406,
+            "equal_root_sizes": false
+          }
+        ]
+      },
+      "4000000": {
+        "eligible": 42,
+        "ceiling_ns": 4056746,
+        "largest": [
+          {
+            "receiver": 326216,
+            "name": "get",
+            "receiver_token": 566536,
+            "sender": 326216,
+            "sender_token": 566536,
+            "stable": true,
+            "intervals": [
+              [
+                107107115770521,
+                107107119467950,
+                -3169612,
+                false
+              ],
+              [
+                107108763641088,
+                107108767406786,
+                -705096,
+                false
+              ],
+              [
+                107110420239015,
+                107110423903083,
+                -3494229,
+                false
+              ]
+            ],
+            "median_ns": 3697429,
+            "earliest_lead_ns": -3494229,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 325201,
+            "name": "attachCheckedPacket",
+            "receiver_token": 564638,
+            "sender": 325201,
+            "sender_token": 564638,
+            "stable": true,
+            "intervals": [
+              [
+                107107123855674,
+                107107123997533,
+                483137,
+                false
+              ],
+              [
+                107108772243298,
+                107108772421907,
+                3336511,
+                false
+              ],
+              [
+                107110428456406,
+                107110428629915,
+                -277728,
+                false
+              ]
+            ],
+            "median_ns": 173509,
+            "earliest_lead_ns": -277728,
+            "equal_root_sizes": false
+          },
+          {
+            "receiver": 326333,
+            "name": "get",
+            "receiver_token": 566748,
+            "sender": 326333,
+            "sender_token": 566748,
+            "stable": true,
+            "intervals": [
+              [
+                107107119482530,
+                107107119578829,
+                421588,
+                true
+              ],
+              [
+                107108767427546,
+                107108767542036,
+                2954873,
+                true
+              ],
+              [
+                107110423921843,
+                107110424026832,
+                27010,
+                true
+              ]
+            ],
+            "median_ns": 104989,
+            "earliest_lead_ns": 27010,
+            "equal_root_sizes": true
+          },
+          {
+            "receiver": 508954,
+            "name": "get",
+            "receiver_token": 876939,
+            "sender": 508954,
+            "sender_token": 876939,
+            "stable": true,
+            "intervals": [
+              [
+                107107115118565,
+                107107115195165,
+                570406,
+                false
+              ],
+              [
+                107108762945192,
+                107108763026322,
+                3072101,
+                false
+              ],
+              [
+                107110419562529,
+                107110419643348,
+                2101998,
+                false
+              ]
+            ],
+            "median_ns": 80819,
+            "earliest_lead_ns": 570406,
+            "equal_root_sizes": false
+          }
+        ]
+      }
+    }
+  }
+}

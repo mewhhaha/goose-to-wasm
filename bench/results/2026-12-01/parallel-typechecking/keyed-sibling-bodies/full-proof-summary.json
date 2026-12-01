@@ -1,0 +1,41 @@
+{
+  "keyed": {
+    "1-ir": {
+      "effects": 67,
+      "imported": 16,
+      "published": 63,
+      "requested": 43
+    },
+    "1-wasm": {
+      "effects": 71,
+      "imported": 17,
+      "published": 63,
+      "requested": 54
+    },
+    "4-ir": {
+      "effects": 81,
+      "imported": 20,
+      "published": 63,
+      "requested": 50
+    },
+    "4-wasm": {
+      "effects": 107,
+      "imported": 26,
+      "published": 63,
+      "requested": 45
+    },
+    "8-ir": {
+      "effects": 2,
+      "imported": 1,
+      "published": 63,
+      "requested": 7
+    },
+    "8-wasm": {
+      "effects": 132,
+      "imported": 32,
+      "published": 63,
+      "requested": 36
+    }
+  },
+  "runs": 18
+}
