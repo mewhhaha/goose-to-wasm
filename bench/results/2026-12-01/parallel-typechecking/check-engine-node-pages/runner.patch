@@ -1,0 +1,75 @@
+--- measure.py
++++ measure.py
+@@ -33,6 +33,8 @@
+ parser.add_argument('--transfer-expanded', action='store_true')
+ parser.add_argument('--annotation', action='store_true')
+ parser.add_argument('--observe', action='store_true')
++parser.add_argument('--node-track', action='store_true')
++parser.add_argument('--node-plan', type=Path)
+ parser.add_argument('--empty-head-file', type=Path)
+ parser.add_argument('--audit-specializations', action='store_true')
+ parser.add_argument('--phase-stats', action='store_true')
+@@ -70,15 +72,21 @@
+     spec_output.unlink(missing_ok=True)
+     phase_output.unlink(missing_ok=True)
+     if cut != 'ordinary':
+-        engine_cut = cut.removeprefix('i').removeprefix('q').removeprefix('a').removeprefix('t').removeprefix('u').removeprefix('m').removeprefix('o').removeprefix('h').removeprefix('s:')
++        engine_cut = cut[2:] if cut.startswith('s:') else (cut[1:] if cut[0] in 'iqatumohdv' else cut)
++        if args.node_track:
++            job['GOOSE_ENGINE_NODE_TRACK'] = '1'
++        if args.node_plan and cut.startswith(('d', 'v')):
++            job['GOOSE_ENGINE_NODE_PLAN'] = str(args.node_plan.resolve())
++            if cut.startswith('v'):
++                job['GOOSE_ENGINE_NODE_DONTFORK'] = '1'
+         job['GOOSE_ENGINE_LANE'] = f'{engine_cut}:{args.target}'
+-        if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 'u', 's:')):
++        if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 'u', 'd', 'v', 's:')):
+             job['GOOSE_ENGINE_TRANSFER_PLAN'] = str(args.transfer_plan.resolve())
+             if args.transfer_group:
+                 job['GOOSE_ENGINE_TRANSFER_GROUP'] = '1'
+             if args.transfer_expanded:
+                 job['GOOSE_ENGINE_TRANSFER_EXPANDED'] = '1'
+-        if args.annotation and cut.startswith(('a', 't', 'u')):
++        if args.annotation and cut.startswith(('a', 't', 'u', 'd', 'v')):
+             job['GOOSE_ENGINE_TRANSFER_PRELUDE'] = '1'
+         if args.observe:
+             job['GOOSE_ENGINE_LANE_RUSAGE'] = '1'
+@@ -92,9 +100,9 @@
+                 job['GOOSE_ENGINE_TEMPLATE_COORDINATOR'] = '1'
+         if args.audit_specializations:
+             job['GOOSE_ENGINE_TRANSFER_AUDIT'] = str(spec_output)
+-        if cut.startswith(('i', 'q', 'a', 't', 'u')):
++        if cut.startswith(('i', 'q', 'a', 't', 'u', 'd', 'v')):
+             job['GOOSE_ENGINE_TRANSFER_INSTALL'] = '1'
+-        if cut.startswith(('q', 'a', 't', 'u')):
++        if cut.startswith(('q', 'a', 't', 'u', 'd', 'v')):
+             job['GOOSE_ENGINE_TRANSFER_STOP'] = '1'
+         if args.trace or args.trace_effects:
+             job['GOOSE_ENGINE_LANE_TRACE'] = '1'
+@@ -139,13 +147,15 @@
+                  if line.startswith(b'LIVE_ENGINE_LANE_TRANSFER ')]
+     marks = [line.decode().strip().split()[1:] for line in messages
+              if line.startswith(b'LIVE_ENGINE_LANE_MARK ')]
++    node_maps = numbers(b'LIVE_ENGINE_LANE_NODE_MAP ')
++    node_misses = numbers(b'LIVE_ENGINE_LANE_NODE_MISS ')
+     phases = None
+     if phase_output.exists():
+         data = json.loads(phase_output.read_bytes())
+         phases = {name: data[name] for name in ('parse_ns', 'typecheck_ns', 'lifetime_ns',
+                                                 'optimize_ns', 'backend_ns')}
+     specs = digest(spec_output) if spec_output.exists() else None
+-    result = dict(transfer=transfers, marks=marks, phases=phases, specs=specs, cut=cut, round=index, wall_ns=wall_ns,
++    result = dict(transfer=transfers, marks=marks, node_maps=node_maps, node_misses=node_misses, phases=phases, specs=specs, cut=cut, round=index, wall_ns=wall_ns,
+                   cpu_pressure_us=pressure() - start_pressure, exit=process.returncode,
+                   output=output_hash, warnings=warning_hash, bases=bases, window=window,
+                   worker=worker, tapes=tapes,
+@@ -186,7 +196,8 @@
+                                        jobs=args.jobs, kind=args.kind, trace=args.trace,
+                                        trace_effects=args.trace_effects, effects_mode=args.effects_mode,
+                                        effect_prelude=args.effect_prelude,
+-                                       transfer_plan=plans, rows=rows),
++                                       transfer_plan=plans,
++                                       node_plan=digest(args.node_plan) if args.node_plan else None, rows=rows),
+                                   indent=2) + '\n')
+ if not all(row['match'] for row in rows):
+     raise SystemExit(1)

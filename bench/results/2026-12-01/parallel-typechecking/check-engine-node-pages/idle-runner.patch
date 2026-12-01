@@ -1,0 +1,40 @@
+--- measure.py
++++ measure.py
+@@ -34,6 +34,7 @@
+ parser.add_argument('--annotation', action='store_true')
+ parser.add_argument('--observe', action='store_true')
+ parser.add_argument('--node-track', action='store_true')
++parser.add_argument('--page-inventory', action='store_true')
+ parser.add_argument('--node-plan', type=Path)
+ parser.add_argument('--empty-head-file', type=Path)
+ parser.add_argument('--audit-specializations', action='store_true')
+@@ -72,14 +73,16 @@
+     spec_output.unlink(missing_ok=True)
+     phase_output.unlink(missing_ok=True)
+     if cut != 'ordinary':
+-        engine_cut = cut[2:] if cut.startswith('s:') else (cut[1:] if cut[0] in 'iqatumohdvz' else cut)
++        engine_cut = cut[2:] if cut.startswith('s:') else (cut[1:] if cut[0] in 'iqatumohdvzjkl' else cut)
++        if args.page_inventory:
++            job['GOOSE_ENGINE_PAGE_INVENTORY'] = '1'
+         if args.node_track:
+             job['GOOSE_ENGINE_NODE_TRACK'] = '1'
+-        if args.node_plan and cut.startswith(('d', 'v', 'z')):
++        if args.node_plan and cut.startswith(('d', 'v', 'z', 'j', 'k', 'l')):
+             job['GOOSE_ENGINE_NODE_PLAN'] = str(args.node_plan.resolve())
+-            if cut.startswith('v'):
++            if cut.startswith(('v', 'k')):
+                 job['GOOSE_ENGINE_NODE_DONTFORK'] = '1'
+-            if cut.startswith('z'):
++            if cut.startswith(('z', 'l')):
+                 job['GOOSE_ENGINE_NODE_COPY'] = '1'
+         job['GOOSE_ENGINE_LANE'] = f'{engine_cut}:{args.target}'
+         if args.transfer_plan and cut.startswith(('i', 'q', 'a', 't', 'u', 'd', 'v', 'z', 's:')):
+@@ -94,7 +97,7 @@
+             job['GOOSE_ENGINE_LANE_RUSAGE'] = '1'
+         if cut.startswith(('o', 'm')):
+             job['GOOSE_ENGINE_LANE_CONTROL'] = 'observe'
+-        if cut.startswith('h'):
++        if cut.startswith(('h', 'j', 'k', 'l')):
+             job['GOOSE_ENGINE_LANE_CONTROL'] = 'idle'
+         if cut.startswith(('t','u','m')) and args.empty_head_file:
+             job['GOOSE_ENGINE_TEMPLATE_HEADS'] = str(args.empty_head_file.resolve())

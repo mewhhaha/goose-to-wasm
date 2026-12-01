@@ -1,0 +1,32 @@
+{
+  "page_size": 4096,
+  "inherited_pages": 16446,
+  "worker_pages": 3094,
+  "omitted_pages": 13352,
+  "omitted_ranges": 142,
+  "minimum_span": 1,
+  "rows": [
+    {
+      "trace": "train-wasm-8.log.gz",
+      "cut": "177",
+      "round": 0,
+      "phases": {
+        "worker": {
+          "pages": 3094,
+          "omitted": 0,
+          "absent_from_worker": 0
+        },
+        "demand": {
+          "pages": 2238,
+          "omitted": 969,
+          "absent_from_worker": 969
+        },
+        "returned": {
+          "pages": 3613,
+          "omitted": 969,
+          "absent_from_worker": 969
+        }
+      }
+    }
+  ]
+}

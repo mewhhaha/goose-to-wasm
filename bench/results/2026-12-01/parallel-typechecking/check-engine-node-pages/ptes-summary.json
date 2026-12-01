@@ -1,0 +1,3422 @@
+[
+  {
+    "mode": "ordinary",
+    "round": 0,
+    "tables": {}
+  },
+  {
+    "mode": "o177",
+    "round": 0,
+    "tables": {
+      "P_text": {
+        "launch": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        },
+        "launched": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        },
+        "demand": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        },
+        "returned": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        }
+      },
+      "P_tokens": {
+        "launch": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        },
+        "launched": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        },
+        "demand": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        },
+        "returned": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        }
+      },
+      "P_nodes": {
+        "launch": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "launched": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "demand": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "returned": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        }
+      },
+      "P_types": {
+        "launch": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        },
+        "launched": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        },
+        "demand": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        },
+        "returned": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        }
+      },
+      "P_node_extra_direct": {
+        "launch": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        },
+        "launched": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        },
+        "demand": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        },
+        "returned": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        }
+      },
+      "P_symbols": {
+        "launch": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        },
+        "launched": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        },
+        "demand": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        },
+        "returned": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        }
+      },
+      "P_type_properties": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        }
+      },
+      "P_type_buckets": {
+        "launch": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "launched": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "demand": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "returned": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        }
+      },
+      "P_type_links": {
+        "launch": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "launched": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "demand": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "returned": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        }
+      },
+      "P_type_scan_marks": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        }
+      },
+      "P_enum_fixed_cache": {
+        "launch": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        },
+        "launched": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        },
+        "demand": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        },
+        "returned": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        }
+      },
+      "P_ident_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_scopes": {
+        "launch": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        },
+        "launched": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        },
+        "demand": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        },
+        "returned": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        }
+      },
+      "C_variables": {
+        "launch": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        },
+        "launched": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        },
+        "demand": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        },
+        "returned": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        }
+      },
+      "C_variable_lookup": {
+        "launch": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        },
+        "launched": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        },
+        "demand": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        },
+        "returned": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        }
+      },
+      "C_roots": {
+        "launch": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        },
+        "launched": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        },
+        "demand": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        },
+        "returned": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        }
+      },
+      "C_root_nodes": {
+        "launch": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        },
+        "launched": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        },
+        "demand": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        },
+        "returned": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        }
+      },
+      "C_root_symbols": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        }
+      },
+      "C_name_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_link_scopes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        }
+      },
+      "C_name_hashes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        }
+      },
+      "C_linked": {
+        "launch": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        },
+        "launched": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        },
+        "demand": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        },
+        "returned": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        }
+      },
+      "C_node_nonnegative": {
+        "launch": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        },
+        "launched": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        },
+        "demand": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        },
+        "returned": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        }
+      },
+      "C_specialization_rows": {
+        "launch": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        },
+        "launched": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        },
+        "demand": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        },
+        "returned": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        }
+      },
+      "C_integer_work": {
+        "launch": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        },
+        "launched": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        },
+        "demand": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        },
+        "returned": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        }
+      }
+    },
+    "became_exclusive": [
+      {
+        "table": "P_text",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_tokens",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_nodes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_types",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_node_extra_direct",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_symbols",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_type_properties",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_type_buckets",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_type_links",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_type_scan_marks",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_enum_fixed_cache",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "P_ident_table",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_scopes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_variables",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_variable_lookup",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_roots",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_root_nodes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_root_symbols",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_name_table",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_link_scopes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_name_hashes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_linked",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_node_nonnegative",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_specialization_rows",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_integer_work",
+        "by_demand": 0,
+        "by_return": 0
+      }
+    ]
+  },
+  {
+    "mode": "h177",
+    "round": 0,
+    "tables": {
+      "P_text": {
+        "launch": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        },
+        "launched": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        }
+      },
+      "P_tokens": {
+        "launch": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        },
+        "launched": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 8
+        },
+        "returned": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 14
+        }
+      },
+      "P_nodes": {
+        "launch": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "launched": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 2238
+        },
+        "returned": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 3613
+        }
+      },
+      "P_types": {
+        "launch": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        },
+        "launched": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 159
+        },
+        "returned": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 184
+        }
+      },
+      "P_node_extra_direct": {
+        "launch": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        },
+        "launched": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 257
+        },
+        "returned": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 400
+        }
+      },
+      "P_symbols": {
+        "launch": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        },
+        "launched": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 26
+        },
+        "returned": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 35
+        }
+      },
+      "P_type_properties": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        }
+      },
+      "P_type_buckets": {
+        "launch": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "launched": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "returned": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        }
+      },
+      "P_type_links": {
+        "launch": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "launched": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "returned": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        }
+      },
+      "P_type_scan_marks": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        }
+      },
+      "P_enum_fixed_cache": {
+        "launch": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        },
+        "launched": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 12
+        },
+        "returned": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 18
+        }
+      },
+      "P_ident_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_scopes": {
+        "launch": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        },
+        "launched": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 85
+        },
+        "returned": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 97
+        }
+      },
+      "C_variables": {
+        "launch": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        },
+        "launched": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 55
+        },
+        "returned": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 80
+        }
+      },
+      "C_variable_lookup": {
+        "launch": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        },
+        "launched": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        }
+      },
+      "C_roots": {
+        "launch": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        },
+        "launched": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        }
+      },
+      "C_root_nodes": {
+        "launch": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        },
+        "launched": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 208
+        },
+        "returned": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 280
+        }
+      },
+      "C_root_symbols": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 14
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 17
+        }
+      },
+      "C_name_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 31
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_link_scopes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_name_hashes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_linked": {
+        "launch": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        },
+        "launched": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        }
+      },
+      "C_node_nonnegative": {
+        "launch": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        },
+        "launched": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 372
+        },
+        "returned": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 525
+        }
+      },
+      "C_specialization_rows": {
+        "launch": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        },
+        "launched": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 72
+        },
+        "returned": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 102
+        }
+      },
+      "C_integer_work": {
+        "launch": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        },
+        "launched": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        }
+      }
+    },
+    "became_exclusive": [
+      {
+        "table": "P_nodes",
+        "by_demand": 2238,
+        "by_return": 3613
+      },
+      {
+        "table": "C_node_nonnegative",
+        "by_demand": 372,
+        "by_return": 525
+      },
+      {
+        "table": "P_node_extra_direct",
+        "by_demand": 257,
+        "by_return": 400
+      },
+      {
+        "table": "C_root_nodes",
+        "by_demand": 208,
+        "by_return": 280
+      },
+      {
+        "table": "P_types",
+        "by_demand": 159,
+        "by_return": 184
+      },
+      {
+        "table": "P_type_buckets",
+        "by_demand": 128,
+        "by_return": 128
+      },
+      {
+        "table": "C_specialization_rows",
+        "by_demand": 72,
+        "by_return": 102
+      },
+      {
+        "table": "C_scopes",
+        "by_demand": 85,
+        "by_return": 97
+      },
+      {
+        "table": "P_type_links",
+        "by_demand": 90,
+        "by_return": 90
+      },
+      {
+        "table": "C_variables",
+        "by_demand": 55,
+        "by_return": 80
+      },
+      {
+        "table": "P_symbols",
+        "by_demand": 26,
+        "by_return": 35
+      },
+      {
+        "table": "P_ident_table",
+        "by_demand": 32,
+        "by_return": 32
+      },
+      {
+        "table": "C_name_table",
+        "by_demand": 31,
+        "by_return": 32
+      },
+      {
+        "table": "P_type_properties",
+        "by_demand": 28,
+        "by_return": 28
+      },
+      {
+        "table": "P_type_scan_marks",
+        "by_demand": 23,
+        "by_return": 23
+      },
+      {
+        "table": "P_enum_fixed_cache",
+        "by_demand": 12,
+        "by_return": 18
+      },
+      {
+        "table": "C_root_symbols",
+        "by_demand": 14,
+        "by_return": 17
+      },
+      {
+        "table": "P_tokens",
+        "by_demand": 8,
+        "by_return": 14
+      },
+      {
+        "table": "P_text",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_variable_lookup",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_roots",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_link_scopes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_name_hashes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_linked",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_integer_work",
+        "by_demand": 0,
+        "by_return": 0
+      }
+    ]
+  },
+  {
+    "mode": "j177",
+    "round": 0,
+    "tables": {
+      "P_text": {
+        "launch": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        },
+        "launched": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        }
+      },
+      "P_tokens": {
+        "launch": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        },
+        "launched": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 8
+        },
+        "returned": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 14
+        }
+      },
+      "P_nodes": {
+        "launch": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "launched": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 58
+        },
+        "demand": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 14621
+        },
+        "returned": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 15996
+        }
+      },
+      "P_types": {
+        "launch": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        },
+        "launched": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 159
+        },
+        "returned": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 184
+        }
+      },
+      "P_node_extra_direct": {
+        "launch": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        },
+        "launched": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 257
+        },
+        "returned": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 400
+        }
+      },
+      "P_symbols": {
+        "launch": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        },
+        "launched": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 26
+        },
+        "returned": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 35
+        }
+      },
+      "P_type_properties": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        }
+      },
+      "P_type_buckets": {
+        "launch": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "launched": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "returned": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        }
+      },
+      "P_type_links": {
+        "launch": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "launched": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "returned": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        }
+      },
+      "P_type_scan_marks": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        }
+      },
+      "P_enum_fixed_cache": {
+        "launch": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        },
+        "launched": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 12
+        },
+        "returned": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 18
+        }
+      },
+      "P_ident_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_scopes": {
+        "launch": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        },
+        "launched": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 85
+        },
+        "returned": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 97
+        }
+      },
+      "C_variables": {
+        "launch": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        },
+        "launched": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 55
+        },
+        "returned": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 80
+        }
+      },
+      "C_variable_lookup": {
+        "launch": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        },
+        "launched": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        }
+      },
+      "C_roots": {
+        "launch": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        },
+        "launched": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        }
+      },
+      "C_root_nodes": {
+        "launch": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        },
+        "launched": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 208
+        },
+        "returned": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 280
+        }
+      },
+      "C_root_symbols": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 14
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 17
+        }
+      },
+      "C_name_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 31
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_link_scopes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_name_hashes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_linked": {
+        "launch": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        },
+        "launched": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        }
+      },
+      "C_node_nonnegative": {
+        "launch": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        },
+        "launched": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 372
+        },
+        "returned": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 525
+        }
+      },
+      "C_specialization_rows": {
+        "launch": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        },
+        "launched": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 72
+        },
+        "returned": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 102
+        }
+      },
+      "C_integer_work": {
+        "launch": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        },
+        "launched": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        }
+      }
+    },
+    "became_exclusive": [
+      {
+        "table": "P_nodes",
+        "by_demand": 14563,
+        "by_return": 15938
+      },
+      {
+        "table": "C_node_nonnegative",
+        "by_demand": 372,
+        "by_return": 525
+      },
+      {
+        "table": "P_node_extra_direct",
+        "by_demand": 257,
+        "by_return": 400
+      },
+      {
+        "table": "C_root_nodes",
+        "by_demand": 208,
+        "by_return": 280
+      },
+      {
+        "table": "P_types",
+        "by_demand": 159,
+        "by_return": 184
+      },
+      {
+        "table": "P_type_buckets",
+        "by_demand": 128,
+        "by_return": 128
+      },
+      {
+        "table": "C_specialization_rows",
+        "by_demand": 72,
+        "by_return": 102
+      },
+      {
+        "table": "C_scopes",
+        "by_demand": 85,
+        "by_return": 97
+      },
+      {
+        "table": "P_type_links",
+        "by_demand": 90,
+        "by_return": 90
+      },
+      {
+        "table": "C_variables",
+        "by_demand": 55,
+        "by_return": 80
+      },
+      {
+        "table": "P_symbols",
+        "by_demand": 26,
+        "by_return": 35
+      },
+      {
+        "table": "P_ident_table",
+        "by_demand": 32,
+        "by_return": 32
+      },
+      {
+        "table": "C_name_table",
+        "by_demand": 31,
+        "by_return": 32
+      },
+      {
+        "table": "P_type_properties",
+        "by_demand": 28,
+        "by_return": 28
+      },
+      {
+        "table": "P_type_scan_marks",
+        "by_demand": 23,
+        "by_return": 23
+      },
+      {
+        "table": "P_enum_fixed_cache",
+        "by_demand": 12,
+        "by_return": 18
+      },
+      {
+        "table": "C_root_symbols",
+        "by_demand": 14,
+        "by_return": 17
+      },
+      {
+        "table": "P_tokens",
+        "by_demand": 8,
+        "by_return": 14
+      },
+      {
+        "table": "P_text",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_variable_lookup",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_roots",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_link_scopes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_name_hashes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_linked",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_integer_work",
+        "by_demand": 0,
+        "by_return": 0
+      }
+    ]
+  },
+  {
+    "mode": "k177",
+    "round": 0,
+    "tables": {
+      "P_text": {
+        "launch": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        },
+        "launched": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        }
+      },
+      "P_tokens": {
+        "launch": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        },
+        "launched": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 8
+        },
+        "returned": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 14
+        }
+      },
+      "P_nodes": {
+        "launch": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "launched": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 13352
+        },
+        "demand": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 14621
+        },
+        "returned": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 15996
+        }
+      },
+      "P_types": {
+        "launch": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        },
+        "launched": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 159
+        },
+        "returned": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 184
+        }
+      },
+      "P_node_extra_direct": {
+        "launch": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        },
+        "launched": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 257
+        },
+        "returned": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 400
+        }
+      },
+      "P_symbols": {
+        "launch": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        },
+        "launched": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 26
+        },
+        "returned": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 35
+        }
+      },
+      "P_type_properties": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        }
+      },
+      "P_type_buckets": {
+        "launch": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "launched": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "returned": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        }
+      },
+      "P_type_links": {
+        "launch": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "launched": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "returned": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        }
+      },
+      "P_type_scan_marks": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        }
+      },
+      "P_enum_fixed_cache": {
+        "launch": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        },
+        "launched": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 12
+        },
+        "returned": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 18
+        }
+      },
+      "P_ident_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_scopes": {
+        "launch": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        },
+        "launched": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 85
+        },
+        "returned": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 97
+        }
+      },
+      "C_variables": {
+        "launch": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        },
+        "launched": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 55
+        },
+        "returned": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 80
+        }
+      },
+      "C_variable_lookup": {
+        "launch": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        },
+        "launched": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        }
+      },
+      "C_roots": {
+        "launch": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        },
+        "launched": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        }
+      },
+      "C_root_nodes": {
+        "launch": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        },
+        "launched": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 208
+        },
+        "returned": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 280
+        }
+      },
+      "C_root_symbols": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 14
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 17
+        }
+      },
+      "C_name_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 31
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_link_scopes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_name_hashes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_linked": {
+        "launch": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        },
+        "launched": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        }
+      },
+      "C_node_nonnegative": {
+        "launch": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        },
+        "launched": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 372
+        },
+        "returned": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 525
+        }
+      },
+      "C_specialization_rows": {
+        "launch": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        },
+        "launched": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 72
+        },
+        "returned": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 102
+        }
+      },
+      "C_integer_work": {
+        "launch": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        },
+        "launched": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        }
+      }
+    },
+    "became_exclusive": [
+      {
+        "table": "P_nodes",
+        "by_demand": 1269,
+        "by_return": 2644
+      },
+      {
+        "table": "C_node_nonnegative",
+        "by_demand": 372,
+        "by_return": 525
+      },
+      {
+        "table": "P_node_extra_direct",
+        "by_demand": 257,
+        "by_return": 400
+      },
+      {
+        "table": "C_root_nodes",
+        "by_demand": 208,
+        "by_return": 280
+      },
+      {
+        "table": "P_types",
+        "by_demand": 159,
+        "by_return": 184
+      },
+      {
+        "table": "P_type_buckets",
+        "by_demand": 128,
+        "by_return": 128
+      },
+      {
+        "table": "C_specialization_rows",
+        "by_demand": 72,
+        "by_return": 102
+      },
+      {
+        "table": "C_scopes",
+        "by_demand": 85,
+        "by_return": 97
+      },
+      {
+        "table": "P_type_links",
+        "by_demand": 90,
+        "by_return": 90
+      },
+      {
+        "table": "C_variables",
+        "by_demand": 55,
+        "by_return": 80
+      },
+      {
+        "table": "P_symbols",
+        "by_demand": 26,
+        "by_return": 35
+      },
+      {
+        "table": "P_ident_table",
+        "by_demand": 32,
+        "by_return": 32
+      },
+      {
+        "table": "C_name_table",
+        "by_demand": 31,
+        "by_return": 32
+      },
+      {
+        "table": "P_type_properties",
+        "by_demand": 28,
+        "by_return": 28
+      },
+      {
+        "table": "P_type_scan_marks",
+        "by_demand": 23,
+        "by_return": 23
+      },
+      {
+        "table": "P_enum_fixed_cache",
+        "by_demand": 12,
+        "by_return": 18
+      },
+      {
+        "table": "C_root_symbols",
+        "by_demand": 14,
+        "by_return": 17
+      },
+      {
+        "table": "P_tokens",
+        "by_demand": 8,
+        "by_return": 14
+      },
+      {
+        "table": "P_text",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_variable_lookup",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_roots",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_link_scopes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_name_hashes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_linked",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_integer_work",
+        "by_demand": 0,
+        "by_return": 0
+      }
+    ]
+  },
+  {
+    "mode": "l177",
+    "round": 0,
+    "tables": {
+      "P_text": {
+        "launch": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 1829
+        },
+        "launched": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 1829,
+          "present": 1829,
+          "exclusive": 0
+        }
+      },
+      "P_tokens": {
+        "launch": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 13757
+        },
+        "launched": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 8
+        },
+        "returned": {
+          "pages": 13757,
+          "present": 13757,
+          "exclusive": 14
+        }
+      },
+      "P_nodes": {
+        "launch": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "launched": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        },
+        "returned": {
+          "pages": 16446,
+          "present": 16446,
+          "exclusive": 16446
+        }
+      },
+      "P_types": {
+        "launch": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 982
+        },
+        "launched": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 159
+        },
+        "returned": {
+          "pages": 982,
+          "present": 982,
+          "exclusive": 184
+        }
+      },
+      "P_node_extra_direct": {
+        "launch": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 2030
+        },
+        "launched": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 257
+        },
+        "returned": {
+          "pages": 2030,
+          "present": 2030,
+          "exclusive": 400
+        }
+      },
+      "P_symbols": {
+        "launch": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 1402
+        },
+        "launched": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 26
+        },
+        "returned": {
+          "pages": 1402,
+          "present": 1402,
+          "exclusive": 35
+        }
+      },
+      "P_type_properties": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 28
+        }
+      },
+      "P_type_buckets": {
+        "launch": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "launched": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        },
+        "returned": {
+          "pages": 128,
+          "present": 128,
+          "exclusive": 128
+        }
+      },
+      "P_type_links": {
+        "launch": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "launched": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        },
+        "returned": {
+          "pages": 90,
+          "present": 90,
+          "exclusive": 90
+        }
+      },
+      "P_type_scan_marks": {
+        "launch": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 45
+        },
+        "launched": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        },
+        "returned": {
+          "pages": 45,
+          "present": 45,
+          "exclusive": 23
+        }
+      },
+      "P_enum_fixed_cache": {
+        "launch": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 159
+        },
+        "launched": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 12
+        },
+        "returned": {
+          "pages": 159,
+          "present": 159,
+          "exclusive": 18
+        }
+      },
+      "P_ident_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_scopes": {
+        "launch": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 388
+        },
+        "launched": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 85
+        },
+        "returned": {
+          "pages": 388,
+          "present": 388,
+          "exclusive": 97
+        }
+      },
+      "C_variables": {
+        "launch": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 526
+        },
+        "launched": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 55
+        },
+        "returned": {
+          "pages": 526,
+          "present": 526,
+          "exclusive": 80
+        }
+      },
+      "C_variable_lookup": {
+        "launch": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 99
+        },
+        "launched": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 99,
+          "present": 99,
+          "exclusive": 0
+        }
+      },
+      "C_roots": {
+        "launch": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 54
+        },
+        "launched": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 54,
+          "present": 54,
+          "exclusive": 0
+        }
+      },
+      "C_root_nodes": {
+        "launch": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 1027
+        },
+        "launched": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 208
+        },
+        "returned": {
+          "pages": 1027,
+          "present": 1027,
+          "exclusive": 280
+        }
+      },
+      "C_root_symbols": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 14
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 17
+        }
+      },
+      "C_name_table": {
+        "launch": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        },
+        "launched": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 31
+        },
+        "returned": {
+          "pages": 32,
+          "present": 32,
+          "exclusive": 32
+        }
+      },
+      "C_link_scopes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_name_hashes": {
+        "launch": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 49
+        },
+        "launched": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 49,
+          "present": 49,
+          "exclusive": 0
+        }
+      },
+      "C_linked": {
+        "launch": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 23
+        },
+        "launched": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 23,
+          "present": 23,
+          "exclusive": 0
+        }
+      },
+      "C_node_nonnegative": {
+        "launch": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 2055
+        },
+        "launched": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 372
+        },
+        "returned": {
+          "pages": 2055,
+          "present": 2055,
+          "exclusive": 525
+        }
+      },
+      "C_specialization_rows": {
+        "launch": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 3512
+        },
+        "launched": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 72
+        },
+        "returned": {
+          "pages": 3512,
+          "present": 3512,
+          "exclusive": 102
+        }
+      },
+      "C_integer_work": {
+        "launch": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 19
+        },
+        "launched": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "demand": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        },
+        "returned": {
+          "pages": 19,
+          "present": 19,
+          "exclusive": 0
+        }
+      }
+    },
+    "became_exclusive": [
+      {
+        "table": "P_nodes",
+        "by_demand": 16446,
+        "by_return": 16446
+      },
+      {
+        "table": "C_node_nonnegative",
+        "by_demand": 372,
+        "by_return": 525
+      },
+      {
+        "table": "P_node_extra_direct",
+        "by_demand": 257,
+        "by_return": 400
+      },
+      {
+        "table": "C_root_nodes",
+        "by_demand": 208,
+        "by_return": 280
+      },
+      {
+        "table": "P_types",
+        "by_demand": 159,
+        "by_return": 184
+      },
+      {
+        "table": "P_type_buckets",
+        "by_demand": 128,
+        "by_return": 128
+      },
+      {
+        "table": "C_specialization_rows",
+        "by_demand": 72,
+        "by_return": 102
+      },
+      {
+        "table": "C_scopes",
+        "by_demand": 85,
+        "by_return": 97
+      },
+      {
+        "table": "P_type_links",
+        "by_demand": 90,
+        "by_return": 90
+      },
+      {
+        "table": "C_variables",
+        "by_demand": 55,
+        "by_return": 80
+      },
+      {
+        "table": "P_symbols",
+        "by_demand": 26,
+        "by_return": 35
+      },
+      {
+        "table": "P_ident_table",
+        "by_demand": 32,
+        "by_return": 32
+      },
+      {
+        "table": "C_name_table",
+        "by_demand": 31,
+        "by_return": 32
+      },
+      {
+        "table": "P_type_properties",
+        "by_demand": 28,
+        "by_return": 28
+      },
+      {
+        "table": "P_type_scan_marks",
+        "by_demand": 23,
+        "by_return": 23
+      },
+      {
+        "table": "P_enum_fixed_cache",
+        "by_demand": 12,
+        "by_return": 18
+      },
+      {
+        "table": "C_root_symbols",
+        "by_demand": 14,
+        "by_return": 17
+      },
+      {
+        "table": "P_tokens",
+        "by_demand": 8,
+        "by_return": 14
+      },
+      {
+        "table": "P_text",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_variable_lookup",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_roots",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_link_scopes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_name_hashes",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_linked",
+        "by_demand": 0,
+        "by_return": 0
+      },
+      {
+        "table": "C_integer_work",
+        "by_demand": 0,
+        "by_return": 0
+      }
+    ]
+  }
+]
