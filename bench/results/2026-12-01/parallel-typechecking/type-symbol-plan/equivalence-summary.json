@@ -1,0 +1,26 @@
+{
+  "schema": "goose-output-equivalence-v1",
+  "compilers": {
+    "baseline": {
+      "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/larger-sibling/materialization/live-native/ownership-plan/goosew-table-offsets",
+      "sha256": "313e4568df8d0c4411baf3f563e4a98107afc57ab9d93e6223286c3829c3423f"
+    },
+    "candidate": {
+      "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/larger-sibling/materialization/live-native/type-symbol-plan/goosew-project",
+      "sha256": "039ca6dea89b12f792dda2342c6e013f6da17f009de10dc0cb5db5aee93f8253"
+    }
+  },
+  "manifest_sha256": "2054a3fc40d9d517d66ceafd153e6adfc4495a682cadea7431e4f6881a5e9499",
+  "stdlib": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+  "selfhost": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/selfhost",
+  "emit_upstream": false,
+  "summary": {
+    "compared": 10061,
+    "differing": 0,
+    "seconds": {
+      "baseline": 31.469,
+      "candidate": 31.09
+    }
+  },
+  "differing": []
+}

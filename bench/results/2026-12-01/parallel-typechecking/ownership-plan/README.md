@@ -179,6 +179,9 @@ It requires changing the checker representation and the
 ordered commit together. The measured allocation order and
 the isolated 58-row shift supply checks for that change.
 
+The [next experiment](../type-symbol-plan/README.md) finishes the type
+and symbol maps and compares the staged append rows.
+
 ## Reproduce
 
 Generate the C through `append-follow.py` and the runner
