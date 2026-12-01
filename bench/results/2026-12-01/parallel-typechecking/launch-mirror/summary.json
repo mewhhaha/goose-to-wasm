@@ -1,0 +1,574 @@
+{
+  "full-compare-9854": {
+    "compiler": "cb8ff657362de8fe6f8a7eb618a412ec584ba79cd6df88ce763dc99283c0e4b4",
+    "rounds": 9,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1635.357,
+        "pure_check_ms": 261.616,
+        "lifetime_ms": 1228.655,
+        "cpu_pressure_pct": 1.738
+      },
+      "install": {
+        "wall_ms": 1666.237,
+        "pure_check_ms": 270.955,
+        "lifetime_ms": 1228.876,
+        "cpu_pressure_pct": 1.757,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 4525,
+            "software_faults": 1146,
+            "changed_rows": 61688,
+            "launch_ms": 8.046,
+            "setup_ms": 4.073,
+            "check_ms": 45.843,
+            "pack_ms": 5.696,
+            "ready_after_demand_ms": 7.148
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 4771,
+            "software_faults": 1209,
+            "changed_rows": 76759,
+            "launch_ms": 7.229,
+            "setup_ms": 4.052,
+            "check_ms": 69.91,
+            "pack_ms": 6.751,
+            "ready_after_demand_ms": 8.294
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 30.848,
+            "wall_wins": 1,
+            "wall_interval_ms": [
+              9.158,
+              39.589
+            ],
+            "pure_check_ms": 12.273,
+            "lifetime_ms": 8.924
+          }
+        }
+      },
+      "install-mirror": {
+        "wall_ms": 1688.589,
+        "pure_check_ms": 267.539,
+        "lifetime_ms": 1258.378,
+        "cpu_pressure_pct": 1.912,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 849,
+            "software_faults": 227,
+            "changed_rows": 61688,
+            "launch_ms": 10.159,
+            "setup_ms": 2.988,
+            "check_ms": 41.017,
+            "pack_ms": 6.965,
+            "ready_after_demand_ms": 2.716
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 1551,
+            "software_faults": 404,
+            "changed_rows": 76759,
+            "launch_ms": 9.49,
+            "setup_ms": 3.019,
+            "check_ms": 64.589,
+            "pack_ms": 8.114,
+            "ready_after_demand_ms": 6.625
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 19.987,
+            "wall_wins": 2,
+            "wall_interval_ms": [
+              -25.833,
+              93.388
+            ],
+            "pure_check_ms": 5.119,
+            "lifetime_ms": 24.883
+          },
+          "install": {
+            "wall_ms": 8.085,
+            "wall_wins": 3,
+            "wall_interval_ms": [
+              -29.534,
+              80.166
+            ],
+            "pure_check_ms": -6.233,
+            "lifetime_ms": 14.952
+          }
+        }
+      }
+    }
+  },
+  "page-compare": {
+    "compiler": "7d4afbfab6f7e3e5e8226fbc96b09c672697d8cab2636ba4bfd75503649e8918",
+    "rounds": 9,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1658.463,
+        "pure_check_ms": 258.028,
+        "lifetime_ms": 1231.39,
+        "cpu_pressure_pct": 1.118
+      },
+      "install": {
+        "wall_ms": 1692.428,
+        "pure_check_ms": 266.442,
+        "lifetime_ms": 1270.369,
+        "cpu_pressure_pct": 1.533,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 4525,
+            "software_faults": 1146,
+            "changed_rows": 61688,
+            "launch_ms": 8.009,
+            "setup_ms": 4.017,
+            "check_ms": 44.937,
+            "pack_ms": 5.564,
+            "ready_after_demand_ms": 7.447
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 4771,
+            "software_faults": 1209,
+            "changed_rows": 76759,
+            "launch_ms": 7.28,
+            "setup_ms": 4.139,
+            "check_ms": 68.323,
+            "pack_ms": 6.602,
+            "ready_after_demand_ms": 6.947
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 27.369,
+            "wall_wins": 3,
+            "wall_interval_ms": [
+              -37.345,
+              120.626
+            ],
+            "pure_check_ms": 7.177,
+            "lifetime_ms": 8.682
+          }
+        }
+      },
+      "install-mirror": {
+        "wall_ms": 1652.737,
+        "pure_check_ms": 266.792,
+        "lifetime_ms": 1219.027,
+        "cpu_pressure_pct": 1.185,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 849,
+            "software_faults": 227,
+            "changed_rows": 61688,
+            "launch_ms": 9.865,
+            "setup_ms": 2.989,
+            "check_ms": 40.471,
+            "pack_ms": 7.027,
+            "ready_after_demand_ms": 2.885
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 1551,
+            "software_faults": 404,
+            "changed_rows": 76759,
+            "launch_ms": 9.172,
+            "setup_ms": 3.036,
+            "check_ms": 63.828,
+            "pack_ms": 8.07,
+            "ready_after_demand_ms": 7.145
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": -24.132,
+            "wall_wins": 5,
+            "wall_interval_ms": [
+              -58.026,
+              47.372
+            ],
+            "pure_check_ms": 8.724,
+            "lifetime_ms": -28.605
+          },
+          "install": {
+            "wall_ms": -39.717,
+            "wall_wins": 9,
+            "wall_interval_ms": [
+              -66.709,
+              -12.047
+            ],
+            "pure_check_ms": -5.389,
+            "lifetime_ms": -42.262
+          }
+        }
+      },
+      "install-mirror-pages": {
+        "wall_ms": 1662.605,
+        "pure_check_ms": 265.792,
+        "lifetime_ms": 1234.755,
+        "cpu_pressure_pct": 1.397,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 849,
+            "software_faults": 227,
+            "changed_rows": 61688,
+            "launch_ms": 9.93,
+            "setup_ms": 3.022,
+            "check_ms": 40.549,
+            "pack_ms": 6.651,
+            "ready_after_demand_ms": 2.602
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 1551,
+            "software_faults": 404,
+            "changed_rows": 76759,
+            "launch_ms": 9.246,
+            "setup_ms": 3.022,
+            "check_ms": 63.474,
+            "pack_ms": 7.539,
+            "ready_after_demand_ms": 7.006
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 25.458,
+            "wall_wins": 2,
+            "wall_interval_ms": [
+              -27.928,
+              81.909
+            ],
+            "pure_check_ms": 4.619,
+            "lifetime_ms": 12.329
+          },
+          "install": {
+            "wall_ms": -35.089,
+            "wall_wins": 5,
+            "wall_interval_ms": [
+              -84.954,
+              82.08
+            ],
+            "pure_check_ms": -1.651,
+            "lifetime_ms": -32.374
+          }
+        }
+      }
+    }
+  },
+  "guarded-timing": {
+    "compiler": "408f8c808264d2d0b2a5ae11128f8ccbb270ac80e960a5c9ed2d1fde437bb2cd",
+    "rounds": 7,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1593.834,
+        "pure_check_ms": 254.793,
+        "lifetime_ms": 1180.02,
+        "cpu_pressure_pct": 1.515
+      },
+      "install": {
+        "wall_ms": 1649.758,
+        "pure_check_ms": 265.611,
+        "lifetime_ms": 1215.233,
+        "cpu_pressure_pct": 1.783,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 849,
+            "software_faults": 227,
+            "changed_rows": 61688,
+            "launch_ms": 11.704,
+            "setup_ms": 3.025,
+            "check_ms": 39.718,
+            "pack_ms": 9.676,
+            "ready_after_demand_ms": 4.257
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 1551,
+            "software_faults": 404,
+            "changed_rows": 76759,
+            "launch_ms": 11.091,
+            "setup_ms": 2.959,
+            "check_ms": 63.519,
+            "pack_ms": 7.547,
+            "ready_after_demand_ms": 2.703
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 8.027,
+            "wall_wins": 3,
+            "wall_interval_ms": [
+              -44.183,
+              79.234
+            ],
+            "pure_check_ms": 3.578,
+            "lifetime_ms": 12.407
+          }
+        }
+      },
+      "install-mirror-guards": {
+        "wall_ms": 1648.342,
+        "pure_check_ms": 271.149,
+        "lifetime_ms": 1207.074,
+        "cpu_pressure_pct": 1.638,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 849,
+            "software_faults": 227,
+            "changed_rows": 61688,
+            "launch_ms": 12.851,
+            "setup_ms": 1.513,
+            "check_ms": 40.295,
+            "pack_ms": 9.693,
+            "ready_after_demand_ms": 2.036
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 1551,
+            "software_faults": 404,
+            "changed_rows": 76759,
+            "launch_ms": 12.004,
+            "setup_ms": 1.504,
+            "check_ms": 62.712,
+            "pack_ms": 7.362,
+            "ready_after_demand_ms": 2.02
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": -0.36,
+            "wall_wins": 4,
+            "wall_interval_ms": [
+              -12.361,
+              19.027
+            ],
+            "pure_check_ms": 6.636,
+            "lifetime_ms": -0.827
+          },
+          "install": {
+            "wall_ms": -8.387,
+            "wall_wins": 4,
+            "wall_interval_ms": [
+              -43.802,
+              52.372
+            ],
+            "pure_check_ms": 2.279,
+            "lifetime_ms": -8.868
+          }
+        }
+      }
+    }
+  },
+  "guarded-repeat": {
+    "compiler": "408f8c808264d2d0b2a5ae11128f8ccbb270ac80e960a5c9ed2d1fde437bb2cd",
+    "rounds": 24,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1701.347,
+        "cpu_pressure_pct": 2.576
+      },
+      "install": {
+        "wall_ms": 1699.039,
+        "cpu_pressure_pct": 2.682,
+        "packets": [
+          {
+            "bytes": 7543760.0,
+            "saved_pages": 849.0,
+            "software_faults": 227.0,
+            "changed_rows": 61688.0,
+            "launch_ms": 11.704,
+            "setup_ms": 1.476,
+            "check_ms": 40.193,
+            "pack_ms": 6.467,
+            "ready_after_demand_ms": 2.145
+          },
+          {
+            "bytes": 9162370.0,
+            "saved_pages": 1551.0,
+            "software_faults": 404.0,
+            "changed_rows": 76759.0,
+            "launch_ms": 10.841,
+            "setup_ms": 1.484,
+            "check_ms": 63.262,
+            "pack_ms": 7.245,
+            "ready_after_demand_ms": 4.385
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 7.203,
+            "wall_wins": 10,
+            "wall_interval_ms": [
+              -14.771,
+              15.4
+            ]
+          }
+        }
+      }
+    }
+  },
+  "dense-timing": {
+    "compiler": "b8c7f79655a817edd6aceff809c9303c9e150b131ddb8da7c5e4cfb5c3922b37",
+    "rounds": 9,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1682.914,
+        "pure_check_ms": 270.678,
+        "lifetime_ms": 1241.596,
+        "cpu_pressure_pct": 1.429
+      },
+      "install": {
+        "wall_ms": 1670.053,
+        "pure_check_ms": 272.847,
+        "lifetime_ms": 1231.276,
+        "cpu_pressure_pct": 1.874,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 849,
+            "software_faults": 227,
+            "changed_rows": 61688,
+            "launch_ms": 11.331,
+            "setup_ms": 1.477,
+            "check_ms": 40.466,
+            "pack_ms": 6.31,
+            "ready_after_demand_ms": -3.252
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 1551,
+            "software_faults": 404,
+            "changed_rows": 76759,
+            "launch_ms": 10.322,
+            "setup_ms": 1.457,
+            "check_ms": 65.07,
+            "pack_ms": 7.388,
+            "ready_after_demand_ms": -3.402
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": -12.135,
+            "wall_wins": 5,
+            "wall_interval_ms": [
+              -39.89,
+              36.644
+            ],
+            "pure_check_ms": 0.297,
+            "lifetime_ms": -10.473
+          }
+        }
+      },
+      "install-dual-async": {
+        "wall_ms": 1662.735,
+        "pure_check_ms": 271.458,
+        "lifetime_ms": 1234.788,
+        "cpu_pressure_pct": 1.528,
+        "packets": [
+          {
+            "bytes": 7543760,
+            "saved_pages": 849,
+            "software_faults": 227,
+            "changed_rows": 61688,
+            "launch_ms": 11.953,
+            "setup_ms": 1.408,
+            "check_ms": 39.891,
+            "pack_ms": 6.753,
+            "ready_after_demand_ms": -3.098
+          },
+          {
+            "bytes": 9162370,
+            "saved_pages": 1551,
+            "software_faults": 404,
+            "changed_rows": 76759,
+            "launch_ms": 11.093,
+            "setup_ms": 1.384,
+            "check_ms": 62.486,
+            "pack_ms": 7.28,
+            "ready_after_demand_ms": -3.986
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 20.497,
+            "wall_wins": 3,
+            "wall_interval_ms": [
+              -42.381,
+              51.875
+            ],
+            "pure_check_ms": 4.085,
+            "lifetime_ms": 15.636
+          },
+          "install": {
+            "wall_ms": 2.934,
+            "wall_wins": 4,
+            "wall_interval_ms": [
+              -40.593,
+              48.082
+            ],
+            "pure_check_ms": -0.908,
+            "lifetime_ms": 14.618
+          }
+        }
+      }
+    }
+  },
+  "earlier-repeat": {
+    "compiler": "408f8c808264d2d0b2a5ae11128f8ccbb270ac80e960a5c9ed2d1fde437bb2cd",
+    "rounds": 9,
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1519.441,
+        "cpu_pressure_pct": 2.021
+      },
+      "install": {
+        "wall_ms": 1550.498,
+        "cpu_pressure_pct": 2.177,
+        "packets": [
+          {
+            "bytes": 7633068,
+            "saved_pages": 833,
+            "software_faults": 225,
+            "changed_rows": 62736,
+            "launch_ms": 11.34,
+            "setup_ms": 1.508,
+            "check_ms": 40.606,
+            "pack_ms": 6.082,
+            "ready_after_demand_ms": -7.521
+          },
+          {
+            "bytes": 9153102,
+            "saved_pages": 1379,
+            "software_faults": 363,
+            "changed_rows": 76753,
+            "launch_ms": 10.464,
+            "setup_ms": 1.499,
+            "check_ms": 61.923,
+            "pack_ms": 7.466,
+            "ready_after_demand_ms": -1.51
+          }
+        ],
+        "paired": {
+          "ordinary": {
+            "wall_ms": 44.8,
+            "wall_wins": 1,
+            "wall_interval_ms": [
+              8.392,
+              76.034
+            ]
+          }
+        }
+      }
+    }
+  }
+}

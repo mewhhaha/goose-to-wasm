@@ -88,6 +88,12 @@ six of nine cold pairs against its ordinary arm. The paired median is
 slower. The new repeat leaves the overall cold gain unresolved.
 [Two-checkpoint reference](two-checkpoints-reference.json.gz).
 
+The [launch mirror follow-up](../launch-mirror/README.md) audits
+both checkpoints with the ordered root transfer enabled. It
+finds root and effect differences in a repeat without that
+transfer, despite matching final Wasm. Its timings use the
+full checkpoint configuration.
+
 The smaller next experiment is to trace the two-checkpoint worker's
 late packets and move independently verifiable preparation out of
 the ordered join. Previous timings give a budget of roughly 6–14 ms
