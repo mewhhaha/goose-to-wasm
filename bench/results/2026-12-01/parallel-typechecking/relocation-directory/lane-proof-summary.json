@@ -1,0 +1,191 @@
+{
+  "runs": 18,
+  "paths": {
+    "ordinary": {
+      "1-wasm": {},
+      "1-ir": {},
+      "4-wasm": {},
+      "4-ir": {},
+      "8-wasm": {},
+      "8-ir": {}
+    },
+    "install-replay-scratch-keyed-scopes-stable": {
+      "1-wasm": {
+        "copied_pages": 15140,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "1-ir": {
+        "copied_pages": 15174,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "4-wasm": {
+        "copied_pages": 15686,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "4-ir": {
+        "copied_pages": 15652,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "8-wasm": {
+        "copied_pages": 15686,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "8-ir": {
+        "copied_pages": 15140,
+        "stable_scopes": 3,
+        "directories": []
+      }
+    },
+    "install-replay-scratch-keyed-scopes-stable-directory-worker": {
+      "1-wasm": {
+        "copied_pages": 15140,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ]
+        ]
+      },
+      "1-ir": {
+        "copied_pages": 15174,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "4-wasm": {
+        "copied_pages": 15686,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "4-ir": {
+        "copied_pages": 15652,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ]
+        ]
+      },
+      "8-wasm": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44589,
+            9208,
+            16031,
+            6408
+          ]
+        ]
+      },
+      "8-ir": {
+        "copied_pages": 15140,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      }
+    }
+  }
+}

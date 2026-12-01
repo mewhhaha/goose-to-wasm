@@ -1,0 +1,1811 @@
+[
+  {
+    "function_entries": 9802,
+    "pure_check_ms": 273.916075,
+    "recorded_exclusive_ms": 240.223772,
+    "checkpoints": {
+      "open": {
+        "function": {
+          "id": 1028193,
+          "name": "initOpen",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+          "line": 107
+        },
+        "node": 1028193,
+        "token": 1741352,
+        "elapsed_ms": 19.101768,
+        "exclusive_ms": 0.633887,
+        "new_nodes": 100206,
+        "new_specializations": 341
+      },
+      "complete": {
+        "function": {
+          "id": 1037136,
+          "name": "complete",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_completion.goose",
+          "line": 26
+        },
+        "node": 1037136,
+        "token": 1756741,
+        "elapsed_ms": 44.763088,
+        "exclusive_ms": 0.256058,
+        "new_nodes": 91122,
+        "new_specializations": 710
+      },
+      "prepare": {
+        "function": {
+          "id": 1028544,
+          "name": "prepare",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+          "line": 139
+        },
+        "node": 1028544,
+        "token": 1741957,
+        "elapsed_ms": 16.874611,
+        "exclusive_ms": 0.18108,
+        "new_nodes": 59049,
+        "new_specializations": 314
+      }
+    },
+    "windows": {
+      "before_launch": {
+        "elapsed_ms": 100.066573,
+        "body_entries": 4361,
+        "body_ms": 99.594666,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 323611,
+              "name": "check",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+              "line": 5026
+            },
+            "node": 323611,
+            "token": 561503,
+            "elapsed_ms": 66.705129,
+            "exclusive_ms": 0.09132,
+            "new_nodes": 179245,
+            "new_specializations": 948
+          },
+          {
+            "function": {
+              "id": 546908,
+              "name": "lower",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+              "line": 1054
+            },
+            "node": 546908,
+            "token": 941703,
+            "elapsed_ms": 14.819363,
+            "exclusive_ms": 0.01681,
+            "new_nodes": 48741,
+            "new_specializations": 189
+          },
+          {
+            "function": {
+              "id": 390019,
+              "name": "parse",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+              "line": 1406
+            },
+            "node": 390019,
+            "token": 674311,
+            "elapsed_ms": 4.252035,
+            "exclusive_ms": 0.00705,
+            "new_nodes": 5351,
+            "new_specializations": 36
+          },
+          {
+            "function": {
+              "id": 139,
+              "name": "configureInferenceBudget",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+              "line": 39
+            },
+            "node": 139,
+            "token": 256,
+            "elapsed_ms": 3.688368,
+            "exclusive_ms": 0.184309,
+            "new_nodes": 4227,
+            "new_specializations": 1
+          },
+          {
+            "function": {
+              "id": 1057736,
+              "name": "frontendDiagnostic",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 49
+            },
+            "node": 1057736,
+            "token": 19797,
+            "elapsed_ms": 2.915133,
+            "exclusive_ms": 0.02501,
+            "new_nodes": 1395,
+            "new_specializations": 22
+          },
+          {
+            "function": {
+              "id": 11944,
+              "name": "checkDiagnostics",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 67
+            },
+            "node": 11944,
+            "token": 20618,
+            "elapsed_ms": 1.839049,
+            "exclusive_ms": 0.06324,
+            "new_nodes": 9440,
+            "new_specializations": 76
+          },
+          {
+            "function": {
+              "id": 363634,
+              "name": "read",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project.goose",
+              "line": 245
+            },
+            "node": 363634,
+            "token": 630376,
+            "elapsed_ms": 1.67862,
+            "exclusive_ms": 0.01362,
+            "new_nodes": 32,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 67545,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/symbols.goose",
+              "line": 51
+            },
+            "node": 67545,
+            "token": 125542,
+            "elapsed_ms": 1.67456,
+            "exclusive_ms": 0.01674,
+            "new_nodes": 196,
+            "new_specializations": 3
+          }
+        ]
+      },
+      "launch_to_open": {
+        "elapsed_ms": 43.660154,
+        "body_entries": 1924,
+        "body_ms": 43.042297,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 660668,
+              "name": "compile",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/compile.goose",
+              "line": 22
+            },
+            "node": 660668,
+            "token": 1130891,
+            "elapsed_ms": 39.627578,
+            "exclusive_ms": 0.00845,
+            "new_nodes": 35049,
+            "new_specializations": 47
+          },
+          {
+            "function": {
+              "id": 1034313,
+              "name": "parseRequest",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_inputs.goose",
+              "line": 188
+            },
+            "node": 1034313,
+            "token": 1751650,
+            "elapsed_ms": 2.758964,
+            "exclusive_ms": 0.078249,
+            "new_nodes": 11208,
+            "new_specializations": 48
+          },
+          {
+            "function": {
+              "id": 1341827,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1341827,
+            "token": 1743220,
+            "elapsed_ms": 0.214479,
+            "exclusive_ms": 0.01231,
+            "new_nodes": 502,
+            "new_specializations": 9
+          },
+          {
+            "function": {
+              "id": 660628,
+              "name": "message",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/compile.goose",
+              "line": 16
+            },
+            "node": 660628,
+            "token": 1130809,
+            "elapsed_ms": 0.113979,
+            "exclusive_ms": 0.00308,
+            "new_nodes": 79,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1342368,
+              "name": "none",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 12
+            },
+            "node": 1342368,
+            "token": 24607,
+            "elapsed_ms": 0.110209,
+            "exclusive_ms": 0.094389,
+            "new_nodes": 628,
+            "new_specializations": 2
+          },
+          {
+            "function": {
+              "id": 1341212,
+              "name": "enumName",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 48
+            },
+            "node": 1341212,
+            "token": 19752,
+            "elapsed_ms": 0.07481,
+            "exclusive_ms": 0.07481,
+            "new_nodes": 501,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1026796,
+              "name": "readRequestFrame",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_frames.goose",
+              "line": 20
+            },
+            "node": 1026796,
+            "token": 1738667,
+            "elapsed_ms": 0.069419,
+            "exclusive_ms": 0.0493,
+            "new_nodes": 62,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 8552,
+              "name": "workerCount",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 48
+            },
+            "node": 8552,
+            "token": 14701,
+            "elapsed_ms": 0.03405,
+            "exclusive_ms": 0.00772,
+            "new_nodes": 21,
+            "new_specializations": 0
+          }
+        ]
+      },
+      "between_open_and_complete": {
+        "elapsed_ms": 0.226339,
+        "body_entries": 12,
+        "body_ms": 0.11254,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1455245,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1455245,
+            "token": 1743220,
+            "elapsed_ms": 0.06396,
+            "exclusive_ms": 0.01019,
+            "new_nodes": 295,
+            "new_specializations": 5
+          },
+          {
+            "function": {
+              "id": 1027690,
+              "name": "sourceViews",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 69
+            },
+            "node": 1027690,
+            "token": 1740409,
+            "elapsed_ms": 0.03227,
+            "exclusive_ms": 0.00321,
+            "new_nodes": 23,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1038029,
+              "name": "validateFollowing",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_loop.goose",
+              "line": 13
+            },
+            "node": 1038029,
+            "token": 1758296,
+            "elapsed_ms": 0.01038,
+            "exclusive_ms": 0.01038,
+            "new_nodes": 7,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1455206,
+              "name": "some",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 7
+            },
+            "node": 1455206,
+            "token": 24558,
+            "elapsed_ms": 0.00593,
+            "exclusive_ms": 0.00484,
+            "new_nodes": 21,
+            "new_specializations": 1
+          }
+        ]
+      },
+      "between_complete_and_prepare": {
+        "elapsed_ms": 0.428277,
+        "body_entries": 20,
+        "body_ms": 0.187219,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1029305,
+              "name": "operationFailure",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 176
+            },
+            "node": 1029305,
+            "token": 1743395,
+            "elapsed_ms": 0.072039,
+            "exclusive_ms": 0.00862,
+            "new_nodes": 399,
+            "new_specializations": 6
+          },
+          {
+            "function": {
+              "id": 1546764,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1546764,
+            "token": 1743220,
+            "elapsed_ms": 0.05967,
+            "exclusive_ms": 0.00824,
+            "new_nodes": 295,
+            "new_specializations": 5
+          },
+          {
+            "function": {
+              "id": 348326,
+              "name": "initProfile",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 31
+            },
+            "node": 348326,
+            "token": 603485,
+            "elapsed_ms": 0.03086,
+            "exclusive_ms": 0.03086,
+            "new_nodes": 185,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 349238,
+              "name": "initTrace",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 67
+            },
+            "node": 349238,
+            "token": 605040,
+            "elapsed_ms": 0.01241,
+            "exclusive_ms": 0.01241,
+            "new_nodes": 29,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1547350,
+              "name": "none",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 12
+            },
+            "node": 1547350,
+            "token": 24607,
+            "elapsed_ms": 0.00432,
+            "exclusive_ms": 0.00432,
+            "new_nodes": 11,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 348877,
+              "name": "install",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 47
+            },
+            "node": 348877,
+            "token": 604440,
+            "elapsed_ms": 0.00421,
+            "exclusive_ms": 0.00421,
+            "new_nodes": 3,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1547391,
+              "name": "some",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 7
+            },
+            "node": 1547391,
+            "token": 24558,
+            "elapsed_ms": 0.00371,
+            "exclusive_ms": 0.00271,
+            "new_nodes": 21,
+            "new_specializations": 1
+          }
+        ]
+      },
+      "after_prepare": {
+        "elapsed_ms": 15.102962,
+        "body_entries": 680,
+        "body_ms": 14.328545,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1620360,
+              "name": "process",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_cli.goose",
+              "line": 91
+            },
+            "node": 1620360,
+            "token": 1519037,
+            "elapsed_ms": 9.602254,
+            "exclusive_ms": 0.06842,
+            "new_nodes": 28920,
+            "new_specializations": 82
+          },
+          {
+            "function": {
+              "id": 1035392,
+              "name": "buildPrepared",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_build.goose",
+              "line": 69
+            },
+            "node": 1035392,
+            "token": 1753614,
+            "elapsed_ms": 3.461369,
+            "exclusive_ms": 0.278358,
+            "new_nodes": 12729,
+            "new_specializations": 87
+          },
+          {
+            "function": {
+              "id": 873373,
+              "name": "processProject",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_project.goose",
+              "line": 57
+            },
+            "node": 873373,
+            "token": 1476255,
+            "elapsed_ms": 0.962794,
+            "exclusive_ms": 0.0859,
+            "new_nodes": 3088,
+            "new_specializations": 22
+          },
+          {
+            "function": {
+              "id": 9129,
+              "name": "process",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 117
+            },
+            "node": 9129,
+            "token": 15674,
+            "elapsed_ms": 0.188719,
+            "exclusive_ms": 0.04607,
+            "new_nodes": 1075,
+            "new_specializations": 9
+          },
+          {
+            "function": {
+              "id": 879937,
+              "name": "completeFrom",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+              "line": 51
+            },
+            "node": 879937,
+            "token": 1488271,
+            "elapsed_ms": 0.06354,
+            "exclusive_ms": 0.01352,
+            "new_nodes": 28,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 348420,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 32
+            },
+            "node": 348420,
+            "token": 603640,
+            "elapsed_ms": 0.014459,
+            "exclusive_ms": 0.014459,
+            "new_nodes": 15,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 8687,
+              "name": "parseCommand",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 52
+            },
+            "node": 8687,
+            "token": 14904,
+            "elapsed_ms": 0.01338,
+            "exclusive_ms": 0.00689,
+            "new_nodes": 7,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 349296,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 68
+            },
+            "node": 349296,
+            "token": 605131,
+            "elapsed_ms": 0.00768,
+            "exclusive_ms": 0.00768,
+            "new_nodes": 15,
+            "new_specializations": 0
+          }
+        ]
+      }
+    },
+    "proof": {
+      "compiler": "8aac974fdff190cd1a1aba2ddf7c38c360ae2ba233567a51669cb958a912edac",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "command": [
+        "/tmp/goose-relocation-directory/goosew-timeline",
+        "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+        "--stdlib",
+        "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+        "--target",
+        "wasm-direct",
+        "--wasm-memory64",
+        "--wasm-max-pages",
+        "65536",
+        "--library",
+        "--reachable-program",
+        "--expansion-node-limit",
+        "1000000",
+        "-O0",
+        "--jobs",
+        "8",
+        "--wasm-stats",
+        "/tmp/goose-relocation-directory/trace-1/timeline-phases.json",
+        "-o",
+        "/tmp/goose-relocation-directory/trace-1/timeline.wasm"
+      ]
+    }
+  },
+  {
+    "function_entries": 9802,
+    "pure_check_ms": 281.690948,
+    "recorded_exclusive_ms": 248.850891,
+    "checkpoints": {
+      "open": {
+        "function": {
+          "id": 1028193,
+          "name": "initOpen",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+          "line": 107
+        },
+        "node": 1028193,
+        "token": 1741352,
+        "elapsed_ms": 21.591223,
+        "exclusive_ms": 0.613717,
+        "new_nodes": 100206,
+        "new_specializations": 341
+      },
+      "complete": {
+        "function": {
+          "id": 1037136,
+          "name": "complete",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_completion.goose",
+          "line": 26
+        },
+        "node": 1037136,
+        "token": 1756741,
+        "elapsed_ms": 41.266118,
+        "exclusive_ms": 0.270337,
+        "new_nodes": 91122,
+        "new_specializations": 710
+      },
+      "prepare": {
+        "function": {
+          "id": 1028544,
+          "name": "prepare",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+          "line": 139
+        },
+        "node": 1028544,
+        "token": 1741957,
+        "elapsed_ms": 18.155593,
+        "exclusive_ms": 0.184659,
+        "new_nodes": 59049,
+        "new_specializations": 314
+      }
+    },
+    "windows": {
+      "before_launch": {
+        "elapsed_ms": 107.062882,
+        "body_entries": 4361,
+        "body_ms": 106.501417,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 323611,
+              "name": "check",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+              "line": 5026
+            },
+            "node": 323611,
+            "token": 561503,
+            "elapsed_ms": 68.531018,
+            "exclusive_ms": 0.09725,
+            "new_nodes": 179245,
+            "new_specializations": 948
+          },
+          {
+            "function": {
+              "id": 546908,
+              "name": "lower",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+              "line": 1054
+            },
+            "node": 546908,
+            "token": 941703,
+            "elapsed_ms": 17.828646,
+            "exclusive_ms": 0.02072,
+            "new_nodes": 48741,
+            "new_specializations": 189
+          },
+          {
+            "function": {
+              "id": 390019,
+              "name": "parse",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+              "line": 1406
+            },
+            "node": 390019,
+            "token": 674311,
+            "elapsed_ms": 4.792712,
+            "exclusive_ms": 0.00867,
+            "new_nodes": 5351,
+            "new_specializations": 36
+          },
+          {
+            "function": {
+              "id": 1057736,
+              "name": "frontendDiagnostic",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 49
+            },
+            "node": 1057736,
+            "token": 19797,
+            "elapsed_ms": 4.189046,
+            "exclusive_ms": 0.03188,
+            "new_nodes": 1395,
+            "new_specializations": 22
+          },
+          {
+            "function": {
+              "id": 139,
+              "name": "configureInferenceBudget",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+              "line": 39
+            },
+            "node": 139,
+            "token": 256,
+            "elapsed_ms": 3.294191,
+            "exclusive_ms": 0.198409,
+            "new_nodes": 4227,
+            "new_specializations": 1
+          },
+          {
+            "function": {
+              "id": 67545,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/symbols.goose",
+              "line": 51
+            },
+            "node": 67545,
+            "token": 125542,
+            "elapsed_ms": 1.996339,
+            "exclusive_ms": 0.02143,
+            "new_nodes": 196,
+            "new_specializations": 3
+          },
+          {
+            "function": {
+              "id": 11944,
+              "name": "checkDiagnostics",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 67
+            },
+            "node": 11944,
+            "token": 20618,
+            "elapsed_ms": 1.926289,
+            "exclusive_ms": 0.067199,
+            "new_nodes": 9440,
+            "new_specializations": 76
+          },
+          {
+            "function": {
+              "id": 363634,
+              "name": "read",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project.goose",
+              "line": 245
+            },
+            "node": 363634,
+            "token": 630376,
+            "elapsed_ms": 1.553471,
+            "exclusive_ms": 0.01748,
+            "new_nodes": 32,
+            "new_specializations": 0
+          }
+        ]
+      },
+      "launch_to_open": {
+        "elapsed_ms": 44.855098,
+        "body_entries": 1924,
+        "body_ms": 44.280552,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 660668,
+              "name": "compile",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/compile.goose",
+              "line": 22
+            },
+            "node": 660668,
+            "token": 1130891,
+            "elapsed_ms": 41.489717,
+            "exclusive_ms": 0.01074,
+            "new_nodes": 35049,
+            "new_specializations": 47
+          },
+          {
+            "function": {
+              "id": 1034313,
+              "name": "parseRequest",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_inputs.goose",
+              "line": 188
+            },
+            "node": 1034313,
+            "token": 1751650,
+            "elapsed_ms": 2.188997,
+            "exclusive_ms": 0.06911,
+            "new_nodes": 11208,
+            "new_specializations": 48
+          },
+          {
+            "function": {
+              "id": 1341827,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1341827,
+            "token": 1743220,
+            "elapsed_ms": 0.189259,
+            "exclusive_ms": 0.00909,
+            "new_nodes": 502,
+            "new_specializations": 9
+          },
+          {
+            "function": {
+              "id": 660628,
+              "name": "message",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/compile.goose",
+              "line": 16
+            },
+            "node": 660628,
+            "token": 1130809,
+            "elapsed_ms": 0.117889,
+            "exclusive_ms": 0.00373,
+            "new_nodes": 79,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1342368,
+              "name": "none",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 12
+            },
+            "node": 1342368,
+            "token": 24607,
+            "elapsed_ms": 0.09058,
+            "exclusive_ms": 0.07711,
+            "new_nodes": 628,
+            "new_specializations": 2
+          },
+          {
+            "function": {
+              "id": 1341212,
+              "name": "enumName",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 48
+            },
+            "node": 1341212,
+            "token": 19752,
+            "elapsed_ms": 0.08685,
+            "exclusive_ms": 0.08685,
+            "new_nodes": 501,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1026796,
+              "name": "readRequestFrame",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_frames.goose",
+              "line": 20
+            },
+            "node": 1026796,
+            "token": 1738667,
+            "elapsed_ms": 0.05062,
+            "exclusive_ms": 0.03734,
+            "new_nodes": 62,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 8552,
+              "name": "workerCount",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 48
+            },
+            "node": 8552,
+            "token": 14701,
+            "elapsed_ms": 0.0294,
+            "exclusive_ms": 0.00678,
+            "new_nodes": 21,
+            "new_specializations": 0
+          }
+        ]
+      },
+      "between_open_and_complete": {
+        "elapsed_ms": 0.260368,
+        "body_entries": 12,
+        "body_ms": 0.132648,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1455245,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1455245,
+            "token": 1743220,
+            "elapsed_ms": 0.07679,
+            "exclusive_ms": 0.01077,
+            "new_nodes": 295,
+            "new_specializations": 5
+          },
+          {
+            "function": {
+              "id": 1027690,
+              "name": "sourceViews",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 69
+            },
+            "node": 1027690,
+            "token": 1740409,
+            "elapsed_ms": 0.037509,
+            "exclusive_ms": 0.00383,
+            "new_nodes": 23,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1038029,
+              "name": "validateFollowing",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_loop.goose",
+              "line": 13
+            },
+            "node": 1038029,
+            "token": 1758296,
+            "elapsed_ms": 0.01062,
+            "exclusive_ms": 0.01062,
+            "new_nodes": 7,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1455206,
+              "name": "some",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 7
+            },
+            "node": 1455206,
+            "token": 24558,
+            "elapsed_ms": 0.007729,
+            "exclusive_ms": 0.005909,
+            "new_nodes": 21,
+            "new_specializations": 1
+          }
+        ]
+      },
+      "between_complete_and_prepare": {
+        "elapsed_ms": 0.442528,
+        "body_entries": 20,
+        "body_ms": 0.188138,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1029305,
+              "name": "operationFailure",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 176
+            },
+            "node": 1029305,
+            "token": 1743395,
+            "elapsed_ms": 0.073339,
+            "exclusive_ms": 0.00893,
+            "new_nodes": 399,
+            "new_specializations": 6
+          },
+          {
+            "function": {
+              "id": 1546764,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1546764,
+            "token": 1743220,
+            "elapsed_ms": 0.056889,
+            "exclusive_ms": 0.00848,
+            "new_nodes": 295,
+            "new_specializations": 5
+          },
+          {
+            "function": {
+              "id": 348326,
+              "name": "initProfile",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 31
+            },
+            "node": 348326,
+            "token": 603485,
+            "elapsed_ms": 0.03184,
+            "exclusive_ms": 0.03184,
+            "new_nodes": 185,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 349238,
+              "name": "initTrace",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 67
+            },
+            "node": 349238,
+            "token": 605040,
+            "elapsed_ms": 0.01341,
+            "exclusive_ms": 0.01341,
+            "new_nodes": 29,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1547350,
+              "name": "none",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 12
+            },
+            "node": 1547350,
+            "token": 24607,
+            "elapsed_ms": 0.00476,
+            "exclusive_ms": 0.00476,
+            "new_nodes": 11,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 348877,
+              "name": "install",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 47
+            },
+            "node": 348877,
+            "token": 604440,
+            "elapsed_ms": 0.00437,
+            "exclusive_ms": 0.00437,
+            "new_nodes": 3,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1547391,
+              "name": "some",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 7
+            },
+            "node": 1547391,
+            "token": 24558,
+            "elapsed_ms": 0.00353,
+            "exclusive_ms": 0.00256,
+            "new_nodes": 21,
+            "new_specializations": 1
+          }
+        ]
+      },
+      "after_prepare": {
+        "elapsed_ms": 15.217081,
+        "body_entries": 680,
+        "body_ms": 14.440506,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1620360,
+              "name": "process",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_cli.goose",
+              "line": 91
+            },
+            "node": 1620360,
+            "token": 1519037,
+            "elapsed_ms": 9.723473,
+            "exclusive_ms": 0.067979,
+            "new_nodes": 28920,
+            "new_specializations": 82
+          },
+          {
+            "function": {
+              "id": 1035392,
+              "name": "buildPrepared",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_build.goose",
+              "line": 69
+            },
+            "node": 1035392,
+            "token": 1753614,
+            "elapsed_ms": 3.47072,
+            "exclusive_ms": 0.284468,
+            "new_nodes": 12729,
+            "new_specializations": 87
+          },
+          {
+            "function": {
+              "id": 873373,
+              "name": "processProject",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_project.goose",
+              "line": 57
+            },
+            "node": 873373,
+            "token": 1476255,
+            "elapsed_ms": 0.950205,
+            "exclusive_ms": 0.08296,
+            "new_nodes": 3088,
+            "new_specializations": 22
+          },
+          {
+            "function": {
+              "id": 9129,
+              "name": "process",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 117
+            },
+            "node": 9129,
+            "token": 15674,
+            "elapsed_ms": 0.185328,
+            "exclusive_ms": 0.044439,
+            "new_nodes": 1075,
+            "new_specializations": 9
+          },
+          {
+            "function": {
+              "id": 879937,
+              "name": "completeFrom",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+              "line": 51
+            },
+            "node": 879937,
+            "token": 1488271,
+            "elapsed_ms": 0.06677,
+            "exclusive_ms": 0.0142,
+            "new_nodes": 28,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 8687,
+              "name": "parseCommand",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 52
+            },
+            "node": 8687,
+            "token": 14904,
+            "elapsed_ms": 0.01366,
+            "exclusive_ms": 0.00725,
+            "new_nodes": 7,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 348420,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 32
+            },
+            "node": 348420,
+            "token": 603640,
+            "elapsed_ms": 0.00976,
+            "exclusive_ms": 0.00976,
+            "new_nodes": 15,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 349296,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 68
+            },
+            "node": 349296,
+            "token": 605131,
+            "elapsed_ms": 0.00722,
+            "exclusive_ms": 0.00722,
+            "new_nodes": 15,
+            "new_specializations": 0
+          }
+        ]
+      }
+    },
+    "proof": {
+      "compiler": "8aac974fdff190cd1a1aba2ddf7c38c360ae2ba233567a51669cb958a912edac",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "command": [
+        "/tmp/goose-relocation-directory/goosew-timeline",
+        "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+        "--stdlib",
+        "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+        "--target",
+        "wasm-direct",
+        "--wasm-memory64",
+        "--wasm-max-pages",
+        "65536",
+        "--library",
+        "--reachable-program",
+        "--expansion-node-limit",
+        "1000000",
+        "-O0",
+        "--jobs",
+        "8",
+        "--wasm-stats",
+        "/tmp/goose-relocation-directory/trace-2/timeline-phases.json",
+        "-o",
+        "/tmp/goose-relocation-directory/trace-2/timeline.wasm"
+      ]
+    }
+  },
+  {
+    "function_entries": 9802,
+    "pure_check_ms": 276.173551,
+    "recorded_exclusive_ms": 240.232211,
+    "checkpoints": {
+      "open": {
+        "function": {
+          "id": 1028193,
+          "name": "initOpen",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+          "line": 107
+        },
+        "node": 1028193,
+        "token": 1741352,
+        "elapsed_ms": 19.466226,
+        "exclusive_ms": 0.679585,
+        "new_nodes": 100206,
+        "new_specializations": 341
+      },
+      "complete": {
+        "function": {
+          "id": 1037136,
+          "name": "complete",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_completion.goose",
+          "line": 26
+        },
+        "node": 1037136,
+        "token": 1756741,
+        "elapsed_ms": 40.414933,
+        "exclusive_ms": 0.285687,
+        "new_nodes": 91122,
+        "new_specializations": 710
+      },
+      "prepare": {
+        "function": {
+          "id": 1028544,
+          "name": "prepare",
+          "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+          "line": 139
+        },
+        "node": 1028544,
+        "token": 1741957,
+        "elapsed_ms": 16.558422,
+        "exclusive_ms": 0.174819,
+        "new_nodes": 59049,
+        "new_specializations": 314
+      }
+    },
+    "windows": {
+      "before_launch": {
+        "elapsed_ms": 104.969274,
+        "body_entries": 4361,
+        "body_ms": 104.469607,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 323611,
+              "name": "check",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+              "line": 5026
+            },
+            "node": 323611,
+            "token": 561503,
+            "elapsed_ms": 70.201989,
+            "exclusive_ms": 0.10185,
+            "new_nodes": 179245,
+            "new_specializations": 948
+          },
+          {
+            "function": {
+              "id": 546908,
+              "name": "lower",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/core_builder.goose",
+              "line": 1054
+            },
+            "node": 546908,
+            "token": 941703,
+            "elapsed_ms": 14.585935,
+            "exclusive_ms": 0.01433,
+            "new_nodes": 48741,
+            "new_specializations": 189
+          },
+          {
+            "function": {
+              "id": 390019,
+              "name": "parse",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/parser.goose",
+              "line": 1406
+            },
+            "node": 390019,
+            "token": 674311,
+            "elapsed_ms": 4.696892,
+            "exclusive_ms": 0.00727,
+            "new_nodes": 5351,
+            "new_specializations": 36
+          },
+          {
+            "function": {
+              "id": 139,
+              "name": "configureInferenceBudget",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+              "line": 39
+            },
+            "node": 139,
+            "token": 256,
+            "elapsed_ms": 4.007767,
+            "exclusive_ms": 0.212469,
+            "new_nodes": 4227,
+            "new_specializations": 1
+          },
+          {
+            "function": {
+              "id": 1057736,
+              "name": "frontendDiagnostic",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 49
+            },
+            "node": 1057736,
+            "token": 19797,
+            "elapsed_ms": 3.488679,
+            "exclusive_ms": 0.02955,
+            "new_nodes": 1395,
+            "new_specializations": 22
+          },
+          {
+            "function": {
+              "id": 11944,
+              "name": "checkDiagnostics",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 67
+            },
+            "node": 11944,
+            "token": 20618,
+            "elapsed_ms": 1.965689,
+            "exclusive_ms": 0.111629,
+            "new_nodes": 9440,
+            "new_specializations": 76
+          },
+          {
+            "function": {
+              "id": 67545,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/parse/symbols.goose",
+              "line": 51
+            },
+            "node": 67545,
+            "token": 125542,
+            "elapsed_ms": 1.914429,
+            "exclusive_ms": 0.02291,
+            "new_nodes": 196,
+            "new_specializations": 3
+          },
+          {
+            "function": {
+              "id": 363634,
+              "name": "read",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/project.goose",
+              "line": 245
+            },
+            "node": 363634,
+            "token": 630376,
+            "elapsed_ms": 1.426452,
+            "exclusive_ms": 0.01789,
+            "new_nodes": 32,
+            "new_specializations": 0
+          }
+        ]
+      },
+      "launch_to_open": {
+        "elapsed_ms": 43.099177,
+        "body_entries": 1924,
+        "body_ms": 42.562309,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 660668,
+              "name": "compile",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/compile.goose",
+              "line": 22
+            },
+            "node": 660668,
+            "token": 1130891,
+            "elapsed_ms": 39.925126,
+            "exclusive_ms": 0.00782,
+            "new_nodes": 35049,
+            "new_specializations": 47
+          },
+          {
+            "function": {
+              "id": 1034313,
+              "name": "parseRequest",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_inputs.goose",
+              "line": 188
+            },
+            "node": 1034313,
+            "token": 1751650,
+            "elapsed_ms": 2.129977,
+            "exclusive_ms": 0.06596,
+            "new_nodes": 11208,
+            "new_specializations": 48
+          },
+          {
+            "function": {
+              "id": 1341827,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1341827,
+            "token": 1743220,
+            "elapsed_ms": 0.183649,
+            "exclusive_ms": 0.00837,
+            "new_nodes": 502,
+            "new_specializations": 9
+          },
+          {
+            "function": {
+              "id": 1342368,
+              "name": "none",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 12
+            },
+            "node": 1342368,
+            "token": 24607,
+            "elapsed_ms": 0.097469,
+            "exclusive_ms": 0.082739,
+            "new_nodes": 628,
+            "new_specializations": 2
+          },
+          {
+            "function": {
+              "id": 1341212,
+              "name": "enumName",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_diagnostics.goose",
+              "line": 48
+            },
+            "node": 1341212,
+            "token": 19752,
+            "elapsed_ms": 0.071659,
+            "exclusive_ms": 0.071659,
+            "new_nodes": 501,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1026796,
+              "name": "readRequestFrame",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_frames.goose",
+              "line": 20
+            },
+            "node": 1026796,
+            "token": 1738667,
+            "elapsed_ms": 0.05286,
+            "exclusive_ms": 0.03713,
+            "new_nodes": 62,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 660628,
+              "name": "message",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/compile.goose",
+              "line": 16
+            },
+            "node": 660628,
+            "token": 1130809,
+            "elapsed_ms": 0.03715,
+            "exclusive_ms": 0.0031,
+            "new_nodes": 79,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 8552,
+              "name": "workerCount",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 48
+            },
+            "node": 8552,
+            "token": 14701,
+            "elapsed_ms": 0.028169,
+            "exclusive_ms": 0.00664,
+            "new_nodes": 21,
+            "new_specializations": 0
+          }
+        ]
+      },
+      "between_open_and_complete": {
+        "elapsed_ms": 0.222609,
+        "body_entries": 12,
+        "body_ms": 0.116649,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1455245,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1455245,
+            "token": 1743220,
+            "elapsed_ms": 0.06676,
+            "exclusive_ms": 0.00859,
+            "new_nodes": 295,
+            "new_specializations": 5
+          },
+          {
+            "function": {
+              "id": 1027690,
+              "name": "sourceViews",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 69
+            },
+            "node": 1027690,
+            "token": 1740409,
+            "elapsed_ms": 0.03343,
+            "exclusive_ms": 0.00338,
+            "new_nodes": 23,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1038029,
+              "name": "validateFollowing",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_loop.goose",
+              "line": 13
+            },
+            "node": 1038029,
+            "token": 1758296,
+            "elapsed_ms": 0.009899,
+            "exclusive_ms": 0.009899,
+            "new_nodes": 7,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1455206,
+              "name": "some",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 7
+            },
+            "node": 1455206,
+            "token": 24558,
+            "elapsed_ms": 0.00656,
+            "exclusive_ms": 0.00553,
+            "new_nodes": 21,
+            "new_specializations": 1
+          }
+        ]
+      },
+      "between_complete_and_prepare": {
+        "elapsed_ms": 0.427158,
+        "body_entries": 20,
+        "body_ms": 0.191929,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1029305,
+              "name": "operationFailure",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 176
+            },
+            "node": 1029305,
+            "token": 1743395,
+            "elapsed_ms": 0.07593,
+            "exclusive_ms": 0.00837,
+            "new_nodes": 399,
+            "new_specializations": 6
+          },
+          {
+            "function": {
+              "id": 1546764,
+              "name": "reply",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server.goose",
+              "line": 173
+            },
+            "node": 1546764,
+            "token": 1743220,
+            "elapsed_ms": 0.05721,
+            "exclusive_ms": 0.00779,
+            "new_nodes": 295,
+            "new_specializations": 5
+          },
+          {
+            "function": {
+              "id": 348326,
+              "name": "initProfile",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 31
+            },
+            "node": 348326,
+            "token": 603485,
+            "elapsed_ms": 0.03241,
+            "exclusive_ms": 0.03241,
+            "new_nodes": 185,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 349238,
+              "name": "initTrace",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 67
+            },
+            "node": 349238,
+            "token": 605040,
+            "elapsed_ms": 0.01377,
+            "exclusive_ms": 0.01377,
+            "new_nodes": 29,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 348877,
+              "name": "install",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 47
+            },
+            "node": 348877,
+            "token": 604440,
+            "elapsed_ms": 0.004759,
+            "exclusive_ms": 0.004759,
+            "new_nodes": 3,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1547350,
+              "name": "none",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 12
+            },
+            "node": 1547350,
+            "token": 24607,
+            "elapsed_ms": 0.00423,
+            "exclusive_ms": 0.00423,
+            "new_nodes": 11,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 1547391,
+              "name": "some",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/support/option.goose",
+              "line": 7
+            },
+            "node": 1547391,
+            "token": 24558,
+            "elapsed_ms": 0.00362,
+            "exclusive_ms": 0.0026,
+            "new_nodes": 21,
+            "new_specializations": 1
+          }
+        ]
+      },
+      "after_prepare": {
+        "elapsed_ms": 15.074412,
+        "body_entries": 680,
+        "body_ms": 14.299747,
+        "largest_disjoint_subtrees": [
+          {
+            "function": {
+              "id": 1620360,
+              "name": "process",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_cli.goose",
+              "line": 91
+            },
+            "node": 1620360,
+            "token": 1519037,
+            "elapsed_ms": 9.378296,
+            "exclusive_ms": 0.06928,
+            "new_nodes": 28920,
+            "new_specializations": 82
+          },
+          {
+            "function": {
+              "id": 1035392,
+              "name": "buildPrepared",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/zig_project_server_build.goose",
+              "line": 69
+            },
+            "node": 1035392,
+            "token": 1753614,
+            "elapsed_ms": 3.674779,
+            "exclusive_ms": 0.281589,
+            "new_nodes": 12729,
+            "new_specializations": 87
+          },
+          {
+            "function": {
+              "id": 873373,
+              "name": "processProject",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli_project.goose",
+              "line": 57
+            },
+            "node": 873373,
+            "token": 1476255,
+            "elapsed_ms": 0.955035,
+            "exclusive_ms": 0.08211,
+            "new_nodes": 3088,
+            "new_specializations": 22
+          },
+          {
+            "function": {
+              "id": 9129,
+              "name": "process",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 117
+            },
+            "node": 9129,
+            "token": 15674,
+            "elapsed_ms": 0.183088,
+            "exclusive_ms": 0.041189,
+            "new_nodes": 1075,
+            "new_specializations": 9
+          },
+          {
+            "function": {
+              "id": 879937,
+              "name": "completeFrom",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/retained_project.goose",
+              "line": 51
+            },
+            "node": 879937,
+            "token": 1488271,
+            "elapsed_ms": 0.06429,
+            "exclusive_ms": 0.01313,
+            "new_nodes": 28,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 8687,
+              "name": "parseCommand",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/driver/cli.goose",
+              "line": 52
+            },
+            "node": 8687,
+            "token": 14904,
+            "elapsed_ms": 0.01364,
+            "exclusive_ms": 0.00786,
+            "new_nodes": 7,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 348420,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 32
+            },
+            "node": 348420,
+            "token": 603640,
+            "elapsed_ms": 0.01044,
+            "exclusive_ms": 0.01044,
+            "new_nodes": 15,
+            "new_specializations": 0
+          },
+          {
+            "function": {
+              "id": 349296,
+              "name": "deinit",
+              "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/phase_profile.goose",
+              "line": 68
+            },
+            "node": 349296,
+            "token": 605131,
+            "elapsed_ms": 0.007539,
+            "exclusive_ms": 0.007539,
+            "new_nodes": 15,
+            "new_specializations": 0
+          }
+        ]
+      }
+    },
+    "proof": {
+      "compiler": "8aac974fdff190cd1a1aba2ddf7c38c360ae2ba233567a51669cb958a912edac",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "command": [
+        "/tmp/goose-relocation-directory/goosew-timeline",
+        "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+        "--stdlib",
+        "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+        "--target",
+        "wasm-direct",
+        "--wasm-memory64",
+        "--wasm-max-pages",
+        "65536",
+        "--library",
+        "--reachable-program",
+        "--expansion-node-limit",
+        "1000000",
+        "-O0",
+        "--jobs",
+        "8",
+        "--wasm-stats",
+        "/tmp/goose-relocation-directory/trace-3/timeline-phases.json",
+        "-o",
+        "/tmp/goose-relocation-directory/trace-3/timeline.wasm"
+      ]
+    }
+  }
+]

@@ -1,0 +1,1053 @@
+{
+  "runs": 75,
+  "paths": {
+    "ordinary": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {},
+      "5": {},
+      "6": {},
+      "7": {},
+      "8": {},
+      "9": {},
+      "10": {},
+      "11": {},
+      "12": {},
+      "13": {},
+      "14": {},
+      "15": {},
+      "16": {},
+      "17": {},
+      "18": {},
+      "19": {},
+      "20": {},
+      "21": {},
+      "22": {},
+      "23": {},
+      "24": {}
+    },
+    "install-replay-scratch-keyed-scopes-stable": {
+      "0": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "1": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "2": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "3": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "4": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "5": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "6": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "7": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "8": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "9": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "10": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "11": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "12": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "13": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "14": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "15": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "16": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "17": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "18": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "19": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "20": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "21": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "22": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "23": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "24": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      }
+    },
+    "install-replay-scratch-keyed-scopes-stable-directory-worker": {
+      "0": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "1": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "2": {
+        "copied_pages": 15686,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "3": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ]
+        ]
+      },
+      "4": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "5": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "6": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ]
+        ]
+      },
+      "7": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ]
+        ]
+      },
+      "8": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "9": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "10": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "11": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "12": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "13": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "14": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "15": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "16": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ]
+        ]
+      },
+      "17": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "18": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "19": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "20": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "21": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "22": {
+        "copied_pages": 15686,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "23": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "24": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      }
+    }
+  },
+  "ordinary": {
+    "medians_ms": {
+      "cpu_pressure": 6.543,
+      "wall": 1513.410577
+    },
+    "paired_ms": {
+      "install-replay-scratch-keyed-scopes-stable": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": -1.12,
+          "wins": 17,
+          "interval_ms": [
+            -3.45,
+            0.478
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 5.338009,
+          "wins": 11,
+          "interval_ms": [
+            -51.083713,
+            33.520744
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed-scopes-stable": {
+    "medians_ms": {
+      "complete_body": 59.417304,
+      "complete_encoding": 5.342329,
+      "complete_ready": 3.260591,
+      "cpu_pressure": 8.216,
+      "encoding": 19.154389,
+      "first_join": 9.591384,
+      "map_and_packet_ready": 12.192569,
+      "node_maps": 9.007127,
+      "node_write": 10.752728,
+      "open_body": 39.009292,
+      "open_encoding": 5.948925,
+      "open_ready": -3.793078,
+      "prepare_body": 60.04235,
+      "prepare_encoding": 7.426187,
+      "prepare_ready": -8.165682,
+      "snapshot_setup": 8.676789,
+      "through_final_join": 105.430636,
+      "through_first_join": 75.911038,
+      "wall": 1497.520046
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 1.12,
+          "wins": 8,
+          "interval_ms": [
+            -0.478,
+            3.45
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": -5.338009,
+          "wins": 14,
+          "interval_ms": [
+            -33.520744,
+            51.083713
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed-scopes-stable-directory-worker": {
+    "medians_ms": {
+      "complete_body": 60.290988,
+      "complete_encoding": 6.077445,
+      "complete_ready": 2.923973,
+      "cpu_pressure": 8.963,
+      "directory": 1.392482,
+      "encoding": 19.358548,
+      "first_join": 9.296666,
+      "map_and_packet_ready": 11.579193,
+      "node_maps": 8.423301,
+      "node_write": 10.576919,
+      "open_body": 40.115756,
+      "open_encoding": 5.847126,
+      "open_ready": -2.400326,
+      "prepare_body": 60.321529,
+      "prepare_encoding": 7.429937,
+      "prepare_ready": -8.799489,
+      "snapshot_setup": 8.62883,
+      "through_final_join": 105.607924,
+      "through_first_join": 75.766008,
+      "wall": 1505.505663
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": 1.816,
+          "wins": 9,
+          "interval_ms": [
+            -0.521,
+            6.498
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": 6.332313,
+          "wins": 11,
+          "interval_ms": [
+            -24.064399,
+            36.681336
+          ]
+        }
+      },
+      "install-replay-scratch-keyed-scopes-stable": {
+        "complete_body": {
+          "count": 25,
+          "median_ms": 0.322138,
+          "wins": 12,
+          "interval_ms": [
+            -1.953529,
+            2.247277
+          ]
+        },
+        "complete_encoding": {
+          "count": 25,
+          "median_ms": 0.698936,
+          "wins": 5,
+          "interval_ms": [
+            0.220269,
+            0.892055
+          ]
+        },
+        "complete_ready": {
+          "count": 25,
+          "median_ms": 0.944664,
+          "wins": 9,
+          "interval_ms": [
+            -0.625156,
+            3.46649
+          ]
+        },
+        "cpu_pressure": {
+          "count": 25,
+          "median_ms": -0.107,
+          "wins": 15,
+          "interval_ms": [
+            -2.123,
+            1.029
+          ]
+        },
+        "encoding": {
+          "count": 25,
+          "median_ms": 0.900406,
+          "wins": 10,
+          "interval_ms": [
+            -0.376467,
+            1.370463
+          ]
+        },
+        "first_join": {
+          "count": 25,
+          "median_ms": -0.199259,
+          "wins": 16,
+          "interval_ms": [
+            -0.800506,
+            0.244819
+          ]
+        },
+        "map_and_packet_ready": {
+          "count": 25,
+          "median_ms": 0.571447,
+          "wins": 10,
+          "interval_ms": [
+            -2.080947,
+            2.152198
+          ]
+        },
+        "node_maps": {
+          "count": 25,
+          "median_ms": -0.598886,
+          "wins": 21,
+          "interval_ms": [
+            -0.716506,
+            -0.388569
+          ]
+        },
+        "node_write": {
+          "count": 25,
+          "median_ms": 0.049631,
+          "wins": 11,
+          "interval_ms": [
+            -0.379498,
+            0.370027
+          ]
+        },
+        "open_body": {
+          "count": 25,
+          "median_ms": 0.00123,
+          "wins": 12,
+          "interval_ms": [
+            -0.350328,
+            1.590602
+          ]
+        },
+        "open_encoding": {
+          "count": 25,
+          "median_ms": 0.044889,
+          "wins": 11,
+          "interval_ms": [
+            -0.245668,
+            0.390458
+          ]
+        },
+        "open_ready": {
+          "count": 25,
+          "median_ms": 0.863415,
+          "wins": 12,
+          "interval_ms": [
+            -1.454241,
+            2.775784
+          ]
+        },
+        "prepare_body": {
+          "count": 25,
+          "median_ms": -0.184359,
+          "wins": 14,
+          "interval_ms": [
+            -2.071778,
+            1.68376
+          ]
+        },
+        "prepare_encoding": {
+          "count": 25,
+          "median_ms": 0.04836,
+          "wins": 11,
+          "interval_ms": [
+            -0.237309,
+            0.383188
+          ]
+        },
+        "prepare_ready": {
+          "count": 25,
+          "median_ms": -0.689226,
+          "wins": 13,
+          "interval_ms": [
+            -1.777259,
+            1.705
+          ]
+        },
+        "snapshot_setup": {
+          "count": 25,
+          "median_ms": 0.081439,
+          "wins": 10,
+          "interval_ms": [
+            -0.513647,
+            0.519308
+          ]
+        },
+        "through_final_join": {
+          "count": 25,
+          "median_ms": -0.725416,
+          "wins": 15,
+          "interval_ms": [
+            -2.965253,
+            2.962833
+          ]
+        },
+        "through_first_join": {
+          "count": 25,
+          "median_ms": 1.186293,
+          "wins": 11,
+          "interval_ms": [
+            -2.528775,
+            1.997968
+          ]
+        },
+        "wall": {
+          "count": 25,
+          "median_ms": -0.730206,
+          "wins": 13,
+          "interval_ms": [
+            -32.114432,
+            28.504614
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1168 @@
+{
+  "runs": 36,
+  "paths": {
+    "ordinary": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {},
+      "5": {},
+      "6": {},
+      "7": {},
+      "8": {}
+    },
+    "install-replay-scratch-keyed-scopes-stable": {
+      "0": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "1": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "2": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "3": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "4": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "5": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "6": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "7": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      },
+      "8": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": []
+      }
+    },
+    "install-replay-scratch-keyed-scopes-stable-directory-worker": {
+      "0": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "1": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "2": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "3": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "4": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "5": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "6": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "7": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "8": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      }
+    },
+    "install-replay-scratch-keyed-scopes-stable-directory-coordinator": {
+      "0": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "1": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "2": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44589,
+            9208,
+            16031,
+            6408
+          ]
+        ]
+      },
+      "3": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "4": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "5": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "6": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "7": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      },
+      "8": {
+        "copied_pages": 15106,
+        "stable_scopes": 3,
+        "directories": [
+          [
+            48307,
+            8703,
+            19495,
+            5695
+          ],
+          [
+            52812,
+            10570,
+            19630,
+            7446
+          ],
+          [
+            44031,
+            9156,
+            15936,
+            6275
+          ]
+        ]
+      }
+    }
+  },
+  "ordinary": {
+    "medians_ms": {
+      "cpu_pressure": 6.392,
+      "lifetime": 1149.639303,
+      "pure_check": 260.80556,
+      "wall": 1533.547427
+    },
+    "paired_ms": {
+      "install-replay-scratch-keyed-scopes-stable": {
+        "cpu_pressure": {
+          "count": 9,
+          "median_ms": -2.54,
+          "wins": 7,
+          "interval_ms": [
+            -7.113,
+            1.435
+          ]
+        },
+        "lifetime": {
+          "count": 9,
+          "median_ms": -19.089889,
+          "wins": 6,
+          "interval_ms": [
+            -90.325567,
+            32.6837
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": 10.26105,
+          "wins": 2,
+          "interval_ms": [
+            -5.408158,
+            11.99232
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": -34.608139,
+          "wins": 6,
+          "interval_ms": [
+            -80.488423,
+            56.83993
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed-scopes-stable": {
+    "medians_ms": {
+      "complete_body": 61.035117,
+      "complete_encoding": 5.715457,
+      "complete_ready": 1.002104,
+      "cpu_pressure": 8.829,
+      "encoding": 19.828077,
+      "first_join": 10.269361,
+      "joins": 31.560486,
+      "lifetime": 1187.873118,
+      "map_and_packet_ready": 11.359185,
+      "node_maps": 9.493165,
+      "node_write": 11.329055,
+      "open_body": 40.965852,
+      "open_encoding": 6.290644,
+      "open_ready": -3.304381,
+      "prepare_body": 61.263526,
+      "prepare_encoding": 7.681166,
+      "prepare_ready": -8.196612,
+      "pure_check": 249.04903,
+      "scope_on_coordinator": 1.69869,
+      "snapshot_setup": 8.67068,
+      "through_final_join": 105.651049,
+      "through_first_join": 76.884875,
+      "wall": 1568.002978
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 9,
+          "median_ms": 2.54,
+          "wins": 2,
+          "interval_ms": [
+            -1.435,
+            7.113
+          ]
+        },
+        "lifetime": {
+          "count": 9,
+          "median_ms": 19.089889,
+          "wins": 3,
+          "interval_ms": [
+            -32.6837,
+            90.325567
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": -10.26105,
+          "wins": 7,
+          "interval_ms": [
+            -11.99232,
+            5.408158
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": 34.608139,
+          "wins": 3,
+          "interval_ms": [
+            -56.83993,
+            80.488423
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed-scopes-stable-directory-worker": {
+    "medians_ms": {
+      "complete_body": 59.259077,
+      "complete_encoding": 6.229094,
+      "complete_ready": 1.418172,
+      "cpu_pressure": 8.172,
+      "directory": 1.450532,
+      "encoding": 20.77328,
+      "first_join": 10.212871,
+      "joins": 31.512319,
+      "lifetime": 1187.384497,
+      "map_and_packet_ready": 10.134002,
+      "node_maps": 8.71583,
+      "node_write": 11.045055,
+      "open_body": 40.366537,
+      "open_encoding": 6.428743,
+      "open_ready": -1.83335,
+      "prepare_body": 60.686398,
+      "prepare_encoding": 7.803415,
+      "prepare_ready": -8.61514,
+      "pure_check": 257.870447,
+      "scope_on_coordinator": 1.78897,
+      "snapshot_setup": 8.59931,
+      "through_final_join": 106.969202,
+      "through_first_join": 77.979218,
+      "wall": 1570.57332
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 9,
+          "median_ms": -0.432,
+          "wins": 5,
+          "interval_ms": [
+            -3.484,
+            5.987
+          ]
+        },
+        "lifetime": {
+          "count": 9,
+          "median_ms": 2.999863,
+          "wins": 4,
+          "interval_ms": [
+            -22.854748,
+            59.284746
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": -2.435385,
+          "wins": 6,
+          "interval_ms": [
+            -15.616459,
+            9.499416
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": 12.553629,
+          "wins": 4,
+          "interval_ms": [
+            -64.857485,
+            65.349531
+          ]
+        }
+      },
+      "install-replay-scratch-keyed-scopes-stable": {
+        "complete_body": {
+          "count": 9,
+          "median_ms": -1.151943,
+          "wins": 7,
+          "interval_ms": [
+            -2.602645,
+            1.877899
+          ]
+        },
+        "complete_encoding": {
+          "count": 9,
+          "median_ms": 0.579417,
+          "wins": 3,
+          "interval_ms": [
+            -0.298289,
+            1.452952
+          ]
+        },
+        "complete_ready": {
+          "count": 9,
+          "median_ms": 1.215262,
+          "wins": 4,
+          "interval_ms": [
+            -3.27977,
+            2.547824
+          ]
+        },
+        "cpu_pressure": {
+          "count": 9,
+          "median_ms": -0.59,
+          "wins": 6,
+          "interval_ms": [
+            -7.908,
+            2.818
+          ]
+        },
+        "encoding": {
+          "count": 9,
+          "median_ms": 1.059714,
+          "wins": 2,
+          "interval_ms": [
+            -0.132609,
+            2.790363
+          ]
+        },
+        "first_join": {
+          "count": 9,
+          "median_ms": -0.604976,
+          "wins": 5,
+          "interval_ms": [
+            -1.650511,
+            0.834706
+          ]
+        },
+        "joins": {
+          "count": 9,
+          "median_ms": 0.57291,
+          "wins": 3,
+          "interval_ms": [
+            -3.614127,
+            2.472916
+          ]
+        },
+        "lifetime": {
+          "count": 9,
+          "median_ms": -7.465085,
+          "wins": 5,
+          "interval_ms": [
+            -34.093333,
+            16.260896
+          ]
+        },
+        "map_and_packet_ready": {
+          "count": 9,
+          "median_ms": -1.187534,
+          "wins": 5,
+          "interval_ms": [
+            -4.124806,
+            1.66909
+          ]
+        },
+        "node_maps": {
+          "count": 9,
+          "median_ms": -0.553688,
+          "wins": 9,
+          "interval_ms": [
+            -2.348307,
+            -0.18543
+          ]
+        },
+        "node_write": {
+          "count": 9,
+          "median_ms": 0.218079,
+          "wins": 3,
+          "interval_ms": [
+            -1.449363,
+            1.413443
+          ]
+        },
+        "open_body": {
+          "count": 9,
+          "median_ms": -1.354902,
+          "wins": 5,
+          "interval_ms": [
+            -3.36395,
+            4.451385
+          ]
+        },
+        "open_encoding": {
+          "count": 9,
+          "median_ms": 0.255669,
+          "wins": 2,
+          "interval_ms": [
+            -0.17096,
+            0.591966
+          ]
+        },
+        "open_ready": {
+          "count": 9,
+          "median_ms": 0.446767,
+          "wins": 4,
+          "interval_ms": [
+            -4.401475,
+            3.417371
+          ]
+        },
+        "prepare_body": {
+          "count": 9,
+          "median_ms": -1.059604,
+          "wins": 7,
+          "interval_ms": [
+            -2.00956,
+            3.54041
+          ]
+        },
+        "prepare_encoding": {
+          "count": 9,
+          "median_ms": 0.232529,
+          "wins": 2,
+          "interval_ms": [
+            -0.277718,
+            0.618316
+          ]
+        },
+        "prepare_ready": {
+          "count": 9,
+          "median_ms": 0.637416,
+          "wins": 4,
+          "interval_ms": [
+            -2.521875,
+            3.202001
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": -1.642311,
+          "wins": 5,
+          "interval_ms": [
+            -10.834466,
+            20.642109
+          ]
+        },
+        "scope_on_coordinator": {
+          "count": 9,
+          "median_ms": 0.06031,
+          "wins": 4,
+          "interval_ms": [
+            -0.139808,
+            0.149838
+          ]
+        },
+        "snapshot_setup": {
+          "count": 9,
+          "median_ms": 0.034541,
+          "wins": 3,
+          "interval_ms": [
+            -0.711546,
+            0.311589
+          ]
+        },
+        "through_final_join": {
+          "count": 9,
+          "median_ms": -0.947005,
+          "wins": 5,
+          "interval_ms": [
+            -7.804754,
+            8.335542
+          ]
+        },
+        "through_first_join": {
+          "count": 9,
+          "median_ms": -0.758355,
+          "wins": 5,
+          "interval_ms": [
+            -4.272166,
+            4.428665
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": 9.238916,
+          "wins": 4,
+          "interval_ms": [
+            -54.228717,
+            17.936698
+          ]
+        }
+      }
+    }
+  },
+  "install-replay-scratch-keyed-scopes-stable-directory-coordinator": {
+    "medians_ms": {
+      "complete_body": 58.715841,
+      "complete_encoding": 5.414608,
+      "complete_ready": -0.453447,
+      "cpu_pressure": 7.127,
+      "directory": 1.516971,
+      "encoding": 18.985381,
+      "first_join": 11.443184,
+      "joins": 33.385024,
+      "lifetime": 1167.030866,
+      "map_and_packet_ready": 10.042532,
+      "node_maps": 9.773133,
+      "node_write": 11.334154,
+      "open_body": 38.483697,
+      "open_encoding": 5.855136,
+      "open_ready": -4.716813,
+      "prepare_body": 59.284226,
+      "prepare_encoding": 7.738866,
+      "prepare_ready": -10.629868,
+      "pure_check": 255.127284,
+      "scope_on_coordinator": 1.70233,
+      "snapshot_setup": 8.6424,
+      "through_final_join": 109.260288,
+      "through_first_join": 78.691275,
+      "wall": 1557.966574
+    },
+    "paired_ms": {
+      "ordinary": {
+        "cpu_pressure": {
+          "count": 9,
+          "median_ms": -0.538,
+          "wins": 6,
+          "interval_ms": [
+            -2.618,
+            3.407
+          ]
+        },
+        "lifetime": {
+          "count": 9,
+          "median_ms": -2.658645,
+          "wins": 5,
+          "interval_ms": [
+            -14.308057,
+            40.699573
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": -5.478028,
+          "wins": 6,
+          "interval_ms": [
+            -11.019555,
+            9.267407
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": -13.80379,
+          "wins": 5,
+          "interval_ms": [
+            -31.428178,
+            38.774436
+          ]
+        }
+      },
+      "install-replay-scratch-keyed-scopes-stable": {
+        "complete_body": {
+          "count": 9,
+          "median_ms": -1.750229,
+          "wins": 7,
+          "interval_ms": [
+            -3.917936,
+            3.772729
+          ]
+        },
+        "complete_encoding": {
+          "count": 9,
+          "median_ms": -0.03222,
+          "wins": 5,
+          "interval_ms": [
+            -0.735506,
+            0.754726
+          ]
+        },
+        "complete_ready": {
+          "count": 9,
+          "median_ms": -0.911864,
+          "wins": 5,
+          "interval_ms": [
+            -9.130946,
+            4.148266
+          ]
+        },
+        "cpu_pressure": {
+          "count": 9,
+          "median_ms": -1.586,
+          "wins": 6,
+          "interval_ms": [
+            -4.345,
+            0.897
+          ]
+        },
+        "encoding": {
+          "count": 9,
+          "median_ms": 0.268128,
+          "wins": 4,
+          "interval_ms": [
+            -1.359094,
+            1.977228
+          ]
+        },
+        "first_join": {
+          "count": 9,
+          "median_ms": 0.597487,
+          "wins": 2,
+          "interval_ms": [
+            -0.095659,
+            2.312936
+          ]
+        },
+        "joins": {
+          "count": 9,
+          "median_ms": 1.374663,
+          "wins": 2,
+          "interval_ms": [
+            -0.006929,
+            4.172786
+          ]
+        },
+        "lifetime": {
+          "count": 9,
+          "median_ms": -13.821192,
+          "wins": 5,
+          "interval_ms": [
+            -98.194421,
+            32.006995
+          ]
+        },
+        "map_and_packet_ready": {
+          "count": 9,
+          "median_ms": -0.640146,
+          "wins": 5,
+          "interval_ms": [
+            -3.887466,
+            4.067505
+          ]
+        },
+        "node_maps": {
+          "count": 9,
+          "median_ms": 0.549367,
+          "wins": 3,
+          "interval_ms": [
+            -0.830496,
+            2.109328
+          ]
+        },
+        "node_write": {
+          "count": 9,
+          "median_ms": 0.406819,
+          "wins": 3,
+          "interval_ms": [
+            -0.749786,
+            1.325692
+          ]
+        },
+        "open_body": {
+          "count": 9,
+          "median_ms": -1.358792,
+          "wins": 6,
+          "interval_ms": [
+            -3.41037,
+            0.631296
+          ]
+        },
+        "open_encoding": {
+          "count": 9,
+          "median_ms": -0.315118,
+          "wins": 6,
+          "interval_ms": [
+            -0.631937,
+            0.110549
+          ]
+        },
+        "open_ready": {
+          "count": 9,
+          "median_ms": -0.542917,
+          "wins": 5,
+          "interval_ms": [
+            -7.719166,
+            2.870573
+          ]
+        },
+        "prepare_body": {
+          "count": 9,
+          "median_ms": -1.427581,
+          "wins": 6,
+          "interval_ms": [
+            -3.036143,
+            2.716944
+          ]
+        },
+        "prepare_encoding": {
+          "count": 9,
+          "median_ms": -0.016739,
+          "wins": 5,
+          "interval_ms": [
+            -1.240954,
+            1.364133
+          ]
+        },
+        "prepare_ready": {
+          "count": 9,
+          "median_ms": -1.405962,
+          "wins": 9,
+          "interval_ms": [
+            -4.400985,
+            -0.760536
+          ]
+        },
+        "pure_check": {
+          "count": 9,
+          "median_ms": 1.720171,
+          "wins": 2,
+          "interval_ms": [
+            -8.939939,
+            15.783968
+          ]
+        },
+        "scope_on_coordinator": {
+          "count": 9,
+          "median_ms": 0.002711,
+          "wins": 4,
+          "interval_ms": [
+            -0.156537,
+            0.10821
+          ]
+        },
+        "snapshot_setup": {
+          "count": 9,
+          "median_ms": -0.109289,
+          "wins": 7,
+          "interval_ms": [
+            -0.553647,
+            0.10277
+          ]
+        },
+        "through_final_join": {
+          "count": 9,
+          "median_ms": 4.097706,
+          "wins": 3,
+          "interval_ms": [
+            -3.883876,
+            5.868316
+          ]
+        },
+        "through_first_join": {
+          "count": 9,
+          "median_ms": 1.224722,
+          "wins": 3,
+          "interval_ms": [
+            -2.867023,
+            4.380284
+          ]
+        },
+        "wall": {
+          "count": 9,
+          "median_ms": -17.835236,
+          "wins": 5,
+          "interval_ms": [
+            -105.816916,
+            32.906218
+          ]
+        }
+      }
+    }
+  }
+}
