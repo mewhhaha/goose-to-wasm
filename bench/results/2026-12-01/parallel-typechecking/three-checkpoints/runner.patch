@@ -1,0 +1,84 @@
+--- receipt-measure.py
++++ three-measure.py
+@@ -39,6 +39,9 @@
+ p.add_argument('--prefix-trace', action='store_true')
+ p.add_argument('--live-prepare-inputs', action='store_true')
+ p.add_argument('--compare-live-inputs', action='store_true')
++p.add_argument('--three-checkpoints', action='store_true')
++p.add_argument('--three-audit-prepare', action='store_true')
++p.add_argument('--compare-three', action='store_true')
+ p.add_argument('--deferred-prepare-prefix', action='store_true')
+ p.add_argument('--continue-prepare', action='store_true')
+ p.add_argument('--continued-delta', action='store_true')
+@@ -254,7 +257,9 @@
+         name = name.removesuffix('-overlap')
+         delta = args.continued_delta or name.endswith('-delta')
+         name = name.removesuffix('-delta')
+-        deferred_inputs = args.deferred_prepare_prefix or name.endswith('-deferred')
++        triple = args.three_checkpoints or name.endswith('-triple')
++        name = name.removesuffix('-triple')
++        deferred_inputs = triple or args.deferred_prepare_prefix or name.endswith('-deferred')
+         live_inputs = args.live_prepare_inputs or deferred_inputs or name.endswith('-receipt')
+         name = name.removesuffix('-deferred').removesuffix('-receipt')
+         alternate = name.endswith('-alternate')
+@@ -433,6 +438,12 @@
+             if args.prepare_copy_root:
+                 assert args.prepare_body_roots
+                 e['GOOSE_NATIVE_PREPARE_COPY_ROOT'] = '1'
++            if triple:
++                e['GOOSE_NATIVE_THREE_CHECKPOINTS'] = '1'
++                if args.three_audit_prepare:
++                    assert args.only == 'install'
++                    e['GOOSE_NATIVE_THREE_AUDIT_PREPARE'] = '1'
++                    e['GOOSE_NATIVE_PREPARE_ORIGINS'] = '1'
+             if live_inputs:
+                 e['GOOSE_NATIVE_LIVE_PREPARE_INPUTS'] = '1'
+             if deferred_inputs:
+@@ -556,6 +567,8 @@
+                   'audit-second': [(0, 1028193, 1), (1, 1037136, 0)]}[regular]
+         if args.prepare_install and regular != 'ordinary':
+             wanted[1] = (1, args.stream_callee, int(regular != 'audit-second'))
++        if triple and regular != 'ordinary':
++            wanted[1:] = [(1, 1037136, 1), (2, 1028544, 1)]
+         if args.expect_abandoned_packet:
+             assert regular == 'install' and early_ownership and args.only == 'install'
+             wanted = [(0, 1028193, 1)]
+@@ -577,7 +590,7 @@
+                           any(line.startswith(b'LIVE_DUAL_SNAPSHOT ') for line in lines))
+         if mirror and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = [line for line in lines if line.startswith(b'LIVE_LAUNCH_MIRROR_TRACK ')]
+-            replica_ok = replica_ok and len(markers) == 2 and all(int(line.split()[1]) > 0 for line in markers)
++            replica_ok = replica_ok and len(markers) == (3 if triple else 2) and all(int(line.split()[1]) > 0 for line in markers)
+         if mirror_pages and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = [line for line in lines if line.startswith(b'LIVE_LAUNCH_MIRROR_FILE_PAGES ')]
+             replica_ok = replica_ok and any(int(line.split()[2]) > 0 for line in markers)
+@@ -592,8 +605,8 @@
+         if mirror_guards and regular != 'ordinary' and not args.expect_sparse_reject and (
+                 not arena or args.expect_arena_copy):
+             markers = sum(line.startswith(b'LIVE_REPLICA_GUARD early ') for line in lines)
+-            replica_ok = replica_ok and markers == 2
+-        expected_packets = 1 if args.expect_abandoned_packet else 2
++            replica_ok = replica_ok and markers == (3 if triple else 2)
++        expected_packets = 1 if args.expect_abandoned_packet else 3 if triple else 2
+         continued = args.continue_prepare and regular == 'install'
+         encoded_packets = expected_packets + int(continued)
+         if index_tails and regular != 'ordinary' and not args.expect_sparse_reject:
+@@ -604,7 +617,8 @@
+             replica_ok = replica_ok and markers == expected_packets
+         if early_ownership and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sorted(line.split()[1] for line in lines if line.startswith(b'LIVE_EARLY_OWNERSHIP '))
+-            replica_ok = replica_ok and markers == ([b'0', b'1', b'2'] if continued else [b'0', b'1'])
++            expected_owners = [b'0', b'1', b'1'] if triple else [b'0', b'1', b'2'] if continued else [b'0', b'1']
++            replica_ok = replica_ok and markers == expected_owners
+             if args.expect_abandoned_packet:
+                 replica_ok = replica_ok and b'NATIVE_WORKER_REJECTED 80 0\n' in lines
+         if index_encode and regular != 'ordinary' and not args.expect_sparse_reject:
+@@ -653,6 +667,8 @@
+         print(mode, jobs, kind, index, f'{wall/1e6:.1f}', success, events, flush=True)
+ 
+     modes = ['ordinary', 'install']
++    if args.compare_three:
++        modes.extend(('install-deferred', 'install-triple'))
+     if args.compare_live_inputs:
+         modes.extend(('install-receipt', 'install-deferred'))
+     if args.compare_continuation:

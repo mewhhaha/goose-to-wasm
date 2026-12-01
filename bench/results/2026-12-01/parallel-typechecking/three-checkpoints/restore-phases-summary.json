@@ -1,0 +1,205 @@
+{
+  "compiler": "4cc2fd68d8efbe8336049ab4798ddc71cd7ba3491ff8d745bc9683400f327469",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 9,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1717.72,
+      "pure_check_ms": 286.365,
+      "lifetime_ms": 1278.02
+    },
+    "install": {
+      "wall_ms": 1710.843,
+      "versus_ordinary": {
+        "paired_ms": -34.058,
+        "wins": 6,
+        "resampled_median_ms": [
+          -57.711,
+          37.688
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 43.091,
+          "pack_ms": 8.071,
+          "late_ms": -1.339,
+          "ready": 7
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 66.402,
+          "pack_ms": 9.814,
+          "late_ms": 9.937,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 87.265,
+          "pack_ms": 10.373,
+          "late_ms": 8.874,
+          "ready": 1
+        }
+      },
+      "pure_check_ms": 284.543,
+      "pure_check_versus_ordinary": {
+        "paired_ms": -0.506,
+        "wins": 5,
+        "resampled_median_ms": [
+          -8.352,
+          18.072
+        ]
+      },
+      "lifetime_ms": 1248.75,
+      "lifetime_versus_ordinary": {
+        "paired_ms": -29.143,
+        "wins": 5,
+        "resampled_median_ms": [
+          -75.742,
+          45.691
+        ]
+      }
+    },
+    "install-restore-seam": {
+      "wall_ms": 1723.522,
+      "versus_ordinary": {
+        "paired_ms": -68.729,
+        "wins": 6,
+        "resampled_median_ms": [
+          -94.853,
+          115.355
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 42.8,
+          "pack_ms": 7.979,
+          "late_ms": -0.15,
+          "ready": 5
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 65.264,
+          "pack_ms": 9.859,
+          "late_ms": 5.953,
+          "ready": 1
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 84.255,
+          "pack_ms": 10.18,
+          "late_ms": 6.695,
+          "ready": 0
+        }
+      },
+      "versus_unrestored": {
+        "paired_ms": -37.143,
+        "wins": 6,
+        "resampled_median_ms": [
+          -72.737,
+          101.788
+        ]
+      },
+      "lifetime_versus_unrestored": {
+        "paired_ms": -30.791,
+        "wins": 6,
+        "resampled_median_ms": [
+          -54.8,
+          89.236
+        ]
+      },
+      "pure_check_ms": 286.754,
+      "pure_check_versus_ordinary": {
+        "paired_ms": -1.686,
+        "wins": 6,
+        "resampled_median_ms": [
+          -15.269,
+          15.933
+        ]
+      },
+      "lifetime_ms": 1269.747,
+      "lifetime_versus_ordinary": {
+        "paired_ms": -42.934,
+        "wins": 6,
+        "resampled_median_ms": [
+          -106.533,
+          106.037
+        ]
+      }
+    },
+    "install-restore-full": {
+      "wall_ms": 1776.233,
+      "versus_ordinary": {
+        "paired_ms": -33.706,
+        "wins": 5,
+        "resampled_median_ms": [
+          -60.792,
+          85.2
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 42.163,
+          "pack_ms": 8.015,
+          "late_ms": -2.094,
+          "ready": 7
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 66.98,
+          "pack_ms": 9.832,
+          "late_ms": 8.47,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 85.531,
+          "pack_ms": 10.539,
+          "late_ms": 7.822,
+          "ready": 0
+        }
+      },
+      "versus_unrestored": {
+        "paired_ms": 11.394,
+        "wins": 3,
+        "resampled_median_ms": [
+          -20.263,
+          95.021
+        ]
+      },
+      "lifetime_versus_unrestored": {
+        "paired_ms": -1.16,
+        "wins": 5,
+        "resampled_median_ms": [
+          -16.223,
+          95.745
+        ]
+      },
+      "pure_check_ms": 281.531,
+      "pure_check_versus_ordinary": {
+        "paired_ms": -5.519,
+        "wins": 5,
+        "resampled_median_ms": [
+          -13.465,
+          2.977
+        ]
+      },
+      "lifetime_ms": 1325.872,
+      "lifetime_versus_ordinary": {
+        "paired_ms": -4.357,
+        "wins": 5,
+        "resampled_median_ms": [
+          -78.339,
+          89.003
+        ]
+      }
+    }
+  },
+  "proof": []
+}

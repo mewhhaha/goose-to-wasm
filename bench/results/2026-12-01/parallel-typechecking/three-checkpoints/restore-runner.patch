@@ -1,0 +1,58 @@
+--- prediction-measure.py
++++ restore-measure.py
+@@ -51,6 +51,9 @@
+ p.add_argument('--compare-prefix-prediction', action='store_true')
+ p.add_argument('--predict-prepare-prefix', action='store_true')
+ p.add_argument('--prediction-miss', action='store_true')
++p.add_argument('--restore-prepare-pages', choices=('seam', 'full'))
++p.add_argument('--compare-seams', action='store_true')
++p.add_argument('--compare-restored-inputs', action='store_true')
+ p.add_argument('--deferred-prepare-prefix', action='store_true')
+ p.add_argument('--continue-prepare', action='store_true')
+ p.add_argument('--continued-delta', action='store_true')
+@@ -266,6 +269,13 @@
+         name = name.removesuffix('-overlap')
+         delta = args.continued_delta or name.endswith('-delta')
+         name = name.removesuffix('-delta')
++        restore = args.restore_prepare_pages
++        for variant in ('seam', 'full'):
++            suffix = '-restore-' + variant
++            if name.endswith(suffix):
++                restore = variant
++                name = name.removesuffix(suffix)
++                break
+         predicted = args.predict_prepare_prefix or name.endswith('-predicted')
+         name = name.removesuffix('-predicted')
+         triple = args.three_checkpoints or name.endswith('-triple')
+@@ -465,6 +475,8 @@
+                 e['GOOSE_NATIVE_PREDICT_PREPARE_PREFIX'] = '1'
+                 if args.prediction_miss:
+                     e['GOOSE_NATIVE_PREPARE_PREDICTION_MISS'] = '1'
++            if restore and triple:
++                e['GOOSE_NATIVE_RESTORE_PREPARE_PAGES'] = restore
+             if args.compose_capture_spans:
+                 e['GOOSE_NATIVE_TRIPLE_CAPTURE_SPANS'] = '1'
+             if live_inputs:
+@@ -655,6 +667,9 @@
+             replica_ok = replica_ok and markers == (encoded_packets if jobs > 1 else 0)
+         if body_publication and regular != 'ordinary' and not args.expect_sparse_reject:
+             replica_ok = replica_ok and sum(line.startswith(b'LIVE_BODY_PUBLICATION') for line in lines) == expected_packets
++        if restore and triple and regular != 'ordinary':
++            replica_ok = replica_ok and any(line.startswith(f'LIVE_PREP_HUGE_RESTORE {restore} '.encode())
++                                            for line in lines)
+         if live_inputs and regular != 'ordinary':
+             waits = [line.split()[1] for line in lines if line.startswith(b'LIVE_PREP_INPUT_WAIT ')]
+             replica_ok = replica_ok and sorted(waits) == [b'copy', b'prefix']
+@@ -693,6 +708,12 @@
+         print(mode, jobs, kind, index, f'{wall/1e6:.1f}', success, events, flush=True)
+ 
+     modes = ['ordinary', 'install']
++    if args.compare_restored_inputs:
++        assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
++        modes = ['ordinary', 'install-restore-seam', 'install-predicted-restore-seam']
++    if args.compare_seams:
++        assert args.three_checkpoints and args.predict_prepare_prefix and args.compose_capture_spans
++        modes.extend(('install-restore-seam', 'install-restore-full'))
+     if args.compare_three:
+         modes.extend(('install-deferred', 'install-triple'))
+     if args.compare_three_index:

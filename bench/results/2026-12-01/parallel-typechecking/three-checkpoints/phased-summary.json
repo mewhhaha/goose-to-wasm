@@ -1,0 +1,167 @@
+{
+  "compiler": "6356d6c4d5581cbd40259444ef94ff34dcb080568747b93d040e48de5867c5bc",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 7,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1388.368,
+      "pure_check_ms": 246.629,
+      "lifetime_ms": 1035.069
+    },
+    "install": {
+      "wall_ms": 1417.057,
+      "versus_ordinary": {
+        "paired_ms": 23.655,
+        "wins": 1,
+        "resampled_median_ms": [
+          13.133,
+          47.719
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 36.693,
+          "pack_ms": 7.207,
+          "late_ms": -1.462,
+          "ready": 6
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 75.458,
+          "pack_ms": 9.426,
+          "late_ms": -14.821,
+          "ready": 7
+        }
+      },
+      "pure_check_ms": 263.199,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 16.676,
+        "wins": 1,
+        "resampled_median_ms": [
+          14.667,
+          18.002
+        ]
+      },
+      "lifetime_ms": 1042.683,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 5.184,
+        "wins": 3,
+        "resampled_median_ms": [
+          -16.615,
+          16.667
+        ]
+      }
+    },
+    "install-deferred": {
+      "wall_ms": 1419.218,
+      "versus_ordinary": {
+        "paired_ms": 25.817,
+        "wins": 1,
+        "resampled_median_ms": [
+          16.016,
+          56.413
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 37.313,
+          "pack_ms": 7.385,
+          "late_ms": -0.418,
+          "ready": 6
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 85.958,
+          "pack_ms": 9.44,
+          "late_ms": -4.681,
+          "ready": 7
+        }
+      },
+      "pure_check_ms": 267.688,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 18.564,
+        "wins": 1,
+        "resampled_median_ms": [
+          18.163,
+          19.937
+        ]
+      },
+      "lifetime_ms": 1036.786,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 3.567,
+        "wins": 2,
+        "resampled_median_ms": [
+          -6.073,
+          26.158
+        ]
+      }
+    },
+    "install-triple": {
+      "wall_ms": 1414.824,
+      "versus_ordinary": {
+        "paired_ms": 29.718,
+        "wins": 1,
+        "resampled_median_ms": [
+          6.246,
+          33.18
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 37.339,
+          "pack_ms": 7.368,
+          "late_ms": -0.206,
+          "ready": 4
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 58.44,
+          "pack_ms": 8.978,
+          "late_ms": 8.436,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 88.201,
+          "pack_ms": 9.354,
+          "late_ms": 20.072,
+          "ready": 0
+        }
+      },
+      "versus_duplicate_donor": {
+        "paired_ms": -13.756,
+        "wins": 5,
+        "resampled_median_ms": [
+          -20.733,
+          5.857
+        ]
+      },
+      "pure_check_ms": 257.339,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 10.051,
+        "wins": 1,
+        "resampled_median_ms": [
+          6.888,
+          13.462
+        ]
+      },
+      "lifetime_ms": 1038.446,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 12.817,
+        "wins": 3,
+        "resampled_median_ms": [
+          -4.264,
+          19.387
+        ]
+      }
+    }
+  },
+  "proof": []
+}

@@ -1,0 +1,199 @@
+{
+  "compiler": "35b37564656f06d353c56fca762146f900da9d5fc67e8304bbb45cf5f783d6e4",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 11,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1468.811
+    },
+    "install-triple": {
+      "wall_ms": 1478.397,
+      "versus_ordinary": {
+        "paired_ms": 17.945,
+        "wins": 2,
+        "resampled_median_ms": [
+          3.955,
+          45.037
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 37.85,
+          "pack_ms": 7.373,
+          "late_ms": -0.383,
+          "ready": 7
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 59.942,
+          "pack_ms": 8.973,
+          "late_ms": 7.947,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 90.508,
+          "pack_ms": 9.39,
+          "late_ms": 21.233,
+          "ready": 0
+        }
+      },
+      "versus_blocking_index": {
+        "paired_ms": 21.886,
+        "wins": 4,
+        "resampled_median_ms": [
+          -6.781,
+          52.401
+        ]
+      }
+    },
+    "install-triple-predicted": {
+      "wall_ms": 1464.554,
+      "versus_ordinary": {
+        "paired_ms": -4.257,
+        "wins": 6,
+        "resampled_median_ms": [
+          -45.435,
+          34.091
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 37.579,
+          "pack_ms": 7.585,
+          "late_ms": -0.23,
+          "ready": 6
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 59.846,
+          "pack_ms": 8.854,
+          "late_ms": 8.412,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 75.656,
+          "pack_ms": 9.745,
+          "late_ms": 6.534,
+          "ready": 0
+        }
+      },
+      "versus_blocking_triple": {
+        "paired_ms": -21.824,
+        "wins": 8,
+        "resampled_median_ms": [
+          -55.935,
+          11.076
+        ]
+      },
+      "versus_blocking_index": {
+        "paired_ms": 3.107,
+        "wins": 4,
+        "resampled_median_ms": [
+          -14.072,
+          18.862
+        ]
+      }
+    },
+    "install-triple-index-encode": {
+      "wall_ms": 1456.32,
+      "versus_ordinary": {
+        "paired_ms": 13.522,
+        "wins": 5,
+        "resampled_median_ms": [
+          -40.274,
+          49.046
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 39.005,
+          "pack_ms": 5.61,
+          "late_ms": -2.315,
+          "ready": 10
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 59.271,
+          "pack_ms": 6.802,
+          "late_ms": 5.824,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 90.186,
+          "pack_ms": 6.995,
+          "late_ms": 21.112,
+          "ready": 0
+        }
+      },
+      "versus_blocking_triple": {
+        "paired_ms": -21.886,
+        "wins": 7,
+        "resampled_median_ms": [
+          -52.401,
+          6.781
+        ]
+      }
+    },
+    "install-triple-predicted-index-encode": {
+      "wall_ms": 1457.854,
+      "versus_ordinary": {
+        "paired_ms": 2.632,
+        "wins": 5,
+        "resampled_median_ms": [
+          -31.051,
+          34.287
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 37.469,
+          "pack_ms": 5.51,
+          "late_ms": -3.054,
+          "ready": 11
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 59.62,
+          "pack_ms": 6.759,
+          "late_ms": 6.166,
+          "ready": 1
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 76.142,
+          "pack_ms": 7.089,
+          "late_ms": 6.113,
+          "ready": 0
+        }
+      },
+      "versus_blocking_triple": {
+        "paired_ms": -24.166,
+        "wins": 8,
+        "resampled_median_ms": [
+          -65.634,
+          22.797
+        ]
+      },
+      "versus_blocking_index": {
+        "paired_ms": 4.157,
+        "wins": 5,
+        "resampled_median_ms": [
+          -13.234,
+          13.31
+        ]
+      }
+    }
+  },
+  "proof": []
+}

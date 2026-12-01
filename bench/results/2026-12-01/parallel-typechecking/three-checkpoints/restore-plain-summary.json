@@ -1,0 +1,446 @@
+{
+  "compiler": "4cc2fd68d8efbe8336049ab4798ddc71cd7ba3491ff8d745bc9683400f327469",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 25,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1816.729
+    },
+    "install-restore-seam": {
+      "wall_ms": 1851.989,
+      "versus_ordinary": {
+        "paired_ms": 35.26,
+        "wins": 10,
+        "resampled_median_ms": [
+          -65.902,
+          77.017
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 44.46,
+          "pack_ms": 8.341,
+          "late_ms": -1.415,
+          "ready": 16
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 68.264,
+          "pack_ms": 9.911,
+          "late_ms": 6.675,
+          "ready": 4
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 105.032,
+          "pack_ms": 10.549,
+          "late_ms": 24.075,
+          "ready": 0
+        }
+      }
+    },
+    "install-predicted-restore-seam": {
+      "wall_ms": 1822.868,
+      "versus_ordinary": {
+        "paired_ms": 6.139,
+        "wins": 10,
+        "resampled_median_ms": [
+          -25.091,
+          23.607
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 44.712,
+          "pack_ms": 8.406,
+          "late_ms": -0.646,
+          "ready": 14
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 67.12,
+          "pack_ms": 10.116,
+          "late_ms": 4.605,
+          "ready": 4
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 89.036,
+          "pack_ms": 10.554,
+          "late_ms": 6.274,
+          "ready": 2
+        }
+      },
+      "versus_restored_live": {
+        "paired_ms": -11.602,
+        "wins": 15,
+        "resampled_median_ms": [
+          -82.703,
+          21.035
+        ]
+      }
+    }
+  },
+  "proof": [
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install-restore-seam",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-predicted-restore-seam",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install-restore-seam",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-predicted-restore-seam",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install-restore-seam",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-predicted-restore-seam",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install-restore-seam",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-predicted-restore-seam",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install-restore-seam",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-predicted-restore-seam",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install-restore-seam",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-predicted-restore-seam",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    }
+  ]
+}

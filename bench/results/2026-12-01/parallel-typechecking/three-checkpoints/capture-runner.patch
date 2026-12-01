@@ -1,0 +1,50 @@
+--- three-measure.py
++++ capture-measure.py
+@@ -41,7 +41,13 @@
+ p.add_argument('--compare-live-inputs', action='store_true')
+ p.add_argument('--three-checkpoints', action='store_true')
+ p.add_argument('--three-audit-prepare', action='store_true')
++p.add_argument('--type-audit', action='store_true')
++p.add_argument('--prune-owned-types', action='store_true')
++p.add_argument('--structural-complete-types', action='store_true')
++p.add_argument('--compose-capture-spans', action='store_true')
++p.add_argument('--output-kind', choices=('ir', 'wasm'), default='wasm')
+ p.add_argument('--compare-three', action='store_true')
++p.add_argument('--compare-three-index', action='store_true')
+ p.add_argument('--deferred-prepare-prefix', action='store_true')
+ p.add_argument('--continue-prepare', action='store_true')
+ p.add_argument('--continued-delta', action='store_true')
+@@ -444,6 +450,14 @@
+                     assert args.only == 'install'
+                     e['GOOSE_NATIVE_THREE_AUDIT_PREPARE'] = '1'
+                     e['GOOSE_NATIVE_PREPARE_ORIGINS'] = '1'
++            if args.type_audit:
++                e['GOOSE_NATIVE_TRIPLE_TYPE_AUDIT'] = '1'
++            if args.prune_owned_types:
++                e['GOOSE_NATIVE_TRIPLE_PRUNE_TYPES'] = '1'
++            if args.structural_complete_types:
++                e['GOOSE_NATIVE_TRIPLE_STRUCTURAL_TYPES'] = '1'
++            if args.compose_capture_spans:
++                e['GOOSE_NATIVE_TRIPLE_CAPTURE_SPANS'] = '1'
+             if live_inputs:
+                 e['GOOSE_NATIVE_LIVE_PREPARE_INPUTS'] = '1'
+             if deferred_inputs:
+@@ -669,6 +683,9 @@
+     modes = ['ordinary', 'install']
+     if args.compare_three:
+         modes.extend(('install-deferred', 'install-triple'))
++    if args.compare_three_index:
++        assert args.compare_three and args.compose_capture_spans
++        modes.append('install-triple-index-encode')
+     if args.compare_live_inputs:
+         modes.extend(('install-receipt', 'install-deferred'))
+     if args.compare_continuation:
+@@ -762,7 +779,7 @@
+         for mode in modes[shift:] + modes[:shift]:
+             run(mode, 8, 'wasm', index)
+     if args.only:
+-        run(args.only, 8, 'wasm', -1)
++        run(args.only, 8, args.output_kind, -1)
+     elif args.prepare_install and not args.no_proof:
+         for jobs in (1, 4, 8):
+             for kind in ('wasm', 'ir'):

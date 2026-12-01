@@ -1,0 +1,764 @@
+{
+  "compiler": "a445070a7b2939fc5ca4632667bc98b6cab9502c45da98286d0335e99cbdcb21",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 13,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1505.514
+    },
+    "install": {
+      "wall_ms": 1504.999,
+      "versus_ordinary": {
+        "paired_ms": 10.212,
+        "wins": 3,
+        "resampled_median_ms": [
+          1.507,
+          30.06
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 38.024,
+          "pack_ms": 7.327,
+          "late_ms": -0.198,
+          "ready": 7
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 77.186,
+          "pack_ms": 9.716,
+          "late_ms": -15.825,
+          "ready": 13
+        }
+      }
+    },
+    "install-deferred": {
+      "wall_ms": 1505.584,
+      "versus_ordinary": {
+        "paired_ms": 35.376,
+        "wins": 3,
+        "resampled_median_ms": [
+          0.07,
+          70.534
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 39.012,
+          "pack_ms": 7.508,
+          "late_ms": -0.76,
+          "ready": 11
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 88.573,
+          "pack_ms": 9.446,
+          "late_ms": -5.129,
+          "ready": 13
+        }
+      }
+    },
+    "install-triple": {
+      "wall_ms": 1529.959,
+      "versus_ordinary": {
+        "paired_ms": 40.105,
+        "wins": 2,
+        "resampled_median_ms": [
+          24.445,
+          76.157
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 37.932,
+          "pack_ms": 7.444,
+          "late_ms": -1.188,
+          "ready": 9
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 60.242,
+          "pack_ms": 8.926,
+          "late_ms": 8.282,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 91.877,
+          "pack_ms": 9.49,
+          "late_ms": 21.062,
+          "ready": 0
+        }
+      },
+      "versus_duplicate_donor": {
+        "paired_ms": 12.184,
+        "wins": 5,
+        "resampled_median_ms": [
+          -19.01,
+          47.377
+        ]
+      },
+      "versus_blocking_index": {
+        "paired_ms": 35.803,
+        "wins": 3,
+        "resampled_median_ms": [
+          6.89,
+          56.202
+        ]
+      }
+    },
+    "install-triple-index-encode": {
+      "wall_ms": 1491.758,
+      "versus_ordinary": {
+        "paired_ms": 31.768,
+        "wins": 3,
+        "resampled_median_ms": [
+          0.05,
+          39.368
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 38.958,
+          "pack_ms": 5.646,
+          "late_ms": -1.701,
+          "ready": 13
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 60.458,
+          "pack_ms": 7.011,
+          "late_ms": 6.003,
+          "ready": 1
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 92.551,
+          "pack_ms": 7.152,
+          "late_ms": 20.608,
+          "ready": 0
+        }
+      },
+      "versus_duplicate_donor": {
+        "paired_ms": -23.478,
+        "wins": 10,
+        "resampled_median_ms": [
+          -35.326,
+          -5.403
+        ]
+      },
+      "versus_blocking_triple": {
+        "paired_ms": -35.803,
+        "wins": 10,
+        "resampled_median_ms": [
+          -56.202,
+          -6.89
+        ]
+      }
+    }
+  },
+  "proof": [
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple-index-encode",
+      "jobs": 1,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple-index-encode",
+      "jobs": 1,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple-index-encode",
+      "jobs": 4,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple-index-encode",
+      "jobs": 4,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple-index-encode",
+      "jobs": 8,
+      "kind": "wasm",
+      "all_checks_passed": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": []
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-deferred",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    },
+    {
+      "arm": "install-triple-index-encode",
+      "jobs": 8,
+      "kind": "ir",
+      "all_checks_passed": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ]
+    }
+  ]
+}

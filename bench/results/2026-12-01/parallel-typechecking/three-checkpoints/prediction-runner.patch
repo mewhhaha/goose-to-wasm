@@ -1,0 +1,54 @@
+--- capture-measure.py
++++ prediction-measure.py
+@@ -48,6 +48,9 @@
+ p.add_argument('--output-kind', choices=('ir', 'wasm'), default='wasm')
+ p.add_argument('--compare-three', action='store_true')
+ p.add_argument('--compare-three-index', action='store_true')
++p.add_argument('--compare-prefix-prediction', action='store_true')
++p.add_argument('--predict-prepare-prefix', action='store_true')
++p.add_argument('--prediction-miss', action='store_true')
+ p.add_argument('--deferred-prepare-prefix', action='store_true')
+ p.add_argument('--continue-prepare', action='store_true')
+ p.add_argument('--continued-delta', action='store_true')
+@@ -263,6 +266,8 @@
+         name = name.removesuffix('-overlap')
+         delta = args.continued_delta or name.endswith('-delta')
+         name = name.removesuffix('-delta')
++        predicted = args.predict_prepare_prefix or name.endswith('-predicted')
++        name = name.removesuffix('-predicted')
+         triple = args.three_checkpoints or name.endswith('-triple')
+         name = name.removesuffix('-triple')
+         deferred_inputs = triple or args.deferred_prepare_prefix or name.endswith('-deferred')
+@@ -456,6 +461,10 @@
+                 e['GOOSE_NATIVE_TRIPLE_PRUNE_TYPES'] = '1'
+             if args.structural_complete_types:
+                 e['GOOSE_NATIVE_TRIPLE_STRUCTURAL_TYPES'] = '1'
++            if predicted and triple:
++                e['GOOSE_NATIVE_PREDICT_PREPARE_PREFIX'] = '1'
++                if args.prediction_miss:
++                    e['GOOSE_NATIVE_PREPARE_PREDICTION_MISS'] = '1'
+             if args.compose_capture_spans:
+                 e['GOOSE_NATIVE_TRIPLE_CAPTURE_SPANS'] = '1'
+             if live_inputs:
+@@ -579,6 +588,9 @@
+         wanted = {'ordinary': [], 'trial': [(0, 1028193, 0), (1, 1037136, 0)],
+                   'install': [(0, 1028193, 1), (1, 1037136, 1)],
+                   'audit-second': [(0, 1028193, 1), (1, 1037136, 0)]}[regular]
++        if predicted and triple and regular != 'ordinary' and not args.prediction_miss:
++            if b'LIVE_PREP_PREDICTION_VALIDATED\n' not in lines:
++                raise RuntimeError('missing validation of the predicted prepare roots')
+         if args.prepare_install and regular != 'ordinary':
+             wanted[1] = (1, args.stream_callee, int(regular != 'audit-second'))
+         if triple and regular != 'ordinary':
+@@ -686,6 +698,11 @@
+     if args.compare_three_index:
+         assert args.compare_three and args.compose_capture_spans
+         modes.append('install-triple-index-encode')
++    if args.compare_prefix_prediction:
++        assert args.compare_three and args.compose_capture_spans
++        modes = ['ordinary', 'install-triple', 'install-triple-predicted']
++        if args.compare_three_index:
++            modes += ['install-triple-index-encode', 'install-triple-predicted-index-encode']
+     if args.compare_live_inputs:
+         modes.extend(('install-receipt', 'install-deferred'))
+     if args.compare_continuation:

@@ -1,0 +1,69 @@
+{
+  "compiler": "35b37564656f06d353c56fca762146f900da9d5fc67e8304bbb45cf5f783d6e4",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 7,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1504.708,
+      "pure_check_ms": 257.389,
+      "lifetime_ms": 1122.351
+    },
+    "install": {
+      "wall_ms": 1555.73,
+      "versus_ordinary": {
+        "paired_ms": 20.207,
+        "wins": 2,
+        "resampled_median_ms": [
+          -2.714,
+          61.326
+        ]
+      },
+      "packets": {
+        "init_open": {
+          "encoded_mb": 5.933,
+          "work_ms": 38.656,
+          "pack_ms": 7.471,
+          "late_ms": 0.217,
+          "ready": 3
+        },
+        "complete": {
+          "encoded_mb": 7.958,
+          "work_ms": 62.79,
+          "pack_ms": 9.164,
+          "late_ms": 9.178,
+          "ready": 0
+        },
+        "prepare": {
+          "encoded_mb": 8.556,
+          "work_ms": 79.117,
+          "pack_ms": 9.601,
+          "late_ms": 5.784,
+          "ready": 1
+        }
+      },
+      "pure_check_ms": 257.062,
+      "pure_check_versus_ordinary": {
+        "paired_ms": -5.067,
+        "wins": 5,
+        "resampled_median_ms": [
+          -8.818,
+          3.141
+        ]
+      },
+      "lifetime_ms": 1176.065,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 21.964,
+        "wins": 1,
+        "resampled_median_ms": [
+          0.842,
+          58.443
+        ]
+      }
+    }
+  },
+  "proof": []
+}
