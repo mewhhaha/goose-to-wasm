@@ -84,7 +84,8 @@ path still takes 53.6 ms longer than its ordinary control at
 the paired median. All runs check the two installs, Wasm and
 warnings.
 [Page traces](pages.log.gz) · [Restoration runs](pages-restore.json.gz) ·
-[Page summary](page-summary.json)
+[Page summary](page-summary.json) ·
+[Guarded launch follow-up](../prepare-launch/README.md)
 
 The next incremental experiment is to keep the coordinator's
 large pages resident through both worker launches. The restoration

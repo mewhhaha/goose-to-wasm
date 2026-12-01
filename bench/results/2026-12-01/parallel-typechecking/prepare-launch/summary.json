@@ -1,0 +1,279 @@
+{
+  "mirror-phases": {
+    "pairs": 9,
+    "compiler": "d3d58aa4af3ee351ee9ba09a9dba5b2ff3b7fc99d4de756a01e660a8b32029b1",
+    "arms": {
+      "ordinary": {
+        "huge-table-4-mib": 96.0,
+        "huge-table-5-mib": 6.0,
+        "huge-table-10-mib": 12.0,
+        "huge-table-46-mib": 10.0,
+        "huge-table-37-mib": 28.0,
+        "huge-table-57-mib": 28.0,
+        "prefix/wall_ms": 101.231276,
+        "prefix/user_ms": 94.531,
+        "prefix/system_ms": 4.992,
+        "prefix/faults": 1684,
+        "join/wall_ms": 26.666346,
+        "join/user_ms": 17.964,
+        "join/system_ms": 7.96,
+        "join/faults": 180,
+        "wall_ms": 1646.181222,
+        "cpu_pressure_ms": 230.958
+      },
+      "install": {
+        "last_packet_ms_after_demand": -33.863635,
+        "huge-table-4-mib": 24.0,
+        "huge-table-5-mib": 2.0,
+        "huge-table-10-mib": 8.0,
+        "huge-table-46-mib": 8.0,
+        "huge-table-37-mib": 8.0,
+        "huge-table-57-mib": 8.0,
+        "prefix/wall_ms": 143.172424,
+        "prefix/user_ms": 92.822,
+        "prefix/system_ms": 44.501,
+        "prefix/faults": 16614,
+        "join/wall_ms": 22.142616,
+        "join/user_ms": 9.635,
+        "join/system_ms": 12.804,
+        "join/faults": 2558,
+        "wall_ms": 1713.011062,
+        "cpu_pressure_ms": 254.377,
+        "minus-ordinary": {
+          "wall": 73.502893,
+          "pure_check": 42.619975,
+          "lifetime": 31.012404,
+          "cold_wins": 0,
+          "cold_interval_ms": [
+            58.960113,
+            150.738886
+          ]
+        }
+      },
+      "install-dual-hybrid-mirror-guards": {
+        "launch_plan_ms": 10.158005,
+        "last_packet_ms_after_demand": -27.30463,
+        "huge-table-4-mib": 94.0,
+        "huge-table-5-mib": 4.0,
+        "huge-table-10-mib": 10.0,
+        "huge-table-46-mib": 8.0,
+        "huge-table-37-mib": 8.0,
+        "huge-table-57-mib": 8.0,
+        "prefix/wall_ms": 139.9871,
+        "prefix/user_ms": 89.782,
+        "prefix/system_ms": 35.368,
+        "prefix/faults": 11809,
+        "join/wall_ms": 20.31123,
+        "join/user_ms": 11.911,
+        "join/system_ms": 8.871,
+        "join/faults": 2545,
+        "wall_ms": 1696.63598,
+        "cpu_pressure_ms": 253.67,
+        "minus-ordinary": {
+          "wall": 49.941812,
+          "pure_check": 38.390883,
+          "lifetime": 11.888773,
+          "cold_wins": 1,
+          "cold_interval_ms": [
+            32.164731,
+            74.964909
+          ]
+        },
+        "minus-install": {
+          "wall": -26.013821,
+          "pure_check": -5.373111,
+          "lifetime": -14.779088,
+          "cold_wins": 7,
+          "cold_interval_ms": [
+            -102.918652,
+            1.953255
+          ]
+        }
+      }
+    }
+  },
+  "sharded-phases": {
+    "pairs": 9,
+    "compiler": "11d8282ecaf7a22ef43fb275a4c8bfd70f59b426c0f8809137a239ab6d28c40f",
+    "arms": {
+      "ordinary": {
+        "huge-table-4-mib": 96.0,
+        "huge-table-5-mib": 6.0,
+        "huge-table-10-mib": 12.0,
+        "huge-table-46-mib": 10.0,
+        "huge-table-37-mib": 28.0,
+        "huge-table-57-mib": 28.0,
+        "prefix/wall_ms": 94.42472,
+        "prefix/user_ms": 90.812,
+        "prefix/system_ms": 3.075,
+        "prefix/faults": 1684,
+        "join/wall_ms": 24.21091,
+        "join/user_ms": 16.884,
+        "join/system_ms": 7.066,
+        "join/faults": 180,
+        "wall_ms": 1455.854632,
+        "cpu_pressure_ms": 4.348
+      },
+      "install": {
+        "last_packet_ms_after_demand": -31.339286,
+        "huge-table-4-mib": 24.0,
+        "huge-table-5-mib": 2.0,
+        "huge-table-10-mib": 8.0,
+        "huge-table-46-mib": 8.0,
+        "huge-table-37-mib": 8.0,
+        "huge-table-57-mib": 8.0,
+        "prefix/wall_ms": 127.799474,
+        "prefix/user_ms": 84.381,
+        "prefix/system_ms": 40.184,
+        "prefix/faults": 16726,
+        "join/wall_ms": 18.566075,
+        "join/user_ms": 10.921,
+        "join/system_ms": 8.986,
+        "join/faults": 2559,
+        "wall_ms": 1513.568364,
+        "cpu_pressure_ms": 6.011,
+        "minus-ordinary": {
+          "wall": 63.765491,
+          "pure_check": 28.496708,
+          "lifetime": 21.590734,
+          "cold_wins": 0,
+          "cold_interval_ms": [
+            42.096339,
+            105.739966
+          ]
+        }
+      },
+      "install-dual-hybrid-mirror-guards": {
+        "copy_ms": 9.188587,
+        "copy_tasks": 8,
+        "copy_workers": 8,
+        "launch_plan_ms": 11.277372,
+        "last_packet_ms_after_demand": -26.139604,
+        "huge-table-4-mib": 94.0,
+        "huge-table-5-mib": 4.0,
+        "huge-table-10-mib": 10.0,
+        "huge-table-46-mib": 8.0,
+        "huge-table-37-mib": 26.0,
+        "huge-table-57-mib": 8.0,
+        "prefix/wall_ms": 127.749393,
+        "prefix/user_ms": 91.62,
+        "prefix/system_ms": 28.456,
+        "prefix/faults": 10276,
+        "join/wall_ms": 18.015747,
+        "join/user_ms": 11.919,
+        "join/system_ms": 6.99,
+        "join/faults": 2471,
+        "wall_ms": 1506.457097,
+        "cpu_pressure_ms": 5.985,
+        "minus-ordinary": {
+          "wall": 62.656825,
+          "pure_check": 28.628807,
+          "lifetime": 8.077854,
+          "cold_wins": 0,
+          "cold_interval_ms": [
+            15.697594,
+            125.736522
+          ]
+        },
+        "minus-install": {
+          "wall": -12.14287,
+          "pure_check": 2.444242,
+          "lifetime": -21.426766,
+          "cold_wins": 6,
+          "cold_interval_ms": [
+            -48.067897,
+            28.33765
+          ]
+        }
+      },
+      "install-dual-hybrid-mirror-guards-sharded": {
+        "copy_ms": 3.804721,
+        "copy_tasks": 55,
+        "copy_workers": 8,
+        "launch_plan_ms": 5.392597,
+        "last_packet_ms_after_demand": -24.474016,
+        "huge-table-4-mib": 94.0,
+        "huge-table-5-mib": 4.0,
+        "huge-table-10-mib": 10.0,
+        "huge-table-46-mib": 8.0,
+        "huge-table-37-mib": 26.0,
+        "huge-table-57-mib": 8.0,
+        "prefix/wall_ms": 121.80041,
+        "prefix/user_ms": 89.075,
+        "prefix/system_ms": 29.272,
+        "prefix/faults": 10271,
+        "join/wall_ms": 17.834671,
+        "join/user_ms": 10.635,
+        "join/system_ms": 7.026,
+        "join/faults": 2471,
+        "wall_ms": 1479.0641,
+        "cpu_pressure_ms": 5.201,
+        "minus-ordinary": {
+          "wall": 38.213518,
+          "pure_check": 24.456726,
+          "lifetime": 11.022035,
+          "cold_wins": 2,
+          "cold_interval_ms": [
+            -9.270763,
+            53.48561
+          ]
+        },
+        "minus-install": {
+          "wall": -45.539591,
+          "pure_check": -7.058236,
+          "lifetime": -13.02218,
+          "cold_wins": 8,
+          "cold_interval_ms": [
+            -66.572379,
+            -10.279881
+          ]
+        },
+        "minus-install-dual-hybrid-mirror-guards": {
+          "wall": -29.795579,
+          "pure_check": -8.394632,
+          "lifetime": -9.929505,
+          "cold_wins": 7,
+          "cold_interval_ms": [
+            -47.071525,
+            28.740381
+          ]
+        }
+      }
+    }
+  },
+  "sharded-plain": {
+    "pairs": 16,
+    "compiler": "11d8282ecaf7a22ef43fb275a4c8bfd70f59b426c0f8809137a239ab6d28c40f",
+    "arms": {
+      "ordinary": {
+        "wall_ms": 1626.521535,
+        "cpu_pressure_ms": 37.629
+      },
+      "install": {
+        "copy_ms": 4.758233499999999,
+        "copy_tasks": 55.0,
+        "copy_workers": 8.0,
+        "launch_plan_ms": 6.5037605,
+        "last_packet_ms_after_demand": -16.852631,
+        "prefix/wall_ms": 120.1601555,
+        "prefix/user_ms": 92.1215,
+        "prefix/system_ms": 21.9715,
+        "prefix/faults": 10276.0,
+        "join/wall_ms": 15.613725500000001,
+        "join/user_ms": 10.3925,
+        "join/system_ms": 5.628,
+        "join/faults": 2470.0,
+        "wall_ms": 1667.47894,
+        "cpu_pressure_ms": 39.5385,
+        "minus-ordinary": {
+          "wall": 23.0804715,
+          "cold_wins": 6,
+          "cold_interval_ms": [
+            -27.514262,
+            65.1136395
+          ]
+        }
+      }
+    }
+  }
+}
