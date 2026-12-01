@@ -1,0 +1,1483 @@
+{
+  "delta-paired": {
+    "install": {
+      "runs": 7,
+      "medians": {
+        "late_ms": 27.124062,
+        "check_ms": 25.599352,
+        "after_complete_packet_ms": 1.215282,
+        "pack_ms": 14.049878,
+        "ordered_body_ms": 19.631041,
+        "packet_mib": 27.233089447021484,
+        "bodies_in_complete_worker": 1604,
+        "continuing_bodies": 646,
+        "ready_at_demand": 0
+      },
+      "ready_count": 0,
+      "root_lists_matching": 28,
+      "compared_root_lists": 28,
+      "root_lists": [
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ]
+      ],
+      "node_growth_worker_and_ordered": [
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ]
+      ],
+      "specialization_growth_worker_and_ordered": [
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ]
+      ]
+    },
+    "install-delta": {
+      "runs": 7,
+      "medians": {
+        "late_ms": 23.110798,
+        "check_ms": 27.41121,
+        "after_complete_packet_ms": 4.61188,
+        "pack_ms": 4.999517,
+        "ordered_body_ms": 18.391159,
+        "packet_mib": 9.682767868041992,
+        "bodies_in_complete_worker": 1604,
+        "continuing_bodies": 646,
+        "ready_at_demand": 0
+      },
+      "ready_count": 0,
+      "root_lists_matching": 28,
+      "compared_root_lists": 28,
+      "root_lists": [
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ]
+      ],
+      "node_growth_worker_and_ordered": [
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ]
+      ],
+      "specialization_growth_worker_and_ordered": [
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ]
+      ]
+    },
+    "paired_right_minus_left": {
+      "control": "install",
+      "candidate": "install-delta",
+      "late_ms": -3.5972159999999995,
+      "check_ms": 1.3296920000000014,
+      "after_complete_packet_ms": 3.4531780000000003,
+      "pack_ms": -9.034201,
+      "ordered_body_ms": -0.9076139999999988,
+      "packet_mib": -17.550321578979492,
+      "bodies_in_complete_worker": 0,
+      "continuing_bodies": 0,
+      "ready_at_demand": 0
+    }
+  },
+  "guarded-smoke": {
+    "install": {
+      "runs": 1,
+      "medians": {
+        "late_ms": 26.155598,
+        "check_ms": 23.363317,
+        "after_complete_packet_ms": 1.118902,
+        "pack_ms": 14.820822,
+        "ordered_body_ms": 18.911486,
+        "packet_mib": 27.233089447021484,
+        "bodies_in_complete_worker": 1604,
+        "continuing_bodies": 646,
+        "ready_at_demand": 0
+      },
+      "ready_count": 0,
+      "root_lists_matching": 4,
+      "compared_root_lists": 4,
+      "root_lists": [
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ]
+      ],
+      "node_growth_worker_and_ordered": [
+        [
+          60670,
+          59049
+        ]
+      ],
+      "specialization_growth_worker_and_ordered": [
+        [
+          323,
+          314
+        ]
+      ]
+    }
+  },
+  "overlap-paired": {
+    "install": {
+      "runs": 7,
+      "medians": {
+        "late_ms": 28.984154,
+        "check_ms": 28.219759,
+        "after_complete_body_ms": 17.953894,
+        "pack_ms": 5.190238,
+        "ordered_body_ms": 18.566209,
+        "packet_mib": 9.682767868041992,
+        "bodies_in_complete_worker": 1604,
+        "continuing_bodies": 646,
+        "ready_at_demand": 0
+      },
+      "ready_count": 0,
+      "root_lists_matching": 28,
+      "compared_root_lists": 28,
+      "root_lists": [
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ]
+      ],
+      "node_growth_worker_and_ordered": [
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ]
+      ],
+      "specialization_growth_worker_and_ordered": [
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ]
+      ]
+    },
+    "install-overlap": {
+      "runs": 7,
+      "medians": {
+        "late_ms": 18.874465,
+        "check_ms": 34.874785,
+        "after_complete_body_ms": 8.828698,
+        "pack_ms": 5.450196,
+        "ordered_body_ms": 18.773036,
+        "packet_mib": 9.682767868041992,
+        "bodies_in_complete_worker": 1604,
+        "continuing_bodies": 646,
+        "ready_at_demand": 0
+      },
+      "ready_count": 0,
+      "root_lists_matching": 28,
+      "compared_root_lists": 28,
+      "root_lists": [
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ],
+        [
+          {
+            "phase": 0,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 0,
+            "symbol": 3312,
+            "worker": 57,
+            "ordered": 57,
+            "common": 57,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 4817,
+            "worker": 3,
+            "ordered": 3,
+            "common": 3,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          },
+          {
+            "phase": 1,
+            "symbol": 3312,
+            "worker": 96,
+            "ordered": 96,
+            "common": 96,
+            "worker_difference": -1,
+            "ordered_difference": -1
+          }
+        ]
+      ],
+      "node_growth_worker_and_ordered": [
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ],
+        [
+          60670,
+          59049
+        ]
+      ],
+      "specialization_growth_worker_and_ordered": [
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ],
+        [
+          323,
+          314
+        ]
+      ]
+    },
+    "paired_right_minus_left": {
+      "control": "install",
+      "candidate": "install-overlap",
+      "late_ms": -9.81973,
+      "check_ms": 3.0765949999999975,
+      "after_complete_body_ms": -9.272804,
+      "pack_ms": 0.35718799999999984,
+      "ordered_body_ms": 0.12837799999999788,
+      "packet_mib": 0.0,
+      "bodies_in_complete_worker": 0,
+      "continuing_bodies": 0,
+      "ready_at_demand": 0
+    }
+  }
+}

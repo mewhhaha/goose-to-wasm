@@ -132,6 +132,7 @@ more of the roughly 39 ms of ordered work between demand points.
 That needs a second publication boundary, allocation remapping
 for the continuation, and a fresh audit at each install. The
 combined launch plan removes one variable from that experiment.
+[Continuing worker follow-up](../complete-prepare-continuation/README.md)
 
 ## Reproduce
 
