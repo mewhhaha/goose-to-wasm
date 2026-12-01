@@ -122,6 +122,9 @@ read and write, along with a deterministic merge for diagnostics and
 specialization discovery. The current payload comparisons give a
 reference for that redesign.
 
+The [next experiment](../namespace-plan/README.md) finishes
+inherited node translation and projects text and token interning.
+
 ## Reproduce
 
 Generate the indexed planner through `table-offsets.py` and its
