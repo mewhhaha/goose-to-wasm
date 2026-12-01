@@ -1,0 +1,345 @@
+{
+  "samples": [
+    {
+      "report": "transfer-1.json",
+      "sender": {
+        "duration_ns": 166329,
+        "ready_ns": 100725120204248,
+        "bytes": 351498
+      },
+      "receiver": {
+        "duration_ns": 154230,
+        "ready_ns": 100725125377613,
+        "bytes": 351498
+      },
+      "demand": {
+        "lead_ns": 2895836,
+        "bytes": 351498,
+        "same_type": true
+      },
+      "rows": {
+        "nodes": {
+          "sender": 3716,
+          "receiver": 3716,
+          "canonical_ids": 3716,
+          "canonical_rows": 3716,
+          "relative_rows": 3716,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "types": {
+          "sender": 36,
+          "receiver": 36,
+          "canonical_ids": 36,
+          "canonical_rows": 36,
+          "relative_rows": 36,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "symbols": {
+          "sender": 364,
+          "receiver": 364,
+          "canonical_ids": 364,
+          "canonical_rows": 364,
+          "relative_rows": 364,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "specializations": {
+          "sender": 18,
+          "receiver": 18,
+          "canonical_ids": 18,
+          "canonical_rows": 11,
+          "relative_rows": 11,
+          "external_rows": 0,
+          "first_difference": 1,
+          "first_shared_id_difference": 1,
+          "first_differing_byte": 48
+        },
+        "bindings": {
+          "sender": 18,
+          "receiver": 18,
+          "canonical_ids": 18,
+          "canonical_rows": 18,
+          "relative_rows": 18,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "roots": {
+          "sender": 1517,
+          "receiver": 1517,
+          "canonical_ids": 1517,
+          "canonical_rows": 1517,
+          "relative_rows": 1517,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "effects": {
+          "sender": 576,
+          "receiver": 576,
+          "canonical_ids": 576,
+          "canonical_rows": 576,
+          "relative_rows": 576,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "returns": {
+          "sender": 470,
+          "receiver": 470,
+          "canonical_ids": 470,
+          "canonical_rows": 470,
+          "relative_rows": 470,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        }
+      },
+      "receiver_specializations": {
+        "predicted": 18,
+        "observed": 18,
+        "identical": 18
+      }
+    },
+    {
+      "report": "transfer-2.json",
+      "sender": {
+        "duration_ns": 166490,
+        "ready_ns": 100726757984339,
+        "bytes": 351498
+      },
+      "receiver": {
+        "duration_ns": 169199,
+        "ready_ns": 100726763866370,
+        "bytes": 351498
+      },
+      "demand": {
+        "lead_ns": 3646042,
+        "bytes": 351498,
+        "same_type": true
+      },
+      "rows": {
+        "nodes": {
+          "sender": 3716,
+          "receiver": 3716,
+          "canonical_ids": 3716,
+          "canonical_rows": 3716,
+          "relative_rows": 3716,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "types": {
+          "sender": 36,
+          "receiver": 36,
+          "canonical_ids": 36,
+          "canonical_rows": 36,
+          "relative_rows": 36,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "symbols": {
+          "sender": 364,
+          "receiver": 364,
+          "canonical_ids": 364,
+          "canonical_rows": 364,
+          "relative_rows": 364,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "specializations": {
+          "sender": 18,
+          "receiver": 18,
+          "canonical_ids": 18,
+          "canonical_rows": 11,
+          "relative_rows": 11,
+          "external_rows": 0,
+          "first_difference": 1,
+          "first_shared_id_difference": 1,
+          "first_differing_byte": 48
+        },
+        "bindings": {
+          "sender": 18,
+          "receiver": 18,
+          "canonical_ids": 18,
+          "canonical_rows": 18,
+          "relative_rows": 18,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "roots": {
+          "sender": 1517,
+          "receiver": 1517,
+          "canonical_ids": 1517,
+          "canonical_rows": 1517,
+          "relative_rows": 1517,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "effects": {
+          "sender": 576,
+          "receiver": 576,
+          "canonical_ids": 576,
+          "canonical_rows": 576,
+          "relative_rows": 576,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "returns": {
+          "sender": 470,
+          "receiver": 470,
+          "canonical_ids": 470,
+          "canonical_rows": 470,
+          "relative_rows": 470,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        }
+      },
+      "receiver_specializations": {
+        "predicted": 18,
+        "observed": 18,
+        "identical": 18
+      }
+    },
+    {
+      "report": "transfer-3.json",
+      "sender": {
+        "duration_ns": 188719,
+        "ready_ns": 100728374607848,
+        "bytes": 351498
+      },
+      "receiver": {
+        "duration_ns": 157809,
+        "ready_ns": 100728384830768,
+        "bytes": 351498
+      },
+      "demand": {
+        "lead_ns": 7898762,
+        "bytes": 351498,
+        "same_type": true
+      },
+      "rows": {
+        "nodes": {
+          "sender": 3716,
+          "receiver": 3716,
+          "canonical_ids": 3716,
+          "canonical_rows": 3716,
+          "relative_rows": 3716,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "types": {
+          "sender": 36,
+          "receiver": 36,
+          "canonical_ids": 36,
+          "canonical_rows": 36,
+          "relative_rows": 36,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "symbols": {
+          "sender": 364,
+          "receiver": 364,
+          "canonical_ids": 364,
+          "canonical_rows": 364,
+          "relative_rows": 364,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "specializations": {
+          "sender": 18,
+          "receiver": 18,
+          "canonical_ids": 18,
+          "canonical_rows": 11,
+          "relative_rows": 11,
+          "external_rows": 0,
+          "first_difference": 1,
+          "first_shared_id_difference": 1,
+          "first_differing_byte": 48
+        },
+        "bindings": {
+          "sender": 18,
+          "receiver": 18,
+          "canonical_ids": 18,
+          "canonical_rows": 18,
+          "relative_rows": 18,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "roots": {
+          "sender": 1517,
+          "receiver": 1517,
+          "canonical_ids": 1517,
+          "canonical_rows": 1517,
+          "relative_rows": 1517,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "effects": {
+          "sender": 576,
+          "receiver": 576,
+          "canonical_ids": 576,
+          "canonical_rows": 576,
+          "relative_rows": 576,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        },
+        "returns": {
+          "sender": 470,
+          "receiver": 470,
+          "canonical_ids": 470,
+          "canonical_rows": 470,
+          "relative_rows": 470,
+          "external_rows": 0,
+          "first_difference": -1,
+          "first_shared_id_difference": -1,
+          "first_differing_byte": 0
+        }
+      },
+      "receiver_specializations": {
+        "predicted": 18,
+        "observed": 18,
+        "identical": 18
+      }
+    }
+  ],
+  "median_lead_ns": 3646042,
+  "median_publish_ns": 166490
+}

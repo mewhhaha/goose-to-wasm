@@ -1,0 +1,25 @@
+--- range-measure.py
++++ measure.py
+@@ -71,6 +71,8 @@
+ p.add_argument('--early-prefix-miss', action='store_true')
+ p.add_argument('--compare-early-copy', action='store_true')
+ p.add_argument('--profile-complete-pack', action='store_true')
++p.add_argument('--reverse-body-trace', action='store_true')
++p.add_argument('--reverse-typed-rows', action='store_true')
+ p.add_argument('--complete-pack', choices=('vector', 'shards', 'both', 'ranges'))
+ p.add_argument('--compare-complete-pack', choices=('screen', 'finalists', 'vector', 'shards', 'both', 'ranges'))
+ p.add_argument('--defer-root-adds', action='store_true')
+@@ -576,8 +578,12 @@
+                     e['GOOSE_NATIVE_PREPARE_DIFFERENCES'] = '1'
+                 if args.prepare_function is not None:
+                     e['GOOSE_NATIVE_PREPARE_FUNCTION'] = str(args.prepare_function)
+-            if args.profile_overlap:
++            if args.profile_overlap or args.reverse_body_trace:
+                 e['GOOSE_NATIVE_PROFILE_OVERLAP'] = '1'
++            if args.reverse_body_trace:
++                e['GOOSE_NATIVE_REVERSE_BODY_TRACE'] = '1'
++            if args.reverse_typed_rows:
++                e['GOOSE_NATIVE_REVERSE_TYPED_ROWS'] = '1'
+             if args.function_alias:
+                 e['GOOSE_NATIVE_FUNCTION_DECLARATION_ALIASES'] = '1'
+             if args.exchange:
