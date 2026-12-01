@@ -75,8 +75,9 @@ at `-O0` with eight jobs and no compiler cache.
 All 561 projected specialization keys match their ordered positions in
 the audit, including 150 specializations already checked by the
 coordinator before demand. The projection still contains 37 excess
-nodes, two excess types, and two missing return roots. Its effect table
-has 1,904 extra rows. The coordinator retains the ordinary check because
+nodes, two excess types, and two missing return roots. The expression-root
+table has 1,904 extra rows and the effect table has 762 extra rows.
+The coordinator retains the ordinary check because
 the projected packet and its indexed tables still differ. The one full
 audit measured 13.4 ms for staging after publication. This was an
 instrumented state comparison. The projected specialization row fields
@@ -111,18 +112,23 @@ origins occur in the coordinator's intervening work, including
 Allowing multiple validated return-root targets lets the worker apply
 the `Snapshot.canonical` receipt and the receipt for function 441229 in
 `project_check_owners.goose` in the same compile. A combined audit
-reduces the body count to 1,154 and the projected effect surplus from
-1,904 rows to 48. The nodes, types, and return-root counts still differ by
+reduces the body count to 1,154 and the projected expression-root surplus
+from 1,904 rows to 48. The effect surplus stays at 762. The nodes,
+types, and return-root counts still differ by
 the same amounts. The next incremental step is to locate the unmatched
 rows within their owning functions and fix their relocation.
 [Combined audit](both-extra-audit.log.gz).
+
+The [relocation audit](../relocation-origins/README.md) identifies the two
+generated operators behind the allocation shift and reconciles the
+forwarded effect and return-root rows at the later launch.
 
 Both extra receipts apply in all nine rounds and in the six output
 matrix rows. The packet moves 2.8 ms earlier at the paired median and
 beats ordered finish in eight rounds. It still arrives a median 21.1 ms
 after demand. The paired cold compile is 20.0 ms slower than indexed
 lookup without the extra receipts and 59.7 ms slower than ordinary.
-This additional reuse improves publication and the projected effect
+This additional reuse improves publication and the projected expression-root
 count. It is an opt-in experiment with a cold wall regression.
 [Matched timings](both-extra-timing.json.gz) · [Combined summary](both-extra-summary.json) ·
 [IR, eight jobs](extra-ir-j8.json.gz) · [Wasm, eight jobs](extra-wasm-j8.json.gz).
