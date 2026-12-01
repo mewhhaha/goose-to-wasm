@@ -146,7 +146,7 @@ The remaining incremental opportunity is preparing the two
 packet outputs before demand. The 24-round repeat leaves about
 2.1 and 4.4 ms of median wait at the joins. Moving all of it
 off the critical path would only cover a few milliseconds.
-More window tuning would leave the 34.6 MiB launch copy and
+More window tuning would leave the 34.6 MB launch copy and
 ordered ID relocation in place.
 
 A larger experiment is to create worker-owned append and scratch
@@ -159,6 +159,10 @@ continuations. Ordinary checks for these two groups take roughly
 65 ms on the sampled workload, which bounds the serial checking
 the current boundary can remove before coordination costs.
 
+
+The [arena backing follow-up](../arena-backing/README.md) allocates
+those launch windows in the checker itself and shares the original
+bytes across both worker forks.
 
 ## Reproduce
 

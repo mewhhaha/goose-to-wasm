@@ -1,0 +1,188 @@
+{
+  "phase-9854": {
+    "install": {
+      "copied_pages": 8452,
+      "launch_setup_ms": 6.753,
+      "first-prefix_ms": 59.124,
+      "first-prefix_minor_faults": 4674,
+      "first-join_ms": 12.631,
+      "first-join_minor_faults": 2843,
+      "prefix_ms": 75.547,
+      "prefix_minor_faults": 7757,
+      "join_ms": 21.192,
+      "join_minor_faults": 2252
+    },
+    "install-arena": {
+      "freeze_ms": 0.236,
+      "borrow_ms": 0.021,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.204,
+      "first-prefix_ms": 56.986,
+      "first-prefix_minor_faults": 8471,
+      "first-join_ms": 13.557,
+      "first-join_minor_faults": 3148,
+      "prefix_ms": 73.193,
+      "prefix_minor_faults": 11871,
+      "join_ms": 15.131,
+      "join_minor_faults": 2468
+    }
+  },
+  "phase-548343-final": {
+    "install": {
+      "copied_pages": 9052,
+      "launch_setup_ms": 9.375,
+      "first-prefix_ms": 72.789,
+      "first-prefix_minor_faults": 7572,
+      "first-join_ms": 14.76,
+      "first-join_minor_faults": 2905,
+      "prefix_ms": 90.142,
+      "prefix_minor_faults": 10728,
+      "join_ms": 16.506,
+      "join_minor_faults": 2289
+    },
+    "install-arena": {
+      "freeze_ms": 0.181,
+      "borrow_ms": 0.024,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.233,
+      "first-prefix_ms": 70.712,
+      "first-prefix_minor_faults": 10605,
+      "first-join_ms": 17.747,
+      "first-join_minor_faults": 3206,
+      "prefix_ms": 92.919,
+      "prefix_minor_faults": 14068,
+      "join_ms": 17.314,
+      "join_minor_faults": 2503
+    }
+  },
+  "plain-9854": {
+    "install": {
+      "freeze_ms": 0.175,
+      "borrow_ms": 0.023,
+      "copied_pages": 0.0,
+      "launch_setup_ms": 0.201,
+      "first-prefix_ms": 72.412,
+      "first-prefix_minor_faults": 8726.0,
+      "first-join_ms": 18.172,
+      "first-join_minor_faults": 3135.5,
+      "prefix_ms": 115.429,
+      "prefix_minor_faults": 12054.0,
+      "join_ms": 20.578,
+      "join_minor_faults": 2461.5
+    }
+  },
+  "rehome-phase": {
+    "ordinary": {
+      "prefix_ms": 60.468,
+      "prefix_minor_faults": 1171,
+      "join_ms": 52.358,
+      "join_minor_faults": 706
+    },
+    "install": {
+      "freeze_ms": 0.21,
+      "borrow_ms": 0.024,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.203,
+      "first-prefix_ms": 67.828,
+      "first-prefix_minor_faults": 8727,
+      "first-join_ms": 22.334,
+      "first-join_minor_faults": 3011,
+      "prefix_ms": 103.149,
+      "prefix_minor_faults": 11971,
+      "join_ms": 25.453,
+      "join_minor_faults": 2467
+    },
+    "install-rehome": {
+      "freeze_ms": 0.184,
+      "borrow_ms": 0.024,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.201,
+      "first-prefix_ms": 71.66,
+      "first-prefix_minor_faults": 8727,
+      "first-join_ms": 23.417,
+      "first-join_minor_faults": 3135,
+      "anonymous_copy_ms": 5.12,
+      "prefix_ms": 108.567,
+      "prefix_minor_faults": 12055,
+      "join_ms": 28.291,
+      "join_minor_faults": 2475
+    }
+  },
+  "retire-phase": {
+    "install": {
+      "freeze_ms": 0.22,
+      "borrow_ms": 0.026,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.228,
+      "first-prefix_ms": 59.229,
+      "first-prefix_minor_faults": 8725,
+      "first-join_ms": 14.547,
+      "first-join_minor_faults": 3138,
+      "prefix_ms": 77.21,
+      "prefix_minor_faults": 12126,
+      "join_ms": 16.773,
+      "join_minor_faults": 2968
+    },
+    "install-rehome": {
+      "freeze_ms": 0.199,
+      "borrow_ms": 0.025,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.231,
+      "first-prefix_ms": 58.247,
+      "first-prefix_minor_faults": 8914,
+      "first-join_ms": 14.276,
+      "first-join_minor_faults": 3138,
+      "anonymous_copy_ms": 4.66,
+      "prefix_ms": 75.573,
+      "prefix_minor_faults": 12306,
+      "join_ms": 20.619,
+      "join_minor_faults": 2467
+    },
+    "install-retired": {
+      "freeze_ms": 0.23,
+      "borrow_ms": 0.023,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.207,
+      "first-prefix_ms": 59.339,
+      "first-prefix_minor_faults": 8727,
+      "first-join_ms": 16.926,
+      "first-join_minor_faults": 3147,
+      "prefix_ms": 78.967,
+      "prefix_minor_faults": 12128,
+      "join_ms": 15.779,
+      "join_minor_faults": 2467
+    },
+    "install-rehome-retired": {
+      "freeze_ms": 0.221,
+      "borrow_ms": 0.025,
+      "copied_pages": 0,
+      "launch_setup_ms": 0.218,
+      "first-prefix_ms": 58.478,
+      "first-prefix_minor_faults": 8727,
+      "first-join_ms": 14.082,
+      "first-join_minor_faults": 3148,
+      "anonymous_copy_ms": 5.122,
+      "prefix_ms": 75.985,
+      "prefix_minor_faults": 12127,
+      "join_ms": 21.378,
+      "join_minor_faults": 2953
+    }
+  },
+  "rehome-plain": {
+    "install": {
+      "freeze_ms": 0.201,
+      "borrow_ms": 0.022,
+      "copied_pages": 0.0,
+      "launch_setup_ms": 0.204,
+      "first-prefix_ms": 60.044,
+      "first-prefix_minor_faults": 8659.0,
+      "first-join_ms": 13.913,
+      "first-join_minor_faults": 3142.5,
+      "anonymous_copy_ms": 5.052,
+      "prefix_ms": 79.005,
+      "prefix_minor_faults": 12055.0,
+      "join_ms": 21.213,
+      "join_minor_faults": 2474.5
+    }
+  }
+}
