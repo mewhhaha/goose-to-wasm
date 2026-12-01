@@ -1,0 +1,54 @@
+{
+  "ordinary": {
+    "rounds": 9,
+    "medians": {
+      "cold_wall_ms": 1634.877
+    },
+    "paired_vs_direct": {
+      "cold_wall_ms": -95.884
+    }
+  },
+  "direct": {
+    "rounds": 9,
+    "medians": {
+      "cold_wall_ms": 1712.541,
+      "launch_to_demand_ms": 25.094,
+      "publication_after_demand_ms": 41.096,
+      "plan_ms": 11.225,
+      "wait_ms": 41.122,
+      "ordered_check_ms": 23.909,
+      "worker_frames": 870
+    },
+    "paired_vs_ordinary": {
+      "cold_wall_ms": 95.884
+    }
+  },
+  "direct-edges": {
+    "rounds": 9,
+    "medians": {
+      "cold_wall_ms": 1728.177,
+      "launch_to_demand_ms": 24.61,
+      "publication_after_demand_ms": 40.76,
+      "plan_ms": 11.122,
+      "wait_ms": 40.793,
+      "ordered_check_ms": 23.926,
+      "worker_frames": 870,
+      "calls": 4863,
+      "edges_removed": 149,
+      "edges_added": 15,
+      "edges_staged": 3856
+    },
+    "paired_vs_ordinary": {
+      "cold_wall_ms": 79.28
+    },
+    "paired_vs_direct": {
+      "cold_wall_ms": 7.135,
+      "launch_to_demand_ms": -0.187,
+      "publication_after_demand_ms": 0.4,
+      "plan_ms": 0.152,
+      "wait_ms": 0.4,
+      "ordered_check_ms": 0.333,
+      "worker_frames": 0
+    }
+  }
+}

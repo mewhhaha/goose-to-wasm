@@ -82,6 +82,9 @@ partial experiment. A smaller edge count alone cannot show whether
 every ordered edge was preserved.
 [Edge identity comparison](late-edge-set.log.gz).
 
+The [call journal](../edge-journal/README.md) reconstructs the missing
+edges and verifies their complete ordered sequence.
+
 Several missing edges are calls into project-packet codecs from frames
 in the ordered build. An incremental experiment can record the worker
 call token, target specialization, and caller frame, then synthesize a
