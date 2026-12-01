@@ -1,0 +1,94 @@
+{
+  "ordinary": {
+    "wall_median_ms": 1642.790868,
+    "paired": {
+      "install": {
+        "count": 7,
+        "median_ms": 14.020708000000013,
+        "wins": 3,
+        "interval_ms": [
+          -25.483657999999878,
+          59.30182300000001
+        ]
+      }
+    }
+  },
+  "install": {
+    "wall_median_ms": 1650.046424,
+    "copied_pages": 15548,
+    "paired": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": -14.020708000000013,
+        "wins": 4,
+        "interval_ms": [
+          -59.30182300000001,
+          25.483657999999878
+        ]
+      }
+    }
+  },
+  "install-row-coordinator": {
+    "wall_median_ms": 1622.817875,
+    "copied_pages": 9131,
+    "flush": {
+      "slots": 254057,
+      "changed": 253765,
+      "ms": 2.125568
+    },
+    "paired": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": -8.331052,
+        "wins": 4,
+        "interval_ms": [
+          -60.222467999999935,
+          38.217470000000056
+        ]
+      },
+      "install": {
+        "count": 7,
+        "median_ms": -0.4729859999999917,
+        "wins": 4,
+        "interval_ms": [
+          -72.32347800000002,
+          26.968939000000088
+        ]
+      }
+    }
+  },
+  "install-row-both": {
+    "wall_median_ms": 1662.457203,
+    "copied_pages": 9131,
+    "pack": {
+      "slots": 52928.0,
+      "changed": 52399.5,
+      "ms": 3.816822
+    },
+    "flush": {
+      "slots": 254057,
+      "changed": 253765,
+      "ms": 2.160657
+    },
+    "paired": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": 49.35092399999985,
+        "wins": 3,
+        "interval_ms": [
+          -37.32958699999995,
+          134.34543800000006
+        ]
+      },
+      "install": {
+        "count": 7,
+        "median_ms": 33.57081999999991,
+        "wins": 3,
+        "interval_ms": [
+          -8.208139000000074,
+          193.64726100000007
+        ]
+      }
+    }
+  }
+}

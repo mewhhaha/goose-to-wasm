@@ -1,0 +1,226 @@
+{
+  "ordinary": {
+    "wall_median_ms": 1722.3453705,
+    "paired": {
+      "install": {
+        "count": 12,
+        "median_ms": -33.63136099999997,
+        "wins": 7,
+        "interval_ms": [
+          -157.56677550000006,
+          31.636207000000123
+        ]
+      },
+      "reference-ordinary": {
+        "count": 12,
+        "median_ms": 20.72569199999998,
+        "wins": 4,
+        "interval_ms": [
+          -18.33050700000001,
+          91.71124650000002
+        ]
+      },
+      "reference-install": {
+        "count": 12,
+        "median_ms": -13.38235050000003,
+        "wins": 7,
+        "interval_ms": [
+          -41.40153499999997,
+          100.11747149999997
+        ]
+      }
+    }
+  },
+  "install": {
+    "wall_median_ms": 1773.6403725,
+    "copied_pages": 15548.0,
+    "paired": {
+      "ordinary": {
+        "count": 12,
+        "median_ms": 33.63136099999997,
+        "wins": 5,
+        "interval_ms": [
+          -31.636207000000123,
+          157.56677550000006
+        ]
+      },
+      "reference-ordinary": {
+        "count": 12,
+        "median_ms": 45.538520500000004,
+        "wins": 3,
+        "interval_ms": [
+          11.272218500000008,
+          86.94079449999992
+        ]
+      },
+      "reference-install": {
+        "count": 12,
+        "median_ms": 24.15918149999993,
+        "wins": 5,
+        "interval_ms": [
+          -60.777049499999976,
+          99.57703950000007
+        ]
+      }
+    }
+  },
+  "install-row-workers": {
+    "wall_median_ms": 1732.56311,
+    "copied_pages": 9131.0,
+    "pack": {
+      "slots": 52928.0,
+      "changed": 52399.5,
+      "ms": 3.8035319999999997
+    },
+    "paired": {
+      "ordinary": {
+        "count": 12,
+        "median_ms": 24.854383499999926,
+        "wins": 5,
+        "interval_ms": [
+          -22.978908000000047,
+          64.93740400000002
+        ]
+      },
+      "install": {
+        "count": 12,
+        "median_ms": -26.517867000000024,
+        "wins": 8,
+        "interval_ms": [
+          -53.185999500000094,
+          18.26352200000008
+        ]
+      },
+      "reference-ordinary": {
+        "count": 12,
+        "median_ms": 36.271680999999944,
+        "wins": 3,
+        "interval_ms": [
+          -7.25474650000001,
+          73.64233899999999
+        ]
+      },
+      "reference-install": {
+        "count": 12,
+        "median_ms": 10.164254999999912,
+        "wins": 5,
+        "interval_ms": [
+          -61.34885100000008,
+          89.80683199999999
+        ]
+      }
+    }
+  },
+  "reference-ordinary": {
+    "wall_median_ms": 1673.9692125000001,
+    "paired": {
+      "ordinary": {
+        "count": 12,
+        "median_ms": -20.72569199999998,
+        "wins": 8,
+        "interval_ms": [
+          -91.71124650000002,
+          18.33050700000001
+        ]
+      },
+      "install": {
+        "count": 12,
+        "median_ms": -45.538520500000004,
+        "wins": 9,
+        "interval_ms": [
+          -86.94079449999992,
+          -11.272218500000008
+        ]
+      },
+      "reference-install": {
+        "count": 12,
+        "median_ms": -33.94401400000004,
+        "wins": 7,
+        "interval_ms": [
+          -67.8953180000002,
+          27.916764500000113
+        ]
+      }
+    }
+  },
+  "reference-install": {
+    "wall_median_ms": 1706.5079825,
+    "copied_pages": 15548.0,
+    "paired": {
+      "ordinary": {
+        "count": 12,
+        "median_ms": 13.38235050000003,
+        "wins": 5,
+        "interval_ms": [
+          -100.11747149999997,
+          41.40153499999997
+        ]
+      },
+      "install": {
+        "count": 12,
+        "median_ms": -24.15918149999993,
+        "wins": 7,
+        "interval_ms": [
+          -99.57703950000007,
+          60.777049499999976
+        ]
+      },
+      "reference-ordinary": {
+        "count": 12,
+        "median_ms": 33.94401400000004,
+        "wins": 5,
+        "interval_ms": [
+          -27.916764500000113,
+          67.8953180000002
+        ]
+      }
+    }
+  },
+  "wide-install-row-workers": {
+    "wall_median_ms": 1744.8858810000002,
+    "copied_pages": 9131.0,
+    "pack": {
+      "slots": 52928.0,
+      "changed": 52399.5,
+      "ms": 3.946526
+    },
+    "paired": {
+      "ordinary": {
+        "count": 12,
+        "median_ms": 19.95094199999994,
+        "wins": 5,
+        "interval_ms": [
+          -48.37710299999992,
+          90.97290050000004
+        ]
+      },
+      "install": {
+        "count": 12,
+        "median_ms": 1.1078425000000607,
+        "wins": 6,
+        "interval_ms": [
+          -136.2592965,
+          49.59825599999988
+        ]
+      },
+      "reference-ordinary": {
+        "count": 12,
+        "median_ms": 54.42460750000009,
+        "wins": 3,
+        "interval_ms": [
+          -20.207750000000033,
+          108.24540349999995
+        ]
+      },
+      "reference-install": {
+        "count": 12,
+        "median_ms": 46.46848900000009,
+        "wins": 4,
+        "interval_ms": [
+          -59.669206999999915,
+          85.81534150000005
+        ]
+      }
+    }
+  }
+}

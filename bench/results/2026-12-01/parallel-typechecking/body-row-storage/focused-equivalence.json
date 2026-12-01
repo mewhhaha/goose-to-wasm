@@ -1,0 +1,26 @@
+{
+  "schema": "goose-output-equivalence-v1",
+  "compilers": {
+    "baseline": {
+      "path": "/tmp/goose-launch-storage.pKVN9I/goosew-release",
+      "sha256": "5f931082e6d84883b829b3e813c5d341283cdcb5ca6898e6b3c1497938ac425e"
+    },
+    "candidate": {
+      "path": "/tmp/goose-body-rows.ulnRnI/goosew-focused",
+      "sha256": "6a6b522f7ed079cb98890f9221ccf2bc6043fc8d08eb0b160d82de607607ca0c"
+    }
+  },
+  "manifest_sha256": "2054a3fc40d9d517d66ceafd153e6adfc4495a682cadea7431e4f6881a5e9499",
+  "stdlib": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/stdlib",
+  "selfhost": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/implementation/selfhost",
+  "emit_upstream": false,
+  "summary": {
+    "compared": 10061,
+    "differing": 0,
+    "seconds": {
+      "baseline": 30.728,
+      "candidate": 29.875
+    }
+  },
+  "differing": []
+}
