@@ -1,0 +1,1123 @@
+{
+  "compiler": "fbae77004eaa8ae538d7d172f3cae910d8aae8fa88dad5771aa4e3bd2eb143d7",
+  "reference": "5f931082e6d84883b829b3e813c5d341283cdcb5ca6898e6b3c1497938ac425e",
+  "options": [
+    "/tmp/goose-adopt-plan.8XhD4b/goosew",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 9721,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1608071771,
+      "cpu_pressure_us": 9002,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 49042500,
+      "typecheck_ns": 1489852655,
+      "lifetime_ns": 1202600362,
+      "optimize_ns": 11003917,
+      "backend_ns": 36327211,
+      "pure_check_ns": 287252293
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1558569035,
+      "cpu_pressure_us": 5851,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 45036641,
+      "typecheck_ns": 1439849382,
+      "lifetime_ns": 1166253327,
+      "optimize_ns": 11221196,
+      "backend_ns": 39102933,
+      "pure_check_ns": 273596055
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1551542504,
+      "cpu_pressure_us": 6807,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          12265175,
+          1377777,
+          45724114,
+          4937121,
+          -15469742
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          11319185,
+          1369516,
+          61937450,
+          5106349,
+          -13305024
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 44663346,
+      "typecheck_ns": 1434820380,
+      "lifetime_ns": 1180106849,
+      "optimize_ns": 10781430,
+      "backend_ns": 40822515,
+      "pure_check_ns": 254713531
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1511695168,
+      "cpu_pressure_us": 6324,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 44148232,
+      "typecheck_ns": 1385161482,
+      "lifetime_ns": 1127756885,
+      "optimize_ns": 11477913,
+      "backend_ns": 45711916,
+      "pure_check_ns": 257404597
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1513256259,
+      "cpu_pressure_us": 5949,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          12141197,
+          1569464,
+          42704407,
+          4412445,
+          -15252445
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          11187647,
+          1837231,
+          62199619,
+          4653763,
+          -10489094
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 46171992,
+      "typecheck_ns": 1397452932,
+      "lifetime_ns": 1140660197,
+      "optimize_ns": 11041508,
+      "backend_ns": 38189563,
+      "pure_check_ns": 256792735
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1493276569,
+      "cpu_pressure_us": 5699,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 45929905,
+      "typecheck_ns": 1376224615,
+      "lifetime_ns": 1107396957,
+      "optimize_ns": 10778581,
+      "backend_ns": 36684139,
+      "pure_check_ns": 268827658
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1555652935,
+      "cpu_pressure_us": 7043,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          12691491,
+          1459936,
+          44020564,
+          4890571,
+          -15693531
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          11543043,
+          1497275,
+          66188590,
+          5029149,
+          -8494974
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 44349291,
+      "typecheck_ns": 1435092774,
+      "lifetime_ns": 1172588620,
+      "optimize_ns": 10889030,
+      "backend_ns": 42353221,
+      "pure_check_ns": 262504154
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1478149187,
+      "cpu_pressure_us": 5218,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 45142254,
+      "typecheck_ns": 1366014800,
+      "lifetime_ns": 1102366875,
+      "optimize_ns": 10702152,
+      "backend_ns": 37111805,
+      "pure_check_ns": 263647925
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1695421732,
+      "cpu_pressure_us": 11615,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 44960656,
+      "typecheck_ns": 1568743300,
+      "lifetime_ns": 1294080623,
+      "optimize_ns": 11997538,
+      "backend_ns": 45798099,
+      "pure_check_ns": 274662677
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1583207624,
+      "cpu_pressure_us": 9758,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 46956357,
+      "typecheck_ns": 1463814287,
+      "lifetime_ns": 1183701301,
+      "optimize_ns": 10835591,
+      "backend_ns": 39658390,
+      "pure_check_ns": 280112986
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1522734813,
+      "cpu_pressure_us": 5809,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 43805689,
+      "typecheck_ns": 1409967627,
+      "lifetime_ns": 1143432391,
+      "optimize_ns": 10869471,
+      "backend_ns": 36518372,
+      "pure_check_ns": 266535236
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1511935007,
+      "cpu_pressure_us": 7004,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          12814292,
+          1400986,
+          44359933,
+          4685993,
+          -12255267
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          11914471,
+          1482855,
+          63976686,
+          5272507,
+          -6818382
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 46747440,
+      "typecheck_ns": 1381694826,
+      "lifetime_ns": 1132481454,
+      "optimize_ns": 12019329,
+      "backend_ns": 47015428,
+      "pure_check_ns": 249213372
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1540015394,
+      "cpu_pressure_us": 6188,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 44988137,
+      "typecheck_ns": 1424803571,
+      "lifetime_ns": 1144187330,
+      "optimize_ns": 11635123,
+      "backend_ns": 36921360,
+      "pure_check_ns": 280616241
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1500599766,
+      "cpu_pressure_us": 5628,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          12330486,
+          1457366,
+          43593212,
+          4661323,
+          -16147648
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          11202287,
+          1442036,
+          60928638,
+          4887991,
+          -14211948
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 44420395,
+      "typecheck_ns": 1373027075,
+      "lifetime_ns": 1115071184,
+      "optimize_ns": 12485225,
+      "backend_ns": 45032778,
+      "pure_check_ns": 257955891
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1595862100,
+      "cpu_pressure_us": 27417,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 44993758,
+      "typecheck_ns": 1480721334,
+      "lifetime_ns": 1215849519,
+      "optimize_ns": 11514705,
+      "backend_ns": 37308916,
+      "pure_check_ns": 264871815
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1469195794,
+      "cpu_pressure_us": 21306,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          12730573,
+          1245738,
+          42485734,
+          5040550,
+          -14320236
+        ],
+        [
+          9188723,
+          194,
+          58,
+          77141,
+          11865142,
+          1446835,
+          60724992,
+          4587844,
+          -10594934
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 45390005,
+      "typecheck_ns": 1347703860,
+      "lifetime_ns": 1102980981,
+      "optimize_ns": 11803453,
+      "backend_ns": 42530734,
+      "pure_check_ns": 244722879
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1475205212,
+      "cpu_pressure_us": 19891,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 43836352,
+      "typecheck_ns": 1356511118,
+      "lifetime_ns": 1098480889,
+      "optimize_ns": 11369316,
+      "backend_ns": 40074480,
+      "pure_check_ns": 258030229
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1476567632,
+      "cpu_pressure_us": 17356,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 50624904,
+      "typecheck_ns": 1355939598,
+      "lifetime_ns": 1106102104,
+      "optimize_ns": 11042060,
+      "backend_ns": 37909611,
+      "pure_check_ns": 249837494
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1495706710,
+      "cpu_pressure_us": 19620,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 44333387,
+      "typecheck_ns": 1378226372,
+      "lifetime_ns": 1118294606,
+      "optimize_ns": 11765563,
+      "backend_ns": 40697344,
+      "pure_check_ns": 259931766
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1497988292,
+      "cpu_pressure_us": 18487,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 46759254,
+      "typecheck_ns": 1380119616,
+      "lifetime_ns": 1113579424,
+      "optimize_ns": 11504656,
+      "backend_ns": 39952072,
+      "pure_check_ns": 266540192
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1510838132,
+      "cpu_pressure_us": 25104,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          11657524,
+          1520275,
+          41946332,
+          4519845,
+          -15520546
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          10742873,
+          1503135,
+          61217411,
+          5125009,
+          -10512565
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 45869033,
+      "typecheck_ns": 1384380931,
+      "lifetime_ns": 1139239201,
+      "optimize_ns": 11982941,
+      "backend_ns": 43982112,
+      "pure_check_ns": 245141730
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1574383346,
+      "cpu_pressure_us": 25975,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 50185661,
+      "typecheck_ns": 1452818855,
+      "lifetime_ns": 1179175418,
+      "optimize_ns": 11968171,
+      "backend_ns": 37364129,
+      "pure_check_ns": 273643437
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1515541229,
+      "cpu_pressure_us": 23878,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          12467296,
+          1247758,
+          41662926,
+          4491466,
+          -22840162
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          11407127,
+          1290937,
+          61824016,
+          4688623,
+          -16597026
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 47716266,
+      "typecheck_ns": 1390635019,
+      "lifetime_ns": 1131030088,
+      "optimize_ns": 11745144,
+      "backend_ns": 42469228,
+      "pure_check_ns": 259604931
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1500500255,
+      "cpu_pressure_us": 21692,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 46557068,
+      "typecheck_ns": 1377804082,
+      "lifetime_ns": 1126513026,
+      "optimize_ns": 10851332,
+      "backend_ns": 45461849,
+      "pure_check_ns": 251291056
+    },
+    {
+      "arm": "adopt-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1600442942,
+      "cpu_pressure_us": 32613,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          8042524,
+          140,
+          43,
+          66357,
+          11715304,
+          1274388,
+          41917424,
+          4702624,
+          -15282238
+        ],
+        [
+          9188723,
+          402,
+          110,
+          77141,
+          10823333,
+          1469956,
+          58287822,
+          4811162,
+          -13524776
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          16030984,
+          12084
+        ],
+        [
+          15854992,
+          16756
+        ]
+      ],
+      "parse_ns": 43622018,
+      "typecheck_ns": 1467659527,
+      "lifetime_ns": 1222218690,
+      "optimize_ns": 13960332,
+      "backend_ns": 51197183,
+      "pure_check_ns": 245440837
+    },
+    {
+      "arm": "reference-ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1616972947,
+      "cpu_pressure_us": 30208,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 46333491,
+      "typecheck_ns": 1491791046,
+      "lifetime_ns": 1225494963,
+      "optimize_ns": 11398328,
+      "backend_ns": 43932215,
+      "pure_check_ns": 266296083
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1587891663,
+      "cpu_pressure_us": 24228,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "parse_ns": 46795317,
+      "typecheck_ns": 1458666050,
+      "lifetime_ns": 1198359724,
+      "optimize_ns": 13642735,
+      "backend_ns": 45933636,
+      "pure_check_ns": 260306326
+    }
+  ],
+  "summary": {
+    "ordinary": {
+      "paired": 9,
+      "wall_ms": 0.0,
+      "wall_wins": 0,
+      "pure_check_ms": 0.0,
+      "pure_check_wins": 0,
+      "lifetime_ms": 0.0,
+      "lifetime_wins": 0
+    },
+    "adopt-combined": {
+      "paired": 9,
+      "wall_ms": -7.371838,
+      "wall_wins": 6,
+      "pure_check_ms": -14.865489,
+      "pure_check_wins": 9,
+      "lifetime_ms": -3.121123,
+      "lifetime_wins": 5
+    }
+  }
+}
