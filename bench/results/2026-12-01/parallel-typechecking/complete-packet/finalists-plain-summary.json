@@ -1,0 +1,1281 @@
+{
+  "compiler": "a7d66ba75bc5a3973428bd88f950e6c4c504479516605881dde2400450fb964e",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 23,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1537.77,
+      "cpu_pressure_permille": 7.5
+    },
+    "install-early-root-early-copy-early-prefix": {
+      "wall_ms": 1557.439,
+      "cpu_pressure_permille": 10.6,
+      "installed": 23,
+      "versus_ordinary": {
+        "paired_ms": 20.39,
+        "wins": 8,
+        "resampled_median_ms": [
+          -0.046,
+          40.013
+        ]
+      },
+      "versus_previous": {
+        "paired_ms": 20.39,
+        "wins": 8,
+        "resampled_median_ms": [
+          -4.672,
+          40.013
+        ]
+      },
+      "prior_arm": "ordinary",
+      "reused_callees": {
+        "325417": 11
+      },
+      "late_callees": {
+        "325417": {
+          "count": 12,
+          "median_ms": 1.175
+        },
+        "325700": {
+          "count": 23,
+          "median_ms": 10.789
+        }
+      },
+      "init_wait_ms": 0.02,
+      "init_wait_count": 23,
+      "copy_wait_ms": 0.0,
+      "copy_wait_count": 23,
+      "prefix_wait_ms": 0.0,
+      "prefix_wait_count": 23,
+      "copy_producer_ms": 2.956,
+      "copy_producer_count": 23,
+      "prefix_producer_ms": 1.922,
+      "prefix_producer_count": 23,
+      "copy_certificate_ms": 0.0,
+      "copy_certificate_count": 23,
+      "prefix_certificate_ms": 0.0,
+      "prefix_certificate_count": 23,
+      "complete_work_ms": 59.775,
+      "complete_late_ms": 4.436,
+      "complete_ready": 1,
+      "prepare_work_ms": 66.516,
+      "prepare_late_ms": -8.484,
+      "prepare_ready": 23
+    },
+    "install-early-root-early-copy-early-prefix-complete-shards": {
+      "wall_ms": 1554.491,
+      "cpu_pressure_permille": 9.0,
+      "installed": 23,
+      "versus_ordinary": {
+        "paired_ms": 14.609,
+        "wins": 10,
+        "resampled_median_ms": [
+          -14.396,
+          45.594
+        ]
+      },
+      "versus_previous": {
+        "paired_ms": -9.724,
+        "wins": 12,
+        "resampled_median_ms": [
+          -33.759,
+          29.826
+        ]
+      },
+      "prior_arm": "install-early-root-early-copy-early-prefix",
+      "reused_callees": {
+        "325417": 9
+      },
+      "late_callees": {
+        "325417": {
+          "count": 14,
+          "median_ms": 1.094
+        },
+        "325700": {
+          "count": 23,
+          "median_ms": 6.151
+        }
+      },
+      "init_wait_ms": 0.02,
+      "init_wait_count": 23,
+      "copy_wait_ms": 0.0,
+      "copy_wait_count": 23,
+      "prefix_wait_ms": 0.0,
+      "prefix_wait_count": 23,
+      "copy_producer_ms": 3.03,
+      "copy_producer_count": 23,
+      "prefix_producer_ms": 1.899,
+      "prefix_producer_count": 23,
+      "copy_certificate_ms": 0.0,
+      "copy_certificate_count": 23,
+      "prefix_certificate_ms": 0.0,
+      "prefix_certificate_count": 23,
+      "complete_work_ms": 59.791,
+      "complete_late_ms": 2.0,
+      "complete_ready": 4,
+      "prepare_work_ms": 66.636,
+      "prepare_late_ms": -3.45,
+      "prepare_ready": 20
+    },
+    "install-early-root-early-copy-early-prefix-complete-ranges": {
+      "wall_ms": 1580.724,
+      "cpu_pressure_permille": 11.3,
+      "installed": 23,
+      "versus_ordinary": {
+        "paired_ms": 38.575,
+        "wins": 4,
+        "resampled_median_ms": [
+          24.99,
+          50.443
+        ]
+      },
+      "versus_previous": {
+        "paired_ms": 14.602,
+        "wins": 8,
+        "resampled_median_ms": [
+          -4.881,
+          57.156
+        ]
+      },
+      "prior_arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "reused_callees": {
+        "325417": 16,
+        "325700": 1
+      },
+      "late_callees": {
+        "325417": {
+          "count": 7,
+          "median_ms": 0.695
+        },
+        "325700": {
+          "count": 22,
+          "median_ms": 11.435
+        }
+      },
+      "init_wait_ms": 0.021,
+      "init_wait_count": 23,
+      "copy_wait_ms": 0.0,
+      "copy_wait_count": 23,
+      "prefix_wait_ms": 0.0,
+      "prefix_wait_count": 23,
+      "copy_producer_ms": 3.013,
+      "copy_producer_count": 23,
+      "prefix_producer_ms": 1.939,
+      "prefix_producer_count": 23,
+      "copy_certificate_ms": 0.0,
+      "copy_certificate_count": 23,
+      "prefix_certificate_ms": 0.0,
+      "prefix_certificate_count": 23,
+      "complete_work_ms": 58.728,
+      "complete_late_ms": 1.694,
+      "complete_ready": 5,
+      "prepare_work_ms": 60.122,
+      "prepare_late_ms": -8.953,
+      "prepare_ready": 22
+    }
+  },
+  "proof": [
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [],
+      "trace": {},
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2875252
+        ],
+        "prefix_producer_ns": [
+          1779089
+        ],
+        "init_wait_ns": [
+          25640,
+          12060
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          140
+        ],
+        "prefix_certificate_ns": [
+          140
+        ],
+        "peer_shortfall_325417": [
+          438437
+        ],
+        "peer_shortfall_325700": [
+          4191704
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2820692
+        ],
+        "prefix_producer_ns": [
+          1688220
+        ],
+        "init_wait_ns": [
+          22650,
+          11860
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          130
+        ],
+        "prefix_certificate_ns": [
+          60
+        ],
+        "peer_shortfall_325417": [
+          852745
+        ],
+        "peer_shortfall_325700": [
+          5016389
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2811452
+        ],
+        "prefix_producer_ns": [
+          1713350
+        ],
+        "init_wait_ns": [
+          19300,
+          12380
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          170
+        ],
+        "prefix_certificate_ns": [
+          130
+        ],
+        "peer_shortfall_325417": [
+          1103303
+        ],
+        "peer_shortfall_325700": [
+          5112458
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [],
+      "trace": {},
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2906502
+        ],
+        "prefix_producer_ns": [
+          1895708
+        ],
+        "init_wait_ns": [
+          25850,
+          15229
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          140
+        ],
+        "prefix_certificate_ns": [
+          60
+        ],
+        "peer_shortfall_325417": [
+          1944808
+        ],
+        "peer_shortfall_325700": [
+          6031652
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2568444
+        ],
+        "prefix_producer_ns": [
+          1572240
+        ],
+        "init_wait_ns": [
+          20990,
+          11690
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          120
+        ],
+        "prefix_certificate_ns": [
+          140
+        ],
+        "peer_shortfall_325417": [
+          1622460
+        ],
+        "peer_shortfall_325700": [
+          5930642
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2628704
+        ],
+        "prefix_producer_ns": [
+          1995037
+        ],
+        "init_wait_ns": [
+          19480,
+          11660
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          220
+        ],
+        "prefix_certificate_ns": [
+          160
+        ],
+        "peer_shortfall_325417": [
+          753335
+        ],
+        "peer_shortfall_325700": [
+          4809450
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [],
+      "trace": {},
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2884162
+        ],
+        "prefix_producer_ns": [
+          1662139
+        ],
+        "init_wait_ns": [
+          18860,
+          12460
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          170
+        ],
+        "prefix_certificate_ns": [
+          140
+        ],
+        "peer_shortfall_325417": [
+          364687
+        ],
+        "peer_shortfall_325700": [
+          4626070
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2821472
+        ],
+        "prefix_producer_ns": [
+          1589570
+        ],
+        "init_wait_ns": [
+          19859,
+          11660
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          200
+        ],
+        "prefix_certificate_ns": [
+          130
+        ],
+        "peer_shortfall_325417": [
+          1097373
+        ],
+        "peer_shortfall_325700": [
+          5315847
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2659833
+        ],
+        "prefix_producer_ns": [
+          1599570
+        ],
+        "init_wait_ns": [
+          22660,
+          11710
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          130
+        ],
+        "prefix_certificate_ns": [
+          130
+        ],
+        "peer_shortfall_325417": [
+          732985
+        ],
+        "peer_shortfall_325700": [
+          5011409
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [],
+      "trace": {},
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2781762
+        ],
+        "prefix_producer_ns": [
+          1649600
+        ],
+        "init_wait_ns": [
+          23880,
+          14400
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_CALLEE_REUSE": [
+          325417
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          200
+        ],
+        "prefix_certificate_ns": [
+          190
+        ],
+        "peer_shortfall_325700": [
+          12406812
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2651513
+        ],
+        "prefix_producer_ns": [
+          1652600
+        ],
+        "init_wait_ns": [
+          16760,
+          11090
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_CALLEE_REUSE": [
+          325417
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          50
+        ],
+        "prefix_certificate_ns": [
+          160
+        ],
+        "peer_shortfall_325700": [
+          12438841
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2936231
+        ],
+        "prefix_producer_ns": [
+          1819828
+        ],
+        "init_wait_ns": [
+          20730,
+          18140
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_CALLEE_REUSE": [
+          325417
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          130
+        ],
+        "prefix_certificate_ns": [
+          150
+        ],
+        "peer_shortfall_325700": [
+          12284293
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [],
+      "trace": {},
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          3055491
+        ],
+        "prefix_producer_ns": [
+          1967428
+        ],
+        "init_wait_ns": [
+          21869,
+          14530
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_CALLEE_REUSE": [
+          325417
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          240
+        ],
+        "prefix_certificate_ns": [
+          370
+        ],
+        "peer_shortfall_325700": [
+          11261658
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2962092
+        ],
+        "prefix_producer_ns": [
+          1980877
+        ],
+        "init_wait_ns": [
+          31150,
+          17180
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_CALLEE_REUSE": [
+          325417
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          120
+        ],
+        "prefix_certificate_ns": [
+          130
+        ],
+        "peer_shortfall_325700": [
+          11854446
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          3773496
+        ],
+        "prefix_producer_ns": [
+          2403815
+        ],
+        "init_wait_ns": [
+          17430,
+          13930
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          120
+        ],
+        "prefix_certificate_ns": [
+          200
+        ],
+        "peer_shortfall_325417": [
+          1791159
+        ],
+        "peer_shortfall_325700": [
+          5710155
+        ]
+      },
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [],
+      "trace": {},
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          3063581
+        ],
+        "prefix_producer_ns": [
+          1884938
+        ],
+        "init_wait_ns": [
+          23750,
+          11460
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          480
+        ],
+        "prefix_certificate_ns": [
+          300
+        ],
+        "peer_shortfall_325417": [
+          1519270
+        ],
+        "peer_shortfall_325700": [
+          5591524
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          5863353
+        ],
+        "prefix_producer_ns": [
+          1534631
+        ],
+        "init_wait_ns": [
+          19070,
+          27140
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_CALLEE_REUSE": [
+          325417
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          640
+        ],
+        "prefix_certificate_ns": [
+          180
+        ],
+        "peer_shortfall_325700": [
+          11616037
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "trace": {
+        "copy_producer_ns": [
+          2947211
+        ],
+        "prefix_producer_ns": [
+          1928938
+        ],
+        "init_wait_ns": [
+          18210,
+          13580
+        ],
+        "copy_wait_ns": [
+          0
+        ],
+        "prefix_wait_ns": [
+          0
+        ],
+        "LIVE_CALLEE_REUSE": [
+          325417
+        ],
+        "LIVE_EARLY_ROOT_CERTIFIED": [
+          1037136,
+          1028544
+        ],
+        "copy_certificate_ns": [
+          200
+        ],
+        "prefix_certificate_ns": [
+          430
+        ],
+        "peer_shortfall_325700": [
+          11688296
+        ]
+      },
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    }
+  ]
+}

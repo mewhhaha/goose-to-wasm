@@ -1,0 +1,281 @@
+{
+  "bodies": 1604,
+  "allocator_bodies": 38,
+  "allocator_inclusive_ns": 893785,
+  "largest_exclusive": [
+    {
+      "function": 1363547,
+      "token": 823449,
+      "source": "project_packet_codecs.goose",
+      "line": 71,
+      "name": "put",
+      "inclusive_ns": 1693949,
+      "exclusive_ns": 1693949
+    },
+    {
+      "function": 1383826,
+      "token": 825882,
+      "source": "project_packet_codecs.goose",
+      "line": 72,
+      "name": "get",
+      "inclusive_ns": 1402401,
+      "exclusive_ns": 1402401
+    },
+    {
+      "function": 325700,
+      "token": 565615,
+      "source": "project_packet_contexts.goose",
+      "line": 35,
+      "name": "get",
+      "inclusive_ns": 12794799,
+      "exclusive_ns": 1102123
+    },
+    {
+      "function": 1323383,
+      "token": 1723466,
+      "source": "editor_completion.goose",
+      "line": 166,
+      "name": "query",
+      "inclusive_ns": 47130273,
+      "exclusive_ns": 990565
+    },
+    {
+      "function": 97004,
+      "token": 173157,
+      "source": "native_assets.goose",
+      "line": 317,
+      "name": "capture",
+      "inclusive_ns": 9869947,
+      "exclusive_ns": 987973
+    },
+    {
+      "function": 1394659,
+      "token": 1062874,
+      "source": "type_display.goose",
+      "line": 30,
+      "name": "render",
+      "inclusive_ns": 1161753,
+      "exclusive_ns": 944444
+    },
+    {
+      "function": 446342,
+      "token": 769628,
+      "source": "project_check_module.goose",
+      "line": 37,
+      "name": "checkModuleBody",
+      "inclusive_ns": 3748556,
+      "exclusive_ns": 799455
+    },
+    {
+      "function": 1037136,
+      "token": 1756741,
+      "source": "zig_project_server_completion.goose",
+      "line": 26,
+      "name": "complete",
+      "inclusive_ns": 61571501,
+      "exclusive_ns": 699094
+    },
+    {
+      "function": 1345627,
+      "token": 773472,
+      "source": "project_check_parallel.goose",
+      "line": 60,
+      "name": "run",
+      "inclusive_ns": 32213936,
+      "exclusive_ns": 655445
+    },
+    {
+      "function": 325417,
+      "token": 565106,
+      "source": "project_packet_contexts.goose",
+      "line": 34,
+      "name": "put",
+      "inclusive_ns": 10384875,
+      "exclusive_ns": 642856
+    },
+    {
+      "function": 1360960,
+      "token": 849012,
+      "source": "project_packet_codecs.goose",
+      "line": 143,
+      "name": "put",
+      "inclusive_ns": 751535,
+      "exclusive_ns": 586836
+    },
+    {
+      "function": 1021794,
+      "token": 1730082,
+      "source": "revision_inputs.goose",
+      "line": 99,
+      "name": "canonical",
+      "inclusive_ns": 807075,
+      "exclusive_ns": 541226
+    },
+    {
+      "function": 1356894,
+      "token": 873997,
+      "source": "project_packet_codecs.goose",
+      "line": 429,
+      "name": "put",
+      "inclusive_ns": 539627,
+      "exclusive_ns": 539627
+    },
+    {
+      "function": 1306623,
+      "token": 24477,
+      "source": "json.goose",
+      "line": 100,
+      "name": "write",
+      "inclusive_ns": 883724,
+      "exclusive_ns": 534367
+    },
+    {
+      "function": 1376182,
+      "token": 849479,
+      "source": "project_packet_codecs.goose",
+      "line": 144,
+      "name": "get",
+      "inclusive_ns": 678595,
+      "exclusive_ns": 508696
+    },
+    {
+      "function": 1367661,
+      "token": 874482,
+      "source": "project_packet_codecs.goose",
+      "line": 430,
+      "name": "get",
+      "inclusive_ns": 498027,
+      "exclusive_ns": 498027
+    },
+    {
+      "function": 425032,
+      "token": 733771,
+      "source": "completion_fit.goose",
+      "line": 52,
+      "name": "fitPrivate",
+      "inclusive_ns": 1971547,
+      "exclusive_ns": 386467
+    },
+    {
+      "function": 71501,
+      "token": 131620,
+      "source": "native_asset_numbers.goose",
+      "line": 46,
+      "name": "float32",
+      "inclusive_ns": 369948,
+      "exclusive_ns": 369948
+    },
+    {
+      "function": 423545,
+      "token": 731261,
+      "source": "project_check.goose",
+      "line": 55,
+      "name": "codeName",
+      "inclusive_ns": 367697,
+      "exclusive_ns": 367697
+    },
+    {
+      "function": 1383727,
+      "token": 851316,
+      "source": "project_packet_codecs.goose",
+      "line": 160,
+      "name": "get",
+      "inclusive_ns": 2983141,
+      "exclusive_ns": 366558
+    }
+  ],
+  "ready_in_prepare": 462,
+  "ready_exclusive_ns": 11485547,
+  "largest_ready": [
+    {
+      "function": 446342,
+      "token": 769628,
+      "source": "project_check_module.goose",
+      "line": 37,
+      "name": "checkModuleBody",
+      "inclusive_ns": 3748556,
+      "exclusive_ns": 799455
+    },
+    {
+      "function": 1021794,
+      "token": 1730082,
+      "source": "revision_inputs.goose",
+      "line": 99,
+      "name": "canonical",
+      "inclusive_ns": 807075,
+      "exclusive_ns": 541226
+    },
+    {
+      "function": 1367661,
+      "token": 874482,
+      "source": "project_packet_codecs.goose",
+      "line": 430,
+      "name": "get",
+      "inclusive_ns": 498027,
+      "exclusive_ns": 498027
+    },
+    {
+      "function": 1367438,
+      "token": 873700,
+      "source": "project_packet_codecs.goose",
+      "line": 428,
+      "name": "get",
+      "inclusive_ns": 810825,
+      "exclusive_ns": 312798
+    },
+    {
+      "function": 628640,
+      "token": 1076854,
+      "source": "checked_views.goose",
+      "line": 15,
+      "name": "canonicalOwnedChecked",
+      "inclusive_ns": 1936978,
+      "exclusive_ns": 166808
+    },
+    {
+      "function": 323785,
+      "token": 561871,
+      "source": "check.goose",
+      "line": 5031,
+      "name": "checkModuleWithPrivateExecution",
+      "inclusive_ns": 149079,
+      "exclusive_ns": 149079
+    },
+    {
+      "function": 595867,
+      "token": 1021477,
+      "source": "parse_packet.goose",
+      "line": 128,
+      "name": "read_tree",
+      "inclusive_ns": 443647,
+      "exclusive_ns": 131389
+    },
+    {
+      "function": 367838,
+      "token": 637632,
+      "source": "project.goose",
+      "line": 626,
+      "name": "linkCheckingNames",
+      "inclusive_ns": 407757,
+      "exclusive_ns": 129990
+    },
+    {
+      "function": 443430,
+      "token": 764469,
+      "source": "project_check_engine.goose",
+      "line": 66,
+      "name": "valueImport",
+      "inclusive_ns": 123010,
+      "exclusive_ns": 123010
+    },
+    {
+      "function": 1022257,
+      "token": 1730882,
+      "source": "revision_inputs.goose",
+      "line": 112,
+      "name": "resolve",
+      "inclusive_ns": 368237,
+      "exclusive_ns": 115929
+    }
+  ]
+}

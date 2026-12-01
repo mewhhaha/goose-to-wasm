@@ -1,0 +1,70 @@
+--- previous-measure.py
++++ screen-measure.py
+@@ -70,6 +70,9 @@
+ p.add_argument('--early-prefix-plan', type=Path)
+ p.add_argument('--early-prefix-miss', action='store_true')
+ p.add_argument('--compare-early-copy', action='store_true')
++p.add_argument('--profile-complete-pack', action='store_true')
++p.add_argument('--complete-pack', choices=('vector', 'shards', 'both'))
++p.add_argument('--compare-complete-pack', choices=('screen', 'vector', 'shards', 'both'))
+ p.add_argument('--defer-root-adds', action='store_true')
+ p.add_argument('--compare-deferred-adds', action='store_true')
+ p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
+@@ -273,6 +276,14 @@
+     def run(mode, jobs, kind, index):
+         e = env.copy()
+         name, _, other_launch = mode.partition('@')
++        pack_mode = args.complete_pack
++        for variant in ('vector', 'shards', 'both'):
++            suffix = '-complete-' + variant
++            if name.endswith(suffix):
++                pack_mode = variant
++                name = name.removesuffix(suffix)
++                break
++        sharded_pack = pack_mode in ('shards', 'both') and jobs >= 4
+         early_prefix = args.early_prefix_input or name.endswith('-early-prefix')
+         name = name.removesuffix('-early-prefix')
+         early_copy = early_prefix or args.early_copy_input or name.endswith('-early-copy')
+@@ -520,6 +531,12 @@
+                     e['GOOSE_NATIVE_PREPARE_PREDICTION_MISS'] = '1'
+             if defer_adds and triple:
+                 e['GOOSE_NATIVE_DEFER_PREPARE_ROOT_ADDS'] = '1'
++            if pack_mode in ('vector', 'both'):
++                e['GOOSE_NATIVE_COMPLETE_PACK_VECTOR'] = '1'
++            if pack_mode in ('shards', 'both'):
++                e['GOOSE_NATIVE_COMPLETE_PACK_SHARDS'] = '1'
++            if args.profile_complete_pack:
++                e['GOOSE_NATIVE_COMPLETE_PACK_PROFILE'] = '1'
+             if early_root:
+                 assert triple
+                 e['GOOSE_NATIVE_EARLY_ROOT_INPUT'] = '1'
+@@ -726,10 +743,15 @@
+                 replica_ok = replica_ok and b'NATIVE_WORKER_REJECTED 80 0\n' in lines
+         if index_encode and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sum(line.startswith(b'LIVE_BODY_INDEX_ENCODE ') for line in lines)
+-            replica_ok = replica_ok and markers == (encoded_packets if jobs > 2 else 0)
++            expected = (encoded_packets if jobs > 2 else 0) - int(sharded_pack and jobs == 4)
++            replica_ok = replica_ok and markers == expected
+         if pack_split and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sum(line.startswith(b'LIVE_WORKER_PACK_SPLIT ') for line in lines)
+-            replica_ok = replica_ok and markers == (encoded_packets if jobs > 1 else 0)
++            expected = (encoded_packets if jobs > 1 else 0) - int(sharded_pack)
++            replica_ok = replica_ok and markers == expected
++        if sharded_pack and regular != 'ordinary' and not args.expect_sparse_reject:
++            markers = sum(line.startswith(b'LIVE_COMPLETE_PACK_SHARDS ') for line in lines)
++            replica_ok = replica_ok and markers == 1
+         if body_publication and regular != 'ordinary' and not args.expect_sparse_reject:
+             replica_ok = replica_ok and sum(line.startswith(b'LIVE_BODY_PUBLICATION') for line in lines) == expected_packets
+         if join in ('parallel', 'all') and triple and jobs > 1 and regular != 'ordinary':
+@@ -802,6 +824,11 @@
+         assert args.three_checkpoints and args.sibling_peers and not args.early_copy_input
+         modes = ['ordinary', 'install-early-root', 'install-early-root-early-copy',
+                  'install-early-root-early-copy-early-prefix']
++    if args.compare_complete_pack:
++        assert args.three_checkpoints and args.sibling_peers and args.early_prefix_plan and not args.complete_pack
++        base = 'install-early-root-early-copy-early-prefix'
++        variants = ('vector', 'shards', 'both') if args.compare_complete_pack == 'screen' else (args.compare_complete_pack,)
++        modes = ['ordinary', base, *(base + '-complete-' + variant for variant in variants)]
+     if args.compare_selected_live:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
+         modes = ['ordinary', 'install-join-parallel-index-encode',

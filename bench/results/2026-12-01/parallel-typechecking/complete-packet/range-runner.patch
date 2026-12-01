@@ -1,0 +1,61 @@
+--- screen-measure.py
++++ range-measure.py
+@@ -71,8 +71,8 @@
+ p.add_argument('--early-prefix-miss', action='store_true')
+ p.add_argument('--compare-early-copy', action='store_true')
+ p.add_argument('--profile-complete-pack', action='store_true')
+-p.add_argument('--complete-pack', choices=('vector', 'shards', 'both'))
+-p.add_argument('--compare-complete-pack', choices=('screen', 'vector', 'shards', 'both'))
++p.add_argument('--complete-pack', choices=('vector', 'shards', 'both', 'ranges'))
++p.add_argument('--compare-complete-pack', choices=('screen', 'finalists', 'vector', 'shards', 'both', 'ranges'))
+ p.add_argument('--defer-root-adds', action='store_true')
+ p.add_argument('--compare-deferred-adds', action='store_true')
+ p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
+@@ -277,13 +277,13 @@
+         e = env.copy()
+         name, _, other_launch = mode.partition('@')
+         pack_mode = args.complete_pack
+-        for variant in ('vector', 'shards', 'both'):
++        for variant in ('vector', 'shards', 'both', 'ranges'):
+             suffix = '-complete-' + variant
+             if name.endswith(suffix):
+                 pack_mode = variant
+                 name = name.removesuffix(suffix)
+                 break
+-        sharded_pack = pack_mode in ('shards', 'both') and jobs >= 4
++        sharded_pack = pack_mode in ('shards', 'both', 'ranges') and jobs >= 4
+         early_prefix = args.early_prefix_input or name.endswith('-early-prefix')
+         name = name.removesuffix('-early-prefix')
+         early_copy = early_prefix or args.early_copy_input or name.endswith('-early-copy')
+@@ -533,8 +533,10 @@
+                 e['GOOSE_NATIVE_DEFER_PREPARE_ROOT_ADDS'] = '1'
+             if pack_mode in ('vector', 'both'):
+                 e['GOOSE_NATIVE_COMPLETE_PACK_VECTOR'] = '1'
+-            if pack_mode in ('shards', 'both'):
++            if pack_mode in ('shards', 'both', 'ranges'):
+                 e['GOOSE_NATIVE_COMPLETE_PACK_SHARDS'] = '1'
++            if pack_mode == 'ranges':
++                e['GOOSE_NATIVE_COMPLETE_PACK_ROWS'] = '1'
+             if args.profile_complete_pack:
+                 e['GOOSE_NATIVE_COMPLETE_PACK_PROFILE'] = '1'
+             if early_root:
+@@ -752,6 +754,9 @@
+         if sharded_pack and regular != 'ordinary' and not args.expect_sparse_reject:
+             markers = sum(line.startswith(b'LIVE_COMPLETE_PACK_SHARDS ') for line in lines)
+             replica_ok = replica_ok and markers == 1
++        if pack_mode == 'ranges' and jobs >= 8 and regular != 'ordinary' and not args.expect_sparse_reject:
++            markers = sum(line.startswith(b'LIVE_COMPLETE_NODE_RANGES ') for line in lines)
++            replica_ok = replica_ok and markers == 1
+         if body_publication and regular != 'ordinary' and not args.expect_sparse_reject:
+             replica_ok = replica_ok and sum(line.startswith(b'LIVE_BODY_PUBLICATION') for line in lines) == expected_packets
+         if join in ('parallel', 'all') and triple and jobs > 1 and regular != 'ordinary':
+@@ -827,7 +832,8 @@
+     if args.compare_complete_pack:
+         assert args.three_checkpoints and args.sibling_peers and args.early_prefix_plan and not args.complete_pack
+         base = 'install-early-root-early-copy-early-prefix'
+-        variants = ('vector', 'shards', 'both') if args.compare_complete_pack == 'screen' else (args.compare_complete_pack,)
++        variants = {'screen': ('vector', 'shards', 'both'),
++                    'finalists': ('shards', 'ranges')}.get(args.compare_complete_pack, (args.compare_complete_pack,))
+         modes = ['ordinary', base, *(base + '-complete-' + variant for variant in variants)]
+     if args.compare_selected_live:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix

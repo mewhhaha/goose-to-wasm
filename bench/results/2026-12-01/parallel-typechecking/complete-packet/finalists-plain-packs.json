@@ -1,0 +1,524 @@
+{
+  "summary": {
+    "install-early-root-early-copy-early-prefix": {
+      "checks": 23,
+      "bytes_and_rows": [
+        [
+          7958294,
+          76759,
+          23
+        ]
+      ],
+      "complete_worker_ms": 59.775,
+      "complete_encode_ms": 7.235,
+      "complete_late_ms": 4.436,
+      "complete_ready": 1,
+      "phases_ms": {},
+      "tables_ms": {}
+    },
+    "install-early-root-early-copy-early-prefix-complete-shards": {
+      "checks": 23,
+      "bytes_and_rows": [
+        [
+          7958294,
+          76759,
+          23
+        ]
+      ],
+      "complete_worker_ms": 59.791,
+      "complete_encode_ms": 5.429,
+      "complete_late_ms": 2.0,
+      "complete_ready": 4,
+      "phases_ms": {},
+      "tables_ms": {}
+    },
+    "install-early-root-early-copy-early-prefix-complete-ranges": {
+      "checks": 23,
+      "bytes_and_rows": [
+        [
+          7958294,
+          76759,
+          23
+        ]
+      ],
+      "complete_worker_ms": 58.728,
+      "complete_encode_ms": 5.584,
+      "complete_late_ms": 1.694,
+      "complete_ready": 5,
+      "phases_ms": {},
+      "tables_ms": {}
+    }
+  },
+  "proof": [
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 1,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 1,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        0,
+        0
+      ],
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 4,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        0,
+        0
+      ],
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        0,
+        0
+      ],
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 4,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        0,
+        0
+      ],
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        1,
+        1
+      ],
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 8,
+      "kind": "wasm",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        1,
+        1
+      ],
+      "node_ranges": [
+        3,
+        1732
+      ]
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": null,
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-shards",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        1,
+        1
+      ],
+      "node_ranges": null
+    },
+    {
+      "arm": "install-early-root-early-copy-early-prefix-complete-ranges",
+      "jobs": 8,
+      "kind": "ir",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "lanes": [
+        4,
+        1,
+        1
+      ],
+      "node_ranges": [
+        3,
+        1732
+      ]
+    }
+  ]
+}
