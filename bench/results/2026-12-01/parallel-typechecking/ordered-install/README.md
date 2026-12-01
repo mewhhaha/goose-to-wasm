@@ -1,7 +1,7 @@
 # Install a worker-checked Blot2 closure
 
-The coordinator installs the worker's result at call 1034809 and
-continues without rechecking the closure. The later launch replaces
+The coordinator installs the worker's result for body 1034809 at
+call 1038519 and continues without rechecking the closure. The later launch replaces
 850 ordered checking frames. The installed result reproduces the
 pinned checked IR, Wasm, and four diagnostics at one, four, and
 eight jobs. Cold wall time still exceeds the ordinary compiler.
@@ -108,6 +108,10 @@ ordered groups, avoiding packet discovery and full indexed copies.
 This requires changes to allocation, checker state ownership, and
 dependency scheduling. It targets the wait and merge costs that
 remain after the byte-identical install.
+
+The [earlier completion experiment](../demand-windows/README.md)
+uses this installer to replace a larger ordered closure with a
+packet that can finish before demand.
 
 ## Reproduce
 
