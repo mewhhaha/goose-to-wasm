@@ -1,0 +1,1678 @@
+{
+  "later-window-1038700": [
+    {
+      "arm": "1038700",
+      "round": 0,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 48913674,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 441720,
+          "status": "same_counts",
+          "ordered_ns": 251849,
+          "worker_ns": 496818,
+          "ready_ns": 6927205,
+          "ordered_caller": 879817,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 969825,
+          "status": "same_counts",
+          "ordered_ns": 6732156,
+          "worker_ns": 8205689,
+          "ready_ns": 2162519,
+          "ordered_caller": 1365307,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 1005099,
+          "status": "same_counts",
+          "ordered_ns": 863275,
+          "worker_ns": 1260414,
+          "ready_ns": 27086384,
+          "ordered_caller": 999755,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 1010051,
+          "status": "same_counts",
+          "ordered_ns": 192119,
+          "worker_ns": 243609,
+          "ready_ns": 27710760,
+          "ordered_caller": 999755,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 645927,
+          "status": "different",
+          "ordered_ns": 608437,
+          "worker_ns": 1493802,
+          "ready_ns": 28408877,
+          "ordered_caller": 643229,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              3
+            ],
+            "types": [
+              4,
+              7
+            ],
+            "effects": [
+              1,
+              3
+            ],
+            "nodes": [
+              693,
+              983
+            ],
+            "symbols": [
+              207,
+              270
+            ]
+          }
+        },
+        {
+          "fn": 655885,
+          "status": "same_counts",
+          "ordered_ns": 218619,
+          "worker_ns": 339558,
+          "ready_ns": 29871320,
+          "ordered_caller": 658256,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 655503,
+          "status": "different",
+          "ordered_ns": 304459,
+          "worker_ns": 590477,
+          "ready_ns": 29502242,
+          "ordered_caller": 658256,
+          "worker_caller": 9970,
+          "differences": {
+            "nodes": [
+              300,
+              301
+            ]
+          }
+        },
+        {
+          "fn": 90301,
+          "status": "different",
+          "ordered_ns": 294339,
+          "worker_ns": 650897,
+          "ready_ns": 36204048,
+          "ordered_caller": 89265,
+          "worker_caller": 9970,
+          "differences": {
+            "types": [
+              22,
+              23
+            ],
+            "nodes": [
+              152,
+              270
+            ],
+            "symbols": [
+              52,
+              68
+            ]
+          }
+        },
+        {
+          "fn": 85778,
+          "status": "different",
+          "ordered_ns": 739686,
+          "worker_ns": 1857261,
+          "ready_ns": 35377472,
+          "ordered_caller": 85436,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              4
+            ],
+            "types": [
+              0,
+              4
+            ],
+            "effects": [
+              10,
+              25
+            ],
+            "nodes": [
+              76,
+              340
+            ],
+            "symbols": [
+              22,
+              54
+            ]
+          }
+        },
+        {
+          "fn": 79446,
+          "status": "different",
+          "ordered_ns": 310728,
+          "worker_ns": 1447342,
+          "ready_ns": 36902685,
+          "ordered_caller": 80543,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              16
+            ],
+            "types": [
+              11,
+              46
+            ],
+            "effects": [
+              31,
+              99
+            ],
+            "nodes": [
+              379,
+              1687
+            ],
+            "symbols": [
+              112,
+              328
+            ]
+          }
+        },
+        {
+          "fn": 367838,
+          "status": "different",
+          "ordered_ns": 334318,
+          "worker_ns": 3151095,
+          "ready_ns": 38135768,
+          "ordered_caller": 1482274,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              10
+            ],
+            "types": [
+              3,
+              15
+            ],
+            "effects": [
+              91,
+              163
+            ],
+            "nodes": [
+              298,
+              1349
+            ],
+            "symbols": [
+              100,
+              189
+            ]
+          }
+        },
+        {
+          "fn": 323785,
+          "status": "same_counts",
+          "ordered_ns": 172150,
+          "worker_ns": 319318,
+          "ready_ns": 42318997,
+          "ordered_caller": 446342,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 449980,
+          "status": "different",
+          "ordered_ns": 394008,
+          "worker_ns": 8172459,
+          "ready_ns": 36883485,
+          "ordered_caller": 450068,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              38
+            ],
+            "types": [
+              1,
+              82
+            ],
+            "effects": [
+              1952,
+              5101
+            ],
+            "nodes": [
+              579,
+              8379
+            ],
+            "symbols": [
+              25,
+              762
+            ]
+          }
+        },
+        {
+          "fn": 449427,
+          "status": "same_counts",
+          "ordered_ns": 222309,
+          "worker_ns": 180249,
+          "ready_ns": 59888789,
+          "ordered_caller": 1488164,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 423545,
+          "status": "different",
+          "ordered_ns": 196789,
+          "worker_ns": 389298,
+          "ready_ns": 60122398,
+          "ordered_caller": 1015925,
+          "worker_caller": 9970,
+          "differences": {
+            "nodes": [
+              1615,
+              1619
+            ]
+          }
+        },
+        {
+          "fn": 509500,
+          "status": "different",
+          "ordered_ns": 158599,
+          "worker_ns": 617077,
+          "ready_ns": 67437881,
+          "ordered_caller": 884796,
+          "worker_caller": 9970,
+          "differences": {
+            "types": [
+              5,
+              13
+            ],
+            "effects": [
+              448,
+              1340
+            ],
+            "nodes": [
+              1412,
+              2862
+            ],
+            "symbols": [
+              14,
+              31
+            ]
+          }
+        },
+        {
+          "fn": 417777,
+          "status": "same_counts",
+          "ordered_ns": 496478,
+          "worker_ns": 889925,
+          "ready_ns": 77835389,
+          "ordered_caller": 878482,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 881411,
+          "status": "different",
+          "ordered_ns": 1535652,
+          "worker_ns": 14322669,
+          "ready_ns": 66753644,
+          "ordered_caller": 1028544,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              133
+            ],
+            "types": [
+              35,
+              507
+            ],
+            "effects": [
+              6870,
+              8844
+            ],
+            "nodes": [
+              1421,
+              25271
+            ],
+            "symbols": [
+              193,
+              2192
+            ]
+          }
+        },
+        {
+          "fn": 892453,
+          "status": "different",
+          "ordered_ns": 1369723,
+          "worker_ns": 3337874,
+          "ready_ns": 68396946,
+          "ordered_caller": 1035392,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              30
+            ],
+            "types": [
+              12,
+              101
+            ],
+            "effects": [
+              137,
+              142
+            ],
+            "nodes": [
+              1319,
+              4487
+            ],
+            "symbols": [
+              275,
+              616
+            ]
+          }
+        },
+        {
+          "fn": 877616,
+          "status": "different",
+          "ordered_ns": 209499,
+          "worker_ns": 725696,
+          "ready_ns": 69255642,
+          "ordered_caller": 1035392,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              4
+            ],
+            "types": [
+              5,
+              9
+            ],
+            "effects": [
+              142,
+              196
+            ],
+            "nodes": [
+              1092,
+              1579
+            ],
+            "symbols": [
+              13,
+              38
+            ]
+          }
+        }
+      ],
+      "same_counts": 8,
+      "ready": 8,
+      "ordered_ns": 15605192,
+      "ready_ordered_ns": 9148955
+    },
+    {
+      "arm": "1038700",
+      "round": 1,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 44126328,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 441720,
+          "status": "same_counts",
+          "ordered_ns": 272348,
+          "worker_ns": 590807,
+          "ready_ns": 7293133,
+          "ordered_caller": 879817,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 969825,
+          "status": "same_counts",
+          "ordered_ns": 4881435,
+          "worker_ns": 6440958,
+          "ready_ns": 3811691,
+          "ordered_caller": 1365307,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 1005099,
+          "status": "same_counts",
+          "ordered_ns": 885295,
+          "worker_ns": 1106904,
+          "ready_ns": 24784076,
+          "ordered_caller": 999755,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 1010051,
+          "status": "same_counts",
+          "ordered_ns": 175639,
+          "worker_ns": 176759,
+          "ready_ns": 25500472,
+          "ordered_caller": 999755,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 645927,
+          "status": "different",
+          "ordered_ns": 646487,
+          "worker_ns": 1163675,
+          "ready_ns": 26694725,
+          "ordered_caller": 643229,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              3
+            ],
+            "types": [
+              4,
+              7
+            ],
+            "effects": [
+              1,
+              3
+            ],
+            "nodes": [
+              693,
+              983
+            ],
+            "symbols": [
+              207,
+              270
+            ]
+          }
+        },
+        {
+          "fn": 655885,
+          "status": "same_counts",
+          "ordered_ns": 232289,
+          "worker_ns": 232508,
+          "ready_ns": 28103809,
+          "ordered_caller": 658256,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 655503,
+          "status": "different",
+          "ordered_ns": 313838,
+          "worker_ns": 432608,
+          "ready_ns": 27907310,
+          "ordered_caller": 658256,
+          "worker_caller": 9970,
+          "differences": {
+            "nodes": [
+              300,
+              301
+            ]
+          }
+        },
+        {
+          "fn": 90301,
+          "status": "different",
+          "ordered_ns": 278779,
+          "worker_ns": 462408,
+          "ready_ns": 34714845,
+          "ordered_caller": 89265,
+          "worker_caller": 9970,
+          "differences": {
+            "types": [
+              22,
+              23
+            ],
+            "nodes": [
+              152,
+              270
+            ],
+            "symbols": [
+              52,
+              68
+            ]
+          }
+        },
+        {
+          "fn": 85778,
+          "status": "different",
+          "ordered_ns": 755246,
+          "worker_ns": 1387463,
+          "ready_ns": 34433087,
+          "ordered_caller": 85436,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              4
+            ],
+            "types": [
+              0,
+              4
+            ],
+            "effects": [
+              10,
+              25
+            ],
+            "nodes": [
+              76,
+              340
+            ],
+            "symbols": [
+              22,
+              54
+            ]
+          }
+        },
+        {
+          "fn": 79446,
+          "status": "different",
+          "ordered_ns": 336849,
+          "worker_ns": 1080135,
+          "ready_ns": 36236347,
+          "ordered_caller": 80543,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              16
+            ],
+            "types": [
+              11,
+              46
+            ],
+            "effects": [
+              31,
+              99
+            ],
+            "nodes": [
+              379,
+              1687
+            ],
+            "symbols": [
+              112,
+              328
+            ]
+          }
+        },
+        {
+          "fn": 367838,
+          "status": "different",
+          "ordered_ns": 373278,
+          "worker_ns": 1437092,
+          "ready_ns": 40199658,
+          "ordered_caller": 1482274,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              10
+            ],
+            "types": [
+              3,
+              15
+            ],
+            "effects": [
+              91,
+              163
+            ],
+            "nodes": [
+              298,
+              1349
+            ],
+            "symbols": [
+              100,
+              189
+            ]
+          }
+        },
+        {
+          "fn": 323785,
+          "status": "same_counts",
+          "ordered_ns": 180179,
+          "worker_ns": 251519,
+          "ready_ns": 45377692,
+          "ordered_caller": 446342,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 449980,
+          "status": "different",
+          "ordered_ns": 437248,
+          "worker_ns": 6670396,
+          "ready_ns": 41745620,
+          "ordered_caller": 450068,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              38
+            ],
+            "types": [
+              1,
+              82
+            ],
+            "effects": [
+              1952,
+              5101
+            ],
+            "nodes": [
+              579,
+              8379
+            ],
+            "symbols": [
+              25,
+              762
+            ]
+          }
+        },
+        {
+          "fn": 449427,
+          "status": "same_counts",
+          "ordered_ns": 270679,
+          "worker_ns": 182909,
+          "ready_ns": 67245602,
+          "ordered_caller": 1488164,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 423545,
+          "status": "different",
+          "ordered_ns": 250089,
+          "worker_ns": 494328,
+          "ready_ns": 67535930,
+          "ordered_caller": 1015925,
+          "worker_caller": 9970,
+          "differences": {
+            "nodes": [
+              1615,
+              1619
+            ]
+          }
+        },
+        {
+          "fn": 509500,
+          "status": "different",
+          "ordered_ns": 243919,
+          "worker_ns": 784836,
+          "ready_ns": 76514825,
+          "ordered_caller": 884796,
+          "worker_caller": 9970,
+          "differences": {
+            "types": [
+              5,
+              13
+            ],
+            "effects": [
+              448,
+              1340
+            ],
+            "nodes": [
+              1412,
+              2862
+            ],
+            "symbols": [
+              14,
+              31
+            ]
+          }
+        },
+        {
+          "fn": 417777,
+          "status": "same_counts",
+          "ordered_ns": 557717,
+          "worker_ns": 950115,
+          "ready_ns": 90747874,
+          "ordered_caller": 878482,
+          "worker_caller": 9970,
+          "differences": {}
+        },
+        {
+          "fn": 881411,
+          "status": "different",
+          "ordered_ns": 1566612,
+          "worker_ns": 15569692,
+          "ready_ns": 78431865,
+          "ordered_caller": 1028544,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              133
+            ],
+            "types": [
+              35,
+              507
+            ],
+            "effects": [
+              6870,
+              8844
+            ],
+            "nodes": [
+              1421,
+              25271
+            ],
+            "symbols": [
+              193,
+              2192
+            ]
+          }
+        },
+        {
+          "fn": 892453,
+          "status": "different",
+          "ordered_ns": 1503883,
+          "worker_ns": 3711651,
+          "ready_ns": 79890658,
+          "ordered_caller": 1035392,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              30
+            ],
+            "types": [
+              12,
+              101
+            ],
+            "effects": [
+              137,
+              142
+            ],
+            "nodes": [
+              1319,
+              4487
+            ],
+            "symbols": [
+              275,
+              616
+            ]
+          }
+        },
+        {
+          "fn": 877616,
+          "status": "different",
+          "ordered_ns": 214858,
+          "worker_ns": 773946,
+          "ready_ns": 80860404,
+          "ordered_caller": 1035392,
+          "worker_caller": 9970,
+          "differences": {
+            "specializations": [
+              0,
+              4
+            ],
+            "types": [
+              5,
+              9
+            ],
+            "effects": [
+              142,
+              196
+            ],
+            "nodes": [
+              1092,
+              1579
+            ],
+            "symbols": [
+              13,
+              38
+            ]
+          }
+        }
+      ],
+      "same_counts": 8,
+      "ready": 8,
+      "ordered_ns": 14376667,
+      "ready_ordered_ns": 7455581
+    }
+  ],
+  "later-window-188378": [
+    {
+      "arm": "188378",
+      "round": 0,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 82790205,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 200018,
+          "status": "same_counts",
+          "ordered_ns": 553677,
+          "worker_ns": 1164384,
+          "ready_ns": -709426,
+          "ordered_caller": 227483,
+          "worker_caller": 635440,
+          "differences": {}
+        },
+        {
+          "fn": 509656,
+          "status": "different",
+          "ordered_ns": 337459,
+          "worker_ns": 614407,
+          "ready_ns": 8752246,
+          "ordered_caller": 510076,
+          "worker_caller": 635440,
+          "differences": {
+            "types": [
+              0,
+              1
+            ],
+            "nodes": [
+              212,
+              214
+            ]
+          }
+        },
+        {
+          "fn": 132409,
+          "status": "different",
+          "ordered_ns": 586387,
+          "worker_ns": 7434613,
+          "ready_ns": 7420513,
+          "ordered_caller": 132341,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              63
+            ],
+            "types": [
+              26,
+              358
+            ],
+            "effects": [
+              159,
+              623
+            ],
+            "nodes": [
+              564,
+              7755
+            ],
+            "symbols": [
+              97,
+              1296
+            ]
+          }
+        },
+        {
+          "fn": 218647,
+          "status": "different",
+          "ordered_ns": 366968,
+          "worker_ns": 23325663,
+          "ready_ns": -2994145,
+          "ordered_caller": 218111,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              176
+            ],
+            "types": [
+              37,
+              914
+            ],
+            "effects": [
+              258,
+              7847
+            ],
+            "nodes": [
+              298,
+              28756
+            ],
+            "symbols": [
+              81,
+              4617
+            ]
+          }
+        },
+        {
+          "fn": 263115,
+          "status": "same_counts",
+          "ordered_ns": 535097,
+          "worker_ns": 633346,
+          "ready_ns": 4839506,
+          "ordered_caller": 268499,
+          "worker_caller": 268499,
+          "differences": {}
+        },
+        {
+          "fn": 222158,
+          "status": "different",
+          "ordered_ns": 457017,
+          "worker_ns": 11441923,
+          "ready_ns": 4470958,
+          "ordered_caller": 250590,
+          "worker_caller": 250590,
+          "differences": {
+            "specializations": [
+              0,
+              83
+            ],
+            "types": [
+              26,
+              423
+            ],
+            "effects": [
+              179,
+              4553
+            ],
+            "nodes": [
+              337,
+              14409
+            ],
+            "symbols": [
+              121,
+              2419
+            ]
+          }
+        },
+        {
+          "fn": 252393,
+          "status": "different",
+          "ordered_ns": 416508,
+          "worker_ns": 596067,
+          "ready_ns": 4263788,
+          "ordered_caller": 250590,
+          "worker_caller": 250590,
+          "differences": {
+            "specializations": [
+              0,
+              3
+            ],
+            "types": [
+              32,
+              35
+            ],
+            "effects": [
+              86,
+              95
+            ],
+            "nodes": [
+              376,
+              572
+            ],
+            "symbols": [
+              84,
+              109
+            ]
+          }
+        },
+        {
+          "fn": 144373,
+          "status": "different",
+          "ordered_ns": 846086,
+          "worker_ns": 1247264,
+          "ready_ns": 10288148,
+          "ordered_caller": 144238,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              6
+            ],
+            "types": [
+              21,
+              33
+            ],
+            "effects": [
+              25,
+              52
+            ],
+            "nodes": [
+              113,
+              799
+            ],
+            "symbols": [
+              28,
+              145
+            ]
+          }
+        },
+        {
+          "fn": 257055,
+          "status": "different",
+          "ordered_ns": 394068,
+          "worker_ns": 48812425,
+          "ready_ns": -32456117,
+          "ordered_caller": 292639,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              342
+            ],
+            "types": [
+              44,
+              2528
+            ],
+            "effects": [
+              297,
+              22568
+            ],
+            "nodes": [
+              369,
+              66005
+            ],
+            "symbols": [
+              111,
+              9838
+            ]
+          }
+        },
+        {
+          "fn": 248017,
+          "status": "same_counts",
+          "ordered_ns": 286829,
+          "worker_ns": 379118,
+          "ready_ns": 2004520,
+          "ordered_caller": 265054,
+          "worker_caller": 265054,
+          "differences": {}
+        },
+        {
+          "fn": 234508,
+          "status": "same_counts",
+          "ordered_ns": 281509,
+          "worker_ns": 429208,
+          "ready_ns": 1010875,
+          "ordered_caller": 295740,
+          "worker_caller": 295740,
+          "differences": {}
+        },
+        {
+          "fn": 243403,
+          "status": "different",
+          "ordered_ns": 555447,
+          "worker_ns": 847575,
+          "ready_ns": 189210,
+          "ordered_caller": 295740,
+          "worker_caller": 295740,
+          "differences": {
+            "types": [
+              47,
+              57
+            ],
+            "effects": [
+              336,
+              414
+            ],
+            "nodes": [
+              508,
+              603
+            ],
+            "symbols": [
+              107,
+              135
+            ]
+          }
+        },
+        {
+          "fn": 301035,
+          "status": "different",
+          "ordered_ns": 457248,
+          "worker_ns": 443967,
+          "ready_ns": 1313634,
+          "ordered_caller": 299363,
+          "worker_caller": 299363,
+          "differences": {
+            "nodes": [
+              367,
+              384
+            ]
+          }
+        },
+        {
+          "fn": 310796,
+          "status": "different",
+          "ordered_ns": 474018,
+          "worker_ns": 270829,
+          "ready_ns": -1465073,
+          "ordered_caller": 1176160,
+          "worker_caller": 1157216,
+          "differences": {
+            "effects": [
+              259,
+              292
+            ]
+          }
+        },
+        {
+          "fn": 303219,
+          "status": "different",
+          "ordered_ns": 955145,
+          "worker_ns": 743266,
+          "ready_ns": 1427423,
+          "ordered_caller": 303097,
+          "worker_caller": 303097,
+          "differences": {
+            "types": [
+              25,
+              45
+            ],
+            "effects": [
+              576,
+              760
+            ],
+            "nodes": [
+              623,
+              781
+            ],
+            "symbols": [
+              118,
+              153
+            ]
+          }
+        },
+        {
+          "fn": 304384,
+          "status": "different",
+          "ordered_ns": 547937,
+          "worker_ns": 538908,
+          "ready_ns": 1854471,
+          "ordered_caller": 305802,
+          "worker_caller": 305802,
+          "differences": {
+            "effects": [
+              319,
+              483
+            ]
+          }
+        },
+        {
+          "fn": 248716,
+          "status": "same_counts",
+          "ordered_ns": 512198,
+          "worker_ns": 475997,
+          "ready_ns": 1991920,
+          "ordered_caller": 305802,
+          "worker_caller": 305802,
+          "differences": {}
+        },
+        {
+          "fn": 305238,
+          "status": "different",
+          "ordered_ns": 214239,
+          "worker_ns": 160739,
+          "ready_ns": 2342339,
+          "ordered_caller": 305802,
+          "worker_caller": 305802,
+          "differences": {
+            "effects": [
+              102,
+              100
+            ]
+          }
+        },
+        {
+          "fn": 298864,
+          "status": "different",
+          "ordered_ns": 210809,
+          "worker_ns": 230579,
+          "ready_ns": 2633527,
+          "ordered_caller": 299363,
+          "worker_caller": 299363,
+          "differences": {
+            "effects": [
+              205,
+              223
+            ]
+          }
+        },
+        {
+          "fn": 609241,
+          "status": "same_counts",
+          "ordered_ns": 319658,
+          "worker_ns": 390818,
+          "ready_ns": 2458538,
+          "ordered_caller": 1189869,
+          "worker_caller": 1171111,
+          "differences": {}
+        }
+      ],
+      "same_counts": 6,
+      "ready": 5,
+      "ordered_ns": 9308304,
+      "ready_ordered_ns": 1935291
+    },
+    {
+      "arm": "188378",
+      "round": 1,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 82131578,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 200018,
+          "status": "same_counts",
+          "ordered_ns": 792717,
+          "worker_ns": 1030885,
+          "ready_ns": -487028,
+          "ordered_caller": 227483,
+          "worker_caller": 635440,
+          "differences": {}
+        },
+        {
+          "fn": 509656,
+          "status": "different",
+          "ordered_ns": 452468,
+          "worker_ns": 541507,
+          "ready_ns": 11104174,
+          "ordered_caller": 510076,
+          "worker_caller": 635440,
+          "differences": {
+            "types": [
+              0,
+              1
+            ],
+            "nodes": [
+              212,
+              214
+            ]
+          }
+        },
+        {
+          "fn": 132409,
+          "status": "different",
+          "ordered_ns": 875436,
+          "worker_ns": 7150544,
+          "ready_ns": 11382553,
+          "ordered_caller": 132341,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              63
+            ],
+            "types": [
+              26,
+              358
+            ],
+            "effects": [
+              159,
+              623
+            ],
+            "nodes": [
+              564,
+              7755
+            ],
+            "symbols": [
+              97,
+              1296
+            ]
+          }
+        },
+        {
+          "fn": 218647,
+          "status": "different",
+          "ordered_ns": 303659,
+          "worker_ns": 21471013,
+          "ready_ns": 8463187,
+          "ordered_caller": 218111,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              176
+            ],
+            "types": [
+              37,
+              914
+            ],
+            "effects": [
+              258,
+              7847
+            ],
+            "nodes": [
+              298,
+              28756
+            ],
+            "symbols": [
+              81,
+              4617
+            ]
+          }
+        },
+        {
+          "fn": 263115,
+          "status": "same_counts",
+          "ordered_ns": 528797,
+          "worker_ns": 609487,
+          "ready_ns": 15582552,
+          "ordered_caller": 268499,
+          "worker_caller": 268499,
+          "differences": {}
+        },
+        {
+          "fn": 222158,
+          "status": "different",
+          "ordered_ns": 359718,
+          "worker_ns": 10705597,
+          "ready_ns": 15719101,
+          "ordered_caller": 250590,
+          "worker_caller": 250590,
+          "differences": {
+            "specializations": [
+              0,
+              83
+            ],
+            "types": [
+              26,
+              423
+            ],
+            "effects": [
+              179,
+              4553
+            ],
+            "nodes": [
+              337,
+              14409
+            ],
+            "symbols": [
+              121,
+              2419
+            ]
+          }
+        },
+        {
+          "fn": 252393,
+          "status": "different",
+          "ordered_ns": 355808,
+          "worker_ns": 548347,
+          "ready_ns": 15543853,
+          "ordered_caller": 250590,
+          "worker_caller": 250590,
+          "differences": {
+            "specializations": [
+              0,
+              3
+            ],
+            "types": [
+              32,
+              35
+            ],
+            "effects": [
+              86,
+              95
+            ],
+            "nodes": [
+              376,
+              572
+            ],
+            "symbols": [
+              84,
+              109
+            ]
+          }
+        },
+        {
+          "fn": 144373,
+          "status": "different",
+          "ordered_ns": 724666,
+          "worker_ns": 1118824,
+          "ready_ns": 19961430,
+          "ordered_caller": 144238,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              6
+            ],
+            "types": [
+              21,
+              33
+            ],
+            "effects": [
+              25,
+              52
+            ],
+            "nodes": [
+              113,
+              799
+            ],
+            "symbols": [
+              28,
+              145
+            ]
+          }
+        },
+        {
+          "fn": 257055,
+          "status": "different",
+          "ordered_ns": 355158,
+          "worker_ns": 50652256,
+          "ready_ns": -26386848,
+          "ordered_caller": 292639,
+          "worker_caller": 635440,
+          "differences": {
+            "specializations": [
+              0,
+              342
+            ],
+            "types": [
+              44,
+              2528
+            ],
+            "effects": [
+              297,
+              22568
+            ],
+            "nodes": [
+              369,
+              66005
+            ],
+            "symbols": [
+              111,
+              9838
+            ]
+          }
+        },
+        {
+          "fn": 248017,
+          "status": "same_counts",
+          "ordered_ns": 243369,
+          "worker_ns": 341268,
+          "ready_ns": 10726156,
+          "ordered_caller": 265054,
+          "worker_caller": 265054,
+          "differences": {}
+        },
+        {
+          "fn": 234508,
+          "status": "same_counts",
+          "ordered_ns": 346318,
+          "worker_ns": 445858,
+          "ready_ns": 9660962,
+          "ordered_caller": 295740,
+          "worker_caller": 295740,
+          "differences": {}
+        },
+        {
+          "fn": 243403,
+          "status": "different",
+          "ordered_ns": 442668,
+          "worker_ns": 837746,
+          "ready_ns": 8898695,
+          "ordered_caller": 295740,
+          "worker_caller": 295740,
+          "differences": {
+            "types": [
+              47,
+              57
+            ],
+            "effects": [
+              336,
+              414
+            ],
+            "nodes": [
+              508,
+              603
+            ],
+            "symbols": [
+              107,
+              135
+            ]
+          }
+        },
+        {
+          "fn": 301035,
+          "status": "different",
+          "ordered_ns": 283979,
+          "worker_ns": 422178,
+          "ready_ns": 9148724,
+          "ordered_caller": 299363,
+          "worker_caller": 299363,
+          "differences": {
+            "nodes": [
+              367,
+              384
+            ]
+          }
+        },
+        {
+          "fn": 310796,
+          "status": "different",
+          "ordered_ns": 273379,
+          "worker_ns": 422868,
+          "ready_ns": 4013630,
+          "ordered_caller": 1176160,
+          "worker_caller": 1157216,
+          "differences": {
+            "effects": [
+              259,
+              292
+            ]
+          }
+        },
+        {
+          "fn": 303219,
+          "status": "different",
+          "ordered_ns": 578307,
+          "worker_ns": 1017335,
+          "ready_ns": -1289074,
+          "ordered_caller": 303097,
+          "worker_caller": 303097,
+          "differences": {
+            "types": [
+              25,
+              45
+            ],
+            "effects": [
+              576,
+              760
+            ],
+            "nodes": [
+              623,
+              781
+            ],
+            "symbols": [
+              118,
+              153
+            ]
+          }
+        },
+        {
+          "fn": 304384,
+          "status": "different",
+          "ordered_ns": 528927,
+          "worker_ns": 736047,
+          "ready_ns": -1467613,
+          "ordered_caller": 305802,
+          "worker_caller": 305802,
+          "differences": {
+            "effects": [
+              319,
+              483
+            ]
+          }
+        },
+        {
+          "fn": 248716,
+          "status": "same_counts",
+          "ordered_ns": 449238,
+          "worker_ns": 652956,
+          "ready_ns": -1620292,
+          "ordered_caller": 305802,
+          "worker_caller": 305802,
+          "differences": {}
+        },
+        {
+          "fn": 305238,
+          "status": "different",
+          "ordered_ns": 173779,
+          "worker_ns": 228749,
+          "ready_ns": -1402363,
+          "ordered_caller": 305802,
+          "worker_caller": 305802,
+          "differences": {
+            "effects": [
+              102,
+              100
+            ]
+          }
+        },
+        {
+          "fn": 298864,
+          "status": "different",
+          "ordered_ns": 327588,
+          "worker_ns": 237809,
+          "ready_ns": -1430403,
+          "ordered_caller": 299363,
+          "worker_caller": 299363,
+          "differences": {
+            "effects": [
+              205,
+              223
+            ]
+          }
+        },
+        {
+          "fn": 609241,
+          "status": "same_counts",
+          "ordered_ns": 510127,
+          "worker_ns": 205449,
+          "ready_ns": -1216974,
+          "ordered_caller": 1189869,
+          "worker_caller": 1171111,
+          "differences": {}
+        }
+      ],
+      "same_counts": 6,
+      "ready": 3,
+      "ordered_ns": 8906106,
+      "ready_ordered_ns": 1118484
+    }
+  ]
+}

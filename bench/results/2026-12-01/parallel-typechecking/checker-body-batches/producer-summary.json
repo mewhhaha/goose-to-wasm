@@ -1,0 +1,196 @@
+{
+  "producer-cut": [
+    {
+      "arm": "177",
+      "round": 0,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 97057322,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 303219,
+          "status": "different",
+          "ordered_ns": 699866,
+          "worker_ns": 96964603,
+          "ready_ns": -718726,
+          "ordered_caller": 303097,
+          "worker_caller": -1,
+          "differences": {
+            "specializations": [
+              0,
+              623
+            ],
+            "types": [
+              25,
+              3963
+            ],
+            "effects": [
+              576,
+              31266
+            ],
+            "nodes": [
+              623,
+              111849
+            ],
+            "symbols": [
+              118,
+              16245
+            ]
+          }
+        }
+      ],
+      "same_counts": 0,
+      "ready": 0,
+      "ordered_ns": 699866,
+      "ready_ordered_ns": 0
+    },
+    {
+      "arm": "r578845",
+      "round": 0,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 40602132,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 303219,
+          "status": "different",
+          "ordered_ns": 565347,
+          "worker_ns": 40522852,
+          "ready_ns": -10670755,
+          "ordered_caller": 303097,
+          "worker_caller": 250590,
+          "differences": {
+            "specializations": [
+              0,
+              324
+            ],
+            "types": [
+              25,
+              2394
+            ],
+            "effects": [
+              576,
+              21887
+            ],
+            "nodes": [
+              623,
+              63020
+            ],
+            "symbols": [
+              118,
+              9241
+            ]
+          }
+        }
+      ],
+      "same_counts": 0,
+      "ready": 0,
+      "ordered_ns": 565347,
+      "ready_ordered_ns": 0
+    },
+    {
+      "arm": "177",
+      "round": 1,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 68990876,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 303219,
+          "status": "different",
+          "ordered_ns": 594117,
+          "worker_ns": 68909117,
+          "ready_ns": 12980053,
+          "ordered_caller": 303097,
+          "worker_caller": -1,
+          "differences": {
+            "specializations": [
+              0,
+              623
+            ],
+            "types": [
+              25,
+              3963
+            ],
+            "effects": [
+              576,
+              31266
+            ],
+            "nodes": [
+              623,
+              111849
+            ],
+            "symbols": [
+              118,
+              16245
+            ]
+          }
+        }
+      ],
+      "same_counts": 0,
+      "ready": 0,
+      "ordered_ns": 594117,
+      "ready_ordered_ns": 0
+    },
+    {
+      "arm": "r578845",
+      "round": 1,
+      "worker_exit": [
+        0,
+        0
+      ],
+      "worker_ns": 41242678,
+      "worker_diagnostics": 0,
+      "worker_warnings": 0,
+      "checks": [
+        {
+          "fn": 303219,
+          "status": "different",
+          "ordered_ns": 591607,
+          "worker_ns": 41228868,
+          "ready_ns": -10682775,
+          "ordered_caller": 303097,
+          "worker_caller": 250590,
+          "differences": {
+            "specializations": [
+              0,
+              324
+            ],
+            "types": [
+              25,
+              2394
+            ],
+            "effects": [
+              576,
+              21887
+            ],
+            "nodes": [
+              623,
+              63020
+            ],
+            "symbols": [
+              118,
+              9241
+            ]
+          }
+        }
+      ],
+      "same_counts": 0,
+      "ready": 0,
+      "ordered_ns": 591607,
+      "ready_ordered_ns": 0
+    }
+  ]
+}

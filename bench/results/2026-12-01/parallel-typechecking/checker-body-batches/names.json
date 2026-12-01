@@ -1,0 +1,74 @@
+[
+  {
+    "id": 578845,
+    "name": "parseLengthLiteral",
+    "source": "src/check/storage_types.goose",
+    "line": 23
+  },
+  {
+    "id": 579009,
+    "name": "named",
+    "source": "src/check/storage_types.goose",
+    "line": 45
+  },
+  {
+    "id": 188378,
+    "name": "collectModuleHeaders",
+    "source": "src/check/check.goose",
+    "line": 997
+  },
+  {
+    "id": 303219,
+    "name": "letStatementBody",
+    "source": "src/check/check.goose",
+    "line": 4445
+  },
+  {
+    "id": 703520,
+    "name": "bindingValue",
+    "source": "src/direct/function.goose",
+    "line": 1618
+  },
+  {
+    "id": 881411,
+    "name": "prepareRetainedProject",
+    "source": "src/reuse/retained_project.goose",
+    "line": 257
+  },
+  {
+    "id": 969825,
+    "name": "describe",
+    "source": "src/reuse/dependency_format_codecs.goose",
+    "line": 531
+  },
+  {
+    "id": 1005099,
+    "name": "validate",
+    "source": "src/reuse/dependency_interface_validation.goose",
+    "line": 46
+  },
+  {
+    "id": 1038700,
+    "name": "run",
+    "source": "src/reuse/zig_project_server_loop.goose",
+    "line": 50
+  },
+  {
+    "id": 132409,
+    "name": "internOperationMode",
+    "source": "src/check/types.goose",
+    "line": 1147
+  },
+  {
+    "id": 9208,
+    "name": "processSingle",
+    "source": "src/driver/cli.goose",
+    "line": 118
+  },
+  {
+    "id": 177,
+    "name": "mainEntry",
+    "source": "src/main.goose",
+    "line": 48
+  }
+]

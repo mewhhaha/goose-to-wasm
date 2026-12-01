@@ -1,0 +1,11 @@
+--- measure-view.py
++++ measure-batch.py
+@@ -50,7 +50,7 @@
+     'warnings': '5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd',
+ }
+ env = {key: value for key, value in os.environ.items()
+-       if not key.startswith(('GOOSE_NATIVE_', 'GOOSE_COMPILE_', 'GOOSE_ORDERED_REPLAY_',
++       if key in ('GOOSE_ENGINE_BATCH_FILE', 'GOOSE_ENGINE_BATCH_SPECS', 'GOOSE_ENGINE_BATCH_RECEIPTS') or not key.startswith(('GOOSE_NATIVE_', 'GOOSE_COMPILE_', 'GOOSE_ORDERED_REPLAY_',
+                               'GOOSE_DELTA_', 'GOOSE_RESUME_', 'GOOSE_CHECK_', 'GOOSE_ENGINE_'))}
+ 
+ 
