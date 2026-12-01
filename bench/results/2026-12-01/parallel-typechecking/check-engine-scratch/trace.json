@@ -1,0 +1,121 @@
+{
+  "compiler": "bd69bb3e3f029a0648096f0b2c752c81e34a417ff0a28a232aa94ca8f0f7516a",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 226773,
+  "jobs": 8,
+  "kind": "wasm",
+  "trace": true,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": 265628,
+  "rows": [
+    {
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 1627889678,
+      "cpu_pressure_us": 11810,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "cut": "177",
+      "round": 0,
+      "wall_ns": 1894349570,
+      "cpu_pressure_us": 48568,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          134528251238671,
+          134528253902786,
+          134528311077071,
+          134528351674104
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          134528311077071,
+          134528351674104,
+          134528352293350,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          2915
+        ],
+        [
+          1,
+          134528253949626,
+          134528335642838,
+          134528336050635,
+          52382,
+          27931,
+          0,
+          0,
+          1768,
+          515,
+          1138,
+          2120
+        ]
+      ],
+      "match": true
+    }
+  ]
+}
