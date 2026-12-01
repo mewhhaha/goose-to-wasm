@@ -1,0 +1,37 @@
+{
+  "by_arm": {
+    "install-replay": {
+      "late": 2,
+      "late_by_body": {
+        "441229": 1,
+        "1367661": 1
+      },
+      "median_lead_ms": 6.078997
+    },
+    "install-replay+combined": {
+      "late": 20,
+      "late_by_body": {
+        "63680": 1,
+        "323785": 1,
+        "441166": 3,
+        "441229": 3,
+        "444515": 1,
+        "445334": 1,
+        "445573": 1,
+        "593999": 1,
+        "1362298": 1,
+        "1367661": 7
+      },
+      "median_lead_ms": 5.42304
+    }
+  },
+  "candidate_minus_baseline": {
+    "count": 25,
+    "median_ms": -0.788825,
+    "wins": 15,
+    "interval_ms": [
+      -1.284612,
+      0.202638
+    ]
+  }
+}

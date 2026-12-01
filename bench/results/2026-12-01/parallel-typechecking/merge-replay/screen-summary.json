@@ -1,0 +1,696 @@
+{
+  "ordinary": {
+    "wall_ms": 1621.712611,
+    "cpu_pressure_ms": 91.776,
+    "wall_vs": {
+      "install-replay": {
+        "count": 7,
+        "median_ms": -32.288011,
+        "wins": 5,
+        "interval_ms": [
+          -65.933369,
+          19.162807
+        ]
+      }
+    },
+    "replays": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "install": {
+    "wall_ms": 1603.610655,
+    "cpu_pressure_ms": 88.543,
+    "wall_vs": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": 10.488472,
+        "wins": 3,
+        "interval_ms": [
+          -25.587671,
+          29.01193
+        ]
+      },
+      "install-replay": {
+        "count": 7,
+        "median_ms": -44.108398,
+        "wins": 5,
+        "interval_ms": [
+          -80.45493,
+          13.844186
+        ]
+      }
+    },
+    "replays": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "join_ms": {
+      "total": 38.51345,
+      "ownership": 8.391515,
+      "matching": 3.201702,
+      "maps": 2.424117,
+      "node_plan": 9.05421,
+      "syntax_main": 4.123107,
+      "apply_wait": 0.00114,
+      "worker_sort": 0.0,
+      "encoded_ready_delta_at_prepare_demand": -6.599994
+    },
+    "join_vs_replay": {
+      "total": {
+        "count": 7,
+        "median_ms": -1.80318,
+        "wins": 5,
+        "interval_ms": [
+          -1.947961,
+          0.756982
+        ]
+      },
+      "ownership": {
+        "count": 7,
+        "median_ms": -0.116888,
+        "wins": 4,
+        "interval_ms": [
+          -0.459006,
+          0.19131
+        ]
+      },
+      "matching": {
+        "count": 7,
+        "median_ms": 0.001039,
+        "wins": 3,
+        "interval_ms": [
+          -0.511418,
+          0.111419
+        ]
+      },
+      "maps": {
+        "count": 7,
+        "median_ms": 0.010879,
+        "wins": 2,
+        "interval_ms": [
+          -0.691197,
+          0.120189
+        ]
+      },
+      "node_plan": {
+        "count": 7,
+        "median_ms": -0.224609,
+        "wins": 6,
+        "interval_ms": [
+          -0.512678,
+          -0.005218
+        ]
+      },
+      "syntax_main": {
+        "count": 7,
+        "median_ms": 0.051699,
+        "wins": 3,
+        "interval_ms": [
+          -0.155609,
+          0.140649
+        ]
+      },
+      "apply_wait": {
+        "count": 7,
+        "median_ms": 5e-05,
+        "wins": 3,
+        "interval_ms": [
+          -0.00033,
+          0.00033
+        ]
+      },
+      "worker_sort": {
+        "count": 7,
+        "median_ms": 0.0,
+        "wins": 0,
+        "interval_ms": [
+          0.0,
+          0.0
+        ]
+      },
+      "encoded_ready_delta_at_prepare_demand": {
+        "count": 7,
+        "median_ms": -0.683456,
+        "wins": 4,
+        "interval_ms": [
+          -3.51104,
+          5.697119
+        ]
+      }
+    }
+  },
+  "install-replay": {
+    "wall_ms": 1654.114269,
+    "cpu_pressure_ms": 117.621,
+    "wall_vs": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": 32.288011,
+        "wins": 2,
+        "interval_ms": [
+          -19.162807,
+          65.933369
+        ]
+      }
+    },
+    "replays": [
+      17,
+      13,
+      16,
+      17,
+      14,
+      16,
+      17
+    ],
+    "join_ms": {
+      "total": 37.833964,
+      "ownership": 9.02263,
+      "matching": 3.143802,
+      "maps": 2.390106,
+      "node_plan": 9.359388,
+      "syntax_main": 3.990289,
+      "apply_wait": 0.00101,
+      "worker_sort": 0.0,
+      "encoded_ready_delta_at_prepare_demand": -9.2812
+    }
+  },
+  "install-replay+choices": {
+    "wall_ms": 1584.785452,
+    "cpu_pressure_ms": 99.434,
+    "wall_vs": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": -6.788919,
+        "wins": 4,
+        "interval_ms": [
+          -17.089291,
+          92.866181
+        ]
+      },
+      "install-replay": {
+        "count": 7,
+        "median_ms": 2.721901,
+        "wins": 3,
+        "interval_ms": [
+          -70.309687,
+          26.932812
+        ]
+      }
+    },
+    "replays": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      4,
+      12
+    ],
+    "join_ms": {
+      "total": 40.746356,
+      "ownership": 7.602359,
+      "matching": 1.321154,
+      "maps": 2.349508,
+      "node_plan": 9.015011,
+      "syntax_main": 4.414535,
+      "apply_wait": 0.00129,
+      "worker_sort": 0.897396,
+      "encoded_ready_delta_at_prepare_demand": -14.825829
+    },
+    "join_vs_replay": {
+      "total": {
+        "count": 7,
+        "median_ms": -2.06701,
+        "wins": 4,
+        "interval_ms": [
+          -5.722338,
+          17.448936
+        ]
+      },
+      "ownership": {
+        "count": 7,
+        "median_ms": -1.420271,
+        "wins": 5,
+        "interval_ms": [
+          -2.224627,
+          9.210991
+        ]
+      },
+      "matching": {
+        "count": 7,
+        "median_ms": -1.822648,
+        "wins": 7,
+        "interval_ms": [
+          -2.409138,
+          -1.776224
+        ]
+      },
+      "maps": {
+        "count": 7,
+        "median_ms": -0.106469,
+        "wins": 5,
+        "interval_ms": [
+          -1.083993,
+          1.196166
+        ]
+      },
+      "node_plan": {
+        "count": 7,
+        "median_ms": -0.230819,
+        "wins": 5,
+        "interval_ms": [
+          -0.551877,
+          0.17322
+        ]
+      },
+      "syntax_main": {
+        "count": 7,
+        "median_ms": 0.109909,
+        "wins": 3,
+        "interval_ms": [
+          -0.069009,
+          0.442937
+        ]
+      },
+      "apply_wait": {
+        "count": 7,
+        "median_ms": 0.00028,
+        "wins": 2,
+        "interval_ms": [
+          -0.00052,
+          0.00047
+        ]
+      },
+      "worker_sort": {
+        "count": 7,
+        "median_ms": 0.897396,
+        "wins": 0,
+        "interval_ms": [
+          0.887976,
+          1.046494
+        ]
+      },
+      "encoded_ready_delta_at_prepare_demand": {
+        "count": 7,
+        "median_ms": -3.496641,
+        "wins": 5,
+        "interval_ms": [
+          -18.698348,
+          3.80427
+        ]
+      }
+    }
+  },
+  "install-replay+syntax": {
+    "wall_ms": 1570.697075,
+    "cpu_pressure_ms": 90.188,
+    "wall_vs": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": 10.373926,
+        "wins": 3,
+        "interval_ms": [
+          -42.920653,
+          49.829894
+        ]
+      },
+      "install-replay": {
+        "count": 7,
+        "median_ms": -16.103475,
+        "wins": 5,
+        "interval_ms": [
+          -115.98658,
+          67.404998
+        ]
+      }
+    },
+    "replays": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      16
+    ],
+    "join_ms": {
+      "total": 36.551781,
+      "ownership": 8.395103,
+      "matching": 3.194532,
+      "maps": 2.512806,
+      "node_plan": 9.282619,
+      "syntax_main": 0.832126,
+      "apply_wait": 0.09086,
+      "worker_sort": 0.0,
+      "encoded_ready_delta_at_prepare_demand": -8.169106
+    },
+    "join_vs_replay": {
+      "total": {
+        "count": 7,
+        "median_ms": -1.282183,
+        "wins": 4,
+        "interval_ms": [
+          -6.421827,
+          2.839544
+        ]
+      },
+      "ownership": {
+        "count": 7,
+        "median_ms": 0.11357,
+        "wins": 3,
+        "interval_ms": [
+          -1.424311,
+          1.824998
+        ]
+      },
+      "matching": {
+        "count": 7,
+        "median_ms": 0.028669,
+        "wins": 3,
+        "interval_ms": [
+          -0.599766,
+          0.0754
+        ]
+      },
+      "maps": {
+        "count": 7,
+        "median_ms": 0.1227,
+        "wins": 2,
+        "interval_ms": [
+          -0.725216,
+          0.651048
+        ]
+      },
+      "node_plan": {
+        "count": 7,
+        "median_ms": -0.207569,
+        "wins": 4,
+        "interval_ms": [
+          -0.604368,
+          0.562126
+        ]
+      },
+      "syntax_main": {
+        "count": 7,
+        "median_ms": -3.172762,
+        "wins": 7,
+        "interval_ms": [
+          -3.359901,
+          -3.055392
+        ]
+      },
+      "apply_wait": {
+        "count": 7,
+        "median_ms": 0.08328,
+        "wins": 1,
+        "interval_ms": [
+          0.0002,
+          0.186159
+        ]
+      },
+      "worker_sort": {
+        "count": 7,
+        "median_ms": 0.0,
+        "wins": 0,
+        "interval_ms": [
+          0.0,
+          0.0
+        ]
+      },
+      "encoded_ready_delta_at_prepare_demand": {
+        "count": 7,
+        "median_ms": 2.213798,
+        "wins": 2,
+        "interval_ms": [
+          -1.009495,
+          4.740654
+        ]
+      }
+    }
+  },
+  "install-replay+scan": {
+    "wall_ms": 1588.870234,
+    "cpu_pressure_ms": 84.441,
+    "wall_vs": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": -2.038347,
+        "wins": 4,
+        "interval_ms": [
+          -74.444451,
+          28.897964
+        ]
+      },
+      "install-replay": {
+        "count": 7,
+        "median_ms": -34.973683,
+        "wins": 6,
+        "interval_ms": [
+          -106.732462,
+          -23.665345
+        ]
+      }
+    },
+    "replays": [
+      17,
+      16,
+      17,
+      17,
+      17,
+      17,
+      16
+    ],
+    "join_ms": {
+      "total": 35.577096,
+      "ownership": 8.137587,
+      "matching": 3.051993,
+      "maps": 2.245449,
+      "node_plan": 8.896251,
+      "syntax_main": 3.980999,
+      "apply_wait": 0.00113,
+      "worker_sort": 0.0,
+      "encoded_ready_delta_at_prepare_demand": -10.236244
+    },
+    "join_vs_replay": {
+      "total": {
+        "count": 7,
+        "median_ms": -2.565904,
+        "wins": 5,
+        "interval_ms": [
+          -4.764725,
+          7.552617
+        ]
+      },
+      "ownership": {
+        "count": 7,
+        "median_ms": -0.133758,
+        "wins": 5,
+        "interval_ms": [
+          -1.770079,
+          6.906231
+        ]
+      },
+      "matching": {
+        "count": 7,
+        "median_ms": -0.115698,
+        "wins": 5,
+        "interval_ms": [
+          -0.657497,
+          0.166816
+        ]
+      },
+      "maps": {
+        "count": 7,
+        "median_ms": 0.009271,
+        "wins": 3,
+        "interval_ms": [
+          -0.895873,
+          1.588233
+        ]
+      },
+      "node_plan": {
+        "count": 7,
+        "median_ms": -0.463137,
+        "wins": 5,
+        "interval_ms": [
+          -0.966635,
+          0.380448
+        ]
+      },
+      "syntax_main": {
+        "count": 7,
+        "median_ms": -0.046628,
+        "wins": 5,
+        "interval_ms": [
+          -0.084019,
+          0.23049
+        ]
+      },
+      "apply_wait": {
+        "count": 7,
+        "median_ms": 0.00011,
+        "wins": 3,
+        "interval_ms": [
+          -0.00044,
+          0.00066
+        ]
+      },
+      "worker_sort": {
+        "count": 7,
+        "median_ms": 0.0,
+        "wins": 0,
+        "interval_ms": [
+          0.0,
+          0.0
+        ]
+      },
+      "encoded_ready_delta_at_prepare_demand": {
+        "count": 7,
+        "median_ms": -0.783255,
+        "wins": 4,
+        "interval_ms": [
+          -7.250531,
+          7.496209
+        ]
+      }
+    }
+  },
+  "install-replay+combined": {
+    "wall_ms": 1577.736725,
+    "cpu_pressure_ms": 104.195,
+    "wall_vs": {
+      "ordinary": {
+        "count": 7,
+        "median_ms": -14.119592,
+        "wins": 4,
+        "interval_ms": [
+          -45.104353,
+          17.413576
+        ]
+      },
+      "install-replay": {
+        "count": 7,
+        "median_ms": -34.511406,
+        "wins": 5,
+        "interval_ms": [
+          -81.84517,
+          18.316866
+        ]
+      }
+    },
+    "replays": [
+      17,
+      17,
+      17,
+      17,
+      16,
+      17,
+      16
+    ],
+    "join_ms": {
+      "total": 33.758797,
+      "ownership": 6.866493,
+      "matching": 1.353843,
+      "maps": 2.628347,
+      "node_plan": 8.879272,
+      "syntax_main": 0.804005,
+      "apply_wait": 0.284629,
+      "worker_sort": 0.908205,
+      "encoded_ready_delta_at_prepare_demand": -6.334546
+    },
+    "join_vs_replay": {
+      "total": {
+        "count": 7,
+        "median_ms": -5.407321,
+        "wins": 6,
+        "interval_ms": [
+          -7.969568,
+          -2.935805
+        ]
+      },
+      "ownership": {
+        "count": 7,
+        "median_ms": -2.129847,
+        "wins": 6,
+        "interval_ms": [
+          -2.887334,
+          -1.377223
+        ]
+      },
+      "matching": {
+        "count": 7,
+        "median_ms": -1.824721,
+        "wins": 7,
+        "interval_ms": [
+          -2.331417,
+          -1.78766
+        ]
+      },
+      "maps": {
+        "count": 7,
+        "median_ms": 0.232848,
+        "wins": 2,
+        "interval_ms": [
+          -0.167189,
+          0.523378
+        ]
+      },
+      "node_plan": {
+        "count": 7,
+        "median_ms": -0.654727,
+        "wins": 6,
+        "interval_ms": [
+          -1.043414,
+          -0.067179
+        ]
+      },
+      "syntax_main": {
+        "count": 7,
+        "median_ms": -3.175703,
+        "wins": 7,
+        "interval_ms": [
+          -3.388432,
+          -2.837225
+        ]
+      },
+      "apply_wait": {
+        "count": 7,
+        "median_ms": 0.283569,
+        "wins": 1,
+        "interval_ms": [
+          0.00085,
+          0.959914
+        ]
+      },
+      "worker_sort": {
+        "count": 7,
+        "median_ms": 0.908205,
+        "wins": 0,
+        "interval_ms": [
+          0.886455,
+          1.082035
+        ]
+      },
+      "encoded_ready_delta_at_prepare_demand": {
+        "count": 7,
+        "median_ms": 1.511332,
+        "wins": 3,
+        "interval_ms": [
+          -1.744061,
+          4.994642
+        ]
+      }
+    }
+  }
+}

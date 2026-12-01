@@ -1,0 +1,5222 @@
+{
+  "0": {
+    "strict": {
+      "eligible": 379,
+      "chosen": 150,
+      "disjoint_ms": 7.30026,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 1362298,
+          "file": "project_packet.goose",
+          "name": "put",
+          "line": 29,
+          "token": 777669,
+          "median_ns": 156839,
+          "least_lead_ns": 7596532,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 323785,
+          "file": "check.goose",
+          "name": "checkModuleWithPrivateExecution",
+          "line": 5031,
+          "token": 561871,
+          "median_ns": 151059,
+          "least_lead_ns": 5849073,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 441581,
+          "file": "project_check_owners.goose",
+          "name": "allocateModules",
+          "line": 67,
+          "token": 760975,
+          "median_ns": 145899,
+          "least_lead_ns": 5756854,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            3,
+            3,
+            3
+          ],
+          "producer_counts": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "node": 362578,
+          "file": "project.goose",
+          "name": "deinit",
+          "line": 169,
+          "token": 628619,
+          "median_ns": 144159,
+          "least_lead_ns": 5089478,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            12,
+            12,
+            12
+          ],
+          "producer_counts": [
+            12,
+            12,
+            12
+          ]
+        }
+      ]
+    },
+    "same_order": {
+      "eligible": 410,
+      "chosen": 142,
+      "disjoint_ms": 8.223024,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 595523,
+          "file": "parse_packet.goose",
+          "name": "encode",
+          "line": 73,
+          "token": 1020934,
+          "median_ns": 267028,
+          "least_lead_ns": 3828556,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            17,
+            17,
+            17
+          ],
+          "producer_counts": [
+            17,
+            17,
+            17
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 596693,
+          "file": "persistent_names.goose",
+          "name": "prepareUnitNames",
+          "line": 40,
+          "token": 1022946,
+          "median_ns": 220099,
+          "least_lead_ns": 4146214,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "node": 1362298,
+          "file": "project_packet.goose",
+          "name": "put",
+          "line": 29,
+          "token": 777669,
+          "median_ns": 156839,
+          "least_lead_ns": 7596532,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    "same_bodies": {
+      "eligible": 410,
+      "chosen": 142,
+      "disjoint_ms": 8.223024,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 595523,
+          "file": "parse_packet.goose",
+          "name": "encode",
+          "line": 73,
+          "token": 1020934,
+          "median_ns": 267028,
+          "least_lead_ns": 3828556,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            17,
+            17,
+            17
+          ],
+          "producer_counts": [
+            17,
+            17,
+            17
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 596693,
+          "file": "persistent_names.goose",
+          "name": "prepareUnitNames",
+          "line": 40,
+          "token": 1022946,
+          "median_ns": 220099,
+          "least_lead_ns": 4146214,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "node": 1362298,
+          "file": "project_packet.goose",
+          "name": "put",
+          "line": 29,
+          "token": 777669,
+          "median_ns": 156839,
+          "least_lead_ns": 7596532,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    "any_matching_root": {
+      "eligible": 460,
+      "chosen": 105,
+      "disjoint_ms": 12.072162,
+      "largest": [
+        {
+          "node": 446287,
+          "file": "project_check_module.goose",
+          "name": "checkModule",
+          "line": 36,
+          "token": 769533,
+          "median_ns": 4850200,
+          "least_lead_ns": 776655,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            149,
+            149,
+            149
+          ],
+          "producer_counts": [
+            159,
+            159,
+            159
+          ]
+        },
+        {
+          "node": 1367438,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 428,
+          "token": 873700,
+          "median_ns": 831034,
+          "least_lead_ns": 2563533,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            2,
+            2,
+            2
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1021794,
+          "file": "revision_inputs.goose",
+          "name": "canonical",
+          "line": 99,
+          "token": 1730082,
+          "median_ns": 801015,
+          "least_lead_ns": 8962954,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            20,
+            20,
+            20
+          ],
+          "producer_counts": [
+            35,
+            35,
+            35
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 367838,
+          "file": "project.goose",
+          "name": "linkCheckingNames",
+          "line": 626,
+          "token": 637632,
+          "median_ns": 403348,
+          "least_lead_ns": 3956875,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            11,
+            12,
+            14,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            2,
+            3,
+            7,
+            11,
+            12,
+            13,
+            14,
+            21
+          ],
+          "caller_counts": [
+            9,
+            9,
+            9
+          ],
+          "producer_counts": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "node": 1022950,
+          "file": "revision_inputs.goose",
+          "name": "resolve",
+          "line": 126,
+          "token": 1732091,
+          "median_ns": 368908,
+          "least_lead_ns": 4266133,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            14,
+            14,
+            14
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 348934,
+          "file": "phase_profile.goose",
+          "name": "enter",
+          "line": 50,
+          "token": 604532,
+          "median_ns": 306198,
+          "least_lead_ns": 8496067,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            23,
+            23,
+            23
+          ],
+          "producer_counts": [
+            26,
+            26,
+            26
+          ]
+        },
+        {
+          "node": 595523,
+          "file": "parse_packet.goose",
+          "name": "encode",
+          "line": 73,
+          "token": 1020934,
+          "median_ns": 267028,
+          "least_lead_ns": 3828556,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            17,
+            17,
+            17
+          ],
+          "producer_counts": [
+            17,
+            17,
+            17
+          ]
+        }
+      ]
+    }
+  },
+  "4": {
+    "strict": {
+      "eligible": 391,
+      "chosen": 160,
+      "disjoint_ms": 8.028326,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 1362298,
+          "file": "project_packet.goose",
+          "name": "put",
+          "line": 29,
+          "token": 777669,
+          "median_ns": 156839,
+          "least_lead_ns": 7596532,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 323785,
+          "file": "check.goose",
+          "name": "checkModuleWithPrivateExecution",
+          "line": 5031,
+          "token": 561871,
+          "median_ns": 151059,
+          "least_lead_ns": 5849073,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 441581,
+          "file": "project_check_owners.goose",
+          "name": "allocateModules",
+          "line": 67,
+          "token": 760975,
+          "median_ns": 145899,
+          "least_lead_ns": 5756854,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            3,
+            3,
+            3
+          ],
+          "producer_counts": [
+            3,
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    "same_order": {
+      "eligible": 422,
+      "chosen": 152,
+      "disjoint_ms": 8.95109,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 595523,
+          "file": "parse_packet.goose",
+          "name": "encode",
+          "line": 73,
+          "token": 1020934,
+          "median_ns": 267028,
+          "least_lead_ns": 3828556,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            17,
+            17,
+            17
+          ],
+          "producer_counts": [
+            17,
+            17,
+            17
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 596693,
+          "file": "persistent_names.goose",
+          "name": "prepareUnitNames",
+          "line": 40,
+          "token": 1022946,
+          "median_ns": 220099,
+          "least_lead_ns": 4146214,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    "same_bodies": {
+      "eligible": 422,
+      "chosen": 152,
+      "disjoint_ms": 8.95109,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 595523,
+          "file": "parse_packet.goose",
+          "name": "encode",
+          "line": 73,
+          "token": 1020934,
+          "median_ns": 267028,
+          "least_lead_ns": 3828556,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            17,
+            17,
+            17
+          ],
+          "producer_counts": [
+            17,
+            17,
+            17
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 596693,
+          "file": "persistent_names.goose",
+          "name": "prepareUnitNames",
+          "line": 40,
+          "token": 1022946,
+          "median_ns": 220099,
+          "least_lead_ns": 4146214,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    "any_matching_root": {
+      "eligible": 479,
+      "chosen": 112,
+      "disjoint_ms": 13.349965,
+      "largest": [
+        {
+          "node": 446287,
+          "file": "project_check_module.goose",
+          "name": "checkModule",
+          "line": 36,
+          "token": 769533,
+          "median_ns": 4850200,
+          "least_lead_ns": 776655,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            149,
+            149,
+            149
+          ],
+          "producer_counts": [
+            159,
+            159,
+            159
+          ]
+        },
+        {
+          "node": 1356648,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 427,
+          "token": 873404,
+          "median_ns": 945354,
+          "least_lead_ns": -2233926,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367438,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 428,
+          "token": 873700,
+          "median_ns": 831034,
+          "least_lead_ns": 2563533,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            2,
+            2,
+            2
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1021794,
+          "file": "revision_inputs.goose",
+          "name": "canonical",
+          "line": 99,
+          "token": 1730082,
+          "median_ns": 801015,
+          "least_lead_ns": 8962954,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            20,
+            20,
+            20
+          ],
+          "producer_counts": [
+            35,
+            35,
+            35
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 367838,
+          "file": "project.goose",
+          "name": "linkCheckingNames",
+          "line": 626,
+          "token": 637632,
+          "median_ns": 403348,
+          "least_lead_ns": 3956875,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            11,
+            12,
+            14,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            2,
+            3,
+            7,
+            11,
+            12,
+            13,
+            14,
+            21
+          ],
+          "caller_counts": [
+            9,
+            9,
+            9
+          ],
+          "producer_counts": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "node": 1022950,
+          "file": "revision_inputs.goose",
+          "name": "resolve",
+          "line": 126,
+          "token": 1732091,
+          "median_ns": 368908,
+          "least_lead_ns": 4266133,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            14,
+            14,
+            14
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 348934,
+          "file": "phase_profile.goose",
+          "name": "enter",
+          "line": 50,
+          "token": 604532,
+          "median_ns": 306198,
+          "least_lead_ns": 8496067,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            23,
+            23,
+            23
+          ],
+          "producer_counts": [
+            26,
+            26,
+            26
+          ]
+        }
+      ]
+    }
+  },
+  "8": {
+    "strict": {
+      "eligible": 470,
+      "chosen": 198,
+      "disjoint_ms": 10.118427,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 1382830,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 150,
+          "token": 850358,
+          "median_ns": 229738,
+          "least_lead_ns": -7866380,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            3,
+            3,
+            3
+          ],
+          "producer_counts": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "node": 1362298,
+          "file": "project_packet.goose",
+          "name": "put",
+          "line": 29,
+          "token": 777669,
+          "median_ns": 156839,
+          "least_lead_ns": 7596532,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 323785,
+          "file": "check.goose",
+          "name": "checkModuleWithPrivateExecution",
+          "line": 5031,
+          "token": 561871,
+          "median_ns": 151059,
+          "least_lead_ns": 5849073,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "same_order": {
+      "eligible": 546,
+      "chosen": 193,
+      "disjoint_ms": 12.566686,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1382364,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 346878,
+          "least_lead_ns": -7976129,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "node": 595523,
+          "file": "parse_packet.goose",
+          "name": "encode",
+          "line": 73,
+          "token": 1020934,
+          "median_ns": 267028,
+          "least_lead_ns": 3828556,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            17,
+            17,
+            17
+          ],
+          "producer_counts": [
+            17,
+            17,
+            17
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    "same_bodies": {
+      "eligible": 546,
+      "chosen": 193,
+      "disjoint_ms": 12.566686,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1382364,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 346878,
+          "least_lead_ns": -7976129,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "node": 595523,
+          "file": "parse_packet.goose",
+          "name": "encode",
+          "line": 73,
+          "token": 1020934,
+          "median_ns": 267028,
+          "least_lead_ns": 3828556,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            17,
+            17,
+            17
+          ],
+          "producer_counts": [
+            17,
+            17,
+            17
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    "any_matching_root": {
+      "eligible": 604,
+      "chosen": 153,
+      "disjoint_ms": 16.989961,
+      "largest": [
+        {
+          "node": 446287,
+          "file": "project_check_module.goose",
+          "name": "checkModule",
+          "line": 36,
+          "token": 769533,
+          "median_ns": 4850200,
+          "least_lead_ns": 776655,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            149,
+            149,
+            149
+          ],
+          "producer_counts": [
+            159,
+            159,
+            159
+          ]
+        },
+        {
+          "node": 1356648,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 427,
+          "token": 873404,
+          "median_ns": 945354,
+          "least_lead_ns": -2233926,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367438,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 428,
+          "token": 873700,
+          "median_ns": 831034,
+          "least_lead_ns": 2563533,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            2,
+            2,
+            2
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1021794,
+          "file": "revision_inputs.goose",
+          "name": "canonical",
+          "line": 99,
+          "token": 1730082,
+          "median_ns": 801015,
+          "least_lead_ns": 8962954,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            20,
+            20,
+            20
+          ],
+          "producer_counts": [
+            35,
+            35,
+            35
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 367838,
+          "file": "project.goose",
+          "name": "linkCheckingNames",
+          "line": 626,
+          "token": 637632,
+          "median_ns": 403348,
+          "least_lead_ns": 3956875,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            11,
+            12,
+            14,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            2,
+            3,
+            7,
+            11,
+            12,
+            13,
+            14,
+            21
+          ],
+          "caller_counts": [
+            9,
+            9,
+            9
+          ],
+          "producer_counts": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "node": 1022950,
+          "file": "revision_inputs.goose",
+          "name": "resolve",
+          "line": 126,
+          "token": 1732091,
+          "median_ns": 368908,
+          "least_lead_ns": 4266133,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            14,
+            14,
+            14
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1382364,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 346878,
+          "least_lead_ns": -7976129,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "16": {
+    "strict": {
+      "eligible": 543,
+      "chosen": 252,
+      "disjoint_ms": 13.874141,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 1383826,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 72,
+          "token": 825882,
+          "median_ns": 1196433,
+          "least_lead_ns": -9125172,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 423545,
+          "file": "project_check.goose",
+          "name": "codeName",
+          "line": 55,
+          "token": 731261,
+          "median_ns": 281258,
+          "least_lead_ns": -8233188,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 1374855,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 158,
+          "token": 851092,
+          "median_ns": 239629,
+          "least_lead_ns": -8211478,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    "same_order": {
+      "eligible": 680,
+      "chosen": 207,
+      "disjoint_ms": 20.05761,
+      "largest": [
+        {
+          "node": 326216,
+          "file": "project_packet_contexts.goose",
+          "name": "get",
+          "line": 44,
+          "token": 566536,
+          "median_ns": 3939295,
+          "least_lead_ns": -11524867,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            1,
+            11,
+            14
+          ],
+          "subtree_domains": [
+            1,
+            11,
+            14
+          ],
+          "caller_counts": [
+            106,
+            106,
+            106
+          ],
+          "producer_counts": [
+            106,
+            106,
+            106
+          ]
+        },
+        {
+          "node": 1383371,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 2531304,
+          "least_lead_ns": -10585783,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            29,
+            29,
+            29
+          ],
+          "producer_counts": [
+            29,
+            29,
+            29
+          ]
+        },
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 447957,
+          "file": "project_check_parallel.goose",
+          "name": "prepareWorkOrder",
+          "line": 24,
+          "token": 772334,
+          "median_ns": 407788,
+          "least_lead_ns": -12586511,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            15,
+            15,
+            15
+          ],
+          "producer_counts": [
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "node": 1382364,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 346878,
+          "least_lead_ns": -7976129,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    "same_bodies": {
+      "eligible": 680,
+      "chosen": 207,
+      "disjoint_ms": 20.05761,
+      "largest": [
+        {
+          "node": 326216,
+          "file": "project_packet_contexts.goose",
+          "name": "get",
+          "line": 44,
+          "token": 566536,
+          "median_ns": 3939295,
+          "least_lead_ns": -11524867,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            1,
+            11,
+            14
+          ],
+          "subtree_domains": [
+            1,
+            11,
+            14
+          ],
+          "caller_counts": [
+            106,
+            106,
+            106
+          ],
+          "producer_counts": [
+            106,
+            106,
+            106
+          ]
+        },
+        {
+          "node": 1383371,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 2531304,
+          "least_lead_ns": -10585783,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            29,
+            29,
+            29
+          ],
+          "producer_counts": [
+            29,
+            29,
+            29
+          ]
+        },
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 447957,
+          "file": "project_check_parallel.goose",
+          "name": "prepareWorkOrder",
+          "line": 24,
+          "token": 772334,
+          "median_ns": 407788,
+          "least_lead_ns": -12586511,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            15,
+            15,
+            15
+          ],
+          "producer_counts": [
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "node": 1382364,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 346878,
+          "least_lead_ns": -7976129,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    "any_matching_root": {
+      "eligible": 754,
+      "chosen": 149,
+      "disjoint_ms": 25.688476,
+      "largest": [
+        {
+          "node": 446287,
+          "file": "project_check_module.goose",
+          "name": "checkModule",
+          "line": 36,
+          "token": 769533,
+          "median_ns": 4850200,
+          "least_lead_ns": 776655,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            149,
+            149,
+            149
+          ],
+          "producer_counts": [
+            159,
+            159,
+            159
+          ]
+        },
+        {
+          "node": 326216,
+          "file": "project_packet_contexts.goose",
+          "name": "get",
+          "line": 44,
+          "token": 566536,
+          "median_ns": 3939295,
+          "least_lead_ns": -11524867,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            1,
+            11,
+            14
+          ],
+          "subtree_domains": [
+            1,
+            11,
+            14
+          ],
+          "caller_counts": [
+            106,
+            106,
+            106
+          ],
+          "producer_counts": [
+            106,
+            106,
+            106
+          ]
+        },
+        {
+          "node": 1383371,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 2531304,
+          "least_lead_ns": -10585783,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            29,
+            29,
+            29
+          ],
+          "producer_counts": [
+            29,
+            29,
+            29
+          ]
+        },
+        {
+          "node": 1369057,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 33,
+          "token": 777967,
+          "median_ns": 1657689,
+          "least_lead_ns": -9648039,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            34,
+            34,
+            34
+          ],
+          "producer_counts": [
+            31,
+            31,
+            31
+          ]
+        },
+        {
+          "node": 1356648,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 427,
+          "token": 873404,
+          "median_ns": 945354,
+          "least_lead_ns": -2233926,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367438,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 428,
+          "token": 873700,
+          "median_ns": 831034,
+          "least_lead_ns": 2563533,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            2,
+            2,
+            2
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1021794,
+          "file": "revision_inputs.goose",
+          "name": "canonical",
+          "line": 99,
+          "token": 1730082,
+          "median_ns": 801015,
+          "least_lead_ns": 8962954,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            20,
+            20,
+            20
+          ],
+          "producer_counts": [
+            35,
+            35,
+            35
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    }
+  },
+  "32": {
+    "strict": {
+      "eligible": 551,
+      "chosen": 260,
+      "disjoint_ms": 13.978721,
+      "largest": [
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 1383826,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 72,
+          "token": 825882,
+          "median_ns": 1196433,
+          "least_lead_ns": -9125172,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 423545,
+          "file": "project_check.goose",
+          "name": "codeName",
+          "line": 55,
+          "token": 731261,
+          "median_ns": 281258,
+          "least_lead_ns": -8233188,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 63680,
+          "file": "ast.goose",
+          "name": "copyParsed",
+          "line": 350,
+          "token": 119359,
+          "median_ns": 250598,
+          "least_lead_ns": 3831246,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 445573,
+          "file": "project_check_module.goose",
+          "name": "importExport",
+          "line": 13,
+          "token": 768330,
+          "median_ns": 244528,
+          "least_lead_ns": 5903323,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "node": 1374855,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 158,
+          "token": 851092,
+          "median_ns": 239629,
+          "least_lead_ns": -8211478,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            4,
+            4,
+            4
+          ],
+          "producer_counts": [
+            4,
+            4,
+            4
+          ]
+        }
+      ]
+    },
+    "same_order": {
+      "eligible": 690,
+      "chosen": 216,
+      "disjoint_ms": 20.219319,
+      "largest": [
+        {
+          "node": 326216,
+          "file": "project_packet_contexts.goose",
+          "name": "get",
+          "line": 44,
+          "token": 566536,
+          "median_ns": 3939295,
+          "least_lead_ns": -11524867,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            1,
+            11,
+            14
+          ],
+          "subtree_domains": [
+            1,
+            11,
+            14
+          ],
+          "caller_counts": [
+            106,
+            106,
+            106
+          ],
+          "producer_counts": [
+            106,
+            106,
+            106
+          ]
+        },
+        {
+          "node": 1383371,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 2531304,
+          "least_lead_ns": -10585783,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            29,
+            29,
+            29
+          ],
+          "producer_counts": [
+            29,
+            29,
+            29
+          ]
+        },
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 447957,
+          "file": "project_check_parallel.goose",
+          "name": "prepareWorkOrder",
+          "line": 24,
+          "token": 772334,
+          "median_ns": 407788,
+          "least_lead_ns": -12586511,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            15,
+            15,
+            15
+          ],
+          "producer_counts": [
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "node": 1382364,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 346878,
+          "least_lead_ns": -7976129,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    "same_bodies": {
+      "eligible": 690,
+      "chosen": 216,
+      "disjoint_ms": 20.219319,
+      "largest": [
+        {
+          "node": 326216,
+          "file": "project_packet_contexts.goose",
+          "name": "get",
+          "line": 44,
+          "token": 566536,
+          "median_ns": 3939295,
+          "least_lead_ns": -11524867,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            1,
+            11,
+            14
+          ],
+          "subtree_domains": [
+            1,
+            11,
+            14
+          ],
+          "caller_counts": [
+            106,
+            106,
+            106
+          ],
+          "producer_counts": [
+            106,
+            106,
+            106
+          ]
+        },
+        {
+          "node": 1383371,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 2531304,
+          "least_lead_ns": -10585783,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            29,
+            29,
+            29
+          ],
+          "producer_counts": [
+            29,
+            29,
+            29
+          ]
+        },
+        {
+          "node": 441229,
+          "file": "project_check_owners.goose",
+          "name": "canonicalModule",
+          "line": 42,
+          "token": 760382,
+          "median_ns": 2216026,
+          "least_lead_ns": 3748997,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            97,
+            97,
+            97
+          ],
+          "producer_counts": [
+            97,
+            97,
+            97
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 1356894,
+          "file": "project_packet_codecs.goose",
+          "name": "put",
+          "line": 429,
+          "token": 873997,
+          "median_ns": 553306,
+          "least_lead_ns": -1563120,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 1367661,
+          "file": "project_packet_codecs.goose",
+          "name": "get",
+          "line": 430,
+          "token": 874482,
+          "median_ns": 508516,
+          "least_lead_ns": 3427968,
+          "shapes": [
+            "strict"
+          ],
+          "root_domains": [],
+          "subtree_domains": [],
+          "caller_counts": [
+            1,
+            1,
+            1
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "node": 447957,
+          "file": "project_check_parallel.goose",
+          "name": "prepareWorkOrder",
+          "line": 24,
+          "token": 772334,
+          "median_ns": 407788,
+          "least_lead_ns": -12586511,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            15,
+            15,
+            15
+          ],
+          "producer_counts": [
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "node": 1382364,
+          "file": "project_packet.goose",
+          "name": "get",
+          "line": 30,
+          "token": 777728,
+          "median_ns": 346878,
+          "least_lead_ns": -7976129,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            11,
+            14
+          ],
+          "subtree_domains": [
+            11,
+            14
+          ],
+          "caller_counts": [
+            5,
+            5,
+            5
+          ],
+          "producer_counts": [
+            5,
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    "any_matching_root": {
+      "eligible": 776,
+      "chosen": 100,
+      "disjoint_ms": 37.514536,
+      "largest": [
+        {
+          "node": 450156,
+          "file": "project_check_workers.goose",
+          "name": "collectBatch",
+          "line": 71,
+          "token": 776094,
+          "median_ns": 13445025,
+          "least_lead_ns": -21572334,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            244,
+            244,
+            244
+          ],
+          "producer_counts": [
+            237,
+            237,
+            237
+          ]
+        },
+        {
+          "node": 450068,
+          "file": "project_check_workers.goose",
+          "name": "answerBatch",
+          "line": 53,
+          "token": 775933,
+          "median_ns": 11884695,
+          "least_lead_ns": -20906698,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            195,
+            195,
+            195
+          ],
+          "producer_counts": [
+            9,
+            140,
+            140
+          ]
+        },
+        {
+          "node": 448138,
+          "file": "project_check_parallel.goose",
+          "name": "prepareParallelNames",
+          "line": 38,
+          "token": 772663,
+          "median_ns": 5082508,
+          "least_lead_ns": -17511699,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            154,
+            154,
+            154
+          ],
+          "producer_counts": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "node": 1021794,
+          "file": "revision_inputs.goose",
+          "name": "canonical",
+          "line": 99,
+          "token": 1730082,
+          "median_ns": 801015,
+          "least_lead_ns": 8962954,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            20,
+            20,
+            20
+          ],
+          "producer_counts": [
+            35,
+            35,
+            35
+          ]
+        },
+        {
+          "node": 596370,
+          "file": "parse_packet.goose",
+          "name": "decode",
+          "line": 204,
+          "token": 1022389,
+          "median_ns": 562326,
+          "least_lead_ns": 3738446,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            21,
+            21,
+            21
+          ],
+          "producer_counts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "node": 447957,
+          "file": "project_check_parallel.goose",
+          "name": "prepareWorkOrder",
+          "line": 24,
+          "token": 772334,
+          "median_ns": 407788,
+          "least_lead_ns": -12586511,
+          "shapes": [
+            "same_order"
+          ],
+          "root_domains": [
+            14
+          ],
+          "subtree_domains": [
+            14
+          ],
+          "caller_counts": [
+            15,
+            15,
+            15
+          ],
+          "producer_counts": [
+            15,
+            15,
+            15
+          ]
+        },
+        {
+          "node": 367838,
+          "file": "project.goose",
+          "name": "linkCheckingNames",
+          "line": 626,
+          "token": 637632,
+          "median_ns": 403348,
+          "least_lead_ns": 3956875,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            11,
+            12,
+            14,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            2,
+            3,
+            7,
+            11,
+            12,
+            13,
+            14,
+            21
+          ],
+          "caller_counts": [
+            9,
+            9,
+            9
+          ],
+          "producer_counts": [
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "node": 1022950,
+          "file": "revision_inputs.goose",
+          "name": "resolve",
+          "line": 126,
+          "token": 1732091,
+          "median_ns": 368908,
+          "least_lead_ns": 4266133,
+          "shapes": [
+            "different_calls"
+          ],
+          "root_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "subtree_domains": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            19,
+            20,
+            21
+          ],
+          "caller_counts": [
+            14,
+            14,
+            14
+          ],
+          "producer_counts": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  }
+}
