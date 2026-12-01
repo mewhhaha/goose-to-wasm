@@ -1,0 +1,257 @@
+{
+  "compiler": "d0d340776866ca715339f81fa1e637fa0cfde8e6ff550497fdac4117a9727a88",
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "count": 7,
+  "summary": {
+    "ordinary": {
+      "wall_ms": 1570.829,
+      "cpu_pressure_permille": 14.5,
+      "pure_check_ms": 254.735,
+      "lifetime_ms": 1181.465
+    },
+    "install-early-root": {
+      "wall_ms": 1581.205,
+      "cpu_pressure_permille": 17.0,
+      "installed": 7,
+      "versus_ordinary": {
+        "paired_ms": 24.469,
+        "wins": 2,
+        "resampled_median_ms": [
+          -60.741,
+          48.139
+        ]
+      },
+      "versus_previous": {
+        "paired_ms": 24.469,
+        "wins": 2,
+        "resampled_median_ms": [
+          -60.741,
+          48.139
+        ]
+      },
+      "prior_arm": "ordinary",
+      "reused_callees": {
+        "325417": 7,
+        "325700": 7
+      },
+      "late_callees": {},
+      "init_wait_ms": 0.025,
+      "init_wait_count": 7,
+      "copy_wait_ms": 8.009,
+      "copy_wait_count": 7,
+      "prefix_wait_ms": 19.563,
+      "prefix_wait_count": 7,
+      "complete_work_ms": 66.751,
+      "complete_late_ms": 11.104,
+      "complete_ready": 0,
+      "prepare_work_ms": 76.744,
+      "prepare_late_ms": -1.769,
+      "prepare_ready": 7,
+      "pure_check_ms": 257.52,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 2.067,
+        "wins": 3,
+        "resampled_median_ms": [
+          -4.855,
+          5.26
+        ]
+      },
+      "pure_check_versus_previous": {
+        "paired_ms": 2.067,
+        "wins": 3,
+        "resampled_median_ms": [
+          -4.855,
+          5.26
+        ]
+      },
+      "lifetime_ms": 1168.646,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 15.003,
+        "wins": 3,
+        "resampled_median_ms": [
+          -45.927,
+          31.463
+        ]
+      },
+      "lifetime_versus_previous": {
+        "paired_ms": 15.003,
+        "wins": 3,
+        "resampled_median_ms": [
+          -45.927,
+          31.463
+        ]
+      }
+    },
+    "install-early-root-early-copy": {
+      "wall_ms": 1543.236,
+      "cpu_pressure_permille": 16.0,
+      "installed": 7,
+      "versus_ordinary": {
+        "paired_ms": -4.098,
+        "wins": 4,
+        "resampled_median_ms": [
+          -7.838,
+          19.556
+        ]
+      },
+      "versus_previous": {
+        "paired_ms": -28.181,
+        "wins": 5,
+        "resampled_median_ms": [
+          -37.968,
+          56.643
+        ]
+      },
+      "prior_arm": "install-early-root",
+      "reused_callees": {
+        "325417": 7,
+        "325700": 7
+      },
+      "late_callees": {},
+      "init_wait_ms": 0.024,
+      "init_wait_count": 7,
+      "copy_wait_ms": 0.0,
+      "copy_wait_count": 7,
+      "prefix_wait_ms": 22.178,
+      "prefix_wait_count": 7,
+      "copy_producer_ms": 2.971,
+      "copy_producer_count": 7,
+      "copy_certificate_ms": 0.0,
+      "copy_certificate_count": 7,
+      "complete_work_ms": 61.13,
+      "complete_late_ms": 4.374,
+      "complete_ready": 1,
+      "prepare_work_ms": 70.416,
+      "prepare_late_ms": -2.037,
+      "prepare_ready": 6,
+      "pure_check_ms": 255.803,
+      "pure_check_versus_ordinary": {
+        "paired_ms": -5.915,
+        "wins": 5,
+        "resampled_median_ms": [
+          -8.558,
+          5.535
+        ]
+      },
+      "pure_check_versus_previous": {
+        "paired_ms": -6.624,
+        "wins": 4,
+        "resampled_median_ms": [
+          -14.405,
+          9.742
+        ]
+      },
+      "lifetime_ms": 1145.583,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 3.628,
+        "wins": 3,
+        "resampled_median_ms": [
+          -14.069,
+          39.809
+        ]
+      },
+      "lifetime_versus_previous": {
+        "paired_ms": 7.56,
+        "wins": 3,
+        "resampled_median_ms": [
+          -12.541,
+          49.554
+        ]
+      }
+    },
+    "install-early-root-early-copy-early-prefix": {
+      "wall_ms": 1556.187,
+      "cpu_pressure_permille": 15.9,
+      "installed": 7,
+      "versus_ordinary": {
+        "paired_ms": 13.786,
+        "wins": 3,
+        "resampled_median_ms": [
+          -48.453,
+          29.511
+        ]
+      },
+      "versus_previous": {
+        "paired_ms": 29.032,
+        "wins": 2,
+        "resampled_median_ms": [
+          -23.166,
+          37.349
+        ]
+      },
+      "prior_arm": "install-early-root-early-copy",
+      "reused_callees": {
+        "325417": 2
+      },
+      "late_callees": {
+        "325417": {
+          "count": 5,
+          "median_ms": 1.09
+        },
+        "325700": {
+          "count": 7,
+          "median_ms": 6.548
+        }
+      },
+      "init_wait_ms": 0.024,
+      "init_wait_count": 7,
+      "copy_wait_ms": 0.0,
+      "copy_wait_count": 7,
+      "prefix_wait_ms": 0.0,
+      "prefix_wait_count": 7,
+      "copy_producer_ms": 3.161,
+      "copy_producer_count": 7,
+      "prefix_producer_ms": 1.931,
+      "prefix_producer_count": 7,
+      "copy_certificate_ms": 0.0,
+      "copy_certificate_count": 7,
+      "prefix_certificate_ms": 0.0,
+      "prefix_certificate_count": 7,
+      "complete_work_ms": 62.655,
+      "complete_late_ms": 6.068,
+      "complete_ready": 1,
+      "prepare_work_ms": 69.463,
+      "prepare_late_ms": -13.783,
+      "prepare_ready": 7,
+      "pure_check_ms": 270.741,
+      "pure_check_versus_ordinary": {
+        "paired_ms": 11.948,
+        "wins": 2,
+        "resampled_median_ms": [
+          -3.2,
+          31.845
+        ]
+      },
+      "pure_check_versus_previous": {
+        "paired_ms": 13.594,
+        "wins": 1,
+        "resampled_median_ms": [
+          5.945,
+          28.044
+        ]
+      },
+      "lifetime_ms": 1158.327,
+      "lifetime_versus_ordinary": {
+        "paired_ms": 1.876,
+        "wins": 3,
+        "resampled_median_ms": [
+          -60.776,
+          32.93
+        ]
+      },
+      "lifetime_versus_previous": {
+        "paired_ms": -1.307,
+        "wins": 4,
+        "resampled_median_ms": [
+          -22.785,
+          20.296
+        ]
+      }
+    }
+  },
+  "proof": []
+}

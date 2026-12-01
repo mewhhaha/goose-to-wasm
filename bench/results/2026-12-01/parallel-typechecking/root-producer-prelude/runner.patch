@@ -1,0 +1,58 @@
+--- old-measure.py
++++ measure.py
+@@ -63,6 +63,13 @@
+ p.add_argument('--early-root-input', action='store_true')
+ p.add_argument('--early-root-miss', action='store_true')
+ p.add_argument('--compare-early-root', action='store_true')
++p.add_argument('--early-copy-input', action='store_true')
++p.add_argument('--early-copy-specialization')
++p.add_argument('--early-copy-miss', action='store_true')
++p.add_argument('--early-prefix-input', action='store_true')
++p.add_argument('--early-prefix-plan', type=Path)
++p.add_argument('--early-prefix-miss', action='store_true')
++p.add_argument('--compare-early-copy', action='store_true')
+ p.add_argument('--defer-root-adds', action='store_true')
+ p.add_argument('--compare-deferred-adds', action='store_true')
+ p.add_argument('--compare-join-finalists', nargs='+', choices=('reuse', 'parallel', 'compact', 'all'))
+@@ -266,7 +273,11 @@
+     def run(mode, jobs, kind, index):
+         e = env.copy()
+         name, _, other_launch = mode.partition('@')
+-        early_root = args.early_root_input or name.endswith('-early-root')
++        early_prefix = args.early_prefix_input or name.endswith('-early-prefix')
++        name = name.removesuffix('-early-prefix')
++        early_copy = early_prefix or args.early_copy_input or name.endswith('-early-copy')
++        name = name.removesuffix('-early-copy')
++        early_root = early_copy or args.early_root_input or name.endswith('-early-root')
+         name = name.removesuffix('-early-root')
+         arena = args.arena or name.endswith('-arena')
+         name = name.removesuffix('-arena')
+@@ -514,6 +525,17 @@
+                 e['GOOSE_NATIVE_EARLY_ROOT_INPUT'] = '1'
+                 if args.early_root_miss:
+                     e['GOOSE_NATIVE_EARLY_ROOT_MISS'] = '1'
++                if early_copy:
++                    e['GOOSE_NATIVE_EARLY_COPY_INPUT'] = '1'
++                    if args.early_copy_specialization:
++                        e['GOOSE_NATIVE_EARLY_COPY_SPECIALIZATION'] = args.early_copy_specialization
++                    if early_prefix:
++                        assert args.early_prefix_plan and args.early_prefix_plan.is_file()
++                        e['GOOSE_NATIVE_EARLY_PREFIX_PLAN'] = str(args.early_prefix_plan.resolve())
++                        if args.early_prefix_miss:
++                            e['GOOSE_NATIVE_EARLY_PREFIX_MISS'] = '1'
++                    if args.early_copy_miss:
++                        e['GOOSE_NATIVE_EARLY_COPY_MISS'] = '1'
+             if join and triple:
+                 e['GOOSE_NATIVE_JOIN_PLAN'] = join
+             if args.join_map_trace:
+@@ -776,6 +798,10 @@
+     if args.compare_early_root:
+         assert args.three_checkpoints and args.sibling_peers and not args.early_root_input
+         modes = ['ordinary', 'install', 'install-early-root']
++    if args.compare_early_copy:
++        assert args.three_checkpoints and args.sibling_peers and not args.early_copy_input
++        modes = ['ordinary', 'install-early-root', 'install-early-root-early-copy',
++                 'install-early-root-early-copy-early-prefix']
+     if args.compare_selected_live:
+         assert args.three_checkpoints and args.compose_capture_spans and not args.predict_prepare_prefix
+         modes = ['ordinary', 'install-join-parallel-index-encode',
