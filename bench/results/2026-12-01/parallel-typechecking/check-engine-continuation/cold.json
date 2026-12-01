@@ -1,0 +1,1169 @@
+{
+  "compiler": "d1d40603a34073563f8e1288a12c91138a4940f1450a3a3eab8058973095841d",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rows": [
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1721503843,
+      "cpu_pressure_us": 26160,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1670882734,
+      "cpu_pressure_us": 18505,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          63642362,
+          0,
+          0,
+          63796702
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1703880142,
+      "cpu_pressure_us": 29353,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          5650,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          1720,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          66060,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          65960,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          8100,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          11790,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          65164764,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          108459,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1089913,
+          65432503,
+          65541652,
+          66769715
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1758360766,
+      "cpu_pressure_us": 34740,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          69428709,
+          0,
+          0,
+          69586609
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1750844668,
+      "cpu_pressure_us": 35111,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          5770,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          1890,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          68370,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          67429,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          7909,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          9019,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          70874530,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          88209,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1101696,
+          71123126,
+          71200766,
+          72440491
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1734930819,
+      "cpu_pressure_us": 33749,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1716125986,
+      "cpu_pressure_us": 30417,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          6440,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          1460,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          66149,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          82249,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          7820,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          8910,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          63904791,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          110690,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1170372,
+          64188509,
+          64294699,
+          65610981
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1712535296,
+      "cpu_pressure_us": 32391,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1762701265,
+      "cpu_pressure_us": 47060,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          66377707,
+          0,
+          0,
+          66546635
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1686303475,
+      "cpu_pressure_us": 21670,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1708199767,
+      "cpu_pressure_us": 22933,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          65599841,
+          0,
+          0,
+          65761710
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1788642362,
+      "cpu_pressure_us": 34987,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          5760,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          1580,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          62190,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          64190,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          7650,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          11990,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          64235599,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          131229,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1200803,
+          64520188,
+          64619136,
+          65962349
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1698916389,
+      "cpu_pressure_us": 21256,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          62895486,
+          0,
+          0,
+          63076236
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1848642813,
+      "cpu_pressure_us": 36185,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          6080,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          1650,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          67320,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          68619,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          8300,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          8750,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          62936476,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          80049,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1208453,
+          63177244,
+          63262634,
+          64604576
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1843773509,
+      "cpu_pressure_us": 48037,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1865637942,
+      "cpu_pressure_us": 80008,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          8280,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          1460,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          117359,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          87880,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          10940,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          9010,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          77085054,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          158009,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1252472,
+          77477992,
+          77588922,
+          78956364
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1937432635,
+      "cpu_pressure_us": 91947,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 2042471036,
+      "cpu_pressure_us": 129966,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          76706726,
+          0,
+          0,
+          76852026
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1905772686,
+      "cpu_pressure_us": 87629,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1852741741,
+      "cpu_pressure_us": 76885,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          74123041,
+          0,
+          0,
+          74268481
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1888340614,
+      "cpu_pressure_us": 82365,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          7570,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          1620,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          67059,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          67870,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          7130,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          9320,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          72560280,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          115859,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1204733,
+          72836708,
+          72920698,
+          74225590
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 2046154459,
+      "cpu_pressure_us": 156429,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          73041758,
+          0,
+          0,
+          73166986
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 2265614097,
+      "cpu_pressure_us": 149265,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          8510,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          2730,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          77130,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          130089,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          23910,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          20570,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          83928205,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          87340,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1582401,
+          84278484,
+          84392762,
+          86090912
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 2101964664,
+      "cpu_pressure_us": 78348,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "calls",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1878334116,
+      "cpu_pressure_us": 41208,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [
+        [
+          0,
+          632209,
+          0,
+          6659,
+          -1,
+          -1
+        ],
+        [
+          1,
+          1077398,
+          2132,
+          4220,
+          -1,
+          -1
+        ],
+        [
+          2,
+          633017,
+          0,
+          188389,
+          -1,
+          -1
+        ],
+        [
+          3,
+          633052,
+          0,
+          96630,
+          -1,
+          -1
+        ],
+        [
+          4,
+          633966,
+          394,
+          9270,
+          -1,
+          -1
+        ],
+        [
+          5,
+          1080482,
+          152,
+          11720,
+          -1,
+          -1
+        ],
+        [
+          6,
+          634403,
+          8690,
+          77090984,
+          -1,
+          -1
+        ],
+        [
+          7,
+          634406,
+          0,
+          101180,
+          -1,
+          -1
+        ]
+      ],
+      "resumed": [
+        [
+          8,
+          1162952,
+          77509052,
+          77611812,
+          78920483
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1816383294,
+      "cpu_pressure_us": 36149,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [],
+      "specializations": null,
+      "match": true
+    },
+    {
+      "mode": "whole",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1813767508,
+      "cpu_pressure_us": 33028,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "calls": [],
+      "resumed": [
+        [
+          0,
+          70163944,
+          0,
+          0,
+          70313353
+        ]
+      ],
+      "specializations": null,
+      "match": true
+    }
+  ]
+}

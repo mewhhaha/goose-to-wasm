@@ -1,0 +1,49 @@
+{
+  "proof": {
+    "specialization_hash": "6d0bb30f04148fcb7dfb822eb8c737dd2eab0e08f924ced33cb8b2ba94ea4c41",
+    "matches": 18,
+    "modes": 3,
+    "whole_worker_body_ms": 67.44,
+    "resumed_worker_body_ms": 1.122,
+    "coordinator_calls_ms": 66.435,
+    "all_handoffs_ms": 0.091
+  },
+  "cold": {
+    "ordinary": {
+      "wall_median_ms": 1816.383,
+      "vs_ordinary": {
+        "pairs": 9,
+        "median_ms": 0.0,
+        "interval_ms": [
+          0.0,
+          0.0
+        ],
+        "wins": 0
+      }
+    },
+    "whole": {
+      "wall_median_ms": 1762.701,
+      "vs_ordinary": {
+        "pairs": 9,
+        "median_ms": -2.616,
+        "interval_ms": [
+          -55.81,
+          50.166
+        ],
+        "wins": 5
+      }
+    },
+    "calls": {
+      "wall_median_ms": 1848.643,
+      "vs_ordinary": {
+        "pairs": 9,
+        "median_ms": 4.869,
+        "interval_ms": [
+          -17.624,
+          102.339
+        ],
+        "wins": 3
+      }
+    }
+  }
+}
