@@ -1,0 +1,26 @@
+--- previous-measure.py
++++ measure.py
+@@ -74,6 +74,8 @@
+ p.add_argument('--reverse-body-trace', action='store_true')
+ p.add_argument('--reverse-typed-rows', action='store_true')
+ p.add_argument('--reverse-write-trace', type=Path)
++p.add_argument('--batch-targets', type=Path)
++p.add_argument('--batch-select', type=Path)
+ p.add_argument('--reverse-parse', choices=('shadow', 'install'))
+ p.add_argument('--reverse-node-scope', type=Path)
+ p.add_argument('--reverse-node-trace', action='store_true')
+@@ -597,10 +599,14 @@
+                 e['GOOSE_NATIVE_REVERSE_TYPED_ROWS'] = '1'
+             if args.reverse_write_trace:
+                 e['GOOSE_NATIVE_REVERSE_WRITE_TRACE'] = str(args.reverse_write_trace.resolve())
++                if args.batch_targets:
++                    e['GOOSE_NATIVE_REVERSE_TARGETS'] = str(args.batch_targets.resolve())
+             if args.reverse_parse:
+                 e['GOOSE_NATIVE_REVERSE_PARSE'] = args.reverse_parse
+             if args.reverse_timing or args.compare_replay:
+                 e['GOOSE_NATIVE_REVERSE_TIMING'] = '1'
++            if args.batch_select:
++                e['GOOSE_NATIVE_BATCH_SELECT'] = str(args.batch_select.resolve())
+             if args.reverse_scope_trace:
+                 e['GOOSE_NATIVE_REVERSE_SCOPE_TRACE'] = args.reverse_scope_trace
+             if args.reverse_node_scope and (replay or not args.compare_replay):
