@@ -1,0 +1,23 @@
+{
+  "549756": {
+    "guarded_rows": 25087,
+    "tables": 22,
+    "explicit_references": 6,
+    "scratch_domains": 787,
+    "source": 549756
+  },
+  "524690": {
+    "guarded_rows": 18174,
+    "tables": 21,
+    "explicit_references": 3,
+    "scratch_domains": 173,
+    "source": 524690
+  },
+  "539876": {
+    "guarded_rows": 4100,
+    "tables": 17,
+    "explicit_references": 0,
+    "scratch_domains": 83,
+    "source": 539876
+  }
+}

@@ -1,0 +1,62 @@
+--- cohort-runner
++++ replay-runner
+@@ -118,6 +118,9 @@
+ p.add_argument('--reverse-node-scope', type=Path)
+ p.add_argument('--reverse-node-trace', action='store_true')
+ p.add_argument('--reverse-replay', choices=('stage', 'install'))
++p.add_argument('--ordered-replay', choices=('stage', 'install'))
++p.add_argument('--compare-ordered-replay', action='store_true')
++p.add_argument('--require-ordered-replay', type=int, action='append')
+ p.add_argument('--compare-replay', action='store_true')
+ p.add_argument('--compare-scratch', type=Path)
+ p.add_argument('--sibling-body-tokens')
+@@ -420,6 +423,8 @@
+             if args.validate_mirror_pages:
+                 e['GOOSE_NATIVE_LAUNCH_MIRROR_VALIDATE_PAGES'] = '1'
+         name, _, other_launch = configured_mode.partition('@')
++        ordered_replay = 'install' if name.endswith('-ordered-replay') else args.ordered_replay
++        name = name.removesuffix('-ordered-replay')
+         name, _, merge_variant = name.partition('+')
+         merge_variant = merge_variant or args.replay_merge
+         name, _, directory = name.partition('-directory-')
+@@ -770,6 +775,10 @@
+                 e['GOOSE_NATIVE_REVERSE_PARSE'] = args.reverse_parse
+             if args.reverse_timing or args.compare_replay:
+                 e['GOOSE_NATIVE_REVERSE_TIMING'] = '1'
++            if ordered_replay or args.compare_ordered_replay:
++                e.update(GOOSE_ORDERED_REPLAY='1', GOOSE_NATIVE_REVERSE_TIMING='1')
++                if ordered_replay:
++                    e['GOOSE_NATIVE_REVERSE_REPLAY'] = ordered_replay
+             selection = args.compare_scratch if scratch or (args.compare_scratch and not replay) else args.batch_select
+             if selection:
+                 e['GOOSE_NATIVE_BATCH_SELECT'] = str(selection.resolve())
+@@ -923,6 +932,7 @@
+                   'audit-second': [(0, 1028193, 1), (1, 1037136, 0)]}[regular]
+         if predicted and triple and regular != 'ordinary' and not args.prediction_miss:
+             if b'LIVE_PREP_PREDICTION_VALIDATED\n' not in lines:
++                trace.write(proc.stderr)
+                 raise RuntimeError('missing validation of the predicted prepare roots')
+         if args.prepare_install and regular != 'ordinary':
+             wanted[1] = (1, args.stream_callee, int(regular != 'audit-second'))
+@@ -1081,6 +1091,11 @@
+             if release:
+                 released = [int(line.split()[1]) for line in lines if line.startswith(b'LIVE_ASYNC_SNAPSHOT_RELEASE ')]
+                 replica_ok &= len(released) == 1 and released[0] > 0
++        if args.require_ordered_replay is not None and regular != 'ordinary':
++            installed = [int(line.split()[1]) for line in lines
++                         if line.startswith(b'LIVE_REPLAY_INSTALLED ')]
++            expected = args.require_ordered_replay if ordered_replay == 'install' else []
++            replica_ok &= installed == expected
+         success = (replica_ok and shadow_ok and proc.returncode == 0 and output == util['EXPECTED'][kind] and
+                    warnings == util['EXPECTED']['warnings'] and events == wanted and
+                    len(audits) == (0 if shadow else sum(not e[2] for e in wanted)) and all(n == 0 for _, n in audits))
+@@ -1319,6 +1334,9 @@
+         modes = ['reference-ordinary', 'ordinary', 'previous-combined', 'adopt-combined']
+         if args.inline_installer:
+             modes.insert(-1, 'inline-combined')
++    if args.compare_ordered_replay:
++        assert modes == ['ordinary', 'install'] and not args.ordered_replay and not args.only
++        modes.append('install-ordered-replay')
+     for index in range(args.rounds if args.only is None else 0):
+         shift = index % len(modes)
+         for mode in modes[shift:] + modes[:shift]:

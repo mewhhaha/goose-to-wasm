@@ -1,0 +1,51 @@
+{
+  "rounds": 11,
+  "wall_ms": {
+    "ordinary": 1930.5,
+    "install": 1832.515,
+    "install-ordered-replay": 1827.631
+  },
+  "wall_with_replay_vs_same_launch": {
+    "paired_median_ms": -35.269,
+    "paired_interval_ms": [
+      -116.887,
+      88.605
+    ],
+    "wins": 6
+  },
+  "wall_with_replay_vs_ordinary": {
+    "paired_median_ms": 49.728,
+    "paired_interval_ms": [
+      -133.587,
+      110.688
+    ],
+    "wins": 3
+  },
+  "wall_same_launch_vs_ordinary": {
+    "paired_median_ms": 33.671,
+    "paired_interval_ms": [
+      -187.731,
+      132.041
+    ],
+    "wins": 5
+  },
+  "worker_check_median_ms": 3.102,
+  "worker_replay_median_ms": 1.9,
+  "worker_cost_delta": {
+    "paired_median_ms": -1.197,
+    "paired_interval_ms": [
+      -2.49,
+      -0.314
+    ],
+    "wins": 10
+  },
+  "measured_sender_node_entry_and_publish_median_ms": 0.374,
+  "prepare_packet_delay_delta": {
+    "paired_median_ms": 0.908,
+    "paired_interval_ms": [
+      -11.697,
+      4.322
+    ],
+    "wins": 5
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "549756": {
+    "rejected": [
+      "unsupported tables [0, 3, 23, 26, 39, 40, 41, 42, 81]"
+    ]
+  },
+  "524690": {
+    "rejected": [
+      "unsupported tables [0, 3, 23, 26, 39, 40, 41, 42, 81]"
+    ]
+  },
+  "539876": {
+    "rejected": [
+      "unsupported tables [26]"
+    ]
+  }
+}
