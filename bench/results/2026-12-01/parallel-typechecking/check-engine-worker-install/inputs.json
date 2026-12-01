@@ -1,0 +1,12 @@
+{
+  "blot2": {
+    "root": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src",
+    "goose_files": 169,
+    "tree_hash": "638554fc8ef57359fbec249df9b1c36cbba4dd09d6741ff9dfb1b90e149a1e4a"
+  },
+  "stdlib": {
+    "root": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "goose_files": 17,
+    "tree_hash": "2cc1a3e2f543e8d696307c594f885d5ac75e02067f2971e962fcac43b4232b65"
+  }
+}

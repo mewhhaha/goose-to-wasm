@@ -1,0 +1,220 @@
+{
+  "compiler": "1010890c41bb0841894dc1bc30ae841544ee820b709db25b4367602d726d4e29",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 226773,
+  "jobs": 8,
+  "kind": "wasm",
+  "trace": false,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": 265628,
+  "transfer_plan": "8548c51e94a62553c62f231ab1b5f58fb825284c105bf776bd8d6809c9aa67bf",
+  "rows": [
+    {
+      "transfer": [],
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 1873931784,
+      "cpu_pressure_us": 55983,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "transfer": [
+        [
+          "publish",
+          "1",
+          "244625",
+          "982335"
+        ],
+        [
+          "ready",
+          "0",
+          "244625",
+          "6422082"
+        ]
+      ],
+      "cut": "s:177",
+      "round": 0,
+      "wall_ns": 1753647291,
+      "cpu_pressure_us": 25684,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          134942087183847,
+          134942089841582,
+          134942141831546,
+          134942174203906
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          134942141831546,
+          134942174203906,
+          134942174204056,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          134942089873201,
+          134942165316539,
+          134942165318809,
+          55459,
+          19346,
+          0,
+          0,
+          1768,
+          515,
+          1138,
+          0
+        ]
+      ],
+      "match": true
+    },
+    {
+      "transfer": [
+        [
+          "publish",
+          "1",
+          "244625",
+          "1069524"
+        ],
+        [
+          "ready",
+          "0",
+          "244625",
+          "12225708"
+        ],
+        [
+          "installed",
+          "0",
+          "244625",
+          "818625"
+        ]
+      ],
+      "cut": "i177",
+      "round": 0,
+      "wall_ns": 1800334767,
+      "cpu_pressure_us": 27875,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          134943839429907,
+          134943842059401,
+          134943902876194,
+          134943934791416
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          134943902876194,
+          134943934791416,
+          134943934791606,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          134943842097281,
+          134943921288486,
+          134943921290286,
+          54262,
+          20648,
+          0,
+          0,
+          1768,
+          515,
+          1138,
+          0
+        ]
+      ],
+      "match": true
+    }
+  ]
+}

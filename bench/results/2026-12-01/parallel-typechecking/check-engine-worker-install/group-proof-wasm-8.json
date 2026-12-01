@@ -1,0 +1,253 @@
+{
+  "compiler": "98998defb0b92f1f0bed48980fe8ae100438ee8f25ef1798a56bc8a294ba9a50",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 226773,
+  "jobs": 8,
+  "kind": "wasm",
+  "trace": false,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": 265628,
+  "transfer_plan": {
+    "244625": "8548c51e94a62553c62f231ab1b5f58fb825284c105bf776bd8d6809c9aa67bf",
+    "286275": "4bc3667614d023b104632b948e90346de0fe8fd53c44b90c257ec185261d93c1",
+    "294074": "be64572381cdde2a7afba4cb65b4a1b4ded75242da9508f5294780c675a10cf0"
+  },
+  "rows": [
+    {
+      "transfer": [],
+      "phases": null,
+      "specs": null,
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 1919724689,
+      "cpu_pressure_us": 47911,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "transfer": [],
+      "phases": null,
+      "specs": "dcbbcabfde4c3371419b58de3d3289cd51699878c0c13da74c3bb2ab3c64d0d1",
+      "cut": "177",
+      "round": 0,
+      "wall_ns": 1793496258,
+      "cpu_pressure_us": 29904,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          135223843919322,
+          135223846672331,
+          135223914029174,
+          135223945492800
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          135223914029174,
+          135223945492800,
+          135223945493240,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          135223846722261,
+          135223930787198,
+          135223930789088,
+          58675,
+          22902,
+          0,
+          0,
+          1768,
+          515,
+          1138,
+          0
+        ]
+      ],
+      "match": true
+    },
+    {
+      "transfer": [
+        [
+          "publish",
+          "1",
+          "294074",
+          "460568"
+        ],
+        [
+          "ready",
+          "0",
+          "294074",
+          "17437141"
+        ],
+        [
+          "installed",
+          "0",
+          "294074",
+          "514648"
+        ],
+        [
+          "publish",
+          "1",
+          "244625",
+          "863827"
+        ],
+        [
+          "publish",
+          "1",
+          "286275",
+          "774047"
+        ],
+        [
+          "ready",
+          "0",
+          "244625",
+          "10687708"
+        ],
+        [
+          "installed",
+          "0",
+          "244625",
+          "891666"
+        ],
+        [
+          "ready",
+          "0",
+          "286275",
+          "8762235"
+        ],
+        [
+          "installed",
+          "0",
+          "286275",
+          "506018"
+        ]
+      ],
+      "phases": null,
+      "specs": "dcbbcabfde4c3371419b58de3d3289cd51699878c0c13da74c3bb2ab3c64d0d1",
+      "cut": "i177",
+      "round": 0,
+      "wall_ns": 1763677366,
+      "cpu_pressure_us": 21151,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          135225646799382,
+          135225649499691,
+          135225701850084,
+          135225730415200
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          135225701850084,
+          135225730415200,
+          135225730415370,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          135225649541561,
+          135225721011008,
+          135225721012748,
+          45344,
+          24593,
+          0,
+          0,
+          1768,
+          515,
+          1138,
+          0
+        ]
+      ],
+      "match": true
+    }
+  ]
+}

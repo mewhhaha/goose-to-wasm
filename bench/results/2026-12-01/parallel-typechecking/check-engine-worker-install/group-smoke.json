@@ -1,0 +1,308 @@
+{
+  "compiler": "98998defb0b92f1f0bed48980fe8ae100438ee8f25ef1798a56bc8a294ba9a50",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 226773,
+  "jobs": 8,
+  "kind": "wasm",
+  "trace": false,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": 265628,
+  "transfer_plan": {
+    "244625": "8548c51e94a62553c62f231ab1b5f58fb825284c105bf776bd8d6809c9aa67bf",
+    "286275": "4bc3667614d023b104632b948e90346de0fe8fd53c44b90c257ec185261d93c1",
+    "294074": "be64572381cdde2a7afba4cb65b4a1b4ded75242da9508f5294780c675a10cf0"
+  },
+  "rows": [
+    {
+      "transfer": [],
+      "phases": {
+        "parse_ns": 48896852,
+        "typecheck_ns": 1572784693,
+        "lifetime_ns": 1289307350,
+        "optimize_ns": 15230171,
+        "backend_ns": 58492506
+      },
+      "specs": null,
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 1721821427,
+      "cpu_pressure_us": 22338,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "transfer": [
+        [
+          "publish",
+          "1",
+          "294074",
+          "495967"
+        ],
+        [
+          "publish",
+          "1",
+          "244625",
+          "902465"
+        ],
+        [
+          "ready",
+          "0",
+          "294074",
+          "24324777"
+        ],
+        [
+          "publish",
+          "1",
+          "286275",
+          "796705"
+        ],
+        [
+          "ready",
+          "0",
+          "244625",
+          "16478273"
+        ],
+        [
+          "ready",
+          "0",
+          "286275",
+          "16592012"
+        ]
+      ],
+      "phases": {
+        "parse_ns": 58759184,
+        "typecheck_ns": 1655895465,
+        "lifetime_ns": 1331143934,
+        "optimize_ns": 13297421,
+        "backend_ns": 57349253
+      },
+      "specs": "dcbbcabfde4c3371419b58de3d3289cd51699878c0c13da74c3bb2ab3c64d0d1",
+      "cut": "s:177",
+      "round": 0,
+      "wall_ns": 1809622211,
+      "cpu_pressure_us": 28560,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          135151146804768,
+          135151149484792,
+          135151210253345,
+          135151244567873
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          135151210253345,
+          135151244567873,
+          135151244568483,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          135151149518672,
+          135151225611975,
+          135151225613935,
+          50188,
+          25106,
+          0,
+          0,
+          1768,
+          515,
+          1138,
+          0
+        ]
+      ],
+      "match": true
+    },
+    {
+      "transfer": [
+        [
+          "publish",
+          "1",
+          "294074",
+          "459417"
+        ],
+        [
+          "publish",
+          "1",
+          "244625",
+          "863905"
+        ],
+        [
+          "ready",
+          "0",
+          "294074",
+          "20249531"
+        ],
+        [
+          "installed",
+          "0",
+          "294074",
+          "550687"
+        ],
+        [
+          "publish",
+          "1",
+          "286275",
+          "735316"
+        ],
+        [
+          "ready",
+          "0",
+          "244625",
+          "12759795"
+        ],
+        [
+          "installed",
+          "0",
+          "244625",
+          "756035"
+        ],
+        [
+          "ready",
+          "0",
+          "286275",
+          "10612627"
+        ],
+        [
+          "installed",
+          "0",
+          "286275",
+          "475758"
+        ]
+      ],
+      "phases": {
+        "parse_ns": 50000916,
+        "typecheck_ns": 1613423134,
+        "lifetime_ns": 1313045010,
+        "optimize_ns": 12131979,
+        "backend_ns": 60836212
+      },
+      "specs": "dcbbcabfde4c3371419b58de3d3289cd51699878c0c13da74c3bb2ab3c64d0d1",
+      "cut": "i177",
+      "round": 0,
+      "wall_ns": 1759096188,
+      "cpu_pressure_us": 20936,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          226773,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          135152978983786,
+          135152981490341,
+          135153034994796,
+          135153063639808
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          135153034994796,
+          135153063639808,
+          135153063639958,
+          0,
+          0,
+          0,
+          0,
+          837,
+          1058,
+          1380,
+          0
+        ],
+        [
+          1,
+          135152981536531,
+          135153052521793,
+          135153052524003,
+          52963,
+          16013,
+          0,
+          0,
+          1768,
+          515,
+          1138,
+          0
+        ]
+      ],
+      "match": true
+    }
+  ]
+}

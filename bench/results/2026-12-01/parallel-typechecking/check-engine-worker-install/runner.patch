@@ -1,0 +1,81 @@
+--- measure.py
++++ measure.py
+@@ -28,6 +28,10 @@
+ parser.add_argument('--effects-path', type=Path)
+ parser.add_argument('--effect-report', action='store_true')
+ parser.add_argument('--effect-prelude', type=int)
++parser.add_argument('--transfer-plan', type=Path)
++parser.add_argument('--transfer-group', action='store_true')
++parser.add_argument('--audit-specializations', action='store_true')
++parser.add_argument('--phase-stats', action='store_true')
+ args = parser.parse_args()
+ compiler = args.compiler.resolve()
+ flags = [str(args.entry.resolve()), '--stdlib', str(args.stdlib.resolve()),
+@@ -57,8 +61,21 @@
+ def run(output, cut, index):
+     output.unlink(missing_ok=True)
+     job = env.copy()
++    spec_output = output.with_suffix('.specs')
++    phase_output = output.with_suffix('.stats')
++    spec_output.unlink(missing_ok=True)
++    phase_output.unlink(missing_ok=True)
+     if cut != 'ordinary':
+-        job['GOOSE_ENGINE_LANE'] = f'{cut}:{args.target}'
++        engine_cut = cut.removeprefix('i').removeprefix('s:')
++        job['GOOSE_ENGINE_LANE'] = f'{engine_cut}:{args.target}'
++        if args.transfer_plan and (cut.startswith('i') or cut.startswith('s:')):
++            job['GOOSE_ENGINE_TRANSFER_PLAN'] = str(args.transfer_plan.resolve())
++            if args.transfer_group:
++                job['GOOSE_ENGINE_TRANSFER_GROUP'] = '1'
++        if args.audit_specializations:
++            job['GOOSE_ENGINE_TRANSFER_AUDIT'] = str(spec_output)
++        if cut.startswith('i'):
++            job['GOOSE_ENGINE_TRANSFER_INSTALL'] = '1'
+         if args.trace or args.trace_effects:
+             job['GOOSE_ENGINE_LANE_TRACE'] = '1'
+         if args.trace_effects:
+@@ -73,6 +90,8 @@
+             job['GOOSE_ENGINE_EFFECT_PRELUDE'] = str(args.effect_prelude)
+     cmd = [str(compiler), *flags]
+     cmd += ['--dump-ir'] if args.kind == 'ir' else ['-o', str(output)]
++    if args.phase_stats:
++        cmd += ['--wasm-stats', str(phase_output)]
+     start_pressure = pressure()
+     with (output.open('wb') if args.kind == 'ir' else open(os.devnull, 'wb')) as stream:
+         start = perf_counter_ns()
+@@ -96,7 +115,15 @@
+     bases = numbers(b'LIVE_ENGINE_LANE_BASE ')
+     output_hash = digest(output) if output.exists() and process.returncode == 0 else None
+     warning_hash = sha256(warnings).hexdigest()
+-    result = dict(cut=cut, round=index, wall_ns=wall_ns,
++    transfers = [line.decode().strip().split()[1:] for line in messages
++                 if line.startswith(b'LIVE_ENGINE_LANE_TRANSFER ')]
++    phases = None
++    if phase_output.exists():
++        data = json.loads(phase_output.read_bytes())
++        phases = {name: data[name] for name in ('parse_ns', 'typecheck_ns', 'lifetime_ns',
++                                                'optimize_ns', 'backend_ns')}
++    specs = digest(spec_output) if spec_output.exists() else None
++    result = dict(transfer=transfers, phases=phases, specs=specs, cut=cut, round=index, wall_ns=wall_ns,
+                   cpu_pressure_us=pressure() - start_pressure, exit=process.returncode,
+                   output=output_hash, warnings=warning_hash, bases=bases, window=window,
+                   worker=worker, tapes=tapes,
+@@ -125,11 +152,17 @@
+                       f'worker diagnostics {worker[6:8]}', flush=True)
+             else:
+                 print(cut, index, result, f'worker exit {row["worker"]}', flush=True)
++plans = None
++if args.transfer_plan:
++    plans = ({body: digest(Path(f'{args.transfer_plan}.{body}'))
++              for body in (244625, 286275, 294074)} if args.transfer_group
++             else digest(args.transfer_plan))
+ args.report.write_text(json.dumps(dict(compiler=digest(compiler), command=flags, reference=reference,
+                                        affinity=sorted(os.sched_getaffinity(0)), target=args.target,
+                                        jobs=args.jobs, kind=args.kind, trace=args.trace,
+                                        trace_effects=args.trace_effects, effects_mode=args.effects_mode,
+-                                       effect_prelude=args.effect_prelude, rows=rows),
++                                       effect_prelude=args.effect_prelude,
++                                       transfer_plan=plans, rows=rows),
+                                   indent=2) + '\n')
+ if not all(row['match'] for row in rows):
+     raise SystemExit(1)
