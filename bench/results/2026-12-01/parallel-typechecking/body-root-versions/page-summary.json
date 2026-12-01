@@ -1,0 +1,99 @@
+{
+  "initial": {
+    "pairs": 5,
+    "huge_mib": {
+      "ordinary/4": 96.0,
+      "ordinary/5": 6.0,
+      "ordinary/10": 12.0,
+      "ordinary/46": 10.0,
+      "ordinary/37": 28.0,
+      "ordinary/57": 28.0,
+      "install/4": 26.0,
+      "install/5": 2.0,
+      "install/10": 8.0,
+      "install/46": 8.0,
+      "install/37": 8.0,
+      "install/57": 8.0
+    },
+    "paired_ms": {
+      "install minus ordinary": {
+        "wall": 63.130651,
+        "pure_check": 34.117522,
+        "lifetime": 27.174011
+      }
+    },
+    "restore": []
+  },
+  "restoration": {
+    "pairs": 7,
+    "huge_mib": {
+      "ordinary/4": 96.0,
+      "ordinary/5": 6.0,
+      "ordinary/10": 12.0,
+      "ordinary/46": 10.0,
+      "ordinary/37": 28.0,
+      "ordinary/57": 28.0,
+      "install/4": 26.0,
+      "install/5": 2.0,
+      "install/10": 8.0,
+      "install/46": 8.0,
+      "install/37": 8.0,
+      "install/57": 8.0,
+      "install-dual-huge/4": 96.0,
+      "install-dual-huge/5": 6.0,
+      "install-dual-huge/10": 12.0,
+      "install-dual-huge/46": 8.0,
+      "install-dual-huge/37": 8.0,
+      "install-dual-huge/57": 8.0
+    },
+    "paired_ms": {
+      "install minus ordinary": {
+        "wall": 94.466262,
+        "pure_check": 31.809429,
+        "lifetime": 49.474602
+      },
+      "install-dual-huge minus install": {
+        "wall": -28.882827,
+        "pure_check": 6.819851,
+        "lifetime": -33.986012
+      }
+    },
+    "restore": [
+      {
+        "windows": 54,
+        "rejected": 0,
+        "ms": 8.996813
+      },
+      {
+        "windows": 54,
+        "rejected": 0,
+        "ms": 8.845365
+      },
+      {
+        "windows": 54,
+        "rejected": 0,
+        "ms": 9.168102
+      },
+      {
+        "windows": 54,
+        "rejected": 0,
+        "ms": 8.975724
+      },
+      {
+        "windows": 54,
+        "rejected": 0,
+        "ms": 9.933836
+      },
+      {
+        "windows": 54,
+        "rejected": 0,
+        "ms": 9.43687
+      },
+      {
+        "windows": 54,
+        "rejected": 0,
+        "ms": 9.916786
+      }
+    ]
+  }
+}

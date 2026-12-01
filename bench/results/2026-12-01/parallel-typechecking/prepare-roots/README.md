@@ -67,7 +67,8 @@ expressions using symbol 4817 still differ. The packet was ready
 22.40 ms before demand in this run. The prefix values come from the
 trace to test which reads need them. The diagnostic stops after
 comparing the states.
-[Prefix audit](prefix-alias.log.gz) · [Compared lists](prefix-dependency-lists.json.gz)
+[Prefix audit](prefix-alias.log.gz) · [Compared lists](prefix-dependency-lists.json.gz) ·
+[Scoped-root installation follow-up](../body-root-versions/README.md)
 
 ## Implications for the next checkpoint
 

@@ -1,0 +1,86 @@
+{
+  "compiler": "d3d58aa4af3ee351ee9ba09a9dba5b2ff3b7fc99d4de756a01e660a8b32029b1",
+  "prepare_ordered_body_events": 610,
+  "audited_root_list_differences": 0,
+  "cold": {
+    "first": {
+      "pairs": 16,
+      "wins": 1,
+      "paired_ms": 68.8641395,
+      "ordinary_ms": 1500.912372,
+      "install_ms": 1545.5026885,
+      "interval_ms": [
+        39.058268,
+        87.84369
+      ]
+    },
+    "repeat": {
+      "pairs": 16,
+      "wins": 2,
+      "paired_ms": 71.74359899999999,
+      "ordinary_ms": 1509.133345,
+      "install_ms": 1560.3284895,
+      "interval_ms": [
+        29.339707,
+        80.934269
+      ]
+    },
+    "combined": {
+      "pairs": 32,
+      "wins": 3,
+      "paired_ms": 71.74359899999999,
+      "ordinary_ms": 1505.844054,
+      "install_ms": 1556.747765,
+      "interval_ms": [
+        46.572948499999995,
+        80.68686550000001
+      ]
+    }
+  },
+  "profiled_paired_ms": {
+    "wall": 85.740813,
+    "parse": -0.672242,
+    "pure_check": 23.018742,
+    "lifetime": 50.098412,
+    "optimize": 2.633661,
+    "backend": 5.936197
+  },
+  "profiled_join_parts_ms": {
+    "0/ownership": 1.902089,
+    "0/handoff": 0.0336,
+    "0/node_apply": 2.159767,
+    "0/text": 0.00858,
+    "0/merge_plain": 0.00354,
+    "0/token_intern": 0.00572,
+    "0/token_columns": 6e-05,
+    "0/prepare_concurrent": 0.394226,
+    "0/rows": 3.86719,
+    "0/syntax": 1.407915,
+    "0/scope_count": 0.01362,
+    "0/name_index": 0.06764,
+    "0/type_index": 0.820621,
+    "0/join_concurrent": 0.00176,
+    "0/spec_index": 0.337016,
+    "0/extra_index": 0.275147,
+    "0/effect_index": 0.037599,
+    "0/close": 0.591763,
+    "1/ownership": 6.985904,
+    "1/handoff": 0.03435,
+    "1/node_apply": 2.976338,
+    "1/text": 0.00738,
+    "1/merge_plain": 0.00112,
+    "1/token_intern": 0.00216,
+    "1/token_columns": 6e-05,
+    "1/prepare_concurrent": 0.339496,
+    "1/rows": 1.192067,
+    "1/syntax": 0.657282,
+    "1/scope_count": 0.03928,
+    "1/name_index": 0.029899,
+    "1/type_index": 0.408256,
+    "1/join_concurrent": 0.00044,
+    "1/spec_index": 0.066279,
+    "1/extra_index": 0.070249,
+    "1/effect_index": 0.080189,
+    "1/close": 1.439065
+  }
+}
