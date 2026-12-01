@@ -128,14 +128,10 @@ previous compiler in all 10,061 usual equivalence comparisons.
 [Selected proof](selected-proof.json.gz) ·
 [Ordinary equivalence](ordinary-equivalence.json).
 
-The current worker still builds every dense index slot while
-checking and scans it when preparing the packet. One incremental
-change is to keep effect-list and return-root heads in a sparse
-worker-owned table before encoding. The two tables have few direct
-checker access points. On these packets, this can avoid creating
-over 416,000 empty appended heads, before accounting for the
-cost of sparse lookups. The existing decoder can still fill the
-coordinator's ordinary ordered indexes.
+The [sparse head experiment](../sparse-worker-heads/README.md)
+skips the empty effect and return-root rows while checking. The two
+ordered installations remain exact, and the change does not improve
+cold Blot2 timing. That experiment also profiles the remaining join cost.
 
 The larger change is to publish body-owned rows and effect summaries
 as functions finish, with stable read-only declaration IDs and a

@@ -1,0 +1,95 @@
+{
+  "rounds": 7,
+  "joins": {
+    "initOpen": {
+      "span": {
+        "minor_faults": 3063,
+        "wall_ms": 10.344,
+        "user_ms": 5.734,
+        "system_ms": 4.826
+      },
+      "parts_ms": {
+        "rows": 2.668,
+        "node_apply": 2.069,
+        "ownership": 1.863,
+        "syntax": 1.151,
+        "type_index": 0.781,
+        "close": 0.564,
+        "spec_index": 0.334,
+        "prepare_concurrent": 0.316,
+        "extra_index": 0.266,
+        "name_index": 0.059,
+        "effect_index": 0.036,
+        "handoff": 0.034,
+        "scope_count": 0.015,
+        "text": 0.008,
+        "token_intern": 0.006,
+        "merge_plain": 0.003,
+        "join_concurrent": 0.0,
+        "token_columns": 0.0
+      },
+      "serial_tables_ms": {
+        "30": 0.847,
+        "55": 0.581,
+        "5": 0.321,
+        "10": 0.265,
+        "49": 0.209,
+        "8": 0.139,
+        "31": 0.101,
+        "32": 0.065,
+        "26": 0.062,
+        "58": 0.017,
+        "64": 0.011,
+        "61": 0.006,
+        "43": 0.001,
+        "78": 0.0,
+        "14": 0.0
+      }
+    },
+    "complete": {
+      "span": {
+        "minor_faults": 2408,
+        "wall_ms": 22.727,
+        "user_ms": 8.609,
+        "system_ms": 3.865
+      },
+      "parts_ms": {
+        "ownership": 13.832,
+        "node_apply": 2.638,
+        "rows": 1.881,
+        "syntax": 1.244,
+        "close": 1.22,
+        "type_index": 0.384,
+        "spec_index": 0.276,
+        "prepare_concurrent": 0.23,
+        "extra_index": 0.198,
+        "name_index": 0.065,
+        "effect_index": 0.05,
+        "handoff": 0.033,
+        "token_intern": 0.019,
+        "text": 0.015,
+        "scope_count": 0.011,
+        "merge_plain": 0.005,
+        "join_concurrent": 0.0,
+        "token_columns": 0.0
+      },
+      "serial_tables_ms": {
+        "30": 0.833,
+        "5": 0.188,
+        "10": 0.176,
+        "55": 0.135,
+        "31": 0.131,
+        "8": 0.131,
+        "32": 0.081,
+        "49": 0.074,
+        "26": 0.03,
+        "58": 0.028,
+        "64": 0.02,
+        "61": 0.017,
+        "14": 0.002,
+        "43": 0.001,
+        "78": 0.001
+      }
+    }
+  }
+}
