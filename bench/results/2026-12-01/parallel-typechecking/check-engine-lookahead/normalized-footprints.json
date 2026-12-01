@@ -1,0 +1,5865 @@
+{
+  "rows.244625": {
+    "ownership": {
+      "nodes": [
+        [
+          1052574,
+          1182687,
+          1188376
+        ],
+        [
+          1052574,
+          1140598,
+          1146287
+        ]
+      ],
+      "types": [
+        [
+          23260,
+          27209,
+          27398
+        ],
+        [
+          23260,
+          26515,
+          26704
+        ]
+      ],
+      "symbols": [
+        [
+          51286,
+          69461,
+          70251
+        ],
+        [
+          51286,
+          64585,
+          65375
+        ]
+      ],
+      "scopes": [
+        [
+          16937,
+          44718,
+          46028
+        ],
+        [
+          16937,
+          37338,
+          38648
+        ]
+      ],
+      "tokens": [
+        [
+          1760939,
+          1764220,
+          1764220
+        ],
+        [
+          1760939,
+          1764086,
+          1764086
+        ]
+      ],
+      "text": [
+        [
+          7492463,
+          7530313,
+          7530313
+        ],
+        [
+          7492463,
+          7528991,
+          7528991
+        ]
+      ],
+      "effects": [
+        [
+          0,
+          32012,
+          35015
+        ],
+        [
+          0,
+          21613,
+          24588
+        ]
+      ],
+      "need_frames": [
+        [
+          0,
+          2243,
+          2310
+        ],
+        [
+          0,
+          1524,
+          1591
+        ]
+      ],
+      "specializations": [
+        [
+          515,
+          1283,
+          1292
+        ],
+        [
+          515,
+          1040,
+          1049
+        ]
+      ],
+      "bindings": [
+        [
+          611,
+          2015,
+          2036
+        ],
+        [
+          611,
+          1581,
+          1602
+        ]
+      ],
+      "operators": [
+        [
+          0,
+          51,
+          51
+        ],
+        [
+          0,
+          47,
+          47
+        ]
+      ],
+      "roots": [
+        [
+          14015,
+          27351,
+          27617
+        ],
+        [
+          14015,
+          19029,
+          19295
+        ]
+      ],
+      "return_roots": [
+        [
+          0,
+          1566,
+          1567
+        ],
+        [
+          0,
+          449,
+          450
+        ]
+      ],
+      "variables": [
+        [
+          25689,
+          38588,
+          39304
+        ],
+        [
+          25689,
+          35169,
+          35885
+        ]
+      ],
+      "integers": [
+        [
+          5046,
+          132723,
+          139043
+        ],
+        [
+          5046,
+          76943,
+          83175
+        ]
+      ],
+      "binding_work": [
+        [
+          1205,
+          8463,
+          8689
+        ],
+        [
+          1205,
+          5866,
+          6092
+        ]
+      ],
+      "intervals": [
+        [
+          0,
+          322,
+          408
+        ],
+        [
+          0,
+          212,
+          298
+        ]
+      ],
+      "syntax": [
+        [
+          0,
+          39701,
+          39967
+        ],
+        [
+          0,
+          26682,
+          26948
+        ]
+      ],
+      "environments": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          0,
+          20,
+          20
+        ]
+      ],
+      "extras": [
+        [
+          788,
+          13759,
+          14604
+        ],
+        [
+          788,
+          10958,
+          11803
+        ]
+      ],
+      "need_edges": [
+        [
+          0,
+          11123,
+          11822
+        ],
+        [
+          0,
+          7873,
+          8572
+        ]
+      ],
+      "flow": [
+        [
+          25690,
+          118923,
+          123533
+        ],
+        [
+          25690,
+          93669,
+          98279
+        ]
+      ]
+    },
+    "tables": {
+      "P_nodes": {
+        "id": 4,
+        "width": 64,
+        "writes": [
+          9713,
+          9713
+        ],
+        "resize": [
+          [
+            1182687,
+            1188376
+          ],
+          [
+            1140598,
+            1146287
+          ]
+        ],
+        "append_equal_bytes": 347694,
+        "paired_in_common_prefix": 9713,
+        "same_raw_row_key": 9713,
+        "same_raw_row_pair": 567,
+        "same_raw_row_result": 567
+      },
+      "P_types": {
+        "id": 5,
+        "width": 173,
+        "writes": [
+          8,
+          8
+        ],
+        "resize": [
+          [
+            27209,
+            27398
+          ],
+          [
+            26515,
+            26704
+          ]
+        ],
+        "append_equal_bytes": 32118,
+        "paired_in_common_prefix": 8,
+        "same_raw_row_key": 8,
+        "same_raw_row_pair": 8,
+        "same_raw_row_result": 8
+      },
+      "P_node_extra_slots": {
+        "id": 6,
+        "width": 4,
+        "writes": [
+          7,
+          7
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extra_direct": {
+        "id": 7,
+        "width": 4,
+        "writes": [
+          838,
+          838
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 821,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extras": {
+        "id": 8,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            13759,
+            14604
+          ],
+          [
+            10958,
+            11803
+          ]
+        ],
+        "append_equal_bytes": 26968,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_symbols": {
+        "id": 10,
+        "width": 112,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            69461,
+            70251
+          ],
+          [
+            64585,
+            65375
+          ]
+        ],
+        "append_equal_bytes": 86374,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_properties": {
+        "id": 13,
+        "width": 1,
+        "writes": [
+          35,
+          35
+        ],
+        "resize": [
+          [
+            216739,
+            218667
+          ],
+          [
+            211171,
+            213115
+          ]
+        ],
+        "append_equal_bytes": 1925,
+        "same_raw_row_key": 31,
+        "same_raw_row_pair": 31,
+        "same_raw_row_result": 31
+      },
+      "P_builtin_symbols": {
+        "id": 14,
+        "width": 8,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_buckets": {
+        "id": 15,
+        "width": 16,
+        "writes": [
+          31,
+          31
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 22,
+        "same_raw_row_pair": 15,
+        "same_raw_row_result": 15
+      },
+      "P_type_links": {
+        "id": 16,
+        "width": 16,
+        "writes": [
+          16,
+          21
+        ],
+        "resize": [
+          [
+            27199,
+            27397
+          ],
+          [
+            26505,
+            26703
+          ]
+        ],
+        "append_equal_bytes": 2736,
+        "same_raw_row_key": 12,
+        "same_raw_row_pair": 10,
+        "same_raw_row_result": 10
+      },
+      "P_type_scan_marks": {
+        "id": 17,
+        "width": 8,
+        "writes": [
+          44,
+          44
+        ],
+        "resize": [
+          [
+            27207,
+            27397
+          ],
+          [
+            26513,
+            26703
+          ]
+        ],
+        "append_equal_bytes": 1516,
+        "same_raw_row_key": 39,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_instantiation_stack": {
+        "id": 21,
+        "width": 16,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 2,
+        "same_raw_row_result": 2
+      },
+      "C_backedges": {
+        "id": 26,
+        "width": 1,
+        "writes": [
+          6,
+          6
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 6,
+        "same_raw_row_pair": 6,
+        "same_raw_row_result": 6
+      },
+      "C_scopes": {
+        "id": 30,
+        "width": 94,
+        "writes": [
+          52,
+          52
+        ],
+        "resize": [
+          [
+            44718,
+            46028
+          ],
+          [
+            37338,
+            38648
+          ]
+        ],
+        "append_equal_bytes": 117996,
+        "paired_in_common_prefix": 52,
+        "same_raw_row_key": 52,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variables": {
+        "id": 31,
+        "width": 84,
+        "writes": [
+          44,
+          43
+        ],
+        "resize": [
+          [
+            38588,
+            39304
+          ],
+          [
+            35169,
+            35885
+          ]
+        ],
+        "append_equal_bytes": 55242,
+        "paired_in_common_prefix": 39,
+        "same_raw_row_key": 39,
+        "same_raw_row_pair": 39,
+        "same_raw_row_result": 39
+      },
+      "C_variable_lookup": {
+        "id": 32,
+        "width": 8,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            69461,
+            70251
+          ],
+          [
+            64585,
+            65375
+          ]
+        ],
+        "append_equal_bytes": 4888,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_roots": {
+        "id": 33,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            27351,
+            27617
+          ],
+          [
+            19029,
+            19295
+          ]
+        ],
+        "append_equal_bytes": 3705,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_root_nodes": {
+        "id": 34,
+        "width": 4,
+        "writes": [
+          2043,
+          2043
+        ],
+        "resize": [
+          [
+            1181813,
+            1186537
+          ],
+          [
+            1139708,
+            1144448
+          ]
+        ],
+        "append_equal_bytes": 18308,
+        "same_raw_row_key": 2043,
+        "same_raw_row_pair": 1677,
+        "same_raw_row_result": 1677
+      },
+      "C_root_symbols": {
+        "id": 35,
+        "width": 4,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          [
+            69412,
+            70200
+          ],
+          [
+            64536,
+            65324
+          ]
+        ],
+        "append_equal_bytes": 3072,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effects": {
+        "id": 36,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            32012,
+            35015
+          ],
+          [
+            21613,
+            24588
+          ]
+        ],
+        "append_equal_bytes": 80946,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_lists": {
+        "id": 37,
+        "width": 20,
+        "writes": [
+          52,
+          52
+        ],
+        "resize": [
+          [
+            1181783,
+            1186507
+          ],
+          [
+            1139678,
+            1144418
+          ]
+        ],
+        "append_equal_bytes": 94259,
+        "same_raw_row_key": 52,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_table": {
+        "id": 38,
+        "width": 8,
+        "writes": [
+          599,
+          1471
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 530,
+        "same_raw_row_pair": 315,
+        "same_raw_row_result": 329
+      },
+      "C_syntax_nodes": {
+        "id": 46,
+        "width": 64,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            39701,
+            39967
+          ],
+          [
+            26682,
+            26948
+          ]
+        ],
+        "append_equal_bytes": 16042,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_syntax_lookup": {
+        "id": 47,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1181822,
+            1186546
+          ],
+          [
+            1139717,
+            1144457
+          ]
+        ],
+        "append_equal_bytes": 17794,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_reparse_body_tok": {
+        "id": 49,
+        "width": 4,
+        "writes": [
+          49,
+          49
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 49,
+        "same_raw_row_pair": 49,
+        "same_raw_row_result": 49
+      },
+      "C_node_nonnegative": {
+        "id": 55,
+        "width": 8,
+        "writes": [
+          495,
+          495
+        ],
+        "resize": [
+          [
+            1182590,
+            1188318
+          ],
+          [
+            1140501,
+            1146229
+          ]
+        ],
+        "append_equal_bytes": 45812,
+        "same_raw_row_key": 495,
+        "same_raw_row_pair": 447,
+        "same_raw_row_result": 447
+      },
+      "C_return_roots": {
+        "id": 56,
+        "width": 40,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1566,
+            1567
+          ],
+          [
+            449,
+            450
+          ]
+        ],
+        "append_equal_bytes": 40,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_return_root_lists": {
+        "id": 57,
+        "width": 20,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specializations": {
+        "id": 58,
+        "width": 56,
+        "writes": [
+          8,
+          8
+        ],
+        "resize": [
+          [
+            1283,
+            1292
+          ],
+          [
+            1040,
+            1049
+          ]
+        ],
+        "append_equal_bytes": 456,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specialization_rows": {
+        "id": 59,
+        "width": 16,
+        "writes": [
+          8,
+          8
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 8,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_spec_hash_table": {
+        "id": 60,
+        "width": 4,
+        "writes": [
+          9,
+          9
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 9,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_bindings": {
+        "id": 61,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            2015,
+            2036
+          ],
+          [
+            1581,
+            1602
+          ]
+        ],
+        "append_equal_bytes": 493,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_frames": {
+        "id": 64,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            2243,
+            2310
+          ],
+          [
+            1524,
+            1591
+          ]
+        ],
+        "append_equal_bytes": 911,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_edges": {
+        "id": 65,
+        "width": 24,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            11123,
+            11822
+          ],
+          [
+            7873,
+            8572
+          ]
+        ],
+        "append_equal_bytes": 14724,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_checking": {
+        "id": 68,
+        "width": 56,
+        "writes": [
+          15,
+          15
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_loop_stack": {
+        "id": 69,
+        "width": 114,
+        "writes": [
+          5,
+          5
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 3,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_integer_work": {
+        "id": 70,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            132723,
+            139043
+          ],
+          [
+            76943,
+            83175
+          ]
+        ],
+        "append_equal_bytes": 60553,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_binding_work": {
+        "id": 71,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            8463,
+            8689
+          ],
+          [
+            5866,
+            6092
+          ]
+        ],
+        "append_equal_bytes": 5345,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_narrowed_variables": {
+        "id": 75,
+        "width": 8,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_interval_work": {
+        "id": 81,
+        "width": 41,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            322,
+            408
+          ],
+          [
+            212,
+            298
+          ]
+        ],
+        "append_equal_bytes": 3456,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      }
+    },
+    "scalar": {
+      "program": [
+        [
+          72,
+          144,
+          145,
+          160
+        ],
+        [
+          72,
+          144,
+          145,
+          160
+        ]
+      ],
+      "checker": [
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          709,
+          717,
+          725,
+          726,
+          727,
+          733,
+          741,
+          742,
+          743,
+          1003,
+          1004,
+          1005,
+          1011,
+          1012,
+          1027,
+          1028,
+          1029,
+          1035,
+          1036
+        ],
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          709,
+          717,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1004,
+          1005,
+          1011,
+          1012,
+          1027,
+          1028,
+          1029,
+          1035,
+          1036
+        ]
+      ]
+    },
+    "common_node_preimages": 9713,
+    "unpaired_normalized_effects": [
+      [
+        {
+          "function": [
+            "inherited",
+            244625
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            244625
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            244625
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            244625
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            244747
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            244747
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            244747
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            244747
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303097
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303097
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303097
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303097
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303219
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303219
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303219
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            303219
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5034
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5034
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5073
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5073
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5074
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5074
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305083
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5034
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5034
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5073
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5073
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5074
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5074
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305238
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305802
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305802
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305802
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            305802
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306080
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306080
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306080
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306080
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        }
+      ],
+      [
+        {
+          "function": [
+            "inherited",
+            306667
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306667
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306667
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306667
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306717
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306717
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306717
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            306717
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            307071
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            307071
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            307071
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            307071
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            309951
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            309951
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            309951
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            309951
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            310149
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            310149
+          ],
+          "root": [
+            "inherited",
+            5787
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            310149
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            310149
+          ],
+          "root": [
+            "inherited",
+            5788
+          ],
+          "kind": 2,
+          "count": 1
+        }
+      ]
+    ],
+    "variables": [
+      [],
+      []
+    ]
+  },
+  "rows.286275": {
+    "ownership": {
+      "nodes": [
+        [
+          1052574,
+          1199591,
+          1205879
+        ],
+        [
+          1052574,
+          1157643,
+          1163931
+        ]
+      ],
+      "types": [
+        [
+          23260,
+          27750,
+          27868
+        ],
+        [
+          23260,
+          27066,
+          27184
+        ]
+      ],
+      "symbols": [
+        [
+          51286,
+          71555,
+          72313
+        ],
+        [
+          51286,
+          66699,
+          67457
+        ]
+      ],
+      "scopes": [
+        [
+          16937,
+          47619,
+          48798
+        ],
+        [
+          16937,
+          40300,
+          41479
+        ]
+      ],
+      "tokens": [
+        [
+          1760939,
+          1765459,
+          1765459
+        ],
+        [
+          1760939,
+          1765325,
+          1765325
+        ]
+      ],
+      "text": [
+        [
+          7492463,
+          7530665,
+          7530665
+        ],
+        [
+          7492463,
+          7529343,
+          7529343
+        ]
+      ],
+      "effects": [
+        [
+          0,
+          37764,
+          39456
+        ],
+        [
+          0,
+          27413,
+          29065
+        ]
+      ],
+      "need_frames": [
+        [
+          0,
+          2429,
+          2472
+        ],
+        [
+          0,
+          1721,
+          1764
+        ]
+      ],
+      "specializations": [
+        [
+          515,
+          1356,
+          1380
+        ],
+        [
+          515,
+          1114,
+          1138
+        ]
+      ],
+      "bindings": [
+        [
+          611,
+          2155,
+          2190
+        ],
+        [
+          611,
+          1722,
+          1757
+        ]
+      ],
+      "operators": [
+        [
+          0,
+          56,
+          56
+        ],
+        [
+          0,
+          52,
+          52
+        ]
+      ],
+      "roots": [
+        [
+          14015,
+          28351,
+          28674
+        ],
+        [
+          14015,
+          20032,
+          20355
+        ]
+      ],
+      "return_roots": [
+        [
+          0,
+          1608,
+          1621
+        ],
+        [
+          0,
+          491,
+          504
+        ]
+      ],
+      "variables": [
+        [
+          25689,
+          40231,
+          40709
+        ],
+        [
+          25689,
+          36827,
+          37305
+        ]
+      ],
+      "integers": [
+        [
+          5046,
+          145050,
+          148439
+        ],
+        [
+          5046,
+          89271,
+          92623
+        ]
+      ],
+      "binding_work": [
+        [
+          1205,
+          9110,
+          9542
+        ],
+        [
+          1205,
+          6516,
+          6948
+        ]
+      ],
+      "intervals": [
+        [
+          0,
+          414,
+          506
+        ],
+        [
+          0,
+          304,
+          396
+        ]
+      ],
+      "syntax": [
+        [
+          0,
+          44603,
+          47920
+        ],
+        [
+          0,
+          31584,
+          34901
+        ]
+      ],
+      "environments": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          0,
+          20,
+          20
+        ]
+      ],
+      "extras": [
+        [
+          788,
+          15459,
+          16220
+        ],
+        [
+          788,
+          12664,
+          13425
+        ]
+      ],
+      "need_edges": [
+        [
+          0,
+          12479,
+          13035
+        ],
+        [
+          0,
+          9232,
+          9788
+        ]
+      ],
+      "flow": [
+        [
+          25690,
+          128749,
+          131827
+        ],
+        [
+          25690,
+          103813,
+          106891
+        ]
+      ]
+    },
+    "tables": {
+      "P_nodes": {
+        "id": 4,
+        "width": 64,
+        "writes": [
+          3118,
+          3118
+        ],
+        "resize": [
+          [
+            1199591,
+            1205879
+          ],
+          [
+            1157643,
+            1163931
+          ]
+        ],
+        "append_equal_bytes": 370867,
+        "paired_in_common_prefix": 3118,
+        "same_raw_row_key": 3118,
+        "same_raw_row_pair": 91,
+        "same_raw_row_result": 91
+      },
+      "P_types": {
+        "id": 5,
+        "width": 173,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          [
+            27750,
+            27868
+          ],
+          [
+            27066,
+            27184
+          ]
+        ],
+        "append_equal_bytes": 20003,
+        "paired_in_common_prefix": 2,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 2,
+        "same_raw_row_result": 2
+      },
+      "P_node_extra_slots": {
+        "id": 6,
+        "width": 4,
+        "writes": [
+          20,
+          20
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extra_direct": {
+        "id": 7,
+        "width": 4,
+        "writes": [
+          741,
+          741
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 315,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extras": {
+        "id": 8,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            15459,
+            16220
+          ],
+          [
+            12664,
+            13425
+          ]
+        ],
+        "append_equal_bytes": 23014,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_symbols": {
+        "id": 10,
+        "width": 112,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            71555,
+            72313
+          ],
+          [
+            66699,
+            67457
+          ]
+        ],
+        "append_equal_bytes": 80262,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_type_properties": {
+        "id": 13,
+        "width": 1,
+        "writes": [
+          44,
+          44
+        ],
+        "resize": [
+          [
+            221723,
+            222219
+          ],
+          [
+            216251,
+            216747
+          ]
+        ],
+        "append_equal_bytes": 496,
+        "same_raw_row_key": 43,
+        "same_raw_row_pair": 43,
+        "same_raw_row_result": 43
+      },
+      "P_type_buckets": {
+        "id": 15,
+        "width": 16,
+        "writes": [
+          37,
+          37
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 12,
+        "same_raw_row_pair": 3,
+        "same_raw_row_result": 3
+      },
+      "P_type_links": {
+        "id": 16,
+        "width": 16,
+        "writes": [
+          19,
+          20
+        ],
+        "resize": [
+          [
+            27750,
+            27868
+          ],
+          [
+            27066,
+            27184
+          ]
+        ],
+        "append_equal_bytes": 1560,
+        "same_raw_row_key": 7,
+        "same_raw_row_pair": 1,
+        "same_raw_row_result": 1
+      },
+      "P_type_scan_marks": {
+        "id": 17,
+        "width": 8,
+        "writes": [
+          80,
+          80
+        ],
+        "resize": [
+          [
+            27747,
+            27866
+          ],
+          [
+            27063,
+            27182
+          ]
+        ],
+        "append_equal_bytes": 944,
+        "same_raw_row_key": 52,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_enum_fixed_cache": {
+        "id": 19,
+        "width": 1,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 1,
+        "same_raw_row_result": 1
+      },
+      "P_instantiation_stack": {
+        "id": 21,
+        "width": 16,
+        "writes": [
+          5,
+          5
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 5,
+        "same_raw_row_pair": 2,
+        "same_raw_row_result": 3
+      },
+      "C_backedges": {
+        "id": 26,
+        "width": 1,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 1,
+        "same_raw_row_result": 1
+      },
+      "C_scopes": {
+        "id": 30,
+        "width": 94,
+        "writes": [
+          16,
+          16
+        ],
+        "resize": [
+          [
+            47619,
+            48798
+          ],
+          [
+            40300,
+            41479
+          ]
+        ],
+        "append_equal_bytes": 103480,
+        "paired_in_common_prefix": 16,
+        "same_raw_row_key": 16,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variables": {
+        "id": 31,
+        "width": 84,
+        "writes": [
+          16,
+          15
+        ],
+        "resize": [
+          [
+            40231,
+            40709
+          ],
+          [
+            36827,
+            37305
+          ]
+        ],
+        "append_equal_bytes": 37229,
+        "paired_in_common_prefix": 11,
+        "same_raw_row_key": 11,
+        "same_raw_row_pair": 11,
+        "same_raw_row_result": 11
+      },
+      "C_variable_lookup": {
+        "id": 32,
+        "width": 8,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            71555,
+            72313
+          ],
+          [
+            66699,
+            67457
+          ]
+        ],
+        "append_equal_bytes": 5108,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_roots": {
+        "id": 33,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            28351,
+            28674
+          ],
+          [
+            20032,
+            20355
+          ]
+        ],
+        "append_equal_bytes": 3965,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_root_nodes": {
+        "id": 34,
+        "width": 4,
+        "writes": [
+          707,
+          707
+        ],
+        "resize": [
+          [
+            1199562,
+            1205858
+          ],
+          [
+            1157614,
+            1163910
+          ]
+        ],
+        "append_equal_bytes": 24180,
+        "same_raw_row_key": 707,
+        "same_raw_row_pair": 596,
+        "same_raw_row_result": 596
+      },
+      "C_root_symbols": {
+        "id": 35,
+        "width": 4,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          [
+            71563,
+            72322
+          ],
+          [
+            66707,
+            67466
+          ]
+        ],
+        "append_equal_bytes": 2932,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effects": {
+        "id": 36,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            37764,
+            39456
+          ],
+          [
+            27413,
+            29065
+          ]
+        ],
+        "append_equal_bytes": 44846,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_lists": {
+        "id": 37,
+        "width": 20,
+        "writes": [
+          19,
+          19
+        ],
+        "resize": [
+          [
+            1199532,
+            1205828
+          ],
+          [
+            1157584,
+            1163880
+          ]
+        ],
+        "append_equal_bytes": 125848,
+        "same_raw_row_key": 19,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_table": {
+        "id": 38,
+        "width": 8,
+        "writes": [
+          852,
+          429
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 200,
+        "same_raw_row_pair": 97,
+        "same_raw_row_result": 129
+      },
+      "C_name_table": {
+        "id": 39,
+        "width": 4,
+        "writes": [
+          34,
+          34
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_link_scopes": {
+        "id": 40,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            71536,
+            72088
+          ],
+          [
+            66680,
+            67232
+          ]
+        ],
+        "append_equal_bytes": 2140,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_name_hashes": {
+        "id": 41,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            71536,
+            72088
+          ],
+          [
+            66680,
+            67232
+          ]
+        ],
+        "append_equal_bytes": 2208,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_linked": {
+        "id": 42,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            24135,
+            24169
+          ],
+          [
+            24087,
+            24121
+          ]
+        ],
+        "append_equal_bytes": 68,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_syntax_nodes": {
+        "id": 46,
+        "width": 64,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            44603,
+            47920
+          ],
+          [
+            31584,
+            34901
+          ]
+        ],
+        "append_equal_bytes": 199410,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_syntax_lookup": {
+        "id": 47,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1199571,
+            1205867
+          ],
+          [
+            1157623,
+            1163919
+          ]
+        ],
+        "append_equal_bytes": 18550,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_reparse_body_tok": {
+        "id": 49,
+        "width": 4,
+        "writes": [
+          18,
+          18
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 18,
+        "same_raw_row_pair": 18,
+        "same_raw_row_result": 18
+      },
+      "C_node_nonnegative": {
+        "id": 55,
+        "width": 8,
+        "writes": [
+          192,
+          192
+        ],
+        "resize": [
+          [
+            1199546,
+            1205842
+          ],
+          [
+            1157598,
+            1163894
+          ]
+        ],
+        "append_equal_bytes": 50322,
+        "same_raw_row_key": 192,
+        "same_raw_row_pair": 185,
+        "same_raw_row_result": 185
+      },
+      "C_return_roots": {
+        "id": 56,
+        "width": 40,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1608,
+            1621
+          ],
+          [
+            491,
+            504
+          ]
+        ],
+        "append_equal_bytes": 487,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_return_root_lists": {
+        "id": 57,
+        "width": 20,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          [
+            1194662,
+            1199827
+          ],
+          [
+            1152649,
+            1157879
+          ]
+        ],
+        "append_equal_bytes": 103284,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specializations": {
+        "id": 58,
+        "width": 56,
+        "writes": [
+          13,
+          13
+        ],
+        "resize": [
+          [
+            1356,
+            1380
+          ],
+          [
+            1114,
+            1138
+          ]
+        ],
+        "append_equal_bytes": 1242,
+        "paired_in_common_prefix": 1,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specialization_rows": {
+        "id": 59,
+        "width": 16,
+        "writes": [
+          24,
+          24
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 24,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_spec_hash_table": {
+        "id": 60,
+        "width": 4,
+        "writes": [
+          24,
+          24
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 24,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_bindings": {
+        "id": 61,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            2155,
+            2190
+          ],
+          [
+            1722,
+            1757
+          ]
+        ],
+        "append_equal_bytes": 847,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_frames": {
+        "id": 64,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            2429,
+            2472
+          ],
+          [
+            1721,
+            1764
+          ]
+        ],
+        "append_equal_bytes": 533,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_edges": {
+        "id": 65,
+        "width": 24,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            12479,
+            13035
+          ],
+          [
+            9232,
+            9788
+          ]
+        ],
+        "append_equal_bytes": 11372,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_checking": {
+        "id": 68,
+        "width": 56,
+        "writes": [
+          12,
+          12
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_loop_stack": {
+        "id": 69,
+        "width": 114,
+        "writes": [
+          3,
+          3
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_integer_work": {
+        "id": 70,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            145050,
+            148439
+          ],
+          [
+            89271,
+            92623
+          ]
+        ],
+        "append_equal_bytes": 32984,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_binding_work": {
+        "id": 71,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            9110,
+            9542
+          ],
+          [
+            6516,
+            6948
+          ]
+        ],
+        "append_equal_bytes": 10650,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_narrowed_variables": {
+        "id": 75,
+        "width": 8,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_interval_work": {
+        "id": 81,
+        "width": 41,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            414,
+            506
+          ],
+          [
+            304,
+            396
+          ]
+        ],
+        "append_equal_bytes": 3715,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      }
+    },
+    "scalar": {
+      "program": [
+        [
+          72,
+          144,
+          160,
+          161
+        ],
+        [
+          72,
+          144,
+          145,
+          160
+        ]
+      ],
+      "checker": [
+        [
+          125,
+          126,
+          660,
+          661,
+          662,
+          701,
+          709,
+          717,
+          725,
+          726,
+          727,
+          741,
+          742,
+          743,
+          1003,
+          1004,
+          1011,
+          1012,
+          1019,
+          1027,
+          1028,
+          1035,
+          1043
+        ],
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          709,
+          717,
+          725,
+          726,
+          727,
+          741,
+          742,
+          743,
+          1003,
+          1004,
+          1011,
+          1012,
+          1019,
+          1027,
+          1028,
+          1035,
+          1043
+        ]
+      ]
+    },
+    "common_node_preimages": 3118,
+    "unpaired_normalized_effects": [
+      [
+        {
+          "function": [
+            "inherited",
+            283307
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            283307
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            283307
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            283307
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            283307
+          ],
+          "root": [
+            "prefix",
+            -18206
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            284054
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            284054
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            284054
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            284054
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            284054
+          ],
+          "root": [
+            "prefix",
+            -18206
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285449
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285449
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285449
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285449
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285449
+          ],
+          "root": [
+            "prefix",
+            -18206
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285667
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285667
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285667
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285667
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285667
+          ],
+          "root": [
+            "prefix",
+            -18206
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "prefix",
+            -11344
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "prefix",
+            -11343
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18206
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18157
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18156
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18155
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18154
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18098
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18097
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -18096
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -11344
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -11343
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "prefix",
+            -11344
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "prefix",
+            -11343
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18206
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18157
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18156
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18155
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18154
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18098
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18097
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -18096
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -11344
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -11343
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            299673
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            299673
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            299673
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            299673
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            299673
+          ],
+          "root": [
+            "prefix",
+            -18206
+          ],
+          "kind": 2,
+          "count": 1
+        }
+      ],
+      [
+        {
+          "function": [
+            "inherited",
+            283307
+          ],
+          "root": [
+            "prefix",
+            -11857
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            284054
+          ],
+          "root": [
+            "prefix",
+            -11857
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285449
+          ],
+          "root": [
+            "prefix",
+            -11857
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            285667
+          ],
+          "root": [
+            "prefix",
+            -11857
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "prefix",
+            -11830
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286158
+          ],
+          "root": [
+            "prefix",
+            -11829
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -11857
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -11830
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -11829
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -6456
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -6455
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -6454
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -6453
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -6421
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -6420
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286275
+          ],
+          "root": [
+            "prefix",
+            -6419
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "prefix",
+            -11830
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286352
+          ],
+          "root": [
+            "prefix",
+            -11829
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -11857
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -11830
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -11829
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -6456
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -6455
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -6454
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -6453
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -6421
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -6420
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            286418
+          ],
+          "root": [
+            "prefix",
+            -6419
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            299673
+          ],
+          "root": [
+            "prefix",
+            -11857
+          ],
+          "kind": 2,
+          "count": 1
+        }
+      ]
+    ],
+    "variables": [
+      [],
+      []
+    ]
+  },
+  "rows.294074": {
+    "ownership": {
+      "nodes": [
+        [
+          1052574,
+          1166331,
+          1168993
+        ],
+        [
+          1052574,
+          1123328,
+          1125990
+        ]
+      ],
+      "types": [
+        [
+          23260,
+          26372,
+          26496
+        ],
+        [
+          23260,
+          25662,
+          25786
+        ]
+      ],
+      "symbols": [
+        [
+          51286,
+          66685,
+          67256
+        ],
+        [
+          51286,
+          61689,
+          62260
+        ]
+      ],
+      "scopes": [
+        [
+          16937,
+          40704,
+          41481
+        ],
+        [
+          16937,
+          33102,
+          33879
+        ]
+      ],
+      "tokens": [
+        [
+          1760939,
+          1764071,
+          1764080
+        ],
+        [
+          1760939,
+          1763927,
+          1763936
+        ]
+      ],
+      "text": [
+        [
+          7492463,
+          7528405,
+          7528545
+        ],
+        [
+          7492463,
+          7526881,
+          7527021
+        ]
+      ],
+      "effects": [
+        [
+          0,
+          26082,
+          26779
+        ],
+        [
+          0,
+          15494,
+          16179
+        ]
+      ],
+      "need_frames": [
+        [
+          0,
+          1987,
+          2025
+        ],
+        [
+          0,
+          1228,
+          1266
+        ]
+      ],
+      "specializations": [
+        [
+          515,
+          1188,
+          1201
+        ],
+        [
+          515,
+          937,
+          950
+        ]
+      ],
+      "bindings": [
+        [
+          611,
+          1864,
+          1889
+        ],
+        [
+          611,
+          1416,
+          1441
+        ]
+      ],
+      "operators": [
+        [
+          0,
+          43,
+          45
+        ],
+        [
+          0,
+          37,
+          39
+        ]
+      ],
+      "roots": [
+        [
+          14015,
+          26445,
+          26556
+        ],
+        [
+          14015,
+          18052,
+          18163
+        ]
+      ],
+      "return_roots": [
+        [
+          0,
+          1457,
+          1459
+        ],
+        [
+          0,
+          321,
+          323
+        ]
+      ],
+      "variables": [
+        [
+          25689,
+          36412,
+          36817
+        ],
+        [
+          25689,
+          32937,
+          33342
+        ]
+      ],
+      "integers": [
+        [
+          5046,
+          116735,
+          119357
+        ],
+        [
+          5046,
+          60504,
+          63078
+        ]
+      ],
+      "binding_work": [
+        [
+          1205,
+          7597,
+          7770
+        ],
+        [
+          1205,
+          4942,
+          5115
+        ]
+      ],
+      "intervals": [
+        [
+          0,
+          306,
+          306
+        ],
+        [
+          0,
+          196,
+          196
+        ]
+      ],
+      "syntax": [
+        [
+          0,
+          35822,
+          36739
+        ],
+        [
+          0,
+          22444,
+          23361
+        ]
+      ],
+      "environments": [
+        [
+          0,
+          7,
+          18
+        ],
+        [
+          0,
+          7,
+          18
+        ]
+      ],
+      "extras": [
+        [
+          788,
+          10840,
+          11261
+        ],
+        [
+          788,
+          7938,
+          8359
+        ]
+      ],
+      "need_edges": [
+        [
+          0,
+          8932,
+          9273
+        ],
+        [
+          0,
+          5634,
+          5975
+        ]
+      ],
+      "flow": [
+        [
+          25690,
+          104362,
+          107049
+        ],
+        [
+          25690,
+          78345,
+          81032
+        ]
+      ]
+    },
+    "tables": {
+      "P_text": {
+        "id": 0,
+        "width": 1,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            7528405,
+            7528545
+          ],
+          [
+            7526881,
+            7527021
+          ]
+        ],
+        "append_equal_bytes": 108,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_tokens": {
+        "id": 3,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1764071,
+            1764080
+          ],
+          [
+            1763927,
+            1763936
+          ]
+        ],
+        "append_equal_bytes": 212,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_nodes": {
+        "id": 4,
+        "width": 64,
+        "writes": [
+          4338,
+          4338
+        ],
+        "resize": [
+          [
+            1166331,
+            1168993
+          ],
+          [
+            1123328,
+            1125990
+          ]
+        ],
+        "append_equal_bytes": 159837,
+        "paired_in_common_prefix": 4338,
+        "same_raw_row_key": 4338,
+        "same_raw_row_pair": 235,
+        "same_raw_row_result": 235
+      },
+      "P_types": {
+        "id": 5,
+        "width": 173,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          [
+            26372,
+            26496
+          ],
+          [
+            25662,
+            25786
+          ]
+        ],
+        "append_equal_bytes": 21180,
+        "paired_in_common_prefix": 2,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 2,
+        "same_raw_row_result": 2
+      },
+      "P_node_extra_slots": {
+        "id": 6,
+        "width": 4,
+        "writes": [
+          326,
+          12
+        ],
+        "resize": [
+          [
+            1024,
+            2048
+          ],
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 4,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extra_direct": {
+        "id": 7,
+        "width": 4,
+        "writes": [
+          409,
+          409
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 394,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_node_extras": {
+        "id": 8,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            10840,
+            11261
+          ],
+          [
+            7938,
+            8359
+          ]
+        ],
+        "append_equal_bytes": 13416,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_symbols": {
+        "id": 10,
+        "width": 112,
+        "writes": [
+          7,
+          7
+        ],
+        "resize": [
+          [
+            66685,
+            67256
+          ],
+          [
+            61689,
+            62260
+          ]
+        ],
+        "append_equal_bytes": 61915,
+        "paired_in_common_prefix": 7,
+        "same_raw_row_key": 7,
+        "same_raw_row_pair": 7,
+        "same_raw_row_result": 7
+      },
+      "P_type_properties": {
+        "id": 13,
+        "width": 1,
+        "writes": [
+          30,
+          31
+        ],
+        "resize": [
+          [
+            210027,
+            211738
+          ],
+          [
+            204323,
+            206058
+          ]
+        ],
+        "append_equal_bytes": 1710,
+        "same_raw_row_key": 30,
+        "same_raw_row_pair": 30,
+        "same_raw_row_result": 30
+      },
+      "P_type_buckets": {
+        "id": 15,
+        "width": 16,
+        "writes": [
+          21,
+          21
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 5,
+        "same_raw_row_pair": 2,
+        "same_raw_row_result": 2
+      },
+      "P_type_links": {
+        "id": 16,
+        "width": 16,
+        "writes": [
+          9,
+          10
+        ],
+        "resize": [
+          [
+            26369,
+            26495
+          ],
+          [
+            25659,
+            25785
+          ]
+        ],
+        "append_equal_bytes": 1690,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 1,
+        "same_raw_row_result": 1
+      },
+      "P_type_scan_marks": {
+        "id": 17,
+        "width": 8,
+        "writes": [
+          55,
+          55
+        ],
+        "resize": [
+          [
+            26370,
+            26491
+          ],
+          [
+            25660,
+            25781
+          ]
+        ],
+        "append_equal_bytes": 966,
+        "same_raw_row_key": 31,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "P_instantiation_stack": {
+        "id": 21,
+        "width": 16,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 1,
+        "same_raw_row_result": 1
+      },
+      "P_ident_table": {
+        "id": 23,
+        "width": 4,
+        "writes": [
+          8,
+          8
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_backedges": {
+        "id": 26,
+        "width": 1,
+        "writes": [
+          3,
+          3
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 3,
+        "same_raw_row_pair": 3,
+        "same_raw_row_result": 3
+      },
+      "C_scopes": {
+        "id": 30,
+        "width": 94,
+        "writes": [
+          22,
+          22
+        ],
+        "resize": [
+          [
+            40704,
+            41481
+          ],
+          [
+            33102,
+            33879
+          ]
+        ],
+        "append_equal_bytes": 69193,
+        "paired_in_common_prefix": 22,
+        "same_raw_row_key": 22,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_variables": {
+        "id": 31,
+        "width": 84,
+        "writes": [
+          13,
+          12
+        ],
+        "resize": [
+          [
+            36412,
+            36817
+          ],
+          [
+            32937,
+            33342
+          ]
+        ],
+        "append_equal_bytes": 31259,
+        "paired_in_common_prefix": 8,
+        "same_raw_row_key": 8,
+        "same_raw_row_pair": 8,
+        "same_raw_row_result": 8
+      },
+      "C_variable_lookup": {
+        "id": 32,
+        "width": 8,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            66685,
+            67256
+          ],
+          [
+            61689,
+            62260
+          ]
+        ],
+        "append_equal_bytes": 3758,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_roots": {
+        "id": 33,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            26445,
+            26556
+          ],
+          [
+            18052,
+            18163
+          ]
+        ],
+        "append_equal_bytes": 1495,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_root_nodes": {
+        "id": 34,
+        "width": 4,
+        "writes": [
+          779,
+          779
+        ],
+        "resize": [
+          [
+            1163520,
+            1168899
+          ],
+          [
+            1120982,
+            1125896
+          ]
+        ],
+        "append_equal_bytes": 18484,
+        "same_raw_row_key": 779,
+        "same_raw_row_pair": 632,
+        "same_raw_row_result": 632
+      },
+      "C_root_symbols": {
+        "id": 35,
+        "width": 4,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          [
+            66667,
+            67247
+          ],
+          [
+            61671,
+            62251
+          ]
+        ],
+        "append_equal_bytes": 2252,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effects": {
+        "id": 36,
+        "width": 32,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            26082,
+            26779
+          ],
+          [
+            15494,
+            16179
+          ]
+        ],
+        "append_equal_bytes": 18382,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_lists": {
+        "id": 37,
+        "width": 20,
+        "writes": [
+          22,
+          22
+        ],
+        "resize": [
+          [
+            1163259,
+            1168638
+          ],
+          [
+            1120197,
+            1125635
+          ]
+        ],
+        "append_equal_bytes": 107394,
+        "same_raw_row_key": 22,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_effect_table": {
+        "id": 38,
+        "width": 8,
+        "writes": [
+          1011,
+          278
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 138,
+        "same_raw_row_pair": 67,
+        "same_raw_row_result": 87
+      },
+      "C_name_table": {
+        "id": 39,
+        "width": 4,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_link_scopes": {
+        "id": 40,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            66585,
+            67172
+          ],
+          [
+            61589,
+            62176
+          ]
+        ],
+        "append_equal_bytes": 2348,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_name_hashes": {
+        "id": 41,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            66585,
+            67172
+          ],
+          [
+            61589,
+            62176
+          ]
+        ],
+        "append_equal_bytes": 2346,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_linked": {
+        "id": 42,
+        "width": 4,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            24047,
+            24049
+          ],
+          [
+            23997,
+            23999
+          ]
+        ],
+        "append_equal_bytes": 2,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_environments": {
+        "id": 43,
+        "width": 27,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            7,
+            18
+          ],
+          [
+            7,
+            18
+          ]
+        ],
+        "append_equal_bytes": 285,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_environment_heads": {
+        "id": 44,
+        "width": 8,
+        "writes": [
+          1,
+          1
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 1,
+        "same_raw_row_result": 1
+      },
+      "C_syntax_nodes": {
+        "id": 46,
+        "width": 64,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            35822,
+            36739
+          ],
+          [
+            22444,
+            23361
+          ]
+        ],
+        "append_equal_bytes": 55406,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_syntax_lookup": {
+        "id": 47,
+        "width": 4,
+        "writes": [
+          119,
+          119
+        ],
+        "resize": [
+          [
+            1163543,
+            1168922
+          ],
+          [
+            1120989,
+            1125919
+          ]
+        ],
+        "append_equal_bytes": 15808,
+        "same_raw_row_key": 119,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_reparse_body_tok": {
+        "id": 49,
+        "width": 4,
+        "writes": [
+          20,
+          20
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 20,
+        "same_raw_row_pair": 20,
+        "same_raw_row_result": 20
+      },
+      "C_node_nonnegative": {
+        "id": 55,
+        "width": 8,
+        "writes": [
+          212,
+          212
+        ],
+        "resize": [
+          [
+            1166290,
+            1168917
+          ],
+          [
+            1123287,
+            1125914
+          ]
+        ],
+        "append_equal_bytes": 20998,
+        "same_raw_row_key": 212,
+        "same_raw_row_pair": 207,
+        "same_raw_row_result": 207
+      },
+      "C_return_roots": {
+        "id": 56,
+        "width": 40,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1457,
+            1459
+          ],
+          [
+            321,
+            323
+          ]
+        ],
+        "append_equal_bytes": 80,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_return_root_lists": {
+        "id": 57,
+        "width": 20,
+        "writes": [
+          2,
+          2
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 2,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specializations": {
+        "id": 58,
+        "width": 56,
+        "writes": [
+          6,
+          6
+        ],
+        "resize": [
+          [
+            1188,
+            1201
+          ],
+          [
+            937,
+            950
+          ]
+        ],
+        "append_equal_bytes": 619,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_specialization_rows": {
+        "id": 59,
+        "width": 16,
+        "writes": [
+          7,
+          7
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 7,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_spec_hash_table": {
+        "id": 60,
+        "width": 4,
+        "writes": [
+          13,
+          13
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 6,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_bindings": {
+        "id": 61,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1864,
+            1889
+          ],
+          [
+            1416,
+            1441
+          ]
+        ],
+        "append_equal_bytes": 601,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_frames": {
+        "id": 64,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            1987,
+            2025
+          ],
+          [
+            1228,
+            1266
+          ]
+        ],
+        "append_equal_bytes": 502,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_need_edges": {
+        "id": 65,
+        "width": 24,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            8932,
+            9273
+          ],
+          [
+            5634,
+            5975
+          ]
+        ],
+        "append_equal_bytes": 7210,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_checking": {
+        "id": 68,
+        "width": 56,
+        "writes": [
+          13,
+          13
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_loop_stack": {
+        "id": 69,
+        "width": 114,
+        "writes": [
+          3,
+          3
+        ],
+        "resize": [
+          null,
+          null
+        ],
+        "append_equal_bytes": 0,
+        "same_raw_row_key": 1,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_integer_work": {
+        "id": 70,
+        "width": 16,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            116735,
+            119357
+          ],
+          [
+            60504,
+            63078
+          ]
+        ],
+        "append_equal_bytes": 24411,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_binding_work": {
+        "id": 71,
+        "width": 25,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            7597,
+            7770
+          ],
+          [
+            4942,
+            5115
+          ]
+        ],
+        "append_equal_bytes": 4147,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      },
+      "C_operation_functions": {
+        "id": 78,
+        "width": 8,
+        "writes": [
+          0,
+          0
+        ],
+        "resize": [
+          [
+            43,
+            45
+          ],
+          [
+            37,
+            39
+          ]
+        ],
+        "append_equal_bytes": 12,
+        "paired_in_common_prefix": 0,
+        "same_raw_row_key": 0,
+        "same_raw_row_pair": 0,
+        "same_raw_row_result": 0
+      }
+    },
+    "scalar": {
+      "program": [
+        [
+          72,
+          73,
+          144,
+          160,
+          335
+        ],
+        [
+          72,
+          144,
+          160,
+          161,
+          335
+        ]
+      ],
+      "checker": [
+        [
+          125,
+          660,
+          661,
+          701,
+          702,
+          709,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1004,
+          1011,
+          1012,
+          1027,
+          1028,
+          1035,
+          1036,
+          1043
+        ],
+        [
+          125,
+          126,
+          660,
+          661,
+          701,
+          702,
+          709,
+          717,
+          718,
+          725,
+          726,
+          733,
+          741,
+          742,
+          1003,
+          1004,
+          1011,
+          1012,
+          1027,
+          1028,
+          1035,
+          1036,
+          1043
+        ]
+      ]
+    },
+    "common_node_preimages": 4338,
+    "unpaired_normalized_effects": [
+      [
+        {
+          "function": [
+            "inherited",
+            294074
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294074
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294074
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294074
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294074
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294074
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294277
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294277
+          ],
+          "root": [
+            "inherited",
+            5171
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294277
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294277
+          ],
+          "root": [
+            "inherited",
+            5849
+          ],
+          "kind": 2,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294277
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 0,
+          "count": 1
+        },
+        {
+          "function": [
+            "inherited",
+            294277
+          ],
+          "root": [
+            "inherited",
+            5850
+          ],
+          "kind": 2,
+          "count": 1
+        }
+      ],
+      []
+    ],
+    "variables": [
+      [],
+      []
+    ]
+  }
+}

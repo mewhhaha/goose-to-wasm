@@ -1,0 +1,118 @@
+{
+  "compiler": "483fef495a6fbf074ad656377af403a7a7455b212a7a5e5c14b17dd3bd6cdc19",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 286275,
+  "jobs": 8,
+  "kind": "wasm",
+  "trace": true,
+  "rows": [
+    {
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 1814151256,
+      "cpu_pressure_us": 88001,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "cut": "177",
+      "round": 0,
+      "wall_ns": 1685302632,
+      "cpu_pressure_us": 23651,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          177,
+          286275,
+          1052574,
+          1760939,
+          515
+        ]
+      ],
+      "window": [
+        [
+          133096441236419,
+          133096443602405,
+          133096525907145,
+          133096527683995
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          133096525907145,
+          133096527683995,
+          133096528142532,
+          0,
+          0,
+          0,
+          0,
+          43,
+          1356,
+          1380,
+          2911
+        ],
+        [
+          1,
+          133096443645975,
+          133096513474389,
+          133096513887077,
+          46250,
+          22164,
+          0,
+          0,
+          1766,
+          515,
+          1138,
+          2113
+        ]
+      ],
+      "match": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "5171": {
+    "name": "instance_words",
+    "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/trait_patterns.goose",
+    "line": 59,
+    "flags": 10
+  },
+  "5787": {
+    "name": "type_environment_values",
+    "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 1728,
+    "flags": 10
+  },
+  "5849": {
+    "name": "associated_map_slots",
+    "path": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 1941,
+    "flags": 10
+  }
+}

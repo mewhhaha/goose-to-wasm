@@ -1,0 +1,22 @@
+{
+  "244625": {
+    "rejected": [
+      "unsupported tables [14]",
+      "allocation widths differ",
+      "table 31 has asymmetric row counts"
+    ]
+  },
+  "286275": {
+    "rejected": [
+      "allocation widths differ",
+      "table 31 has asymmetric row counts"
+    ]
+  },
+  "294074": {
+    "rejected": [
+      "allocation widths differ",
+      "table 10 has uncaptured inherited rows",
+      "table 31 has asymmetric row counts"
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+--- engine-lane.c
++++ engine-lane.c
+@@ -23,8 +23,7 @@
+ static EngineJoin *engine_join;
+ static pid_t engine_pid;
+ static int64_t engine_cut = -1, engine_target = -1;
+-static bool engine_configured, engine_signature, engine_trace, engine_done, engine_split;
+-static bool engine_after_body;
++static bool engine_configured, engine_signature, engine_trace, engine_done;
+ static int engine_side, engine_depth;
+ enum { ENGINE_COLS = LOOK_COLS + 2 };
+ static int64_t engine_before[ENGINE_COLS];
+@@ -35,11 +34,8 @@
+     const char *option = getenv("GOOSE_ENGINE_LANE");
+     if (!option) return;
+     char *end;
+-    engine_split = *option == 'p';
+-    if (engine_split) ++option;
+     engine_signature = *option == 's';
+-    engine_after_body = *option == 'r';
+-    if (engine_signature || engine_after_body) ++option;
++    if (engine_signature) ++option;
+     engine_cut = strtoll(option, &end, 10);
+     SPARSE_REQUIRE(end != option && *end == ':' && engine_cut >= 0);
+     option = end + 1;
+@@ -133,36 +129,9 @@
+     --engine_depth;
+ }
+ 
+-static void engine_split_pages(GRef p, GRef c) {
+-    if (!engine_split) return;
+-    const size_t page = (size_t)sysconf(_SC_PAGESIZE), huge = 2u << 20;
+-    SPARSE_REQUIRE(page && page < huge && huge % page == 0);
+-    uint64_t began = delta_ns();
+-    size_t selected = 0, failures = 0;
+-    for (size_t i = 0; i < DELTA_TABLES; ++i) {
+-        const OwnerRows rows = owner_table(p, c, i);
+-        const size_t bytes = (size_t)rows.len * (size_t)rows.width;
+-        if (bytes < huge) continue;
+-        const uintptr_t base = (uintptr_t)rows.data;
+-        const uintptr_t first = (base + page - 1) & ~(uintptr_t)(page - 1);
+-        const uintptr_t end = (base + bytes) & ~(uintptr_t)(page - 1);
+-        if (madvise((void *)first, end - first, MADV_NOHUGEPAGE)) ++failures;
+-        for (uintptr_t at = first; at < end;) {
+-            if (mprotect((void *)at, page, PROT_READ) == 0) {
+-                if (mprotect((void *)at, page, PROT_READ | PROT_WRITE) != 0) _exit(8);
+-                ++selected;
+-            } else ++failures;
+-            at += huge - at % huge;
+-        }
+-    }
+-    fprintf(stderr, "LIVE_ENGINE_LANE_SPLIT %zu %zu %" PRIu64 "\n",
+-            selected, failures, delta_ns() - began);
+-}
+-
+ static void engine_lane_check_worker(int64_t base, GRef p, GRef c) {
+     delta_child = 1;
+     engine_side = 1;
+-    engine_split_pages(p, c);
+     EngineTape *tape = &engine_join->tape[1];
+     struct rusage usage;
+     SPARSE_REQUIRE(getrusage(RUSAGE_SELF, &usage) == 0);
+@@ -223,14 +192,8 @@
+ 
+ static bool engine_lane_check(int64_t base, GRef p, GRef c, int64_t fn) {
+     engine_configure();
+-    if (!engine_signature && fn == engine_cut && !engine_join && !engine_done) {
+-        if (engine_after_body) {
+-            engine_ordered_body(base, p, c, fn);
+-            engine_launch(base, p, c);
+-            return true;
+-        }
++    if (!engine_signature && fn == engine_cut)
+         engine_launch(base, p, c);
+-    }
+     if (!engine_join || engine_done || fn < 0) return false;
+     bool demand = !engine_side && fn == engine_target && !engine_join->demand;
+     if (demand) {
+@@ -258,7 +221,7 @@
+         engine_log_tape(1);
+         engine_done = true;
+     }
+-    if (engine_join && engine_done && !engine_depth) {
++    if (engine_done && !engine_depth) {
+         SPARSE_REQUIRE(munmap(engine_join, sizeof *engine_join) == 0);
+         engine_join = NULL;
+     }

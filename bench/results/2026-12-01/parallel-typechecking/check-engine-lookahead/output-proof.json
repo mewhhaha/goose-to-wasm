@@ -1,0 +1,710 @@
+[
+  {
+    "compiler": "483fef495a6fbf074ad656377af403a7a7455b212a7a5e5c14b17dd3bd6cdc19",
+    "command": [
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0",
+      "--jobs",
+      "1"
+    ],
+    "reference": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "target": 226773,
+    "jobs": 1,
+    "kind": "wasm",
+    "trace": false,
+    "rows": [
+      {
+        "cut": "ordinary",
+        "round": 0,
+        "wall_ns": 1945946373,
+        "cpu_pressure_us": 22282,
+        "exit": 0,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [],
+        "window": [],
+        "worker": [],
+        "tapes": [],
+        "match": true
+      },
+      {
+        "cut": "177",
+        "round": 0,
+        "wall_ns": 2029960013,
+        "cpu_pressure_us": 35197,
+        "exit": 0,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [
+          [
+            177,
+            226773,
+            1052574,
+            1760939,
+            515
+          ]
+        ],
+        "window": [
+          [
+            133315456416565,
+            133315457184961,
+            133315510475712,
+            133315543229254
+          ]
+        ],
+        "worker": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tapes": [
+          [
+            0,
+            133315510475712,
+            133315543229254,
+            133315543229414,
+            0,
+            0,
+            0,
+            0,
+            837,
+            1058,
+            1380,
+            0
+          ],
+          [
+            1,
+            133315457240481,
+            133315525176252,
+            133315525178102,
+            43909,
+            23262,
+            0,
+            0,
+            1768,
+            515,
+            1138,
+            0
+          ]
+        ],
+        "match": true
+      }
+    ]
+  },
+  {
+    "compiler": "483fef495a6fbf074ad656377af403a7a7455b212a7a5e5c14b17dd3bd6cdc19",
+    "command": [
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0",
+      "--jobs",
+      "4"
+    ],
+    "reference": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "target": 226773,
+    "jobs": 4,
+    "kind": "wasm",
+    "trace": false,
+    "rows": [
+      {
+        "cut": "ordinary",
+        "round": 0,
+        "wall_ns": 1820444825,
+        "cpu_pressure_us": 41920,
+        "exit": 0,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [],
+        "window": [],
+        "worker": [],
+        "tapes": [],
+        "match": true
+      },
+      {
+        "cut": "177",
+        "round": 0,
+        "wall_ns": 1833433562,
+        "cpu_pressure_us": 33966,
+        "exit": 0,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [
+          [
+            177,
+            226773,
+            1052574,
+            1760939,
+            515
+          ]
+        ],
+        "window": [
+          [
+            133327495849711,
+            133327497694271,
+            133327551672307,
+            133327590774194
+          ]
+        ],
+        "worker": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tapes": [
+          [
+            0,
+            133327551672307,
+            133327590774194,
+            133327590774514,
+            0,
+            0,
+            0,
+            0,
+            837,
+            1058,
+            1380,
+            0
+          ],
+          [
+            1,
+            133327497747220,
+            133327566824674,
+            133327566826654,
+            42129,
+            24713,
+            0,
+            0,
+            1768,
+            515,
+            1138,
+            0
+          ]
+        ],
+        "match": true
+      }
+    ]
+  },
+  {
+    "compiler": "483fef495a6fbf074ad656377af403a7a7455b212a7a5e5c14b17dd3bd6cdc19",
+    "command": [
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0",
+      "--jobs",
+      "8"
+    ],
+    "reference": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "target": 226773,
+    "jobs": 8,
+    "kind": "wasm",
+    "trace": false,
+    "rows": [
+      {
+        "cut": "ordinary",
+        "round": 0,
+        "wall_ns": 1871871948,
+        "cpu_pressure_us": 66675,
+        "exit": 0,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [],
+        "window": [],
+        "worker": [],
+        "tapes": [],
+        "match": true
+      },
+      {
+        "cut": "177",
+        "round": 0,
+        "wall_ns": 1808484850,
+        "cpu_pressure_us": 62295,
+        "exit": 0,
+        "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [
+          [
+            177,
+            226773,
+            1052574,
+            1760939,
+            515
+          ]
+        ],
+        "window": [
+          [
+            133338997011657,
+            133338999650283,
+            133339061976033,
+            133339093835819
+          ]
+        ],
+        "worker": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tapes": [
+          [
+            0,
+            133339061976033,
+            133339093835819,
+            133339093836349,
+            0,
+            0,
+            0,
+            0,
+            837,
+            1058,
+            1380,
+            0
+          ],
+          [
+            1,
+            133338999684973,
+            133339073884878,
+            133339073886828,
+            51630,
+            18821,
+            0,
+            0,
+            1768,
+            515,
+            1138,
+            0
+          ]
+        ],
+        "match": true
+      }
+    ]
+  },
+  {
+    "compiler": "483fef495a6fbf074ad656377af403a7a7455b212a7a5e5c14b17dd3bd6cdc19",
+    "command": [
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0",
+      "--jobs",
+      "1"
+    ],
+    "reference": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "target": 226773,
+    "jobs": 1,
+    "kind": "ir",
+    "trace": false,
+    "rows": [
+      {
+        "cut": "ordinary",
+        "round": 0,
+        "wall_ns": 3696561712,
+        "cpu_pressure_us": 87795,
+        "exit": 0,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [],
+        "window": [],
+        "worker": [],
+        "tapes": [],
+        "match": true
+      },
+      {
+        "cut": "177",
+        "round": 0,
+        "wall_ns": 3720981076,
+        "cpu_pressure_us": 76763,
+        "exit": 0,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [
+          [
+            177,
+            226773,
+            1052574,
+            1760939,
+            515
+          ]
+        ],
+        "window": [
+          [
+            133321570893658,
+            133321571556145,
+            133321630035816,
+            133321664560019
+          ]
+        ],
+        "worker": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tapes": [
+          [
+            0,
+            133321630035816,
+            133321664560019,
+            133321664560199,
+            0,
+            0,
+            0,
+            0,
+            837,
+            1058,
+            1380,
+            0
+          ],
+          [
+            1,
+            133321571608044,
+            133321643919221,
+            133321643921521,
+            52757,
+            17241,
+            0,
+            0,
+            1768,
+            515,
+            1138,
+            0
+          ]
+        ],
+        "match": true
+      }
+    ]
+  },
+  {
+    "compiler": "483fef495a6fbf074ad656377af403a7a7455b212a7a5e5c14b17dd3bd6cdc19",
+    "command": [
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0",
+      "--jobs",
+      "4"
+    ],
+    "reference": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "target": 226773,
+    "jobs": 4,
+    "kind": "ir",
+    "trace": false,
+    "rows": [
+      {
+        "cut": "ordinary",
+        "round": 0,
+        "wall_ns": 3520209095,
+        "cpu_pressure_us": 45649,
+        "exit": 0,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [],
+        "window": [],
+        "worker": [],
+        "tapes": [],
+        "match": true
+      },
+      {
+        "cut": "177",
+        "round": 0,
+        "wall_ns": 3531712441,
+        "cpu_pressure_us": 36423,
+        "exit": 0,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [
+          [
+            177,
+            226773,
+            1052574,
+            1760939,
+            515
+          ]
+        ],
+        "window": [
+          [
+            133333218475786,
+            133333220552304,
+            133333273484416,
+            133333304233448
+          ]
+        ],
+        "worker": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tapes": [
+          [
+            0,
+            133333273484416,
+            133333304233448,
+            133333304233628,
+            0,
+            0,
+            0,
+            0,
+            837,
+            1058,
+            1380,
+            0
+          ],
+          [
+            1,
+            133333220610194,
+            133333289739627,
+            133333289741627,
+            43937,
+            24058,
+            0,
+            0,
+            1768,
+            515,
+            1138,
+            0
+          ]
+        ],
+        "match": true
+      }
+    ]
+  },
+  {
+    "compiler": "483fef495a6fbf074ad656377af403a7a7455b212a7a5e5c14b17dd3bd6cdc19",
+    "command": [
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+      "--stdlib",
+      "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+      "--target",
+      "wasm-direct",
+      "--wasm-memory64",
+      "--wasm-max-pages",
+      "65536",
+      "--library",
+      "--reachable-program",
+      "--expansion-node-limit",
+      "1000000",
+      "-O0",
+      "--jobs",
+      "8"
+    ],
+    "reference": {
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "target": 226773,
+    "jobs": 8,
+    "kind": "ir",
+    "trace": false,
+    "rows": [
+      {
+        "cut": "ordinary",
+        "round": 0,
+        "wall_ns": 3711586265,
+        "cpu_pressure_us": 111244,
+        "exit": 0,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [],
+        "window": [],
+        "worker": [],
+        "tapes": [],
+        "match": true
+      },
+      {
+        "cut": "177",
+        "round": 0,
+        "wall_ns": 3583474643,
+        "cpu_pressure_us": 50782,
+        "exit": 0,
+        "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "bases": [
+          [
+            177,
+            226773,
+            1052574,
+            1760939,
+            515
+          ]
+        ],
+        "window": [
+          [
+            133344906243117,
+            133344908695183,
+            133344967894680,
+            133345017471469
+          ]
+        ],
+        "worker": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tapes": [
+          [
+            0,
+            133344967894680,
+            133345017471469,
+            133345017472079,
+            0,
+            0,
+            0,
+            0,
+            837,
+            1058,
+            1380,
+            0
+          ],
+          [
+            1,
+            133344908730693,
+            133344985660663,
+            133344985662633,
+            49973,
+            23326,
+            0,
+            0,
+            1768,
+            515,
+            1138,
+            0
+          ]
+        ],
+        "match": true
+      }
+    ]
+  }
+]

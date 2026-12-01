@@ -1,0 +1,36 @@
+--- engine-lane.c
++++ engine-lane.c
+@@ -24,7 +24,6 @@
+ static pid_t engine_pid;
+ static int64_t engine_cut = -1, engine_target = -1;
+ static bool engine_configured, engine_signature, engine_trace, engine_done, engine_split;
+-static bool engine_after_body;
+ static int engine_side, engine_depth;
+ enum { ENGINE_COLS = LOOK_COLS + 2 };
+ static int64_t engine_before[ENGINE_COLS];
+@@ -38,8 +37,7 @@
+     engine_split = *option == 'p';
+     if (engine_split) ++option;
+     engine_signature = *option == 's';
+-    engine_after_body = *option == 'r';
+-    if (engine_signature || engine_after_body) ++option;
++    if (engine_signature) ++option;
+     engine_cut = strtoll(option, &end, 10);
+     SPARSE_REQUIRE(end != option && *end == ':' && engine_cut >= 0);
+     option = end + 1;
+@@ -223,14 +221,8 @@
+ 
+ static bool engine_lane_check(int64_t base, GRef p, GRef c, int64_t fn) {
+     engine_configure();
+-    if (!engine_signature && fn == engine_cut && !engine_join && !engine_done) {
+-        if (engine_after_body) {
+-            engine_ordered_body(base, p, c, fn);
+-            engine_launch(base, p, c);
+-            return true;
+-        }
++    if (!engine_signature && fn == engine_cut)
+         engine_launch(base, p, c);
+-    }
+     if (!engine_join || engine_done || fn < 0) return false;
+     bool demand = !engine_side && fn == engine_target && !engine_join->demand;
+     if (demand) {
