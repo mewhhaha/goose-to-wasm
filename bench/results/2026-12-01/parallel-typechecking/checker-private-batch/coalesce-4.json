@@ -1,0 +1,452 @@
+{
+  "compiler": "fe165ff6612a0304e5c7d5191fbb571a0f39085fff3478f68e6628ce692f5141",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 1038700,
+  "jobs": 8,
+  "kind": "wasm",
+  "trace": false,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": null,
+  "transfer_plan": "eb6fdf9bb8540730f9116ef90c13a258668d229ef03e1a5d14031c43f5b3b6dc",
+  "node_plan": null,
+  "rows": [
+    {
+      "thread_image": [],
+      "thread_release": [],
+      "thread_holes": [],
+      "transfer": [],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": {
+        "parse_ns": 157681695,
+        "typecheck_ns": 4695691837,
+        "lifetime_ns": 3745696578,
+        "optimize_ns": 34117741,
+        "backend_ns": 158824659
+      },
+      "specs": null,
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 5108084609,
+      "cpu_pressure_us": 3951009,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "thread_image": [
+        [
+          65,
+          318099456,
+          18071552,
+          20346657
+        ]
+      ],
+      "thread_release": [
+        [
+          2978694
+        ]
+      ],
+      "thread_holes": [],
+      "transfer": [
+        [
+          "late",
+          "0",
+          "969825",
+          "0"
+        ],
+        [
+          "publish",
+          "1",
+          "969825",
+          "3906508"
+        ],
+        [
+          "publish",
+          "1",
+          "1005099",
+          "307848"
+        ],
+        [
+          "finished",
+          "1",
+          "1005099",
+          "0"
+        ],
+        [
+          "ready",
+          "0",
+          "1005099",
+          "29711245"
+        ],
+        [
+          "installed",
+          "0",
+          "1005099",
+          "246619"
+        ]
+      ],
+      "marks": [
+        [
+          "launch",
+          "140419050215339",
+          "281971",
+          "41774",
+          "14073",
+          "14",
+          "408"
+        ],
+        [
+          "launched",
+          "140419070782195",
+          "286867",
+          "49736",
+          "15155",
+          "16",
+          "445"
+        ],
+        [
+          "demand",
+          "140419070795795",
+          "286875",
+          "49737",
+          "15156",
+          "16",
+          "445"
+        ],
+        [
+          "returned",
+          "140419319518634",
+          "435816",
+          "60813",
+          "17282",
+          "16",
+          "1074"
+        ],
+        [
+          "reaped",
+          "140419322516268",
+          "437069",
+          "60988",
+          "17282",
+          "16",
+          "1077"
+        ]
+      ],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": {
+        "parse_ns": 135066681,
+        "typecheck_ns": 4266109317,
+        "lifetime_ns": 3297774491,
+        "optimize_ns": 48380842,
+        "backend_ns": 175947803
+      },
+      "specs": "60e15521f2b96be01eaed836c8f1d6b899afbdba21bf873adbe7e432ecf6c11d",
+      "cut": "j1038700",
+      "round": 0,
+      "wall_ns": 4691204699,
+      "cpu_pressure_us": 3375508,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          1038700,
+          1038700,
+          1341819,
+          1766634,
+          1877
+        ]
+      ],
+      "window": [
+        [
+          140419050206799,
+          140419070780395,
+          140419070795155,
+          140419314749531
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          140419070795155,
+          140419314749531,
+          140419314749891,
+          0,
+          0,
+          0,
+          0,
+          3030,
+          1877,
+          3414,
+          0
+        ],
+        [
+          1,
+          140419071008723,
+          140419089214242,
+          140419089215382,
+          4161,
+          4163,
+          0,
+          0,
+          179,
+          1877,
+          1877,
+          0
+        ]
+      ],
+      "match": true
+    },
+    {
+      "thread_image": [
+        [
+          65,
+          318099456,
+          18071552,
+          15715703
+        ]
+      ],
+      "thread_release": [
+        [
+          1472052
+        ]
+      ],
+      "thread_holes": [],
+      "transfer": [
+        [
+          "late",
+          "0",
+          "969825",
+          "0"
+        ],
+        [
+          "publish",
+          "1",
+          "969825",
+          "4255156"
+        ],
+        [
+          "publish",
+          "1",
+          "1005099",
+          "533807"
+        ],
+        [
+          "finished",
+          "1",
+          "1005099",
+          "0"
+        ],
+        [
+          "ready",
+          "0",
+          "1005099",
+          "29070289"
+        ],
+        [
+          "installed",
+          "0",
+          "1005099",
+          "226589"
+        ]
+      ],
+      "marks": [
+        [
+          "launch",
+          "140423578380442",
+          "278575",
+          "38304",
+          "15358",
+          "10",
+          "398"
+        ],
+        [
+          "launched",
+          "140423594233064",
+          "283224",
+          "45977",
+          "16314",
+          "10",
+          "409"
+        ],
+        [
+          "demand",
+          "140423594326313",
+          "283224",
+          "45977",
+          "16315",
+          "10",
+          "409"
+        ],
+        [
+          "returned",
+          "140423862311536",
+          "423710",
+          "58206",
+          "17989",
+          "10",
+          "607"
+        ],
+        [
+          "reaped",
+          "140423863800818",
+          "424188",
+          "59205",
+          "17989",
+          "10",
+          "608"
+        ]
+      ],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": {
+        "parse_ns": 160984906,
+        "typecheck_ns": 4000678958,
+        "lifetime_ns": 3242224527,
+        "optimize_ns": 36671216,
+        "backend_ns": 216391899
+      },
+      "specs": "60e15521f2b96be01eaed836c8f1d6b899afbdba21bf873adbe7e432ecf6c11d",
+      "cut": "j1038700",
+      "round": 1,
+      "wall_ns": 4462957472,
+      "cpu_pressure_us": 3169070,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          1038700,
+          1038700,
+          1341819,
+          1766634,
+          1877
+        ]
+      ],
+      "window": [
+        [
+          140423578369042,
+          140423594231994,
+          140423594325443,
+          140423855920741
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          140423594325443,
+          140423855920741,
+          140423855921101,
+          0,
+          0,
+          0,
+          0,
+          3030,
+          1877,
+          3414,
+          0
+        ],
+        [
+          1,
+          140423594766431,
+          140423616143922,
+          140423616145682,
+          6116,
+          2042,
+          0,
+          0,
+          179,
+          1877,
+          1877,
+          0
+        ]
+      ],
+      "match": true
+    },
+    {
+      "thread_image": [],
+      "thread_release": [],
+      "thread_holes": [],
+      "transfer": [],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": {
+        "parse_ns": 164156679,
+        "typecheck_ns": 3799389602,
+        "lifetime_ns": 3137274537,
+        "optimize_ns": 49568445,
+        "backend_ns": 169172381
+      },
+      "specs": null,
+      "cut": "ordinary",
+      "round": 1,
+      "wall_ns": 4270840145,
+      "cpu_pressure_us": 2919105,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "compiler": "a44e598630b8a8b71037c87a455a72400728bace39131964354daff2d3032534",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "4"
+  ],
+  "reference": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "target": 1038700,
+  "jobs": 4,
+  "kind": "wasm",
+  "trace": false,
+  "trace_effects": false,
+  "effects_mode": null,
+  "effect_prelude": null,
+  "transfer_plan": "885d1c3c21a80a9cddf64a6505b95ee9cf6017a431a6281576ba9b51d824a0a6",
+  "node_plan": null,
+  "thread_plan": "23928c9b57d8841993326b3848c97894149a06f7830542b7ac6be8cb32fe582f",
+  "rows": [
+    {
+      "thread_image": [],
+      "thread_prime": [],
+      "thread_prime_join": [],
+      "thread_map": [],
+      "thread_async_release": [],
+      "thread_release": [],
+      "thread_holes": [],
+      "transfer": [],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": null,
+      "specs": null,
+      "cut": "ordinary",
+      "round": 0,
+      "wall_ns": 4687201903,
+      "cpu_pressure_us": 2172425,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [],
+      "window": [],
+      "worker": [],
+      "tapes": [],
+      "match": true
+    },
+    {
+      "thread_image": [],
+      "thread_prime": [],
+      "thread_prime_join": [],
+      "thread_map": [],
+      "thread_async_release": [],
+      "thread_release": [],
+      "thread_holes": [],
+      "transfer": [],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": null,
+      "specs": "60e15521f2b96be01eaed836c8f1d6b899afbdba21bf873adbe7e432ecf6c11d",
+      "cut": "o1038700",
+      "round": 0,
+      "wall_ns": 5299590322,
+      "cpu_pressure_us": 2598190,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          1038700,
+          1038700,
+          1341819,
+          1766634,
+          1877
+        ]
+      ],
+      "window": [
+        [
+          141327195727814,
+          141327195972843,
+          141327195987913,
+          141327435479077
+        ]
+      ],
+      "worker": [],
+      "tapes": [
+        [
+          0,
+          141327195987913,
+          141327435479077,
+          141327435479597,
+          0,
+          0,
+          0,
+          0,
+          3030,
+          1877,
+          3414,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "match": true
+    },
+    {
+      "thread_image": [
+        [
+          65,
+          318099456,
+          12759040,
+          2275747
+        ]
+      ],
+      "thread_prime": [
+        [
+          1,
+          12759040,
+          21116651
+        ]
+      ],
+      "thread_prime_join": [
+        [
+          2790
+        ]
+      ],
+      "thread_map": [],
+      "thread_async_release": [
+        [
+          4027227
+        ]
+      ],
+      "thread_release": [
+        [
+          6750
+        ]
+      ],
+      "thread_holes": [],
+      "transfer": [
+        [
+          "late",
+          "0",
+          "969825",
+          "0"
+        ],
+        [
+          "publish",
+          "1",
+          "969825",
+          "4778163"
+        ],
+        [
+          "publish",
+          "1",
+          "1005099",
+          "313088"
+        ],
+        [
+          "finished",
+          "1",
+          "1005099",
+          "0"
+        ],
+        [
+          "ready",
+          "0",
+          "1005099",
+          "36679754"
+        ],
+        [
+          "installed",
+          "0",
+          "1005099",
+          "244549"
+        ]
+      ],
+      "marks": [],
+      "node_maps": [],
+      "node_misses": [],
+      "checked_view": [],
+      "phases": null,
+      "specs": "60e15521f2b96be01eaed836c8f1d6b899afbdba21bf873adbe7e432ecf6c11d",
+      "cut": "g1038700",
+      "round": 0,
+      "wall_ns": 5157335365,
+      "cpu_pressure_us": 2474815,
+      "exit": 0,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bases": [
+        [
+          1038700,
+          1038700,
+          1341819,
+          1766634,
+          1877
+        ]
+      ],
+      "window": [
+        [
+          141332673584235,
+          141332685997495,
+          141332686173354,
+          141333046276601
+        ]
+      ],
+      "worker": [
+        [
+          0,
+          0
+        ]
+      ],
+      "tapes": [
+        [
+          0,
+          141332686173354,
+          141333046276601,
+          141333046277151,
+          0,
+          0,
+          0,
+          0,
+          3030,
+          1877,
+          3414,
+          0
+        ],
+        [
+          1,
+          141332686090235,
+          141332710745876,
+          141332710747286,
+          7561,
+          2123,
+          0,
+          0,
+          179,
+          1877,
+          1877,
+          0
+        ]
+      ],
+      "match": true
+    }
+  ]
+}
