@@ -184,6 +184,11 @@ more than these four bodies per launch. This needs new interfaces
 for body-local bindings, ordered specialization requests, and
 relocation. The gain for that architecture is unmeasured.
 
+The [source checker follow-up](../private-body-results/README.md)
+uses immutable syntax and private results for the portable
+prefixes and suspended calls. Its rejection trace measures the
+call and binding limitations that keep larger bodies out of that path.
+
 ## Reproduce
 
 Use the frozen Blot2 and stdlib inputs, launcher, node-only plan,

@@ -1,0 +1,699 @@
+{
+  "compiler": "0c4006c376a613fffbc7611f029a880cb45203c5614ee1d6ab18d5e41245ba1b",
+  "command": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/goose-private-body-results.OwbLukw7/goosew-final",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "source": "f887cd5df6b7c1b7e66d2d8064b360bf58f6fc72a7b6f62429f40a6e1611cdc9",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "processors": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "start": [
+    4.97021484375,
+    7.2451171875,
+    8.23876953125
+  ],
+  "end": [
+    9.15673828125,
+    8.08447265625,
+    8.45703125
+  ],
+  "rows": [
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1785.479694,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 281.82985,
+      "lifetime_ms": 1340.630318
+    },
+    {
+      "round": 0,
+      "mode": "prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2021.655674,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=1982247 publish-ns=244318 audited=0 original-ns=0"
+      ],
+      "check_ms": 307.483362,
+      "lifetime_ms": 1453.580763
+    },
+    {
+      "round": 0,
+      "mode": "private-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2452.332057,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2384645 publish-ns=310879 audited=0 original-ns=0"
+      ],
+      "check_ms": 484.441078,
+      "lifetime_ms": 1778.524295
+    },
+    {
+      "round": 0,
+      "mode": "continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1708.890121,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 291.23307,
+      "lifetime_ms": 1280.908943
+    },
+    {
+      "round": 0,
+      "mode": "private-continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1631.033291,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 273.462626,
+      "lifetime_ms": 1219.283157
+    },
+    {
+      "round": 1,
+      "mode": "prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1731.020209,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=1690359 publish-ns=222058 audited=0 original-ns=0"
+      ],
+      "check_ms": 272.578692,
+      "lifetime_ms": 1322.381055
+    },
+    {
+      "round": 1,
+      "mode": "private-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1841.66221,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2577383 publish-ns=242698 audited=0 original-ns=0"
+      ],
+      "check_ms": 291.431209,
+      "lifetime_ms": 1399.128686
+    },
+    {
+      "round": 1,
+      "mode": "continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1855.688351,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 305.102111,
+      "lifetime_ms": 1397.688547
+    },
+    {
+      "round": 1,
+      "mode": "private-continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2127.220342,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 489.714466,
+      "lifetime_ms": 1489.68725
+    },
+    {
+      "round": 1,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1834.652552,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 283.047305,
+      "lifetime_ms": 1400.437382
+    },
+    {
+      "round": 2,
+      "mode": "private-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2288.522057,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2765242 publish-ns=260299 audited=0 original-ns=0"
+      ],
+      "check_ms": 300.7796,
+      "lifetime_ms": 1810.513122
+    },
+    {
+      "round": 2,
+      "mode": "continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2257.556141,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 275.905333,
+      "lifetime_ms": 1763.380851
+    },
+    {
+      "round": 2,
+      "mode": "private-continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2714.706187,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 304.763545,
+      "lifetime_ms": 2215.482718
+    },
+    {
+      "round": 2,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1776.877889,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 303.407923,
+      "lifetime_ms": 1327.023848
+    },
+    {
+      "round": 2,
+      "mode": "prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1816.80138,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2088966 publish-ns=245268 audited=0 original-ns=0"
+      ],
+      "check_ms": 286.727553,
+      "lifetime_ms": 1389.046025
+    },
+    {
+      "round": 3,
+      "mode": "continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1835.824748,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 284.105009,
+      "lifetime_ms": 1413.778446
+    },
+    {
+      "round": 3,
+      "mode": "private-continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1794.667227,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 290.015212,
+      "lifetime_ms": 1366.201157
+    },
+    {
+      "round": 3,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1799.862635,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 276.113843,
+      "lifetime_ms": 1362.763781
+    },
+    {
+      "round": 3,
+      "mode": "prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1958.263757,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=1911298 publish-ns=232088 audited=0 original-ns=0"
+      ],
+      "check_ms": 305.320802,
+      "lifetime_ms": 1489.029411
+    },
+    {
+      "round": 3,
+      "mode": "private-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2396.420799,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2523873 publish-ns=235150 audited=0 original-ns=0"
+      ],
+      "check_ms": 285.140685,
+      "lifetime_ms": 1835.053351
+    },
+    {
+      "round": 4,
+      "mode": "private-continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 3020.96021,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 503.333946,
+      "lifetime_ms": 2225.012427
+    },
+    {
+      "round": 4,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2250.137437,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 342.736371,
+      "lifetime_ms": 1673.407208
+    },
+    {
+      "round": 4,
+      "mode": "prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 3496.942574,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2618703 publish-ns=238798 audited=0 original-ns=0"
+      ],
+      "check_ms": 320.128029,
+      "lifetime_ms": 2864.767865
+    },
+    {
+      "round": 4,
+      "mode": "private-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 4061.701421,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=6423919 publish-ns=360256 audited=0 original-ns=0"
+      ],
+      "check_ms": 766.329918,
+      "lifetime_ms": 2790.273976
+    },
+    {
+      "round": 4,
+      "mode": "continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2639.205132,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 536.321874,
+      "lifetime_ms": 1851.714449
+    },
+    {
+      "round": 5,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1904.924555,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 317.880505,
+      "lifetime_ms": 1422.450649
+    },
+    {
+      "round": 5,
+      "mode": "prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1846.679786,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=1950738 publish-ns=247288 audited=0 original-ns=0"
+      ],
+      "check_ms": 305.172098,
+      "lifetime_ms": 1384.615747
+    },
+    {
+      "round": 5,
+      "mode": "private-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2049.263572,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2063297 publish-ns=224299 audited=0 original-ns=0"
+      ],
+      "check_ms": 275.153213,
+      "lifetime_ms": 1599.357144
+    },
+    {
+      "round": 5,
+      "mode": "continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1818.090135,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 306.099132,
+      "lifetime_ms": 1334.283367
+    },
+    {
+      "round": 5,
+      "mode": "private-continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1778.617243,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 265.600115,
+      "lifetime_ms": 1331.359547
+    },
+    {
+      "round": 6,
+      "mode": "prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1850.455979,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=1633990 publish-ns=236346 audited=0 original-ns=0"
+      ],
+      "check_ms": 296.097848,
+      "lifetime_ms": 1391.926395
+    },
+    {
+      "round": 6,
+      "mode": "private-prefix",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1802.980728,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=3632",
+        "body prefixes candidates=3632 captured=115 nodes=352",
+        "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+        "body prefixes prepare-ns=2378475 publish-ns=240829 audited=0 original-ns=0"
+      ],
+      "check_ms": 308.390549,
+      "lifetime_ms": 1348.380789
+    },
+    {
+      "round": 6,
+      "mode": "continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1789.09914,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 280.810048,
+      "lifetime_ms": 1368.806478
+    },
+    {
+      "round": 6,
+      "mode": "private-continuation",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1866.43252,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+        "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 274.654638,
+      "lifetime_ms": 1420.105196
+    },
+    {
+      "round": 6,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2324.48699,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "counters": [
+        "widened body candidates=110",
+        "body precheck jobs=8 prechecked=7 fallback=103 committed=4 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+      ],
+      "check_ms": 380.952099,
+      "lifetime_ms": 1715.938669
+    }
+  ],
+  "summary": {
+    "private-prefix vs prefix": {
+      "wall_ms": {
+        "pairs": 7,
+        "median_ms": 430.676,
+        "interval_ms": [
+          110.642,
+          471.721
+        ],
+        "wins": 1
+      },
+      "check_ms": {
+        "pairs": 7,
+        "median_ms": 14.052,
+        "interval_ms": [
+          -20.18,
+          176.958
+        ],
+        "wins": 2
+      },
+      "lifetime_ms": {
+        "pairs": 7,
+        "median_ms": 214.741,
+        "interval_ms": [
+          -43.546,
+          346.024
+        ],
+        "wins": 2
+      }
+    },
+    "private-continuation vs continuation": {
+      "wall_ms": {
+        "pairs": 7,
+        "median_ms": 77.333,
+        "interval_ms": [
+          -41.158,
+          381.755
+        ],
+        "wins": 3
+      },
+      "check_ms": {
+        "pairs": 7,
+        "median_ms": -6.155,
+        "interval_ms": [
+          -32.988,
+          28.858
+        ],
+        "wins": 4
+      },
+      "lifetime_ms": {
+        "pairs": 7,
+        "median_ms": 51.299,
+        "interval_ms": [
+          -47.577,
+          373.298
+        ],
+        "wins": 3
+      }
+    },
+    "private-continuation vs ordinary": {
+      "wall_ms": {
+        "pairs": 7,
+        "median_ms": -5.195,
+        "interval_ms": [
+          -154.446,
+          770.823
+        ],
+        "wins": 4
+      },
+      "check_ms": {
+        "pairs": 7,
+        "median_ms": 1.356,
+        "interval_ms": [
+          -52.28,
+          160.598
+        ],
+        "wins": 3
+      },
+      "lifetime_ms": {
+        "pairs": 7,
+        "median_ms": 3.437,
+        "interval_ms": [
+          -121.347,
+          551.605
+        ],
+        "wins": 3
+      }
+    }
+  }
+}

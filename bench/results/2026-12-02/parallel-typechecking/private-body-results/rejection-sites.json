@@ -1,0 +1,366 @@
+[
+  {
+    "function": "check_body_write",
+    "site": "if at >= out.relocs.len {return false;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if !check_body_patchable(out, id) {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if n.flags != 0 || n.type_id >= 0 {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if kind == T_TVARINT {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if symbol < 0 {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if s.node < 0 || ctx.nodes[s.node].kind != N_STRUCT || ctx.nodes[s.node].third >= 0 {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if !check_body_patchable(out, n.right) {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if size.kind != N_INTEGER || (size.flags & F_UNSIGNED) != 0 || size.integer < 0 {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if element < 0 {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if ty < 0 || !ctx.value_types[ty] {return -1;"
+  },
+  {
+    "function": "check_body_type",
+    "site": "if !check_body_patch(ctx, out, id, CheckBodyUpdate { type_id: ty as i32, symbol: symbol as i32 }) {return -1;"
+  },
+  {
+    "function": "check_body_local",
+    "site": "if state.local_count == state.locals.len || !check_body_patchable(out, id) {return false;"
+  },
+  {
+    "function": "check_body_local",
+    "site": "if t.kind != T_IDENT || t.text_start <= 0 {return false;"
+  },
+  {
+    "function": "check_body_local",
+    "site": "if event < 0 {return false;"
+  },
+  {
+    "function": "check_body_statement",
+    "site": "if out.prefix_work && item.kind == N_EMPTY {return false;"
+  },
+  {
+    "function": "check_body_statement",
+    "site": "!check_body_patchable(out, item.right) || ctx.nodes[item.right].next >= 0 {return false;"
+  },
+  {
+    "function": "check_body_statement",
+    "site": "if state.scope < 0 {return false;"
+  },
+  {
+    "function": "check_body_statement",
+    "site": "if annotation < 0 {return false;"
+  },
+  {
+    "function": "check_body_statement",
+    "site": "if ty <= TYPE_VOID {return false;"
+  },
+  {
+    "function": "check_body_block",
+    "site": "if (n.flags & F_TAIL) != 0 && !(out.prefix_work && node == out.base) {return -1;"
+  },
+  {
+    "function": "check_body_block",
+    "site": "if state.scope < 0 {return -1;"
+  },
+  {
+    "function": "check_body_block",
+    "site": "if !state.reachable || !check_body_patchable(out, child) {return -1;"
+  },
+  {
+    "function": "check_body_block",
+    "site": "return -1;"
+  },
+  {
+    "function": "check_body_block",
+    "site": "} else if !check_body_statement(ctx, out, state, child) {return -1;"
+  },
+  {
+    "function": "check_body_block",
+    "site": "if state.reachable && expected > TYPE_VOID {return -1;"
+  },
+  {
+    "function": "check_body_call",
+    "site": "if out.prefix_work || n.third >= 0 || n.last != -1 || !check_body_patchable(out, n.left) {return -1;"
+  },
+  {
+    "function": "check_body_call",
+    "site": "if name.kind != N_NAME {return -1;"
+  },
+  {
+    "function": "check_body_call",
+    "site": "if checkpoint.statement < 0 { checkpoint.name = n.left;return -1;"
+  },
+  {
+    "function": "check_body_call",
+    "site": "if !check_body_call_target(ctx.nodes, ctx.symbols, ctx.functions, symbol) {return -1;"
+  },
+  {
+    "function": "check_body_call",
+    "site": "if !primitive || ty != ctx.nodes[formal].type_id {return -1;"
+  },
+  {
+    "function": "check_body_call",
+    "site": "if formal >= 0 || actual >= 0 || check_body_event(out, CHECK_BODY_CALL, s.node, symbol, n.token) < 0 {return -1;"
+  },
+  {
+    "function": "check_body_call",
+    "site": "if !check_body_patch(ctx, out, n.left, CheckBodyUpdate { symbol: symbol as i32 }) {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if n.aux != -1 || expected != TYPE_I64 || check_body_expr(ctx, out, state, n.left, TYPE_I64) != TYPE_I64 {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if wildcard || !check_body_patchable(out, arm) {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if a.kind != N_ARM || a.third >= 0 || !check_body_patchable(out, a.left) {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if pattern.left >= 0 {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if count == patterns.len || !check_body_patchable(out, item) {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if literal.kind != N_INTEGER || literal.next >= 0 || (literal.flags & F_UNSIGNED) != 0 {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "for i in 0..count { if patterns[i] == literal.integer {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if !check_body_patch(ctx, out, item, CheckBodyUpdate { flags: F_CHECKED, type_id: TYPE_I64 as i32 }) {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if state.scope < 0 {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if !check_body_patch(ctx, out, arm, CheckBodyUpdate { scope: state.scope as i32 }) {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if check_body_expr(ctx, out, state, a.right, TYPE_I64) != TYPE_I64 || !state.reachable {return -1;"
+  },
+  {
+    "function": "check_body_match",
+    "site": "if !wildcard || !nonconstant {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if n.right >= 0 || (n.flags & F_DEFAULT) != 0 {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if ty < 0 || ctx.types[ty].kind != TY_STRUCT {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if !check_body_patchable(out, item) {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "init.token >= 0 && !check_body_same(ctx, init.token, f.token) {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if check_body_expr(ctx, out, state, init.right, f.type_id) != f.type_id {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if !check_body_patch(ctx, out, item, CheckBodyUpdate { type_id: f.type_id, symbol: field as i32 }) {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if count == 0 || field >= 0 || item >= 0 {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if expected < 0 || ctx.types[expected].kind != TY_ARRAY || n.right >= 0 || n.third >= 0 {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if check_body_expr(ctx, out, state, item, t.element) != t.element {return -1;"
+  },
+  {
+    "function": "check_body_aggregate",
+    "site": "if count != t.count {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if state.depth >= 128 || !check_body_patchable(out, id) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "(n.flags & (tail | F_EARLY | F_SYNTHETIC | F_UNSIGNED | F_NONLOCAL)) != 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_simple_name(n) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_binding(ctx, out, symbol, patch) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if n.aux != -1 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_scalar(l) && !typed_bitwise || check_body_expr(ctx, out, state, n.right, -1) != l {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "value.integer == -9223372036854775807 - 1 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if op != T_ANDAND && op != T_OROR {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "!(l == TYPE_I64 && bitwise || typed_bitwise) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !(n.integer == T_MINUS && (ty == TYPE_I64 || ty == TYPE_F64) || n.integer == T_NOT && ty == TYPE_BOOL) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if n.aux >= 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if source < 0 || ctx.types[source].kind != TY_STRUCT {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if field < 0 || ctx.nodes[field].type_id < 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if source < 0 || ctx.types[source].kind != TY_ARRAY || check_body_expr(ctx, out, state, n.right, TYPE_I64) != TYPE_I64 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if index.integer < 0 || index.integer >= ctx.types[source].count {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "} else if (check_body_nonconstant(out, n.right)) == 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "check_body_expr(ctx, out, state, n.right, TYPE_VOID) < 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if n.third >= 0 && check_body_expr(ctx, out, state, n.third, TYPE_VOID) < 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if state.scope < 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "(check_body_nonconstant(out, n.left)) == 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if check_body_expr(ctx, out, state, n.left, CHECK_BODY_FOR_SOURCE) != TYPE_I64 || !check_body_patchable(out, n.first) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "!check_body_local(ctx, out, state, n.first, TYPE_I64, -2, 0) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if check_body_expr(ctx, out, state, n.right, TYPE_VOID) < 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "check_body_expr(ctx, out, state, n.right, TYPE_I64) != TYPE_I64 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "target == TYPE_BOOL && source == TYPE_F64 || target == TYPE_F64 && source == TYPE_BOOL {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if out.prefix_work || !check_body_patchable(out, n.left) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_simple_name(lhs) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_binding(ctx, out, check_body_name(ctx, out, state, lhs.token, 0), place) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_patch(ctx, out, n.left, place) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_scalar(dest) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if symbol > -10 || check_body_expr(ctx, out, state, n.right, dest) != dest {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if n.left >= 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if out.prefix_work && !check_body_scalar(result) {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "check_body_event(out, CHECK_BODY_RETURN, n.first, state.scope, result) < 0 {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "} else if result != TYPE_VOID {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if ty == -1 || expected > TYPE_VOID && ty != expected {return -1;"
+  },
+  {
+    "function": "check_body_expr",
+    "site": "if !check_body_write(out, n, offset, patch) {return -1;"
+  }
+]
