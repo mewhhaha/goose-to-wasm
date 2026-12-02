@@ -135,7 +135,10 @@ reads direct, then perform ordered specialization and caller-effect
 publication at the boundary. The first join's 189,782 inherited node
 mutations give a concrete workload for the port. The next comparison
 can measure how many of those mutations become direct body-local
-writes and how much ordered join work remains.
+writes and how much ordered join work remains. The
+[dense checked-field follow-up](../dense-checked-fields/README.md)
+implements direct field access, fused encoding, and the original
+page guards on that workload.
 [Checked-field experiment](../../../2026-12-01/parallel-typechecking/checked-node-fields/README.md).
 
 ## Reproduce

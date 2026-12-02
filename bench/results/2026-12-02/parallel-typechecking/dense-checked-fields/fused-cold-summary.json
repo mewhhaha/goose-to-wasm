@@ -1,0 +1,505 @@
+{
+  "ordinary": {
+    "rounds": 25,
+    "medians_ms": {
+      "wall": 1524.257
+    },
+    "vs_ordinary-reference": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": 1.531,
+        "interval_ms": [
+          -22.305,
+          9.936
+        ],
+        "wins": 12
+      }
+    },
+    "vs_install": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": 1.729,
+        "interval_ms": [
+          -23.004,
+          14.705
+        ],
+        "wins": 11
+      }
+    }
+  },
+  "ordinary-reference": {
+    "rounds": 25,
+    "medians_ms": {
+      "wall": 1530.428
+    },
+    "vs_ordinary": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": -1.531,
+        "interval_ms": [
+          -9.936,
+          22.305
+        ],
+        "wins": 13
+      }
+    },
+    "vs_install": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": 3.44,
+        "interval_ms": [
+          -14.162,
+          15.159
+        ],
+        "wins": 11
+      }
+    }
+  },
+  "install": {
+    "rounds": 25,
+    "medians_ms": {
+      "compile_join": 11.024,
+      "compile_maps": 0.59,
+      "compile_match": 1.05,
+      "compile_ordered_keys": 0.75,
+      "compile_ownership_ready": -52.538,
+      "compile_pack": 12.544,
+      "compile_prefix": 126.178,
+      "compile_ready": -40.101,
+      "compile_through_return": 137.43,
+      "compile_worker_check": 64.97,
+      "compile_worker_keys": 0.069,
+      "complete_maps": 1.952,
+      "complete_match": 1.201,
+      "complete_ordered_keys": 0.463,
+      "complete_ownership_ready": 2.808,
+      "complete_pack": 5.021,
+      "complete_ready": 2.414,
+      "complete_worker_check": 68.592,
+      "complete_worker_keys": 0.402,
+      "coordinator_first_image": 4.379,
+      "first-join": 14.117,
+      "first-prefix": 64.773,
+      "initOpen_maps": 1.457,
+      "initOpen_match": 0.453,
+      "initOpen_ordered_keys": 0.26,
+      "initOpen_ownership_ready": 0.31,
+      "initOpen_pack": 5.008,
+      "initOpen_ready": 0.527,
+      "initOpen_worker_check": 46.975,
+      "initOpen_worker_keys": 0.263,
+      "join": 21.558,
+      "prefix": 82.468,
+      "through_complete": 104.042,
+      "wall": 1531.394
+    },
+    "counts": {
+      "compile_dirty_pages": 3287,
+      "complete_dirty_pages": 366,
+      "initOpen_dirty_pages": 124
+    },
+    "vs_ordinary": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": -1.729,
+        "interval_ms": [
+          -14.705,
+          23.004
+        ],
+        "wins": 14
+      }
+    },
+    "vs_ordinary-reference": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": -3.44,
+        "interval_ms": [
+          -15.159,
+          14.162
+        ],
+        "wins": 14
+      }
+    }
+  },
+  "install-dense-fused": {
+    "rounds": 25,
+    "medians_ms": {
+      "compile_join": 11.162,
+      "compile_maps": 0.571,
+      "compile_match": 1.012,
+      "compile_ordered_keys": 0.739,
+      "compile_ownership_ready": -43.339,
+      "compile_pack": 14.806,
+      "compile_prefix": 133.231,
+      "compile_ready": -28.228,
+      "compile_through_return": 144.899,
+      "compile_worker_check": 82.143,
+      "compile_worker_keys": 0.073,
+      "complete_maps": 1.896,
+      "complete_match": 1.242,
+      "complete_ordered_keys": 0.464,
+      "complete_ownership_ready": 0.797,
+      "complete_pack": 5.148,
+      "complete_ready": 0.401,
+      "complete_worker_check": 67.463,
+      "complete_worker_keys": 0.416,
+      "coordinator_first_image": 3.913,
+      "dense_fused_pack": 14.497,
+      "dense_init": 4.791,
+      "first-join": 13.764,
+      "first-prefix": 68.059,
+      "initOpen_maps": 1.412,
+      "initOpen_match": 0.451,
+      "initOpen_ordered_keys": 0.254,
+      "initOpen_ownership_ready": -3.146,
+      "initOpen_pack": 5.076,
+      "initOpen_ready": -2.951,
+      "initOpen_worker_check": 47.122,
+      "initOpen_worker_keys": 0.263,
+      "join": 26.231,
+      "prefix": 84.707,
+      "through_complete": 110.768,
+      "wall": 1541.971
+    },
+    "counts": {
+      "compile_dirty_pages": 3752,
+      "complete_dirty_pages": 366,
+      "dense_avoided_pages": 9,
+      "dense_bytes": 25620744,
+      "dense_only_rows": 140800,
+      "dense_rows": 189782,
+      "dense_syntax_pages": 3685,
+      "initOpen_dirty_pages": 124
+    },
+    "vs_ordinary": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": 21.409,
+        "interval_ms": [
+          1.158,
+          37.937
+        ],
+        "wins": 7
+      }
+    },
+    "vs_ordinary-reference": {
+      "wall": {
+        "pairs": 25,
+        "median_ms": 15.469,
+        "interval_ms": [
+          2.92,
+          37.162
+        ],
+        "wins": 7
+      }
+    },
+    "vs_install": {
+      "compile_join": {
+        "pairs": 25,
+        "median_ms": 0.549,
+        "interval_ms": [
+          0.271,
+          1.046
+        ],
+        "wins": 7
+      },
+      "compile_maps": {
+        "pairs": 25,
+        "median_ms": -0.016,
+        "interval_ms": [
+          -0.035,
+          0.016
+        ],
+        "wins": 13
+      },
+      "compile_match": {
+        "pairs": 25,
+        "median_ms": -0.037,
+        "interval_ms": [
+          -0.079,
+          -0.003
+        ],
+        "wins": 18
+      },
+      "compile_ordered_keys": {
+        "pairs": 25,
+        "median_ms": -0.008,
+        "interval_ms": [
+          -0.047,
+          0.037
+        ],
+        "wins": 13
+      },
+      "compile_ownership_ready": {
+        "pairs": 25,
+        "median_ms": 7.514,
+        "interval_ms": [
+          4.743,
+          10.313
+        ],
+        "wins": 1
+      },
+      "compile_pack": {
+        "pairs": 25,
+        "median_ms": 2.325,
+        "interval_ms": [
+          1.587,
+          3.884
+        ],
+        "wins": 3
+      },
+      "compile_prefix": {
+        "pairs": 25,
+        "median_ms": 8.089,
+        "interval_ms": [
+          5.486,
+          9.417
+        ],
+        "wins": 0
+      },
+      "compile_ready": {
+        "pairs": 25,
+        "median_ms": 10.412,
+        "interval_ms": [
+          7.868,
+          13.355
+        ],
+        "wins": 0
+      },
+      "compile_through_return": {
+        "pairs": 25,
+        "median_ms": 8.46,
+        "interval_ms": [
+          5.649,
+          9.965
+        ],
+        "wins": 1
+      },
+      "compile_worker_check": {
+        "pairs": 25,
+        "median_ms": 17.358,
+        "interval_ms": [
+          14.786,
+          19.204
+        ],
+        "wins": 0
+      },
+      "compile_worker_keys": {
+        "pairs": 25,
+        "median_ms": 0.005,
+        "interval_ms": [
+          -0.002,
+          0.011
+        ],
+        "wins": 9
+      },
+      "complete_maps": {
+        "pairs": 25,
+        "median_ms": -0.018,
+        "interval_ms": [
+          -0.433,
+          0.118
+        ],
+        "wins": 15
+      },
+      "complete_match": {
+        "pairs": 25,
+        "median_ms": -0.002,
+        "interval_ms": [
+          -0.1,
+          0.085
+        ],
+        "wins": 14
+      },
+      "complete_ordered_keys": {
+        "pairs": 25,
+        "median_ms": -0.001,
+        "interval_ms": [
+          -0.017,
+          0.013
+        ],
+        "wins": 13
+      },
+      "complete_ownership_ready": {
+        "pairs": 25,
+        "median_ms": -2.17,
+        "interval_ms": [
+          -6.24,
+          0.566
+        ],
+        "wins": 17
+      },
+      "complete_pack": {
+        "pairs": 25,
+        "median_ms": 0.071,
+        "interval_ms": [
+          -0.025,
+          0.437
+        ],
+        "wins": 9
+      },
+      "complete_ready": {
+        "pairs": 25,
+        "median_ms": -2.142,
+        "interval_ms": [
+          -6.111,
+          0.804
+        ],
+        "wins": 17
+      },
+      "complete_worker_check": {
+        "pairs": 25,
+        "median_ms": 0.085,
+        "interval_ms": [
+          -2.153,
+          1.62
+        ],
+        "wins": 11
+      },
+      "complete_worker_keys": {
+        "pairs": 25,
+        "median_ms": 0.003,
+        "interval_ms": [
+          -0.035,
+          0.042
+        ],
+        "wins": 12
+      },
+      "coordinator_first_image": {
+        "pairs": 25,
+        "median_ms": -0.567,
+        "interval_ms": [
+          -0.81,
+          -0.433
+        ],
+        "wins": 23
+      },
+      "first-join": {
+        "pairs": 25,
+        "median_ms": -0.305,
+        "interval_ms": [
+          -1.282,
+          0.31
+        ],
+        "wins": 13
+      },
+      "first-prefix": {
+        "pairs": 25,
+        "median_ms": 2.69,
+        "interval_ms": [
+          1.116,
+          4.786
+        ],
+        "wins": 4
+      },
+      "initOpen_maps": {
+        "pairs": 25,
+        "median_ms": -0.068,
+        "interval_ms": [
+          -0.145,
+          0.049
+        ],
+        "wins": 15
+      },
+      "initOpen_match": {
+        "pairs": 25,
+        "median_ms": -0.012,
+        "interval_ms": [
+          -0.092,
+          0.025
+        ],
+        "wins": 15
+      },
+      "initOpen_ordered_keys": {
+        "pairs": 25,
+        "median_ms": 0.009,
+        "interval_ms": [
+          -0.011,
+          0.014
+        ],
+        "wins": 11
+      },
+      "initOpen_ownership_ready": {
+        "pairs": 25,
+        "median_ms": -2.507,
+        "interval_ms": [
+          -4.764,
+          0.796
+        ],
+        "wins": 16
+      },
+      "initOpen_pack": {
+        "pairs": 25,
+        "median_ms": 0.188,
+        "interval_ms": [
+          -0.124,
+          0.39
+        ],
+        "wins": 8
+      },
+      "initOpen_ready": {
+        "pairs": 25,
+        "median_ms": -2.53,
+        "interval_ms": [
+          -4.889,
+          0.917
+        ],
+        "wins": 16
+      },
+      "initOpen_worker_check": {
+        "pairs": 25,
+        "median_ms": -0.434,
+        "interval_ms": [
+          -1.31,
+          0.958
+        ],
+        "wins": 13
+      },
+      "initOpen_worker_keys": {
+        "pairs": 25,
+        "median_ms": -0.01,
+        "interval_ms": [
+          -0.038,
+          0.028
+        ],
+        "wins": 15
+      },
+      "join": {
+        "pairs": 25,
+        "median_ms": 3.746,
+        "interval_ms": [
+          2.213,
+          6.777
+        ],
+        "wins": 5
+      },
+      "prefix": {
+        "pairs": 25,
+        "median_ms": 2.054,
+        "interval_ms": [
+          0.846,
+          3.449
+        ],
+        "wins": 4
+      },
+      "through_complete": {
+        "pairs": 25,
+        "median_ms": 6.727,
+        "interval_ms": [
+          5.861,
+          7.948
+        ],
+        "wins": 2
+      },
+      "wall": {
+        "pairs": 25,
+        "median_ms": 16.001,
+        "interval_ms": [
+          -10.745,
+          35.195
+        ],
+        "wins": 10
+      }
+    }
+  }
+}
