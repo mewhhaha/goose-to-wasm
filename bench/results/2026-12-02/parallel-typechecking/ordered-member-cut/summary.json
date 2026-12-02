@@ -1,0 +1,1366 @@
+{
+  "ordered-member-cut-headers": {
+    "fork_ms": 1.854,
+    "mode": 4,
+    "total_ms": 48.041,
+    "added_diagnostics": 0,
+    "added_warnings": 0,
+    "status": 0,
+    "signal": 0,
+    "reap_wait_ms": 0.015,
+    "holes": [],
+    "bodies": {
+      "validateMemberRequirements": {
+        "ordered_ms": 44.023,
+        "ordered_growth": [
+          837,
+          322,
+          0
+        ]
+      },
+      "annotationBody": {
+        "ordered_ms": 14.821,
+        "ordered_growth": [
+          379,
+          139,
+          0
+        ]
+      },
+      "effectHeaders": {
+        "ordered_ms": 15.694,
+        "ordered_growth": [
+          394,
+          144,
+          0
+        ]
+      },
+      "inferScheduledGlobal": {
+        "ordered_ms": 1.936,
+        "ordered_growth": [
+          38,
+          13,
+          0
+        ],
+        "worker_ms": 45.272,
+        "ready_before_demand_ms": -29.163,
+        "worker_growth": [
+          837,
+          322,
+          0
+        ],
+        "same_ordered_raw_keys": false,
+        "same_ordered_declaration_keys": false
+      },
+      "lambdaExpression": {
+        "ordered_ms": 4.111,
+        "ordered_growth": [
+          67,
+          9,
+          0
+        ],
+        "worker_ms": 4.222,
+        "ready_before_demand_ms": -2.559,
+        "worker_growth": [
+          71,
+          9,
+          0
+        ],
+        "same_ordered_raw_keys": true,
+        "same_ordered_declaration_keys": true
+      },
+      "providerBlock": {
+        "ordered_ms": 2.393,
+        "ordered_growth": [
+          43,
+          24,
+          0
+        ],
+        "worker_ms": 2.89,
+        "ready_before_demand_ms": -2.021,
+        "worker_growth": [
+          43,
+          24,
+          0
+        ],
+        "same_ordered_raw_keys": true,
+        "same_ordered_declaration_keys": true
+      }
+    }
+  },
+  "ordered-member-cut-infer": {
+    "fork_ms": 1.81,
+    "mode": 5,
+    "total_ms": 24.124,
+    "added_diagnostics": 0,
+    "added_warnings": 0,
+    "status": 0,
+    "signal": 0,
+    "reap_wait_ms": 0.012,
+    "holes": [],
+    "bodies": {
+      "validateMemberRequirements": {
+        "ordered_ms": 43.012,
+        "ordered_growth": [
+          837,
+          322,
+          0
+        ]
+      },
+      "annotationBody": {
+        "ordered_ms": 13.521,
+        "ordered_growth": [
+          379,
+          139,
+          0
+        ]
+      },
+      "effectHeaders": {
+        "ordered_ms": 14.349,
+        "ordered_growth": [
+          394,
+          144,
+          0
+        ]
+      },
+      "inferScheduledGlobal": {
+        "ordered_ms": 1.662,
+        "ordered_growth": [
+          38,
+          13,
+          0
+        ]
+      },
+      "lambdaExpression": {
+        "ordered_ms": 3.841,
+        "ordered_growth": [
+          67,
+          9,
+          0
+        ],
+        "worker_ms": 14.723,
+        "ready_before_demand_ms": 0.488,
+        "worker_growth": [
+          138,
+          33,
+          0
+        ],
+        "same_ordered_raw_keys": false,
+        "same_ordered_declaration_keys": false
+      },
+      "providerBlock": {
+        "ordered_ms": 2.466,
+        "ordered_growth": [
+          43,
+          24,
+          0
+        ],
+        "worker_ms": 7.269,
+        "ready_before_demand_ms": 1.986,
+        "worker_growth": [
+          150,
+          86,
+          0
+        ],
+        "same_ordered_raw_keys": false,
+        "same_ordered_declaration_keys": false
+      }
+    }
+  },
+  "ordered-member-cut-timing": {
+    "return-headers": {
+      "rounds": [
+        {
+          "fork_ms": 1.806,
+          "mode": 4,
+          "total_ms": 46.176,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.012,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 42.954,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 14.883,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 15.381,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.993,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ],
+              "worker_ms": 44.317,
+              "ready_before_demand_ms": -28.905,
+              "worker_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 3.841,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 4.344,
+              "ready_before_demand_ms": -3.436,
+              "worker_growth": [
+                71,
+                9,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.582,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 2.344,
+              "ready_before_demand_ms": -2.599,
+              "worker_growth": [
+                43,
+                24,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -13.92,
+          "compile_ready_ms": 56.666,
+          "compile_lead_delta_ms": 12.507,
+          "pure_check_delta_ms": 17.355,
+          "extra_mirror_pages": 512,
+          "mirror_stage_delta_ms": -0.104
+        },
+        {
+          "fork_ms": 1.685,
+          "mode": 4,
+          "total_ms": 44.388,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.02,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 41.4,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 13.614,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.125,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.767,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ],
+              "worker_ms": 42.645,
+              "ready_before_demand_ms": -27.702,
+              "worker_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.218,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 4.05,
+              "ready_before_demand_ms": -4.485,
+              "worker_growth": [
+                71,
+                9,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.603,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 2.551,
+              "ready_before_demand_ms": -2.535,
+              "worker_growth": [
+                43,
+                24,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -113.922,
+          "compile_ready_ms": 43.979,
+          "compile_lead_delta_ms": -5.469,
+          "pure_check_delta_ms": -6.858,
+          "extra_mirror_pages": -512,
+          "mirror_stage_delta_ms": -0.251
+        },
+        {
+          "fork_ms": 1.689,
+          "mode": 4,
+          "total_ms": 45.792,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.013,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 42.626,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 13.775,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.282,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.967,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ],
+              "worker_ms": 44.028,
+              "ready_before_demand_ms": -29.033,
+              "worker_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.407,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 4.015,
+              "ready_before_demand_ms": -4.347,
+              "worker_growth": [
+                71,
+                9,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.762,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 2.861,
+              "ready_before_demand_ms": -2.761,
+              "worker_growth": [
+                43,
+                24,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -19.946,
+          "compile_ready_ms": 43.811,
+          "compile_lead_delta_ms": -3.759,
+          "pure_check_delta_ms": -3.093,
+          "extra_mirror_pages": 0,
+          "mirror_stage_delta_ms": 0.268
+        },
+        {
+          "fork_ms": 1.623,
+          "mode": 4,
+          "total_ms": 46.427,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.013,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 42.55,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 13.762,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.28,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.87,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ],
+              "worker_ms": 44.661,
+              "ready_before_demand_ms": -29.373,
+              "worker_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.292,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 4.127,
+              "ready_before_demand_ms": -6.146,
+              "worker_growth": [
+                71,
+                9,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.564,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 2.336,
+              "ready_before_demand_ms": -3.247,
+              "worker_growth": [
+                43,
+                24,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -31.779,
+          "compile_ready_ms": 45.75,
+          "compile_lead_delta_ms": -2.835,
+          "pure_check_delta_ms": 5.012,
+          "extra_mirror_pages": 0,
+          "mirror_stage_delta_ms": -0.738
+        },
+        {
+          "fork_ms": 1.67,
+          "mode": 4,
+          "total_ms": 43.726,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.017,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 40.725,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 13.326,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 13.822,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.821,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ],
+              "worker_ms": 41.991,
+              "ready_before_demand_ms": -27.403,
+              "worker_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 3.983,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 4.043,
+              "ready_before_demand_ms": -4.1,
+              "worker_growth": [
+                71,
+                9,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.43,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 2.386,
+              "ready_before_demand_ms": -2.382,
+              "worker_growth": [
+                43,
+                24,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -24.494,
+          "compile_ready_ms": 47.647,
+          "compile_lead_delta_ms": -2.976,
+          "pure_check_delta_ms": 0.687,
+          "extra_mirror_pages": 0,
+          "mirror_stage_delta_ms": 0.157
+        },
+        {
+          "fork_ms": 1.67,
+          "mode": 4,
+          "total_ms": 43.718,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.015,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 40.47,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 14.098,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.66,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.767,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ],
+              "worker_ms": 41.987,
+              "ready_before_demand_ms": -26.866,
+              "worker_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.428,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 4.275,
+              "ready_before_demand_ms": -4.353,
+              "worker_growth": [
+                71,
+                9,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.427,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 2.552,
+              "ready_before_demand_ms": -2.396,
+              "worker_growth": [
+                43,
+                24,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": 48.666,
+          "compile_ready_ms": 44.172,
+          "compile_lead_delta_ms": -5.603,
+          "pure_check_delta_ms": 3.258,
+          "extra_mirror_pages": 0,
+          "mirror_stage_delta_ms": 0.324
+        },
+        {
+          "fork_ms": 1.758,
+          "mode": 4,
+          "total_ms": 46.201,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.012,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 43.044,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 14.629,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 15.133,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.985,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ],
+              "worker_ms": 44.373,
+              "ready_before_demand_ms": -28.619,
+              "worker_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.058,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 4.042,
+              "ready_before_demand_ms": -4.002,
+              "worker_growth": [
+                71,
+                9,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.454,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 2.447,
+              "ready_before_demand_ms": -2.423,
+              "worker_growth": [
+                43,
+                24,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": 4.153,
+          "compile_ready_ms": 54.36,
+          "compile_lead_delta_ms": 8.388,
+          "pure_check_delta_ms": 1.079,
+          "extra_mirror_pages": 0,
+          "mirror_stage_delta_ms": -0.207
+        }
+      ],
+      "median_wall_delta_ms": -19.946,
+      "median_fork_ms": 1.685
+    },
+    "return-infer": {
+      "rounds": [
+        {
+          "fork_ms": 2.09,
+          "mode": 5,
+          "total_ms": 28.319,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.009,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 45.111,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 14.107,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.631,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.95,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 3.862,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 14.218,
+              "ready_before_demand_ms": 1.682,
+              "worker_growth": [
+                138,
+                33,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.685,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 11.932,
+              "ready_before_demand_ms": -1.658,
+              "worker_growth": [
+                150,
+                86,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": 13.789,
+          "compile_ready_ms": 45.263,
+          "compile_lead_delta_ms": 1.104,
+          "pure_check_delta_ms": 2.956,
+          "extra_mirror_pages": 512,
+          "mirror_stage_delta_ms": 0.111
+        },
+        {
+          "fork_ms": 1.823,
+          "mode": 5,
+          "total_ms": 22.948,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.016,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 43.584,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 13.996,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.552,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.653,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.963,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 13.421,
+              "ready_before_demand_ms": 1.166,
+              "worker_growth": [
+                138,
+                33,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.414,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 7.629,
+              "ready_before_demand_ms": 3.563,
+              "worker_growth": [
+                150,
+                86,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -97.255,
+          "compile_ready_ms": 46.458,
+          "compile_lead_delta_ms": -2.99,
+          "pure_check_delta_ms": -1.394,
+          "extra_mirror_pages": -512,
+          "mirror_stage_delta_ms": -0.217
+        },
+        {
+          "fork_ms": 2.06,
+          "mode": 5,
+          "total_ms": 24.206,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.017,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 50.58,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 14.983,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 15.525,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.819,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.521,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 13.796,
+              "ready_before_demand_ms": 4.654,
+              "worker_growth": [
+                138,
+                33,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.577,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 8.239,
+              "ready_before_demand_ms": 5.886,
+              "worker_growth": [
+                150,
+                86,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": 105.206,
+          "compile_ready_ms": 47.328,
+          "compile_lead_delta_ms": -0.241,
+          "pure_check_delta_ms": 19.597,
+          "extra_mirror_pages": -512,
+          "mirror_stage_delta_ms": -0.219
+        },
+        {
+          "fork_ms": 1.995,
+          "mode": 5,
+          "total_ms": 23.663,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.013,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 44.988,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 15.079,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 15.589,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.675,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 3.916,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 13.715,
+              "ready_before_demand_ms": 1.948,
+              "worker_growth": [
+                138,
+                33,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.694,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 7.875,
+              "ready_before_demand_ms": 3.359,
+              "worker_growth": [
+                150,
+                86,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -51.392,
+          "compile_ready_ms": 52.332,
+          "compile_lead_delta_ms": 3.747,
+          "pure_check_delta_ms": 1.95,
+          "extra_mirror_pages": -512,
+          "mirror_stage_delta_ms": -1.004
+        },
+        {
+          "fork_ms": 2.665,
+          "mode": 5,
+          "total_ms": 24.044,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.013,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 43.956,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 13.557,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.069,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.645,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.009,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 13.28,
+              "ready_before_demand_ms": 1.696,
+              "worker_growth": [
+                138,
+                33,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.663,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 8.015,
+              "ready_before_demand_ms": 2.594,
+              "worker_growth": [
+                150,
+                86,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": -24.583,
+          "compile_ready_ms": 56.945,
+          "compile_lead_delta_ms": 6.322,
+          "pure_check_delta_ms": 4.089,
+          "extra_mirror_pages": -512,
+          "mirror_stage_delta_ms": -0.171
+        },
+        {
+          "fork_ms": 1.788,
+          "mode": 5,
+          "total_ms": 23.972,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.02,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 48.467,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 13.638,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.16,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.69,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 4.42,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 13.916,
+              "ready_before_demand_ms": 5.251,
+              "worker_growth": [
+                138,
+                33,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.495,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 8.192,
+              "ready_before_demand_ms": 7.055,
+              "worker_growth": [
+                150,
+                86,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": 40.132,
+          "compile_ready_ms": 55.774,
+          "compile_lead_delta_ms": 5.999,
+          "pure_check_delta_ms": 16.281,
+          "extra_mirror_pages": -512,
+          "mirror_stage_delta_ms": 0.332
+        },
+        {
+          "fork_ms": 2.697,
+          "mode": 5,
+          "total_ms": 25.453,
+          "added_diagnostics": 0,
+          "added_warnings": 0,
+          "status": 0,
+          "signal": 0,
+          "reap_wait_ms": 0.012,
+          "holes": [],
+          "bodies": {
+            "validateMemberRequirements": {
+              "ordered_ms": 47.683,
+              "ordered_growth": [
+                837,
+                322,
+                0
+              ]
+            },
+            "annotationBody": {
+              "ordered_ms": 14.307,
+              "ordered_growth": [
+                379,
+                139,
+                0
+              ]
+            },
+            "effectHeaders": {
+              "ordered_ms": 14.829,
+              "ordered_growth": [
+                394,
+                144,
+                0
+              ]
+            },
+            "inferScheduledGlobal": {
+              "ordered_ms": 1.823,
+              "ordered_growth": [
+                38,
+                13,
+                0
+              ]
+            },
+            "lambdaExpression": {
+              "ordered_ms": 3.956,
+              "ordered_growth": [
+                67,
+                9,
+                0
+              ],
+              "worker_ms": 14.66,
+              "ready_before_demand_ms": 2.413,
+              "worker_growth": [
+                138,
+                33,
+                0
+              ]
+            },
+            "providerBlock": {
+              "ordered_ms": 2.565,
+              "ordered_growth": [
+                43,
+                24,
+                0
+              ],
+              "worker_ms": 7.251,
+              "ready_before_demand_ms": 3.771,
+              "worker_growth": [
+                150,
+                86,
+                0
+              ]
+            }
+          },
+          "wall_delta_ms": 61.34,
+          "compile_ready_ms": 50.552,
+          "compile_lead_delta_ms": 4.58,
+          "pure_check_delta_ms": 23.358,
+          "extra_mirror_pages": 0,
+          "mirror_stage_delta_ms": -0.034
+        }
+      ],
+      "median_wall_delta_ms": 13.789,
+      "median_fork_ms": 2.06
+    }
+  }
+}
