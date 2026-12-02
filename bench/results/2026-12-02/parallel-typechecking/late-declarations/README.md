@@ -6,6 +6,9 @@ without reopening their partially typed bodies. Ordered state, checked
 IR, emitted Wasm and warnings match at one, four, and eight jobs. The
 prepared build is 23.72 ms slower at the paired cold median.
 
+The [combined schedule](../combined-compile/README.md) installs
+`compile` ahead of these two checkpoints in the same build.
+
 ## Forward the missing declaration records
 
 The [earlier cut](../validate-bodies-cut/README.md) traced both false
