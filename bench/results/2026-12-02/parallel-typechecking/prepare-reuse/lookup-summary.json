@@ -1,0 +1,62 @@
+{
+  "reuse-lookup-short": [
+    {
+      "token": 774401,
+      "producer": 1246593,
+      "receiver": 1329993,
+      "reason": 2,
+      "ready_lead_ms": 38.845561
+    },
+    {
+      "token": 774568,
+      "producer": 1247430,
+      "receiver": 1330209,
+      "reason": 5,
+      "ready_lead_ms": 39.476128
+    },
+    {
+      "token": 773093,
+      "producer": 1249958,
+      "receiver": 1331221,
+      "reason": 5,
+      "ready_lead_ms": 40.215033
+    },
+    {
+      "token": 773411,
+      "producer": 1250538,
+      "receiver": 1331801,
+      "reason": 5,
+      "ready_lead_ms": 40.462132
+    }
+  ],
+  "reuse-lookup-all": [
+    {
+      "token": 774401,
+      "producer": 1246593,
+      "receiver": 1329993,
+      "reason": 2,
+      "ready_lead_ms": 38.277885
+    },
+    {
+      "token": 774568,
+      "producer": 1247430,
+      "receiver": 1330209,
+      "reason": 5,
+      "ready_lead_ms": 38.873671
+    },
+    {
+      "token": 773093,
+      "producer": 1249958,
+      "receiver": 1331221,
+      "reason": 5,
+      "ready_lead_ms": 39.561937
+    },
+    {
+      "token": 773411,
+      "producer": 1250538,
+      "receiver": 1331801,
+      "reason": 5,
+      "ready_lead_ms": 39.778986
+    }
+  ]
+}

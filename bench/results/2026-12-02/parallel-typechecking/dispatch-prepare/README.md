@@ -98,6 +98,9 @@ saving would leave the current packet late, so the new boundary would
 need to cut repeated work on a wider part of the closure. The cost of
 resuming without copying a whole packet remains unmeasured.
 [Earlier replay](../../../2026-12-01/parallel-typechecking/ordered-body-replay/README.md).
+The [receipt follow-up](../prepare-reuse/README.md) measures ready
+repeated work at the early cut and tests several bodies after the
+root-seeding boundary.
 
 ## Reproduce
 
