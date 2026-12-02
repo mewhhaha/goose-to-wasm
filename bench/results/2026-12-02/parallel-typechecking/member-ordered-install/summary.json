@@ -1,0 +1,3307 @@
+{
+  "member-diff-1-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 3403.898863,
+          "member_ms": 8.83701
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "member_installed": false,
+        "wall_ms": 3403.898863,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "member_ms": 8.83701,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-diff-1-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1798.444744,
+          "member_ms": 9.932084
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1798.444744,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "member_ms": 9.932084,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-diff-4-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 3288.762667,
+          "member_ms": 8.994219
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "ir",
+        "member_installed": false,
+        "wall_ms": 3288.762667,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "member_ms": 8.994219,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-diff-4-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1779.085413,
+          "member_ms": 11.331256
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1779.085413,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "member_ms": 11.331256,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-diff-8-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 3298.00867,
+          "member_ms": 9.698925
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "ir",
+        "member_installed": false,
+        "wall_ms": 3298.00867,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "member_ms": 9.698925,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-diff-8-wasm-repeat": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1635.247973,
+          "member_ms": 8.867919
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1635.247973,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "member_ms": 8.867919,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-diff-8-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1628.823494,
+          "member_ms": 8.76555
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1628.823494,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "member_ms": 8.76555,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-8-wasm-packed": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 2028.542656,
+          "member_ms": 2.628165,
+          "install-publish_ms": 0.496787,
+          "install-ready_ms": 1.70928,
+          "install-apply_ms": 0.789255,
+          "installed_ms": 2.612875
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 2028.542656,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.496787,
+        "install-ready_ms": 1.70928,
+        "install-apply_ms": 0.789255,
+        "installed_ms": 2.612875,
+        "member_ms": 2.628165,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-8-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 2017.761948,
+          "member_ms": 2.705995,
+          "install-publish_ms": 1.039284,
+          "install-ready_ms": 2.020008,
+          "install-apply_ms": 0.527698,
+          "installed_ms": 2.697095
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 2017.761948,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.039284,
+        "install-ready_ms": 2.020008,
+        "install-apply_ms": 0.527698,
+        "installed_ms": 2.697095,
+        "member_ms": 2.705995,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-cold": {
+    "arms": {
+      "ordinary": {
+        "rounds": 13,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1742.527236
+        },
+        "paired": {
+          "install": {
+            "wall_ms": {
+              "median_ms": -60.53687500000001,
+              "faster": 10,
+              "interval_ms": [
+                -92.81265800000006,
+                -2.673625000000129
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": -63.15459900000019,
+              "faster": 10,
+              "interval_ms": [
+                -110.69002699999987,
+                -3.2970319999999447
+              ]
+            }
+          }
+        }
+      },
+      "install": {
+        "rounds": 13,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1810.329659
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 60.53687500000001,
+              "faster": 3,
+              "interval_ms": [
+                2.673625000000129,
+                92.81265800000006
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": 3.664839999999913,
+              "faster": 6,
+              "interval_ms": [
+                -128.42386599999986,
+                50.022594000000026
+              ]
+            }
+          }
+        }
+      },
+      "member-observe": {
+        "rounds": 13,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1845.001764,
+          "member_ms": 1.863529,
+          "install-publish_ms": 0.406108
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 63.15459900000019,
+              "faster": 3,
+              "interval_ms": [
+                3.2970319999999447,
+                110.69002699999987
+              ]
+            }
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -3.664839999999913,
+              "faster": 7,
+              "interval_ms": [
+                -50.022594000000026,
+                128.42386599999986
+              ]
+            }
+          }
+        }
+      },
+      "member-fused": {
+        "rounds": 13,
+        "installed": 13,
+        "medians": {
+          "wall_ms": 1827.067648,
+          "member_ms": 2.282137,
+          "install-publish_ms": 0.422248,
+          "install-ready_ms": 1.693311,
+          "install-apply_ms": 0.573746,
+          "installed_ms": 2.276347
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 45.799807999999985,
+              "faster": 2,
+              "interval_ms": [
+                23.182477999999946,
+                89.69463699999983
+              ]
+            }
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 12.982265999999981,
+              "faster": 6,
+              "interval_ms": [
+                -30.066017999999985,
+                75.27217900000005
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": -8.63957100000016,
+              "faster": 7,
+              "interval_ms": [
+                -18.924601000000166,
+                10.919977000000017
+              ]
+            },
+            "member_ms": {
+              "median_ms": 0.5827060000000002,
+              "faster": 3,
+              "interval_ms": [
+                0.012819999999999832,
+                0.680426
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": -0.0014199999999999768,
+              "faster": 8,
+              "interval_ms": [
+                -0.009450000000000014,
+                0.02062999999999998
+              ]
+            }
+          }
+        }
+      }
+    },
+    "runs": [
+      {
+        "arm": "ordinary",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1874.142007,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1934.678882,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1845.001764,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00032,
+        "install-publish_ms": 0.419178,
+        "member_ms": 2.071828,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1836.362193,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.424737,
+        "install-ready_ms": 1.438561,
+        "install-apply_ms": 0.525337,
+        "installed_ms": 1.974448,
+        "member_ms": 1.987128,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "install",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1888.096527,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1884.431687,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00034,
+        "install-publish_ms": 0.394378,
+        "member_ms": 1.85363,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1907.979343,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.448857,
+        "install-ready_ms": 1.875329,
+        "install-apply_ms": 0.641447,
+        "installed_ms": 2.526606,
+        "member_ms": 2.532426,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1723.05134,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1765.712796,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00032,
+        "member_ms": 1.699431,
+        "install-publish_ms": 0.383158,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1776.632773,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.371948,
+        "install-ready_ms": 1.693311,
+        "install-apply_ms": 0.573746,
+        "installed_ms": 2.276347,
+        "member_ms": 2.282137,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1726.868197,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1798.423539,
+        "backedges": []
+      },
+      {
+        "arm": "member-fused",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1790.925901,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.374448,
+        "install-ready_ms": 1.354562,
+        "install-apply_ms": 0.565417,
+        "installed_ms": 1.932219,
+        "member_ms": 1.939019,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1717.517001,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1810.329659,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1760.307065,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00047,
+        "member_ms": 1.785529,
+        "install-publish_ms": 0.513587,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1742.527236,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1745.200861,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1727.962459,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00036,
+        "install-publish_ms": 0.382458,
+        "member_ms": 1.75435,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1788.327044,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.373008,
+        "install-ready_ms": 1.258923,
+        "install-apply_ms": 0.491197,
+        "installed_ms": 1.75926,
+        "member_ms": 1.76717,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "install",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1752.975935,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1900.036385,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00026,
+        "install-publish_ms": 0.447197,
+        "member_ms": 2.009039,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1882.317815,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.442138,
+        "install-ready_ms": 0.907855,
+        "install-apply_ms": 0.575937,
+        "installed_ms": 1.492482,
+        "member_ms": 1.500742,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 2005.297922,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1938.871862,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00033,
+        "install-publish_ms": 0.445947,
+        "member_ms": 1.924759,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1945.087746,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.966375,
+        "install-ready_ms": 1.888669,
+        "install-apply_ms": 0.696906,
+        "installed_ms": 2.598505,
+        "member_ms": 2.605185,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1935.57483,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1810.447996,
+        "backedges": []
+      },
+      {
+        "arm": "member-fused",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1848.264349,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.379128,
+        "install-ready_ms": 1.214083,
+        "install-apply_ms": 0.530427,
+        "installed_ms": 1.75398,
+        "member_ms": 1.76018,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1743.523207,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1772.99217,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1865.080772,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00026,
+        "install-publish_ms": 0.380548,
+        "member_ms": 1.863529,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1910.652391,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1806.291968,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1999.718371,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00039,
+        "install-publish_ms": 0.422298,
+        "member_ms": 2.127278,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1955.530223,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.422248,
+        "install-ready_ms": 2.015048,
+        "install-apply_ms": 0.842375,
+        "installed_ms": 2.868213,
+        "member_ms": 2.877183,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "install",
+        "round": 9,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1857.133666,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 9,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1986.182838,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00036,
+        "install-publish_ms": 0.528037,
+        "member_ms": 1.819689,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 9,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1827.067648,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.406648,
+        "install-ready_ms": 2.598745,
+        "install-apply_ms": 0.553237,
+        "installed_ms": 3.161002,
+        "member_ms": 3.166812,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 9,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1803.88517,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 10,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1840.992358,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00032,
+        "install-publish_ms": 0.406108,
+        "member_ms": 1.78407,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 10,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1819.996968,
+        "backedges": [
+          299363
+        ],
+        "install-ready_ms": 1.235883,
+        "install-publish_ms": 0.426738,
+        "install-apply_ms": 0.580597,
+        "installed_ms": 1.82546,
+        "member_ms": 1.83273,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 10,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1730.302331,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 10,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1909.829593,
+        "backedges": []
+      },
+      {
+        "arm": "member-fused",
+        "round": 11,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1723.954137,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.493157,
+        "install-ready_ms": 2.070268,
+        "install-apply_ms": 0.727756,
+        "installed_ms": 2.807234,
+        "member_ms": 2.813844,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 11,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1679.724139,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 11,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1826.957416,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 11,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1742.878738,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00035,
+        "install-publish_ms": 0.383408,
+        "member_ms": 2.058598,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 12,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1619.989001,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 12,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1704.571656,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 12,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1709.14059,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00033,
+        "install-publish_ms": 0.381188,
+        "member_ms": 2.131207,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 12,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1717.553922,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.374848,
+        "install-ready_ms": 2.200438,
+        "install-apply_ms": 0.562556,
+        "installed_ms": 2.772444,
+        "member_ms": 2.779874,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-fused-proof-1-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 3790.684085,
+          "member_ms": 2.167998,
+          "install-publish_ms": 0.383438,
+          "install-ready_ms": 1.610101,
+          "install-apply_ms": 0.540637,
+          "installed_ms": 2.160988
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "member_installed": true,
+        "wall_ms": 3790.684085,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.383438,
+        "install-ready_ms": 1.610101,
+        "install-apply_ms": 0.540637,
+        "installed_ms": 2.160988,
+        "member_ms": 2.167998,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-fused-proof-1-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 2196.038436,
+          "member_ms": 2.300007,
+          "install-publish_ms": 0.395218,
+          "install-ready_ms": 1.75124,
+          "install-apply_ms": 0.531997,
+          "installed_ms": 2.292487
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 2196.038436,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.395218,
+        "install-ready_ms": 1.75124,
+        "install-apply_ms": 0.531997,
+        "installed_ms": 2.292487,
+        "member_ms": 2.300007,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-fused-proof-4-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 4648.309396,
+          "member_ms": 1.946299,
+          "install-publish_ms": 1.488262,
+          "install-ready_ms": 0.684906,
+          "install-apply_ms": 0.673706,
+          "installed_ms": 1.933459
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "ir",
+        "member_installed": true,
+        "wall_ms": 4648.309396,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.488262,
+        "install-ready_ms": 0.684906,
+        "install-apply_ms": 0.673706,
+        "installed_ms": 1.933459,
+        "member_ms": 1.946299,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-fused-proof-4-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 4576.532368,
+          "member_ms": 1.867249,
+          "install-publish_ms": 1.413932,
+          "install-ready_ms": 0.936235,
+          "install-apply_ms": 0.872265,
+          "installed_ms": 1.85761
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 4576.532368,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.413932,
+        "install-ready_ms": 0.936235,
+        "install-apply_ms": 0.872265,
+        "installed_ms": 1.85761,
+        "member_ms": 1.867249,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-fused-proof-8-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 9170.917996,
+          "member_ms": 7.705016,
+          "install-publish_ms": 0.718456,
+          "install-ready_ms": 6.150485,
+          "install-apply_ms": 1.027384,
+          "installed_ms": 7.694446
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "ir",
+        "member_installed": true,
+        "wall_ms": 9170.917996,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.718456,
+        "install-ready_ms": 6.150485,
+        "install-apply_ms": 1.027384,
+        "installed_ms": 7.694446,
+        "member_ms": 7.705016,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-fused-proof-8-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 4192.835368,
+          "member_ms": 6.212235,
+          "install-publish_ms": 0.581516,
+          "install-ready_ms": 5.053501,
+          "install-apply_ms": 0.765336,
+          "installed_ms": 6.201435
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 4192.835368,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.581516,
+        "install-ready_ms": 5.053501,
+        "install-apply_ms": 0.765336,
+        "installed_ms": 6.201435,
+        "member_ms": 6.212235,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-phase": {
+    "arms": {
+      "ordinary": {
+        "rounds": 7,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1736.512082,
+          "pure_check_ms": 290.351742,
+          "lifetime_ms": 1298.046296
+        },
+        "paired": {
+          "install": {
+            "wall_ms": {
+              "median_ms": -63.710466,
+              "faster": 5,
+              "interval_ms": [
+                -147.78137500000003,
+                22.220702999999958
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -31.200263000000007,
+              "faster": 7,
+              "interval_ms": [
+                -59.69649800000002,
+                -27.502963999999963
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 2.335356999999931,
+              "faster": 3,
+              "interval_ms": [
+                -106.1324239999999,
+                55.757461999999805
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": -50.575289999999995,
+              "faster": 7,
+              "interval_ms": [
+                -108.51150000000007,
+                -26.535669000000098
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -46.33498500000002,
+              "faster": 7,
+              "interval_ms": [
+                -65.52874500000001,
+                -35.458297000000016
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 7.548788000000059,
+              "faster": 2,
+              "interval_ms": [
+                -49.00162999999998,
+                23.77531399999998
+              ]
+            }
+          },
+          "member-raw": {
+            "wall_ms": {
+              "median_ms": -98.71495699999991,
+              "faster": 6,
+              "interval_ms": [
+                -106.17076399999996,
+                -12.208339999999907
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -40.74471799999998,
+              "faster": 7,
+              "interval_ms": [
+                -60.80138299999999,
+                -28.69233700000001
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -31.693029999999908,
+              "faster": 5,
+              "interval_ms": [
+                -48.174623999999994,
+                24.008133999999927
+              ]
+            }
+          },
+          "member-packed": {
+            "wall_ms": {
+              "median_ms": -71.76720100000011,
+              "faster": 6,
+              "interval_ms": [
+                -194.29218100000003,
+                -7.78200599999991
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -45.41677099999998,
+              "faster": 7,
+              "interval_ms": [
+                -67.37140600000004,
+                -37.802212999999995
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -12.638817000000017,
+              "faster": 5,
+              "interval_ms": [
+                -106.82050000000004,
+                37.37113699999986
+              ]
+            }
+          }
+        }
+      },
+      "install": {
+        "rounds": 7,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1791.373513,
+          "pure_check_ms": 326.079628,
+          "lifetime_ms": 1322.597792
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 63.710466,
+              "faster": 2,
+              "interval_ms": [
+                -22.220702999999958,
+                147.78137500000003
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 31.200263000000007,
+              "faster": 0,
+              "interval_ms": [
+                27.502963999999963,
+                59.69649800000002
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -2.335356999999931,
+              "faster": 4,
+              "interval_ms": [
+                -55.757461999999805,
+                106.1324239999999
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": -28.84072500000002,
+              "faster": 5,
+              "interval_ms": [
+                -43.01750500000003,
+                39.269874999999956
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -15.13472200000001,
+              "faster": 5,
+              "interval_ms": [
+                -21.684947000000022,
+                3.0517619999999965
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -9.873372999999901,
+              "faster": 4,
+              "interval_ms": [
+                -30.405516000000034,
+                57.13079399999992
+              ]
+            }
+          },
+          "member-raw": {
+            "wall_ms": {
+              "median_ms": -34.429042999999865,
+              "faster": 5,
+              "interval_ms": [
+                -38.37137899999993,
+                46.14891599999987
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -8.850809999999967,
+              "faster": 4,
+              "interval_ms": [
+                -13.936901000000034,
+                4.094987000000003
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -23.28370599999994,
+              "faster": 4,
+              "interval_ms": [
+                -31.749327999999878,
+                57.95779999999991
+              ]
+            }
+          },
+          "member-packed": {
+            "wall_ms": {
+              "median_ms": -30.002708999999868,
+              "faster": 5,
+              "interval_ms": [
+                -130.58171500000003,
+                70.34825899999987
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -17.91380700000002,
+              "faster": 6,
+              "interval_ms": [
+                -33.946845999999994,
+                -0.8254849999999578
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -18.386324999999943,
+              "faster": 4,
+              "interval_ms": [
+                -109.15585699999997,
+                93.49360699999988
+              ]
+            }
+          }
+        }
+      },
+      "member-observe": {
+        "rounds": 7,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1782.395795,
+          "pure_check_ms": 340.321837,
+          "lifetime_ms": 1293.297924,
+          "member_ms": 1.900119,
+          "install-publish_ms": 0.392458
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 50.575289999999995,
+              "faster": 0,
+              "interval_ms": [
+                26.535669000000098,
+                108.51150000000007
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 46.33498500000002,
+              "faster": 0,
+              "interval_ms": [
+                35.458297000000016,
+                65.52874500000001
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -7.548788000000059,
+              "faster": 5,
+              "interval_ms": [
+                -23.77531399999998,
+                49.00162999999998
+              ]
+            }
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 28.84072500000002,
+              "faster": 2,
+              "interval_ms": [
+                -39.269874999999956,
+                43.01750500000003
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 15.13472200000001,
+              "faster": 2,
+              "interval_ms": [
+                -3.0517619999999965,
+                21.684947000000022
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 9.873372999999901,
+              "faster": 3,
+              "interval_ms": [
+                -57.13079399999992,
+                30.405516000000034
+              ]
+            }
+          },
+          "member-raw": {
+            "wall_ms": {
+              "median_ms": 3.294322000000193,
+              "faster": 3,
+              "interval_ms": [
+                -45.821398000000045,
+                27.352982999999995
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 1.448870999999997,
+              "faster": 1,
+              "interval_ms": [
+                0.028169999999988704,
+                14.858085000000017
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -0.896874999999909,
+              "faster": 4,
+              "interval_ms": [
+                -37.08401799999979,
+                0.827005999999983
+              ]
+            },
+            "member_ms": {
+              "median_ms": -1.0601940000000003,
+              "faster": 7,
+              "interval_ms": [
+                -1.2559019999999999,
+                -0.7874160000000001
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": -0.712736,
+              "faster": 7,
+              "interval_ms": [
+                -0.962955,
+                -0.7033560000000001
+              ]
+            }
+          },
+          "member-packed": {
+            "wall_ms": {
+              "median_ms": -16.1629089999999,
+              "faster": 4,
+              "interval_ms": [
+                -110.515848,
+                31.078383999999915
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -4.643883000000017,
+              "faster": 5,
+              "interval_ms": [
+                -15.356431999999984,
+                8.288061999999968
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -10.915599000000157,
+              "faster": 4,
+              "interval_ms": [
+                -119.67348599999991,
+                34.37095399999998
+              ]
+            },
+            "member_ms": {
+              "median_ms": -0.253838,
+              "faster": 6,
+              "interval_ms": [
+                -0.528097,
+                -0.12905799999999967
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": -0.014859999999999984,
+              "faster": 5,
+              "interval_ms": [
+                -0.10274900000000003,
+                0.022679999999999978
+              ]
+            }
+          }
+        }
+      },
+      "member-raw": {
+        "rounds": 7,
+        "installed": 7,
+        "medians": {
+          "wall_ms": 1801.912301,
+          "pure_check_ms": 333.071127,
+          "lifetime_ms": 1312.99985,
+          "member_ms": 3.066242,
+          "install-publish_ms": 1.096724,
+          "install-ready_ms": 2.150768,
+          "install-apply_ms": 0.636556,
+          "installed_ms": 3.059362
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 98.71495699999991,
+              "faster": 1,
+              "interval_ms": [
+                12.208339999999907,
+                106.17076399999996
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 40.74471799999998,
+              "faster": 0,
+              "interval_ms": [
+                28.69233700000001,
+                60.80138299999999
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 31.693029999999908,
+              "faster": 2,
+              "interval_ms": [
+                -24.008133999999927,
+                48.174623999999994
+              ]
+            }
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 34.429042999999865,
+              "faster": 2,
+              "interval_ms": [
+                -46.14891599999987,
+                38.37137899999993
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 8.850809999999967,
+              "faster": 3,
+              "interval_ms": [
+                -4.094987000000003,
+                13.936901000000034
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 23.28370599999994,
+              "faster": 3,
+              "interval_ms": [
+                -57.95779999999991,
+                31.749327999999878
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": -3.294322000000193,
+              "faster": 4,
+              "interval_ms": [
+                -27.352982999999995,
+                45.821398000000045
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -1.448870999999997,
+              "faster": 6,
+              "interval_ms": [
+                -14.858085000000017,
+                -0.028169999999988704
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 0.896874999999909,
+              "faster": 3,
+              "interval_ms": [
+                -0.827005999999983,
+                37.08401799999979
+              ]
+            },
+            "member_ms": {
+              "median_ms": 1.0601940000000003,
+              "faster": 0,
+              "interval_ms": [
+                0.7874160000000001,
+                1.2559019999999999
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": 0.712736,
+              "faster": 0,
+              "interval_ms": [
+                0.7033560000000001,
+                0.962955
+              ]
+            }
+          },
+          "member-packed": {
+            "wall_ms": {
+              "median_ms": 0.5898660000000291,
+              "faster": 3,
+              "interval_ms": [
+                -95.57722400000011,
+                24.199343
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -6.570023000000049,
+              "faster": 7,
+              "interval_ms": [
+                -15.098702999999944,
+                -4.449134999999956
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 3.693059999999832,
+              "faster": 3,
+              "interval_ms": [
+                -82.58946800000012,
+                32.76432299999988
+              ]
+            },
+            "member_ms": {
+              "median_ms": 0.6879370000000002,
+              "faster": 1,
+              "interval_ms": [
+                0.3607870000000002,
+                1.024804
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": 0.6907949999999999,
+              "faster": 0,
+              "interval_ms": [
+                0.646406,
+                0.8240569999999999
+              ]
+            },
+            "install-ready_ms": {
+              "median_ms": 0.5339860000000001,
+              "faster": 1,
+              "interval_ms": [
+                0.26548000000000016,
+                0.883966
+              ]
+            },
+            "install-apply_ms": {
+              "median_ms": -0.0030799999999999716,
+              "faster": 4,
+              "interval_ms": [
+                -0.06803999999999999,
+                0.17431899999999995
+              ]
+            },
+            "installed_ms": {
+              "median_ms": 0.6894870000000002,
+              "faster": 1,
+              "interval_ms": [
+                0.36418700000000026,
+                1.024194
+              ]
+            }
+          }
+        }
+      },
+      "member-packed": {
+        "rounds": 7,
+        "installed": 7,
+        "medians": {
+          "wall_ms": 1808.279283,
+          "pure_check_ms": 343.33694,
+          "lifetime_ms": 1318.632354,
+          "member_ms": 2.343657,
+          "install-publish_ms": 0.403968,
+          "install-ready_ms": 1.416772,
+          "install-apply_ms": 0.578806,
+          "installed_ms": 2.329347
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 71.76720100000011,
+              "faster": 1,
+              "interval_ms": [
+                7.78200599999991,
+                194.29218100000003
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 45.41677099999998,
+              "faster": 0,
+              "interval_ms": [
+                37.802212999999995,
+                67.37140600000004
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 12.638817000000017,
+              "faster": 2,
+              "interval_ms": [
+                -37.37113699999986,
+                106.82050000000004
+              ]
+            }
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 30.002708999999868,
+              "faster": 2,
+              "interval_ms": [
+                -70.34825899999987,
+                130.58171500000003
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 17.91380700000002,
+              "faster": 1,
+              "interval_ms": [
+                0.8254849999999578,
+                33.946845999999994
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 18.386324999999943,
+              "faster": 3,
+              "interval_ms": [
+                -93.49360699999988,
+                109.15585699999997
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": 16.1629089999999,
+              "faster": 3,
+              "interval_ms": [
+                -31.078383999999915,
+                110.515848
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 4.643883000000017,
+              "faster": 2,
+              "interval_ms": [
+                -8.288061999999968,
+                15.356431999999984
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 10.915599000000157,
+              "faster": 3,
+              "interval_ms": [
+                -34.37095399999998,
+                119.67348599999991
+              ]
+            },
+            "member_ms": {
+              "median_ms": 0.253838,
+              "faster": 1,
+              "interval_ms": [
+                0.12905799999999967,
+                0.528097
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": 0.014859999999999984,
+              "faster": 2,
+              "interval_ms": [
+                -0.022679999999999978,
+                0.10274900000000003
+              ]
+            }
+          },
+          "member-raw": {
+            "wall_ms": {
+              "median_ms": -0.5898660000000291,
+              "faster": 4,
+              "interval_ms": [
+                -24.199343,
+                95.57722400000011
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 6.570023000000049,
+              "faster": 0,
+              "interval_ms": [
+                4.449134999999956,
+                15.098702999999944
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -3.693059999999832,
+              "faster": 4,
+              "interval_ms": [
+                -32.76432299999988,
+                82.58946800000012
+              ]
+            },
+            "member_ms": {
+              "median_ms": -0.6879370000000002,
+              "faster": 6,
+              "interval_ms": [
+                -1.024804,
+                -0.3607870000000002
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": -0.6907949999999999,
+              "faster": 7,
+              "interval_ms": [
+                -0.8240569999999999,
+                -0.646406
+              ]
+            },
+            "install-ready_ms": {
+              "median_ms": -0.5339860000000001,
+              "faster": 6,
+              "interval_ms": [
+                -0.883966,
+                -0.26548000000000016
+              ]
+            },
+            "install-apply_ms": {
+              "median_ms": 0.0030799999999999716,
+              "faster": 3,
+              "interval_ms": [
+                -0.17431899999999995,
+                0.06803999999999999
+              ]
+            },
+            "installed_ms": {
+              "median_ms": -0.6894870000000002,
+              "faster": 6,
+              "interval_ms": [
+                -1.024194,
+                -0.36418700000000026
+              ]
+            }
+          }
+        }
+      },
+      "member-fused": {
+        "rounds": 7,
+        "installed": 7,
+        "medians": {
+          "wall_ms": 1801.285311,
+          "pure_check_ms": 335.987081,
+          "lifetime_ms": 1318.435809,
+          "member_ms": 1.990528,
+          "install-publish_ms": 0.387908,
+          "install-ready_ms": 1.458752,
+          "install-apply_ms": 0.554786,
+          "installed_ms": 1.979158
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 75.96755699999994,
+              "faster": 0,
+              "interval_ms": [
+                53.028486999999814,
+                155.6313500000001
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 44.576415,
+              "faster": 0,
+              "interval_ms": [
+                37.42182700000001,
+                57.834149000000025
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 34.920671000000084,
+              "faster": 2,
+              "interval_ms": [
+                -10.26613099999986,
+                87.69538799999987
+              ]
+            }
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 41.40089400000011,
+              "faster": 1,
+              "interval_ms": [
+                7.849975000000086,
+                111.34491200000002
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 9.907452999999975,
+              "faster": 2,
+              "interval_ms": [
+                -15.692180000000008,
+                17.073451000000034
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 27.839760999999953,
+              "faster": 2,
+              "interval_ms": [
+                -18.437036000000035,
+                108.85072799999989
+              ]
+            }
+          },
+          "member-observe": {
+            "wall_ms": {
+              "median_ms": 29.502510999999913,
+              "faster": 1,
+              "interval_ms": [
+                2.453196999999818,
+                69.6792109999999
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -5.227269000000035,
+              "faster": 4,
+              "interval_ms": [
+                -12.640418000000011,
+                3.803527000000031
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 38.69375799999989,
+              "faster": 2,
+              "interval_ms": [
+                -2.7173429999998007,
+                78.44521199999986
+              ]
+            },
+            "member_ms": {
+              "median_ms": -0.05300899999999986,
+              "faster": 4,
+              "interval_ms": [
+                -0.1838989999999998,
+                0.21159800000000017
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": -0.004599999999999993,
+              "faster": 4,
+              "interval_ms": [
+                -0.02533000000000002,
+                0.032579000000000025
+              ]
+            }
+          },
+          "member-raw": {
+            "wall_ms": {
+              "median_ms": 17.948388000000023,
+              "faster": 2,
+              "interval_ms": [
+                -16.31888700000013,
+                72.97353300000009
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": 3.4124009999999885,
+              "faster": 3,
+              "interval_ms": [
+                -7.317176000000018,
+                12.415378999999973
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": 10.68963900000017,
+              "faster": 3,
+              "interval_ms": [
+                -12.320910999999796,
+                87.92639600000007
+              ]
+            },
+            "member_ms": {
+              "median_ms": -1.1132030000000002,
+              "faster": 6,
+              "interval_ms": [
+                -1.234813,
+                -0.682645
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": -0.730985,
+              "faster": 7,
+              "interval_ms": [
+                -0.905885,
+                -0.7151560000000001
+              ]
+            },
+            "install-ready_ms": {
+              "median_ms": -0.8697849999999998,
+              "faster": 6,
+              "interval_ms": [
+                -1.0463550000000001,
+                -0.49200599999999994
+              ]
+            },
+            "install-apply_ms": {
+              "median_ms": -0.06589900000000004,
+              "faster": 6,
+              "interval_ms": [
+                -0.08660900000000005,
+                -0.03405100000000005
+              ]
+            },
+            "installed_ms": {
+              "median_ms": -1.113803,
+              "faster": 6,
+              "interval_ms": [
+                -1.239573,
+                -0.678445
+              ]
+            }
+          },
+          "member-packed": {
+            "wall_ms": {
+              "median_ms": -13.709712000000081,
+              "faster": 4,
+              "interval_ms": [
+                -89.18082099999992,
+                78.19823399999996
+              ]
+            },
+            "pure_check_ms": {
+              "median_ms": -1.0367339999999672,
+              "faster": 5,
+              "interval_ms": [
+                -22.09932299999997,
+                0.7432370000000219
+              ]
+            },
+            "lifetime_ms": {
+              "median_ms": -8.627850999999964,
+              "faster": 4,
+              "interval_ms": [
+                -71.89982899999995,
+                75.05657099999985
+              ]
+            },
+            "member_ms": {
+              "median_ms": -0.32185799999999976,
+              "faster": 6,
+              "interval_ms": [
+                -0.5595059999999998,
+                -0.04223999999999983
+              ]
+            },
+            "install-publish_ms": {
+              "median_ms": -0.040190000000000003,
+              "faster": 5,
+              "interval_ms": [
+                -0.09746900000000003,
+                0.035939
+              ]
+            },
+            "install-ready_ms": {
+              "median_ms": -0.16238900000000012,
+              "faster": 4,
+              "interval_ms": [
+                -0.3428979999999999,
+                0.14774900000000013
+              ]
+            },
+            "install-apply_ms": {
+              "median_ms": -0.04732000000000003,
+              "faster": 4,
+              "interval_ms": [
+                -0.08968900000000002,
+                0.05535000000000001
+              ]
+            },
+            "installed_ms": {
+              "median_ms": -0.3142579999999997,
+              "faster": 6,
+              "interval_ms": [
+                -0.561806,
+                -0.04322999999999988
+              ]
+            }
+          }
+        }
+      }
+    },
+    "runs": [
+      {
+        "arm": "ordinary",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1700.279842,
+        "pure_check_ms": 289.355097,
+        "lifetime_ms": 1269.75539,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1848.061217,
+        "pure_check_ms": 318.63689,
+        "lifetime_ms": 1375.887814,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1808.791342,
+        "pure_check_ms": 340.321837,
+        "lifetime_ms": 1318.75702,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00035,
+        "install-publish_ms": 0.411448,
+        "member_ms": 2.376437,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-raw",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1801.912301,
+        "pure_check_ms": 332.573791,
+        "lifetime_ms": 1317.930014,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.570182,
+        "install-ready_ms": 2.729235,
+        "install-apply_ms": 0.636556,
+        "installed_ms": 3.50308,
+        "member_ms": 3.50926,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-packed",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1777.712958,
+        "pure_check_ms": 347.672494,
+        "lifetime_ms": 1282.394207,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.388768,
+        "install-ready_ms": 1.845269,
+        "install-apply_ms": 0.515307,
+        "installed_ms": 2.499495,
+        "member_ms": 2.505495,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1855.911192,
+        "pure_check_ms": 348.415731,
+        "lifetime_ms": 1357.450778,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.444027,
+        "install-ready_ms": 1.68288,
+        "install-apply_ms": 0.570657,
+        "installed_ms": 2.263507,
+        "member_ms": 2.274447,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "install",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1926.700867,
+        "pure_check_ms": 350.04824,
+        "lifetime_ms": 1428.763451,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1763.047751,
+        "pure_check_ms": 325.810039,
+        "lifetime_ms": 1293.297924,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00052,
+        "install-publish_ms": 0.381238,
+        "member_ms": 1.900119,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-raw",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1808.869149,
+        "pure_check_ms": 324.361168,
+        "lifetime_ms": 1329.739326,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.084594,
+        "install-ready_ms": 2.150768,
+        "install-apply_ms": 0.636926,
+        "installed_ms": 2.953923,
+        "member_ms": 2.960313,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-packed",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1808.279283,
+        "pure_check_ms": 328.810303,
+        "lifetime_ms": 1326.046266,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.466907,
+        "install-ready_ms": 1.623881,
+        "install-apply_ms": 0.640006,
+        "installed_ms": 2.422156,
+        "member_ms": 2.428216,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1792.550262,
+        "pure_check_ms": 327.773569,
+        "lifetime_ms": 1317.418415,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.369438,
+        "install-ready_ms": 1.280983,
+        "install-apply_ms": 0.550317,
+        "installed_ms": 1.84012,
+        "member_ms": 1.84711,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1736.512082,
+        "pure_check_ms": 290.351742,
+        "lifetime_ms": 1298.046296,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1779.950284,
+        "pure_check_ms": 351.625002,
+        "lifetime_ms": 1270.662152,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00041,
+        "install-publish_ms": 0.415278,
+        "member_ms": 2.083608,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-raw",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1794.888908,
+        "pure_check_ms": 336.766917,
+        "lifetime_ms": 1307.74617,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.170084,
+        "install-ready_ms": 2.328137,
+        "install-apply_ms": 0.588837,
+        "installed_ms": 3.072683,
+        "member_ms": 3.079993,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-packed",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1890.466132,
+        "pure_check_ms": 343.33694,
+        "lifetime_ms": 1390.335638,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.518027,
+        "install-ready_ms": 0.960084,
+        "install-apply_ms": 0.635356,
+        "installed_ms": 1.74835,
+        "member_ms": 1.75606,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1801.285311,
+        "pure_check_ms": 333.799683,
+        "lifetime_ms": 1318.435809,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.387908,
+        "install-ready_ms": 1.329923,
+        "install-apply_ms": 0.554786,
+        "installed_ms": 1.893459,
+        "member_ms": 1.899709,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1696.173951,
+        "pure_check_ms": 275.965534,
+        "lifetime_ms": 1283.515138,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1759.884417,
+        "pure_check_ms": 327.916107,
+        "lifetime_ms": 1281.179781,
+        "backedges": []
+      },
+      {
+        "arm": "member-raw",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1803.08337,
+        "pure_check_ms": 333.071127,
+        "lifetime_ms": 1312.99985,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.034734,
+        "install-ready_ms": 1.216133,
+        "install-apply_ms": 0.487977,
+        "installed_ms": 1.853319,
+        "member_ms": 1.859579,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-packed",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1763.650805,
+        "pure_check_ms": 337.74318,
+        "lifetime_ms": 1280.235527,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.388328,
+        "install-ready_ms": 1.314142,
+        "install-apply_ms": 0.556017,
+        "installed_ms": 2.022388,
+        "member_ms": 2.032768,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1749.941093,
+        "pure_check_ms": 336.902824,
+        "lifetime_ms": 1266.602585,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.424267,
+        "install-ready_ms": 1.461891,
+        "install-apply_ms": 0.508697,
+        "installed_ms": 1.979158,
+        "member_ms": 1.990528,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1696.912606,
+        "pure_check_ms": 292.326409,
+        "lifetime_ms": 1276.868716,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1718.647171,
+        "pure_check_ms": 319.829373,
+        "lifetime_ms": 1259.446555,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1747.487896,
+        "pure_check_ms": 333.099297,
+        "lifetime_ms": 1269.319928,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00039,
+        "install-publish_ms": 0.415948,
+        "member_ms": 1.77893,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-packed",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1750.616478,
+        "pure_check_ms": 326.905113,
+        "lifetime_ms": 1276.539976,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.390268,
+        "install-ready_ms": 1.400902,
+        "install-apply_ms": 0.492987,
+        "installed_ms": 2.035168,
+        "member_ms": 2.041438,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1772.9912,
+        "pure_check_ms": 335.987081,
+        "lifetime_ms": 1285.993412,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.379388,
+        "install-ready_ms": 0.880925,
+        "install-apply_ms": 0.582577,
+        "installed_ms": 1.473362,
+        "member_ms": 1.481932,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1742.834472,
+        "pure_check_ms": 294.879365,
+        "lifetime_ms": 1313.911113,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1720.613769,
+        "pure_check_ms": 326.079628,
+        "lifetime_ms": 1258.153651,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1782.395795,
+        "pure_check_ms": 341.21435,
+        "lifetime_ms": 1290.135799,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00025,
+        "install-publish_ms": 0.383988,
+        "member_ms": 1.81034,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-raw",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1755.042812,
+        "pure_check_ms": 323.571702,
+        "lifetime_ms": 1289.902979,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.096724,
+        "install-ready_ms": 2.197337,
+        "install-apply_ms": 0.667306,
+        "installed_ms": 3.059362,
+        "member_ms": 3.066242,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1908.320516,
+        "pure_check_ms": 326.666874,
+        "lifetime_ms": 1431.44852,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.363778,
+        "install-ready_ms": 1.458752,
+        "install-apply_ms": 0.546507,
+        "installed_ms": 2.015089,
+        "member_ms": 2.021799,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1832.352959,
+        "pure_check_ms": 310.963984,
+        "lifetime_ms": 1380.209593,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1791.373513,
+        "pure_check_ms": 314.819351,
+        "lifetime_ms": 1322.597792,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1834.391018,
+        "pure_check_ms": 333.409765,
+        "lifetime_ms": 1353.003308,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00028,
+        "install-publish_ms": 0.389108,
+        "member_ms": 1.917028,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-raw",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1792.467376,
+        "pure_check_ms": 333.98405,
+        "lifetime_ms": 1305.311401,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.094763,
+        "install-ready_ms": 1.950758,
+        "install-apply_ms": 0.594137,
+        "installed_ms": 2.693534,
+        "member_ms": 2.704444,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-packed",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1819.677621,
+        "pure_check_ms": 348.766197,
+        "lifetime_ms": 1318.632354,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.403968,
+        "install-ready_ms": 1.416772,
+        "install-apply_ms": 0.704746,
+        "installed_ms": 2.329347,
+        "member_ms": 2.343657,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "ordinary",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1753.656798,
+        "pure_check_ms": 285.731398,
+        "lifetime_ms": 1319.820337,
+        "backedges": []
+      },
+      {
+        "arm": "install",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1889.314443,
+        "pure_check_ms": 354.311905,
+        "lifetime_ms": 1381.894063,
+        "backedges": []
+      },
+      {
+        "arm": "member-observe",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1930.980144,
+        "pure_check_ms": 351.260143,
+        "lifetime_ms": 1404.280894,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00034,
+        "install-publish_ms": 0.392458,
+        "member_ms": 1.74357,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-raw",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1927.685822,
+        "pure_check_ms": 350.216918,
+        "lifetime_ms": 1405.177769,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 1.355413,
+        "install-ready_ms": 2.072919,
+        "install-apply_ms": 0.948234,
+        "installed_ms": 3.215822,
+        "member_ms": 3.223342,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-packed",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 2221.638902,
+        "pure_check_ms": 402.618789,
+        "lifetime_ms": 1640.069986,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.531356,
+        "install-ready_ms": 1.807439,
+        "install-apply_ms": 0.578806,
+        "installed_ms": 2.526335,
+        "member_ms": 2.535405,
+        "member_worker_reaped": true
+      },
+      {
+        "arm": "member-fused",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 2000.659355,
+        "pure_check_ms": 338.619725,
+        "lifetime_ms": 1493.104165,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.449528,
+        "install-ready_ms": 1.511361,
+        "install-apply_ms": 0.607256,
+        "installed_ms": 2.132517,
+        "member_ms": 2.140147,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-preimage-reject": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1959.4659,
+          "member_ms": 1.79805,
+          "install-publish_ms": 0.379868
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1959.4659,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "pre-scalar_ms": 0.0,
+        "install-publish_ms": 0.379868,
+        "member_ms": 1.79805,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-proof-1-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 3524.129713,
+          "member_ms": 2.487786,
+          "install-publish_ms": 0.351578,
+          "install-ready_ms": 1.77339,
+          "install-apply_ms": 0.627617,
+          "installed_ms": 2.479196
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "member_installed": true,
+        "wall_ms": 3524.129713,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.351578,
+        "install-ready_ms": 1.77339,
+        "install-apply_ms": 0.627617,
+        "installed_ms": 2.479196,
+        "member_ms": 2.487786,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-proof-1-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 1957.955791,
+          "member_ms": 1.984989,
+          "install-publish_ms": 0.362168,
+          "install-ready_ms": 0.780425,
+          "install-apply_ms": 1.080244,
+          "installed_ms": 1.973019
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1957.955791,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.362168,
+        "install-ready_ms": 0.780425,
+        "install-apply_ms": 1.080244,
+        "installed_ms": 1.973019,
+        "member_ms": 1.984989,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-proof-4-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 3458.649188,
+          "member_ms": 1.68147,
+          "install-publish_ms": 0.387527,
+          "install-ready_ms": 1.097513,
+          "install-apply_ms": 0.476427,
+          "installed_ms": 1.66741
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "ir",
+        "member_installed": true,
+        "wall_ms": 3458.649188,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.387527,
+        "install-ready_ms": 1.097513,
+        "install-apply_ms": 0.476427,
+        "installed_ms": 1.66741,
+        "member_ms": 1.68147,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-proof-4-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 1751.601538,
+          "member_ms": 2.334967,
+          "install-publish_ms": 0.422938,
+          "install-ready_ms": 1.678021,
+          "install-apply_ms": 0.561017,
+          "installed_ms": 2.324407
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1751.601538,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.422938,
+        "install-ready_ms": 1.678021,
+        "install-apply_ms": 0.561017,
+        "installed_ms": 2.324407,
+        "member_ms": 2.334967,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-proof-8-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 3506.293119,
+          "member_ms": 2.091808,
+          "install-publish_ms": 0.431378,
+          "install-ready_ms": 1.275923,
+          "install-apply_ms": 0.702076,
+          "installed_ms": 2.081588
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "ir",
+        "member_installed": true,
+        "wall_ms": 3506.293119,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.431378,
+        "install-ready_ms": 1.275923,
+        "install-apply_ms": 0.702076,
+        "installed_ms": 2.081588,
+        "member_ms": 2.091808,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-proof-8-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 1,
+        "medians": {
+          "wall_ms": 1766.722743,
+          "member_ms": 2.012479,
+          "install-publish_ms": 0.364578,
+          "install-ready_ms": 1.394752,
+          "install-apply_ms": 0.512597,
+          "installed_ms": 1.997999
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": true,
+        "wall_ms": 1766.722743,
+        "backedges": [
+          299363
+        ],
+        "install-publish_ms": 0.364578,
+        "install-ready_ms": 1.394752,
+        "install-apply_ms": 0.512597,
+        "installed_ms": 1.997999,
+        "member_ms": 2.012479,
+        "member_worker_reaped": true
+      }
+    ]
+  },
+  "member-install-zero-wait": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "installed": 0,
+        "medians": {
+          "wall_ms": 1765.115589,
+          "member_ms": 1.875529,
+          "install-publish_ms": 0.352758
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "member_installed": false,
+        "wall_ms": 1765.115589,
+        "backedges": [
+          299363,
+          265466,
+          265054,
+          294277
+        ],
+        "install-late_ms": 0.00038,
+        "install-publish_ms": 0.352758,
+        "member_ms": 1.875529,
+        "member_worker_reaped": true
+      }
+    ]
+  }
+}

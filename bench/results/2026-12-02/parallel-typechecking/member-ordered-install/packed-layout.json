@@ -1,0 +1,243 @@
+{
+  "input_runs": 2367,
+  "output_runs": 3089,
+  "transferred_bytes": 704967,
+  "ordered_bytes": 1009733,
+  "tables": {
+    "0": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 140
+    },
+    "3": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 288
+    },
+    "4": {
+      "worker": 448000,
+      "identity": 426813,
+      "fixed": 0
+    },
+    "5": {
+      "worker": 21798,
+      "identity": 21524,
+      "fixed": 0
+    },
+    "6": {
+      "worker": 8,
+      "identity": 4,
+      "fixed": 5392
+    },
+    "7": {
+      "worker": 1576,
+      "identity": 788,
+      "fixed": 60
+    },
+    "8": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 13472
+    },
+    "10": {
+      "worker": 64736,
+      "identity": 62750,
+      "fixed": 0
+    },
+    "13": {
+      "worker": 30,
+      "identity": 30,
+      "fixed": 1711
+    },
+    "15": {
+      "worker": 80,
+      "identity": 72,
+      "fixed": 256
+    },
+    "16": {
+      "worker": 32,
+      "identity": 30,
+      "fixed": 2128
+    },
+    "17": {
+      "worker": 440,
+      "identity": 330,
+      "fixed": 968
+    },
+    "21": {
+      "worker": 32,
+      "identity": 32,
+      "fixed": 0
+    },
+    "23": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 32
+    },
+    "26": {
+      "worker": 3,
+      "identity": 3,
+      "fixed": 0
+    },
+    "30": {
+      "worker": 75106,
+      "identity": 71206,
+      "fixed": 0
+    },
+    "31": {
+      "worker": 672,
+      "identity": 672,
+      "fixed": 34440
+    },
+    "32": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 4568
+    },
+    "33": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 1776
+    },
+    "34": {
+      "worker": 3116,
+      "identity": 2822,
+      "fixed": 21516
+    },
+    "35": {
+      "worker": 8,
+      "identity": 4,
+      "fixed": 2320
+    },
+    "36": {
+      "worker": 22304,
+      "identity": 20896,
+      "fixed": 0
+    },
+    "37": {
+      "worker": 440,
+      "identity": 352,
+      "fixed": 107580
+    },
+    "38": {
+      "worker": 3792,
+      "identity": 3292,
+      "fixed": 4296
+    },
+    "39": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 8
+    },
+    "40": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 2348
+    },
+    "41": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 2348
+    },
+    "42": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 8
+    },
+    "43": {
+      "worker": 297,
+      "identity": 275,
+      "fixed": 0
+    },
+    "44": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 8
+    },
+    "46": {
+      "worker": 58688,
+      "identity": 56706,
+      "fixed": 0
+    },
+    "47": {
+      "worker": 476,
+      "identity": 238,
+      "fixed": 21516
+    },
+    "49": {
+      "worker": 80,
+      "identity": 80,
+      "fixed": 0
+    },
+    "55": {
+      "worker": 1696,
+      "identity": 1681,
+      "fixed": 21016
+    },
+    "56": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 80
+    },
+    "57": {
+      "worker": 40,
+      "identity": 36,
+      "fixed": 0
+    },
+    "58": {
+      "worker": 728,
+      "identity": 657,
+      "fixed": 336
+    },
+    "59": {
+      "worker": 112,
+      "identity": 104,
+      "fixed": 0
+    },
+    "60": {
+      "worker": 52,
+      "identity": 39,
+      "fixed": 0
+    },
+    "61": {
+      "worker": 625,
+      "identity": 601,
+      "fixed": 0
+    },
+    "64": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 608
+    },
+    "65": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 8184
+    },
+    "68": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 728
+    },
+    "69": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 342
+    },
+    "70": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 41952
+    },
+    "71": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 4325
+    },
+    "78": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 16
+    }
+  }
+}

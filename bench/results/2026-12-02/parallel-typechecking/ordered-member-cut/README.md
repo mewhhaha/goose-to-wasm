@@ -3,12 +3,16 @@
 Both tested cuts still make the worker repeat checking. Starting
 after `effectHeaders` gives the worker a complete copy of the
 coordinator's state at that return. Even so, asking it to check
-`inferScheduledGlobal` first triggers 322 specializations instead of
+`lambdaExpression` first triggers 322 specializations instead of
 the 13 that ordered checking adds there. Starting after the ordered
-`inferScheduledGlobal` call gives the remaining two worker results
+`lambdaExpression` call gives the remaining two worker results
 more lead, but both have different specialization keys. No new
 result enters the ordinary checker.
 [Frame and key comparisons](frames.json) · [Measured summary](summary.json).
+
+The body names follow the [compiler's function map](../member-ordered-install/names.json).
+The `infer` selector and trace filenames retain their historical
+spellings for the later `lambdaExpression` cut.
 
 ## Use the real ordered state
 
@@ -23,8 +27,8 @@ The coordinator retains all four existing worker installations and
 performs the ordinary checks for these three additional bodies.
 [Probe generator](build.py) · [Runner](runner.py).
 
-The three archived serial traces put `inferScheduledGlobal`,
-`lambdaExpression`, and `providerBlock` at 9.4–11.2, 18.6–21.6, and
+The three archived serial traces put `lambdaExpression`,
+`providerBlock`, and `inferScheduledGlobal` at 9.4–11.2, 18.6–21.6, and
 25.5–27.7 ms after `effectHeaders` returns. Ordered checking creates
 another 136 specializations before the first of those calls, 231
 before the second, and 304 before the third. The later cut still
@@ -41,11 +45,11 @@ token and parent relative to the sampled body.
 
 | Worker launch cut | Body | Ordered / worker frames | Ordered / worker specializations | First different entry, ordered / worker |
 | --- | --- | ---: | ---: | --- |
-| `effectHeaders` return | `inferScheduledGlobal` | 38 / 837 | 13 / 322 | `contextualLambda` / `canonicalLoop` |
-| `effectHeaders` return | `lambdaExpression` | 67 / 71 | 9 / 9 | `templateValue` / `unifyRequirement` |
-| `effectHeaders` return | `providerBlock` | 43 / 43 | 24 / 24 | All 43 match |
-| `inferScheduledGlobal` return | `lambdaExpression` | 67 / 138 | 9 / 33 | `templateValue` / `pendingHasComptimeFieldVar` |
-| `inferScheduledGlobal` return | `providerBlock` | 43 / 150 | 24 / 86 | `inferDeclarationNode` / `finishPreparedGlobalOwner` |
+| `effectHeaders` return | `lambdaExpression` | 38 / 837 | 13 / 322 | `contextualLambda` / `canonicalLoop` |
+| `effectHeaders` return | `providerBlock` | 67 / 71 | 9 / 9 | `templateValue` / `unifyRequirement` |
+| `effectHeaders` return | `inferScheduledGlobal` | 43 / 43 | 24 / 24 | All 43 match |
+| `lambdaExpression` return | `providerBlock` | 67 / 138 | 9 / 33 | `templateValue` / `pendingHasComptimeFieldVar` |
+| `lambdaExpression` return | `inferScheduledGlobal` | 43 / 150 | 24 / 86 | `inferDeclarationNode` / `finishPreparedGlobalOwner` |
 
 After `effectHeaders`, the worker's first requested check creates as
 many frames and specializations as the coordinator adds across the
@@ -69,11 +73,11 @@ and install the original four worker packets.
 | --- | ---: | ---: | ---: | ---: |
 | No observer | | | | |
 | `effectHeaders` return | 1.69 ms | 45.79 ms | +1.08 ms | −19.95 ms |
-| `inferScheduledGlobal` return | 2.06 ms | 24.04 ms | +4.09 ms | +13.79 ms |
+| `lambdaExpression` return | 2.06 ms | 24.04 ms | +4.09 ms | +13.79 ms |
 
 The headers observer misses all 21 body deadlines. The later
-observer finishes `lambdaExpression` 1.95 ms early at the median,
-in all seven rounds, and `providerBlock` 3.56 ms early in six of
+observer finishes `providerBlock` 1.95 ms early at the median,
+in all seven rounds, and `inferScheduledGlobal` 3.56 ms early in six of
 seven rounds. The key trace rejects both for installation. Wall
 differences span −113.92 to +48.67 ms and −97.26 to +105.21 ms for
 the two cuts. The ordinary checking work remains present across

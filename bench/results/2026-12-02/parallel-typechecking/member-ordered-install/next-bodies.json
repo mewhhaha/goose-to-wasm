@@ -1,0 +1,98 @@
+{
+  "medians": {
+    "lambdaExpression": {
+      "start_ms": 2.384015,
+      "elapsed_ms": 1.219513,
+      "specializations": 13
+    },
+    "applicationExpression": {
+      "start_ms": 3.609118,
+      "elapsed_ms": 3.568449,
+      "specializations": 58
+    },
+    "caseExpression": {
+      "start_ms": 7.511045,
+      "elapsed_ms": 4.349525,
+      "specializations": 24
+    },
+    "blockExpression": {
+      "start_ms": 12.076889,
+      "elapsed_ms": 3.126081,
+      "specializations": 9
+    }
+  },
+  "siblings_ms": [
+    10.749518,
+    11.221224,
+    11.513803
+  ],
+  "siblings_median_ms": 11.221224,
+  "samples": {
+    "trace-1.tsv.gz": {
+      "lambdaExpression": {
+        "start_ms": 2.326396,
+        "elapsed_ms": 1.192503,
+        "specializations": 13
+      },
+      "applicationExpression": {
+        "start_ms": 3.524209,
+        "elapsed_ms": 3.255931,
+        "specializations": 58
+      },
+      "caseExpression": {
+        "start_ms": 7.092628,
+        "elapsed_ms": 4.349525,
+        "specializations": 24
+      },
+      "blockExpression": {
+        "start_ms": 11.494222,
+        "elapsed_ms": 3.144062,
+        "specializations": 9
+      }
+    },
+    "trace-2.tsv.gz": {
+      "lambdaExpression": {
+        "start_ms": 2.384015,
+        "elapsed_ms": 1.219513,
+        "specializations": 13
+      },
+      "applicationExpression": {
+        "start_ms": 3.609118,
+        "elapsed_ms": 3.568449,
+        "specializations": 58
+      },
+      "caseExpression": {
+        "start_ms": 7.511045,
+        "elapsed_ms": 4.526694,
+        "specializations": 24
+      },
+      "blockExpression": {
+        "start_ms": 12.076889,
+        "elapsed_ms": 3.126081,
+        "specializations": 9
+      }
+    },
+    "trace-3.tsv.gz": {
+      "lambdaExpression": {
+        "start_ms": 2.541845,
+        "elapsed_ms": 1.426541,
+        "specializations": 13
+      },
+      "applicationExpression": {
+        "start_ms": 3.976986,
+        "elapsed_ms": 4.238346,
+        "specializations": 58
+      },
+      "caseExpression": {
+        "start_ms": 8.5268,
+        "elapsed_ms": 4.342804,
+        "specializations": 24
+      },
+      "blockExpression": {
+        "start_ms": 12.916474,
+        "elapsed_ms": 2.932653,
+        "specializations": 9
+      }
+    }
+  }
+}

@@ -8,9 +8,9 @@ from pathlib import Path
 
 
 BODY_IDS = {
-    294074: "inferScheduledGlobal",
-    244625: "lambdaExpression",
-    286275: "providerBlock",
+    294074: "lambdaExpression",
+    244625: "providerBlock",
+    286275: "inferScheduledGlobal",
 }
 
 

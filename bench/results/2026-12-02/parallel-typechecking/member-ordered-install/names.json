@@ -1,0 +1,50 @@
+[
+  {
+    "id": 226773,
+    "name": "validateMemberRequirements",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 1957
+  },
+  {
+    "id": 244625,
+    "name": "providerBlock",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 2129
+  },
+  {
+    "id": 261589,
+    "name": "caseExpression",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 3064
+  },
+  {
+    "id": 286275,
+    "name": "inferScheduledGlobal",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 3593
+  },
+  {
+    "id": 294074,
+    "name": "lambdaExpression",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 3989
+  },
+  {
+    "id": 295515,
+    "name": "applicationExpression",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 4022
+  },
+  {
+    "id": 297691,
+    "name": "blockExpression",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 4091
+  },
+  {
+    "id": 299363,
+    "name": "expressionValue",
+    "source": "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/check/check.goose",
+    "line": 4277
+  }
+]

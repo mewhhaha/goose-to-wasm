@@ -1,7 +1,7 @@
 # Retain a Blot2 check while waiting for an ordered callee
 
 This experiment starts the private member checker at the ordered
-`effectHeaders` or `inferScheduledGlobal` return. A worker about to check
+`effectHeaders` or `lambdaExpression` return. A worker about to check
 a selected inherited callee can receive the coordinator's live effect
 and return-root summary. It waits at the actual call on its existing
 stack. It verifies the callee identity and inherited signature and uses
@@ -15,11 +15,15 @@ member results enter the coordinator's state. The original four live
 checkpoint installs remain active in all runs.
 [Broker](broker.c) · [Integration](build.py).
 
+The body names follow the [compiler's function map](../member-ordered-install/names.json).
+The runner's `infer` selector and the recorded readiness keys retain
+their historical spellings and refer to the `lambdaExpression` cut.
+
 ## Identify repeated work
 
 The four initial routes correspond to the first inherited mismatches in
 the [ordered return probes](../ordered-member-cut/README.md#identify-the-first-divergence).
-From the `effectHeaders` cut, the worker checking `inferScheduledGlobal`
+From the `effectHeaders` cut, the worker checking `lambdaExpression`
 starts with 837 body frames and 322 specializations. The four summaries
 all resume in the 25 ms mode, reducing the frame count to 832. The first
 call waits 11.45 ms. With a zero wait in that sample, no summaries are
@@ -46,10 +50,10 @@ finished callee reconstructs enough of the check to match specialization
 keys, but puts the packet on the wrong side of demand.
 [Ordered context example](member-broker-proof-8-wasm.log.gz).
 
-Using the later `inferScheduledGlobal` cut still leaves extra
-specializations in `lambdaExpression` and `providerBlock`. The matched
-15 ms probe reduces `lambdaExpression` from 138 to 85 frames and from
-33 to 17 specializations. It reduces `providerBlock` from 150 to 109
+Using the later `lambdaExpression` cut still leaves extra
+specializations in `providerBlock` and `inferScheduledGlobal`. The matched
+15 ms probe reduces `providerBlock` from 138 to 85 frames and from
+33 to 17 specializations. It reduces `inferScheduledGlobal` from 150 to 109
 frames and from 86 to 46 specializations. The corresponding ordered
 counts are 67 frames and 9 specializations, and 43 frames and 24
 specializations. The worker checks these bodies in a different context
@@ -60,19 +64,19 @@ and would need additional dependency guards before installation.
 
 At the ordered backedge from `contextualIf` to `expression`, the broker
 now has an option to publish the live effect prefix of the active callee.
-It checks that both `inferScheduledGlobal` and `expression` are on the
+It checks that both `lambdaExpression` and `expression` are on the
 ordered stack. The receipt contains one effect. The next two backedges
-inside the ordered `inferScheduledGlobal` check have the same effect and
+inside the ordered `lambdaExpression` check have the same effect and
 return-root prefix. The observer temporarily treats that callee summary
-as resolved and exits after checking `inferScheduledGlobal`. It never uses
+as resolved and exits after checking `lambdaExpression`. It never uses
 the unfinished summary for the later member bodies.
 
-| Observer mode, six output checks each | Median time waiting for `expression` | Median `inferScheduledGlobal` readiness relative to demand |
+| Observer mode, six output checks each | Median time waiting for `expression` | Median `lambdaExpression` readiness relative to demand |
 | --- | ---: | ---: |
 | Completed callee only | 21.35 ms | 22.69 ms late |
 | Effect prefix from the matching recursive call | 1.61 ms | 2.80 ms late |
 
-In both six-run matrices, the worker completes `inferScheduledGlobal`
+In both six-run matrices, the worker completes `lambdaExpression`
 in 43 frames and 13 specializations. In the prefix matrix all 13 keys
 match in order in each run, and the same prefix appears at all three
 observed recursive calls. Every build matches checked IR or direct
@@ -86,7 +90,7 @@ built diagnostics and measures the observer, with no member adoption.
 The ordered checker first calls back into active `expression` from
 `expressionValue`. In three rotating pairs on one executable, publishing
 there supplies the same prefix as the three recursive calls inside
-`inferScheduledGlobal`. It reaches the worker before the request in all
+`lambdaExpression`. It reaches the worker before the request in all
 three runs. The measured gate time falls from 1.72 ms at the median to
 11 µs, which includes validating and applying the receipt. The worker
 finishes 1.11 ms after ordered demand, 1.75 ms sooner than the median of
