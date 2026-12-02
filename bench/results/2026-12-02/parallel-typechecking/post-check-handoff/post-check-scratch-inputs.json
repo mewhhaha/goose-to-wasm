@@ -1,0 +1,339 @@
+{
+  "compiler": "f59da18a13674d1d6ff359c46e13037d878bdf407f7817cbb5aabbc0ccf87033",
+  "options": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/goose-dispatch-slice.QoaVnw/goosew-dispatch-post-scratch",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 635492,
+  "worker_mirror": null,
+  "reference_compiler": null,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "install-explain-prefix-private-huge-copy-delayed-image-reset-scratch",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1650998608,
+      "cpu_pressure_us": 17705,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          7646070,
+          1370228,
+          68241876,
+          13527956,
+          -38900604
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          7497691,
+          1177509,
+          54463962,
+          6588860,
+          16350
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          5855966,
+          1489647,
+          73960543,
+          5950556,
+          3910254
+        ],
+        [
+          6777443,
+          2244,
+          574,
+          55617,
+          6521890,
+          1249849,
+          88508200,
+          7587921,
+          2610726
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53055835,
+      "typecheck_ns": 1507832927,
+      "lifetime_ns": 1241581501,
+      "optimize_ns": 13345868,
+      "backend_ns": 49662296,
+      "pure_check_ns": 266251426
+    },
+    {
+      "arm": "install-explain-prefix-private-huge-copy-delayed-image",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1753551498,
+      "cpu_pressure_us": 48273,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          9643612,
+          1217959,
+          93071090,
+          17132063,
+          -42134515
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          11402505,
+          2626376,
+          61891975,
+          6899587,
+          -17034474
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7686159,
+          2915084,
+          102668612,
+          8889348,
+          -4603118
+        ],
+        [
+          6777443,
+          2160,
+          553,
+          55617,
+          9110156,
+          3211421,
+          128167409,
+          6366322,
+          -3927894
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50059862,
+      "typecheck_ns": 1619450012,
+      "lifetime_ns": 1275883031,
+      "optimize_ns": 11948171,
+      "backend_ns": 49459109,
+      "pure_check_ns": 343566981
+    },
+    {
+      "arm": "ordinary-copy-control",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1642136691,
+      "cpu_pressure_us": 13403,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 45682913,
+      "typecheck_ns": 1518517528,
+      "lifetime_ns": 1246488350,
+      "optimize_ns": 11293957,
+      "backend_ns": 43226115,
+      "pure_check_ns": 272029178
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1641217525,
+      "cpu_pressure_us": 13941,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 45942771,
+      "typecheck_ns": 1520114258,
+      "lifetime_ns": 1239717284,
+      "optimize_ns": 11513515,
+      "backend_ns": 41311384,
+      "pure_check_ns": 280396974
+    }
+  ],
+  "summary": {
+    "install-explain-prefix-private-huge-copy-delayed-image": {
+      "paired": 1,
+      "wall_ms": 112.333973,
+      "wall_wins": 0,
+      "pure_check_ms": 63.170007,
+      "pure_check_wins": 0,
+      "lifetime_ms": 36.165747,
+      "lifetime_wins": 0
+    },
+    "ordinary-copy-control": {
+      "paired": 1,
+      "wall_ms": 0.919166,
+      "wall_wins": 0,
+      "pure_check_ms": -8.367796,
+      "pure_check_wins": 1,
+      "lifetime_ms": 6.771066,
+      "lifetime_wins": 0
+    },
+    "ordinary": {
+      "paired": 1,
+      "wall_ms": 0.0,
+      "wall_wins": 0,
+      "pure_check_ms": 0.0,
+      "pure_check_wins": 0,
+      "lifetime_ms": 0.0,
+      "lifetime_wins": 0
+    }
+  }
+}

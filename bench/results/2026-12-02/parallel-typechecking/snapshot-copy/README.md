@@ -185,6 +185,11 @@ a resampled interval of 29.42 ms faster to 36.54 ms slower. Cold
 speedup remains unproven.
 [Delayed cold timings](snapshot-copy-delay-cold.json).
 
+The [lifetime handoff follow-up](../post-check-handoff/README.md)
+measures input identity and follows the extra minor faults into the
+lifetime work arrays. Dedicated scratch regions reduce the fault
+count. The independent cold comparison remains inconclusive.
+
 ## Engineering implications
 
 Streaming the later mirror copy is the smaller change. It preserves
