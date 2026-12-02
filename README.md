@@ -15,6 +15,7 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 | **Everyday `-O2` dev builds** | **`2–7 ms`** (Direct Wasm) | `51–177 ms` (**23×–26× slower**) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
 | **Self-compilation (`selfhost/`, 47.4k–60k LOC)** | **`0.26–0.28 s`** (`0.23–0.26 s` PGO) · **`0.45 s`** `v2026.4-10` PGO `-O2` Wasm64 | `4.38–4.71 s` (**17×–19× slower**) |
+| **Blot2 Wasm64 build (79.0k LOC, `main` `7416534` PGO ref)** | **1.89 s** cold `-O0` · **1.85 s** cold `-O2` · **22.5 ms** unchanged · **328.3 ms** `--watch` scalar · **398.3 ms** `--watch` structural (matched unprofiled `--watch`: **327.4 ms** scalar `−25.3%`, **355.7 ms** structural `−25.1%` vs `v2026.4-12`) | — |
 | **Blot2 Wasm64 build (79.0k LOC, `v2026.4-12` PGO)** | **2.70 s** cold `-O0` · **2.07 s** cold `-O2` · **25.1 ms** unchanged · **700 ms** / **728 ms** `--watch` scalar · **805 ms** / **812 ms** `--watch` structural | — |
 | **Blot2 turnaround (edit → Fibonacci build on O2 x64)** | **0.81 s** scalar edit · **0.92 s** structural edit (`v2026.4-12` PGO) | Earlier reference: 30.6 s Clang `-O0` · 98.8 s `-O2` |
 | **Zero-Clang AOT (`wtime-aot x64`)** | **`5.7–19.3 ms`** builds · beats Clang `-O2` on **4/6** kernels (`sorting` `-24%`, `mandelbrot` `-19%`) | Requires Clang + linker |
@@ -122,7 +123,11 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 ### 2. Large real-world codebases
 
-The top table uses five paired builds on the frozen 79.0k-line Blot2 workload. [Snapshot 81 release measurements](selfhost/results/2026-11-29/snapshot-81/README.md) · [Published Linux download measurements](selfhost/results/2026-11-29/snapshot-81/README.md#published-linux-downloads)
+On `main` (`7416534`, `2026-12-02`), three qualified compile-speed batches — `-O2` optimizer prepass & inline cost caching (`−33.1%` optimizer phase on Blot2 `-O2`), cold lifetime solver memos & cross-pass discovery skipping, and resident `--watch` checked-body replay (`5,905` replayed bodies) plus an O(1) parallel Wasm body cache — cut matched unprofiled Clang-23 `-O2` `--watch` rebuilds on the frozen 79.0k-line Blot2 workload by **`−25.3%` scalar** (`407.8 → 327.4 ms`, paired `−103.1 ms`, `be −8.4 ms`) and **`−25.1%` structural** (`457.7 → 355.7 ms`, paired `−115.0 ms`, `85/108` `.isl` hits, `be −7.2 ms`) versus `v2026.4-12`, and cut cold Blot2 `-O2` (8 jobs) by **`−11.7%`** (`2,021.6 → 1,846.9 ms`) and cold `-O0` (1 job) by **`−21.0%`** (`3,001.5 → 2,371.6 ms`) with `0 / 10,061` equivalence diffs. In a separate 5-round PGO reference run of `7416534` (shared-host load `7.8–11.7`), Blot2 compiled in **`1.89 s`** cold `-O0`, **`1.85 s`** cold `-O2`, **`22.5 ms`** unchanged `--cache-dir`, **`328.3 ms`** `--watch` scalar, and **`398.3 ms`** `--watch` structural. [2026-12-02 compile-speed report, tables, and rejected experiments](bench/results/2026-12-02/compile-speed-main/README.md)
+
+![Paired compile-speed results on frozen Blot2 comparing v2026.4-12 with 2026-12-02 (7416534)](bench/results/2026-12-02/compile-speed-main/compile-speed.svg)
+
+The earlier release table uses five paired builds on the frozen 79.0k-line Blot2 workload. [Snapshot 81 release measurements](selfhost/results/2026-11-29/snapshot-81/README.md) · [Published Linux download measurements](selfhost/results/2026-11-29/snapshot-81/README.md#published-linux-downloads)
 
 ![Blot2 rebuild and end-to-end times with the profiled release compilers](selfhost/results/2026-11-29/snapshot-81/blot2-edits.svg)
 

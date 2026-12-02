@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="390" viewBox="0 0 980 390" role="img" aria-label="Goose to Wasm compile-speed batches on main (2026-12-02)">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 11px; fill: #1e293b; }
+  .sublbl { font-size: 10px; fill: #64748b; }
+  .val { font-size: 11px; fill: #475569; }
+  .valb { font-size: 11px; font-weight: 700; fill: #0f172a; }
+  .tick { font-size: 10px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="980" height="390" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="28" class="title">Goose to Wasm compile-speed batches on main (2026-12-02)</text>
+<text x="24" y="45" class="subtitle">5-round paired unprofiled Clang-23 -O2 on frozen Blot2 (79.0k LOC) · 100% bit-exact Wasm &amp; stderr · lower is better</text>
+<text x="118" y="72" class="panel">Resident --watch rebuilds (-O0, 8 jobs)</text>
+<line x1="118.0" y1="86" x2="118.0" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="118.0" y="287" text-anchor="middle" class="tick">0</text>
+<line x1="176.1" y1="86" x2="176.1" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="176.1" y="287" text-anchor="middle" class="tick">100</text>
+<line x1="234.2" y1="86" x2="234.2" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="234.2" y="287" text-anchor="middle" class="tick">200</text>
+<line x1="292.3" y1="86" x2="292.3" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="292.3" y="287" text-anchor="middle" class="tick">300</text>
+<line x1="350.4" y1="86" x2="350.4" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="350.4" y="287" text-anchor="middle" class="tick">400</text>
+<line x1="408.5" y1="86" x2="408.5" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="408.5" y="287" text-anchor="middle" class="tick">500</text>
+<line x1="118" y1="86" x2="118" y2="272" stroke="#94a3b8" stroke-width="1"/>
+<text x="286.5" y="303" text-anchor="middle" class="sublbl">Median wall time (ms)</text>
+<text x="110" y="112" text-anchor="end" class="lbl">Scalar</text>
+<text x="110" y="124" text-anchor="end" class="sublbl">v2026.4-12</text>
+<rect x="118.0" y="102" width="17.2" height="26" fill="#64748b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="135.2" y="102" width="147.0" height="26" fill="#2563eb" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="282.2" y="102" width="31.1" height="26" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="313.3" y="102" width="6.2" height="26" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="319.4" y="102" width="27.4" height="26" fill="#10b981" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="346.9" y="102" width="8.1" height="26" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.6"/>
+<text x="360.9" y="119" class="val">407.8 ms</text>
+<text x="110" y="148" text-anchor="end" class="lbl">Scalar</text>
+<text x="110" y="160" text-anchor="end" class="sublbl">2026-12-02</text>
+<rect x="118.0" y="138" width="17.0" height="26" fill="#64748b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="135.0" y="138" width="103.3" height="26" fill="#2563eb" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="238.2" y="138" width="27.0" height="26" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="265.2" y="138" width="8.1" height="26" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="273.3" y="138" width="22.2" height="26" fill="#10b981" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="295.5" y="138" width="12.7" height="26" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.6"/>
+<text x="314.2" y="155" class="valb">327.4 ms (-25.3%)</text>
+<text x="110" y="206" text-anchor="end" class="lbl">Structural</text>
+<text x="110" y="218" text-anchor="end" class="sublbl">v2026.4-12</text>
+<rect x="118.0" y="196" width="17.3" height="26" fill="#64748b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="135.3" y="196" width="147.2" height="26" fill="#2563eb" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="282.5" y="196" width="66.8" height="26" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="349.3" y="196" width="7.8" height="26" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="357.0" y="196" width="27.0" height="26" fill="#10b981" stroke="#ffffff" stroke-width="0.6"/>
+<text x="390.1" y="213" class="val">457.7 ms</text>
+<text x="110" y="242" text-anchor="end" class="lbl">Structural</text>
+<text x="110" y="254" text-anchor="end" class="sublbl">2026-12-02</text>
+<rect x="118.0" y="232" width="18.3" height="26" fill="#64748b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="136.3" y="232" width="98.0" height="26" fill="#2563eb" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="234.3" y="232" width="58.5" height="26" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="292.8" y="232" width="7.3" height="26" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="300.1" y="232" width="21.9" height="26" fill="#10b981" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="322.1" y="232" width="2.6" height="26" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.6"/>
+<text x="330.7" y="249" class="valb">355.7 ms (-25.1%)</text>
+<rect x="118" y="326" width="10" height="10" rx="2" fill="#64748b"/>
+<text x="132" y="335" class="leg">Parse</text>
+<rect x="236" y="326" width="10" height="10" rx="2" fill="#2563eb"/>
+<text x="250" y="335" class="leg">Pure check</text>
+<rect x="354" y="326" width="10" height="10" rx="2" fill="#f59e0b"/>
+<text x="368" y="335" class="leg">Lifetimes</text>
+<rect x="118" y="344" width="10" height="10" rx="2" fill="#8b5cf6"/>
+<text x="132" y="353" class="leg">Optimize</text>
+<rect x="236" y="344" width="10" height="10" rx="2" fill="#10b981"/>
+<text x="250" y="353" class="leg">Wasm backend</text>
+<rect x="354" y="344" width="10" height="10" rx="2" fill="#cbd5e1"/>
+<text x="368" y="353" class="leg">Other</text>
+<line x1="538" y1="62" x2="538" y2="365" stroke="#e2e8f0" stroke-width="1"/>
+<text x="632" y="72" class="panel">Cold Blot2 Wasm64 builds</text>
+<line x1="632.0" y1="86" x2="632.0" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="632.0" y="287" text-anchor="middle" class="tick">0</text>
+<line x1="710.4" y1="86" x2="710.4" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="710.4" y="287" text-anchor="middle" class="tick">1000</text>
+<line x1="788.8" y1="86" x2="788.8" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="788.8" y="287" text-anchor="middle" class="tick">2000</text>
+<line x1="867.1" y1="86" x2="867.1" y2="272" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="867.1" y="287" text-anchor="middle" class="tick">3000</text>
+<line x1="632" y1="86" x2="632" y2="272" stroke="#94a3b8" stroke-width="1"/>
+<text x="777.0" y="303" text-anchor="middle" class="sublbl">Median wall time (ms)</text>
+<text x="624" y="114" text-anchor="end" class="lbl">Blot2 -O0</text>
+<text x="624" y="127" text-anchor="end" class="sublbl">8 jobs</text>
+<rect x="632" y="100" width="153.5" height="18" rx="2" fill="#94a3b8"/>
+<text x="790.5" y="113" class="val">1958 ms</text>
+<rect x="632" y="121" width="147.9" height="18" rx="2" fill="#0ea5e9"/>
+<text x="784.9" y="134" class="valb">1888 ms (-4.2%)</text>
+<text x="624" y="174" text-anchor="end" class="lbl">Blot2 -O2</text>
+<text x="624" y="187" text-anchor="end" class="sublbl">8 jobs</text>
+<rect x="632" y="160" width="158.4" height="18" rx="2" fill="#94a3b8"/>
+<text x="795.4" y="173" class="val">2022 ms</text>
+<rect x="632" y="181" width="144.8" height="18" rx="2" fill="#0ea5e9"/>
+<text x="781.8" y="194" class="valb">1847 ms (-11.7%)</text>
+<text x="624" y="234" text-anchor="end" class="lbl">Blot2 -O0</text>
+<text x="624" y="247" text-anchor="end" class="sublbl">1 job</text>
+<rect x="632" y="220" width="235.3" height="18" rx="2" fill="#94a3b8"/>
+<text x="872.3" y="233" class="val">3002 ms</text>
+<rect x="632" y="241" width="185.9" height="18" rx="2" fill="#0ea5e9"/>
+<text x="822.9" y="254" class="valb">2372 ms (-21.0%)</text>
+<rect x="632" y="326" width="10" height="10" rx="2" fill="#94a3b8"/>
+<text x="646" y="335" class="leg">v2026.4-12 (unprofiled)</text>
+<rect x="632" y="344" width="10" height="10" rx="2" fill="#0ea5e9"/>
+<text x="646" y="353" class="leg">2026-12-02 / 7416534 (unprofiled · 5,905 replayed bodies in --watch)</text>
+</svg>

@@ -1,5 +1,7 @@
 # Compile-speed batches on `main` (2026-12-02)
 
+![Paired compile-speed results on frozen Blot2 comparing v2026.4-12 with 2026-12-02 (7416534)](compile-speed.svg)
+
 Pinned frozen inputs:
 
 - Frozen Blot2 tree (`build/blot2-head-probe`, §5.2 `finishReflection` patch): `f887cd5df6b7c1b7e66d2d8064b360bf58f6fc72a7b6f62429f40a6e1611cdc9`
@@ -94,3 +96,17 @@ Matched unprofiled Clang 23 `-O2` binaries (`v2026.4-12` vs Batch 3 = Batches 1+
 ### Preserved rejected experiment (Batch 3)
 
 - **Layer 2 v1 (content-hashed `--watch` Wasm body cache):** Pre-hashing AST subtrees and types serially across all 7,876 functions cost `13.7 ms` on main against `~20 ms` of 8-thread parallel Wasm emission, resulting in a `+20 ms` net wall-time regression. Reverted and replaced by Layer 2-slim (`cg_watch_module_hash` + O(1) `watch_fn_replay_key` lookup), which cut backend wall time by `−8.4 ms` scalar / `−7.2 ms` structural with zero AST pre-hashing.
+
+## Separate PGO reference run (`pgo-reference.json`)
+
+Separate 5-round reference measurements on the locally installed Clang 23.1.5 PGO build of `7416534` (`sha256: f3d707cf086d127ad1eee96c457af4ea24592d340ec4a89cf7bda3ebcba2e02b`, trained on the standard `selfhost` + contract fixture suite, pinned with `taskset -c 0-7`, shared-host load `7.80–11.70`, outputs verified bit-exact against `v2026.4-12`):
+
+| Workload (PGO `7416534`, 8 jobs) | Median wall | Breakdown / notes |
+|---|---:|---|
+| Blot2 cold `-O0` Wasm64 | **1,889.8 ms** (`1.89 s`) | `life` 1,418.6 ms · `opt` 17.5 ms · `be` 72.3 ms |
+| Blot2 cold `-O2` Wasm64 | **1,852.5 ms** (`1.85 s`) | `life` 1,331.2 ms · `opt` 89.3 ms · `be` 81.9 ms |
+| Blot2 unchanged `--cache-dir` | **22.5 ms** | whole-build cache hit |
+| Blot2 `--watch` scalar (`-O0`) | **328.3 ms** | `pchk` 168.5 ms · `life` 56.2 ms · `be` 43.3 ms · 5,905 bodies replayed · 5/5 `.life` hits |
+| Blot2 `--watch` structural (`-O0`) | **398.3 ms** | `pchk` 163.2 ms · `life` 117.2 ms · `be` 39.4 ms · 5,905 bodies replayed · 85/108 `.isl` hits |
+| Selfhost `-O0` Wasm64 | **456.8 ms** | `life` 269.4 ms · `be` 27.7 ms |
+| Selfhost `-O2` Wasm64 | **525.4 ms** | `life` 270.9 ms · `opt` 48.5 ms · `be` 51.0 ms |
