@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare seam and full page recovery after all four installs."""
+"""Compare page recovery and isolate the first worker's node mappings."""
 import argparse
 from pathlib import Path
 
@@ -20,16 +20,26 @@ def replace(original, edited):
 replace(
     "p.add_argument('--compare-join-ahead', action='store_true')",
     """p.add_argument('--compare-join-ahead', action='store_true')
-p.add_argument('--compare-recovery', action='store_true')""",
+p.add_argument('--compare-recovery', action='store_true')
+p.add_argument('--isolate-compile-pages', action='store_true')
+p.add_argument('--compare-private-pages', action='store_true')
+p.add_argument('--compare-private-recovery', action='store_true')""",
 )
 replace(
     """                 'install-explain-both': 'both'}.get(mode)""",
     """                 'install-explain-both': 'both',
-                 'install-explain-prefix-full': 'prefix'}.get(mode)""",
+                 'install-explain-prefix-full': 'prefix',
+                 'install-explain-prefix-private': 'prefix',
+                 'install-explain-prefix-private-full': 'prefix'}.get(mode)""",
+)
+replace(
+    "        snapshot_variant = file_mode or args.stream_snapshot",
+    """        snapshot_variant = ('file' if arm.startswith('install-explain-prefix-private')
+                            else file_mode or args.stream_snapshot)""",
 )
 replace(
     "        restore = args.restore_prepare_pages\n",
-    """        restore = 'full' if arm == 'install-explain-prefix-full' else args.restore_prepare_pages
+    """        restore = 'full' if arm.endswith(('-prefix-full', '-private-full')) else args.restore_prepare_pages
 """,
 )
 replace(
@@ -37,6 +47,14 @@ replace(
     """    if args.compare_recovery:
         assert args.compare_join_ahead
         modes = ['ordinary', 'install-explain-prefix', 'install-explain-prefix-full']
+    if args.isolate_compile_pages:
+        assert args.data_pages and args.serial_spans
+        modes = ['ordinary', 'install-compile', 'install']
+    if args.compare_private_pages:
+        assert args.compare_join_ahead and args.stream_plan and not args.stream_snapshot
+        modes = ['ordinary', 'install-explain-prefix', 'install-explain-prefix-private']
+        if args.compare_private_recovery:
+            modes = ['ordinary', 'install-explain-prefix-private', 'install-explain-prefix-private-full']
     for index in range(args.rounds if args.only is None else 0):""",
 )
 args.output.write_text(source)
