@@ -231,6 +231,7 @@ allocation and checked-node consumers, and the gain remains
 unmeasured. To beat the ordered build reliably, a new layout needs
 to remove enough join work or cover enough additional bodies to
 close the observed cold gap as well.
+[Prepared node mirror follow-up](../prepared-node-mirror/README.md).
 
 ## Reproduce
 
