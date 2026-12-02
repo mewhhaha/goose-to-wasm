@@ -1,0 +1,248 @@
+{
+  "input_runs": 25169,
+  "output_runs": 27472,
+  "transferred_bytes": 9193697,
+  "ordered_bytes": 14655007,
+  "tables": {
+    "0": {
+      "worker": 7001,
+      "identity": 5849,
+      "fixed": 0
+    },
+    "3": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 9280
+    },
+    "4": {
+      "worker": 6992832,
+      "identity": 6681447,
+      "fixed": 0
+    },
+    "5": {
+      "worker": 254137,
+      "identity": 249080,
+      "fixed": 173
+    },
+    "6": {
+      "worker": 100,
+      "identity": 50,
+      "fixed": 10348
+    },
+    "7": {
+      "worker": 16032,
+      "identity": 8016,
+      "fixed": 2344
+    },
+    "8": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 151840
+    },
+    "10": {
+      "worker": 557312,
+      "identity": 539118,
+      "fixed": 0
+    },
+    "13": {
+      "worker": 526,
+      "identity": 526,
+      "fixed": 11399
+    },
+    "15": {
+      "worker": 1904,
+      "identity": 1796,
+      "fixed": 3824
+    },
+    "16": {
+      "worker": 1184,
+      "identity": 1140,
+      "fixed": 24800
+    },
+    "17": {
+      "worker": 4488,
+      "identity": 3366,
+      "fixed": 11424
+    },
+    "19": {
+      "worker": 6,
+      "identity": 6,
+      "fixed": 0
+    },
+    "21": {
+      "worker": 80,
+      "identity": 65,
+      "fixed": 0
+    },
+    "23": {
+      "worker": 40,
+      "identity": 20,
+      "fixed": 1112
+    },
+    "26": {
+      "worker": 32,
+      "identity": 32,
+      "fixed": 0
+    },
+    "30": {
+      "worker": 813570,
+      "identity": 779392,
+      "fixed": 0
+    },
+    "31": {
+      "worker": 2688,
+      "identity": 2688,
+      "fixed": 355824
+    },
+    "32": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 39792
+    },
+    "33": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 37568
+    },
+    "34": {
+      "worker": 50900,
+      "identity": 46578,
+      "fixed": 193632
+    },
+    "35": {
+      "worker": 16,
+      "identity": 8,
+      "fixed": 19660
+    },
+    "36": {
+      "worker": 79360,
+      "identity": 73740,
+      "fixed": 0
+    },
+    "37": {
+      "worker": 5720,
+      "identity": 4576,
+      "fixed": 967680
+    },
+    "38": {
+      "worker": 2272,
+      "identity": 1710,
+      "fixed": 12528
+    },
+    "39": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 60
+    },
+    "40": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 17484
+    },
+    "41": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 17484
+    },
+    "42": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 60
+    },
+    "46": {
+      "worker": 324800,
+      "identity": 301227,
+      "fixed": 0
+    },
+    "47": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 193636
+    },
+    "49": {
+      "worker": 1132,
+      "identity": 1132,
+      "fixed": 0
+    },
+    "55": {
+      "worker": 29680,
+      "identity": 29256,
+      "fixed": 390576
+    },
+    "56": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 15800
+    },
+    "57": {
+      "worker": 1520,
+      "identity": 1216,
+      "fixed": 1025060
+    },
+    "58": {
+      "worker": 11032,
+      "identity": 9545,
+      "fixed": 2296
+    },
+    "59": {
+      "worker": 864,
+      "identity": 736,
+      "fixed": 1178608
+    },
+    "60": {
+      "worker": 628,
+      "identity": 314,
+      "fixed": 108
+    },
+    "61": {
+      "worker": 6550,
+      "identity": 6260,
+      "fixed": 0
+    },
+    "64": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 9424
+    },
+    "65": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 97104
+    },
+    "68": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 840
+    },
+    "69": {
+      "worker": 228,
+      "identity": 203,
+      "fixed": 342
+    },
+    "70": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 659184
+    },
+    "71": {
+      "worker": 21325,
+      "identity": 20511,
+      "fixed": 0
+    },
+    "75": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 16
+    },
+    "78": {
+      "worker": 80,
+      "identity": 50,
+      "fixed": 0
+    },
+    "81": {
+      "worker": 5658,
+      "identity": 5518,
+      "fixed": 0
+    }
+  }
+}

@@ -113,6 +113,10 @@ the cost of carrying complete checker tables. More packing lanes can
 shrink individual publications while leaving those costs in the path.
 [Earlier scheduling costs](../body-schedule/README.md).
 
+The [whole-subtree follow-up](../lower-predecessors/README.md) locates
+the producers of redundant specializations, bypasses 589 body entries
+at one ordered boundary, and compares faster publication paths.
+
 ## Reproduce
 
 Use the [previous four-body experiment](../post-check-handoff/README.md#reproduce)

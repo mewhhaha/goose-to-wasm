@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import resource
 import subprocess
 import tempfile
 import time
@@ -15,6 +16,7 @@ import time
 NAMES = {
     546908: "lower", 548125: "lowerOwned", 539876: "allBindings",
     542932: "allBodies", 545113: "finish", 549756: "check",
+    660668: "compile",
 }
 
 
@@ -55,7 +57,8 @@ def trace_rows(log):
         elif event == "LOWER_TRANSFER":
             state, side, item, ns = values
             transfers.append(dict(state=state, side=int(side), item=int(item), ns=int(ns)))
-        elif event not in ("LOWER_UNAVAILABLE", "LIVE_REVERSE_WRITE_TABLE", "LIVE_REVERSE_WRITES"):
+        elif event not in ("LOWER_UNAVAILABLE", "LIVE_REVERSE_WRITE_TABLE", "LIVE_REVERSE_WRITES",
+                          "LOWER_LEDGER_START", "LOWER_SPEC", "LOWER_CUT"):
             raise ValueError(line)
     equality = {}
     for name in sorted(bodies["P"].keys() & bodies["W"].keys()):
@@ -84,18 +87,22 @@ def main():
     p.add_argument("--ir", action="store_true")
     p.add_argument("--trace", action="store_true")
     p.add_argument("--plan", type=Path)
+    p.add_argument("--compact-plan", type=Path)
+    p.add_argument("--alternate", nargs=2, metavar=("CUT", "COMPACT_PLAN"))
     p.add_argument("--require", type=int, default=0, help="Number of installed bodies to require in the install arm")
     p.add_argument("--state", action="store_true", help="Compare ordered specialization tables with the first build")
     p.add_argument("--stats", action="store_true", help="Record a separate phase timing series")
     p.add_argument("--install-at", default="headers")
+    p.add_argument("--install-worker", choices=("compile", "siblings"))
     p.add_argument("--wait-us", type=int, default=3_000)
     args = p.parse_args()
     expected = json.loads(args.reference.read_bytes())["expected"]
+    start_load = os.getloadavg()
     mode_names, rows = args.modes, []
     env = dict(os.environ)
     for key in ("GOOSE_LOWER_BATCH_AT", "GOOSE_LOWER_BATCH", "GOOSE_LOWER_BATCH_TRACE",
                 "GOOSE_LOWER_TRANSFER_DIR", "GOOSE_LOWER_INSTALL", "GOOSE_LOWER_STATE", "GOOSE_LOWER_PARALLEL_PACK",
-                "GOOSE_LOWER_WAIT_US"):
+                "GOOSE_LOWER_WAIT_US", "GOOSE_LOWER_PARALLEL_APPLY", "GOOSE_LOWER_EARLY_PREFLIGHT"):
         env.pop(key, None)
     flags = [args.entry.resolve(), "--stdlib", args.stdlib.resolve(), "--target", "wasm-direct",
              "--wasm-memory64", "--wasm-max-pages", "65536", "--library", "--reachable-program",
@@ -123,12 +130,28 @@ def main():
                     options["GOOSE_LOWER_BATCH_AT"] = args.install_at if cut == "install" else cut
                     if cut == "install":
                         assert args.plan
-                        options["GOOSE_LOWER_TRANSFER_DIR"] = str(args.plan.resolve())
+                        plan = args.plan
+                        if batch in ("sparse", "fast", "fast-wait"):
+                            assert args.compact_plan
+                            plan = args.compact_plan
+                        options["GOOSE_LOWER_TRANSFER_DIR"] = str(plan.resolve())
                         options["GOOSE_LOWER_INSTALL"] = "1"
-                        if batch in ("parallel", "wait"):
+                        if args.install_worker:
+                            options["GOOSE_LOWER_BATCH"] = args.install_worker
+                        if batch in ("parallel", "wait", "sparse", "lanes", "fast", "fast-wait"):
                             options["GOOSE_LOWER_PARALLEL_PACK"] = "1"
-                            if batch == "wait":
-                                options["GOOSE_LOWER_WAIT_US"] = str(args.wait_us)
+                        if batch in ("lanes", "fast", "fast-wait"):
+                            options["GOOSE_LOWER_PARALLEL_APPLY"] = "1"
+                            options["GOOSE_LOWER_EARLY_PREFLIGHT"] = "1"
+                        if batch in ("wait", "fast-wait"):
+                            options["GOOSE_LOWER_WAIT_US"] = str(args.wait_us)
+                        if batch == "alternate":
+                            assert args.alternate
+                            alternate_cut, alternate_plan = args.alternate
+                            options.update(GOOSE_LOWER_BATCH_AT=alternate_cut,
+                                           GOOSE_LOWER_TRANSFER_DIR=str(Path(alternate_plan).resolve()),
+                                           GOOSE_LOWER_PARALLEL_PACK="1", GOOSE_LOWER_PARALLEL_APPLY="1",
+                                           GOOSE_LOWER_EARLY_PREFLIGHT="1")
                     elif batch:
                         options["GOOSE_LOWER_BATCH"] = batch
                     if args.trace:
@@ -137,11 +160,13 @@ def main():
                     out.unlink(missing_ok=True)
                 if args.stats:
                     stats.unlink(missing_ok=True)
+                before = resource.getrusage(resource.RUSAGE_CHILDREN)
                 began = time.perf_counter_ns()
                 with out.open("wb") if args.ir else open(os.devnull, "wb") as stream:
                     run = subprocess.run(command, env=options, cwd=tmp, stdout=stream, stderr=subprocess.PIPE,
                                          timeout=180, check=True)
                 ms = (time.perf_counter_ns() - began) / 1e6
+                after = resource.getrusage(resource.RUSAGE_CHILDREN)
                 logs = run.stderr.splitlines(keepends=True)
                 prefixes = (b"LOWER_", b"LIVE_REVERSE_WRITE_TABLE ", b"LIVE_REVERSE_WRITES ")
                 trace = b"".join(row for row in logs if row.startswith(prefixes))
@@ -162,6 +187,9 @@ def main():
                     path = args.report.with_name(f"{args.report.stem}-{r+1}-{name.replace(':', '-')}.log.gz")
                     path.write_bytes(gzip.compress(trace, mtime=0))
                 row = dict(mode=name, round=r+1, ms=ms, output=output, warnings=warnings, **trials)
+                row.update(user_ms=(after.ru_utime - before.ru_utime) * 1000,
+                           system_ms=(after.ru_stime - before.ru_stime) * 1000,
+                           minor_faults=after.ru_minflt - before.ru_minflt)
                 if args.state:
                     row["ordered_state"] = state_output
                 if args.stats:
@@ -176,6 +204,7 @@ def main():
                        for k, v in trials["comparisons"].items()}, flush=True)
     args.report.write_text(json.dumps(dict(compiler_sha256=sha(args.compiler), kind=mode, jobs=args.jobs,
                                           flags=list(map(str, flags)), processors=sorted(os.sched_getaffinity(0)),
+                                          loads=[start_load, os.getloadavg()],
                                           rows=rows), indent=2) + "\n")
 
 if __name__ == "__main__":

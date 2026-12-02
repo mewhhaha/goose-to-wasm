@@ -1,0 +1,65 @@
+{
+  "direct-compile-cold": {
+    "ordinary": {
+      "rounds": 17,
+      "medians": {
+        "ms": 1842.972016
+      },
+      "paired": {},
+      "installs": {},
+      "ordinary_lower_median_ms": null,
+      "transfer_ms": {}
+    },
+    "install:alternate": {
+      "rounds": 17,
+      "medians": {
+        "ms": 1947.917675
+      },
+      "paired": {
+        "ms": {
+          "pairs": 17,
+          "median_ms": 22.128,
+          "interval_ms": [
+            -116.993,
+            156.428
+          ],
+          "wins": 8
+        }
+      },
+      "installs": {
+        "660668": 17
+      },
+      "ordinary_lower_median_ms": 20.778728,
+      "transfer_ms": {
+        "installed.660668": 5.545078,
+        "publish.660668": 6.564072
+      }
+    },
+    "install:fast-wait": {
+      "rounds": 17,
+      "medians": {
+        "ms": 2166.6249
+      },
+      "paired": {
+        "ms": {
+          "pairs": 17,
+          "median_ms": 70.306,
+          "interval_ms": [
+            -139.538,
+            334.143
+          ],
+          "wins": 6
+        }
+      },
+      "installs": {
+        "660668": 17
+      },
+      "ordinary_lower_median_ms": 21.357905,
+      "transfer_ms": {
+        "installed.660668": 19.452917,
+        "publish.660668": 6.91111,
+        "wait.660668": 14.401076
+      }
+    }
+  }
+}

@@ -1,0 +1,4641 @@
+[
+  {
+    "trace": "cuts-1-226773.log.gz",
+    "launch_ordered_lead_ms": 21.356822,
+    "ready_ms": 4.779785,
+    "ordered_frame_count": 589,
+    "worker_frame_count": 589,
+    "ordered_specializations": 189,
+    "worker_specializations": 189,
+    "ordered_keyed": 161,
+    "worker_keyed": 161,
+    "keyed_sequences_equal": true,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 49.197997,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 37.917341,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 29.79493,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 26.834152,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 26.486324,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 23.699735,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 21.362762,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 16.753626,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 6.064335,
+        "ordered_specs": 1536
+      }
+    },
+    "prior_matches": [],
+    "worker_unkeyed": [
+      {
+        "slot": 1527,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1250799,
+          "name": null
+        },
+        "target": {
+          "id": 1251062,
+          "name": null
+        }
+      },
+      {
+        "slot": 1528,
+        "original": 1250815,
+        "token": 1764236,
+        "bindings": 2,
+        "caller": {
+          "id": 1251062,
+          "name": null
+        },
+        "target": {
+          "id": 1251119,
+          "name": null
+        }
+      },
+      {
+        "slot": 1530,
+        "original": 4153,
+        "token": 7274,
+        "bindings": 2,
+        "caller": {
+          "id": 1250799,
+          "name": null
+        },
+        "target": {
+          "id": 1251146,
+          "name": null
+        }
+      },
+      {
+        "slot": 1531,
+        "original": 1250828,
+        "token": 1764259,
+        "bindings": 2,
+        "caller": {
+          "id": 1251146,
+          "name": null
+        },
+        "target": {
+          "id": 1251233,
+          "name": null
+        }
+      },
+      {
+        "slot": 1534,
+        "original": 4177,
+        "token": 7324,
+        "bindings": 2,
+        "caller": {
+          "id": 1250799,
+          "name": null
+        },
+        "target": {
+          "id": 1251310,
+          "name": null
+        }
+      },
+      {
+        "slot": 1535,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1251310,
+          "name": null
+        },
+        "target": {
+          "id": 1251446,
+          "name": null
+        }
+      },
+      {
+        "slot": 1536,
+        "original": 1251344,
+        "token": 1764920,
+        "bindings": 2,
+        "caller": {
+          "id": 1251446,
+          "name": null
+        },
+        "target": {
+          "id": 1251501,
+          "name": null
+        }
+      },
+      {
+        "slot": 1537,
+        "original": 1250887,
+        "token": 1764355,
+        "bindings": 2,
+        "caller": {
+          "id": 1251501,
+          "name": null
+        },
+        "target": {
+          "id": 1251511,
+          "name": null
+        }
+      },
+      {
+        "slot": 1538,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1251310,
+          "name": null
+        },
+        "target": {
+          "id": 1251529,
+          "name": null
+        }
+      },
+      {
+        "slot": 1539,
+        "original": 1251371,
+        "token": 1764962,
+        "bindings": 2,
+        "caller": {
+          "id": 1251529,
+          "name": null
+        },
+        "target": {
+          "id": 1251584,
+          "name": null
+        }
+      },
+      {
+        "slot": 1540,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1251310,
+          "name": null
+        },
+        "target": {
+          "id": 1251599,
+          "name": null
+        }
+      },
+      {
+        "slot": 1541,
+        "original": 1251394,
+        "token": 1764996,
+        "bindings": 2,
+        "caller": {
+          "id": 1251599,
+          "name": null
+        },
+        "target": {
+          "id": 1251654,
+          "name": null
+        }
+      },
+      {
+        "slot": 1542,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1251310,
+          "name": null
+        },
+        "target": {
+          "id": 1251669,
+          "name": null
+        }
+      },
+      {
+        "slot": 1543,
+        "original": 1251417,
+        "token": 1765030,
+        "bindings": 2,
+        "caller": {
+          "id": 1251669,
+          "name": null
+        },
+        "target": {
+          "id": 1251724,
+          "name": null
+        }
+      },
+      {
+        "slot": 1544,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1251310,
+          "name": null
+        },
+        "target": {
+          "id": 1251739,
+          "name": null
+        }
+      },
+      {
+        "slot": 1545,
+        "original": 1251432,
+        "token": 1765054,
+        "bindings": 2,
+        "caller": {
+          "id": 1251739,
+          "name": null
+        },
+        "target": {
+          "id": 1251794,
+          "name": null
+        }
+      },
+      {
+        "slot": 1546,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1250799,
+          "name": null
+        },
+        "target": {
+          "id": 1251810,
+          "name": null
+        }
+      },
+      {
+        "slot": 1547,
+        "original": 1250917,
+        "token": 1764397,
+        "bindings": 2,
+        "caller": {
+          "id": 1251810,
+          "name": null
+        },
+        "target": {
+          "id": 1251867,
+          "name": null
+        }
+      },
+      {
+        "slot": 1548,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1250799,
+          "name": null
+        },
+        "target": {
+          "id": 1251881,
+          "name": null
+        }
+      },
+      {
+        "slot": 1549,
+        "original": 1250941,
+        "token": 1764436,
+        "bindings": 2,
+        "caller": {
+          "id": 1251881,
+          "name": null
+        },
+        "target": {
+          "id": 1251938,
+          "name": null
+        }
+      },
+      {
+        "slot": 1550,
+        "original": 4195,
+        "token": 7362,
+        "bindings": 2,
+        "caller": {
+          "id": 1250799,
+          "name": null
+        },
+        "target": {
+          "id": 1251959,
+          "name": null
+        }
+      },
+      {
+        "slot": 1551,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1251959,
+          "name": null
+        },
+        "target": {
+          "id": 1252024,
+          "name": null
+        }
+      },
+      {
+        "slot": 1552,
+        "original": 1251981,
+        "token": 1765230,
+        "bindings": 2,
+        "caller": {
+          "id": 1252024,
+          "name": null
+        },
+        "target": {
+          "id": 1252118,
+          "name": null
+        }
+      },
+      {
+        "slot": 1553,
+        "original": 1251015,
+        "token": 1764547,
+        "bindings": 2,
+        "caller": {
+          "id": 1252118,
+          "name": null
+        },
+        "target": {
+          "id": 1252128,
+          "name": null
+        }
+      },
+      {
+        "slot": 1554,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1251959,
+          "name": null
+        },
+        "target": {
+          "id": 1252143,
+          "name": null
+        }
+      },
+      {
+        "slot": 1555,
+        "original": 1252011,
+        "token": 1765279,
+        "bindings": 2,
+        "caller": {
+          "id": 1252143,
+          "name": null
+        },
+        "target": {
+          "id": 1252237,
+          "name": null
+        }
+      },
+      {
+        "slot": 1556,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1250799,
+          "name": null
+        },
+        "target": {
+          "id": 1252251,
+          "name": null
+        }
+      },
+      {
+        "slot": 1557,
+        "original": 1251027,
+        "token": 1764567,
+        "bindings": 2,
+        "caller": {
+          "id": 1252251,
+          "name": null
+        },
+        "target": {
+          "id": 1252308,
+          "name": null
+        }
+      }
+    ],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "cuts-1-261589.log.gz",
+    "launch_ordered_lead_ms": 33.361144,
+    "ready_ms": -5.742158,
+    "ordered_frame_count": 589,
+    "worker_frame_count": 590,
+    "ordered_specializations": 189,
+    "worker_specializations": 189,
+    "ordered_keyed": 161,
+    "worker_keyed": 161,
+    "keyed_sequences_equal": true,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 51.773438,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 41.134597,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 33.365594,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 26.808382,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 26.320916,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 21.782209,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 17.696,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 15.377337,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 5.38619,
+        "ordered_specs": 1536
+      }
+    },
+    "prior_matches": [],
+    "worker_unkeyed": [
+      {
+        "slot": 1430,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1227277,
+          "name": null
+        },
+        "target": {
+          "id": 1227593,
+          "name": null
+        }
+      },
+      {
+        "slot": 1431,
+        "original": 1227293,
+        "token": 1764524,
+        "bindings": 2,
+        "caller": {
+          "id": 1227593,
+          "name": null
+        },
+        "target": {
+          "id": 1227650,
+          "name": null
+        }
+      },
+      {
+        "slot": 1433,
+        "original": 4153,
+        "token": 7274,
+        "bindings": 2,
+        "caller": {
+          "id": 1227277,
+          "name": null
+        },
+        "target": {
+          "id": 1227758,
+          "name": null
+        }
+      },
+      {
+        "slot": 1434,
+        "original": 1227306,
+        "token": 1764547,
+        "bindings": 2,
+        "caller": {
+          "id": 1227758,
+          "name": null
+        },
+        "target": {
+          "id": 1227845,
+          "name": null
+        }
+      },
+      {
+        "slot": 1437,
+        "original": 4177,
+        "token": 7324,
+        "bindings": 2,
+        "caller": {
+          "id": 1227277,
+          "name": null
+        },
+        "target": {
+          "id": 1228110,
+          "name": null
+        }
+      },
+      {
+        "slot": 1438,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1228110,
+          "name": null
+        },
+        "target": {
+          "id": 1228287,
+          "name": null
+        }
+      },
+      {
+        "slot": 1439,
+        "original": 1228144,
+        "token": 1765208,
+        "bindings": 2,
+        "caller": {
+          "id": 1228287,
+          "name": null
+        },
+        "target": {
+          "id": 1228342,
+          "name": null
+        }
+      },
+      {
+        "slot": 1440,
+        "original": 1227365,
+        "token": 1764643,
+        "bindings": 2,
+        "caller": {
+          "id": 1228342,
+          "name": null
+        },
+        "target": {
+          "id": 1228352,
+          "name": null
+        }
+      },
+      {
+        "slot": 1441,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1228110,
+          "name": null
+        },
+        "target": {
+          "id": 1228370,
+          "name": null
+        }
+      },
+      {
+        "slot": 1442,
+        "original": 1228171,
+        "token": 1765250,
+        "bindings": 2,
+        "caller": {
+          "id": 1228370,
+          "name": null
+        },
+        "target": {
+          "id": 1228425,
+          "name": null
+        }
+      },
+      {
+        "slot": 1443,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1228110,
+          "name": null
+        },
+        "target": {
+          "id": 1228440,
+          "name": null
+        }
+      },
+      {
+        "slot": 1444,
+        "original": 1228194,
+        "token": 1765284,
+        "bindings": 2,
+        "caller": {
+          "id": 1228440,
+          "name": null
+        },
+        "target": {
+          "id": 1228495,
+          "name": null
+        }
+      },
+      {
+        "slot": 1445,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1228110,
+          "name": null
+        },
+        "target": {
+          "id": 1228510,
+          "name": null
+        }
+      },
+      {
+        "slot": 1446,
+        "original": 1228217,
+        "token": 1765318,
+        "bindings": 2,
+        "caller": {
+          "id": 1228510,
+          "name": null
+        },
+        "target": {
+          "id": 1228565,
+          "name": null
+        }
+      },
+      {
+        "slot": 1447,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1228110,
+          "name": null
+        },
+        "target": {
+          "id": 1228580,
+          "name": null
+        }
+      },
+      {
+        "slot": 1448,
+        "original": 1228232,
+        "token": 1765342,
+        "bindings": 2,
+        "caller": {
+          "id": 1228580,
+          "name": null
+        },
+        "target": {
+          "id": 1228635,
+          "name": null
+        }
+      },
+      {
+        "slot": 1449,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1227277,
+          "name": null
+        },
+        "target": {
+          "id": 1228703,
+          "name": null
+        }
+      },
+      {
+        "slot": 1450,
+        "original": 1227395,
+        "token": 1764685,
+        "bindings": 2,
+        "caller": {
+          "id": 1228703,
+          "name": null
+        },
+        "target": {
+          "id": 1228760,
+          "name": null
+        }
+      },
+      {
+        "slot": 1451,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1227277,
+          "name": null
+        },
+        "target": {
+          "id": 1228774,
+          "name": null
+        }
+      },
+      {
+        "slot": 1452,
+        "original": 1227419,
+        "token": 1764724,
+        "bindings": 2,
+        "caller": {
+          "id": 1228774,
+          "name": null
+        },
+        "target": {
+          "id": 1228831,
+          "name": null
+        }
+      },
+      {
+        "slot": 1453,
+        "original": 4195,
+        "token": 7362,
+        "bindings": 2,
+        "caller": {
+          "id": 1227277,
+          "name": null
+        },
+        "target": {
+          "id": 1228911,
+          "name": null
+        }
+      },
+      {
+        "slot": 1454,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1228911,
+          "name": null
+        },
+        "target": {
+          "id": 1229071,
+          "name": null
+        }
+      },
+      {
+        "slot": 1455,
+        "original": 1228933,
+        "token": 1765518,
+        "bindings": 2,
+        "caller": {
+          "id": 1229071,
+          "name": null
+        },
+        "target": {
+          "id": 1229165,
+          "name": null
+        }
+      },
+      {
+        "slot": 1456,
+        "original": 1227493,
+        "token": 1764835,
+        "bindings": 2,
+        "caller": {
+          "id": 1229165,
+          "name": null
+        },
+        "target": {
+          "id": 1229175,
+          "name": null
+        }
+      },
+      {
+        "slot": 1457,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1228911,
+          "name": null
+        },
+        "target": {
+          "id": 1229190,
+          "name": null
+        }
+      },
+      {
+        "slot": 1458,
+        "original": 1228963,
+        "token": 1765567,
+        "bindings": 2,
+        "caller": {
+          "id": 1229190,
+          "name": null
+        },
+        "target": {
+          "id": 1229284,
+          "name": null
+        }
+      },
+      {
+        "slot": 1459,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1227277,
+          "name": null
+        },
+        "target": {
+          "id": 1229298,
+          "name": null
+        }
+      },
+      {
+        "slot": 1460,
+        "original": 1227505,
+        "token": 1764855,
+        "bindings": 2,
+        "caller": {
+          "id": 1229298,
+          "name": null
+        },
+        "target": {
+          "id": 1229355,
+          "name": null
+        }
+      }
+    ],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "cuts-1-287840.log.gz",
+    "launch_ordered_lead_ms": 24.183642,
+    "ready_ms": 1.142981,
+    "ordered_frame_count": 589,
+    "worker_frame_count": 589,
+    "ordered_specializations": 189,
+    "worker_specializations": 189,
+    "ordered_keyed": 161,
+    "worker_keyed": 161,
+    "keyed_sequences_equal": true,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 50.414619,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 39.570359,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 30.404946,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 27.286609,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 26.934432,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 24.188362,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 18.220756,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 16.131412,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 6.037406,
+        "ordered_specs": 1536
+      }
+    },
+    "prior_matches": [],
+    "worker_unkeyed": [
+      {
+        "slot": 1502,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1243883,
+          "name": null
+        },
+        "target": {
+          "id": 1244146,
+          "name": null
+        }
+      },
+      {
+        "slot": 1503,
+        "original": 1243899,
+        "token": 1764236,
+        "bindings": 2,
+        "caller": {
+          "id": 1244146,
+          "name": null
+        },
+        "target": {
+          "id": 1244203,
+          "name": null
+        }
+      },
+      {
+        "slot": 1505,
+        "original": 4153,
+        "token": 7274,
+        "bindings": 2,
+        "caller": {
+          "id": 1243883,
+          "name": null
+        },
+        "target": {
+          "id": 1244230,
+          "name": null
+        }
+      },
+      {
+        "slot": 1506,
+        "original": 1243912,
+        "token": 1764259,
+        "bindings": 2,
+        "caller": {
+          "id": 1244230,
+          "name": null
+        },
+        "target": {
+          "id": 1244317,
+          "name": null
+        }
+      },
+      {
+        "slot": 1509,
+        "original": 4177,
+        "token": 7324,
+        "bindings": 2,
+        "caller": {
+          "id": 1243883,
+          "name": null
+        },
+        "target": {
+          "id": 1244394,
+          "name": null
+        }
+      },
+      {
+        "slot": 1510,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1244394,
+          "name": null
+        },
+        "target": {
+          "id": 1244530,
+          "name": null
+        }
+      },
+      {
+        "slot": 1511,
+        "original": 1244428,
+        "token": 1764920,
+        "bindings": 2,
+        "caller": {
+          "id": 1244530,
+          "name": null
+        },
+        "target": {
+          "id": 1244585,
+          "name": null
+        }
+      },
+      {
+        "slot": 1512,
+        "original": 1243971,
+        "token": 1764355,
+        "bindings": 2,
+        "caller": {
+          "id": 1244585,
+          "name": null
+        },
+        "target": {
+          "id": 1244595,
+          "name": null
+        }
+      },
+      {
+        "slot": 1513,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1244394,
+          "name": null
+        },
+        "target": {
+          "id": 1244613,
+          "name": null
+        }
+      },
+      {
+        "slot": 1514,
+        "original": 1244455,
+        "token": 1764962,
+        "bindings": 2,
+        "caller": {
+          "id": 1244613,
+          "name": null
+        },
+        "target": {
+          "id": 1244668,
+          "name": null
+        }
+      },
+      {
+        "slot": 1515,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1244394,
+          "name": null
+        },
+        "target": {
+          "id": 1244683,
+          "name": null
+        }
+      },
+      {
+        "slot": 1516,
+        "original": 1244478,
+        "token": 1764996,
+        "bindings": 2,
+        "caller": {
+          "id": 1244683,
+          "name": null
+        },
+        "target": {
+          "id": 1244738,
+          "name": null
+        }
+      },
+      {
+        "slot": 1517,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1244394,
+          "name": null
+        },
+        "target": {
+          "id": 1244753,
+          "name": null
+        }
+      },
+      {
+        "slot": 1518,
+        "original": 1244501,
+        "token": 1765030,
+        "bindings": 2,
+        "caller": {
+          "id": 1244753,
+          "name": null
+        },
+        "target": {
+          "id": 1244808,
+          "name": null
+        }
+      },
+      {
+        "slot": 1519,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1244394,
+          "name": null
+        },
+        "target": {
+          "id": 1244823,
+          "name": null
+        }
+      },
+      {
+        "slot": 1520,
+        "original": 1244516,
+        "token": 1765054,
+        "bindings": 2,
+        "caller": {
+          "id": 1244823,
+          "name": null
+        },
+        "target": {
+          "id": 1244878,
+          "name": null
+        }
+      },
+      {
+        "slot": 1521,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1243883,
+          "name": null
+        },
+        "target": {
+          "id": 1244894,
+          "name": null
+        }
+      },
+      {
+        "slot": 1522,
+        "original": 1244001,
+        "token": 1764397,
+        "bindings": 2,
+        "caller": {
+          "id": 1244894,
+          "name": null
+        },
+        "target": {
+          "id": 1244951,
+          "name": null
+        }
+      },
+      {
+        "slot": 1523,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1243883,
+          "name": null
+        },
+        "target": {
+          "id": 1244965,
+          "name": null
+        }
+      },
+      {
+        "slot": 1524,
+        "original": 1244025,
+        "token": 1764436,
+        "bindings": 2,
+        "caller": {
+          "id": 1244965,
+          "name": null
+        },
+        "target": {
+          "id": 1245022,
+          "name": null
+        }
+      },
+      {
+        "slot": 1525,
+        "original": 4195,
+        "token": 7362,
+        "bindings": 2,
+        "caller": {
+          "id": 1243883,
+          "name": null
+        },
+        "target": {
+          "id": 1245043,
+          "name": null
+        }
+      },
+      {
+        "slot": 1526,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1245043,
+          "name": null
+        },
+        "target": {
+          "id": 1245108,
+          "name": null
+        }
+      },
+      {
+        "slot": 1527,
+        "original": 1245065,
+        "token": 1765230,
+        "bindings": 2,
+        "caller": {
+          "id": 1245108,
+          "name": null
+        },
+        "target": {
+          "id": 1245202,
+          "name": null
+        }
+      },
+      {
+        "slot": 1528,
+        "original": 1244099,
+        "token": 1764547,
+        "bindings": 2,
+        "caller": {
+          "id": 1245202,
+          "name": null
+        },
+        "target": {
+          "id": 1245212,
+          "name": null
+        }
+      },
+      {
+        "slot": 1529,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1245043,
+          "name": null
+        },
+        "target": {
+          "id": 1245227,
+          "name": null
+        }
+      },
+      {
+        "slot": 1530,
+        "original": 1245095,
+        "token": 1765279,
+        "bindings": 2,
+        "caller": {
+          "id": 1245227,
+          "name": null
+        },
+        "target": {
+          "id": 1245321,
+          "name": null
+        }
+      },
+      {
+        "slot": 1531,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1243883,
+          "name": null
+        },
+        "target": {
+          "id": 1245335,
+          "name": null
+        }
+      },
+      {
+        "slot": 1532,
+        "original": 1244111,
+        "token": 1764567,
+        "bindings": 2,
+        "caller": {
+          "id": 1245335,
+          "name": null
+        },
+        "target": {
+          "id": 1245392,
+          "name": null
+        }
+      }
+    ],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "cuts-1-294074.log.gz",
+    "launch_ordered_lead_ms": 44.990978,
+    "ready_ms": -19.462946,
+    "ordered_frame_count": 589,
+    "worker_frame_count": 608,
+    "ordered_specializations": 189,
+    "worker_specializations": 204,
+    "ordered_keyed": 161,
+    "worker_keyed": 176,
+    "keyed_sequences_equal": false,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 57.398716,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 44.995268,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 28.230411,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 24.38036,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 23.819054,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 19.294437,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 16.303759,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 14.683472,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 6.68974,
+        "ordered_specs": 1536
+      }
+    },
+    "prior_matches": [
+      {
+        "worker": {
+          "slot": 1204,
+          "original": 69482,
+          "token": 128624,
+          "bindings": 2,
+          "caller": {
+            "id": 518361,
+            "name": "saveFieldName"
+          },
+          "target": {
+            "id": 1170989,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1268,
+          "original": 69482,
+          "token": 128624,
+          "bindings": 2,
+          "caller": {
+            "id": 602335,
+            "name": "contains"
+          },
+          "target": {
+            "id": 1179178,
+            "name": "contains"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.972688,
+        "registration_after_worker_request_ms": 11.513135,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1205,
+          "original": 69279,
+          "token": 128312,
+          "bindings": 2,
+          "caller": {
+            "id": 1170989,
+            "name": null
+          },
+          "target": {
+            "id": 1171008,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1269,
+          "original": 69279,
+          "token": 128312,
+          "bindings": 2,
+          "caller": {
+            "id": 1179178,
+            "name": "contains"
+          },
+          "target": {
+            "id": 1179197,
+            "name": "probe"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.956999,
+        "registration_after_worker_request_ms": 11.513425,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1206,
+          "original": 69682,
+          "token": 128937,
+          "bindings": 4,
+          "caller": {
+            "id": 518361,
+            "name": "saveFieldName"
+          },
+          "target": {
+            "id": 1171110,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1266,
+          "original": 69682,
+          "token": 128937,
+          "bindings": 4,
+          "caller": {
+            "id": 602335,
+            "name": "contains"
+          },
+          "target": {
+            "id": 1178809,
+            "name": "insert"
+          }
+        },
+        "producer_registration_before_demand_ms": 30.131077,
+        "registration_after_worker_request_ms": 11.280487,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1207,
+          "original": 69526,
+          "token": 128707,
+          "bindings": 4,
+          "caller": {
+            "id": 1171110,
+            "name": null
+          },
+          "target": {
+            "id": 1171277,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1267,
+          "original": 69526,
+          "token": 128707,
+          "bindings": 4,
+          "caller": {
+            "id": 1178809,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1178976,
+            "name": "grow"
+          }
+        },
+        "producer_registration_before_demand_ms": 30.045188,
+        "registration_after_worker_request_ms": 11.338066,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1226,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 531287,
+            "name": "applicationValues"
+          },
+          "target": {
+            "id": 1180283,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1201,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 232984,
+            "name": "storageApplication"
+          },
+          "target": {
+            "id": 1169139,
+            "name": "none"
+          }
+        },
+        "producer_registration_before_demand_ms": 42.765444,
+        "registration_after_worker_request_ms": -6.900869,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1227,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 531287,
+            "name": "applicationValues"
+          },
+          "target": {
+            "id": 1180305,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1202,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 232984,
+            "name": "storageApplication"
+          },
+          "target": {
+            "id": 1169173,
+            "name": "some"
+          }
+        },
+        "producer_registration_before_demand_ms": 42.717914,
+        "registration_after_worker_request_ms": -6.859959,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1228,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1180305,
+            "name": null
+          },
+          "target": {
+            "id": 1180317,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1203,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1169173,
+            "name": "some"
+          },
+          "target": {
+            "id": 1169185,
+            "name": "someValue"
+          }
+        },
+        "producer_registration_before_demand_ms": 42.709564,
+        "registration_after_worker_request_ms": -6.854919,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1340,
+          "original": 59854,
+          "token": 112703,
+          "bindings": 2,
+          "caller": {
+            "id": 549837,
+            "name": "analyze"
+          },
+          "target": {
+            "id": 1208246,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1274,
+          "original": 59854,
+          "token": 112703,
+          "bindings": 2,
+          "caller": {
+            "id": 142205,
+            "name": "compactFields"
+          },
+          "target": {
+            "id": 1181066,
+            "name": "insert"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.092615,
+        "registration_after_worker_request_ms": -0.831684,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1341,
+          "original": 59805,
+          "token": 112606,
+          "bindings": 2,
+          "caller": {
+            "id": 1208246,
+            "name": null
+          },
+          "target": {
+            "id": 1208348,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1275,
+          "original": 59805,
+          "token": 112606,
+          "bindings": 2,
+          "caller": {
+            "id": 1181066,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1181168,
+            "name": "dict_room"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.080055,
+        "registration_after_worker_request_ms": -0.830954,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1342,
+          "original": 59815,
+          "token": 112626,
+          "bindings": 2,
+          "caller": {
+            "id": 1208348,
+            "name": null
+          },
+          "target": {
+            "id": 1208410,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1276,
+          "original": 59815,
+          "token": 112626,
+          "bindings": 2,
+          "caller": {
+            "id": 1181168,
+            "name": "dict_room"
+          },
+          "target": {
+            "id": 1181230,
+            "name": "dict_grow"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.060715,
+        "registration_after_worker_request_ms": -0.823904,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1343,
+          "original": 59790,
+          "token": 112576,
+          "bindings": 2,
+          "caller": {
+            "id": 1208246,
+            "name": null
+          },
+          "target": {
+            "id": 1208607,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1277,
+          "original": 59790,
+          "token": 112576,
+          "bindings": 2,
+          "caller": {
+            "id": 1181066,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1181427,
+            "name": "dict_slot"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.005656,
+        "registration_after_worker_request_ms": -0.820944,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1344,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 2,
+          "caller": {
+            "id": 549837,
+            "name": "analyze"
+          },
+          "target": {
+            "id": 1208716,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1272,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 2,
+          "caller": {
+            "id": 142205,
+            "name": "compactFields"
+          },
+          "target": {
+            "id": 1180842,
+            "name": "get"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.249644,
+        "registration_after_worker_request_ms": -1.101712,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1345,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 2,
+          "caller": {
+            "id": 1208716,
+            "name": null
+          },
+          "target": {
+            "id": 1208765,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1273,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 2,
+          "caller": {
+            "id": 1180842,
+            "name": "get"
+          },
+          "target": {
+            "id": 1180891,
+            "name": "dict_probe"
+          }
+        },
+        "producer_registration_before_demand_ms": 29.233844,
+        "registration_after_worker_request_ms": -1.095682,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1401,
+          "original": 69996,
+          "token": 129436,
+          "bindings": 4,
+          "caller": {
+            "id": 546555,
+            "name": "deinit"
+          },
+          "target": {
+            "id": 1219398,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1278,
+          "original": 69996,
+          "token": 129436,
+          "bindings": 4,
+          "caller": {
+            "id": 602320,
+            "name": "deinit"
+          },
+          "target": {
+            "id": 1181616,
+            "name": "deinit"
+          }
+        },
+        "producer_registration_before_demand_ms": 28.928466,
+        "registration_after_worker_request_ms": -9.158652,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1402,
+          "original": 69500,
+          "token": 128656,
+          "bindings": 3,
+          "caller": {
+            "id": 1219398,
+            "name": null
+          },
+          "target": {
+            "id": 1219459,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1279,
+          "original": 69500,
+          "token": 128656,
+          "bindings": 3,
+          "caller": {
+            "id": 1181616,
+            "name": "deinit"
+          },
+          "target": {
+            "id": 1181677,
+            "name": "release"
+          }
+        },
+        "producer_registration_before_demand_ms": 28.911146,
+        "registration_after_worker_request_ms": -9.156152,
+        "already_at_launch": false
+      }
+    ],
+    "worker_unkeyed": [
+      {
+        "slot": 1361,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1215060,
+          "name": null
+        },
+        "target": {
+          "id": 1215376,
+          "name": null
+        }
+      },
+      {
+        "slot": 1362,
+        "original": 1215076,
+        "token": 1764433,
+        "bindings": 2,
+        "caller": {
+          "id": 1215376,
+          "name": null
+        },
+        "target": {
+          "id": 1215433,
+          "name": null
+        }
+      },
+      {
+        "slot": 1364,
+        "original": 4153,
+        "token": 7274,
+        "bindings": 2,
+        "caller": {
+          "id": 1215060,
+          "name": null
+        },
+        "target": {
+          "id": 1215541,
+          "name": null
+        }
+      },
+      {
+        "slot": 1365,
+        "original": 1215089,
+        "token": 1764456,
+        "bindings": 2,
+        "caller": {
+          "id": 1215541,
+          "name": null
+        },
+        "target": {
+          "id": 1215628,
+          "name": null
+        }
+      },
+      {
+        "slot": 1368,
+        "original": 4177,
+        "token": 7324,
+        "bindings": 2,
+        "caller": {
+          "id": 1215060,
+          "name": null
+        },
+        "target": {
+          "id": 1215893,
+          "name": null
+        }
+      },
+      {
+        "slot": 1369,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1215893,
+          "name": null
+        },
+        "target": {
+          "id": 1216070,
+          "name": null
+        }
+      },
+      {
+        "slot": 1370,
+        "original": 1215927,
+        "token": 1765117,
+        "bindings": 2,
+        "caller": {
+          "id": 1216070,
+          "name": null
+        },
+        "target": {
+          "id": 1216125,
+          "name": null
+        }
+      },
+      {
+        "slot": 1371,
+        "original": 1215148,
+        "token": 1764552,
+        "bindings": 2,
+        "caller": {
+          "id": 1216125,
+          "name": null
+        },
+        "target": {
+          "id": 1216135,
+          "name": null
+        }
+      },
+      {
+        "slot": 1372,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1215893,
+          "name": null
+        },
+        "target": {
+          "id": 1216153,
+          "name": null
+        }
+      },
+      {
+        "slot": 1373,
+        "original": 1215954,
+        "token": 1765159,
+        "bindings": 2,
+        "caller": {
+          "id": 1216153,
+          "name": null
+        },
+        "target": {
+          "id": 1216208,
+          "name": null
+        }
+      },
+      {
+        "slot": 1374,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1215893,
+          "name": null
+        },
+        "target": {
+          "id": 1216223,
+          "name": null
+        }
+      },
+      {
+        "slot": 1375,
+        "original": 1215977,
+        "token": 1765193,
+        "bindings": 2,
+        "caller": {
+          "id": 1216223,
+          "name": null
+        },
+        "target": {
+          "id": 1216278,
+          "name": null
+        }
+      },
+      {
+        "slot": 1376,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1215893,
+          "name": null
+        },
+        "target": {
+          "id": 1216293,
+          "name": null
+        }
+      },
+      {
+        "slot": 1377,
+        "original": 1216000,
+        "token": 1765227,
+        "bindings": 2,
+        "caller": {
+          "id": 1216293,
+          "name": null
+        },
+        "target": {
+          "id": 1216348,
+          "name": null
+        }
+      },
+      {
+        "slot": 1378,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1215893,
+          "name": null
+        },
+        "target": {
+          "id": 1216363,
+          "name": null
+        }
+      },
+      {
+        "slot": 1379,
+        "original": 1216015,
+        "token": 1765251,
+        "bindings": 2,
+        "caller": {
+          "id": 1216363,
+          "name": null
+        },
+        "target": {
+          "id": 1216418,
+          "name": null
+        }
+      },
+      {
+        "slot": 1380,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1215060,
+          "name": null
+        },
+        "target": {
+          "id": 1216486,
+          "name": null
+        }
+      },
+      {
+        "slot": 1381,
+        "original": 1215178,
+        "token": 1764594,
+        "bindings": 2,
+        "caller": {
+          "id": 1216486,
+          "name": null
+        },
+        "target": {
+          "id": 1216543,
+          "name": null
+        }
+      },
+      {
+        "slot": 1382,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1215060,
+          "name": null
+        },
+        "target": {
+          "id": 1216557,
+          "name": null
+        }
+      },
+      {
+        "slot": 1383,
+        "original": 1215202,
+        "token": 1764633,
+        "bindings": 2,
+        "caller": {
+          "id": 1216557,
+          "name": null
+        },
+        "target": {
+          "id": 1216614,
+          "name": null
+        }
+      },
+      {
+        "slot": 1384,
+        "original": 4195,
+        "token": 7362,
+        "bindings": 2,
+        "caller": {
+          "id": 1215060,
+          "name": null
+        },
+        "target": {
+          "id": 1216694,
+          "name": null
+        }
+      },
+      {
+        "slot": 1385,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1216694,
+          "name": null
+        },
+        "target": {
+          "id": 1216854,
+          "name": null
+        }
+      },
+      {
+        "slot": 1386,
+        "original": 1216716,
+        "token": 1765427,
+        "bindings": 2,
+        "caller": {
+          "id": 1216854,
+          "name": null
+        },
+        "target": {
+          "id": 1216948,
+          "name": null
+        }
+      },
+      {
+        "slot": 1387,
+        "original": 1215276,
+        "token": 1764744,
+        "bindings": 2,
+        "caller": {
+          "id": 1216948,
+          "name": null
+        },
+        "target": {
+          "id": 1216958,
+          "name": null
+        }
+      },
+      {
+        "slot": 1388,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1216694,
+          "name": null
+        },
+        "target": {
+          "id": 1216973,
+          "name": null
+        }
+      },
+      {
+        "slot": 1389,
+        "original": 1216746,
+        "token": 1765476,
+        "bindings": 2,
+        "caller": {
+          "id": 1216973,
+          "name": null
+        },
+        "target": {
+          "id": 1217067,
+          "name": null
+        }
+      },
+      {
+        "slot": 1390,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1215060,
+          "name": null
+        },
+        "target": {
+          "id": 1217081,
+          "name": null
+        }
+      },
+      {
+        "slot": 1391,
+        "original": 1215288,
+        "token": 1764764,
+        "bindings": 2,
+        "caller": {
+          "id": 1217081,
+          "name": null
+        },
+        "target": {
+          "id": 1217138,
+          "name": null
+        }
+      }
+    ],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "cuts-1-297691.log.gz",
+    "launch_ordered_lead_ms": 28.260551,
+    "ready_ms": -3.259636,
+    "ordered_frame_count": 589,
+    "worker_frame_count": 590,
+    "ordered_specializations": 189,
+    "worker_specializations": 189,
+    "ordered_keyed": 161,
+    "worker_keyed": 161,
+    "keyed_sequences_equal": true,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 50.980344,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 39.511979,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 31.18859,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 28.266211,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 25.393013,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 20.017992,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 16.859796,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 14.9019,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 5.665648,
+        "ordered_specs": 1536
+      }
+    },
+    "prior_matches": [],
+    "worker_unkeyed": [
+      {
+        "slot": 1439,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1233147,
+          "name": null
+        },
+        "target": {
+          "id": 1233463,
+          "name": null
+        }
+      },
+      {
+        "slot": 1440,
+        "original": 1233163,
+        "token": 1764524,
+        "bindings": 2,
+        "caller": {
+          "id": 1233463,
+          "name": null
+        },
+        "target": {
+          "id": 1233520,
+          "name": null
+        }
+      },
+      {
+        "slot": 1442,
+        "original": 4153,
+        "token": 7274,
+        "bindings": 2,
+        "caller": {
+          "id": 1233147,
+          "name": null
+        },
+        "target": {
+          "id": 1233628,
+          "name": null
+        }
+      },
+      {
+        "slot": 1443,
+        "original": 1233176,
+        "token": 1764547,
+        "bindings": 2,
+        "caller": {
+          "id": 1233628,
+          "name": null
+        },
+        "target": {
+          "id": 1233715,
+          "name": null
+        }
+      },
+      {
+        "slot": 1446,
+        "original": 4177,
+        "token": 7324,
+        "bindings": 2,
+        "caller": {
+          "id": 1233147,
+          "name": null
+        },
+        "target": {
+          "id": 1233980,
+          "name": null
+        }
+      },
+      {
+        "slot": 1447,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1233980,
+          "name": null
+        },
+        "target": {
+          "id": 1234157,
+          "name": null
+        }
+      },
+      {
+        "slot": 1448,
+        "original": 1234014,
+        "token": 1765208,
+        "bindings": 2,
+        "caller": {
+          "id": 1234157,
+          "name": null
+        },
+        "target": {
+          "id": 1234212,
+          "name": null
+        }
+      },
+      {
+        "slot": 1449,
+        "original": 1233235,
+        "token": 1764643,
+        "bindings": 2,
+        "caller": {
+          "id": 1234212,
+          "name": null
+        },
+        "target": {
+          "id": 1234222,
+          "name": null
+        }
+      },
+      {
+        "slot": 1450,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1233980,
+          "name": null
+        },
+        "target": {
+          "id": 1234240,
+          "name": null
+        }
+      },
+      {
+        "slot": 1451,
+        "original": 1234041,
+        "token": 1765250,
+        "bindings": 2,
+        "caller": {
+          "id": 1234240,
+          "name": null
+        },
+        "target": {
+          "id": 1234295,
+          "name": null
+        }
+      },
+      {
+        "slot": 1452,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1233980,
+          "name": null
+        },
+        "target": {
+          "id": 1234310,
+          "name": null
+        }
+      },
+      {
+        "slot": 1453,
+        "original": 1234064,
+        "token": 1765284,
+        "bindings": 2,
+        "caller": {
+          "id": 1234310,
+          "name": null
+        },
+        "target": {
+          "id": 1234365,
+          "name": null
+        }
+      },
+      {
+        "slot": 1454,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1233980,
+          "name": null
+        },
+        "target": {
+          "id": 1234380,
+          "name": null
+        }
+      },
+      {
+        "slot": 1455,
+        "original": 1234087,
+        "token": 1765318,
+        "bindings": 2,
+        "caller": {
+          "id": 1234380,
+          "name": null
+        },
+        "target": {
+          "id": 1234435,
+          "name": null
+        }
+      },
+      {
+        "slot": 1456,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1233980,
+          "name": null
+        },
+        "target": {
+          "id": 1234450,
+          "name": null
+        }
+      },
+      {
+        "slot": 1457,
+        "original": 1234102,
+        "token": 1765342,
+        "bindings": 2,
+        "caller": {
+          "id": 1234450,
+          "name": null
+        },
+        "target": {
+          "id": 1234505,
+          "name": null
+        }
+      },
+      {
+        "slot": 1458,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1233147,
+          "name": null
+        },
+        "target": {
+          "id": 1234573,
+          "name": null
+        }
+      },
+      {
+        "slot": 1459,
+        "original": 1233265,
+        "token": 1764685,
+        "bindings": 2,
+        "caller": {
+          "id": 1234573,
+          "name": null
+        },
+        "target": {
+          "id": 1234630,
+          "name": null
+        }
+      },
+      {
+        "slot": 1460,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1233147,
+          "name": null
+        },
+        "target": {
+          "id": 1234644,
+          "name": null
+        }
+      },
+      {
+        "slot": 1461,
+        "original": 1233289,
+        "token": 1764724,
+        "bindings": 2,
+        "caller": {
+          "id": 1234644,
+          "name": null
+        },
+        "target": {
+          "id": 1234701,
+          "name": null
+        }
+      },
+      {
+        "slot": 1462,
+        "original": 4195,
+        "token": 7362,
+        "bindings": 2,
+        "caller": {
+          "id": 1233147,
+          "name": null
+        },
+        "target": {
+          "id": 1234781,
+          "name": null
+        }
+      },
+      {
+        "slot": 1463,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1234781,
+          "name": null
+        },
+        "target": {
+          "id": 1234941,
+          "name": null
+        }
+      },
+      {
+        "slot": 1464,
+        "original": 1234803,
+        "token": 1765518,
+        "bindings": 2,
+        "caller": {
+          "id": 1234941,
+          "name": null
+        },
+        "target": {
+          "id": 1235035,
+          "name": null
+        }
+      },
+      {
+        "slot": 1465,
+        "original": 1233363,
+        "token": 1764835,
+        "bindings": 2,
+        "caller": {
+          "id": 1235035,
+          "name": null
+        },
+        "target": {
+          "id": 1235045,
+          "name": null
+        }
+      },
+      {
+        "slot": 1466,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1234781,
+          "name": null
+        },
+        "target": {
+          "id": 1235060,
+          "name": null
+        }
+      },
+      {
+        "slot": 1467,
+        "original": 1234833,
+        "token": 1765567,
+        "bindings": 2,
+        "caller": {
+          "id": 1235060,
+          "name": null
+        },
+        "target": {
+          "id": 1235154,
+          "name": null
+        }
+      },
+      {
+        "slot": 1468,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1233147,
+          "name": null
+        },
+        "target": {
+          "id": 1235168,
+          "name": null
+        }
+      },
+      {
+        "slot": 1469,
+        "original": 1233375,
+        "token": 1764855,
+        "bindings": 2,
+        "caller": {
+          "id": 1235168,
+          "name": null
+        },
+        "target": {
+          "id": 1235225,
+          "name": null
+        }
+      }
+    ],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "cuts-1-effects.log.gz",
+    "launch_ordered_lead_ms": 56.448053,
+    "ready_ms": -28.921466,
+    "ordered_frame_count": 589,
+    "worker_frame_count": 643,
+    "ordered_specializations": 189,
+    "worker_specializations": 218,
+    "ordered_keyed": 161,
+    "worker_keyed": 190,
+    "keyed_sequences_equal": false,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 56.454143,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 38.275237,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 24.853196,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 21.358682,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 20.967325,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 17.332812,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 14.635932,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 13.031413,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 5.136742,
+        "ordered_specs": 1536
+      }
+    },
+    "prior_matches": [
+      {
+        "worker": {
+          "slot": 1055,
+          "original": 69482,
+          "token": 128624,
+          "bindings": 2,
+          "caller": {
+            "id": 518361,
+            "name": "saveFieldName"
+          },
+          "target": {
+            "id": 1144044,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1268,
+          "original": 69482,
+          "token": 128624,
+          "bindings": 2,
+          "caller": {
+            "id": 602335,
+            "name": "contains"
+          },
+          "target": {
+            "id": 1179178,
+            "name": "contains"
+          }
+        },
+        "producer_registration_before_demand_ms": 26.319785,
+        "registration_after_worker_request_ms": 26.267986,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1056,
+          "original": 69279,
+          "token": 128312,
+          "bindings": 2,
+          "caller": {
+            "id": 1144044,
+            "name": null
+          },
+          "target": {
+            "id": 1144063,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1269,
+          "original": 69279,
+          "token": 128312,
+          "bindings": 2,
+          "caller": {
+            "id": 1179178,
+            "name": "contains"
+          },
+          "target": {
+            "id": 1179197,
+            "name": "probe"
+          }
+        },
+        "producer_registration_before_demand_ms": 26.312566,
+        "registration_after_worker_request_ms": 26.257875,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1057,
+          "original": 69682,
+          "token": 128937,
+          "bindings": 4,
+          "caller": {
+            "id": 518361,
+            "name": "saveFieldName"
+          },
+          "target": {
+            "id": 1144165,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1266,
+          "original": 69682,
+          "token": 128937,
+          "bindings": 4,
+          "caller": {
+            "id": 602335,
+            "name": "contains"
+          },
+          "target": {
+            "id": 1178809,
+            "name": "insert"
+          }
+        },
+        "producer_registration_before_demand_ms": 26.393865,
+        "registration_after_worker_request_ms": 26.120227,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1058,
+          "original": 69526,
+          "token": 128707,
+          "bindings": 4,
+          "caller": {
+            "id": 1144165,
+            "name": null
+          },
+          "target": {
+            "id": 1144332,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1267,
+          "original": 69526,
+          "token": 128707,
+          "bindings": 4,
+          "caller": {
+            "id": 1178809,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1178976,
+            "name": "grow"
+          }
+        },
+        "producer_registration_before_demand_ms": 26.376235,
+        "registration_after_worker_request_ms": 26.104607,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1063,
+          "original": 65648,
+          "token": 122449,
+          "bindings": 3,
+          "caller": {
+            "id": 511394,
+            "name": "appendSlice"
+          },
+          "target": {
+            "id": 1145968,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1152,
+          "original": 65648,
+          "token": 122449,
+          "bindings": 3,
+          "caller": {
+            "id": 309747,
+            "name": "holdsStorage"
+          },
+          "target": {
+            "id": 1157801,
+            "name": "append"
+          }
+        },
+        "producer_registration_before_demand_ms": 45.284695,
+        "registration_after_worker_request_ms": 6.235914,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1064,
+          "original": 65757,
+          "token": 122631,
+          "bindings": 1,
+          "caller": {
+            "id": 516944,
+            "name": "projectSchemeLists"
+          },
+          "target": {
+            "id": 1146281,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1126,
+          "original": 65757,
+          "token": 122631,
+          "bindings": 1,
+          "caller": {
+            "id": 316633,
+            "name": "calleeOutputs"
+          },
+          "target": {
+            "id": 1153716,
+            "name": "clear"
+          }
+        },
+        "producer_registration_before_demand_ms": 48.422592,
+        "registration_after_worker_request_ms": 3.002538,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1065,
+          "original": 65648,
+          "token": 122449,
+          "bindings": 3,
+          "caller": {
+            "id": 541417,
+            "name": "operationDiagnosticName"
+          },
+          "target": {
+            "id": 1147153,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1077,
+          "original": 65648,
+          "token": 122449,
+          "bindings": 3,
+          "caller": {
+            "id": 315222,
+            "name": "closedLabelsKey"
+          },
+          "target": {
+            "id": 1146386,
+            "name": "append"
+          }
+        },
+        "producer_registration_before_demand_ms": 51.461929,
+        "registration_after_worker_request_ms": -0.446856,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1066,
+          "original": 65519,
+          "token": 122233,
+          "bindings": 3,
+          "caller": {
+            "id": 1147153,
+            "name": null
+          },
+          "target": {
+            "id": 1147238,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1059,
+          "original": 65519,
+          "token": 122233,
+          "bindings": 3,
+          "caller": {
+            "id": 1144124,
+            "name": "push"
+          },
+          "target": {
+            "id": 1144181,
+            "name": "ensure"
+          }
+        },
+        "producer_registration_before_demand_ms": 52.345723,
+        "registration_after_worker_request_ms": -1.35361,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1067,
+          "original": 65591,
+          "token": 122353,
+          "bindings": 3,
+          "caller": {
+            "id": 541417,
+            "name": "operationDiagnosticName"
+          },
+          "target": {
+            "id": 1147334,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1058,
+          "original": 65591,
+          "token": 122353,
+          "bindings": 3,
+          "caller": {
+            "id": 314195,
+            "name": "byte"
+          },
+          "target": {
+            "id": 1144124,
+            "name": "push"
+          }
+        },
+        "producer_registration_before_demand_ms": 52.367743,
+        "registration_after_worker_request_ms": -1.41346,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1068,
+          "original": 65771,
+          "token": 122656,
+          "bindings": 3,
+          "caller": {
+            "id": 540721,
+            "name": "allCatalogs"
+          },
+          "target": {
+            "id": 1147438,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1062,
+          "original": 65771,
+          "token": 122656,
+          "bindings": 3,
+          "caller": {
+            "id": 315222,
+            "name": "closedLabelsKey"
+          },
+          "target": {
+            "id": 1144566,
+            "name": "deinit"
+          }
+        },
+        "producer_registration_before_demand_ms": 52.030445,
+        "registration_after_worker_request_ms": -1.131081,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1072,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 182053,
+            "name": "lookup"
+          },
+          "target": {
+            "id": 1150747,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1182,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 182053,
+            "name": "lookup"
+          },
+          "target": {
+            "id": 1165312,
+            "name": "none"
+          }
+        },
+        "producer_registration_before_demand_ms": 40.717779,
+        "registration_after_worker_request_ms": 8.261989,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1073,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 182053,
+            "name": "lookup"
+          },
+          "target": {
+            "id": 1150924,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1183,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 182053,
+            "name": "lookup"
+          },
+          "target": {
+            "id": 1165489,
+            "name": "some"
+          }
+        },
+        "producer_registration_before_demand_ms": 40.679399,
+        "registration_after_worker_request_ms": 8.250599,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1074,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1150924,
+            "name": null
+          },
+          "target": {
+            "id": 1150936,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1184,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1165489,
+            "name": "some"
+          },
+          "target": {
+            "id": 1165501,
+            "name": "someValue"
+          }
+        },
+        "producer_registration_before_demand_ms": 40.674619,
+        "registration_after_worker_request_ms": 8.249739,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1078,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 54572,
+            "name": "primitive"
+          },
+          "target": {
+            "id": 1151263,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1185,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 54572,
+            "name": "primitive"
+          },
+          "target": {
+            "id": 1165851,
+            "name": "some"
+          }
+        },
+        "producer_registration_before_demand_ms": 40.456231,
+        "registration_after_worker_request_ms": 8.289539,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1079,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1151263,
+            "name": null
+          },
+          "target": {
+            "id": 1151275,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1186,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1165851,
+            "name": "some"
+          },
+          "target": {
+            "id": 1165863,
+            "name": "someValue"
+          }
+        },
+        "producer_registration_before_demand_ms": 40.451181,
+        "registration_after_worker_request_ms": 8.291119,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1080,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 54589,
+            "name": "lookup"
+          },
+          "target": {
+            "id": 1151305,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1187,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 54589,
+            "name": "lookup"
+          },
+          "target": {
+            "id": 1165893,
+            "name": "none"
+          }
+        },
+        "producer_registration_before_demand_ms": 40.439421,
+        "registration_after_worker_request_ms": 8.281699,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1089,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 531287,
+            "name": "applicationValues"
+          },
+          "target": {
+            "id": 1154215,
+            "name": "dict_slot"
+          }
+        },
+        "producer": {
+          "slot": 1201,
+          "original": 14151,
+          "token": 24607,
+          "bindings": 1,
+          "caller": {
+            "id": 232984,
+            "name": "storageApplication"
+          },
+          "target": {
+            "id": 1169139,
+            "name": "none"
+          }
+        },
+        "producer_registration_before_demand_ms": 38.061779,
+        "registration_after_worker_request_ms": 8.782235,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1090,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 531287,
+            "name": "applicationValues"
+          },
+          "target": {
+            "id": 1154237,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1202,
+          "original": 14122,
+          "token": 24558,
+          "bindings": 1,
+          "caller": {
+            "id": 232984,
+            "name": "storageApplication"
+          },
+          "target": {
+            "id": 1169173,
+            "name": "some"
+          }
+        },
+        "producer_registration_before_demand_ms": 38.034469,
+        "registration_after_worker_request_ms": 8.794325,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1091,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1154237,
+            "name": null
+          },
+          "target": {
+            "id": 1154249,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1203,
+          "original": 14136,
+          "token": 24581,
+          "bindings": 1,
+          "caller": {
+            "id": 1169173,
+            "name": "some"
+          },
+          "target": {
+            "id": 1169185,
+            "name": "someValue"
+          }
+        },
+        "producer_registration_before_demand_ms": 38.028309,
+        "registration_after_worker_request_ms": 8.797135,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1203,
+          "original": 59854,
+          "token": 112703,
+          "bindings": 2,
+          "caller": {
+            "id": 549837,
+            "name": "analyze"
+          },
+          "target": {
+            "id": 1182275,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1274,
+          "original": 59854,
+          "token": 112703,
+          "bindings": 2,
+          "caller": {
+            "id": 142205,
+            "name": "compactFields"
+          },
+          "target": {
+            "id": 1181066,
+            "name": "insert"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.64679,
+        "registration_after_worker_request_ms": 13.104973,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1204,
+          "original": 59805,
+          "token": 112606,
+          "bindings": 2,
+          "caller": {
+            "id": 1182275,
+            "name": null
+          },
+          "target": {
+            "id": 1182377,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1275,
+          "original": 59805,
+          "token": 112606,
+          "bindings": 2,
+          "caller": {
+            "id": 1181066,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1181168,
+            "name": "dict_room"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.6395,
+        "registration_after_worker_request_ms": 13.096654,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1205,
+          "original": 59815,
+          "token": 112626,
+          "bindings": 2,
+          "caller": {
+            "id": 1182377,
+            "name": null
+          },
+          "target": {
+            "id": 1182439,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1276,
+          "original": 59815,
+          "token": 112626,
+          "bindings": 2,
+          "caller": {
+            "id": 1181168,
+            "name": "dict_room"
+          },
+          "target": {
+            "id": 1181230,
+            "name": "dict_grow"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.628021,
+        "registration_after_worker_request_ms": 13.096263,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1206,
+          "original": 59790,
+          "token": 112576,
+          "bindings": 2,
+          "caller": {
+            "id": 1182275,
+            "name": null
+          },
+          "target": {
+            "id": 1182636,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1277,
+          "original": 59790,
+          "token": 112576,
+          "bindings": 2,
+          "caller": {
+            "id": 1181066,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1181427,
+            "name": "dict_slot"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.591781,
+        "registration_after_worker_request_ms": 13.067483,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1207,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 2,
+          "caller": {
+            "id": 549837,
+            "name": "analyze"
+          },
+          "target": {
+            "id": 1182745,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1272,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 2,
+          "caller": {
+            "id": 142205,
+            "name": "compactFields"
+          },
+          "target": {
+            "id": 1180842,
+            "name": "get"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.75528,
+        "registration_after_worker_request_ms": 12.776375,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1208,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 2,
+          "caller": {
+            "id": 1182745,
+            "name": null
+          },
+          "target": {
+            "id": 1182794,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1273,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 2,
+          "caller": {
+            "id": 1180842,
+            "name": "get"
+          },
+          "target": {
+            "id": 1180891,
+            "name": "dict_probe"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.74584,
+        "registration_after_worker_request_ms": 12.768655,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1223,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 3,
+          "caller": {
+            "id": 568476,
+            "name": "culprit"
+          },
+          "target": {
+            "id": 1187110,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1095,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 3,
+          "caller": {
+            "id": 138932,
+            "name": "substitutionLeaf"
+          },
+          "target": {
+            "id": 1148842,
+            "name": "get"
+          }
+        },
+        "producer_registration_before_demand_ms": 50.588596,
+        "registration_after_worker_request_ms": -15.871303,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1224,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 3,
+          "caller": {
+            "id": 1187110,
+            "name": null
+          },
+          "target": {
+            "id": 1187160,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1096,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 3,
+          "caller": {
+            "id": 1148842,
+            "name": "get"
+          },
+          "target": {
+            "id": 1148892,
+            "name": "dict_probe"
+          }
+        },
+        "producer_registration_before_demand_ms": 50.571896,
+        "registration_after_worker_request_ms": -15.865863,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1266,
+          "original": 69996,
+          "token": 129436,
+          "bindings": 4,
+          "caller": {
+            "id": 546555,
+            "name": "deinit"
+          },
+          "target": {
+            "id": 1193594,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1278,
+          "original": 69996,
+          "token": 129436,
+          "bindings": 4,
+          "caller": {
+            "id": 602320,
+            "name": "deinit"
+          },
+          "target": {
+            "id": 1181616,
+            "name": "deinit"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.525341,
+        "registration_after_worker_request_ms": 4.00599,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1267,
+          "original": 69500,
+          "token": 128656,
+          "bindings": 3,
+          "caller": {
+            "id": 1193594,
+            "name": null
+          },
+          "target": {
+            "id": 1193655,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1279,
+          "original": 69500,
+          "token": 128656,
+          "bindings": 3,
+          "caller": {
+            "id": 1181616,
+            "name": "deinit"
+          },
+          "target": {
+            "id": 1181677,
+            "name": "release"
+          }
+        },
+        "producer_registration_before_demand_ms": 25.511931,
+        "registration_after_worker_request_ms": 4.006461,
+        "already_at_launch": false
+      }
+    ],
+    "worker_unkeyed": [
+      {
+        "slot": 1226,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1189256,
+          "name": null
+        },
+        "target": {
+          "id": 1189572,
+          "name": null
+        }
+      },
+      {
+        "slot": 1227,
+        "original": 1189272,
+        "token": 1763808,
+        "bindings": 2,
+        "caller": {
+          "id": 1189572,
+          "name": null
+        },
+        "target": {
+          "id": 1189629,
+          "name": null
+        }
+      },
+      {
+        "slot": 1229,
+        "original": 4153,
+        "token": 7274,
+        "bindings": 2,
+        "caller": {
+          "id": 1189256,
+          "name": null
+        },
+        "target": {
+          "id": 1189737,
+          "name": null
+        }
+      },
+      {
+        "slot": 1230,
+        "original": 1189285,
+        "token": 1763831,
+        "bindings": 2,
+        "caller": {
+          "id": 1189737,
+          "name": null
+        },
+        "target": {
+          "id": 1189824,
+          "name": null
+        }
+      },
+      {
+        "slot": 1233,
+        "original": 4177,
+        "token": 7324,
+        "bindings": 2,
+        "caller": {
+          "id": 1189256,
+          "name": null
+        },
+        "target": {
+          "id": 1190089,
+          "name": null
+        }
+      },
+      {
+        "slot": 1234,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1190089,
+          "name": null
+        },
+        "target": {
+          "id": 1190266,
+          "name": null
+        }
+      },
+      {
+        "slot": 1235,
+        "original": 1190123,
+        "token": 1764492,
+        "bindings": 2,
+        "caller": {
+          "id": 1190266,
+          "name": null
+        },
+        "target": {
+          "id": 1190321,
+          "name": null
+        }
+      },
+      {
+        "slot": 1236,
+        "original": 1189344,
+        "token": 1763927,
+        "bindings": 2,
+        "caller": {
+          "id": 1190321,
+          "name": null
+        },
+        "target": {
+          "id": 1190331,
+          "name": null
+        }
+      },
+      {
+        "slot": 1237,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1190089,
+          "name": null
+        },
+        "target": {
+          "id": 1190349,
+          "name": null
+        }
+      },
+      {
+        "slot": 1238,
+        "original": 1190150,
+        "token": 1764534,
+        "bindings": 2,
+        "caller": {
+          "id": 1190349,
+          "name": null
+        },
+        "target": {
+          "id": 1190404,
+          "name": null
+        }
+      },
+      {
+        "slot": 1239,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1190089,
+          "name": null
+        },
+        "target": {
+          "id": 1190419,
+          "name": null
+        }
+      },
+      {
+        "slot": 1240,
+        "original": 1190173,
+        "token": 1764568,
+        "bindings": 2,
+        "caller": {
+          "id": 1190419,
+          "name": null
+        },
+        "target": {
+          "id": 1190474,
+          "name": null
+        }
+      },
+      {
+        "slot": 1241,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1190089,
+          "name": null
+        },
+        "target": {
+          "id": 1190489,
+          "name": null
+        }
+      },
+      {
+        "slot": 1242,
+        "original": 1190196,
+        "token": 1764602,
+        "bindings": 2,
+        "caller": {
+          "id": 1190489,
+          "name": null
+        },
+        "target": {
+          "id": 1190544,
+          "name": null
+        }
+      },
+      {
+        "slot": 1243,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1190089,
+          "name": null
+        },
+        "target": {
+          "id": 1190559,
+          "name": null
+        }
+      },
+      {
+        "slot": 1244,
+        "original": 1190211,
+        "token": 1764626,
+        "bindings": 2,
+        "caller": {
+          "id": 1190559,
+          "name": null
+        },
+        "target": {
+          "id": 1190614,
+          "name": null
+        }
+      },
+      {
+        "slot": 1245,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1189256,
+          "name": null
+        },
+        "target": {
+          "id": 1190682,
+          "name": null
+        }
+      },
+      {
+        "slot": 1246,
+        "original": 1189374,
+        "token": 1763969,
+        "bindings": 2,
+        "caller": {
+          "id": 1190682,
+          "name": null
+        },
+        "target": {
+          "id": 1190739,
+          "name": null
+        }
+      },
+      {
+        "slot": 1247,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1189256,
+          "name": null
+        },
+        "target": {
+          "id": 1190753,
+          "name": null
+        }
+      },
+      {
+        "slot": 1248,
+        "original": 1189398,
+        "token": 1764008,
+        "bindings": 2,
+        "caller": {
+          "id": 1190753,
+          "name": null
+        },
+        "target": {
+          "id": 1190810,
+          "name": null
+        }
+      },
+      {
+        "slot": 1249,
+        "original": 4195,
+        "token": 7362,
+        "bindings": 2,
+        "caller": {
+          "id": 1189256,
+          "name": null
+        },
+        "target": {
+          "id": 1190890,
+          "name": null
+        }
+      },
+      {
+        "slot": 1250,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1190890,
+          "name": null
+        },
+        "target": {
+          "id": 1191050,
+          "name": null
+        }
+      },
+      {
+        "slot": 1251,
+        "original": 1190912,
+        "token": 1764802,
+        "bindings": 2,
+        "caller": {
+          "id": 1191050,
+          "name": null
+        },
+        "target": {
+          "id": 1191144,
+          "name": null
+        }
+      },
+      {
+        "slot": 1252,
+        "original": 1189472,
+        "token": 1764119,
+        "bindings": 2,
+        "caller": {
+          "id": 1191144,
+          "name": null
+        },
+        "target": {
+          "id": 1191154,
+          "name": null
+        }
+      },
+      {
+        "slot": 1253,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1190890,
+          "name": null
+        },
+        "target": {
+          "id": 1191169,
+          "name": null
+        }
+      },
+      {
+        "slot": 1254,
+        "original": 1190942,
+        "token": 1764851,
+        "bindings": 2,
+        "caller": {
+          "id": 1191169,
+          "name": null
+        },
+        "target": {
+          "id": 1191263,
+          "name": null
+        }
+      },
+      {
+        "slot": 1255,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1189256,
+          "name": null
+        },
+        "target": {
+          "id": 1191277,
+          "name": null
+        }
+      },
+      {
+        "slot": 1256,
+        "original": 1189484,
+        "token": 1764139,
+        "bindings": 2,
+        "caller": {
+          "id": 1191277,
+          "name": null
+        },
+        "target": {
+          "id": 1191334,
+          "name": null
+        }
+      }
+    ],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "cuts-1-headers.log.gz",
+    "launch_ordered_lead_ms": 19.351738,
+    "ready_ms": 6.77664,
+    "ordered_frame_count": 589,
+    "worker_frame_count": 589,
+    "ordered_specializations": 189,
+    "worker_specializations": 189,
+    "ordered_keyed": 161,
+    "worker_keyed": 161,
+    "keyed_sequences_equal": true,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 50.115171,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 38.05031,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 30.080449,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 26.587925,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 26.158508,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 23.342348,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 21.019385,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 19.356948,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 5.951836,
+        "ordered_specs": 1536
+      }
+    },
+    "prior_matches": [],
+    "worker_unkeyed": [
+      {
+        "slot": 1544,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1254635,
+          "name": null
+        },
+        "target": {
+          "id": 1254898,
+          "name": null
+        }
+      },
+      {
+        "slot": 1545,
+        "original": 1254651,
+        "token": 1764236,
+        "bindings": 2,
+        "caller": {
+          "id": 1254898,
+          "name": null
+        },
+        "target": {
+          "id": 1254955,
+          "name": null
+        }
+      },
+      {
+        "slot": 1547,
+        "original": 4153,
+        "token": 7274,
+        "bindings": 2,
+        "caller": {
+          "id": 1254635,
+          "name": null
+        },
+        "target": {
+          "id": 1254982,
+          "name": null
+        }
+      },
+      {
+        "slot": 1548,
+        "original": 1254664,
+        "token": 1764259,
+        "bindings": 2,
+        "caller": {
+          "id": 1254982,
+          "name": null
+        },
+        "target": {
+          "id": 1255069,
+          "name": null
+        }
+      },
+      {
+        "slot": 1551,
+        "original": 4177,
+        "token": 7324,
+        "bindings": 2,
+        "caller": {
+          "id": 1254635,
+          "name": null
+        },
+        "target": {
+          "id": 1255146,
+          "name": null
+        }
+      },
+      {
+        "slot": 1552,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1255146,
+          "name": null
+        },
+        "target": {
+          "id": 1255282,
+          "name": null
+        }
+      },
+      {
+        "slot": 1553,
+        "original": 1255180,
+        "token": 1764920,
+        "bindings": 2,
+        "caller": {
+          "id": 1255282,
+          "name": null
+        },
+        "target": {
+          "id": 1255337,
+          "name": null
+        }
+      },
+      {
+        "slot": 1554,
+        "original": 1254723,
+        "token": 1764355,
+        "bindings": 2,
+        "caller": {
+          "id": 1255337,
+          "name": null
+        },
+        "target": {
+          "id": 1255347,
+          "name": null
+        }
+      },
+      {
+        "slot": 1555,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1255146,
+          "name": null
+        },
+        "target": {
+          "id": 1255365,
+          "name": null
+        }
+      },
+      {
+        "slot": 1556,
+        "original": 1255207,
+        "token": 1764962,
+        "bindings": 2,
+        "caller": {
+          "id": 1255365,
+          "name": null
+        },
+        "target": {
+          "id": 1255420,
+          "name": null
+        }
+      },
+      {
+        "slot": 1557,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1255146,
+          "name": null
+        },
+        "target": {
+          "id": 1255435,
+          "name": null
+        }
+      },
+      {
+        "slot": 1558,
+        "original": 1255230,
+        "token": 1764996,
+        "bindings": 2,
+        "caller": {
+          "id": 1255435,
+          "name": null
+        },
+        "target": {
+          "id": 1255490,
+          "name": null
+        }
+      },
+      {
+        "slot": 1559,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1255146,
+          "name": null
+        },
+        "target": {
+          "id": 1255505,
+          "name": null
+        }
+      },
+      {
+        "slot": 1560,
+        "original": 1255253,
+        "token": 1765030,
+        "bindings": 2,
+        "caller": {
+          "id": 1255505,
+          "name": null
+        },
+        "target": {
+          "id": 1255560,
+          "name": null
+        }
+      },
+      {
+        "slot": 1561,
+        "original": 4162,
+        "token": 7293,
+        "bindings": 2,
+        "caller": {
+          "id": 1255146,
+          "name": null
+        },
+        "target": {
+          "id": 1255575,
+          "name": null
+        }
+      },
+      {
+        "slot": 1562,
+        "original": 1255268,
+        "token": 1765054,
+        "bindings": 2,
+        "caller": {
+          "id": 1255575,
+          "name": null
+        },
+        "target": {
+          "id": 1255630,
+          "name": null
+        }
+      },
+      {
+        "slot": 1563,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1254635,
+          "name": null
+        },
+        "target": {
+          "id": 1255646,
+          "name": null
+        }
+      },
+      {
+        "slot": 1564,
+        "original": 1254753,
+        "token": 1764397,
+        "bindings": 2,
+        "caller": {
+          "id": 1255646,
+          "name": null
+        },
+        "target": {
+          "id": 1255703,
+          "name": null
+        }
+      },
+      {
+        "slot": 1565,
+        "original": 4186,
+        "token": 7343,
+        "bindings": 2,
+        "caller": {
+          "id": 1254635,
+          "name": null
+        },
+        "target": {
+          "id": 1255717,
+          "name": null
+        }
+      },
+      {
+        "slot": 1566,
+        "original": 1254777,
+        "token": 1764436,
+        "bindings": 2,
+        "caller": {
+          "id": 1255717,
+          "name": null
+        },
+        "target": {
+          "id": 1255774,
+          "name": null
+        }
+      },
+      {
+        "slot": 1567,
+        "original": 4195,
+        "token": 7362,
+        "bindings": 2,
+        "caller": {
+          "id": 1254635,
+          "name": null
+        },
+        "target": {
+          "id": 1255795,
+          "name": null
+        }
+      },
+      {
+        "slot": 1568,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1255795,
+          "name": null
+        },
+        "target": {
+          "id": 1255860,
+          "name": null
+        }
+      },
+      {
+        "slot": 1569,
+        "original": 1255817,
+        "token": 1765230,
+        "bindings": 2,
+        "caller": {
+          "id": 1255860,
+          "name": null
+        },
+        "target": {
+          "id": 1255954,
+          "name": null
+        }
+      },
+      {
+        "slot": 1570,
+        "original": 1254851,
+        "token": 1764547,
+        "bindings": 2,
+        "caller": {
+          "id": 1255954,
+          "name": null
+        },
+        "target": {
+          "id": 1255964,
+          "name": null
+        }
+      },
+      {
+        "slot": 1571,
+        "original": 4338,
+        "token": 7648,
+        "bindings": 2,
+        "caller": {
+          "id": 1255795,
+          "name": null
+        },
+        "target": {
+          "id": 1255979,
+          "name": null
+        }
+      },
+      {
+        "slot": 1572,
+        "original": 1255847,
+        "token": 1765279,
+        "bindings": 2,
+        "caller": {
+          "id": 1255979,
+          "name": null
+        },
+        "target": {
+          "id": 1256073,
+          "name": null
+        }
+      },
+      {
+        "slot": 1573,
+        "original": 4145,
+        "token": 7257,
+        "bindings": 2,
+        "caller": {
+          "id": 1254635,
+          "name": null
+        },
+        "target": {
+          "id": 1256087,
+          "name": null
+        }
+      },
+      {
+        "slot": 1574,
+        "original": 1254863,
+        "token": 1764567,
+        "bindings": 2,
+        "caller": {
+          "id": 1256087,
+          "name": null
+        },
+        "target": {
+          "id": 1256144,
+          "name": null
+        }
+      }
+    ],
+    "worker_ambiguous_or_unmatched": []
+  }
+]

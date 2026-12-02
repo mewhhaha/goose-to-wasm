@@ -1,0 +1,45 @@
+{
+  "clang": "clang version 23.1.5",
+  "base_source": {
+    "final.c": "ba65e5ccca41af82b05a58e7f07b765db246d400c9125a2570b9b383234c5081"
+  },
+  "generated": {
+    "ledger.c": "e5790af5a77cf9c0e9e0130a0cdee76b375464180c62a1cb5ca8cda5a75152d6",
+    "fast.c": "4e3b063d472ed37530dac5c5a4f364091585349ac5503cf35a88ac9526b66cd9",
+    "retained.c": "6e1cb7a7e8fbf7e5b34708faf7427a9c9643d27a11b7d117398d8c074bf1ddd1",
+    "goosew-ledger": "70ec2f528f32af23cfe81d3ffc831230ee37a0432a2c547c2ec97c47a2524195",
+    "goosew-fast": "98619257d55c2ba5ec74c8c7cbcc36deccf34b915f9dd2bf37db14cd1bff5b55",
+    "goosew-retained": "e4322ad617eb3d089278194f5a99fb0c3f70934353aa92c8e5aec6f870795110",
+    "independent.c": "3f47b7f412ddc0d5a5de8367aff0284bc21a1da9f4fa3cc0547cb19326571786",
+    "goosew-independent": "498969ad0847c2e9a405ac92c90ec38ad36048a86fa27aa8d46c4a8a84c62251",
+    "independent-fast.c": "7a917d5a70fb96d734cf0ebb5af5578ce6ba50419971bdbfcbbc1151e5a31baf",
+    "goosew-independent-fast": "452881d2b5fffdc1c85174c90bf5b21893b7242a149c76a18448639916d83f0c"
+  },
+  "plans": {
+    "compact-261589/transfer.546908": "27180d403284963bfa94fc8b022536a326e3d539387c3f388a8fce4cb7bc4b1c",
+    "compact-261589-1-ir/transfer.546908": "69bdd7407e2b72f1cefc0b86e318e23a90e689cb99eb27ed2980a82567185a88",
+    "compact-261589-1-wasm/transfer.546908": "3e28f3fcaba66de2ef0acc1a21629f734ba9fa9b49094aa688e9362469d24227",
+    "compact-261589-4-ir/transfer.546908": "8c6cbe2f8c55255c4b3ed48f61f899848cf9ecd388f0fd635a10caed674fbc98",
+    "compact-261589-4-wasm/transfer.546908": "865424892fe77cde86f9056935e5b70b6e334e27634d69c7b1f5f0f19bcf7b2c",
+    "compact-261589-8-ir/transfer.546908": "d446b4c144a2312efbf82937157d162294dba1c86a91c45ec84368d017a1c461",
+    "compact-effects/transfer.546908": "885fde550186ab7477e7f6435f68cc266bdef2260015c027bb34638847946626",
+    "compact-reject/transfer.546908": "82d2708ab64277de86b32af36170958e5de6c1ca04ce2d06727ed734fbae1f18",
+    "plan-261589/transfer.546908": "1ae742ca3ae87bae1ffabb9779f8aad7f10a4b5401528f657e99d7ccd611ea49",
+    "plan-261589-1-ir/transfer.546908": "d35b393f95a343177fa00cdee050278534e5d92aa00745eb6f45573842b665d4",
+    "plan-261589-1-wasm/transfer.546908": "36b46631453d0975c32466957fcb1faccebe5e5340f6e6018efde0f68b5bcddf",
+    "plan-261589-4-ir/transfer.546908": "76bed9e58ca5f6059bea5d1117c0ee1820d1b844fc4b53acfc78c50167bc73b2",
+    "plan-261589-4-wasm/transfer.546908": "26460eecc6cb0b6a5e3c35c9ccc90de8204a0104ec248f8c5e6d279b65c3041e",
+    "plan-261589-8-ir/transfer.546908": "f6e6d4546267b881fe690f137966965387394a3a901916824bdf2994880a8a93",
+    "plan-effects/transfer.546908": "5486c384453230fa0957ccb92c1827bf487d1eb4e07422d3551d61298be224ea",
+    "direct-compile-plan/transfer.660668": "b73602f310d5fdcfb1419f34a3427e357e03d4288707dd09e4a2a4c64dc5b120",
+    "direct-compile-compact/transfer.660668": "a7a00e7a168969421afa03f4faa7d8b76723e1c52f691941612c136abf02d7b9",
+    "direct-effects-plan/transfer.660668": "6d19cbfcf2651ab9fdd3d5406dbd22e9c63ef8250abf2ddb808ffb790e2dd0db",
+    "direct-effects-compact/transfer.660668": "4ae7d1c9f9e53000a155866b08ffb89d106fca90fe96013a608f332566381454"
+  },
+  "captures": {
+    "root-261589.546908.ordered": "6f8d4958dc71464dc25a018e3fa63f10aba60a4dde9b25a0b6cae82845171eeb",
+    "root-261589.546908.worker": "7b97b8021134b0d4cad82d9ffa589fd1e6b83f1064d92233ff52ad893ff2f7d8",
+    "root-effects.546908.ordered": "6f8d4958dc71464dc25a018e3fa63f10aba60a4dde9b25a0b6cae82845171eeb",
+    "root-effects.546908.worker": "4bfdc3047fcb0fe9315ae10230aac09ead606608a7c168bddfd14275d972fd03"
+  }
+}

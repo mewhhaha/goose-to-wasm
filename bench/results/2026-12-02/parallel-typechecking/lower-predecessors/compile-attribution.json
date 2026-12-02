@@ -1,0 +1,901 @@
+[
+  {
+    "trace": "independent-1-261589-compile.log.gz",
+    "launch_ordered_lead_ms": 57.750009,
+    "ready_ms": -2.819783,
+    "ordered_frame_count": 909,
+    "worker_frame_count": 959,
+    "ordered_specializations": 47,
+    "worker_specializations": 49,
+    "ordered_keyed": 47,
+    "worker_keyed": 49,
+    "keyed_sequences_equal": false,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 77.991669,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 65.99413,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 57.756629,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 50.216664,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 49.700627,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 44.858065,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 39.988694,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 37.934006,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 27.943385,
+        "ordered_specs": 1536
+      },
+      "546908": {
+        "name": "lower",
+        "ms_before_demand": 0.753445,
+        "ordered_specs": 1822
+      }
+    },
+    "prior_matches": [
+      {
+        "worker": {
+          "slot": 1283,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 103430,
+            "name": "encodeTypeId"
+          },
+          "target": {
+            "id": 1184969,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1775,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 1297592,
+            "name": "arrayElement"
+          },
+          "target": {
+            "id": 1297660,
+            "name": "info"
+          }
+        },
+        "producer_registration_before_demand_ms": 6.72773,
+        "registration_after_worker_request_ms": 46.427876,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1329,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 755031,
+            "name": "coreSizedLength"
+          },
+          "target": {
+            "id": 1199412,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1777,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 1298044,
+            "name": "isShared"
+          },
+          "target": {
+            "id": 1298057,
+            "name": "sharedInner"
+          }
+        },
+        "producer_registration_before_demand_ms": 6.377802,
+        "registration_after_worker_request_ms": 31.550014,
+        "already_at_launch": false
+      }
+    ],
+    "worker_unkeyed": [],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "independent-1-297691-compile.log.gz",
+    "launch_ordered_lead_ms": 53.432814,
+    "ready_ms": 6.996929,
+    "ordered_frame_count": 909,
+    "worker_frame_count": 959,
+    "ordered_specializations": 47,
+    "worker_specializations": 49,
+    "ordered_keyed": 47,
+    "worker_keyed": 49,
+    "keyed_sequences_equal": false,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 76.723927,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 64.899276,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 56.614265,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 53.438094,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 50.485841,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 45.183493,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 41.805293,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 39.508076,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 28.63915,
+        "ordered_specs": 1536
+      },
+      "546908": {
+        "name": "lower",
+        "ms_before_demand": 0.785575,
+        "ordered_specs": 1822
+      }
+    },
+    "prior_matches": [
+      {
+        "worker": {
+          "slot": 1292,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 103430,
+            "name": "encodeTypeId"
+          },
+          "target": {
+            "id": 1190839,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1775,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 1297592,
+            "name": "arrayElement"
+          },
+          "target": {
+            "id": 1297660,
+            "name": "info"
+          }
+        },
+        "producer_registration_before_demand_ms": 7.080138,
+        "registration_after_worker_request_ms": 40.968078,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1338,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 755031,
+            "name": "coreSizedLength"
+          },
+          "target": {
+            "id": 1205282,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1777,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 1298044,
+            "name": "isShared"
+          },
+          "target": {
+            "id": 1298057,
+            "name": "sharedInner"
+          }
+        },
+        "producer_registration_before_demand_ms": 6.749,
+        "registration_after_worker_request_ms": 25.117781,
+        "already_at_launch": false
+      }
+    ],
+    "worker_unkeyed": [],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "independent-1-effects-compile.log.gz",
+    "launch_ordered_lead_ms": 89.479462,
+    "ready_ms": -11.125755,
+    "ordered_frame_count": 909,
+    "worker_frame_count": 973,
+    "ordered_specializations": 47,
+    "worker_specializations": 60,
+    "ordered_keyed": 47,
+    "worker_keyed": 60,
+    "keyed_sequences_equal": false,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 89.486502,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 69.144462,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 55.460323,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 51.255148,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 50.79649,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 46.503556,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 43.400894,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 41.528655,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 32.27764,
+        "ordered_specs": 1536
+      },
+      "546908": {
+        "name": "lower",
+        "ms_before_demand": 0.777716,
+        "ordered_specs": 1822
+      }
+    },
+    "prior_matches": [
+      {
+        "worker": {
+          "slot": 1052,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 103430,
+            "name": "encodeTypeId"
+          },
+          "target": {
+            "id": 1144387,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1775,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 1297592,
+            "name": "arrayElement"
+          },
+          "target": {
+            "id": 1297660,
+            "name": "info"
+          }
+        },
+        "producer_registration_before_demand_ms": 6.579002,
+        "registration_after_worker_request_ms": 77.342013,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1060,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 2,
+          "caller": {
+            "id": 107569,
+            "name": "enqueueAssociatedBySpelling"
+          },
+          "target": {
+            "id": 1145951,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1272,
+          "original": 59827,
+          "token": 112650,
+          "bindings": 2,
+          "caller": {
+            "id": 142205,
+            "name": "compactFields"
+          },
+          "target": {
+            "id": 1180842,
+            "name": "get"
+          }
+        },
+        "producer_registration_before_demand_ms": 56.605316,
+        "registration_after_worker_request_ms": 25.52664,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1061,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 2,
+          "caller": {
+            "id": 1145951,
+            "name": null
+          },
+          "target": {
+            "id": 1146000,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1273,
+          "original": 59777,
+          "token": 112550,
+          "bindings": 2,
+          "caller": {
+            "id": 1180842,
+            "name": "get"
+          },
+          "target": {
+            "id": 1180891,
+            "name": "dict_probe"
+          }
+        },
+        "producer_registration_before_demand_ms": 56.592636,
+        "registration_after_worker_request_ms": 25.51553,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1062,
+          "original": 59854,
+          "token": 112703,
+          "bindings": 2,
+          "caller": {
+            "id": 107569,
+            "name": "enqueueAssociatedBySpelling"
+          },
+          "target": {
+            "id": 1146126,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1274,
+          "original": 59854,
+          "token": 112703,
+          "bindings": 2,
+          "caller": {
+            "id": 142205,
+            "name": "compactFields"
+          },
+          "target": {
+            "id": 1181066,
+            "name": "insert"
+          }
+        },
+        "producer_registration_before_demand_ms": 56.452127,
+        "registration_after_worker_request_ms": 25.50068,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1063,
+          "original": 59805,
+          "token": 112606,
+          "bindings": 2,
+          "caller": {
+            "id": 1146126,
+            "name": null
+          },
+          "target": {
+            "id": 1146228,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1275,
+          "original": 59805,
+          "token": 112606,
+          "bindings": 2,
+          "caller": {
+            "id": 1181066,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1181168,
+            "name": "dict_room"
+          }
+        },
+        "producer_registration_before_demand_ms": 56.418057,
+        "registration_after_worker_request_ms": 25.52034,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1064,
+          "original": 59815,
+          "token": 112626,
+          "bindings": 2,
+          "caller": {
+            "id": 1146228,
+            "name": null
+          },
+          "target": {
+            "id": 1146290,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1276,
+          "original": 59815,
+          "token": 112626,
+          "bindings": 2,
+          "caller": {
+            "id": 1181168,
+            "name": "dict_room"
+          },
+          "target": {
+            "id": 1181230,
+            "name": "dict_grow"
+          }
+        },
+        "producer_registration_before_demand_ms": 56.398577,
+        "registration_after_worker_request_ms": 25.51069,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1065,
+          "original": 59790,
+          "token": 112576,
+          "bindings": 2,
+          "caller": {
+            "id": 1146126,
+            "name": null
+          },
+          "target": {
+            "id": 1146487,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1277,
+          "original": 59790,
+          "token": 112576,
+          "bindings": 2,
+          "caller": {
+            "id": 1181066,
+            "name": "insert"
+          },
+          "target": {
+            "id": 1181427,
+            "name": "dict_slot"
+          }
+        },
+        "producer_registration_before_demand_ms": 56.354178,
+        "registration_after_worker_request_ms": 25.462749,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1066,
+          "original": 3637,
+          "token": 6192,
+          "bindings": 1,
+          "caller": {
+            "id": 667179,
+            "name": "findName"
+          },
+          "target": {
+            "id": 1147580,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1110,
+          "original": 3637,
+          "token": 6192,
+          "bindings": 1,
+          "caller": {
+            "id": 1151249,
+            "name": "dict_probe"
+          },
+          "target": {
+            "id": 1151491,
+            "name": "hash"
+          }
+        },
+        "producer_registration_before_demand_ms": 81.680618,
+        "registration_after_worker_request_ms": -1.437721,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1067,
+          "original": 3644,
+          "token": 6206,
+          "bindings": 1,
+          "caller": {
+            "id": 1147580,
+            "name": null
+          },
+          "target": {
+            "id": 1147852,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1111,
+          "original": 3644,
+          "token": 6206,
+          "bindings": 1,
+          "caller": {
+            "id": 1151491,
+            "name": "hash"
+          },
+          "target": {
+            "id": 1151763,
+            "name": "hash_lanes"
+          }
+        },
+        "producer_registration_before_demand_ms": 81.652488,
+        "registration_after_worker_request_ms": -1.449551,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1068,
+          "original": 3619,
+          "token": 6156,
+          "bindings": 1,
+          "caller": {
+            "id": 1147852,
+            "name": null
+          },
+          "target": {
+            "id": 1148048,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1112,
+          "original": 3619,
+          "token": 6156,
+          "bindings": 1,
+          "caller": {
+            "id": 1151763,
+            "name": "hash_lanes"
+          },
+          "target": {
+            "id": 1151959,
+            "name": "hash_le64"
+          }
+        },
+        "producer_registration_before_demand_ms": 81.627768,
+        "registration_after_worker_request_ms": -1.452431,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1069,
+          "original": 3416,
+          "token": 5753,
+          "bindings": 1,
+          "caller": {
+            "id": 1147852,
+            "name": null
+          },
+          "target": {
+            "id": 1148133,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1113,
+          "original": 3416,
+          "token": 5753,
+          "bindings": 1,
+          "caller": {
+            "id": 1151763,
+            "name": "hash_lanes"
+          },
+          "target": {
+            "id": 1152044,
+            "name": "rotl"
+          }
+        },
+        "producer_registration_before_demand_ms": 81.592809,
+        "registration_after_worker_request_ms": -1.454812,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1070,
+          "original": 3628,
+          "token": 6174,
+          "bindings": 1,
+          "caller": {
+            "id": 1147580,
+            "name": null
+          },
+          "target": {
+            "id": 1148190,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1114,
+          "original": 3628,
+          "token": 6174,
+          "bindings": 1,
+          "caller": {
+            "id": 1151491,
+            "name": "hash"
+          },
+          "target": {
+            "id": 1152101,
+            "name": "hash_le32"
+          }
+        },
+        "producer_registration_before_demand_ms": 81.554199,
+        "registration_after_worker_request_ms": -1.474172,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1109,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 755031,
+            "name": "coreSizedLength"
+          },
+          "target": {
+            "id": 1160568,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1777,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 1298044,
+            "name": "isShared"
+          },
+          "target": {
+            "id": 1298057,
+            "name": "sharedInner"
+          }
+        },
+        "producer_registration_before_demand_ms": 6.269713,
+        "registration_after_worker_request_ms": 52.926618,
+        "already_at_launch": false
+      }
+    ],
+    "worker_unkeyed": [],
+    "worker_ambiguous_or_unmatched": []
+  },
+  {
+    "trace": "independent-1-headers-compile.log.gz",
+    "launch_ordered_lead_ms": 43.9956,
+    "ready_ms": 15.718728,
+    "ordered_frame_count": 909,
+    "worker_frame_count": 959,
+    "ordered_specializations": 47,
+    "worker_specializations": 49,
+    "ordered_keyed": 47,
+    "worker_keyed": 49,
+    "keyed_sequences_equal": false,
+    "observed_cuts": {
+      "229338": {
+        "name": "effectHeaders",
+        "ms_before_demand": 74.604719,
+        "ordered_specs": 1052
+      },
+      "294074": {
+        "name": "lambdaExpression",
+        "ms_before_demand": 63.102687,
+        "ordered_specs": 1201
+      },
+      "261589": {
+        "name": "caseExpression",
+        "ms_before_demand": 54.307729,
+        "ordered_specs": 1283
+      },
+      "297691": {
+        "name": "blockExpression",
+        "ms_before_demand": 51.205867,
+        "ordered_specs": 1292
+      },
+      "299363": {
+        "name": "expressionValue",
+        "ms_before_demand": 50.83182,
+        "ordered_specs": 1292
+      },
+      "287840": {
+        "name": "inferAliasWork",
+        "ms_before_demand": 47.888767,
+        "ordered_specs": 1355
+      },
+      "226773": {
+        "name": "validateMemberRequirements",
+        "ms_before_demand": 45.495091,
+        "ordered_specs": 1380
+      },
+      "188378": {
+        "name": "collectModuleHeaders",
+        "ms_before_demand": 44.00018,
+        "ordered_specs": 1397
+      },
+      "189882": {
+        "name": "validateModuleBodies",
+        "ms_before_demand": 29.451776,
+        "ordered_specs": 1536
+      },
+      "546908": {
+        "name": "lower",
+        "ms_before_demand": 0.830045,
+        "ordered_specs": 1822
+      }
+    },
+    "prior_matches": [
+      {
+        "worker": {
+          "slot": 1397,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 103430,
+            "name": "encodeTypeId"
+          },
+          "target": {
+            "id": 1212613,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1775,
+          "original": 579241,
+          "token": 993371,
+          "bindings": 1,
+          "caller": {
+            "id": 1297592,
+            "name": "arrayElement"
+          },
+          "target": {
+            "id": 1297660,
+            "name": "info"
+          }
+        },
+        "producer_registration_before_demand_ms": 7.409326,
+        "registration_after_worker_request_ms": 32.22902,
+        "already_at_launch": false
+      },
+      {
+        "worker": {
+          "slot": 1443,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 755031,
+            "name": "coreSizedLength"
+          },
+          "target": {
+            "id": 1227056,
+            "name": null
+          }
+        },
+        "producer": {
+          "slot": 1777,
+          "original": 579463,
+          "token": 993765,
+          "bindings": 1,
+          "caller": {
+            "id": 1298044,
+            "name": "isShared"
+          },
+          "target": {
+            "id": 1298057,
+            "name": "sharedInner"
+          }
+        },
+        "producer_registration_before_demand_ms": 6.984638,
+        "registration_after_worker_request_ms": 15.26446,
+        "already_at_launch": false
+      }
+    ],
+    "worker_unkeyed": [],
+    "worker_ambiguous_or_unmatched": []
+  }
+]
