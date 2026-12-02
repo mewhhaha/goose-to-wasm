@@ -67,6 +67,7 @@ class Capture:
     shared: dict
     events: list
     calls: list
+    context: dict
 
     def count(self, domain):
         return self.before[self.tables[domain]].length
@@ -81,9 +82,14 @@ def load(prefix, role):
     shared, tables = [line.split()[1:] for line in rows[:2]]
     assert len(shared) == len(tables) == len(DOMAINS)
     roots, stack, calls = [], [], []
+    context = {}
     for line in rows[2:]:
         tag, *nums = line.split()
         nums = list(map(int, nums))
+        if tag in ("entry", "exit"):
+            assert len(nums) == 5 and tag not in context, line
+            context[tag] = dict(zip(("path", "owner", "scope", "flow", "expansion"), nums, strict=True))
+            continue
         if tag == "call":
             calls.append(nums)
             continue
@@ -101,7 +107,7 @@ def load(prefix, role):
             event.end = tuple(coords)
     assert roots and not stack
     return Capture(before, after, dict(zip(DOMAINS, map(int, tables), strict=True)),
-                   dict(zip(DOMAINS, map(int, shared), strict=True)), roots, calls)
+                   dict(zip(DOMAINS, map(int, shared), strict=True)), roots, calls, context)
 
 
 def accepted_imports(path):

@@ -209,7 +209,7 @@ def return_type_imports(projection, aliases):
     return hints
 
 
-def summary(worker, ordered, imports):
+def summary(worker, ordered, imports, audit=None):
     assert worker.tables == ordered.tables and worker.shared == ordered.shared
     (wkeys, wby_fn), (pkeys, pby_fn) = spec_index(worker), spec_index(ordered)
     aliases, ambiguous, missing = specialization_pairs(worker, ordered, wkeys, pkeys)
@@ -243,6 +243,8 @@ def summary(worker, ordered, imports):
             used += 1
         imported[domain] = {"first": start, "span": len(values), "mapped": used}
     type_imports = return_type_imports(projection, aliases)
+    if audit is not None:
+        return audit(projection)
     mapped = {}
     for domain, mapping in projection.maps.items():
         if worker.tables[domain] < 0:

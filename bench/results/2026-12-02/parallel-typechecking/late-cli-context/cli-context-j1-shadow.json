@@ -1,0 +1,636 @@
+{
+  "context": {
+    "ordered": {
+      "entry": {
+        "path": 32,
+        "owner": 9970,
+        "scope": 121076,
+        "flow": 368362,
+        "expansion": 15748
+      },
+      "exit": {
+        "path": 32,
+        "owner": 9970,
+        "scope": 121076,
+        "flow": 384504,
+        "expansion": 16730
+      },
+      "flow_delta": 16142,
+      "expansion_delta": 982
+    },
+    "worker": {
+      "entry": {
+        "path": 571,
+        "owner": 635440,
+        "scope": 49674,
+        "flow": 205561,
+        "expansion": 2930
+      },
+      "exit": {
+        "path": 571,
+        "owner": 635440,
+        "scope": 49674,
+        "flow": 222099,
+        "expansion": 3912
+      },
+      "flow_delta": 16538,
+      "expansion_delta": 982
+    }
+  },
+  "names": {
+    "entry_scope": 121076,
+    "index": {
+      "buckets": {
+        "length": 32768,
+        "ordered": 32768,
+        "exact": true
+      },
+      "scopes": {
+        "length": 117021,
+        "ordered": 117021,
+        "exact": true
+      },
+      "hashes": {
+        "length": 117021,
+        "ordered": 117021,
+        "exact": true
+      },
+      "linked": {
+        "length": 24858,
+        "ordered": 24858,
+        "exact": true
+      }
+    },
+    "nodes_with_name_links": 87,
+    "inherited_links_exact": true,
+    "appended_exact": 2356,
+    "symbol_differences": [],
+    "omitted_links": 6
+  },
+  "need_frames": {
+    "ordered_appended": 321,
+    "exact": 321
+  },
+  "need_edges": {
+    "projected": 2772,
+    "ordered": 2772,
+    "inserted": 18,
+    "omitted": 17,
+    "exact_in_order": 2772,
+    "different_intervals": 0,
+    "examples": []
+  },
+  "appends": {
+    "text": {
+      "paired": 38,
+      "exact": 38,
+      "ordered": 38,
+      "missing_fields": [],
+      "different_bytes": [],
+      "samples": []
+    },
+    "tokens": {
+      "paired": 99,
+      "exact": 99,
+      "ordered": 99,
+      "missing_fields": [],
+      "different_bytes": [],
+      "samples": []
+    },
+    "scopes": {
+      "paired": 5126,
+      "exact": 5126,
+      "ordered": 5126,
+      "missing_fields": [],
+      "different_bytes": [],
+      "samples": []
+    },
+    "roots": {
+      "paired": 3642,
+      "exact": 3642,
+      "ordered": 3642,
+      "missing_fields": [],
+      "different_bytes": [],
+      "samples": []
+    },
+    "extras": {
+      "paired": 4179,
+      "exact": 4179,
+      "ordered": 4179,
+      "missing_fields": [],
+      "different_bytes": [],
+      "samples": []
+    },
+    "syntax": {
+      "paired": 8001,
+      "exact": 8001,
+      "ordered": 8001,
+      "missing_fields": [],
+      "different_bytes": [],
+      "samples": []
+    },
+    "generated_names": [
+      {
+        "token": 1766149,
+        "worker_node": 1359604,
+        "ordered_node": 1623823,
+        "worker_name": "__goose_resultmgjzc",
+        "ordered_name": "__goose_resulttckod"
+      },
+      {
+        "token": 1766150,
+        "worker_node": 1359607,
+        "ordered_node": 1623826,
+        "worker_name": "__goose_resultpgjzc",
+        "ordered_name": "__goose_resultwckod"
+      }
+    ],
+    "interned_tokens": {
+      "new_identifiers": 2,
+      "new_buckets": 2,
+      "ordered_changes": 2,
+      "index_exact": true
+    }
+  },
+  "mutations": {
+    "scopes": {
+      "projected": 204,
+      "ordered": 204,
+      "exact": 204,
+      "failures": {
+        "unmapped_value": 7
+      },
+      "examples": []
+    },
+    "variables": {
+      "projected": 4,
+      "ordered": 4,
+      "exact": 4,
+      "failures": {},
+      "examples": []
+    },
+    "types": {
+      "projected": 23,
+      "ordered": 23,
+      "exact": 23,
+      "failures": {},
+      "examples": []
+    }
+  },
+  "extra_indexes": {
+    "direct": {
+      "size": 1695672,
+      "ordered_size": 1695672,
+      "predicted_updates": 4083,
+      "ordered_updates": 4083,
+      "matching_updates": 4083,
+      "exact": true,
+      "samples": []
+    },
+    "hashed": {
+      "size": 8192,
+      "ordered_size": 8192,
+      "predicted_updates": 96,
+      "ordered_updates": 96,
+      "matching_updates": 96,
+      "exact": true,
+      "samples": []
+    }
+  },
+  "type_indexes": {
+    "links": 38156,
+    "links_exact": true,
+    "buckets": 131072,
+    "buckets_exact": true
+  },
+  "indexes": {
+    "variable_lookup": {
+      "size": 117371,
+      "ordered_size": 117371,
+      "predicted_updates": 1986,
+      "ordered_updates": 1986,
+      "matching_updates": 1986,
+      "exact": true,
+      "samples": [],
+      "unmapped": {
+        "key": 31
+      }
+    },
+    "root_nodes": {
+      "size": 1649373,
+      "ordered_size": 1649373,
+      "predicted_updates": 6277,
+      "ordered_updates": 6277,
+      "matching_updates": 6277,
+      "exact": true,
+      "samples": [],
+      "unmapped": {
+        "value": 74,
+        "key": 12
+      }
+    },
+    "root_symbols": {
+      "size": 117377,
+      "ordered_size": 117377,
+      "predicted_updates": 431,
+      "ordered_updates": 431,
+      "matching_updates": 431,
+      "exact": true,
+      "samples": [],
+      "unmapped": {
+        "key": 15
+      }
+    },
+    "syntax_lookup": {
+      "size": 1649375,
+      "ordered_size": 1649375,
+      "predicted_updates": 8001,
+      "ordered_updates": 8001,
+      "matching_updates": 8001,
+      "exact": true,
+      "samples": [],
+      "unmapped": {
+        "value": 5,
+        "key": 47
+      }
+    },
+    "reparse_body_tokens": {
+      "size": 1056649,
+      "ordered_size": 1056649,
+      "predicted_updates": 199,
+      "ordered_updates": 199,
+      "matching_updates": 199,
+      "exact": true,
+      "samples": [],
+      "unmapped": {}
+    },
+    "node_nonnegative": {
+      "size": 1648515,
+      "ordered_size": 1648515,
+      "predicted_updates": 2440,
+      "ordered_updates": 2440,
+      "matching_updates": 2440,
+      "exact": true,
+      "samples": [],
+      "unmapped": {
+        "key": 8
+      }
+    }
+  },
+  "effect_indexes": {
+    "effects": {
+      "size": 1649337,
+      "ordered_size": 1649337,
+      "predicted_updates": 291,
+      "ordered_updates": 291,
+      "matching_updates": 291,
+      "exact": true,
+      "samples": []
+    },
+    "hash": {
+      "entry_active_functions": [
+        177,
+        9970
+      ],
+      "ordered_retained_keys": 3338,
+      "projected_required": 1227,
+      "ordered_required": 1227,
+      "matching_required": 1227,
+      "active_keys_exact": true
+    },
+    "returns": {
+      "size": 1638938,
+      "ordered_size": 1638938,
+      "predicted_updates": 42,
+      "ordered_updates": 42,
+      "matching_updates": 42,
+      "exact": true,
+      "samples": []
+    }
+  },
+  "table_changes": {
+    "P_text": {
+      "ordered_growth": 38,
+      "ordered_edits": 0,
+      "worker_growth": 38,
+      "worker_edits": 0
+    },
+    "P_messages": {
+      "ordered_growth": 216,
+      "ordered_edits": 0,
+      "worker_growth": 216,
+      "worker_edits": 0
+    },
+    "P_tokens": {
+      "ordered_growth": 99,
+      "ordered_edits": 0,
+      "worker_growth": 99,
+      "worker_edits": 0
+    },
+    "P_nodes": {
+      "ordered_growth": 29085,
+      "ordered_edits": 22050,
+      "worker_growth": 30221,
+      "worker_edits": 22784
+    },
+    "P_types": {
+      "ordered_growth": 336,
+      "ordered_edits": 23,
+      "worker_growth": 364,
+      "worker_edits": 25
+    },
+    "P_node_extra_slots": {
+      "ordered_growth": 0,
+      "ordered_edits": 96,
+      "worker_growth": 0,
+      "worker_edits": 101
+    },
+    "P_node_extra_direct": {
+      "ordered_growth": 0,
+      "ordered_edits": 4083,
+      "worker_growth": 0,
+      "worker_edits": 4122
+    },
+    "P_node_extras": {
+      "ordered_growth": 4179,
+      "ordered_edits": 0,
+      "worker_growth": 4223,
+      "worker_edits": 0
+    },
+    "P_token_columns": {
+      "ordered_growth": 2,
+      "ordered_edits": 0,
+      "worker_growth": 2,
+      "worker_edits": 0
+    },
+    "P_symbols": {
+      "ordered_growth": 2356,
+      "ordered_edits": 0,
+      "worker_growth": 2404,
+      "worker_edits": 0
+    },
+    "P_warnings": {
+      "ordered_growth": 4,
+      "ordered_edits": 0,
+      "worker_growth": 4,
+      "worker_edits": 0
+    },
+    "P_type_properties": {
+      "ordered_growth": 2356,
+      "ordered_edits": 876,
+      "worker_growth": 2984,
+      "worker_edits": 75
+    },
+    "P_type_buckets": {
+      "ordered_growth": 0,
+      "ordered_edits": 136,
+      "worker_growth": 0,
+      "worker_edits": 146
+    },
+    "P_type_links": {
+      "ordered_growth": 335,
+      "ordered_edits": 43,
+      "worker_growth": 364,
+      "worker_edits": 73
+    },
+    "P_type_scan_marks": {
+      "ordered_growth": 334,
+      "ordered_edits": 1738,
+      "worker_growth": 354,
+      "worker_edits": 178
+    },
+    "P_enum_fixed_cache": {
+      "ordered_growth": 19663,
+      "ordered_edits": 4,
+      "worker_growth": 0,
+      "worker_edits": 1
+    },
+    "P_instantiation_stack": {
+      "ordered_growth": 0,
+      "ordered_edits": 12,
+      "worker_growth": 0,
+      "worker_edits": 12
+    },
+    "P_ident_table": {
+      "ordered_growth": 0,
+      "ordered_edits": 2,
+      "worker_growth": 0,
+      "worker_edits": 2
+    },
+    "C_scopes": {
+      "ordered_growth": 5126,
+      "ordered_edits": 204,
+      "worker_growth": 5313,
+      "worker_edits": 211
+    },
+    "C_variables": {
+      "ordered_growth": 1986,
+      "ordered_edits": 4,
+      "worker_growth": 2017,
+      "worker_edits": 4
+    },
+    "C_variable_lookup": {
+      "ordered_growth": 2356,
+      "ordered_edits": 0,
+      "worker_growth": 2404,
+      "worker_edits": 0
+    },
+    "C_roots": {
+      "ordered_growth": 3642,
+      "ordered_edits": 0,
+      "worker_growth": 3717,
+      "worker_edits": 0
+    },
+    "C_root_nodes": {
+      "ordered_growth": 29125,
+      "ordered_edits": 3615,
+      "worker_growth": 30198,
+      "worker_edits": 3754
+    },
+    "C_root_symbols": {
+      "ordered_growth": 2362,
+      "ordered_edits": 1,
+      "worker_growth": 2402,
+      "worker_edits": 1
+    },
+    "C_effects": {
+      "ordered_growth": 14329,
+      "ordered_edits": 0,
+      "worker_growth": 14698,
+      "worker_edits": 0
+    },
+    "C_effect_lists": {
+      "ordered_growth": 36915,
+      "ordered_edits": 218,
+      "worker_growth": 32117,
+      "worker_edits": 228
+    },
+    "C_effect_table": {
+      "ordered_growth": 0,
+      "ordered_edits": 3853,
+      "worker_growth": 0,
+      "worker_edits": 6965
+    },
+    "C_name_table": {
+      "ordered_growth": 0,
+      "ordered_edits": 87,
+      "worker_growth": 0,
+      "worker_edits": 93
+    },
+    "C_link_scopes": {
+      "ordered_growth": 2100,
+      "ordered_edits": 0,
+      "worker_growth": 2090,
+      "worker_edits": 0
+    },
+    "C_name_hashes": {
+      "ordered_growth": 2100,
+      "ordered_edits": 0,
+      "worker_growth": 2090,
+      "worker_edits": 0
+    },
+    "C_linked": {
+      "ordered_growth": 87,
+      "ordered_edits": 0,
+      "worker_growth": 93,
+      "worker_edits": 0
+    },
+    "C_syntax_nodes": {
+      "ordered_growth": 8001,
+      "ordered_edits": 0,
+      "worker_growth": 8053,
+      "worker_edits": 0
+    },
+    "C_syntax_lookup": {
+      "ordered_growth": 32206,
+      "ordered_edits": 0,
+      "worker_growth": 30641,
+      "worker_edits": 0
+    },
+    "C_reparse_body_tok": {
+      "ordered_growth": 0,
+      "ordered_edits": 199,
+      "worker_growth": 0,
+      "worker_edits": 206
+    },
+    "C_reparse_body_node": {
+      "ordered_growth": 951434,
+      "ordered_edits": 0,
+      "worker_growth": 951434,
+      "worker_edits": 0
+    },
+    "C_reparse_nodes": {
+      "ordered_growth": 395,
+      "ordered_edits": 0,
+      "worker_growth": 395,
+      "worker_edits": 0
+    },
+    "C_node_nonnegative": {
+      "ordered_growth": 28209,
+      "ordered_edits": 1449,
+      "worker_growth": 29335,
+      "worker_edits": 1498
+    },
+    "C_return_roots": {
+      "ordered_growth": 802,
+      "ordered_edits": 0,
+      "worker_growth": 938,
+      "worker_edits": 0
+    },
+    "C_return_root_lists": {
+      "ordered_growth": 31745,
+      "ordered_edits": 30,
+      "worker_growth": 29360,
+      "worker_edits": 38
+    },
+    "C_specializations": {
+      "ordered_growth": 83,
+      "ordered_edits": 32,
+      "worker_growth": 90,
+      "worker_edits": 31
+    },
+    "C_specialization_rows": {
+      "ordered_growth": 0,
+      "ordered_edits": 66,
+      "worker_growth": 0,
+      "worker_edits": 69
+    },
+    "C_spec_hash_table": {
+      "ordered_growth": 0,
+      "ordered_edits": 82,
+      "worker_growth": 0,
+      "worker_edits": 87
+    },
+    "C_bindings": {
+      "ordered_growth": 99,
+      "ordered_edits": 0,
+      "worker_growth": 106,
+      "worker_edits": 0
+    },
+    "C_need_frames": {
+      "ordered_growth": 321,
+      "ordered_edits": 0,
+      "worker_growth": 340,
+      "worker_edits": 0
+    },
+    "C_need_edges": {
+      "ordered_growth": 2772,
+      "ordered_edits": 0,
+      "worker_growth": 2771,
+      "worker_edits": 0
+    },
+    "C_checking": {
+      "ordered_growth": 0,
+      "ordered_edits": 16,
+      "worker_growth": 0,
+      "worker_edits": 16
+    },
+    "C_loop_stack": {
+      "ordered_growth": 0,
+      "ordered_edits": 9,
+      "worker_growth": 0,
+      "worker_edits": 9
+    },
+    "C_integer_work": {
+      "ordered_growth": 23539,
+      "ordered_edits": 0,
+      "worker_growth": 24157,
+      "worker_edits": 0
+    },
+    "C_binding_work": {
+      "ordered_growth": 646,
+      "ordered_edits": 0,
+      "worker_growth": 649,
+      "worker_edits": 0
+    },
+    "C_narrowed_variables": {
+      "ordered_growth": 0,
+      "ordered_edits": 3,
+      "worker_growth": 0,
+      "worker_edits": 3
+    },
+    "C_interval_work": {
+      "ordered_growth": 12,
+      "ordered_edits": 0,
+      "worker_growth": 12,
+      "worker_edits": 0
+    }
+  },
+  "reparsed": {
+    "body_index": {
+      "rows": 951434,
+      "ordered_rows": 951434,
+      "exact": true
+    },
+    "syntax_nodes": {
+      "rows": 395,
+      "ordered_rows": 395,
+      "exact": true
+    }
+  },
+  "token_columns": {
+    "rows": 2,
+    "ordered_rows": 2,
+    "exact": true
+  }
+}
