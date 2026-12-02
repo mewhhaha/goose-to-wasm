@@ -111,6 +111,10 @@ dependency handling in the checker. The present results measure
 the cost of copying and adopting these large speculative packets,
 and leave the throughput of that design to be tested.
 
+The [predecessor follow-up](../predecessor-receipts/README.md)
+removes two repeated bodies and makes the fourth packet ready
+before demand.
+
 ## Reproduce
 
 Build the [previous effect-receipt variant](../prepare-effect-reuse/README.md#reproduce).
