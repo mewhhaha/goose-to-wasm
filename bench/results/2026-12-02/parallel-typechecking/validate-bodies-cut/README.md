@@ -5,6 +5,9 @@ state. The `complete` worker declines and the coordinator checks it
 serially. The launch crosses two active bodies that the later worker
 needs to see as completed declarations.
 
+The [follow-up](../late-declarations/README.md) forwards the two late
+declarations and installs both results from the earlier launch.
+
 ## Find the first divergence
 
 The previous [schedule replay](../prepared-pair/README.md#size-a-combined-launch)
