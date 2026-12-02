@@ -1438,14 +1438,14 @@ class IncrementalCache(unittest.TestCase):
              lambda: write_atom(x, "import g;\nnamespace x;\nfn a() { let v: u8 = g::G; print(v); }\n"),
              lambda one, st: (self.assertNotEqual(one.returncode, 0),
                               self.assertIn(b"named constant is bound to a writable reference", one.stderr))),
-            # 5. Revert x::a and mutate DEEP leaf past depth 64 -> must invalidate & match bit-for-bit!
+            # 5. Revert x::a (single-file step so inotify never races), then mutate DEEP leaf past depth 64.
+            ("revert_x_const_conflict",
+             lambda: write_atom(x, "import g;\nnamespace x;\nfn a() { g::bump(g::G); }\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
             ("deep_global_const",
-             lambda: (
-                 write_atom(x, "import g;\nnamespace x;\nfn a() { g::bump(g::G); }\n"),
-                 write_atom(g,
-                     f"namespace g;\nlet G = 5;\nlet DEEP = {nest(72, 9)};\n"
-                     "fn bump(r: i64&) { r += 1; }\n"),
-             ),
+             lambda: write_atom(g,
+                 f"namespace g;\nlet G = 5;\nlet DEEP = {nest(72, 9)};\n"
+                 "fn bump(r: i64&) { r += 1; }\n"),
              lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
         ]
         self._run_watch_sequence(entry, command, steps)
@@ -1692,6 +1692,407 @@ class IncrementalCache(unittest.TestCase):
                                   self.assertGreater(st["reused_typed_bodies"], 0))),
             ],
         )
+
+    def test_watch_batchA_generic_tparam_nominal_and_global_const_replay(self):
+        """Batch A: generic specializations naming T, post-decl generic structs/enums (including
+        deferred-layout indirections), global literal/nonneg/writable constant replay & conflicts,
+        and split reused_chk_bodies / reused_batch_bodies stats."""
+        def write_atom(path: Path, text: str):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            os.replace(tmp, path)
+
+        gmod = self.work / "gmod.goose"
+        cmod = self.work / "cmod.goose"
+        entry = self.work / "gen_main.goose"
+        gmod.write_text(
+            "namespace gmod;\n"
+            "struct Box<T> { val: T, items: T[>..<] = [] }\n"
+            "struct Slot<T> { val: T, tag: i32 }\n"
+            "enum Maybe<T> { none, some { val: T, tag: i32 } }\n"
+            "struct Holder<T> { slots: Slot<T>[>..<] = [] }\n"
+            "fn wrap_box<T>(x: T) -> Box<T> {\n"
+            "    let tmp: T = x;\n"
+            "    var b = Box<T> { val: tmp, items: [] };\n"
+            "    b.items.push(tmp);\n"
+            "    return b;\n"
+            "}\n"
+            "fn read_maybe<T>(m: const Maybe<T>&, fallback: T) -> T {\n"
+            "    let zero: T = fallback;\n"
+            "    match m {\n"
+            "        some s => { if s.tag > 0 { return s.val; } return zero; },\n"
+            "        none => { return zero; }\n"
+            "    }\n"
+            "}\n"
+            "fn use_holder<T>(h: Holder<T>&, x: T) -> T {\n"
+            "    h.slots.push(Slot<T> { val: x, tag: 1 });\n"
+            "    return h.slots[0].val;\n"
+            "}\n"
+        )
+        cmod.write_text(
+            "namespace cmod;\n"
+            "let LIMIT = 100;\n"
+            "let NONNEG = 7;\n"
+            "var ACC: i64[>..] = [1, 2];\n"
+            "fn bump_acc(v: i64) -> i64 {\n"
+            "    ACC.push(v);\n"
+            "    let lim: i32 = LIMIT;\n"
+            "    let u: u64 = 5;\n"
+            "    let ok: i64 = if NONNEG < u { 1 } else { 0 };\n"
+            "    return (lim as i64) + ok + ACC.len;\n"
+            "}\n"
+            "fn side_touch() -> i64 { return 0; }\n"
+        )
+        def make_entry(k: int) -> str:
+            return (
+                "import gmod;\nimport cmod;\n"
+                "fn main() {\n"
+                f"    let b = gmod::wrap_box<i64>({k});\n"
+                f"    let m: gmod::Maybe<i64> = gmod::Maybe<i64>.some {{ val: b.val + 1, tag: 2 }};\n"
+                "    var h = gmod::Holder<i64> {};\n"
+                "    let v = gmod::read_maybe<i64>(m, 0) + gmod::use_holder<i64>(h, b.val);\n"
+                "    let c = cmod::bump_acc(v) + cmod::side_touch();\n"
+                "    print(c);\n"
+                "}\n"
+            )
+        entry.write_text(make_entry(10))
+        self._run_watch_sequence(
+            entry,
+            [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "2", "-O0"],
+            [
+                ("prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Edit main: generic specs naming T, Box/Maybe/Holder, and global literal/writable fns all replay!
+                ("replay_all",
+                 lambda: write_atom(entry, make_entry(20)),
+                 lambda one, st: (
+                     self.assertEqual(one.returncode, 0, one.stderr),
+                     self.assertGreaterEqual(st["reused_chk_bodies"], 4),
+                     self.assertEqual(st["reused_typed_bodies"], st["reused_chk_bodies"] + st["reused_batch_bodies"]),
+                 )),
+                # Hostile order-dependent global conflict: side_touch takes writable ref to LIMIT after bump_acc used LIMIT as literal!
+                ("hostile_global_writable_conflict",
+                 lambda: write_atom(cmod,
+                     "namespace cmod;\n"
+                     "let LIMIT = 100;\n"
+                     "let NONNEG = 7;\n"
+                     "var ACC: i64[>..] = [1, 2];\n"
+                     "fn bump_acc(v: i64) -> i64 {\n"
+                     "    ACC.push(v);\n"
+                     "    let lim: i32 = LIMIT;\n"
+                     "    let u: u64 = 5;\n"
+                     "    let ok: i64 = if NONNEG < u { 1 } else { 0 };\n"
+                     "    return (lim as i64) + ok + ACC.len;\n"
+                     "}\n"
+                     "fn take_mut(r: i64&) -> i64 { return r; }\n"
+                     "fn side_touch() -> i64 { return take_mut(LIMIT); }\n"),
+                 lambda one, st: self.assertNotEqual(one.returncode, 0)),
+                # Recover cleanly and verify replay resumes.
+                ("recover_ok",
+                 lambda: write_atom(cmod,
+                     "namespace cmod;\n"
+                     "let LIMIT = 100;\n"
+                     "let NONNEG = 7;\n"
+                     "var ACC: i64[>..] = [1, 2];\n"
+                     "fn bump_acc(v: i64) -> i64 {\n"
+                     "    ACC.push(v);\n"
+                     "    let lim: i32 = LIMIT;\n"
+                     "    let u: u64 = 5;\n"
+                     "    let ok: i64 = if NONNEG < u { 1 } else { 0 };\n"
+                     "    return (lim as i64) + ok + ACC.len;\n"
+                     "}\n"
+                     "fn side_touch() -> i64 { return 1; }\n"),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                ("post_recover_replay",
+                 lambda: write_atom(entry, make_entry(30)),
+                 lambda one, st: (
+                     self.assertEqual(one.returncode, 0, one.stderr),
+                     self.assertGreaterEqual(st["reused_chk_bodies"], 4),
+                 )),
+            ],
+        )
+
+    def test_watch_batchA_rotating_edits_no_decay_and_replay_error_rollback(self):
+        """Batch A: rotating edits across 3 files must not decay replay count (replay-build admission),
+        and a post-body-check lifetime error on a replay build must roll back cleanly without wiping
+        the previously valid store."""
+        def write_atom(path: Path, text: str):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            os.replace(tmp, path)
+
+        fa = self.work / "ra.goose"
+        fb = self.work / "rb.goose"
+        fm = self.work / "rm.goose"
+        def make_mod(ns: str, base: int) -> str:
+            return (
+                f"namespace {ns};\n"
+                + "".join(
+                    f"fn f{i}(x: i64) -> i64 {{ var a: i64[>..] = [x, {base + i}]; return a[0] + a[1]; }}\n"
+                    for i in range(10)
+                )
+            )
+        def make_main(k: int, bad_life: bool = False) -> str:
+            bad_stmt = (
+                "    var xs: i64[>..] = [1, 2]; let r: i64& = xs[0]; xs.clear(); s += r;\n"
+                if bad_life else f"    s += {k};\n"
+            )
+            return (
+                "import ra;\nimport rb;\n"
+                "fn main() {\n"
+                "    var s: i64 = 0;\n"
+                + "".join(f"    s += ra::f{i}({k}) + rb::f{i}({k});\n" for i in range(10))
+                + bad_stmt
+                + "    print(s);\n}\n"
+            )
+        fa.write_text(make_mod("ra", 1))
+        fb.write_text(make_mod("rb", 100))
+        fm.write_text(make_main(1))
+        counts = []
+        self._run_watch_sequence(
+            fm,
+            [COMPILER, fm, "--stdlib", STDLIB, "--jobs", "2", "-O0"],
+            [
+                ("prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                ("edit_a_1",
+                 lambda: write_atom(fa, make_mod("ra", 2)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  counts.append(st["reused_chk_bodies"]),
+                                  self.assertGreaterEqual(st["reused_chk_bodies"], 11))),
+                # Edit b: all 10 functions admitted in edit_a_1 must NOW replay (no decay!).
+                ("edit_b_1",
+                 lambda: write_atom(fb, make_mod("rb", 200)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  counts.append(st["reused_chk_bodies"]),
+                                  self.assertGreaterEqual(st["reused_chk_bodies"], 11))),
+                # Edit main: BOTH ra and rb (all 20 functions!) must replay!
+                ("edit_m_1",
+                 lambda: write_atom(fm, make_main(2)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_chk_bodies"], 20))),
+                # Post-body-check lifetime error on replay build -> must roll back newly admitted entries!
+                ("replay_life_error",
+                 lambda: write_atom(fm, make_main(3, bad_life=True)),
+                 lambda one, st: self.assertNotEqual(one.returncode, 0)),
+                # Repair main -> store must still be intact (>= 20 replays immediately, no full re-prime!).
+                ("replay_after_rollback",
+                 lambda: write_atom(fm, make_main(4, bad_life=False)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_chk_bodies"], 20))),
+            ],
+        )
+
+    def test_watch_batchA_mutual_recursion_scc_replay_and_hostile_invalidation(self):
+        """Batch A: mutual recursion SCC unit recording/replay (including cross-edge helpers and
+        mutable-ref effect cycles) plus hostile invalidation when editing an SCC member or turning
+        an external downstream callee into a new cycle backedge."""
+        def write_atom(path: Path, text: str):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            os.replace(tmp, path)
+
+        leaf = self.work / "scc_leaf.goose"
+        cyc = self.work / "scc_cyc.goose"
+        entry = self.work / "scc_main.goose"
+        leaf.write_text(
+            "namespace scc_leaf;\n"
+            "fn bump(acc: i64&, v: i64) -> i64 { acc += v; return acc; }\n"
+        )
+        cyc.write_text(
+            "namespace scc_cyc;\n"
+            "import scc_leaf;\n"
+            "recursive fn even_n(n: i64) -> i64 { if n <= 0 { return 1; } return odd_n(n - 1); }\n"
+            "recursive fn odd_n(n: i64) -> i64 { if n <= 0 { return 0; } return even_n(n - 1); }\n"
+            "recursive fn helper_cross(acc: i64&, n: i64) -> i64 { return scc_b(acc, n - 1); }\n"
+            "recursive fn scc_a(acc: i64&, n: i64) -> i64 {\n"
+            "    if n <= 0 { return scc_leaf::bump(acc, 1); }\n"
+            "    let x = scc_b(acc, n - 1);\n"
+            "    return x + helper_cross(acc, n - 1);\n"
+            "}\n"
+            "recursive fn scc_b(acc: i64&, n: i64) -> i64 {\n"
+            "    if n <= 0 { return scc_leaf::bump(acc, 2); }\n"
+            "    return scc_a(acc, n - 1);\n"
+            "}\n"
+        )
+        def make_entry(k: int) -> str:
+            return (
+                "import scc_cyc;\n"
+                "fn main() {\n"
+                f"    var acc: i64 = {k};\n"
+                "    let r = scc_cyc::scc_a(acc, 3) + scc_cyc::even_n(6);\n"
+                "    print(r + acc);\n"
+                "}\n"
+            )
+        entry.write_text(make_entry(10))
+        self._run_watch_sequence(
+            entry,
+            [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "2", "-O0"],
+            [
+                ("prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Edit main: ALL 5 SCC members (even_n, odd_n, scc_a, scc_b, helper_cross) + bump must replay!
+                ("scc_replay_hit",
+                 lambda: write_atom(entry, make_entry(20)),
+                 lambda one, st: (
+                     self.assertEqual(one.returncode, 0, one.stderr),
+                     self.assertGreaterEqual(st["reused_chk_bodies"], 6),
+                 )),
+                # Hostile 1: edit one SCC member (scc_b) -> SCC must invalidate & re-check bit-exactly.
+                ("scc_member_edit",
+                 lambda: write_atom(cyc, cyc.read_text().replace("bump(acc, 2)", "bump(acc, 5)")),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Edit main again: newly admitted SCC must replay cleanly!
+                ("scc_readmitted_hit",
+                 lambda: write_atom(entry, make_entry(30)),
+                 lambda one, st: (
+                     self.assertEqual(one.returncode, 0, one.stderr),
+                     self.assertGreaterEqual(st["reused_chk_bodies"], 6),
+                 )),
+                # Hostile 2: edit external downstream callee scc_leaf::bump to call back into scc_b WITHOUT `recursive`!
+                ("scc_new_cycle_missing_recursive",
+                 lambda: write_atom(leaf,
+                     "namespace scc_leaf;\nimport scc_cyc;\n"
+                     "fn bump(acc: i64&, v: i64) -> i64 {\n"
+                     "    acc += v;\n"
+                     "    if acc < 15 { return scc_cyc::scc_b(acc, 0); }\n"
+                     "    return acc;\n"
+                     "}\n"),
+                 lambda one, st: (
+                     self.assertNotEqual(one.returncode, 0),
+                     self.assertIn(b"recursive", one.stderr),
+                 )),
+                # Mark bump recursive -> must succeed bit-exact!
+                ("scc_new_cycle_valid",
+                 lambda: write_atom(leaf,
+                     "namespace scc_leaf;\nimport scc_cyc;\n"
+                     "recursive fn bump(acc: i64&, v: i64) -> i64 {\n"
+                     "    acc += v;\n"
+                     "    if acc < 15 { return scc_cyc::scc_b(acc, 0); }\n"
+                     "    return acc;\n"
+                     "}\n"),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            ],
+        )
+
+    def test_watch_batchA_differential_fuzz(self):
+        """Deterministic 15-step seeded randomized --watch differential fuzzer across generics,
+        post-decl nominals, mutual recursion, globals, type/lifetime errors, and decl edits."""
+        import random
+        rng = random.Random(20261202)
+
+        def write_atom(path: Path, text: str):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            os.replace(tmp, path)
+
+        ma = self.work / "fz_a.goose"
+        mb = self.work / "fz_b.goose"
+        mm = self.work / "fz_m.goose"
+
+        state = {
+            "a_k": 1, "a_err": 0, "a_extra": False,
+            "b_k": 2, "b_err": 0, "b_extra": False,
+            "m_k": 3, "m_err": 0,
+        }
+
+        def render_a(s):
+            extra = "fn extra_a(x: i64) -> i64 { return x + 7; }\n" if s["a_extra"] else ""
+            call_ea = " + extra_a(1)" if s["a_extra"] else ""
+            bad = "    let bad: u8 = 999;\n" if s["a_err"] == 1 else ""
+            return (
+                "namespace fz_a;\n"
+                "struct Pair<T> { lo: T, hi: T }\n"
+                f"let G_A = {10 + s['a_k']};\n"
+                "var BUF_A: i64[>..] = [1];\n"
+                "fn make_pair<T>(x: T, y: T) -> Pair<T> {\n"
+                "    let t: T = x;\n"
+                "    return Pair<T> { lo: t, hi: y };\n"
+                "}\n"
+                "recursive fn ping(acc: i64&, n: i64) -> i64 {\n"
+                f"{bad}"
+                f"    if n <= 0 {{ BUF_A.push(acc); let g: i32 = G_A; return acc + (g as i64) + {s['a_k']}; }}\n"
+                "    acc += 1;\n"
+                "    return pong(acc, n - 1);\n"
+                "}\n"
+                "recursive fn pong(acc: i64&, n: i64) -> i64 {\n"
+                f"    if n <= 0 {{ return acc + {s['a_k']}{call_ea}; }}\n"
+                "    return ping(acc, n - 1);\n"
+                "}\n"
+                + extra
+            )
+
+        def render_b(s):
+            extra = "fn extra_b(x: i64) -> i64 { return x * 2; }\n" if s["b_extra"] else ""
+            call_eb = " + extra_b(2)" if s["b_extra"] else ""
+            bad = "    var xs: i64[>..] = [1]; let r: i64& = xs[0]; xs.clear(); v += r;\n" if s["b_err"] == 1 else ""
+            return (
+                "namespace fz_b;\nimport fz_a;\n"
+                "fn combine(x: i64) -> i64 {\n"
+                f"    var v: i64 = x + {s['b_k']};\n"
+                "    let p = fz_a::make_pair<i64>(v, v + 1);\n"
+                "    let r = fz_a::ping(v, 2);\n"
+                f"{bad}"
+                f"    return p.lo + p.hi + r{call_eb};\n"
+                "}\n"
+                + extra
+            )
+
+        def render_m(s):
+            bad = "    let z: i64 = \"oops\";\n" if s["m_err"] == 1 else ""
+            return (
+                "import fz_a;\nimport fz_b;\n"
+                "fn main() {\n"
+                f"{bad}"
+                f"    let r = fz_b::combine({s['m_k']});\n"
+                "    print(r);\n"
+                "}\n"
+            )
+
+        ma.write_text(render_a(state))
+        mb.write_text(render_b(state))
+        mm.write_text(render_m(state))
+
+        steps = [("fz_prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr))]
+        for step_idx in range(15):
+            # Snapshot next mutation deterministically.
+            choice = rng.randrange(8)
+            if choice == 0:
+                state["a_k"] += 1; state["a_err"] = 0
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(ma, render_a(s)))
+            elif choice == 1:
+                state["b_k"] += 1; state["b_err"] = 0
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(mb, render_b(s)))
+            elif choice == 2:
+                state["m_k"] += 1; state["m_err"] = 0
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(mm, render_m(s)))
+            elif choice == 3:
+                state["a_err"] = 1 - state["a_err"]
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(ma, render_a(s)))
+            elif choice == 4:
+                state["b_err"] = 1 - state["b_err"]
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(mb, render_b(s)))
+            elif choice == 5:
+                state["m_err"] = 1 - state["m_err"]
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(mm, render_m(s)))
+            elif choice == 6:
+                state["a_extra"] = not state["a_extra"]
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(ma, render_a(s)))
+            else:
+                state["b_extra"] = not state["b_extra"]
+                snap = dict(state)
+                mut = (lambda s=snap: write_atom(mb, render_b(s)))
+            expect_ok = (state["a_err"] == 0 and state["b_err"] == 0 and state["m_err"] == 0)
+            steps.append((
+                f"fz_step_{step_idx}",
+                mut,
+                (lambda one, st, ok=expect_ok: self.assertEqual(one.returncode == 0, ok, one.stderr)),
+            ))
+        self._run_watch_sequence(mm, [COMPILER, mm, "--stdlib", STDLIB, "--jobs", "2", "-O0"], steps)
 
 
 if __name__ == "__main__":

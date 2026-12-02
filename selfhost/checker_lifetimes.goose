@@ -16265,6 +16265,29 @@ recursive fn life_fp_hash_type(p: Program&, l: Lifetimes&, fp: LifeFp&, tid: i64
         cache_sp_i64(fp.sha, 0x7a00000000000000 as! i64);
         return;
     }
+    let t: const Type& = p.types[tid];
+    if t.kind == TY_TUPLE {
+        let tf: u64 = if tid < l.type_flags.len { l.type_flags[tid] as u64 } else { 0 };
+        let sc: u64 = if tid < l.size_classes.len { ((l.size_classes[tid] + 1) as! u64) & 0xff } else { 0 };
+        let le: u64 = if t.length_explicit { 1 } else { 0 };
+        let dw0: u64 = 0x4500000000000000 | (((t.kind as! u64) & 0xff) << 48) | (((t.array_kind as! u64) & 0xff) << 40) | (tf << 32);
+        cache_sp_i64(fp.sha, dw0 as! i64);
+        let dw1: u64 = (le << 63) | (sc << 55) | (((t.storage as! u64) & 0xff) << 47) | (((t.align as! u64) & 0x7fff) << 32) | ((t.flags as! u64) & 0xffffffff);
+        cache_sp_i64(fp.sha, dw1 as! i64);
+        cache_sp_i64(fp.sha, t.count);
+        cache_sp_i64(fp.sha, t.size);
+        cache_sp_i64(fp.sha, t.padding);
+        var f = t.first;
+        var ord: i64 = 0;
+        while f >= 0 {
+            if f < fp.canon_node.len && fp.canon_node[f] < 0 { fp.canon_node[f] = ord as i32; }
+            life_fp_hash_type(p, l, fp, p.nodes[f].type_id as i64);
+            ord += 1;
+            f = p.nodes[f].next as i64;
+        }
+        cache_sp_i64(fp.sha, ord);
+        return;
+    }
     let existing = fp.canon_ty[tid] as i64;
     if existing >= 0 {
         let tw: u64 = 0x5400000000000000 | ((existing as! u64) & 0xffffffff);
@@ -16274,7 +16297,6 @@ recursive fn life_fp_hash_type(p: Program&, l: Lifetimes&, fp: LifeFp&, tid: i64
     let cid = fp.next_ty;
     fp.next_ty += 1;
     fp.canon_ty[tid] = cid as i32;
-    let t: const Type& = p.types[tid];
     let tf: u64 = if tid < l.type_flags.len { l.type_flags[tid] as u64 } else { 0 };
     let sc: u64 = if tid < l.size_classes.len { ((l.size_classes[tid] + 1) as! u64) & 0xff } else { 0 };
     let le: u64 = if t.length_explicit { 1 } else { 0 };
