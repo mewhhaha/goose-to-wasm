@@ -1,0 +1,41 @@
+{
+  "ordinary": {
+    "rounds": 13,
+    "median_ms": 1516.494
+  },
+  "install": {
+    "rounds": 13,
+    "median_ms": 1587.368,
+    "versus_ordinary": {
+      "pairs": 13,
+      "median_ms": 77.392,
+      "interval_ms": [
+        47.627,
+        112.598
+      ],
+      "wins": 0
+    },
+    "versus_later": {
+      "pairs": 13,
+      "median_ms": 31.595,
+      "interval_ms": [
+        13.119,
+        69.879
+      ],
+      "wins": 2
+    }
+  },
+  "install@9721": {
+    "rounds": 13,
+    "median_ms": 1568.659,
+    "versus_ordinary": {
+      "pairs": 13,
+      "median_ms": 38.401,
+      "interval_ms": [
+        28.479,
+        56.4
+      ],
+      "wins": 1
+    }
+  }
+}
