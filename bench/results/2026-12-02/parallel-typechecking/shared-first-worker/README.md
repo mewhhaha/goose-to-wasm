@@ -84,13 +84,45 @@ match across these smokes and the four dense key traces.
 [Sparse headers](shared-member-sparse-headers.json) ·
 [Sparse three-body](shared-member-keys-sparse-leaves.json).
 
-For the short-term path, counting the read pages and measuring the
-cost of adding them to the sparse image would bound the cost before
-porting the previous [three-body installer](../../../2026-12-01/parallel-typechecking/check-engine-worker-install/README.md).
-The three bodies have about 8 ms of gross ordered work available.
-The previous relocation fixture recovered 5.70 ms of pure checking
-against its own worker control. Extra page copies and transfer guards
-could consume that margin before it erases the existing cold gap.
+## Extend the sparse mirror
+
+A dense census guards the original table ranges and records each
+page the direct observer touches. It observes 10,360 pages in the
+tracked tables, of which 5,587 are absent from the first mirror's
+keep ranges. Aligning the accesses adds 7,125 pages to the plan.
+A guarded run with the extended plan reaches all three selected
+bodies and reproduces all 46 specialization keys. The census uses
+page faults for coverage and its timings are excluded from the
+performance comparison.
+[Access census](shared-member-page-census.log.gz) ·
+[Page counts](member-mirror.json) · [Extended plan](member-mirror.txt) ·
+[Key trace](shared-member-extended-keys.log.gz).
+
+Seven alternating rounds compare the extended mirror and direct
+observer with the original sparse mirror and no observer. The
+extended path copies 26.75 MiB more at the paired median and adds
+3.33 ms to first-mirror staging. Pure checking increases by 5.85 ms
+at the paired median. Cold wall time changes by −0.82 ms at the paired
+median, with individual differences from −42.08 to +132.48 ms.
+All 14 runs install the existing four packets and match Wasm and
+warnings.
+
+| Body | Ready before demand | Arrived before demand |
+| --- | ---: | ---: |
+| `inferScheduledGlobal` | 2.91 ms | 7 of 7 |
+| `lambdaExpression` | −1.55 ms | 2 of 7 |
+| `providerBlock` | −1.79 ms | 2 of 7 |
+
+The only consistently early body accounts for about 1.7 ms of ordered
+checking, below the 3.33 ms of extra staging. Porting the previous
+[three-body installer](../../../2026-12-01/parallel-typechecking/check-engine-worker-install/README.md)
+to this mirror would add relocation and guard work. An incremental
+alternative is to publish the prerequisite effects from the existing
+ordered traversal and use a later cut for individual bodies. The
+budget for that cut is a few milliseconds, so the first test is
+whether it leaves enough lead for a live result to arrive and install.
+[Sparse timing series](shared-member-extended-timing.json) ·
+[Trace](shared-member-extended-timing.log.gz).
 
 The larger opportunity is to pass workers the semantic inputs that
 the ordered traversal discovers, including resolved callees, captures
@@ -106,6 +138,7 @@ here.
 
 Generate `prepared-view.c` and `measure-prepared-view.py` from the
 [prepared node mirror](../prepared-node-mirror/README.md#reproduce).
+Use commit `b81c23c` for the first timing and key series.
 
 ```sh
 python3 "$probe/build.py" "$tmp/prepared-view.c" "$probe/observe.c" "$tmp/shared-member-keys.c"
@@ -127,3 +160,18 @@ the same node-only plan and `GOOSE_FIRST_MEMBER_PROBE` set to
 `--member-dense` for dense runs and set `GOOSE_FIRST_MEMBER_KEYS=1`
 for specialization key traces. Run `summarize.py` on the JSON reports
 beside their compressed traces.
+
+For the census and extended-mirror series, generate the binary from
+the current `observe.c` and the runner from the current `runner.py`.
+The generated C hash begins `587f952c7a06` and the executable hash
+begins `0a300e0feb64`.
+
+- Run the dense direct smoke with `GOOSE_FIRST_MEMBER_CENSUS` pointing
+  to the original [worker mirror](../private-node-links/worker-mirror.txt).
+- Run `extend-plan.py ORIGINAL_PLAN CENSUS_LOG NEW_PLAN` to recreate
+  the extended mirror.
+- For the key check, use the direct smoke with
+  `--member-mirror NEW_PLAN` in place of `--member-dense`.
+- For the timing series, use the original rotating command with
+  `--compare-member-mirror --member-mirror NEW_PLAN --rounds 7` in place
+  of `--compare-member-observers --member-dense --rounds 5`.

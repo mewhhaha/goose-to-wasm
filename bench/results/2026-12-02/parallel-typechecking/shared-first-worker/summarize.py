@@ -97,6 +97,20 @@ def load_report(path):
     return rows
 
 
+def first_mirrors(path):
+    observed = {}
+    with gzip.open(path, "rt") as trace:
+        for line in trace:
+            if line.startswith("RUN "):
+                _, arm, jobs, kind, round_id = line.split()
+                run = observed[arm, int(jobs), kind, int(round_id)] = {}
+            elif line.startswith("LIVE_INHERIT_HOLES "):
+                run.setdefault("stage_ns", int(line.split()[-1]))
+            elif line.startswith("LIVE_HYBRID_COPIED "):
+                run.setdefault("copied_pages", int(line.split()[-1]))
+    return observed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", type=Path, nargs="+")
@@ -110,6 +124,7 @@ def main():
             output[path.stem] = probes[0]
             continue
         comparisons = defaultdict(list)
+        mirrors = first_mirrors(path.with_suffix(".log.gz"))
         control = {}
         for row in rows:
             if "-member-" not in row["arm"]:
@@ -129,6 +144,13 @@ def main():
                 probe["pure_check_delta_ms"] = milliseconds(
                     row["pure_check_ns"] - reference["pure_check_ns"]
                 )
+            arm = mirrors[mode_key(row)]
+            base = mirrors[mode_key(reference)]
+            if {"copied_pages", "stage_ns"} <= arm.keys() & base.keys():
+                probe.update(
+                    extra_mirror_pages=arm["copied_pages"] - base["copied_pages"],
+                    mirror_stage_delta_ms=milliseconds(arm["stage_ns"] - base["stage_ns"]),
+                )
             comparisons[mode].append(probe)
         assert not probes, path
         output[path.stem] = {
@@ -137,6 +159,10 @@ def main():
             for mode, group in comparisons.items()
         }
     print(json.dumps(output, indent=2))
+
+
+def mode_key(row):
+    return tuple(row[key] for key in ("arm", "jobs", "kind", "round"))
 
 
 if __name__ == "__main__":

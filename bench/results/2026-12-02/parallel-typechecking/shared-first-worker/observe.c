@@ -4,6 +4,7 @@ static bool first_member_child;
 static bool first_member_configured;
 static bool first_member_keys;
 static int first_member_mode;
+static uint8_t *first_member_pages[first_DELTA_TABLES];
 
 static int first_member_option(void) {
     if (!first_member_configured) {
@@ -72,14 +73,51 @@ static void first_member_fault(int signal, siginfo_t *info, void *ucontext) {
     const uintptr_t address = (uintptr_t)info->si_addr;
     for (size_t table = 0; table < first_DELTA_TABLES; ++table) {
         const first_SparseReplica *r = &first_worker_replica[table];
-        if (!r->hidden || address < r->original) continue;
+        if (address < r->original) continue;
         size_t page = (address - r->original) / first_native_page;
-        if (page < r->pages && !r->keep[page]) {
+        if (page >= r->pages) continue;
+        if (first_member_pages[table] && !first_member_pages[table][page]) {
+            first_member_pages[table][page] = 1;
+            void *start = (void *)(r->original + page * first_native_page);
+            if (mprotect(start, first_native_page, PROT_READ | PROT_WRITE) != 0) _exit(80);
+            return;
+        }
+        if (r->hidden && !r->keep[page]) {
             first_report_sparse_hole(table, page);
             _exit(96);
         }
     }
     _exit(81);
+}
+
+static void first_member_start_census(const char *plan) {
+    /* Use the same tables and page boundaries as the sparse mirror. Neither
+     * the protections nor the accounting cross this private fork boundary. */
+    SPARSE_REQUIRE(!first_dual_snapshot);
+    first_hybrid_sparse = true;
+    SPARSE_REQUIRE(first_read_replica_plan(plan));
+    for (size_t table = 0; table < first_DELTA_TABLES; ++table) {
+        const first_SparseReplica *r = &first_worker_replica[table];
+        if (!r->pages) continue;
+        first_member_pages[table] = calloc(r->pages, 1);
+        SPARSE_REQUIRE(first_member_pages[table]);
+        SPARSE_REQUIRE(mprotect((void *)r->original, r->pages * first_native_page,
+                               PROT_NONE) == 0);
+    }
+}
+
+static void first_member_report_census(void) {
+    for (size_t table = 0; table < first_DELTA_TABLES; ++table) {
+        const uint8_t *pages = first_member_pages[table];
+        if (!pages) continue;
+        size_t count = first_worker_replica[table].pages;
+        for (size_t first = 0; first < count;) {
+            size_t end = first + 1;
+            while (end < count && pages[end] == pages[first]) ++end;
+            if (pages[first]) fprintf(stderr, "LIVE_MEMBER_ACCESS %zu %zu %zu\n", table, first, end);
+            first = end;
+        }
+    }
 }
 
 static pid_t first_member_start(int64_t base, GRef p, GRef c, LeaseCheck check) {
@@ -115,6 +153,8 @@ static pid_t first_member_start(int64_t base, GRef p, GRef c, LeaseCheck check) 
     int64_t warnings = first_owner_table(p, c, T_P_warnings).len;
     int64_t nodes = first_owner_table(p, c, T_P_nodes).len;
     if (nodes <= 294074) _exit(82);
+    const char *census = combined_first_getenv("GOOSE_MEMBER_CENSUS");
+    if (census) first_member_start_census(census);
     if (mode == 4) {
         check(base, p, c, 294074);
         check(base, p, c, 244625);
@@ -129,6 +169,7 @@ static pid_t first_member_start(int64_t base, GRef p, GRef c, LeaseCheck check) 
     int64_t warned = first_owner_table(p, c, T_P_warnings).len - warnings;
     fprintf(stderr, "LIVE_MEMBER_RESULT %d %" PRIu64 " %" PRIu64 " %" PRId64 " %" PRId64 "\n",
             mode, start, first_delta_ns(), added, warned);
+    if (census) first_member_report_census();
     _exit(0);
 }
 
