@@ -1,0 +1,134 @@
+{
+  "source": "ed9b9cdec9edb88bdb5c55a16bbe2d09d6da89e1",
+  "compiler": {
+    "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+    "probe": "ab818d2e3e439fc4d412314730ee03ce078b58e58b6dd718acde41c6b7a7d2c8"
+  },
+  "toolchain": "clang version 23.1.5",
+  "load_start": [
+    1.97509765625,
+    3.26806640625,
+    6.3173828125
+  ],
+  "entry": "build/blot2-head-probe/compiler-goose/src/main.goose",
+  "source_tree": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "jobs": 8,
+  "library": true,
+  "rows": [
+    {
+      "trial": 0,
+      "mode": "control",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "islands": 0,
+      "state": "b2323f41172f12460873bb92a8fb78c2eb8aa40ad1e852bd25ee7e7c9236ad7a",
+      "state_lines": 8
+    },
+    {
+      "trial": 0,
+      "mode": "shadow",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 221531,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 737
+        }
+      ],
+      "state": "b2323f41172f12460873bb92a8fb78c2eb8aa40ad1e852bd25ee7e7c9236ad7a",
+      "state_lines": 8
+    },
+    {
+      "trial": 0,
+      "mode": "fast",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ],
+      "state": "b2323f41172f12460873bb92a8fb78c2eb8aa40ad1e852bd25ee7e7c9236ad7a",
+      "state_lines": 8
+    }
+  ],
+  "summary": [
+    {
+      "passn": 2,
+      "activation": 13415,
+      "entry_reads": 1,
+      "downstream_reads": 15,
+      "writes": [
+        [
+          926,
+          "W",
+          71818,
+          452154
+        ],
+        [
+          927,
+          "S",
+          0,
+          46693
+        ]
+      ],
+      "reads": 16,
+      "alias_reads": 16,
+      "transfers": 16,
+      "end_contents": 452154,
+      "last_observed_live_contents": 71818,
+      "end_aliases": 46693
+    },
+    {
+      "passn": 3,
+      "activation": 19404,
+      "entry_reads": 16,
+      "downstream_reads": 0,
+      "writes": [],
+      "reads": 16,
+      "alias_reads": 16,
+      "transfers": 16,
+      "end_contents": 452154,
+      "last_observed_live_contents": 71818,
+      "end_aliases": 46693
+    },
+    {
+      "passn": 4,
+      "activation": 21825,
+      "entry_reads": 16,
+      "downstream_reads": 0,
+      "writes": [],
+      "reads": 16,
+      "alias_reads": 16,
+      "transfers": 16,
+      "end_contents": 452154,
+      "last_observed_live_contents": 71818,
+      "end_aliases": 46693
+    }
+  ],
+  "trace_frame": 1967,
+  "load_end": [
+    1.89697265625,
+    3.22998046875,
+    6.28857421875
+  ],
+  "function_node": 1118397,
+  "root": 33243
+}

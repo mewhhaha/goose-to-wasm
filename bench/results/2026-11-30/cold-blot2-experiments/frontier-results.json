@@ -1,0 +1,304 @@
+{
+  "probe": "b9a624d55411810d405c9e2e10a0cb75a06c1cbe56a2afadf57b7580335752e7",
+  "checks": [
+    {
+      "name": "full",
+      "wall_ms": 1797.758326982148,
+      "cpu_ms": 2063.546,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [
+        "LIFEFP discovery frames=12276 summary=94171 checked=0 rev=233413 h=8127432245968068561 roots=1632513564893621620 cells=4624426313357053238 frames=3133585439788088310 effects=2823505904483229156 exits=985 exit_state=5964022988742478637 bad_exits=0",
+        "LIFEFP validation frames=12277 summary=94305 checked=115126 rev=233670 h=195840166405671848 roots=302246853632246685 cells=1464538419982349554 frames=7049524844484889864 effects=3327909146343623282 exits=985 exit_state=5964022988742478637 bad_exits=0",
+        "LIFEFP proofs hash=6288510846535753938"
+      ],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1354.888748
+    },
+    {
+      "name": "full-repeat",
+      "wall_ms": 1800.4627180052921,
+      "cpu_ms": 2104.442,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [
+        "LIFEFP discovery frames=12276 summary=94171 checked=0 rev=233413 h=8127432245968068561 roots=1632513564893621620 cells=4624426313357053238 frames=3133585439788088310 effects=2823505904483229156 exits=985 exit_state=5964022988742478637 bad_exits=0",
+        "LIFEFP validation frames=12277 summary=94305 checked=115126 rev=233670 h=195840166405671848 roots=302246853632246685 cells=1464538419982349554 frames=7049524844484889864 effects=3327909146343623282 exits=985 exit_state=5964022988742478637 bad_exits=0",
+        "LIFEFP proofs hash=6288510846535753938"
+      ],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1378.076839
+    },
+    {
+      "name": "unchanged",
+      "wall_ms": 1881.1171309789643,
+      "cpu_ms": 2191.0600000000004,
+      "exit": 0,
+      "skip": 1919,
+      "fingerprints": [
+        "LIFEFP discovery frames=12276 summary=94171 checked=0 rev=233430 h=8409010294905672431 roots=9040841154220730837 cells=6967845768963312360 frames=5450702694327688011 effects=7328963606604289086 exits=985 exit_state=1542146394760117701 bad_exits=0",
+        "LIFEFP validation frames=12277 summary=94305 checked=115126 rev=233687 h=671184096943659544 roots=7984754552181491104 cells=9041757848987048623 frames=1327144500574672691 effects=777382410776354221 exits=985 exit_state=1542146394760117701 bad_exits=0",
+        "LIFEFP proofs hash=6288510846535753938"
+      ],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1447.080257
+    },
+    {
+      "name": "readonly",
+      "wall_ms": 1845.5652910051867,
+      "cpu_ms": 2189.6059999999993,
+      "exit": 0,
+      "skip": 2609,
+      "fingerprints": [
+        "LIFEFP discovery frames=12276 summary=94171 checked=0 rev=233430 h=5789357049089552951 roots=3409933388977111276 cells=2764042616453354028 frames=3482406098665857441 effects=150781515373237928 exits=985 exit_state=6791120482027453450 bad_exits=0",
+        "LIFEFP validation frames=12277 summary=94305 checked=115126 rev=233687 h=3415754900008374601 roots=7814913977346638737 cells=2203995992820268391 frames=5107132579246449312 effects=7077696157801120354 exits=985 exit_state=6791120482027453450 bad_exits=0",
+        "LIFEFP proofs hash=6288510846535753938"
+      ],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1389.296228
+    },
+    {
+      "name": "invisible",
+      "wall_ms": 1922.1169219817966,
+      "cpu_ms": 2253.775000000001,
+      "exit": 0,
+      "skip": 282,
+      "fingerprints": [
+        "LIFEFP discovery frames=12276 summary=94171 checked=0 rev=233413 h=8127432245968068561 roots=8084288432519440941 cells=4624426313357053238 frames=4534312533889822504 effects=2823505904483229156 exits=985 exit_state=5964022988742478637 bad_exits=0",
+        "LIFEFP validation frames=12277 summary=94305 checked=115126 rev=233670 h=195840166405671848 roots=302246853632246685 cells=1464538419982349554 frames=8630305963776366698 effects=3327909146343623282 exits=985 exit_state=5964022988742478637 bad_exits=0",
+        "LIFEFP proofs hash=6288510846535753938"
+      ],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1457.06906
+    }
+  ],
+  "rows": [
+    {
+      "round": 0,
+      "name": "full",
+      "wall_ms": 1684.7699700156227,
+      "cpu_ms": 1997.3239999999987,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1262.25601
+    },
+    {
+      "round": 0,
+      "name": "full-repeat",
+      "wall_ms": 1696.7013400280848,
+      "cpu_ms": 2001.4629999999993,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1282.614994
+    },
+    {
+      "round": 0,
+      "name": "unchanged",
+      "wall_ms": 1897.5520669482648,
+      "cpu_ms": 2196.8130000000024,
+      "exit": 0,
+      "skip": 1919,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1421.808078
+    },
+    {
+      "round": 0,
+      "name": "readonly",
+      "wall_ms": 1755.786890978925,
+      "cpu_ms": 2045.345999999999,
+      "exit": 0,
+      "skip": 2609,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1306.373407
+    },
+    {
+      "round": 0,
+      "name": "invisible",
+      "wall_ms": 1738.5936209466308,
+      "cpu_ms": 2035.4679999999971,
+      "exit": 0,
+      "skip": 282,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1331.47029
+    },
+    {
+      "round": 1,
+      "name": "full",
+      "wall_ms": 1808.9938189368695,
+      "cpu_ms": 2076.7879999999986,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1368.778988
+    },
+    {
+      "round": 1,
+      "name": "invisible",
+      "wall_ms": 1784.9248590646312,
+      "cpu_ms": 2056.446,
+      "exit": 0,
+      "skip": 282,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1371.37913
+    },
+    {
+      "round": 1,
+      "name": "readonly",
+      "wall_ms": 1702.574971015565,
+      "cpu_ms": 1971.716,
+      "exit": 0,
+      "skip": 2609,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1282.190084
+    },
+    {
+      "round": 1,
+      "name": "unchanged",
+      "wall_ms": 1802.8341039316729,
+      "cpu_ms": 2080.5899999999974,
+      "exit": 0,
+      "skip": 1919,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1344.34439
+    },
+    {
+      "round": 1,
+      "name": "full-repeat",
+      "wall_ms": 1709.5508850179613,
+      "cpu_ms": 2005.9220000000005,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1285.103221
+    },
+    {
+      "round": 2,
+      "name": "unchanged",
+      "wall_ms": 1953.3560519339517,
+      "cpu_ms": 2257.9259999999963,
+      "exit": 0,
+      "skip": 1919,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1515.782148
+    },
+    {
+      "round": 2,
+      "name": "readonly",
+      "wall_ms": 1799.342076992616,
+      "cpu_ms": 2087.979000000001,
+      "exit": 0,
+      "skip": 2609,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1344.657911
+    },
+    {
+      "round": 2,
+      "name": "invisible",
+      "wall_ms": 1747.5042720325291,
+      "cpu_ms": 2031.0360000000016,
+      "exit": 0,
+      "skip": 282,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1301.886339
+    },
+    {
+      "round": 2,
+      "name": "full",
+      "wall_ms": 1648.112804046832,
+      "cpu_ms": 1918.4689999999973,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1242.390621
+    },
+    {
+      "round": 2,
+      "name": "full-repeat",
+      "wall_ms": 1966.1012730794027,
+      "cpu_ms": 2273.723000000003,
+      "exit": 0,
+      "skip": 0,
+      "fingerprints": [],
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "lifetime_ms": 1450.239269
+    }
+  ],
+  "medians": {
+    "full": {
+      "wall_ms": 1728.5533114918508,
+      "wall_ms_paired_delta": 0.0,
+      "cpu_ms": 1997.628499999998,
+      "cpu_ms_paired_delta": 0.0,
+      "lifetime_ms": 1305.5848045,
+      "lifetime_ms_paired_delta": 0.0
+    },
+    "full-repeat": {
+      "wall_ms": 1837.826079048682,
+      "wall_ms_paired_delta": 109.27276755683124,
+      "cpu_ms": 2139.822500000002,
+      "cpu_ms_paired_delta": 142.19400000000383,
+      "lifetime_ms": 1367.671245,
+      "lifetime_ms_paired_delta": 62.08644049999998
+    },
+    "unchanged": {
+      "wall_ms": 1878.0950779328123,
+      "wall_ms_paired_delta": 149.5417664409615,
+      "cpu_ms": 2169.257999999997,
+      "cpu_ms_paired_delta": 171.62949999999887,
+      "lifetime_ms": 1430.063269,
+      "lifetime_ms_paired_delta": 124.47846449999997
+    },
+    "readonly": {
+      "wall_ms": 1750.9585240040906,
+      "wall_ms_paired_delta": 22.405212512239814,
+      "cpu_ms": 2029.8475000000005,
+      "cpu_ms_paired_delta": 32.21900000000255,
+      "lifetime_ms": 1313.4239975,
+      "lifetime_ms_paired_delta": 7.839193000000023
+    },
+    "invisible": {
+      "wall_ms": 1766.2145655485801,
+      "wall_ms_paired_delta": 37.661254056729376,
+      "cpu_ms": 2043.741000000001,
+      "cpu_ms_paired_delta": 46.1125000000028,
+      "lifetime_ms": 1336.6327345,
+      "lifetime_ms_paired_delta": 31.04792999999995
+    }
+  }
+}

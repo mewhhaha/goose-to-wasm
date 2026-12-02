@@ -1,0 +1,255 @@
+{
+  "ordered_events": 4764,
+  "ordered_trace_sha256": "18dd03f1e6135302a1d2b80f277d3242c7d600a7d3e03114deea3c834b2dd51e",
+  "state": "b2323f41172f12460873bb92a8fb78c2eb8aa40ad1e852bd25ee7e7c9236ad7a",
+  "shadow": {
+    "paths-single": {
+      "lookups": 8,
+      "hits": 6,
+      "shadow_checks": 6,
+      "mismatches": 0,
+      "rejected": 0,
+      "contents_changes": 0,
+      "alias_changes": 0,
+      "cell_changes": 0,
+      "other_changes": 0,
+      "watched_misses": 0,
+      "watched_hits": 0,
+      "watched_cold_uses": 0,
+      "skipped_steps": 12
+    },
+    "paths-all": {
+      "lookups": 21167,
+      "hits": 611,
+      "shadow_checks": 611,
+      "mismatches": 0,
+      "rejected": 6995,
+      "contents_changes": 37,
+      "alias_changes": 0,
+      "cell_changes": 1,
+      "other_changes": 3,
+      "watched_misses": 0,
+      "watched_hits": 0,
+      "watched_cold_uses": 0,
+      "skipped_steps": 1299
+    },
+    "loads-single": {
+      "lookups": 1292,
+      "hits": 1230,
+      "shadow_checks": 1230,
+      "mismatches": 0,
+      "rejected": 34,
+      "contents_changes": 1,
+      "alias_changes": 16,
+      "cell_changes": 0,
+      "other_changes": 4,
+      "watched_misses": 4,
+      "watched_hits": 56,
+      "watched_cold_uses": 4,
+      "skipped_steps": 1230
+    },
+    "loads-function": {
+      "lookups": 11628,
+      "hits": 11070,
+      "shadow_checks": 11070,
+      "mismatches": 0,
+      "rejected": 306,
+      "contents_changes": 9,
+      "alias_changes": 144,
+      "cell_changes": 0,
+      "other_changes": 36,
+      "watched_misses": 4,
+      "watched_hits": 56,
+      "watched_cold_uses": 4,
+      "skipped_steps": 11070
+    },
+    "loads-all": {
+      "lookups": 729866,
+      "hits": 551096,
+      "shadow_checks": 551096,
+      "mismatches": 0,
+      "rejected": 93564,
+      "contents_changes": 2919,
+      "alias_changes": 16199,
+      "cell_changes": 0,
+      "other_changes": 1971,
+      "watched_misses": 0,
+      "watched_hits": 0,
+      "watched_cold_uses": 0,
+      "skipped_steps": 551096
+    }
+  },
+  "fast_watched_root": {
+    "sites": [
+      {
+        "contents_uses": 64,
+        "contents_bypasses": 0,
+        "contents_recorded": 5,
+        "readback_uses": 0,
+        "readback_bypasses": 0,
+        "readback_recorded": 0
+      }
+    ],
+    "passes": [
+      {
+        "passn": 1,
+        "lookups": 137,
+        "hits": 90,
+        "shadow_checks": 0,
+        "mismatches": 0,
+        "rejected": 27,
+        "contents_changes": 0,
+        "alias_changes": 11,
+        "cell_changes": 0,
+        "other_changes": 4,
+        "watched_misses": 3,
+        "watched_hits": 10,
+        "watched_cold_uses": 3,
+        "skipped_steps": 90
+      },
+      {
+        "passn": 2,
+        "lookups": 385,
+        "hits": 371,
+        "shadow_checks": 0,
+        "mismatches": 0,
+        "rejected": 7,
+        "contents_changes": 1,
+        "alias_changes": 5,
+        "cell_changes": 0,
+        "other_changes": 0,
+        "watched_misses": 1,
+        "watched_hits": 14,
+        "watched_cold_uses": 1,
+        "skipped_steps": 371
+      },
+      {
+        "passn": 3,
+        "lookups": 385,
+        "hits": 384,
+        "shadow_checks": 0,
+        "mismatches": 0,
+        "rejected": 0,
+        "contents_changes": 0,
+        "alias_changes": 0,
+        "cell_changes": 0,
+        "other_changes": 0,
+        "watched_misses": 0,
+        "watched_hits": 16,
+        "watched_cold_uses": 0,
+        "skipped_steps": 384
+      },
+      {
+        "passn": 4,
+        "lookups": 385,
+        "hits": 385,
+        "shadow_checks": 0,
+        "mismatches": 0,
+        "rejected": 0,
+        "contents_changes": 0,
+        "alias_changes": 0,
+        "cell_changes": 0,
+        "other_changes": 0,
+        "watched_misses": 0,
+        "watched_hits": 16,
+        "watched_cold_uses": 0,
+        "skipped_steps": 385
+      }
+    ]
+  },
+  "measurements": {
+    "loads-bench": {
+      "reference": {
+        "wall_ms": 1871.555048,
+        "cpu_ms": 2216.9039999999995,
+        "lifetime_ms": 1410.14618
+      },
+      "control": {
+        "wall_ms": 1849.933939,
+        "cpu_ms": 2195.198999999998,
+        "lifetime_ms": 1417.077571
+      },
+      "fast": {
+        "wall_ms": 1900.99954,
+        "cpu_ms": 2209.260000000001,
+        "lifetime_ms": 1418.865352
+      },
+      "fast_minus_control": {
+        "wall_ms": 9.355006000000003,
+        "cpu_ms": 22.357999999998356,
+        "lifetime_ms": 16.32419300000015
+      }
+    },
+    "paths-bench": {
+      "control": {
+        "wall_ms": 1927.352959,
+        "cpu_ms": 2251.3410000000026,
+        "lifetime_ms": 1457.06636
+      },
+      "fast": {
+        "wall_ms": 1887.614268,
+        "cpu_ms": 2255.58,
+        "lifetime_ms": 1454.774565
+      },
+      "fast_minus_control": {
+        "wall_ms": -45.68235300000015,
+        "cpu_ms": 4.238999999997304,
+        "lifetime_ms": -2.440217000000075
+      }
+    },
+    "function-bench": {
+      "control": {
+        "wall_ms": 1896.392947,
+        "cpu_ms": 2231.810999999999,
+        "lifetime_ms": 1398.972699
+      },
+      "fast": {
+        "wall_ms": 1900.387457,
+        "cpu_ms": 2244.868000000001,
+        "lifetime_ms": 1442.267646
+      },
+      "fast_minus_control": {
+        "wall_ms": -35.21012300000007,
+        "cpu_ms": -8.326999999999316,
+        "lifetime_ms": -14.428323000000091
+      }
+    },
+    "loads-pinned": {
+      "control": {
+        "wall_ms": 1845.293603,
+        "cpu_ms": 2152.650999999995,
+        "lifetime_ms": 1413.23781
+      },
+      "control-repeat": {
+        "wall_ms": 1846.142519,
+        "cpu_ms": 2142.031,
+        "lifetime_ms": 1402.985798
+      },
+      "fast": {
+        "wall_ms": 1878.707205,
+        "cpu_ms": 2171.2329999999956,
+        "lifetime_ms": 1447.531602
+      },
+      "fast_minus_control": {
+        "wall_ms": 27.39154099999996,
+        "cpu_ms": 18.58200000000079,
+        "lifetime_ms": 23.726777000000084
+      },
+      "same_binary_control": {
+        "wall_ms": -12.008577999999943,
+        "cpu_ms": 3.896999999997661,
+        "lifetime_ms": -8.66018199999985
+      }
+    }
+  },
+  "pinned_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
+}

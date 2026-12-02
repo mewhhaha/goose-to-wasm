@@ -1,0 +1,88 @@
+{
+  "probe": "6ed0367df66741f8bb15dcd0543fc6c2ec4f0dd5c2d47b7464d39b0e15c189ab",
+  "host": "df3331108f4954ff9c586f282762611a709f749fb623aa125dbc6c5c48abfcef",
+  "source": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "tape": "a958b262f9225cb4a271768050b356460cdb71221b13538b95e6fcc2c1ab6c20",
+  "rows": [
+    {
+      "mode": "full",
+      "signature": {
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "fingerprints": [
+          "LIFEFP discovered frames=12276 summary=94171 checked=0 rev=233413 h=8127432245968068561 roots=1632513564893621620 cells=4624426313357053238 frames=3133585439788088310 effects=2823505904483229156 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP validated frames=12277 summary=94305 checked=115126 rev=233670 h=195840166405671848 roots=302246853632246685 cells=1464538419982349554 frames=7049524844484889864 effects=3327909146343623282 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP proofs hash=6288510846535753938"
+        ],
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "schedule": [
+        "SCHEDULEPASS pass=1 revisions=198391 elapsed_ns=323428423",
+        "SCHEDULEPASS pass=2 revisions=31413 elapsed_ns=265826574",
+        "SCHEDULEPASS pass=3 revisions=3604 elapsed_ns=181985957",
+        "SCHEDULEPASS pass=4 revisions=5 elapsed_ns=114772442",
+        "SCHEDULEPASS pass=5 revisions=0 elapsed_ns=53581976"
+      ]
+    },
+    {
+      "mode": "stop-4",
+      "signature": {
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "fingerprints": [
+          "LIFEFP discovered frames=12276 summary=94171 checked=0 rev=233413 h=8127432245968068561 roots=1632513564893621620 cells=4624426313357053238 frames=3133585439788088310 effects=2823505904483229156 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP validated frames=12277 summary=94305 checked=115126 rev=233670 h=195840166405671848 roots=302246853632246685 cells=1464538419982349554 frames=7049524844484889864 effects=3327909146343623282 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP proofs hash=6288510846535753938"
+        ],
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "schedule": [
+        "SCHEDULEPASS pass=1 revisions=198391 elapsed_ns=314000417",
+        "SCHEDULEPASS pass=2 revisions=31413 elapsed_ns=271352578",
+        "SCHEDULEPASS pass=3 revisions=3604 elapsed_ns=188209477",
+        "SCHEDULEPASS pass=4 revisions=5 elapsed_ns=115748766"
+      ]
+    },
+    {
+      "mode": "tape",
+      "signature": {
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "fingerprints": [
+          "LIFEFP discovered frames=12276 summary=94171 checked=0 rev=233413 h=8127432245968068561 roots=1632513564893621620 cells=4624426313357053238 frames=3133585439788088310 effects=2823505904483229156 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP validated frames=12277 summary=94305 checked=115126 rev=233670 h=195840166405671848 roots=302246853632246685 cells=1464538419982349554 frames=7049524844484889864 effects=3327909146343623282 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP proofs hash=6288510846535753938"
+        ],
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "schedule": [
+        "SCHEDULEPASS pass=1 revisions=198391 elapsed_ns=327849266",
+        "SCHEDULEPASS pass=2 revisions=31413 elapsed_ns=266749269",
+        "SCHEDULEPASS pass=3 revisions=3604 elapsed_ns=178596912",
+        "SCHEDULEPASS pass=4 revisions=5 elapsed_ns=116878478",
+        "SCHEDULEPASS pass=5 revisions=0 elapsed_ns=67131737",
+        "SCHEDULETAPE 1027 0 77 1610 0"
+      ]
+    },
+    {
+      "mode": "tape-stop",
+      "signature": {
+        "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+        "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+        "fingerprints": [
+          "LIFEFP discovered frames=12276 summary=94171 checked=0 rev=233413 h=8127432245968068561 roots=1632513564893621620 cells=4624426313357053238 frames=3133585439788088310 effects=2823505904483229156 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP validated frames=12277 summary=94305 checked=115126 rev=233670 h=195840166405671848 roots=302246853632246685 cells=1464538419982349554 frames=7049524844484889864 effects=3327909146343623282 exits=985 exit_state=5964022988742478637 bad_exits=0",
+          "LIFEFP proofs hash=6288510846535753938"
+        ],
+        "fibonacci": "e60d8276e536de01a86bf04e50e341b26136d91b7f60aa6e1db3f51e6073f7d2"
+      },
+      "schedule": [
+        "SCHEDULEPASS pass=1 revisions=198391 elapsed_ns=303008640",
+        "SCHEDULEPASS pass=2 revisions=31413 elapsed_ns=281228745",
+        "SCHEDULEPASS pass=3 revisions=3604 elapsed_ns=194461267",
+        "SCHEDULEPASS pass=4 revisions=5 elapsed_ns=115451238",
+        "SCHEDULETAPE 1027 0 77 1610 0"
+      ]
+    }
+  ]
+}

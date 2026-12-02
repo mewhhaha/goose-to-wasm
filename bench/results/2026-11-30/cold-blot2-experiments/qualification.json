@@ -1,0 +1,59 @@
+{
+  "bootstrap": {
+    "exit": 0,
+    "seconds": 52.1
+  },
+  "native-checks": {
+    "exit": 0,
+    "seconds": 11.3,
+    "summary": "54 steps ok"
+  },
+  "conformance-memory64": {
+    "exit": 0,
+    "seconds": 178.2,
+    "summary": "{'selected': 4779, 'passed': 4771, 'failed': 8}"
+  },
+  "equivalence": {
+    "exit": 0,
+    "seconds": 33.6,
+    "summary": "{\"compared\": 10061, \"differing\": 0, \"seconds\": {\"baseline\": 31.319, \"candidate\": 31.775}}"
+  },
+  "bootstrap_receipt": {
+    "fixed_point": true,
+    "generated_c_sha256": "460cbad35f7490f984c9f15fb31b53bf40868e152d3c7861f68b8e74603af67c",
+    "next_generation_c_sha256": "460cbad35f7490f984c9f15fb31b53bf40868e152d3c7861f68b8e74603af67c",
+    "third_generation_c_sha256": null,
+    "executable_sha256": "1bdbfaab4afcc80e6421ae310d8ea7e27977dad3577bfebc0c3662d7c4f1c907",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": false
+    }
+  },
+  "conformance": {
+    "selected": 10801,
+    "passed": 10790,
+    "known_gaps": 11,
+    "unexpected_failures": 0
+  },
+  "unit_tests": {
+    "ran": 199,
+    "skipped": 1,
+    "errors": 0,
+    "log": [
+      "----------------------------------------------------------------------",
+      "Ran 199 tests in 89.785s",
+      "",
+      "OK (skipped=1)"
+    ]
+  },
+  "profiled_map_equivalence": {
+    "compared": 10061,
+    "differing": 0,
+    "seconds": {
+      "baseline": 43.426,
+      "candidate": 43.509
+    }
+  },
+  "background_note": "Reran standard conformance from the shared input directory and reran the unit stage with the installed hosts and Python environment."
+}

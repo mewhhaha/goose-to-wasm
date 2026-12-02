@@ -1,0 +1,996 @@
+{
+  "median_cohorts": {
+    "index": {
+      "count": 33272,
+      "exclusive_ms": 1269.063
+    },
+    "repeat_matching_callee_signatures_unchanged_stamp": {
+      "count": 7285,
+      "exclusive_ms": 322.024
+    },
+    "first_discovery": {
+      "count": 11900,
+      "exclusive_ms": 326.537
+    },
+    "repeat_discovery": {
+      "count": 9942,
+      "exclusive_ms": 621.866
+    },
+    "repeat_unchanged_stamp": {
+      "count": 7385,
+      "exclusive_ms": 322.673
+    },
+    "repeat_unchanged_stamp_no_changed_child": {
+      "count": 7133,
+      "exclusive_ms": 296.949
+    },
+    "no_recorded_observable_or_observable_nested_call": {
+      "count": 8055,
+      "exclusive_ms": 45.587
+    },
+    "first_without_recorded_external_work_or_nested_call": {
+      "count": 1267,
+      "exclusive_ms": 2.929
+    },
+    "no_call_or_other_recorded_observable": {
+      "count": 3121,
+      "exclusive_ms": 8.23
+    },
+    "same_activation_root_write_after_read": {
+      "count": 3245,
+      "exclusive_ms": 259.55
+    },
+    "discovery_local_writes_only": {
+      "count": 3678,
+      "exclusive_ms": 51.498
+    },
+    "exact_component_read_sites": {
+      "count": 0,
+      "exclusive_ms": 0.0
+    },
+    "any_exact_component_effects": {
+      "count": 0,
+      "exclusive_ms": 0.0
+    },
+    "validation": {
+      "count": 11430,
+      "exclusive_ms": 323.272
+    },
+    "validation_with_shrink_call": {
+      "count": 1073,
+      "exclusive_ms": 163.182
+    },
+    "pure_discovery_no_loop_or_defer": {
+      "count": 2462,
+      "exclusive_ms": 8.364
+    },
+    "dynamic_scc": {
+      "count": 5236,
+      "exclusive_ms": 616.721
+    },
+    "largest_scc": {
+      "count": 858,
+      "exclusive_ms": 242.1
+    },
+    "largest_scc_unchanged_discovery_stamp": {
+      "count": 229,
+      "exclusive_ms": 48.573
+    }
+  },
+  "source_specializations": 2911,
+  "runs": [
+    {
+      "totals": {
+        "blank_maps": 929306,
+        "inert_maps": 1245374,
+        "map_sample_ns": 4934631,
+        "map_samples": 13114,
+        "map_sample_unchanged": 319,
+        "map_unchanged_ns": 21740,
+        "roots": 228312,
+        "cells": 53788,
+        "shrink_discovery_ns": 713096,
+        "shrink_validation_ns": 2913119,
+        "shrink_discovery": 65142,
+        "shrink_validation": 22251
+      },
+      "cohorts": {
+        "index": {
+          "count": 33272,
+          "exclusive_ms": 1298.299
+        },
+        "repeat_matching_callee_signatures_unchanged_stamp": {
+          "count": 7285,
+          "exclusive_ms": 323.243
+        },
+        "first_discovery": {
+          "count": 11900,
+          "exclusive_ms": 327.252
+        },
+        "repeat_discovery": {
+          "count": 9942,
+          "exclusive_ms": 622.782
+        },
+        "repeat_unchanged_stamp": {
+          "count": 7385,
+          "exclusive_ms": 323.991
+        },
+        "repeat_unchanged_stamp_no_changed_child": {
+          "count": 7133,
+          "exclusive_ms": 298.833
+        },
+        "no_recorded_observable_or_observable_nested_call": {
+          "count": 8055,
+          "exclusive_ms": 49.647
+        },
+        "first_without_recorded_external_work_or_nested_call": {
+          "count": 1267,
+          "exclusive_ms": 2.929
+        },
+        "no_call_or_other_recorded_observable": {
+          "count": 3121,
+          "exclusive_ms": 8.436
+        },
+        "same_activation_root_write_after_read": {
+          "count": 3245,
+          "exclusive_ms": 259.55
+        },
+        "discovery_local_writes_only": {
+          "count": 3678,
+          "exclusive_ms": 51.498
+        },
+        "exact_component_read_sites": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "any_exact_component_effects": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "validation": {
+          "count": 11430,
+          "exclusive_ms": 348.265
+        },
+        "validation_with_shrink_call": {
+          "count": 1073,
+          "exclusive_ms": 172.401
+        },
+        "pure_discovery_no_loop_or_defer": {
+          "count": 2462,
+          "exclusive_ms": 8.182
+        },
+        "dynamic_scc": {
+          "count": 5236,
+          "exclusive_ms": 631.854
+        },
+        "largest_scc": {
+          "count": 858,
+          "exclusive_ms": 243.377
+        },
+        "largest_scc_unchanged_discovery_stamp": {
+          "count": 229,
+          "exclusive_ms": 47.286
+        }
+      },
+      "intersections": {
+        "slicing_no_observed_result+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "repeat_unchanged_stamp+slicing_no_observed_result": {
+          "count": 359,
+          "exclusive_ms": 3.993
+        },
+        "repeat_unchanged_stamp+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+slicing_no_observed_result": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+repeat_unchanged_stamp": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        }
+      },
+      "operations": {
+        "10": 139243,
+        "11": 201950,
+        "12": 21033,
+        "13": 28,
+        "14": 21456,
+        "15": 9794,
+        "16": 1006,
+        "17": 583708,
+        "18": 230913,
+        "19": 36233,
+        "20": 310993,
+        "21": 151365,
+        "22": 17153,
+        "23": 8972,
+        "24": 114565,
+        "25": 2823,
+        "26": 187399,
+        "27": 129774,
+        "28": 5310,
+        "29": 19196,
+        "30": 846,
+        "31": 4967,
+        "33": 90323,
+        "36": 31659,
+        "45": 3263,
+        "46": 6476
+      },
+      "map_widths_11_plus": {
+        "0": 0,
+        "1": 822969,
+        "2": 11956,
+        "3": 2859,
+        "4": 644,
+        "5": 167,
+        "6": 188,
+        "7": 59,
+        "8": 22,
+        "9": 31,
+        "10": 55,
+        "11": 384
+      },
+      "map_samples_estimated_ms": 315.816384,
+      "sampled_unchanged_map_estimated_ms": 1.39136,
+      "sampled_shrink_validation_ms": 46.609904,
+      "counts": {
+        "calls": 321991,
+        "active_calls": 10649,
+        "reads": 0,
+        "field_reads": 0,
+        "stores": 209034,
+        "field_stores": 0,
+        "local_stores": 42029,
+        "changed_stores": 209034,
+        "self_stores": 5432,
+        "assumes": 1095722,
+        "visits": 1481052,
+        "voids": 849396,
+        "loops": 25352,
+        "defers": 0
+      },
+      "edges": 322564,
+      "distinct_function_edges": 27551,
+      "dynamic_scc_count": 164,
+      "largest_scc_size": 135,
+      "largest_scc_top": [
+        {
+          "node": 299370,
+          "name": "expressionValue",
+          "exclusive_ms": 6.492
+        },
+        {
+          "node": 260228,
+          "name": "patternBody",
+          "exclusive_ms": 5.766
+        },
+        {
+          "node": 310803,
+          "name": "inferResultOperands",
+          "exclusive_ms": 5.26
+        }
+      ],
+      "same_generic_origin_and_observed_shape_groups": 120,
+      "same_generic_opcodes_duplicate_ms": 13.928889,
+      "most_expensive": [
+        {
+          "node": 632180,
+          "name": "checkEngine",
+          "exclusive_ms": 22.333
+        },
+        {
+          "node": 188378,
+          "name": "collectModuleHeaders",
+          "exclusive_ms": 15.734
+        },
+        {
+          "node": 635447,
+          "name": "checkEngineSemantic",
+          "exclusive_ms": 12.159
+        },
+        {
+          "node": 1118397,
+          "name": "substituteNode",
+          "exclusive_ms": 11.91
+        },
+        {
+          "node": 588729,
+          "name": "freezeMode",
+          "exclusive_ms": 9.571
+        },
+        {
+          "node": 557626,
+          "name": "visit",
+          "exclusive_ms": 8.474
+        },
+        {
+          "node": 299370,
+          "name": "expressionValue",
+          "exclusive_ms": 6.492
+        },
+        {
+          "node": 635076,
+          "name": "checkEngineBody",
+          "exclusive_ms": 6.45
+        },
+        {
+          "node": 1469976,
+          "name": "query",
+          "exclusive_ms": 6.092
+        },
+        {
+          "node": 260228,
+          "name": "patternBody",
+          "exclusive_ms": 5.766
+        },
+        {
+          "node": 381562,
+          "name": "atom",
+          "exclusive_ms": 5.677
+        },
+        {
+          "node": 374304,
+          "name": "type_declaration",
+          "exclusive_ms": 5.61
+        },
+        {
+          "node": 386219,
+          "name": "statement",
+          "exclusive_ms": 5.547
+        },
+        {
+          "node": 310803,
+          "name": "inferResultOperands",
+          "exclusive_ms": 5.26
+        },
+        {
+          "node": 96917,
+          "name": "prepare",
+          "exclusive_ms": 5.235
+        },
+        {
+          "node": 250597,
+          "name": "nominalAnnotation",
+          "exclusive_ms": 5.126
+        },
+        {
+          "node": 877991,
+          "name": "prepareProjectMode",
+          "exclusive_ms": 5.113
+        },
+        {
+          "node": 376165,
+          "name": "type_atom",
+          "exclusive_ms": 4.994
+        },
+        {
+          "node": 372551,
+          "name": "declaration_body",
+          "exclusive_ms": 4.987
+        },
+        {
+          "node": 1212878,
+          "name": "walk",
+          "exclusive_ms": 4.539
+        }
+      ]
+    },
+    {
+      "totals": {
+        "blank_maps": 929306,
+        "inert_maps": 1245374,
+        "map_sample_ns": 4952376,
+        "map_samples": 13114,
+        "map_sample_unchanged": 319,
+        "map_unchanged_ns": 22370,
+        "roots": 228312,
+        "cells": 53788,
+        "shrink_discovery_ns": 721687,
+        "shrink_validation_ns": 2826413,
+        "shrink_discovery": 65142,
+        "shrink_validation": 22251
+      },
+      "cohorts": {
+        "index": {
+          "count": 33272,
+          "exclusive_ms": 1269.063
+        },
+        "repeat_matching_callee_signatures_unchanged_stamp": {
+          "count": 7285,
+          "exclusive_ms": 322.024
+        },
+        "first_discovery": {
+          "count": 11900,
+          "exclusive_ms": 325.655
+        },
+        "repeat_discovery": {
+          "count": 9942,
+          "exclusive_ms": 621.866
+        },
+        "repeat_unchanged_stamp": {
+          "count": 7385,
+          "exclusive_ms": 322.673
+        },
+        "repeat_unchanged_stamp_no_changed_child": {
+          "count": 7133,
+          "exclusive_ms": 296.949
+        },
+        "no_recorded_observable_or_observable_nested_call": {
+          "count": 8055,
+          "exclusive_ms": 45.587
+        },
+        "first_without_recorded_external_work_or_nested_call": {
+          "count": 1267,
+          "exclusive_ms": 2.885
+        },
+        "no_call_or_other_recorded_observable": {
+          "count": 3121,
+          "exclusive_ms": 8.23
+        },
+        "same_activation_root_write_after_read": {
+          "count": 3245,
+          "exclusive_ms": 260.944
+        },
+        "discovery_local_writes_only": {
+          "count": 3678,
+          "exclusive_ms": 51.527
+        },
+        "exact_component_read_sites": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "any_exact_component_effects": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "validation": {
+          "count": 11430,
+          "exclusive_ms": 321.542
+        },
+        "validation_with_shrink_call": {
+          "count": 1073,
+          "exclusive_ms": 161.2
+        },
+        "pure_discovery_no_loop_or_defer": {
+          "count": 2462,
+          "exclusive_ms": 8.364
+        },
+        "dynamic_scc": {
+          "count": 5236,
+          "exclusive_ms": 616.721
+        },
+        "largest_scc": {
+          "count": 858,
+          "exclusive_ms": 242.1
+        },
+        "largest_scc_unchanged_discovery_stamp": {
+          "count": 229,
+          "exclusive_ms": 48.573
+        }
+      },
+      "intersections": {
+        "slicing_no_observed_result+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "repeat_unchanged_stamp+slicing_no_observed_result": {
+          "count": 359,
+          "exclusive_ms": 4.007
+        },
+        "repeat_unchanged_stamp+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+slicing_no_observed_result": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+repeat_unchanged_stamp": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        }
+      },
+      "operations": {
+        "10": 139243,
+        "11": 201950,
+        "12": 21033,
+        "13": 28,
+        "14": 21456,
+        "15": 9794,
+        "16": 1006,
+        "17": 583708,
+        "18": 230913,
+        "19": 36233,
+        "20": 310993,
+        "21": 151365,
+        "22": 17153,
+        "23": 8972,
+        "24": 114565,
+        "25": 2823,
+        "26": 187399,
+        "27": 129774,
+        "28": 5310,
+        "29": 19196,
+        "30": 846,
+        "31": 4967,
+        "33": 90323,
+        "36": 31659,
+        "45": 3263,
+        "46": 6476
+      },
+      "map_widths_11_plus": {
+        "0": 0,
+        "1": 822969,
+        "2": 11956,
+        "3": 2859,
+        "4": 644,
+        "5": 167,
+        "6": 188,
+        "7": 59,
+        "8": 22,
+        "9": 31,
+        "10": 55,
+        "11": 384
+      },
+      "map_samples_estimated_ms": 316.952064,
+      "sampled_unchanged_map_estimated_ms": 1.43168,
+      "sampled_shrink_validation_ms": 45.222608,
+      "counts": {
+        "calls": 321991,
+        "active_calls": 10649,
+        "reads": 0,
+        "field_reads": 0,
+        "stores": 209034,
+        "field_stores": 0,
+        "local_stores": 42029,
+        "changed_stores": 209034,
+        "self_stores": 5432,
+        "assumes": 1095722,
+        "visits": 1481052,
+        "voids": 849396,
+        "loops": 25352,
+        "defers": 0
+      },
+      "edges": 322564,
+      "distinct_function_edges": 27551,
+      "dynamic_scc_count": 164,
+      "largest_scc_size": 135,
+      "largest_scc_top": [
+        {
+          "node": 299370,
+          "name": "expressionValue",
+          "exclusive_ms": 6.351
+        },
+        {
+          "node": 260228,
+          "name": "patternBody",
+          "exclusive_ms": 5.791
+        },
+        {
+          "node": 294284,
+          "name": "lambdaExpressionBody",
+          "exclusive_ms": 4.756
+        }
+      ],
+      "same_generic_origin_and_observed_shape_groups": 120,
+      "same_generic_opcodes_duplicate_ms": 13.785083,
+      "most_expensive": [
+        {
+          "node": 632180,
+          "name": "checkEngine",
+          "exclusive_ms": 21.827
+        },
+        {
+          "node": 188378,
+          "name": "collectModuleHeaders",
+          "exclusive_ms": 16.668
+        },
+        {
+          "node": 635447,
+          "name": "checkEngineSemantic",
+          "exclusive_ms": 12.239
+        },
+        {
+          "node": 1118397,
+          "name": "substituteNode",
+          "exclusive_ms": 11.046
+        },
+        {
+          "node": 588729,
+          "name": "freezeMode",
+          "exclusive_ms": 9.241
+        },
+        {
+          "node": 557626,
+          "name": "visit",
+          "exclusive_ms": 7.348
+        },
+        {
+          "node": 299370,
+          "name": "expressionValue",
+          "exclusive_ms": 6.351
+        },
+        {
+          "node": 635076,
+          "name": "checkEngineBody",
+          "exclusive_ms": 6.32
+        },
+        {
+          "node": 260228,
+          "name": "patternBody",
+          "exclusive_ms": 5.791
+        },
+        {
+          "node": 1469976,
+          "name": "query",
+          "exclusive_ms": 5.776
+        },
+        {
+          "node": 381562,
+          "name": "atom",
+          "exclusive_ms": 5.645
+        },
+        {
+          "node": 386219,
+          "name": "statement",
+          "exclusive_ms": 5.284
+        },
+        {
+          "node": 1212878,
+          "name": "walk",
+          "exclusive_ms": 5.151
+        },
+        {
+          "node": 374304,
+          "name": "type_declaration",
+          "exclusive_ms": 5.006
+        },
+        {
+          "node": 96917,
+          "name": "prepare",
+          "exclusive_ms": 4.984
+        },
+        {
+          "node": 877991,
+          "name": "prepareProjectMode",
+          "exclusive_ms": 4.848
+        },
+        {
+          "node": 372551,
+          "name": "declaration_body",
+          "exclusive_ms": 4.809
+        },
+        {
+          "node": 376165,
+          "name": "type_atom",
+          "exclusive_ms": 4.774
+        },
+        {
+          "node": 294284,
+          "name": "lambdaExpressionBody",
+          "exclusive_ms": 4.756
+        },
+        {
+          "node": 250597,
+          "name": "nominalAnnotation",
+          "exclusive_ms": 4.655
+        }
+      ]
+    },
+    {
+      "totals": {
+        "blank_maps": 929306,
+        "inert_maps": 1245374,
+        "map_sample_ns": 4749714,
+        "map_samples": 13114,
+        "map_sample_unchanged": 319,
+        "map_unchanged_ns": 21740,
+        "roots": 228312,
+        "cells": 53788,
+        "shrink_discovery_ns": 691207,
+        "shrink_validation_ns": 2903060,
+        "shrink_discovery": 65142,
+        "shrink_validation": 22251
+      },
+      "cohorts": {
+        "index": {
+          "count": 33272,
+          "exclusive_ms": 1261.445
+        },
+        "repeat_matching_callee_signatures_unchanged_stamp": {
+          "count": 7285,
+          "exclusive_ms": 319.962
+        },
+        "first_discovery": {
+          "count": 11900,
+          "exclusive_ms": 326.537
+        },
+        "repeat_discovery": {
+          "count": 9942,
+          "exclusive_ms": 611.636
+        },
+        "repeat_unchanged_stamp": {
+          "count": 7385,
+          "exclusive_ms": 320.247
+        },
+        "repeat_unchanged_stamp_no_changed_child": {
+          "count": 7133,
+          "exclusive_ms": 294.704
+        },
+        "no_recorded_observable_or_observable_nested_call": {
+          "count": 8055,
+          "exclusive_ms": 45.275
+        },
+        "first_without_recorded_external_work_or_nested_call": {
+          "count": 1267,
+          "exclusive_ms": 3.092
+        },
+        "no_call_or_other_recorded_observable": {
+          "count": 3121,
+          "exclusive_ms": 8.225
+        },
+        "same_activation_root_write_after_read": {
+          "count": 3245,
+          "exclusive_ms": 256.833
+        },
+        "discovery_local_writes_only": {
+          "count": 3678,
+          "exclusive_ms": 50.765
+        },
+        "exact_component_read_sites": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "any_exact_component_effects": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "validation": {
+          "count": 11430,
+          "exclusive_ms": 323.272
+        },
+        "validation_with_shrink_call": {
+          "count": 1073,
+          "exclusive_ms": 163.182
+        },
+        "pure_discovery_no_loop_or_defer": {
+          "count": 2462,
+          "exclusive_ms": 8.399
+        },
+        "dynamic_scc": {
+          "count": 5236,
+          "exclusive_ms": 606.268
+        },
+        "largest_scc": {
+          "count": 858,
+          "exclusive_ms": 235.622
+        },
+        "largest_scc_unchanged_discovery_stamp": {
+          "count": 229,
+          "exclusive_ms": 49.233
+        }
+      },
+      "intersections": {
+        "slicing_no_observed_result+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "repeat_unchanged_stamp+slicing_no_observed_result": {
+          "count": 359,
+          "exclusive_ms": 3.926
+        },
+        "repeat_unchanged_stamp+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+slicing_no_observed_result": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+repeat_unchanged_stamp": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        },
+        "qualified_component_traffic+validation_shrink": {
+          "count": 0,
+          "exclusive_ms": 0.0
+        }
+      },
+      "operations": {
+        "10": 139243,
+        "11": 201950,
+        "12": 21033,
+        "13": 28,
+        "14": 21456,
+        "15": 9794,
+        "16": 1006,
+        "17": 583708,
+        "18": 230913,
+        "19": 36233,
+        "20": 310993,
+        "21": 151365,
+        "22": 17153,
+        "23": 8972,
+        "24": 114565,
+        "25": 2823,
+        "26": 187399,
+        "27": 129774,
+        "28": 5310,
+        "29": 19196,
+        "30": 846,
+        "31": 4967,
+        "33": 90323,
+        "36": 31659,
+        "45": 3263,
+        "46": 6476
+      },
+      "map_widths_11_plus": {
+        "0": 0,
+        "1": 822969,
+        "2": 11956,
+        "3": 2859,
+        "4": 644,
+        "5": 167,
+        "6": 188,
+        "7": 59,
+        "8": 22,
+        "9": 31,
+        "10": 55,
+        "11": 384
+      },
+      "map_samples_estimated_ms": 303.981696,
+      "sampled_unchanged_map_estimated_ms": 1.39136,
+      "sampled_shrink_validation_ms": 46.44896,
+      "counts": {
+        "calls": 321991,
+        "active_calls": 10649,
+        "reads": 0,
+        "field_reads": 0,
+        "stores": 209034,
+        "field_stores": 0,
+        "local_stores": 42029,
+        "changed_stores": 209034,
+        "self_stores": 5432,
+        "assumes": 1095722,
+        "visits": 1481052,
+        "voids": 849396,
+        "loops": 25352,
+        "defers": 0
+      },
+      "edges": 322564,
+      "distinct_function_edges": 27551,
+      "dynamic_scc_count": 164,
+      "largest_scc_size": 135,
+      "largest_scc_top": [
+        {
+          "node": 299370,
+          "name": "expressionValue",
+          "exclusive_ms": 6.125
+        },
+        {
+          "node": 260228,
+          "name": "patternBody",
+          "exclusive_ms": 5.731
+        }
+      ],
+      "same_generic_origin_and_observed_shape_groups": 120,
+      "same_generic_opcodes_duplicate_ms": 13.671166,
+      "most_expensive": [
+        {
+          "node": 632180,
+          "name": "checkEngine",
+          "exclusive_ms": 22.985
+        },
+        {
+          "node": 188378,
+          "name": "collectModuleHeaders",
+          "exclusive_ms": 15.838
+        },
+        {
+          "node": 635447,
+          "name": "checkEngineSemantic",
+          "exclusive_ms": 11.88
+        },
+        {
+          "node": 1118397,
+          "name": "substituteNode",
+          "exclusive_ms": 11.234
+        },
+        {
+          "node": 588729,
+          "name": "freezeMode",
+          "exclusive_ms": 8.947
+        },
+        {
+          "node": 557626,
+          "name": "visit",
+          "exclusive_ms": 7.343
+        },
+        {
+          "node": 635076,
+          "name": "checkEngineBody",
+          "exclusive_ms": 6.577
+        },
+        {
+          "node": 299370,
+          "name": "expressionValue",
+          "exclusive_ms": 6.125
+        },
+        {
+          "node": 1469976,
+          "name": "query",
+          "exclusive_ms": 5.909
+        },
+        {
+          "node": 260228,
+          "name": "patternBody",
+          "exclusive_ms": 5.731
+        },
+        {
+          "node": 381562,
+          "name": "atom",
+          "exclusive_ms": 5.528
+        },
+        {
+          "node": 96917,
+          "name": "prepare",
+          "exclusive_ms": 5.49
+        },
+        {
+          "node": 546938,
+          "name": "lowerWithOrigins",
+          "exclusive_ms": 5.279
+        },
+        {
+          "node": 386219,
+          "name": "statement",
+          "exclusive_ms": 5.276
+        },
+        {
+          "node": 378163,
+          "name": "lambda_tail",
+          "exclusive_ms": 5.27
+        },
+        {
+          "node": 374304,
+          "name": "type_declaration",
+          "exclusive_ms": 4.921
+        },
+        {
+          "node": 376165,
+          "name": "type_atom",
+          "exclusive_ms": 4.906
+        },
+        {
+          "node": 877991,
+          "name": "prepareProjectMode",
+          "exclusive_ms": 4.81
+        },
+        {
+          "node": 1212878,
+          "name": "walk",
+          "exclusive_ms": 4.791
+        },
+        {
+          "node": 372551,
+          "name": "declaration_body",
+          "exclusive_ms": 4.692
+        }
+      ]
+    }
+  ]
+}

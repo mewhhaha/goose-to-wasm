@@ -1,0 +1,6613 @@
+{
+  "bodies": 7876,
+  "edges": 30245,
+  "recursive_components": 53,
+  "weighted_serial_ms": 256.121519,
+  "critical_path_ms": 26.181559,
+  "ideal_savings_upper_ms": 224.106329125,
+  "batch": "body precheck jobs=8 prechecked=0 fallback=0 committed=0",
+  "alias": {
+    "total": 489958,
+    "same_root": 20693,
+    "both_exact": 488898,
+    "any_component": 562,
+    "different_exact_components": 0,
+    "any_source_root": 1041
+  },
+  "members": [
+    {
+      "type": 486,
+      "name": "Engine",
+      "uses": 16695,
+      "single_exact": 16614,
+      "root_struct": 0
+    },
+    {
+      "type": 812,
+      "name": "ScalarDefaults",
+      "uses": 13950,
+      "single_exact": 13950,
+      "root_struct": 0
+    },
+    {
+      "type": 884,
+      "name": "Module",
+      "uses": 5354,
+      "single_exact": 5350,
+      "root_struct": 0
+    },
+    {
+      "type": 650,
+      "name": "Generator",
+      "uses": 4719,
+      "single_exact": 4719,
+      "root_struct": 0
+    },
+    {
+      "type": 800,
+      "name": "Store",
+      "uses": 3843,
+      "single_exact": 3843,
+      "root_struct": 0
+    },
+    {
+      "type": 782,
+      "name": "List",
+      "uses": 2480,
+      "single_exact": 556,
+      "root_struct": 0
+    },
+    {
+      "type": 52,
+      "name": "Node",
+      "uses": 2305,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 468,
+      "name": "Checked",
+      "uses": 2226,
+      "single_exact": 2221,
+      "root_struct": 0
+    },
+    {
+      "type": 79,
+      "name": "Tree",
+      "uses": 2166,
+      "single_exact": 2120,
+      "root_struct": 0
+    },
+    {
+      "type": 420,
+      "name": "CheckedOwnerState",
+      "uses": 2148,
+      "single_exact": 2148,
+      "root_struct": 0
+    },
+    {
+      "type": 780,
+      "name": "Node",
+      "uses": 2041,
+      "single_exact": 528,
+      "root_struct": 0
+    },
+    {
+      "type": 368,
+      "name": "Project",
+      "uses": 1827,
+      "single_exact": 1827,
+      "root_struct": 0
+    },
+    {
+      "type": 42,
+      "name": "Token",
+      "uses": 1698,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 326,
+      "name": "Builder",
+      "uses": 1603,
+      "single_exact": 1603,
+      "root_struct": 0
+    },
+    {
+      "type": 315,
+      "name": "Analyzer",
+      "uses": 1490,
+      "single_exact": 1490,
+      "root_struct": 1490
+    },
+    {
+      "type": 649,
+      "name": "State",
+      "uses": 1454,
+      "single_exact": 1454,
+      "root_struct": 1454
+    },
+    {
+      "type": 843,
+      "name": "Node",
+      "uses": 1375,
+      "single_exact": 68,
+      "root_struct": 0
+    },
+    {
+      "type": 2137,
+      "name": "Buffer",
+      "uses": 1272,
+      "single_exact": 1272,
+      "root_struct": 0
+    },
+    {
+      "type": 213,
+      "name": "Interface",
+      "uses": 1167,
+      "single_exact": 1167,
+      "root_struct": 0
+    },
+    {
+      "type": 296,
+      "name": "Reader",
+      "uses": 1146,
+      "single_exact": 1146,
+      "root_struct": 0
+    },
+    {
+      "type": 234,
+      "name": "Parser",
+      "uses": 1121,
+      "single_exact": 1121,
+      "root_struct": 0
+    },
+    {
+      "type": 235,
+      "name": "ScratchIdBuffer",
+      "uses": 1099,
+      "single_exact": 1061,
+      "root_struct": 0
+    },
+    {
+      "type": 361,
+      "name": "Unit",
+      "uses": 1010,
+      "single_exact": 688,
+      "root_struct": 0
+    },
+    {
+      "type": 49,
+      "name": "Pool",
+      "uses": 967,
+      "single_exact": 763,
+      "root_struct": 0
+    },
+    {
+      "type": 484,
+      "name": "CatalogIndex",
+      "uses": 956,
+      "single_exact": 950,
+      "root_struct": 0
+    },
+    {
+      "type": 2458,
+      "name": "Option",
+      "uses": 939,
+      "single_exact": 901,
+      "root_struct": 0
+    },
+    {
+      "type": 323,
+      "name": "Source",
+      "uses": 875,
+      "single_exact": 875,
+      "root_struct": 0
+    },
+    {
+      "type": 244,
+      "name": "Link",
+      "uses": 844,
+      "single_exact": 844,
+      "root_struct": 0
+    },
+    {
+      "type": 50,
+      "name": "Span",
+      "uses": 796,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 36459,
+      "name": "Loader",
+      "uses": 784,
+      "single_exact": 784,
+      "root_struct": 0
+    },
+    {
+      "type": 48,
+      "name": "State",
+      "uses": 729,
+      "single_exact": 729,
+      "root_struct": 0
+    },
+    {
+      "type": 915,
+      "name": "Candidate",
+      "uses": 726,
+      "single_exact": 710,
+      "root_struct": 0
+    },
+    {
+      "type": 711,
+      "name": "State",
+      "uses": 706,
+      "single_exact": 706,
+      "root_struct": 0
+    },
+    {
+      "type": 208,
+      "name": "Contract",
+      "uses": 692,
+      "single_exact": 237,
+      "root_struct": 0
+    },
+    {
+      "type": 37831,
+      "name": "Loader",
+      "uses": 692,
+      "single_exact": 692,
+      "root_struct": 0
+    },
+    {
+      "type": 324,
+      "name": "Tables",
+      "uses": 659,
+      "single_exact": 659,
+      "root_struct": 0
+    },
+    {
+      "type": 35119,
+      "name": "Loader",
+      "uses": 654,
+      "single_exact": 654,
+      "root_struct": 0
+    },
+    {
+      "type": 69,
+      "name": "NodeBuffer",
+      "uses": 638,
+      "single_exact": 568,
+      "root_struct": 0
+    },
+    {
+      "type": 152,
+      "name": "Normalization",
+      "uses": 607,
+      "single_exact": 607,
+      "root_struct": 0
+    },
+    {
+      "type": 630,
+      "name": "Fn",
+      "uses": 606,
+      "single_exact": 600,
+      "root_struct": 0
+    },
+    {
+      "type": 33,
+      "name": "Writer",
+      "uses": 568,
+      "single_exact": 568,
+      "root_struct": 0
+    },
+    {
+      "type": 209,
+      "name": "Implementation",
+      "uses": 561,
+      "single_exact": 118,
+      "root_struct": 0
+    },
+    {
+      "type": 598,
+      "name": "Types",
+      "uses": 551,
+      "single_exact": 551,
+      "root_struct": 551
+    },
+    {
+      "type": 507,
+      "name": "Diagnostic",
+      "uses": 537,
+      "single_exact": 492,
+      "root_struct": 0
+    },
+    {
+      "type": 227,
+      "name": "Snapshot",
+      "uses": 532,
+      "single_exact": 532,
+      "root_struct": 0
+    },
+    {
+      "type": 284,
+      "name": "Engine",
+      "uses": 532,
+      "single_exact": 532,
+      "root_struct": 0
+    },
+    {
+      "type": 898,
+      "name": "UnitIdCache",
+      "uses": 513,
+      "single_exact": 513,
+      "root_struct": 513
+    },
+    {
+      "type": 601,
+      "name": "Runtime",
+      "uses": 511,
+      "single_exact": 511,
+      "root_struct": 0
+    },
+    {
+      "type": 764,
+      "name": "Row",
+      "uses": 509,
+      "single_exact": 140,
+      "root_struct": 0
+    },
+    {
+      "type": 196,
+      "name": "Explanation",
+      "uses": 478,
+      "single_exact": 478,
+      "root_struct": 0
+    },
+    {
+      "type": 219,
+      "name": "Module",
+      "uses": 434,
+      "single_exact": 426,
+      "root_struct": 0
+    },
+    {
+      "type": 658,
+      "name": "Prepared",
+      "uses": 428,
+      "single_exact": 428,
+      "root_struct": 0
+    },
+    {
+      "type": 589,
+      "name": "Node",
+      "uses": 417,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 46,
+      "name": "Entries",
+      "uses": 401,
+      "single_exact": 153,
+      "root_struct": 0
+    },
+    {
+      "type": 78,
+      "name": "TreeState",
+      "uses": 396,
+      "single_exact": 396,
+      "root_struct": 0
+    },
+    {
+      "type": 531,
+      "name": "SchemeWork",
+      "uses": 388,
+      "single_exact": 388,
+      "root_struct": 0
+    },
+    {
+      "type": 362,
+      "name": "UnitBuffer",
+      "uses": 378,
+      "single_exact": 196,
+      "root_struct": 0
+    },
+    {
+      "type": 71,
+      "name": "WordBuffer",
+      "uses": 375,
+      "single_exact": 332,
+      "root_struct": 0
+    },
+    {
+      "type": 785,
+      "name": "Scheme",
+      "uses": 373,
+      "single_exact": 79,
+      "root_struct": 0
+    },
+    {
+      "type": 377,
+      "name": "Copier",
+      "uses": 370,
+      "single_exact": 370,
+      "root_struct": 0
+    },
+    {
+      "type": 902,
+      "name": "Definition",
+      "uses": 369,
+      "single_exact": 369,
+      "root_struct": 0
+    },
+    {
+      "type": 160,
+      "name": "Result",
+      "uses": 356,
+      "single_exact": 356,
+      "root_struct": 0
+    },
+    {
+      "type": 366,
+      "name": "ProjectState",
+      "uses": 354,
+      "single_exact": 354,
+      "root_struct": 0
+    },
+    {
+      "type": 920,
+      "name": "AssetItem",
+      "uses": 330,
+      "single_exact": 330,
+      "root_struct": 0
+    },
+    {
+      "type": 45,
+      "name": "Bytes",
+      "uses": 322,
+      "single_exact": 238,
+      "root_struct": 0
+    },
+    {
+      "type": 200,
+      "name": "Nominal",
+      "uses": 322,
+      "single_exact": 218,
+      "root_struct": 0
+    },
+    {
+      "type": 357,
+      "name": "Options",
+      "uses": 320,
+      "single_exact": 320,
+      "root_struct": 0
+    },
+    {
+      "type": 845,
+      "name": "Binding",
+      "uses": 311,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 771,
+      "name": "Store",
+      "uses": 304,
+      "single_exact": 304,
+      "root_struct": 0
+    },
+    {
+      "type": 455,
+      "name": "DeclarationCatalog",
+      "uses": 293,
+      "single_exact": 293,
+      "root_struct": 0
+    },
+    {
+      "type": 363,
+      "name": "WordBuffer",
+      "uses": 286,
+      "single_exact": 286,
+      "root_struct": 0
+    },
+    {
+      "type": 101,
+      "name": "Reader",
+      "uses": 279,
+      "single_exact": 279,
+      "root_struct": 0
+    },
+    {
+      "type": 758,
+      "name": "OpenProject",
+      "uses": 277,
+      "single_exact": 277,
+      "root_struct": 0
+    },
+    {
+      "type": 36621,
+      "name": "Projector",
+      "uses": 275,
+      "single_exact": 275,
+      "root_struct": 0
+    },
+    {
+      "type": 784,
+      "name": "Operation",
+      "uses": 274,
+      "single_exact": 136,
+      "root_struct": 0
+    },
+    {
+      "type": 136,
+      "name": "Graph",
+      "uses": 273,
+      "single_exact": 273,
+      "root_struct": 0
+    },
+    {
+      "type": 883,
+      "name": "Types",
+      "uses": 270,
+      "single_exact": 270,
+      "root_struct": 0
+    },
+    {
+      "type": 70,
+      "name": "SpanBuffer",
+      "uses": 255,
+      "single_exact": 221,
+      "root_struct": 0
+    },
+    {
+      "type": 373,
+      "name": "FileInputs",
+      "uses": 255,
+      "single_exact": 255,
+      "root_struct": 0
+    },
+    {
+      "type": 203,
+      "name": "EffectFamily",
+      "uses": 253,
+      "single_exact": 163,
+      "root_struct": 0
+    },
+    {
+      "type": 388,
+      "name": "State",
+      "uses": 252,
+      "single_exact": 252,
+      "root_struct": 0
+    },
+    {
+      "type": 891,
+      "name": "ProgramInfo",
+      "uses": 249,
+      "single_exact": 249,
+      "root_struct": 249
+    },
+    {
+      "type": 350,
+      "name": "ParseInput",
+      "uses": 245,
+      "single_exact": 245,
+      "root_struct": 0
+    },
+    {
+      "type": 815,
+      "name": "Table_extra",
+      "uses": 244,
+      "single_exact": 228,
+      "root_struct": 0
+    },
+    {
+      "type": 617,
+      "name": "SparkVecPlan",
+      "uses": 241,
+      "single_exact": 133,
+      "root_struct": 0
+    },
+    {
+      "type": 260,
+      "name": "Copier",
+      "uses": 240,
+      "single_exact": 240,
+      "root_struct": 0
+    },
+    {
+      "type": 293,
+      "name": "Link",
+      "uses": 240,
+      "single_exact": 240,
+      "root_struct": 0
+    },
+    {
+      "type": 789,
+      "name": "Obligation",
+      "uses": 240,
+      "single_exact": 82,
+      "root_struct": 0
+    },
+    {
+      "type": 355,
+      "name": "Alias",
+      "uses": 228,
+      "single_exact": 228,
+      "root_struct": 0
+    },
+    {
+      "type": 783,
+      "name": "Field",
+      "uses": 228,
+      "single_exact": 43,
+      "root_struct": 0
+    },
+    {
+      "type": 852,
+      "name": "Call",
+      "uses": 228,
+      "single_exact": 228,
+      "root_struct": 0
+    },
+    {
+      "type": 347,
+      "name": "Diagnostic",
+      "uses": 221,
+      "single_exact": 221,
+      "root_struct": 0
+    },
+    {
+      "type": 2290,
+      "name": "Option",
+      "uses": 221,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 325,
+      "name": "Scratch",
+      "uses": 220,
+      "single_exact": 220,
+      "root_struct": 0
+    },
+    {
+      "type": 164,
+      "name": "Publication",
+      "uses": 219,
+      "single_exact": 219,
+      "root_struct": 0
+    },
+    {
+      "type": 762,
+      "name": "List",
+      "uses": 218,
+      "single_exact": 142,
+      "root_struct": 0
+    },
+    {
+      "type": 119,
+      "name": "Reader",
+      "uses": 217,
+      "single_exact": 217,
+      "root_struct": 0
+    },
+    {
+      "type": 900,
+      "name": "ImplHashCtx",
+      "uses": 214,
+      "single_exact": 214,
+      "root_struct": 214
+    },
+    {
+      "type": 612,
+      "name": "Stage",
+      "uses": 205,
+      "single_exact": 205,
+      "root_struct": 0
+    },
+    {
+      "type": 220,
+      "name": "FrozenDependency",
+      "uses": 203,
+      "single_exact": 186,
+      "root_struct": 0
+    },
+    {
+      "type": 586,
+      "name": "U64Map",
+      "uses": 200,
+      "single_exact": 200,
+      "root_struct": 0
+    },
+    {
+      "type": 813,
+      "name": "OwnerState",
+      "uses": 200,
+      "single_exact": 200,
+      "root_struct": 0
+    },
+    {
+      "type": 359,
+      "name": "Diagnostic",
+      "uses": 199,
+      "single_exact": 199,
+      "root_struct": 0
+    },
+    {
+      "type": 665,
+      "name": "Publication",
+      "uses": 199,
+      "single_exact": 199,
+      "root_struct": 0
+    },
+    {
+      "type": 345,
+      "name": "Module",
+      "uses": 198,
+      "single_exact": 153,
+      "root_struct": 0
+    },
+    {
+      "type": 4281,
+      "name": "Option",
+      "uses": 198,
+      "single_exact": 198,
+      "root_struct": 0
+    },
+    {
+      "type": 835,
+      "name": "List",
+      "uses": 196,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 389,
+      "name": "Queue",
+      "uses": 191,
+      "single_exact": 191,
+      "root_struct": 0
+    },
+    {
+      "type": 667,
+      "name": "Diagnostic",
+      "uses": 190,
+      "single_exact": 190,
+      "root_struct": 0
+    },
+    {
+      "type": 47,
+      "name": "Buckets",
+      "uses": 189,
+      "single_exact": 149,
+      "root_struct": 0
+    },
+    {
+      "type": 157,
+      "name": "Snapshot",
+      "uses": 188,
+      "single_exact": 188,
+      "root_struct": 0
+    },
+    {
+      "type": 714,
+      "name": "Provider",
+      "uses": 186,
+      "single_exact": 186,
+      "root_struct": 0
+    },
+    {
+      "type": 772,
+      "name": "ScalarDefaults",
+      "uses": 186,
+      "single_exact": 186,
+      "root_struct": 0
+    },
+    {
+      "type": 332,
+      "name": "Words",
+      "uses": 185,
+      "single_exact": 185,
+      "root_struct": 0
+    },
+    {
+      "type": 85,
+      "name": "Bytes",
+      "uses": 181,
+      "single_exact": 181,
+      "root_struct": 0
+    },
+    {
+      "type": 424,
+      "name": "EditorCapture",
+      "uses": 181,
+      "single_exact": 181,
+      "root_struct": 0
+    },
+    {
+      "type": 908,
+      "name": "Module",
+      "uses": 179,
+      "single_exact": 149,
+      "root_struct": 0
+    },
+    {
+      "type": 32610,
+      "name": "Decoder",
+      "uses": 179,
+      "single_exact": 179,
+      "root_struct": 0
+    },
+    {
+      "type": 549,
+      "name": "UseWork",
+      "uses": 174,
+      "single_exact": 174,
+      "root_struct": 0
+    },
+    {
+      "type": 374,
+      "name": "LoadContext",
+      "uses": 172,
+      "single_exact": 172,
+      "root_struct": 0
+    },
+    {
+      "type": 295,
+      "name": "Writer",
+      "uses": 169,
+      "single_exact": 169,
+      "root_struct": 0
+    },
+    {
+      "type": 351,
+      "name": "ParseBatch",
+      "uses": 169,
+      "single_exact": 169,
+      "root_struct": 0
+    },
+    {
+      "type": 633,
+      "name": "Val",
+      "uses": 167,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 814,
+      "name": "Table_nodes",
+      "uses": 164,
+      "single_exact": 164,
+      "root_struct": 0
+    },
+    {
+      "type": 634,
+      "name": "Vals",
+      "uses": 163,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 757,
+      "name": "Request",
+      "uses": 162,
+      "single_exact": 162,
+      "root_struct": 0
+    },
+    {
+      "type": 312,
+      "name": "Place",
+      "uses": 161,
+      "single_exact": 145,
+      "root_struct": 0
+    },
+    {
+      "type": 51,
+      "name": "List",
+      "uses": 160,
+      "single_exact": 62,
+      "root_struct": 0
+    },
+    {
+      "type": 348,
+      "name": "CheckedProject",
+      "uses": 159,
+      "single_exact": 159,
+      "root_struct": 0
+    },
+    {
+      "type": 912,
+      "name": "Resources",
+      "uses": 156,
+      "single_exact": 150,
+      "root_struct": 0
+    },
+    {
+      "type": 411,
+      "name": "Builder",
+      "uses": 151,
+      "single_exact": 151,
+      "root_struct": 0
+    },
+    {
+      "type": 148,
+      "name": "State",
+      "uses": 150,
+      "single_exact": 150,
+      "root_struct": 0
+    },
+    {
+      "type": 655,
+      "name": "Retained",
+      "uses": 149,
+      "single_exact": 134,
+      "root_struct": 0
+    },
+    {
+      "type": 775,
+      "name": "Table_labels",
+      "uses": 149,
+      "single_exact": 149,
+      "root_struct": 0
+    },
+    {
+      "type": 55,
+      "name": "ValueDecl",
+      "uses": 145,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 228,
+      "name": "Builder",
+      "uses": 145,
+      "single_exact": 145,
+      "root_struct": 0
+    },
+    {
+      "type": 7807,
+      "name": "Option",
+      "uses": 144,
+      "single_exact": 144,
+      "root_struct": 0
+    },
+    {
+      "type": 365,
+      "name": "DiagnosticBuffer",
+      "uses": 143,
+      "single_exact": 117,
+      "root_struct": 0
+    },
+    {
+      "type": 590,
+      "name": "Field",
+      "uses": 143,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 275,
+      "name": "State",
+      "uses": 141,
+      "single_exact": 80,
+      "root_struct": 0
+    },
+    {
+      "type": 425,
+      "name": "ModuleOptions",
+      "uses": 141,
+      "single_exact": 141,
+      "root_struct": 0
+    },
+    {
+      "type": 550,
+      "name": "CoverageWork",
+      "uses": 140,
+      "single_exact": 140,
+      "root_struct": 0
+    },
+    {
+      "type": 545,
+      "name": "LoopWork",
+      "uses": 139,
+      "single_exact": 139,
+      "root_struct": 0
+    },
+    {
+      "type": 134,
+      "name": "Words",
+      "uses": 138,
+      "single_exact": 138,
+      "root_struct": 0
+    },
+    {
+      "type": 3258,
+      "name": "Buffer",
+      "uses": 134,
+      "single_exact": 134,
+      "root_struct": 0
+    },
+    {
+      "type": 81,
+      "name": "Collector",
+      "uses": 133,
+      "single_exact": 133,
+      "root_struct": 0
+    },
+    {
+      "type": 726,
+      "name": "Lexical",
+      "uses": 133,
+      "single_exact": 133,
+      "root_struct": 0
+    },
+    {
+      "type": 911,
+      "name": "Dependencies",
+      "uses": 133,
+      "single_exact": 127,
+      "root_struct": 0
+    },
+    {
+      "type": 861,
+      "name": "Projection",
+      "uses": 131,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 532,
+      "name": "SummaryWork",
+      "uses": 130,
+      "single_exact": 130,
+      "root_struct": 0
+    },
+    {
+      "type": 215,
+      "name": "Identity",
+      "uses": 129,
+      "single_exact": 121,
+      "root_struct": 0
+    },
+    {
+      "type": 4494,
+      "name": "Option",
+      "uses": 126,
+      "single_exact": 126,
+      "root_struct": 0
+    },
+    {
+      "type": 92,
+      "name": "Node",
+      "uses": 125,
+      "single_exact": 125,
+      "root_struct": 0
+    },
+    {
+      "type": 14371,
+      "name": "Buffer",
+      "uses": 123,
+      "single_exact": 123,
+      "root_struct": 0
+    },
+    {
+      "type": 75,
+      "name": "DiagnosticBuffer",
+      "uses": 122,
+      "single_exact": 42,
+      "root_struct": 0
+    },
+    {
+      "type": 720,
+      "name": "Item",
+      "uses": 122,
+      "single_exact": 122,
+      "root_struct": 0
+    },
+    {
+      "type": 909,
+      "name": "Modules",
+      "uses": 122,
+      "single_exact": 116,
+      "root_struct": 0
+    },
+    {
+      "type": 72,
+      "name": "NameBuffer",
+      "uses": 121,
+      "single_exact": 105,
+      "root_struct": 0
+    },
+    {
+      "type": 151,
+      "name": "Frontend",
+      "uses": 120,
+      "single_exact": 120,
+      "root_struct": 0
+    },
+    {
+      "type": 274,
+      "name": "Chunk",
+      "uses": 120,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 3906,
+      "name": "Owned",
+      "uses": 118,
+      "single_exact": 118,
+      "root_struct": 0
+    },
+    {
+      "type": 906,
+      "name": "Resource",
+      "uses": 116,
+      "single_exact": 104,
+      "root_struct": 0
+    },
+    {
+      "type": 73,
+      "name": "TraitsBuffer",
+      "uses": 115,
+      "single_exact": 99,
+      "root_struct": 0
+    },
+    {
+      "type": 74,
+      "name": "DeclarationBuffer",
+      "uses": 115,
+      "single_exact": 99,
+      "root_struct": 0
+    },
+    {
+      "type": 774,
+      "name": "Table_rows",
+      "uses": 115,
+      "single_exact": 115,
+      "root_struct": 0
+    },
+    {
+      "type": 14208,
+      "name": "Buffer",
+      "uses": 114,
+      "single_exact": 114,
+      "root_struct": 0
+    },
+    {
+      "type": 290,
+      "name": "Witness",
+      "uses": 113,
+      "single_exact": 113,
+      "root_struct": 0
+    },
+    {
+      "type": 237,
+      "name": "ScratchOperatorBuffer",
+      "uses": 111,
+      "single_exact": 111,
+      "root_struct": 0
+    },
+    {
+      "type": 882,
+      "name": "Contract",
+      "uses": 110,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 2924,
+      "name": "Option",
+      "uses": 110,
+      "single_exact": 110,
+      "root_struct": 0
+    },
+    {
+      "type": 14374,
+      "name": "Buffer",
+      "uses": 110,
+      "single_exact": 110,
+      "root_struct": 0
+    },
+    {
+      "type": 28,
+      "name": "Module",
+      "uses": 109,
+      "single_exact": 109,
+      "root_struct": 109
+    },
+    {
+      "type": 76,
+      "name": "OperatorBuffer",
+      "uses": 109,
+      "single_exact": 93,
+      "root_struct": 0
+    },
+    {
+      "type": 77,
+      "name": "ConversionBuffer",
+      "uses": 109,
+      "single_exact": 93,
+      "root_struct": 0
+    },
+    {
+      "type": 2359,
+      "name": "Map",
+      "uses": 109,
+      "single_exact": 109,
+      "root_struct": 0
+    },
+    {
+      "type": 156,
+      "name": "State",
+      "uses": 108,
+      "single_exact": 96,
+      "root_struct": 0
+    },
+    {
+      "type": 224,
+      "name": "Edge",
+      "uses": 108,
+      "single_exact": 108,
+      "root_struct": 0
+    },
+    {
+      "type": 8823,
+      "name": "Buffer",
+      "uses": 108,
+      "single_exact": 108,
+      "root_struct": 0
+    },
+    {
+      "type": 530,
+      "name": "SchemeCandidates",
+      "uses": 106,
+      "single_exact": 106,
+      "root_struct": 0
+    },
+    {
+      "type": 509,
+      "name": "SourceValidation",
+      "uses": 105,
+      "single_exact": 105,
+      "root_struct": 0
+    },
+    {
+      "type": 287,
+      "name": "ParallelJob",
+      "uses": 104,
+      "single_exact": 104,
+      "root_struct": 0
+    },
+    {
+      "type": 722,
+      "name": "Diagnostic",
+      "uses": 104,
+      "single_exact": 104,
+      "root_struct": 0
+    },
+    {
+      "type": 818,
+      "name": "Table_operations",
+      "uses": 104,
+      "single_exact": 104,
+      "root_struct": 0
+    },
+    {
+      "type": 4493,
+      "name": "Option",
+      "uses": 102,
+      "single_exact": 102,
+      "root_struct": 0
+    },
+    {
+      "type": 7816,
+      "name": "Buffer",
+      "uses": 102,
+      "single_exact": 102,
+      "root_struct": 0
+    },
+    {
+      "type": 223,
+      "name": "Node",
+      "uses": 101,
+      "single_exact": 65,
+      "root_struct": 0
+    },
+    {
+      "type": 476,
+      "name": "Qualification",
+      "uses": 100,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 886,
+      "name": "StampView",
+      "uses": 100,
+      "single_exact": 100,
+      "root_struct": 0
+    },
+    {
+      "type": 916,
+      "name": "Session",
+      "uses": 99,
+      "single_exact": 99,
+      "root_struct": 0
+    },
+    {
+      "type": 4279,
+      "name": "Option",
+      "uses": 98,
+      "single_exact": 93,
+      "root_struct": 0
+    },
+    {
+      "type": 27756,
+      "name": "Walker",
+      "uses": 98,
+      "single_exact": 98,
+      "root_struct": 0
+    },
+    {
+      "type": 397,
+      "name": "Rewrite",
+      "uses": 97,
+      "single_exact": 97,
+      "root_struct": 0
+    },
+    {
+      "type": 442,
+      "name": "SchemeSummary",
+      "uses": 97,
+      "single_exact": 80,
+      "root_struct": 0
+    },
+    {
+      "type": 317,
+      "name": "WalkMemo",
+      "uses": 96,
+      "single_exact": 96,
+      "root_struct": 0
+    },
+    {
+      "type": 443,
+      "name": "Binding",
+      "uses": 96,
+      "single_exact": 60,
+      "root_struct": 0
+    },
+    {
+      "type": 821,
+      "name": "Table_closed_row_index",
+      "uses": 95,
+      "single_exact": 95,
+      "root_struct": 0
+    },
+    {
+      "type": 858,
+      "name": "Constructor",
+      "uses": 95,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 723,
+      "name": "Result",
+      "uses": 94,
+      "single_exact": 94,
+      "root_struct": 0
+    },
+    {
+      "type": 195,
+      "name": "Candidate",
+      "uses": 93,
+      "single_exact": 91,
+      "root_struct": 0
+    },
+    {
+      "type": 354,
+      "name": "Range",
+      "uses": 93,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 417,
+      "name": "Scan",
+      "uses": 93,
+      "single_exact": 93,
+      "root_struct": 0
+    },
+    {
+      "type": 512,
+      "name": "DetailRun",
+      "uses": 93,
+      "single_exact": 93,
+      "root_struct": 0
+    },
+    {
+      "type": 11732,
+      "name": "ready",
+      "uses": 93,
+      "single_exact": 93,
+      "root_struct": 0
+    },
+    {
+      "type": 104,
+      "name": "Token",
+      "uses": 91,
+      "single_exact": 91,
+      "root_struct": 0
+    },
+    {
+      "type": 239,
+      "name": "Scratchu8Buffer",
+      "uses": 91,
+      "single_exact": 91,
+      "root_struct": 0
+    },
+    {
+      "type": 269,
+      "name": "ScratchIdBuffer",
+      "uses": 91,
+      "single_exact": 91,
+      "root_struct": 0
+    },
+    {
+      "type": 881,
+      "name": "EffectRows",
+      "uses": 91,
+      "single_exact": 91,
+      "root_struct": 0
+    },
+    {
+      "type": 2255,
+      "name": "dictionary_slot",
+      "uses": 91,
+      "single_exact": 85,
+      "root_struct": 0
+    },
+    {
+      "type": 44,
+      "name": "Entry",
+      "uses": 90,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 913,
+      "name": "Texts",
+      "uses": 90,
+      "single_exact": 82,
+      "root_struct": 0
+    },
+    {
+      "type": 283,
+      "name": "DiagnosticBuffer",
+      "uses": 89,
+      "single_exact": 89,
+      "root_struct": 0
+    },
+    {
+      "type": 777,
+      "name": "Table_versions",
+      "uses": 89,
+      "single_exact": 89,
+      "root_struct": 0
+    },
+    {
+      "type": 144,
+      "name": "State",
+      "uses": 88,
+      "single_exact": 88,
+      "root_struct": 0
+    },
+    {
+      "type": 130,
+      "name": "Node",
+      "uses": 86,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 398,
+      "name": "Words",
+      "uses": 86,
+      "single_exact": 86,
+      "root_struct": 0
+    },
+    {
+      "type": 474,
+      "name": "PendingRange",
+      "uses": 86,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 7578,
+      "name": "Buffer",
+      "uses": 86,
+      "single_exact": 86,
+      "root_struct": 0
+    },
+    {
+      "type": 27426,
+      "name": "Context",
+      "uses": 86,
+      "single_exact": 86,
+      "root_struct": 0
+    },
+    {
+      "type": 8711,
+      "name": "dictionary",
+      "uses": 85,
+      "single_exact": 83,
+      "root_struct": 0
+    },
+    {
+      "type": 43,
+      "name": "Wyhash",
+      "uses": 84,
+      "single_exact": 84,
+      "root_struct": 0
+    },
+    {
+      "type": 687,
+      "name": "Key",
+      "uses": 84,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 776,
+      "name": "Table_variables",
+      "uses": 84,
+      "single_exact": 84,
+      "root_struct": 0
+    },
+    {
+      "type": 4278,
+      "name": "Option",
+      "uses": 84,
+      "single_exact": 48,
+      "root_struct": 0
+    },
+    {
+      "type": 96,
+      "name": "Nodes",
+      "uses": 83,
+      "single_exact": 83,
+      "root_struct": 0
+    },
+    {
+      "type": 676,
+      "name": "ProjectStats",
+      "uses": 83,
+      "single_exact": 83,
+      "root_struct": 0
+    },
+    {
+      "type": 781,
+      "name": "NominalIdentity",
+      "uses": 83,
+      "single_exact": 43,
+      "root_struct": 0
+    },
+    {
+      "type": 822,
+      "name": "Table_closed_operation_index",
+      "uses": 83,
+      "single_exact": 83,
+      "root_struct": 0
+    },
+    {
+      "type": 7043,
+      "name": "dictionary",
+      "uses": 83,
+      "single_exact": 83,
+      "root_struct": 0
+    },
+    {
+      "type": 678,
+      "name": "Image",
+      "uses": 82,
+      "single_exact": 82,
+      "root_struct": 0
+    },
+    {
+      "type": 3257,
+      "name": "Buffer",
+      "uses": 82,
+      "single_exact": 82,
+      "root_struct": 0
+    },
+    {
+      "type": 3918,
+      "name": "Owned",
+      "uses": 82,
+      "single_exact": 82,
+      "root_struct": 0
+    },
+    {
+      "type": 4555,
+      "name": "Option",
+      "uses": 82,
+      "single_exact": 82,
+      "root_struct": 0
+    },
+    {
+      "type": 106,
+      "name": "Value",
+      "uses": 81,
+      "single_exact": 81,
+      "root_struct": 0
+    },
+    {
+      "type": 537,
+      "name": "ComponentStage",
+      "uses": 81,
+      "single_exact": 81,
+      "root_struct": 0
+    },
+    {
+      "type": 701,
+      "name": "CanonicalOptions",
+      "uses": 81,
+      "single_exact": 81,
+      "root_struct": 0
+    },
+    {
+      "type": 709,
+      "name": "Counts",
+      "uses": 81,
+      "single_exact": 76,
+      "root_struct": 0
+    },
+    {
+      "type": 681,
+      "name": "LocalMap",
+      "uses": 80,
+      "single_exact": 80,
+      "root_struct": 0
+    },
+    {
+      "type": 817,
+      "name": "Table_versions",
+      "uses": 80,
+      "single_exact": 80,
+      "root_struct": 0
+    },
+    {
+      "type": 193,
+      "name": "Step",
+      "uses": 79,
+      "single_exact": 77,
+      "root_struct": 0
+    },
+    {
+      "type": 535,
+      "name": "GlobalContext",
+      "uses": 79,
+      "single_exact": 79,
+      "root_struct": 0
+    },
+    {
+      "type": 341,
+      "name": "PersistentProducer",
+      "uses": 78,
+      "single_exact": 37,
+      "root_struct": 0
+    },
+    {
+      "type": 824,
+      "name": "Map_associated_equations",
+      "uses": 77,
+      "single_exact": 77,
+      "root_struct": 0
+    },
+    {
+      "type": 7801,
+      "name": "Buffer",
+      "uses": 77,
+      "single_exact": 77,
+      "root_struct": 0
+    },
+    {
+      "type": 364,
+      "name": "ImportBuffer",
+      "uses": 76,
+      "single_exact": 55,
+      "root_struct": 0
+    },
+    {
+      "type": 8086,
+      "name": "Buffer",
+      "uses": 76,
+      "single_exact": 76,
+      "root_struct": 0
+    },
+    {
+      "type": 816,
+      "name": "Table_variables",
+      "uses": 75,
+      "single_exact": 75,
+      "root_struct": 0
+    },
+    {
+      "type": 819,
+      "name": "Table_operation_links",
+      "uses": 75,
+      "single_exact": 75,
+      "root_struct": 0
+    },
+    {
+      "type": 138,
+      "name": "PatternGraph",
+      "uses": 74,
+      "single_exact": 74,
+      "root_struct": 0
+    },
+    {
+      "type": 261,
+      "name": "Words",
+      "uses": 74,
+      "single_exact": 74,
+      "root_struct": 0
+    },
+    {
+      "type": 725,
+      "name": "Display",
+      "uses": 72,
+      "single_exact": 72,
+      "root_struct": 0
+    },
+    {
+      "type": 14232,
+      "name": "Option",
+      "uses": 72,
+      "single_exact": 72,
+      "root_struct": 0
+    },
+    {
+      "type": 267,
+      "name": "Validator",
+      "uses": 71,
+      "single_exact": 71,
+      "root_struct": 0
+    },
+    {
+      "type": 475,
+      "name": "PendingObligation",
+      "uses": 71,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 657,
+      "name": "Result",
+      "uses": 71,
+      "single_exact": 71,
+      "root_struct": 0
+    },
+    {
+      "type": 3474,
+      "name": "run_blot_check_types__Node",
+      "uses": 71,
+      "single_exact": 71,
+      "root_struct": 0
+    },
+    {
+      "type": 133,
+      "name": "Nodes",
+      "uses": 70,
+      "single_exact": 70,
+      "root_struct": 0
+    },
+    {
+      "type": 546,
+      "name": "RebindingWork",
+      "uses": 69,
+      "single_exact": 69,
+      "root_struct": 0
+    },
+    {
+      "type": 679,
+      "name": "Replay",
+      "uses": 68,
+      "single_exact": 68,
+      "root_struct": 0
+    },
+    {
+      "type": 9700,
+      "name": "Buffer",
+      "uses": 67,
+      "single_exact": 57,
+      "root_struct": 0
+    },
+    {
+      "type": 7039,
+      "name": "dictionary",
+      "uses": 66,
+      "single_exact": 66,
+      "root_struct": 0
+    },
+    {
+      "type": 14212,
+      "name": "Buffer",
+      "uses": 66,
+      "single_exact": 66,
+      "root_struct": 0
+    },
+    {
+      "type": 226,
+      "name": "Requirement",
+      "uses": 65,
+      "single_exact": 65,
+      "root_struct": 0
+    },
+    {
+      "type": 668,
+      "name": "Compiled",
+      "uses": 65,
+      "single_exact": 65,
+      "root_struct": 0
+    },
+    {
+      "type": 930,
+      "name": "Stats",
+      "uses": 65,
+      "single_exact": 65,
+      "root_struct": 0
+    },
+    {
+      "type": 724,
+      "name": "Provider",
+      "uses": 64,
+      "single_exact": 64,
+      "root_struct": 0
+    },
+    {
+      "type": 197,
+      "name": "Builder",
+      "uses": 62,
+      "single_exact": 62,
+      "root_struct": 0
+    },
+    {
+      "type": 870,
+      "name": "ClosureInfo",
+      "uses": 62,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 192,
+      "name": "Origin",
+      "uses": 61,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 863,
+      "name": "Pattern",
+      "uses": 61,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 826,
+      "name": "Map_operation_chains",
+      "uses": 60,
+      "single_exact": 60,
+      "root_struct": 0
+    },
+    {
+      "type": 10126,
+      "name": "Buffer",
+      "uses": 60,
+      "single_exact": 60,
+      "root_struct": 0
+    },
+    {
+      "type": 823,
+      "name": "Map_variable_views",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 825,
+      "name": "Map_projection_resolutions",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 3467,
+      "name": "run_u32",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 3476,
+      "name": "run_blot_check_types__Operation",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 3501,
+      "name": "run_blot_reuse_principal_interface__ContractMember",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 3502,
+      "name": "run_blot_reuse_principal_interface__Implementation",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 3503,
+      "name": "run_blot_reuse_principal_interface__ImplementationMember",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 3504,
+      "name": "run_blot_reuse_principal_interface__MemberTemplate",
+      "uses": 59,
+      "single_exact": 59,
+      "root_struct": 0
+    },
+    {
+      "type": 91,
+      "name": "Member",
+      "uses": 58,
+      "single_exact": 58,
+      "root_struct": 0
+    },
+    {
+      "type": 9296,
+      "name": "Buffer",
+      "uses": 58,
+      "single_exact": 58,
+      "root_struct": 0
+    },
+    {
+      "type": 60,
+      "name": "Binding",
+      "uses": 57,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 281,
+      "name": "CatalogModule",
+      "uses": 57,
+      "single_exact": 57,
+      "root_struct": 0
+    },
+    {
+      "type": 9839,
+      "name": "Buffer",
+      "uses": 57,
+      "single_exact": 57,
+      "root_struct": 0
+    },
+    {
+      "type": 9864,
+      "name": "Buffer",
+      "uses": 57,
+      "single_exact": 57,
+      "root_struct": 0
+    },
+    {
+      "type": 669,
+      "name": "Result",
+      "uses": 56,
+      "single_exact": 56,
+      "root_struct": 0
+    },
+    {
+      "type": 95,
+      "name": "Shape",
+      "uses": 55,
+      "single_exact": 55,
+      "root_struct": 0
+    },
+    {
+      "type": 225,
+      "name": "Binding",
+      "uses": 55,
+      "single_exact": 55,
+      "root_struct": 0
+    },
+    {
+      "type": 820,
+      "name": "Table_occurs_seen",
+      "uses": 55,
+      "single_exact": 55,
+      "root_struct": 0
+    },
+    {
+      "type": 8825,
+      "name": "Buffer",
+      "uses": 55,
+      "single_exact": 55,
+      "root_struct": 0
+    },
+    {
+      "type": 394,
+      "name": "Cache",
+      "uses": 54,
+      "single_exact": 54,
+      "root_struct": 0
+    },
+    {
+      "type": 10007,
+      "name": "Buffer",
+      "uses": 54,
+      "single_exact": 54,
+      "root_struct": 0
+    },
+    {
+      "type": 594,
+      "name": "Variants",
+      "uses": 53,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 246,
+      "name": "Slots",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 918,
+      "name": "DefinitionOrder",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 2459,
+      "name": "dictionary_slot",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3471,
+      "name": "run_blot_check_core__BindingRef",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3472,
+      "name": "run_blot_check_core__DependencyMember",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3473,
+      "name": "run_blot_check_core__ErasedDeclarationReference",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3477,
+      "name": "run_blot_check_core__Node",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3479,
+      "name": "run_blot_check_core__Binding",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3482,
+      "name": "run_blot_check_core__CallInfo",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3486,
+      "name": "run_blot_check_core__Obligation",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3487,
+      "name": "run_blot_check_core__Nominal",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3488,
+      "name": "run_blot_check_core__OperationName",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3489,
+      "name": "run_blot_check_core__Constructor",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3490,
+      "name": "run_blot_check_core__Projection",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3499,
+      "name": "run_blot_check_core__Associated",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3500,
+      "name": "run_blot_check_core__Contract",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 3508,
+      "name": "run_blot_check_core__OperationValue",
+      "uses": 51,
+      "single_exact": 51,
+      "root_struct": 0
+    },
+    {
+      "type": 64,
+      "name": "DeclarationTraits",
+      "uses": 50,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 88,
+      "name": "Issue",
+      "uses": 50,
+      "single_exact": 50,
+      "root_struct": 0
+    },
+    {
+      "type": 259,
+      "name": "CopyMaps",
+      "uses": 50,
+      "single_exact": 50,
+      "root_struct": 0
+    },
+    {
+      "type": 376,
+      "name": "Tables",
+      "uses": 50,
+      "single_exact": 50,
+      "root_struct": 0
+    },
+    {
+      "type": 875,
+      "name": "LoopInfo",
+      "uses": 50,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 903,
+      "name": "Options",
+      "uses": 50,
+      "single_exact": 50,
+      "root_struct": 0
+    },
+    {
+      "type": 14553,
+      "name": "Buffer",
+      "uses": 50,
+      "single_exact": 44,
+      "root_struct": 0
+    },
+    {
+      "type": 59,
+      "name": "Parameter",
+      "uses": 49,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 102,
+      "name": "Issue",
+      "uses": 49,
+      "single_exact": 49,
+      "root_struct": 0
+    },
+    {
+      "type": 778,
+      "name": "Map_resolved",
+      "uses": 48,
+      "single_exact": 48,
+      "root_struct": 0
+    },
+    {
+      "type": 811,
+      "name": "CovariantMemo",
+      "uses": 48,
+      "single_exact": 48,
+      "root_struct": 0
+    },
+    {
+      "type": 2949,
+      "name": "Option",
+      "uses": 48,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3516,
+      "name": "run_blot_reuse_principal_interface__Binding",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3517,
+      "name": "run_blot_check_types__Obligation",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3518,
+      "name": "run_blot_reuse_principal_interface__Nominal",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3519,
+      "name": "run_blot_reuse_principal_interface__Constructor",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3520,
+      "name": "run_blot_reuse_principal_interface__EffectFamily",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3521,
+      "name": "run_blot_reuse_principal_interface__EffectTemplate",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3522,
+      "name": "run_blot_reuse_principal_interface__Associated",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 3523,
+      "name": "run_blot_reuse_principal_interface__Contract",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 4589,
+      "name": "Option",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 8402,
+      "name": "Buffer",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 9698,
+      "name": "Buffer",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 32116,
+      "name": "dictionary",
+      "uses": 47,
+      "single_exact": 47,
+      "root_struct": 0
+    },
+    {
+      "type": 876,
+      "name": "SparkInfo",
+      "uses": 46,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 8782,
+      "name": "dictionary",
+      "uses": 46,
+      "single_exact": 43,
+      "root_struct": 0
+    },
+    {
+      "type": 97,
+      "name": "Shapes",
+      "uses": 45,
+      "single_exact": 45,
+      "root_struct": 0
+    },
+    {
+      "type": 384,
+      "name": "EntryBuffer",
+      "uses": 45,
+      "single_exact": 45,
+      "root_struct": 0
+    },
+    {
+      "type": 519,
+      "name": "AssociatedMemo",
+      "uses": 45,
+      "single_exact": 45,
+      "root_struct": 0
+    },
+    {
+      "type": 866,
+      "name": "MatchInfo",
+      "uses": 45,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 910,
+      "name": "Sources",
+      "uses": 45,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 218,
+      "name": "ImportResolution",
+      "uses": 44,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 773,
+      "name": "OwnerState",
+      "uses": 44,
+      "single_exact": 44,
+      "root_struct": 0
+    },
+    {
+      "type": 7518,
+      "name": "Buffer",
+      "uses": 44,
+      "single_exact": 44,
+      "root_struct": 0
+    },
+    {
+      "type": 115,
+      "name": "Values",
+      "uses": 43,
+      "single_exact": 43,
+      "root_struct": 0
+    },
+    {
+      "type": 7800,
+      "name": "Buffer",
+      "uses": 43,
+      "single_exact": 43,
+      "root_struct": 0
+    },
+    {
+      "type": 536,
+      "name": "GlobalFrame",
+      "uses": 42,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 721,
+      "name": "DiagnosticDetails",
+      "uses": 42,
+      "single_exact": 42,
+      "root_struct": 0
+    },
+    {
+      "type": 2131,
+      "name": "dictionary_slot",
+      "uses": 42,
+      "single_exact": 42,
+      "root_struct": 0
+    },
+    {
+      "type": 3259,
+      "name": "Buffer",
+      "uses": 42,
+      "single_exact": 42,
+      "root_struct": 0
+    },
+    {
+      "type": 3260,
+      "name": "Buffer",
+      "uses": 42,
+      "single_exact": 42,
+      "root_struct": 0
+    },
+    {
+      "type": 113,
+      "name": "Bindings",
+      "uses": 40,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 121,
+      "name": "Files",
+      "uses": 40,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 201,
+      "name": "Constructor",
+      "uses": 40,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 440,
+      "name": "ImportedCatalog",
+      "uses": 40,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 541,
+      "name": "ScheduledGlobal",
+      "uses": 40,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 579,
+      "name": "Bounds",
+      "uses": 40,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 917,
+      "name": "DiscoveredDefinitions",
+      "uses": 40,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 2746,
+      "name": "dictionary_slot",
+      "uses": 40,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 14328,
+      "name": "Option",
+      "uses": 40,
+      "single_exact": 40,
+      "root_struct": 0
+    },
+    {
+      "type": 108,
+      "name": "Field",
+      "uses": 39,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 265,
+      "name": "Measure",
+      "uses": 39,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 808,
+      "name": "Substitution",
+      "uses": 39,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 3462,
+      "name": "run_header_module",
+      "uses": 39,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 3468,
+      "name": "run_blot_check_core__FieldName",
+      "uses": 39,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 10085,
+      "name": "Buffer",
+      "uses": 39,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 19126,
+      "name": "Buffer",
+      "uses": 39,
+      "single_exact": 39,
+      "root_struct": 0
+    },
+    {
+      "type": 143,
+      "name": "EntryBuffer",
+      "uses": 38,
+      "single_exact": 38,
+      "root_struct": 0
+    },
+    {
+      "type": 386,
+      "name": "LinkBuffer",
+      "uses": 38,
+      "single_exact": 38,
+      "root_struct": 0
+    },
+    {
+      "type": 524,
+      "name": "WithHandlerScope",
+      "uses": 38,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 543,
+      "name": "AliasPlan",
+      "uses": 38,
+      "single_exact": 38,
+      "root_struct": 0
+    },
+    {
+      "type": 905,
+      "name": "Dependency",
+      "uses": 38,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4023,
+      "name": "Option",
+      "uses": 38,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 114,
+      "name": "Fields",
+      "uses": 37,
+      "single_exact": 37,
+      "root_struct": 0
+    },
+    {
+      "type": 2657,
+      "name": "frozen",
+      "uses": 37,
+      "single_exact": 37,
+      "root_struct": 0
+    },
+    {
+      "type": 320,
+      "name": "Capture",
+      "uses": 36,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 334,
+      "name": "Obligations",
+      "uses": 36,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 337,
+      "name": "Patterns",
+      "uses": 36,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 385,
+      "name": "WordBuffer",
+      "uses": 36,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 418,
+      "name": "Map",
+      "uses": 36,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 602,
+      "name": "H",
+      "uses": 36,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 8495,
+      "name": "Buffer",
+      "uses": 36,
+      "single_exact": 36,
+      "root_struct": 0
+    },
+    {
+      "type": 98,
+      "name": "Members",
+      "uses": 35,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 120,
+      "name": "Source",
+      "uses": 35,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 149,
+      "name": "Cache",
+      "uses": 35,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 207,
+      "name": "ContractMember",
+      "uses": 35,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 212,
+      "name": "MemberTemplate",
+      "uses": 35,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 336,
+      "name": "Operations",
+      "uses": 35,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 378,
+      "name": "WordMap",
+      "uses": 35,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 929,
+      "name": "Arguments",
+      "uses": 35,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 3475,
+      "name": "run_blot_check_effects__Row",
+      "uses": 35,
+      "single_exact": 35,
+      "root_struct": 0
+    },
+    {
+      "type": 16,
+      "name": "Snapshot",
+      "uses": 34,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 194,
+      "name": "Context",
+      "uses": 34,
+      "single_exact": 33,
+      "root_struct": 0
+    },
+    {
+      "type": 205,
+      "name": "Binding",
+      "uses": 34,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 262,
+      "name": "Fields",
+      "uses": 34,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 399,
+      "name": "Fields",
+      "uses": 34,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 400,
+      "name": "Equations",
+      "uses": 34,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 2652,
+      "name": "variable",
+      "uses": 34,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 8847,
+      "name": "dictionary_slot",
+      "uses": 34,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 14223,
+      "name": "Option",
+      "uses": 34,
+      "single_exact": 34,
+      "root_struct": 0
+    },
+    {
+      "type": 112,
+      "name": "Tokens",
+      "uses": 33,
+      "single_exact": 33,
+      "root_struct": 0
+    },
+    {
+      "type": 544,
+      "name": "LambdaContext",
+      "uses": 33,
+      "single_exact": 33,
+      "root_struct": 0
+    },
+    {
+      "type": 869,
+      "name": "UpdateInfo",
+      "uses": 33,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 211,
+      "name": "ImplementationMember",
+      "uses": 32,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 393,
+      "name": "Entry",
+      "uses": 32,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 533,
+      "name": "PuritySource",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 850,
+      "name": "Body",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 2252,
+      "name": "dictionary",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4710,
+      "name": "run_blot_check_check__Binding",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4711,
+      "name": "run_blot_check_check__ClosedRow",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4712,
+      "name": "run_blot_check_check__Computation",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4713,
+      "name": "run_blot_check_check__CoveredRequirement",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4715,
+      "name": "run_blot_check_check__EditorName",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4716,
+      "name": "run_blot_check_check__EffectRunner",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4717,
+      "name": "run_blot_check_check__LoopCarry",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4718,
+      "name": "run_blot_check_check__LoopExit",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4719,
+      "name": "run_blot_check_check__Merge",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4721,
+      "name": "run_blot_check_check__OperationUse",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4722,
+      "name": "run_blot_check_check__Projection",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4723,
+      "name": "run_blot_check_check__ProviderBlock",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4724,
+      "name": "run_blot_check_check__Rebinding",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4725,
+      "name": "run_blot_check_check__Reflection",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4726,
+      "name": "run_blot_check_check__StatementArm",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4727,
+      "name": "run_blot_check_check__TagOrigin",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4770,
+      "name": "run_blot_check_types__List",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4772,
+      "name": "run_blot_check_types__Obligation",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4800,
+      "name": "run_blot_reuse_principal_interface__Associated",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4802,
+      "name": "run_blot_reuse_principal_interface__Constructor",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4803,
+      "name": "run_blot_reuse_principal_interface__Contract",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4804,
+      "name": "run_blot_reuse_principal_interface__ContractMember",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4805,
+      "name": "run_blot_reuse_principal_interface__EffectFamily",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4806,
+      "name": "run_blot_reuse_principal_interface__EffectTemplate",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4807,
+      "name": "run_blot_reuse_principal_interface__Implementation",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4808,
+      "name": "run_blot_reuse_principal_interface__ImplementationMember",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4809,
+      "name": "run_blot_reuse_principal_interface__MemberTemplate",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4810,
+      "name": "run_blot_reuse_principal_interface__Nominal",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 4820,
+      "name": "run_u32",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 10115,
+      "name": "dictionary",
+      "uses": 32,
+      "single_exact": 32,
+      "root_struct": 0
+    },
+    {
+      "type": 279,
+      "name": "CompiledCatalog",
+      "uses": 31,
+      "single_exact": 25,
+      "root_struct": 0
+    },
+    {
+      "type": 611,
+      "name": "StageAggregate",
+      "uses": 31,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 8790,
+      "name": "dictionary",
+      "uses": 31,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 100,
+      "name": "TextRuns",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 116,
+      "name": "Runs",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 127,
+      "name": "Entry",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 141,
+      "name": "Record",
+      "uses": 30,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 236,
+      "name": "ScratchQualifierBuffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 238,
+      "name": "ScratchLambdaParameterBuffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 270,
+      "name": "ScratchDeferredBuffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 271,
+      "name": "Scratchi64Buffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 278,
+      "name": "SourceModule",
+      "uses": 30,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 406,
+      "name": "IdentityRuns",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 432,
+      "name": "OperationUse",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 458,
+      "name": "EffectRunner",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 707,
+      "name": "Entry",
+      "uses": 30,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 2368,
+      "name": "dictionary_slot",
+      "uses": 30,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 7818,
+      "name": "Buffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 9312,
+      "name": "Buffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 10128,
+      "name": "Buffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 11198,
+      "name": "Buffer",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 34786,
+      "name": "dictionary",
+      "uses": 30,
+      "single_exact": 30,
+      "root_struct": 0
+    },
+    {
+      "type": 147,
+      "name": "EntryBuffer",
+      "uses": 29,
+      "single_exact": 29,
+      "root_struct": 0
+    },
+    {
+      "type": 407,
+      "name": "BytesBuffer",
+      "uses": 29,
+      "single_exact": 29,
+      "root_struct": 0
+    },
+    {
+      "type": 480,
+      "name": "LoopFrame",
+      "uses": 29,
+      "single_exact": 29,
+      "root_struct": 0
+    },
+    {
+      "type": 700,
+      "name": "Metrics",
+      "uses": 29,
+      "single_exact": 29,
+      "root_struct": 0
+    },
+    {
+      "type": 7461,
+      "name": "Buffer",
+      "uses": 29,
+      "single_exact": 29,
+      "root_struct": 0
+    },
+    {
+      "type": 7546,
+      "name": "Buffer",
+      "uses": 29,
+      "single_exact": 29,
+      "root_struct": 0
+    },
+    {
+      "type": 258,
+      "name": "WordMap",
+      "uses": 28,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 342,
+      "name": "PersistentCache",
+      "uses": 28,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 402,
+      "name": "Identity",
+      "uses": 28,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 759,
+      "name": "Diagnostic",
+      "uses": 28,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 11194,
+      "name": "Buffer",
+      "uses": 28,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 11718,
+      "name": "Option",
+      "uses": 28,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 14201,
+      "name": "bytes",
+      "uses": 28,
+      "single_exact": 28,
+      "root_struct": 0
+    },
+    {
+      "type": 470,
+      "name": "Counters",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3469,
+      "name": "run_blot_check_core__RuntimeName",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3470,
+      "name": "run_blot_check_core__DeclarationDependencies",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3478,
+      "name": "run_blot_parse_ast__Span",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3480,
+      "name": "run_blot_check_core__Body",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3481,
+      "name": "run_blot_check_core__Parameter",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3483,
+      "name": "run_blot_check_core__Merge",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3484,
+      "name": "run_blot_check_core__List",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3485,
+      "name": "run_u8",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3491,
+      "name": "run_blot_check_core__ProjectionVariant",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3492,
+      "name": "run_blot_check_core__Pattern",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3493,
+      "name": "run_blot_check_core__PatternRow",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3494,
+      "name": "run_blot_check_core__MatchArm",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3495,
+      "name": "run_blot_check_core__MatchInfo",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3496,
+      "name": "run_blot_check_core__UpdateInfo",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3497,
+      "name": "run_blot_check_core__UpdateStep",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3498,
+      "name": "run_blot_check_core__ClosureInfo",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3505,
+      "name": "run_blot_check_core__Primitive",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3506,
+      "name": "run_blot_check_core__LoopInfo",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3507,
+      "name": "run_blot_check_core__LoopCarry",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3509,
+      "name": "run_blot_check_core__HandleEffects",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3510,
+      "name": "run_blot_check_core__TypeTag",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3511,
+      "name": "run_blot_check_core__SparkInfo",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3512,
+      "name": "run_blot_check_core__KernelDecl",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3513,
+      "name": "run_blot_check_core__ProcessDecl",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3514,
+      "name": "run_blot_check_core__Diagnostic",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3524,
+      "name": "run_blot_reuse_frozen_dependency__ImportResolution",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 3525,
+      "name": "run_blot_reuse_frozen_dependency__Export",
+      "uses": 27,
+      "single_exact": 27,
+      "root_struct": 0
+    },
+    {
+      "type": 333,
+      "name": "Nodes",
+      "uses": 26,
+      "single_exact": 26,
+      "root_struct": 0
+    },
+    {
+      "type": 335,
+      "name": "Rows",
+      "uses": 26,
+      "single_exact": 26,
+      "root_struct": 0
+    },
+    {
+      "type": 494,
+      "name": "ProducerStorage",
+      "uses": 26,
+      "single_exact": 26,
+      "root_struct": 0
+    },
+    {
+      "type": 566,
+      "name": "Scratch",
+      "uses": 26,
+      "single_exact": 26,
+      "root_struct": 0
+    },
+    {
+      "type": 618,
+      "name": "PersistRoot",
+      "uses": 26,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 3910,
+      "name": "Owned",
+      "uses": 26,
+      "single_exact": 26,
+      "root_struct": 0
+    },
+    {
+      "type": 32117,
+      "name": "dictionary_slot",
+      "uses": 26,
+      "single_exact": 26,
+      "root_struct": 0
+    },
+    {
+      "type": 107,
+      "name": "Binding",
+      "uses": 25,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 273,
+      "name": "Output",
+      "uses": 24,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 396,
+      "name": "Memo",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 405,
+      "name": "SavedIdentity",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 699,
+      "name": "Stats",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 829,
+      "name": "Authority",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 855,
+      "name": "Associated",
+      "uses": 24,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 923,
+      "name": "LowerDiagnostic",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 2130,
+      "name": "Map",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 2367,
+      "name": "Map",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 8183,
+      "name": "dictionary",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 11196,
+      "name": "Buffer",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 11200,
+      "name": "Buffer",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 23187,
+      "name": "Map",
+      "uses": 24,
+      "single_exact": 24,
+      "root_struct": 0
+    },
+    {
+      "type": 708,
+      "name": "Resolution",
+      "uses": 23,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 3515,
+      "name": "run_blot_check_parameter_patterns__Node",
+      "uses": 23,
+      "single_exact": 23,
+      "root_struct": 0
+    },
+    {
+      "type": 14585,
+      "name": "Option",
+      "uses": 23,
+      "single_exact": 23,
+      "root_struct": 0
+    },
+    {
+      "type": 214,
+      "name": "Symbol",
+      "uses": 22,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 482,
+      "name": "Qualified",
+      "uses": 22,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 490,
+      "name": "PrivateExecution",
+      "uses": 22,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 517,
+      "name": "ImplementationOrderContext",
+      "uses": 22,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 608,
+      "name": "StageFunction",
+      "uses": 22,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 836,
+      "name": "BindingRef",
+      "uses": 22,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 856,
+      "name": "Nominal",
+      "uses": 22,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 7993,
+      "name": "Option",
+      "uses": 22,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 8713,
+      "name": "dictionary",
+      "uses": 22,
+      "single_exact": 22,
+      "root_struct": 0
+    },
+    {
+      "type": 128,
+      "name": "Parameters",
+      "uses": 21,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 569,
+      "name": "Graph",
+      "uses": 21,
+      "single_exact": 21,
+      "root_struct": 0
+    },
+    {
+      "type": 4524,
+      "name": "source",
+      "uses": 21,
+      "single_exact": 21,
+      "root_struct": 0
+    },
+    {
+      "type": 4525,
+      "name": "frozen",
+      "uses": 21,
+      "single_exact": 21,
+      "root_struct": 0
+    },
+    {
+      "type": 8715,
+      "name": "dictionary",
+      "uses": 21,
+      "single_exact": 21,
+      "root_struct": 0
+    },
+    {
+      "type": 14229,
+      "name": "Map",
+      "uses": 21,
+      "single_exact": 21,
+      "root_struct": 0
+    },
+    {
+      "type": 34950,
+      "name": "Map",
+      "uses": 21,
+      "single_exact": 21,
+      "root_struct": 0
+    },
+    {
+      "type": 387,
+      "name": "Heads",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 390,
+      "name": "Frontier",
+      "uses": 20,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 423,
+      "name": "EditorName",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 444,
+      "name": "SchemeInterface",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 445,
+      "name": "LiveCallees",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 447,
+      "name": "FrozenCallees",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 635,
+      "name": "Tys",
+      "uses": 20,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 877,
+      "name": "KernelDecl",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 907,
+      "name": "Issue",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 922,
+      "name": "BasicDiagnostic",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 2218,
+      "name": "issue",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 4543,
+      "name": "Option",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 11717,
+      "name": "Option",
+      "uses": 20,
+      "single_exact": 20,
+      "root_struct": 0
+    },
+    {
+      "type": 168,
+      "name": "ProfileState",
+      "uses": 19,
+      "single_exact": 19,
+      "root_struct": 0
+    },
+    {
+      "type": 888,
+      "name": "KernelInfo",
+      "uses": 19,
+      "single_exact": 19,
+      "root_struct": 0
+    },
+    {
+      "type": 4523,
+      "name": "typed",
+      "uses": 19,
+      "single_exact": 19,
+      "root_struct": 0
+    },
+    {
+      "type": 4567,
+      "name": "Option",
+      "uses": 19,
+      "single_exact": 13,
+      "root_struct": 0
+    },
+    {
+      "type": 8698,
+      "name": "Option",
+      "uses": 19,
+      "single_exact": 19,
+      "root_struct": 0
+    },
+    {
+      "type": 10141,
+      "name": "Option",
+      "uses": 19,
+      "single_exact": 19,
+      "root_struct": 0
+    },
+    {
+      "type": 11733,
+      "name": "rejected",
+      "uses": 19,
+      "single_exact": 19,
+      "root_struct": 0
+    },
+    {
+      "type": 14584,
+      "name": "Option",
+      "uses": 19,
+      "single_exact": 19,
+      "root_struct": 0
+    },
+    {
+      "type": 188,
+      "name": "Probe",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 448,
+      "name": "FrozenProducer",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 865,
+      "name": "MatchArm",
+      "uses": 18,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 871,
+      "name": "OperationValue",
+      "uses": 18,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 878,
+      "name": "ProcessDecl",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 4629,
+      "name": "Option",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 7353,
+      "name": "Map",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 8497,
+      "name": "dictionary",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 9857,
+      "name": "Map",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 19760,
+      "name": "Option",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 25295,
+      "name": "Map",
+      "uses": 18,
+      "single_exact": 18,
+      "root_struct": 0
+    },
+    {
+      "type": 2217,
+      "name": "source",
+      "uses": 17,
+      "single_exact": 17,
+      "root_struct": 0
+    },
+    {
+      "type": 2322,
+      "name": "source",
+      "uses": 17,
+      "single_exact": 17,
+      "root_struct": 0
+    },
+    {
+      "type": 2323,
+      "name": "issue",
+      "uses": 17,
+      "single_exact": 17,
+      "root_struct": 0
+    },
+    {
+      "type": 8798,
+      "name": "dictionary",
+      "uses": 17,
+      "single_exact": 17,
+      "root_struct": 0
+    },
+    {
+      "type": 10116,
+      "name": "dictionary_slot",
+      "uses": 17,
+      "single_exact": 17,
+      "root_struct": 0
+    },
+    {
+      "type": 14202,
+      "name": "failure",
+      "uses": 17,
+      "single_exact": 17,
+      "root_struct": 0
+    },
+    {
+      "type": 202,
+      "name": "Associated",
+      "uses": 16,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 204,
+      "name": "EffectTemplate",
+      "uses": 16,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 248,
+      "name": "Range",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 286,
+      "name": "OriginState",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 309,
+      "name": "Rejection",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 451,
+      "name": "ImportArena",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 548,
+      "name": "KeyByteOrder",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 740,
+      "name": "ParsedRequest",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 761,
+      "name": "State",
+      "uses": 16,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 766,
+      "name": "Version",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 868,
+      "name": "UpdateStep",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 890,
+      "name": "Issue",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 7997,
+      "name": "Option",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 8772,
+      "name": "dictionary",
+      "uses": 16,
+      "single_exact": 16,
+      "root_struct": 0
+    },
+    {
+      "type": 56,
+      "name": "EntryKernelDecl",
+      "uses": 15,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 381,
+      "name": "PooledIndex",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 748,
+      "name": "BuildReply",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 755,
+      "name": "SourceRange",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 887,
+      "name": "WireSchema",
+      "uses": 15,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 2133,
+      "name": "Map",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 3463,
+      "name": "run_header_path",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 3466,
+      "name": "run_bool",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 8811,
+      "name": "dictionary",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 8819,
+      "name": "dictionary",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 9108,
+      "name": "Map",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 14583,
+      "name": "Option",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 19123,
+      "name": "Map",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 38157,
+      "name": "Option",
+      "uses": 15,
+      "single_exact": 15,
+      "root_struct": 0
+    },
+    {
+      "type": 177,
+      "name": "TraceState",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 430,
+      "name": "Reflection",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 446,
+      "name": "LiveProducer",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 799,
+      "name": "OperationRow",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 804,
+      "name": "UnificationStack",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 3914,
+      "name": "Owned",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 4628,
+      "name": "Option",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 8723,
+      "name": "dictionary",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 8770,
+      "name": "dictionary",
+      "uses": 14,
+      "single_exact": 14,
+      "root_struct": 0
+    },
+    {
+      "type": 53,
+      "name": "NumericFault",
+      "uses": 13,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 163,
+      "name": "Indentation",
+      "uses": 13,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 301,
+      "name": "Record",
+      "uses": 13,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 310,
+      "name": "OriginInfo",
+      "uses": 13,
+      "single_exact": 13,
+      "root_struct": 0
+    },
+    {
+      "type": 492,
+      "name": "ProducerCapabilities",
+      "uses": 13,
+      "single_exact": 13,
+      "root_struct": 0
+    },
+    {
+      "type": 664,
+      "name": "Stats",
+      "uses": 13,
+      "single_exact": 13,
+      "root_struct": 0
+    },
+    {
+      "type": 796,
+      "name": "OperationLink",
+      "uses": 13,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 8695,
+      "name": "Option",
+      "uses": 13,
+      "single_exact": 13,
+      "root_struct": 0
+    },
+    {
+      "type": 314,
+      "name": "Join",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 360,
+      "name": "Import",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 456,
+      "name": "ProviderBlock",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 572,
+      "name": "ModuleRef",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 628,
+      "name": "CheckedRange",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 656,
+      "name": "CoreOwners",
+      "uses": 12,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 750,
+      "name": "CompletionReply",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 760,
+      "name": "RejectionReply",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 832,
+      "name": "Frame",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 844,
+      "name": "Parameter",
+      "uses": 12,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 854,
+      "name": "Obligation",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 864,
+      "name": "PatternRow",
+      "uses": 12,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 874,
+      "name": "LoopCarry",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 896,
+      "name": "NamedIndex",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 3040,
+      "name": "Option",
+      "uses": 12,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 8719,
+      "name": "dictionary",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 8721,
+      "name": "dictionary",
+      "uses": 12,
+      "single_exact": 12,
+      "root_struct": 0
+    },
+    {
+      "type": 23079,
+      "name": "dictionary_slot",
+      "uses": 12,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 61,
+      "name": "ImportDecl",
+      "uses": 11,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 199,
+      "name": "ExternalTarget",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 349,
+      "name": "BodyNameContext",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 421,
+      "name": "EditorMarker",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 438,
+      "name": "Projection",
+      "uses": 11,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 841,
+      "name": "Primitive",
+      "uses": 11,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 7095,
+      "name": "dictionary",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 8717,
+      "name": "dictionary",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 8817,
+      "name": "dictionary",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 8851,
+      "name": "dictionary_slot",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 9198,
+      "name": "dictionary",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 11719,
+      "name": "Option",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 19275,
+      "name": "dictionary",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 24290,
+      "name": "dictionary",
+      "uses": 11,
+      "single_exact": 11,
+      "root_struct": 0
+    },
+    {
+      "type": 57,
+      "name": "EntryProcessDecl",
+      "uses": 10,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 175,
+      "name": "PassTotals",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 459,
+      "name": "LoopCarry",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 499,
+      "name": "Engine_type_env",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 516,
+      "name": "OrderEntry",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 677,
+      "name": "LayoutReceipt",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 702,
+      "name": "DiagnosticWire",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 704,
+      "name": "FailureWire",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 705,
+      "name": "MetricsWire",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 746,
+      "name": "SourceLoad",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 790,
+      "name": "Version",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 791,
+      "name": "Variable",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 802,
+      "name": "Pair",
+      "uses": 10,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 4618,
+      "name": "Option",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 8499,
+      "name": "dictionary",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 9377,
+      "name": "Option",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 14174,
+      "name": "ready",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 14300,
+      "name": "Option",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 14359,
+      "name": "Option",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 14559,
+      "name": "Option",
+      "uses": 10,
+      "single_exact": 10,
+      "root_struct": 0
+    },
+    {
+      "type": 117,
+      "name": "Index",
+      "uses": 9,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 118,
+      "name": "Aliases",
+      "uses": 9,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 2376,
+      "name": "Option",
+      "uses": 9,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 2749,
+      "name": "dictionary_slot",
+      "uses": 9,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 2751,
+      "name": "dictionary_slot",
+      "uses": 9,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 7354,
+      "name": "dictionary_slot",
+      "uses": 9,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 9858,
+      "name": "dictionary_slot",
+      "uses": 9,
+      "single_exact": 9,
+      "root_struct": 0
+    },
+    {
+      "type": 34,
+      "name": "Raw",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 36,
+      "name": "Writer",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 135,
+      "name": "OwnerState",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 145,
+      "name": "Cache",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 169,
+      "name": "PhaseRecord",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 170,
+      "name": "Record",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 217,
+      "name": "Export",
+      "uses": 8,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 222,
+      "name": "Span",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 306,
+      "name": "Value",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 343,
+      "name": "EditorQuery",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 463,
+      "name": "Merge",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 466,
+      "name": "Computation",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 471,
+      "name": "CalleeOutcome",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 473,
+      "name": "Global",
+      "uses": 8,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 487,
+      "name": "ModuleOrigin",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 571,
+      "name": "Contract",
+      "uses": 8,
+      "single_exact": 5,
+      "root_struct": 0
+    },
+    {
+      "type": 573,
+      "name": "Context",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 607,
+      "name": "StageValue",
+      "uses": 8,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 695,
+      "name": "ValidationRun",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 749,
+      "name": "CompletionFailureReply",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 751,
+      "name": "Hello",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 756,
+      "name": "StorageBudgets",
+      "uses": 8,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 794,
+      "name": "OperationKey",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 798,
+      "name": "ClosedRow",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 848,
+      "name": "DependencyMember",
+      "uses": 8,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 849,
+      "name": "ErasedDeclarationReference",
+      "uses": 8,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 851,
+      "name": "CallInfo",
+      "uses": 8,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 857,
+      "name": "OperationName",
+      "uses": 8,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 932,
+      "name": "SimpleRecord",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 2254,
+      "name": "Option",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4533,
+      "name": "query",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4714,
+      "name": "run_blot_check_check__Diagnostic",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4720,
+      "name": "run_blot_check_check__ModuleOrigin",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4728,
+      "name": "run_blot_check_core__Associated",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4729,
+      "name": "run_blot_check_core__Binding",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4730,
+      "name": "run_blot_check_core__BindingRef",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4731,
+      "name": "run_blot_check_core__Body",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4732,
+      "name": "run_blot_check_core__CallInfo",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4733,
+      "name": "run_blot_check_core__ClosureInfo",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4734,
+      "name": "run_blot_check_core__Constructor",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4735,
+      "name": "run_blot_check_core__Contract",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4736,
+      "name": "run_blot_check_core__DeclarationDependencies",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4737,
+      "name": "run_blot_check_core__DependencyMember",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4738,
+      "name": "run_blot_check_core__Diagnostic",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4739,
+      "name": "run_blot_check_core__ErasedDeclarationReference",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4740,
+      "name": "run_blot_check_core__FieldName",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4741,
+      "name": "run_blot_check_core__HandleEffects",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4742,
+      "name": "run_blot_check_core__KernelDecl",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4743,
+      "name": "run_blot_check_core__List",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4744,
+      "name": "run_blot_check_core__LoopCarry",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4745,
+      "name": "run_blot_check_core__LoopInfo",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4746,
+      "name": "run_blot_check_core__MatchArm",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4747,
+      "name": "run_blot_check_core__MatchInfo",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4748,
+      "name": "run_blot_check_core__Merge",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4749,
+      "name": "run_blot_check_core__Node",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4750,
+      "name": "run_blot_check_core__Nominal",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4751,
+      "name": "run_blot_check_core__Obligation",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4752,
+      "name": "run_blot_check_core__OperationName",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4753,
+      "name": "run_blot_check_core__OperationValue",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4754,
+      "name": "run_blot_check_core__Parameter",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4755,
+      "name": "run_blot_check_core__Pattern",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4756,
+      "name": "run_blot_check_core__PatternRow",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4757,
+      "name": "run_blot_check_core__Primitive",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4758,
+      "name": "run_blot_check_core__ProcessDecl",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4759,
+      "name": "run_blot_check_core__Projection",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4760,
+      "name": "run_blot_check_core__ProjectionVariant",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4761,
+      "name": "run_blot_check_core__RuntimeName",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4762,
+      "name": "run_blot_check_core__SparkInfo",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4763,
+      "name": "run_blot_check_core__TypeTag",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4764,
+      "name": "run_blot_check_core__UpdateInfo",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4765,
+      "name": "run_blot_check_core__UpdateStep",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4766,
+      "name": "run_blot_check_effects__Row",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4767,
+      "name": "run_blot_check_effects__Variable",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4768,
+      "name": "run_blot_check_effects__Version",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4769,
+      "name": "run_blot_check_parameter_patterns__Node",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4771,
+      "name": "run_blot_check_types__Node",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4773,
+      "name": "run_blot_check_types__Operation",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4774,
+      "name": "run_blot_check_types__OperationLink",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4775,
+      "name": "run_blot_check_types__RowCertificate",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4776,
+      "name": "run_blot_check_types__Variable",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4777,
+      "name": "run_blot_check_types__Version",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4778,
+      "name": "run_blot_parse_ast__DeclarationNodes",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4779,
+      "name": "run_blot_parse_ast__DeclarationTraits",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4780,
+      "name": "run_blot_parse_ast__Diagnostic",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4781,
+      "name": "run_blot_parse_ast__Node",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4782,
+      "name": "run_blot_parse_ast__OperatorOrigin",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4783,
+      "name": "run_blot_parse_ast__RuntimeName",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4784,
+      "name": "run_blot_parse_ast__Span",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4785,
+      "name": "run_blot_parse_ast__TypeConversionOrigin",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4786,
+      "name": "run_blot_parse_lexer__Diagnostic",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4787,
+      "name": "run_blot_parse_symbols__Entry",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4788,
+      "name": "run_blot_reuse_composite_resolution_cache__Entry",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4789,
+      "name": "run_blot_reuse_dispatch_explanation__Candidate",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4790,
+      "name": "run_blot_reuse_dispatch_explanation__Context",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4791,
+      "name": "run_blot_reuse_dispatch_explanation__Step",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4792,
+      "name": "run_blot_reuse_epoch_resolution_cache__Entry",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4793,
+      "name": "run_blot_reuse_frozen_dependency__Export",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4794,
+      "name": "run_blot_reuse_frozen_dependency__ImportResolution",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4795,
+      "name": "run_blot_reuse_frozen_dependency__Module",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4796,
+      "name": "run_blot_reuse_hole_diagnostics__Binding",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4797,
+      "name": "run_blot_reuse_hole_diagnostics__Edge",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4798,
+      "name": "run_blot_reuse_hole_diagnostics__Node",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4799,
+      "name": "run_blot_reuse_hole_diagnostics__Requirement",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4801,
+      "name": "run_blot_reuse_principal_interface__Binding",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4811,
+      "name": "run_blot_reuse_project__Diagnostic",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4812,
+      "name": "run_blot_reuse_project__Import",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4813,
+      "name": "run_blot_reuse_project_check__Diagnostic",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4814,
+      "name": "run_blot_reuse_project_check__Export",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4815,
+      "name": "run_bool",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4816,
+      "name": "run_dictionary_slot_blot_check_types__OperationKey__blot_check_types__OperationChain_",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4817,
+      "name": "run_dictionary_slot_blot_check_types__ProjectionResolution__u32_",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4818,
+      "name": "run_dictionary_slot_u32__u32_",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4819,
+      "name": "run_dictionary_slot_u64__u32_",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 4821,
+      "name": "run_u8",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 8759,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 8788,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 19268,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 19699,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 23832,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 24265,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 25268,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 34658,
+      "name": "dictionary",
+      "uses": 8,
+      "single_exact": 8,
+      "root_struct": 0
+    },
+    {
+      "type": 792,
+      "name": "Mark",
+      "uses": 7,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 8696,
+      "name": "Option",
+      "uses": 7,
+      "single_exact": 7,
+      "root_struct": 0
+    },
+    {
+      "type": 67,
+      "name": "OperatorOrigin",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 82,
+      "name": "Big",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 94,
+      "name": "Field",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 110,
+      "name": "Operator",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 140,
+      "name": "Dependency",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 142,
+      "name": "Entry",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 146,
+      "name": "Entry",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 426,
+      "name": "AliasGlobalStats",
+      "uses": 6,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 437,
+      "name": "Rebinding",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 460,
+      "name": "LoopExit",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 469,
+      "name": "Entry",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 488,
+      "name": "ModuleOrigins",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 513,
+      "name": "PredicateRun",
+      "uses": 6,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 567,
+      "name": "Requirements",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 603,
+      "name": "Vec3MaybeMatch",
+      "uses": 6,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 613,
+      "name": "SparkVecLocal",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 631,
+      "name": "Text",
+      "uses": 6,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 648,
+      "name": "DepEntry",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 692,
+      "name": "GraphEdges",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 743,
+      "name": "AssetRange",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 793,
+      "name": "ProjectionResolution",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 797,
+      "name": "RowCertificate",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 8853,
+      "name": "dictionary_slot",
+      "uses": 6,
+      "single_exact": 6,
+      "root_struct": 0
+    },
+    {
+      "type": 10402,
+      "name": "Option",
+      "uses": 6,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 14230,
+      "name": "dictionary_slot",
+      "uses": 6,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 272,
+      "name": "ValidatorLocals",
+      "uses": 5,
+      "single_exact": 5,
+      "root_struct": 0
+    },
+    {
+      "type": 285,
+      "name": "ModuleDebit",
+      "uses": 5,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 498,
+      "name": "Engine_provisional_equations",
+      "uses": 5,
+      "single_exact": 5,
+      "root_struct": 0
+    },
+    {
+      "type": 527,
+      "name": "PhysicalField",
+      "uses": 5,
+      "single_exact": 5,
+      "root_struct": 0
+    },
+    {
+      "type": 600,
+      "name": "Layout",
+      "uses": 5,
+      "single_exact": 5,
+      "root_struct": 0
+    },
+    {
+      "type": 7015,
+      "name": "Option",
+      "uses": 5,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 8728,
+      "name": "dictionary_slot",
+      "uses": 5,
+      "single_exact": 5,
+      "root_struct": 0
+    },
+    {
+      "type": 62,
+      "name": "ImportBinding",
+      "uses": 4,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 288,
+      "name": "WorkOrder",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 307,
+      "name": "LoopFrame",
+      "uses": 4,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 409,
+      "name": "Instance",
+      "uses": 4,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 450,
+      "name": "ImportedBinding",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 462,
+      "name": "ClosedRow",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 465,
+      "name": "TagOrigin",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 467,
+      "name": "CoveredRequirement",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 495,
+      "name": "Engine_holes",
+      "uses": 4,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 506,
+      "name": "DiagnosticContext",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 515,
+      "name": "VisibilityContext",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 547,
+      "name": "KeyFieldOrder",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 660,
+      "name": "HoleDetails",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 661,
+      "name": "ExplanationDetails",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 666,
+      "name": "Details",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 731,
+      "name": "RequestFrame",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 744,
+      "name": "AssetDependency",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 752,
+      "name": "OpenReply",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 753,
+      "name": "CloseReply",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 765,
+      "name": "Variable",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 795,
+      "name": "OperationChain",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 830,
+      "name": "AuthorityEntry",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 831,
+      "name": "Resolver",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 837,
+      "name": "Name",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 919,
+      "name": "DefinitionSources",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 924,
+      "name": "HoleDetail",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 926,
+      "name": "ExplanationContexts",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 931,
+      "name": "SignatureSummary",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 2675,
+      "name": "frozen",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 2948,
+      "name": "Option",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 3232,
+      "name": "Option",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 4488,
+      "name": "Option",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 4492,
+      "name": "Option",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 8725,
+      "name": "dictionary_slot",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 8732,
+      "name": "dictionary_slot",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 8734,
+      "name": "dictionary_slot",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 8855,
+      "name": "dictionary_slot",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 8863,
+      "name": "dictionary_slot",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 14446,
+      "name": "Option",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 14560,
+      "name": "Option",
+      "uses": 4,
+      "single_exact": 1,
+      "root_struct": 0
+    },
+    {
+      "type": 14573,
+      "name": "Option",
+      "uses": 4,
+      "single_exact": 4,
+      "root_struct": 0
+    },
+    {
+      "type": 25,
+      "name": "Function",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 99,
+      "name": "TextRun",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 109,
+      "name": "ValueRun",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 123,
+      "name": "SetState",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 304,
+      "name": "Loan",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 379,
+      "name": "IdentityMap",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 404,
+      "name": "IdentityRun",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 574,
+      "name": "Batch",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 639,
+      "name": "InstanceKey",
+      "uses": 3,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 640,
+      "name": "Instance",
+      "uses": 3,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 647,
+      "name": "Handle",
+      "uses": 3,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 694,
+      "name": "PublicContext",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 738,
+      "name": "JsonLink",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 741,
+      "name": "Syntax",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 747,
+      "name": "BuildStats",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 805,
+      "name": "ProjectionWork",
+      "uses": 3,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 899,
+      "name": "AssocIndexEntry",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 3464,
+      "name": "run_header_digest",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 3465,
+      "name": "run_header_owner",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 3526,
+      "name": "run_blot_reuse_frozen_dependency__Symbol",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 3527,
+      "name": "run_blot_reuse_frozen_dependency__Module",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 7096,
+      "name": "dictionary_slot",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 8098,
+      "name": "dictionary_slot",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 8730,
+      "name": "dictionary_slot",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 8736,
+      "name": "dictionary_slot",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 14426,
+      "name": "bytes",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 14427,
+      "name": "aliases",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 14428,
+      "name": "ranges",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 14429,
+      "name": "definitions",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 14430,
+      "name": "roots",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 19276,
+      "name": "dictionary_slot",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 23188,
+      "name": "dictionary_slot",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 35388,
+      "name": "Option",
+      "uses": 3,
+      "single_exact": 3,
+      "root_struct": 0
+    },
+    {
+      "type": 14,
+      "name": "BodySite",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 180,
+      "name": "Region",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 181,
+      "name": "CheckingState",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 250,
+      "name": "Retained",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 403,
+      "name": "BytePart",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 410,
+      "name": "Work",
+      "uses": 2,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 441,
+      "name": "SourceCatalog",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 461,
+      "name": "StatementArm",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 489,
+      "name": "TraceSink",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 510,
+      "name": "SourceAnnotationScope",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 540,
+      "name": "DiscoveryResolver",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 596,
+      "name": "Slot",
+      "uses": 2,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 632,
+      "name": "Failure",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 636,
+      "name": "Words",
+      "uses": 2,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 643,
+      "name": "Recorded",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 645,
+      "name": "Label",
+      "uses": 2,
+      "single_exact": 0,
+      "root_struct": 0
+    },
+    {
+      "type": 662,
+      "name": "ContextDetails",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 663,
+      "name": "OriginDetails",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 698,
+      "name": "Ordinals",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 745,
+      "name": "DefinitionRead",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 925,
+      "name": "ExplanationDetail",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 927,
+      "name": "ContextDetails",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 2134,
+      "name": "dictionary_slot",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 4621,
+      "name": "live",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 4622,
+      "name": "frozen",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 8428,
+      "name": "restore",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 8429,
+      "name": "bind",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 8843,
+      "name": "dictionary_slot",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    },
+    {
+      "type": 8845,
+      "name": "dictionary_slot",
+      "uses": 2,
+      "single_exact": 2,
+      "root_struct": 0
+    }
+  ]
+}

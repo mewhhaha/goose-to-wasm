@@ -294,6 +294,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-12`**) a
 
 <details><summary>All dated compiler, runtime, and Blot2 studies under <code>bench/results/</code></summary>
 
+- [Cold Blot2 held-out profiles, lifetime-checker screens, and combined builds (2026-11-30)](bench/results/2026-11-30/cold-blot2-experiments/README.md)
 - [Blot2 rebuilds: warning-cache replay, x86 SHA-NI cache hashing (`40.5 → 17.8 ms`), resident `--watch` (`478.5 ms` scalar / `615.9 ms` structural), and preserved rejected checker experiments (2026-11-29)](bench/results/2026-11-29/blot2-rebuilds/README.md)
 - [Per-island incremental lifetime cache (`is_*.isl`) & architecture study (`v2026.4-9`): `4.87×–5.29×` faster Blot2 (`-61%` to `-65%` total) and `3.92×–4.16×` faster `selfhost/` (`-46%` to `-50%` total) on structural ref-bearing edits, plus preserved negative findings (2026-11-28)](bench/results/2026-11-28/arch-parallel-incremental/README.md)
 - [Compile-time perf (`v2026.4-9`): `-55.6%` warm `--cache-dir` hits, `-21.8%` to `-23.4%` edited `selfhost/` & `-14.1%` to `-21.7%` edited Blot2 via ARX cache identity, parallel `.life` hit, O(1) extras/specializations & scratch body re-parse (2026-11-28)](bench/results/2026-11-28/compile-time-perf/README.md)

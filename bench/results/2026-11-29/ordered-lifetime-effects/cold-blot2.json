@@ -1,0 +1,399 @@
+{
+  "source": "ed9b9cdec9edb88bdb5c55a16bbe2d09d6da89e1",
+  "compiler": {
+    "reference": "d6a56bcb4f68a18d6af30a1137f65c95d60f1f4f670dc631b6691d22d8ab8e51",
+    "probe": "ab818d2e3e439fc4d412314730ee03ce078b58e58b6dd718acde41c6b7a7d2c8"
+  },
+  "toolchain": "clang version 23.1.5",
+  "load_start": [
+    1.89697265625,
+    3.22998046875,
+    6.28857421875
+  ],
+  "entry": "build/blot2-head-probe/compiler-goose/src/main.goose",
+  "source_tree": "209300637ff9f5c43d456ae9200a2d0f98d9ec13490b5216726c073f4c481534",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "jobs": 8,
+  "library": true,
+  "rows": [
+    {
+      "trial": 0,
+      "mode": "reference",
+      "wall_ms": 1705.233354,
+      "cpu_ms": 2066.9709999999995,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1290.116943,
+      "islands": 0
+    },
+    {
+      "trial": 0,
+      "mode": "control",
+      "wall_ms": 1721.182392,
+      "cpu_ms": 2051.3969999999995,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1322.816631,
+      "islands": 0
+    },
+    {
+      "trial": 0,
+      "mode": "fast",
+      "wall_ms": 1728.646887,
+      "cpu_ms": 2059.792,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1328.305977,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "control",
+      "wall_ms": 1721.185735,
+      "cpu_ms": 2052.03,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1316.683928,
+      "islands": 0
+    },
+    {
+      "trial": 1,
+      "mode": "fast",
+      "wall_ms": 1730.082071,
+      "cpu_ms": 2057.3810000000008,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1319.35671,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "reference",
+      "wall_ms": 1700.941148,
+      "cpu_ms": 2034.36,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1298.483552,
+      "islands": 0
+    },
+    {
+      "trial": 2,
+      "mode": "fast",
+      "wall_ms": 1731.621004,
+      "cpu_ms": 2062.809,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1325.678669,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "mode": "reference",
+      "wall_ms": 1708.534098,
+      "cpu_ms": 2035.7640000000004,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1308.6301,
+      "islands": 0
+    },
+    {
+      "trial": 2,
+      "mode": "control",
+      "wall_ms": 1711.10952,
+      "cpu_ms": 2038.354000000003,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1313.674279,
+      "islands": 0
+    },
+    {
+      "trial": 3,
+      "mode": "reference",
+      "wall_ms": 1679.166913,
+      "cpu_ms": 2024.4589999999976,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1267.728931,
+      "islands": 0
+    },
+    {
+      "trial": 3,
+      "mode": "control",
+      "wall_ms": 1743.583613,
+      "cpu_ms": 2064.5849999999973,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1343.502439,
+      "islands": 0
+    },
+    {
+      "trial": 3,
+      "mode": "fast",
+      "wall_ms": 1772.537168,
+      "cpu_ms": 2084.6300000000024,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1364.783667,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "mode": "control",
+      "wall_ms": 1713.874749,
+      "cpu_ms": 2043.6089999999974,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1302.160612,
+      "islands": 0
+    },
+    {
+      "trial": 4,
+      "mode": "fast",
+      "wall_ms": 1685.278283,
+      "cpu_ms": 2016.0940000000012,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1275.294067,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "mode": "reference",
+      "wall_ms": 1678.216419,
+      "cpu_ms": 2015.1050000000027,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1266.882231,
+      "islands": 0
+    },
+    {
+      "trial": 5,
+      "mode": "fast",
+      "wall_ms": 1710.118029,
+      "cpu_ms": 2034.0269999999996,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1318.297593,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 5,
+      "mode": "reference",
+      "wall_ms": 1740.234817,
+      "cpu_ms": 2093.007000000001,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1319.384714,
+      "islands": 0
+    },
+    {
+      "trial": 5,
+      "mode": "control",
+      "wall_ms": 1824.745914,
+      "cpu_ms": 2136.2030000000027,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1411.474949,
+      "islands": 0
+    },
+    {
+      "trial": 6,
+      "mode": "reference",
+      "wall_ms": 1738.212111,
+      "cpu_ms": 2056.1039999999966,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1335.615908,
+      "islands": 0
+    },
+    {
+      "trial": 6,
+      "mode": "control",
+      "wall_ms": 1731.464284,
+      "cpu_ms": 2057.5359999999964,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1327.283841,
+      "islands": 0
+    },
+    {
+      "trial": 6,
+      "mode": "fast",
+      "wall_ms": 1753.379388,
+      "cpu_ms": 2062.9810000000043,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1344.346133,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 7,
+      "mode": "control",
+      "wall_ms": 1719.414163,
+      "cpu_ms": 2038.6309999999987,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1310.579348,
+      "islands": 0
+    },
+    {
+      "trial": 7,
+      "mode": "fast",
+      "wall_ms": 1734.139557,
+      "cpu_ms": 2066.7089999999994,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1338.598939,
+      "islands": 0,
+      "counts": [
+        {
+          "transfers": 456517,
+          "same_partition": 221531,
+          "same_transfer": 205208,
+          "exact_class": 64096,
+          "shadow_checks": 0,
+          "mismatches": 0,
+          "own_storage_on_miss_or_shadow": 707
+        }
+      ]
+    },
+    {
+      "trial": 7,
+      "mode": "reference",
+      "wall_ms": 1681.298208,
+      "cpu_ms": 2021.460000000004,
+      "wasm": "f17e6ada142d88106eddeb3a3329ab466c632f429de267442a61cc7aaffa241a",
+      "diagnostics": "60183854574a8e62ba6db54398a46ecc2ed35ebda666ec489eb34bda797baf1e",
+      "exit": 0,
+      "lifetime_ms": 1286.256228,
+      "islands": 0
+    }
+  ],
+  "summary": {
+    "reference": {
+      "wall_ms": 1700.941148,
+      "cpu_ms": 2034.36,
+      "lifetime_ms": 1298.483552
+    },
+    "control": {
+      "wall_ms": 1721.185735,
+      "cpu_ms": 2052.03,
+      "lifetime_ms": 1316.683928
+    },
+    "fast": {
+      "wall_ms": 1731.621004,
+      "cpu_ms": 2062.809,
+      "lifetime_ms": 1325.678669
+    },
+    "paired_fast_minus_control": {
+      "wall_ms": 14.725394000000051,
+      "cpu_ms": 5.445000000007894,
+      "lifetime_ms": 12.00438999999983
+    }
+  },
+  "load_end": [
+    2.26708984375,
+    3.16650390625,
+    6.13818359375
+  ]
+}
