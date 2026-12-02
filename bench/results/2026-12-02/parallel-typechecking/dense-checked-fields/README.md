@@ -170,6 +170,8 @@ Keeping their rewrites in the same body-local storage could avoid
 tripping the original-row backup even when a body updates both
 attributes and links. Rewriting an earlier shared or partially typed
 body would still need an ordered publication contract.
+The [private-link follow-up](../private-node-links/README.md) measured
+that change and tested an expanded mirror from the same fault trace.
 
 ## Reproduce
 
