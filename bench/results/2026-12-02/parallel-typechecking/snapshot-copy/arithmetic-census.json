@@ -1,0 +1,56 @@
+{
+  "nodes": 1658749,
+  "any_leaf": {
+    "root_sizes": {
+      "1": 8875,
+      "2": 222,
+      "3": 62,
+      "4": 8,
+      "5": 2,
+      "6": 2,
+      "9": 1,
+      "29": 1,
+      "89": 1
+    },
+    "leaf_kinds": {
+      "12": 7130,
+      "13": 16,
+      "17": 7179,
+      "18": 35,
+      "19": 784,
+      "20": 1093,
+      "21": 2028,
+      "22": 102,
+      "45": 493
+    },
+    "operators": 9686,
+    "operators_in_spans_of_two_or_more": 811
+  },
+  "plain_leaves": {
+    "root_sizes": {
+      "1": 5212,
+      "2": 113,
+      "3": 30,
+      "4": 4,
+      "5": 2
+    },
+    "leaf_kinds": {
+      "12": 4919,
+      "13": 12,
+      "17": 5984
+    },
+    "operators": 5554,
+    "operators_in_spans_of_two_or_more": 342
+  },
+  "literal_leaves": {
+    "root_sizes": {
+      "1": 6
+    },
+    "leaf_kinds": {
+      "12": 4,
+      "13": 8
+    },
+    "operators": 6,
+    "operators_in_spans_of_two_or_more": 0
+  }
+}

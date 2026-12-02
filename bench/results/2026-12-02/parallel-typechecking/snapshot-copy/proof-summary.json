@@ -1,0 +1,555 @@
+{
+  "snapshot-copy-proof-1-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 167096320,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.7977,
+        "first_copy_ms": 3.0128,
+        "first_stage_ms": 4.3942,
+        "first_stream": 1,
+        "first_workers": 1,
+        "later_copy_ms": 3.7849,
+        "later_stage_ms": 3.9815,
+        "later_stream": 1,
+        "later_workers": 1,
+        "reservation": 1,
+        "reservation_ms": 0.0177,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 33.1456,
+        "stage_total_ms": 8.3757,
+        "wall_ms": 5391.213
+      }
+    }
+  },
+  "snapshot-copy-proof-1-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 157659136,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.5204,
+        "first_copy_ms": 2.5899,
+        "first_stage_ms": 3.8676,
+        "first_stream": 1,
+        "first_workers": 1,
+        "later_copy_ms": 3.9305,
+        "later_stage_ms": 4.1196,
+        "later_stream": 1,
+        "later_workers": 1,
+        "reservation": 1,
+        "reservation_ms": 0.018,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 14.8005,
+        "stage_total_ms": 7.9872,
+        "wall_ms": 2350.3005
+      }
+    }
+  },
+  "snapshot-copy-proof-4-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 157659136,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.5969,
+        "first_copy_ms": 2.331,
+        "first_stage_ms": 3.7327,
+        "first_stream": 1,
+        "first_workers": 4,
+        "later_copy_ms": 3.2659,
+        "later_stage_ms": 3.5222,
+        "later_stream": 1,
+        "later_workers": 4,
+        "reservation": 1,
+        "reservation_ms": 0.0253,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 15.3507,
+        "stage_total_ms": 7.2548,
+        "wall_ms": 5825.2557
+      }
+    }
+  },
+  "snapshot-copy-proof-4-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 167096320,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.8162,
+        "first_copy_ms": 2.3693,
+        "first_stage_ms": 3.6984,
+        "first_stream": 1,
+        "first_workers": 4,
+        "later_copy_ms": 3.4469,
+        "later_stage_ms": 3.5865,
+        "later_stream": 1,
+        "later_workers": 4,
+        "reservation": 1,
+        "reservation_ms": 0.0182,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 14.5698,
+        "stage_total_ms": 7.2849,
+        "wall_ms": 2183.2386
+      }
+    }
+  },
+  "snapshot-copy-proof-8-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 167096320,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.9485,
+        "first_copy_ms": 2.4065,
+        "first_stage_ms": 3.7932,
+        "first_stream": 1,
+        "first_workers": 8,
+        "later_copy_ms": 3.5421,
+        "later_stage_ms": 3.6934,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0263,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 15.9595,
+        "stage_total_ms": 7.4865,
+        "wall_ms": 4073.6685
+      }
+    }
+  },
+  "snapshot-copy-proof-8-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.1128,
+        "first_copy_ms": 2.5486,
+        "first_stage_ms": 3.9358,
+        "first_stream": 1,
+        "first_workers": 8,
+        "later_copy_ms": 3.5643,
+        "later_stage_ms": 3.7124,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0253,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 15.2783,
+        "stage_total_ms": 7.6482,
+        "wall_ms": 1970.5936
+      }
+    }
+  },
+  "snapshot-copy-sparse-proof-1-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 7.8404,
+        "first_copy_ms": 3.837,
+        "first_stage_ms": 6.2854,
+        "first_stream": 1,
+        "first_workers": 1,
+        "hint_accepted": 1,
+        "hint_pages": 11774,
+        "hint_ranges": 352,
+        "later_copy_ms": 4.0034,
+        "later_stage_ms": 4.1472,
+        "later_stream": 1,
+        "later_workers": 1,
+        "reservation": 1,
+        "reservation_ms": 0.0094,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 20.3743,
+        "stage_total_ms": 10.4326,
+        "wall_ms": 3381.5865
+      }
+    }
+  },
+  "snapshot-copy-sparse-proof-1-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 167096320,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.7492,
+        "first_copy_ms": 2.9077,
+        "first_stage_ms": 5.1266,
+        "first_stream": 1,
+        "first_workers": 1,
+        "hint_accepted": 1,
+        "hint_pages": 11774,
+        "hint_ranges": 352,
+        "later_copy_ms": 3.8416,
+        "later_stage_ms": 3.978,
+        "later_stream": 1,
+        "later_workers": 1,
+        "reservation": 1,
+        "reservation_ms": 0.011,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 19.4174,
+        "stage_total_ms": 9.1046,
+        "wall_ms": 1825.0282
+      }
+    }
+  },
+  "snapshot-copy-sparse-proof-4-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.3194,
+        "first_copy_ms": 2.7063,
+        "first_stage_ms": 5.8419,
+        "first_stream": 1,
+        "first_workers": 4,
+        "hint_accepted": 1,
+        "hint_pages": 11774,
+        "hint_ranges": 352,
+        "later_copy_ms": 3.6131,
+        "later_stage_ms": 3.7535,
+        "later_stream": 1,
+        "later_workers": 4,
+        "reservation": 1,
+        "reservation_ms": 0.0068,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 20.3526,
+        "stage_total_ms": 9.5954,
+        "wall_ms": 3332.4999
+      }
+    }
+  },
+  "snapshot-copy-sparse-proof-4-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 157659136,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 8.0047,
+        "first_copy_ms": 4.61,
+        "first_stage_ms": 7.7482,
+        "first_stream": 1,
+        "first_workers": 4,
+        "hint_accepted": 1,
+        "hint_pages": 11774,
+        "hint_ranges": 352,
+        "later_copy_ms": 3.3947,
+        "later_stage_ms": 3.5626,
+        "later_stream": 1,
+        "later_workers": 4,
+        "reservation": 1,
+        "reservation_ms": 0.0163,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 20.2744,
+        "stage_total_ms": 11.3109,
+        "wall_ms": 1673.6597
+      }
+    }
+  },
+  "snapshot-copy-sparse-proof-8-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 167096320,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.6728,
+        "first_copy_ms": 2.3546,
+        "first_stage_ms": 5.3469,
+        "first_stream": 1,
+        "first_workers": 8,
+        "hint_accepted": 1,
+        "hint_pages": 11774,
+        "hint_ranges": 352,
+        "later_copy_ms": 4.3181,
+        "later_stage_ms": 4.4738,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0138,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 24.1057,
+        "stage_total_ms": 9.8207,
+        "wall_ms": 3306.163
+      }
+    }
+  },
+  "snapshot-copy-sparse-proof-8-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 157659136,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 8.4751,
+        "first_copy_ms": 4.5314,
+        "first_stage_ms": 7.096,
+        "first_stream": 1,
+        "first_workers": 8,
+        "hint_accepted": 1,
+        "hint_pages": 11774,
+        "hint_ranges": 352,
+        "later_copy_ms": 3.9438,
+        "later_stage_ms": 4.1361,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0249,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 18.4496,
+        "stage_total_ms": 11.2321,
+        "wall_ms": 2141.1799
+      }
+    }
+  },
+  "snapshot-copy-delay-proof-1-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.0726,
+        "first_copy_ms": 2.4811,
+        "first_stage_ms": 3.5301,
+        "first_stream": 1,
+        "first_workers": 1,
+        "later_copy_ms": 3.5915,
+        "later_stage_ms": 3.7379,
+        "later_stream": 1,
+        "later_workers": 1,
+        "reservation": 1,
+        "reservation_ms": 0.0155,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 9.8055,
+        "stage_total_ms": 7.268,
+        "wall_ms": 3406.289
+      }
+    }
+  },
+  "snapshot-copy-delay-proof-1-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 158707712,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.1976,
+        "first_copy_ms": 2.4336,
+        "first_stage_ms": 3.4116,
+        "first_stream": 1,
+        "first_workers": 1,
+        "later_copy_ms": 3.764,
+        "later_stage_ms": 3.927,
+        "later_stream": 1,
+        "later_workers": 1,
+        "reservation": 1,
+        "reservation_ms": 0.0196,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 9.3829,
+        "stage_total_ms": 7.3385,
+        "wall_ms": 1953.9981
+      }
+    }
+  },
+  "snapshot-copy-delay-proof-4-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.6866,
+        "first_copy_ms": 2.2269,
+        "first_stage_ms": 3.4599,
+        "first_stream": 1,
+        "first_workers": 4,
+        "later_copy_ms": 3.4597,
+        "later_stage_ms": 3.6052,
+        "later_stream": 1,
+        "later_workers": 4,
+        "reservation": 1,
+        "reservation_ms": 0.0142,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 9.5078,
+        "stage_total_ms": 7.0651,
+        "wall_ms": 3198.6791
+      }
+    }
+  },
+  "snapshot-copy-delay-proof-4-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 157659136,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.4058,
+        "first_copy_ms": 2.0338,
+        "first_stage_ms": 2.9934,
+        "first_stream": 1,
+        "first_workers": 4,
+        "later_copy_ms": 3.372,
+        "later_stage_ms": 3.5434,
+        "later_stream": 1,
+        "later_workers": 4,
+        "reservation": 1,
+        "reservation_ms": 0.0121,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 9.3234,
+        "stage_total_ms": 6.5367,
+        "wall_ms": 1598.3058
+      }
+    }
+  },
+  "snapshot-copy-delay-proof-8-ir": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.886,
+        "first_copy_ms": 2.3705,
+        "first_stage_ms": 3.515,
+        "first_stream": 1,
+        "first_workers": 8,
+        "later_copy_ms": 3.5155,
+        "later_stage_ms": 3.6625,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0183,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 9.6168,
+        "stage_total_ms": 7.1775,
+        "wall_ms": 3175.4666
+      }
+    }
+  },
+  "snapshot-copy-delay-proof-8-wasm": {
+    "install": {
+      "rounds": 1,
+      "medians": {
+        "bytes_needed": 167096320,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.0744,
+        "first_copy_ms": 2.462,
+        "first_stage_ms": 3.6058,
+        "first_stream": 1,
+        "first_workers": 8,
+        "later_copy_ms": 3.6124,
+        "later_stage_ms": 3.7769,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0162,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 10.1728,
+        "stage_total_ms": 7.3827,
+        "wall_ms": 1584.1844
+      }
+    }
+  },
+  "shadow": {
+    "arm": "install",
+    "jobs": 8,
+    "kind": "wasm",
+    "round": -1,
+    "wall_ns": 1307256200,
+    "cpu_pressure_us": 669212,
+    "returncode": -6,
+    "success": false,
+    "output": null,
+    "warnings": "de25f493e2a030af329f5f01121c9f9249da8508936bfa0a119d0a5c8f638731",
+    "checkpoints": [
+      [
+        0,
+        1028193,
+        1
+      ],
+      [
+        1,
+        1037136,
+        1
+      ]
+    ],
+    "audits": [
+      [
+        34,
+        3
+      ]
+    ],
+    "packets": [
+      [
+        13080414,
+        63,
+        28,
+        247270,
+        6971267,
+        1189374,
+        223371995,
+        43975494,
+        -80021135
+      ],
+      [
+        6564263,
+        2664,
+        679,
+        67116,
+        30327298,
+        13469847,
+        202744271,
+        29493571,
+        44560141
+      ],
+      [
+        8392660,
+        2479,
+        635,
+        80356,
+        19739157,
+        6407510,
+        283853942,
+        20038446,
+        -72059
+      ],
+      [
+        8502906,
+        2458,
+        629,
+        66518,
+        24859083,
+        2968876,
+        326990140,
+        31552662,
+        -13474007
+      ]
+    ],
+    "frozen": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "shared": [
+      [
+        4647082,
+        10272
+      ],
+      [
+        11519848,
+        11638
+      ],
+      [
+        11702572,
+        12406
+      ],
+      [
+        11960928,
+        11638
+      ]
+    ],
+    "compile_installed": true,
+    "compile_audit": null
+  }
+}

@@ -1,0 +1,7072 @@
+{
+  "snapshot-copy-stores": {
+    "ordinary": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 53.4034,
+        "front_end_ms": 325.9801,
+        "lifetime_ms": 1250.9783,
+        "parse_ms": 48.1716,
+        "pure_check_ms": 277.9757,
+        "wall_ms": 1666.4457
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 1.296,
+          "interval_ms": [
+            -9.001,
+            28.386
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 3.67,
+          "interval_ms": [
+            -179.264,
+            10.542
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 20.424,
+          "interval_ms": [
+            -134.125,
+            95.885
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.963,
+          "interval_ms": [
+            -23.46,
+            3.878
+          ],
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -0.208,
+          "interval_ms": [
+            -175.529,
+            11.538
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 33.798,
+          "interval_ms": [
+            -263.281,
+            68.085
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 53.4855,
+        "copy_total_ms": 10.2789,
+        "first_copy_ms": 4.7999,
+        "first_stage_ms": 6.9584,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 319.8351,
+        "later_copy_ms": 5.0556,
+        "later_stage_ms": 5.2075,
+        "later_stream": 0,
+        "later_workers": 8,
+        "lifetime_ms": 1230.5539,
+        "parse_ms": 50.6672,
+        "pure_check_ms": 272.3522,
+        "stage_total_ms": 12.3829,
+        "wall_ms": 1670.0993
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -1.296,
+          "interval_ms": [
+            -28.386,
+            9.001
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -3.67,
+          "interval_ms": [
+            -10.542,
+            179.264
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -20.424,
+          "interval_ms": [
+            -95.885,
+            134.125
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 2.963,
+          "interval_ms": [
+            -3.878,
+            23.46
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 0.208,
+          "interval_ms": [
+            -11.538,
+            175.529
+          ],
+          "wins": 3
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -33.798,
+          "interval_ms": [
+            -68.085,
+            263.281
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 49.8286,
+        "front_end_ms": 322.407,
+        "lifetime_ms": 1238.5989,
+        "parse_ms": 47.2696,
+        "pure_check_ms": 275.6453,
+        "wall_ms": 1639.4301
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -2.17,
+          "interval_ms": [
+            -30.433,
+            1.547
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -0.718,
+          "interval_ms": [
+            -10.34,
+            10.894
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -2.358,
+          "interval_ms": [
+            -115.436,
+            130.178
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -0.877,
+          "interval_ms": [
+            -2.377,
+            1.517
+          ],
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -0.102,
+          "interval_ms": [
+            -7.962,
+            9.377
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -8.653,
+          "interval_ms": [
+            -140.727,
+            146.492
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -4.341,
+          "interval_ms": [
+            -7.454,
+            0.856
+          ],
+          "wins": 5
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 2.952,
+          "interval_ms": [
+            -185.407,
+            14.099
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -15.987,
+          "interval_ms": [
+            -64.802,
+            18.066
+          ],
+          "wins": 5
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -3.926,
+          "interval_ms": [
+            -21.944,
+            0.425
+          ],
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -0.31,
+          "interval_ms": [
+            -180.05,
+            15.972
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -16.067,
+          "interval_ms": [
+            -245.161,
+            25.145
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-first": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 54.1172,
+        "copy_total_ms": 10.2433,
+        "first_copy_ms": 5.2657,
+        "first_stage_ms": 7.1885,
+        "first_stream": 1,
+        "first_workers": 8,
+        "front_end_ms": 317.7577,
+        "later_copy_ms": 4.9922,
+        "later_stage_ms": 5.1222,
+        "later_stream": 0,
+        "later_workers": 8,
+        "lifetime_ms": 1263.0373,
+        "parse_ms": 48.4742,
+        "pure_check_ms": 270.5658,
+        "stage_total_ms": 12.1589,
+        "wall_ms": 1701.2543
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -1.315,
+          "interval_ms": [
+            -33.727,
+            18.396
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -4.578,
+          "interval_ms": [
+            -21.304,
+            0.007
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 10.044,
+          "interval_ms": [
+            -40.811,
+            46.42
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -1.678,
+          "interval_ms": [
+            -3.613,
+            5.502
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -6.361,
+          "interval_ms": [
+            -17.691,
+            -1.578
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 19.23,
+          "interval_ms": [
+            -75.526,
+            47.631
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 1.87,
+          "interval_ms": [
+            -5.341,
+            4.178
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -0.615,
+          "interval_ms": [
+            -0.943,
+            0.583
+          ],
+          "wins": 4
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.013,
+          "interval_ms": [
+            -0.819,
+            0.66
+          ],
+          "wins": 3
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -0.128,
+          "interval_ms": [
+            -1.846,
+            0.452
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -0.908,
+          "interval_ms": [
+            -187.372,
+            7.677
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -0.309,
+          "interval_ms": [
+            -0.971,
+            -0.051
+          ],
+          "wins": 6
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -0.29,
+          "interval_ms": [
+            -0.984,
+            -0.045
+          ],
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 47.357,
+          "interval_ms": [
+            -144.99,
+            66.844
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.519,
+          "interval_ms": [
+            -17.314,
+            0.878
+          ],
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -1.786,
+          "interval_ms": [
+            -181.958,
+            9.216
+          ],
+          "wins": 4
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -0.94,
+          "interval_ms": [
+            -1.89,
+            0.458
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -7.442,
+          "interval_ms": [
+            -244.051,
+            89.88
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-later": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 55.9321,
+        "copy_total_ms": 8.9371,
+        "first_copy_ms": 5.2371,
+        "first_stage_ms": 7.1287,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 327.7475,
+        "later_copy_ms": 3.6082,
+        "later_stage_ms": 3.76,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1231.4541,
+        "parse_ms": 51.9556,
+        "pure_check_ms": 274.3411,
+        "stage_total_ms": 11.1276,
+        "wall_ms": 1650.176
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -1.217,
+          "interval_ms": [
+            -22.537,
+            6.124
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -3.83,
+          "interval_ms": [
+            -15.413,
+            3.441
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 13.132,
+          "interval_ms": [
+            -19.524,
+            191.601
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 2.014,
+          "interval_ms": [
+            -0.061,
+            4.251
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -3.77,
+          "interval_ms": [
+            -19.664,
+            1.427
+          ],
+          "wins": 5
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 4.319,
+          "interval_ms": [
+            -61.875,
+            164.675
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.247,
+          "interval_ms": [
+            -0.204,
+            4.459
+          ],
+          "wins": 2
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.059,
+          "interval_ms": [
+            -2.467,
+            -0.324
+          ],
+          "wins": 6
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.46,
+          "interval_ms": [
+            -0.966,
+            0.512
+          ],
+          "wins": 3
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.192,
+          "interval_ms": [
+            -1.443,
+            0.643
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -9.155,
+          "interval_ms": [
+            -176.468,
+            81.81
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.5,
+          "interval_ms": [
+            -1.976,
+            -1.326
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.452,
+          "interval_ms": [
+            -1.894,
+            -1.338
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 1.848,
+          "interval_ms": [
+            -120.993,
+            305.597
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 1.018,
+          "interval_ms": [
+            -23.521,
+            9.291
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -10.443,
+          "interval_ms": [
+            -175.986,
+            67.52
+          ],
+          "wins": 4
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -0.969,
+          "interval_ms": [
+            -2.895,
+            -0.578
+          ],
+          "wins": 6
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -53.912,
+          "interval_ms": [
+            -136.368,
+            442.524
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-both": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 52.7645,
+        "copy_total_ms": 9.4612,
+        "first_copy_ms": 5.2364,
+        "first_stage_ms": 7.0324,
+        "first_stream": 1,
+        "first_workers": 8,
+        "front_end_ms": 322.5292,
+        "later_copy_ms": 3.5787,
+        "later_stage_ms": 3.7498,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1246.1114,
+        "parse_ms": 51.0044,
+        "pure_check_ms": 269.2613,
+        "stage_total_ms": 11.6429,
+        "wall_ms": 1659.4323
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.639,
+          "interval_ms": [
+            -35.261,
+            6.879
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -3.593,
+          "interval_ms": [
+            -22.493,
+            11.144
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 7.765,
+          "interval_ms": [
+            -73.446,
+            29.049
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 4.792,
+          "interval_ms": [
+            1.009,
+            5.203
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -8.714,
+          "interval_ms": [
+            -24.551,
+            -0.714
+          ],
+          "wins": 6
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -46.683,
+          "interval_ms": [
+            -107.775,
+            3.532
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -1.608,
+          "interval_ms": [
+            -6.875,
+            1.504
+          ],
+          "wins": 4
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.532,
+          "interval_ms": [
+            -2.276,
+            -0.127
+          ],
+          "wins": 6
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.169,
+          "interval_ms": [
+            -0.834,
+            1.463
+          ],
+          "wins": 3
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -0.03,
+          "interval_ms": [
+            -1.816,
+            1.158
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -16.234,
+          "interval_ms": [
+            -165.702,
+            14.814
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.443,
+          "interval_ms": [
+            -2.68,
+            -1.267
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.443,
+          "interval_ms": [
+            -2.7,
+            -1.254
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -33.606,
+          "interval_ms": [
+            -207.571,
+            37.137
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.388,
+          "interval_ms": [
+            -18.669,
+            4.125
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -15.33,
+          "interval_ms": [
+            -167.169,
+            2.824
+          ],
+          "wins": 5
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.913,
+          "interval_ms": [
+            -3.259,
+            -0.096
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -124.301,
+          "interval_ms": [
+            -235.745,
+            48.058
+          ],
+          "wins": 4
+        }
+      }
+    }
+  },
+  "snapshot-copy-images": {
+    "ordinary": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 57.2598,
+        "front_end_ms": 392.4679,
+        "lifetime_ms": 1376.3023,
+        "parse_ms": 61.1933,
+        "pure_check_ms": 322.019,
+        "wall_ms": 1925.1068
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.404,
+          "interval_ms": [
+            -134.624,
+            45.919
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 6.339,
+          "interval_ms": [
+            -13.065,
+            132.207
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 39.658,
+          "interval_ms": [
+            -704.977,
+            547.811
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 8.373,
+          "interval_ms": [
+            -2.546,
+            24.242
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 8.415,
+          "interval_ms": [
+            -18.811,
+            91.181
+          ],
+          "wins": 3
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 26.212,
+          "interval_ms": [
+            -761.308,
+            680.407
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.913,
+          "interval_ms": [
+            -33.477,
+            27.961
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 36.902,
+          "interval_ms": [
+            -4.611,
+            78.751
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 63.07,
+          "interval_ms": [
+            -43.416,
+            558.137
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.899,
+          "interval_ms": [
+            -20.07,
+            9.545
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 27.358,
+          "interval_ms": [
+            2.272,
+            53.927
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 89.359,
+          "interval_ms": [
+            -51.403,
+            679.856
+          ],
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 68.3419,
+        "copy_total_ms": 10.3788,
+        "first_copy_ms": 5.7673,
+        "first_stage_ms": 7.9971,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 352.2222,
+        "later_copy_ms": 4.9041,
+        "later_stage_ms": 5.0653,
+        "later_stream": 0,
+        "later_workers": 8,
+        "lifetime_ms": 1433.526,
+        "parse_ms": 52.1861,
+        "pure_check_ms": 298.7172,
+        "stage_total_ms": 12.7518,
+        "wall_ms": 2019.6353
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.404,
+          "interval_ms": [
+            -45.919,
+            134.624
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -6.339,
+          "interval_ms": [
+            -132.207,
+            13.065
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -39.658,
+          "interval_ms": [
+            -547.811,
+            704.977
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -8.373,
+          "interval_ms": [
+            -24.242,
+            2.546
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -8.415,
+          "interval_ms": [
+            -91.181,
+            18.811
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -26.212,
+          "interval_ms": [
+            -680.407,
+            761.308
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 1.32,
+          "interval_ms": [
+            -17.959,
+            67.697
+          ],
+          "wins": 2
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 4.607,
+          "interval_ms": [
+            3.586,
+            9.399
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 3.608,
+          "interval_ms": [
+            2.309,
+            8.901
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 4.878,
+          "interval_ms": [
+            1.844,
+            10.3
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -1.656,
+          "interval_ms": [
+            -60.85,
+            47.34
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 1.337,
+          "interval_ms": [
+            0.999,
+            1.409
+          ],
+          "wins": 0
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 1.319,
+          "interval_ms": [
+            0.996,
+            1.434
+          ],
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -41.231,
+          "interval_ms": [
+            -224.641,
+            1235.018
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 1.172,
+          "interval_ms": [
+            -40.238,
+            3.445
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -4.268,
+          "interval_ms": [
+            -20.612,
+            46.169
+          ],
+          "wins": 4
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 5.874,
+          "interval_ms": [
+            3.174,
+            10.821
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -48.054,
+          "interval_ms": [
+            -261.349,
+            1599.11
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 67.7134,
+        "front_end_ms": 407.3598,
+        "lifetime_ms": 1517.5836,
+        "parse_ms": 56.6011,
+        "pure_check_ms": 353.3346,
+        "wall_ms": 2057.529
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.689,
+          "interval_ms": [
+            -46.138,
+            37.958
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -3.01,
+          "interval_ms": [
+            -86.746,
+            64.462
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 0.873,
+          "interval_ms": [
+            -775.59,
+            940.034
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -1.641,
+          "interval_ms": [
+            -31.544,
+            5.322
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -1.369,
+          "interval_ms": [
+            -55.203,
+            61.133
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -2.816,
+          "interval_ms": [
+            -939.397,
+            1144.298
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.219,
+          "interval_ms": [
+            -0.628,
+            4.595
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -6.339,
+          "interval_ms": [
+            -56.244,
+            123.163
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 23.124,
+          "interval_ms": [
+            -225.986,
+            84.058
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 3.246,
+          "interval_ms": [
+            -18.534,
+            29.906
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 0.962,
+          "interval_ms": [
+            -37.71,
+            93.257
+          ],
+          "wins": 3
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 23.396,
+          "interval_ms": [
+            -34.883,
+            37.894
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 5.914,
+          "interval_ms": [
+            -18.177,
+            34.092
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -6.601,
+          "interval_ms": [
+            -117.094,
+            123.876
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 152.135,
+          "interval_ms": [
+            -217.453,
+            501.457
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -1.562,
+          "interval_ms": [
+            -45.173,
+            8.816
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -3.306,
+          "interval_ms": [
+            -58.322,
+            115.06
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 138.244,
+          "interval_ms": [
+            -259.541,
+            669.918
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-image": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 72.4808,
+        "bytes_needed": 166023168,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 8.9931,
+        "first_copy_ms": 3.1809,
+        "first_stage_ms": 4.5248,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 388.8164,
+        "later_copy_ms": 5.8122,
+        "later_stage_ms": 6.0046,
+        "later_stream": 0,
+        "later_workers": 8,
+        "lifetime_ms": 1452.9287,
+        "parse_ms": 67.192,
+        "pure_check_ms": 325.4867,
+        "reservation": 1,
+        "reservation_ms": 0.0235,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 14.8999,
+        "stage_total_ms": 10.4125,
+        "wall_ms": 1880.2881
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 16.847,
+          "interval_ms": [
+            -38.876,
+            71.237
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 41.239,
+          "interval_ms": [
+            8.291,
+            361.324
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 50.469,
+          "interval_ms": [
+            -559.185,
+            845.123
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 8.771,
+          "interval_ms": [
+            3.369,
+            54.088
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 26.84,
+          "interval_ms": [
+            -0.48,
+            294.171
+          ],
+          "wins": 2
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 90.99,
+          "interval_ms": [
+            -697.327,
+            997.987
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 7.043,
+          "interval_ms": [
+            -117.777,
+            71.64
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.363,
+          "interval_ms": [
+            -3.725,
+            -0.621
+          ],
+          "wins": 6
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -3.163,
+          "interval_ms": [
+            -3.561,
+            -1.451
+          ],
+          "wins": 7
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -2.152,
+          "interval_ms": [
+            -4.413,
+            -1.528
+          ],
+          "wins": 6
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 30.801,
+          "interval_ms": [
+            9.331,
+            504.259
+          ],
+          "wins": 1
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.912,
+          "interval_ms": [
+            -0.163,
+            2.153
+          ],
+          "wins": 2
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.939,
+          "interval_ms": [
+            -0.124,
+            2.205
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 48.283,
+          "interval_ms": [
+            -1212.856,
+            884.781
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 11.742,
+          "interval_ms": [
+            0.288,
+            87.322
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 16.321,
+          "interval_ms": [
+            7.935,
+            416.938
+          ],
+          "wins": 1
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -2.066,
+          "interval_ms": [
+            -4.492,
+            0.676
+          ],
+          "wins": 5
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 183.034,
+          "interval_ms": [
+            -1482.588,
+            1024.199
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -4.185,
+          "interval_ms": [
+            -10.915,
+            47.708
+          ],
+          "wins": 4
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 3.255,
+          "interval_ms": [
+            1.868,
+            6.207
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.694,
+          "interval_ms": [
+            0.219,
+            2.265
+          ],
+          "wins": 1
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.664,
+          "interval_ms": [
+            0.403,
+            1.982
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 75.308,
+          "interval_ms": [
+            7.675,
+            304.871
+          ],
+          "wins": 0
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 2.287,
+          "interval_ms": [
+            1.481,
+            3.04
+          ],
+          "wins": 0
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 2.268,
+          "interval_ms": [
+            1.52,
+            3.069
+          ],
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 22.162,
+          "interval_ms": [
+            -1.048,
+            909.849
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 12.914,
+          "interval_ms": [
+            2.899,
+            23.718
+          ],
+          "wins": 0
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 63.823,
+          "interval_ms": [
+            4.776,
+            284.835
+          ],
+          "wins": 0
+        },
+        "reservation_ms": {
+          "pairs": 7,
+          "median_ms": 0.001,
+          "interval_ms": [
+            -0.003,
+            0.004
+          ],
+          "wins": 2
+        },
+        "reserve_prepare_ms": {
+          "pairs": 7,
+          "median_ms": 2.164,
+          "interval_ms": [
+            0.28,
+            6.993
+          ],
+          "wins": 1
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 3.434,
+          "interval_ms": [
+            1.86,
+            5.731
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 94.274,
+          "interval_ms": [
+            -17.471,
+            1190.684
+          ],
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-later": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 79.4923,
+        "copy_total_ms": 9.9998,
+        "first_copy_ms": 6.1361,
+        "first_stage_ms": 8.3001,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 396.2897,
+        "later_copy_ms": 3.8637,
+        "later_stage_ms": 4.0664,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1425.7811,
+        "parse_ms": 60.7587,
+        "pure_check_ms": 329.7813,
+        "stage_total_ms": 12.3664,
+        "wall_ms": 1953.0061
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 7.732,
+          "interval_ms": [
+            -20.383,
+            40.873
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 14.721,
+          "interval_ms": [
+            -52.955,
+            253.902
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 1.945,
+          "interval_ms": [
+            -696.675,
+            144.146
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.243,
+          "interval_ms": [
+            -22.094,
+            34.151
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 9.417,
+          "interval_ms": [
+            -30.861,
+            219.75
+          ],
+          "wins": 3
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 77.16,
+          "interval_ms": [
+            -778.59,
+            164.223
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 5.5,
+          "interval_ms": [
+            -93.751,
+            27.519
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -0.453,
+          "interval_ms": [
+            -3.031,
+            0.505
+          ],
+          "wins": 4
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.786,
+          "interval_ms": [
+            -1.347,
+            1.681
+          ],
+          "wins": 3
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.808,
+          "interval_ms": [
+            -1.054,
+            1.894
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 27.452,
+          "interval_ms": [
+            -14.238,
+            396.837
+          ],
+          "wins": 2
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.176,
+          "interval_ms": [
+            -1.684,
+            -0.409
+          ],
+          "wins": 6
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.201,
+          "interval_ms": [
+            -1.681,
+            -0.337
+          ],
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 44.322,
+          "interval_ms": [
+            -1156.137,
+            400.709
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 3.229,
+          "interval_ms": [
+            -2.303,
+            54.32
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 25.304,
+          "interval_ms": [
+            -11.935,
+            342.517
+          ],
+          "wins": 2
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -0.149,
+          "interval_ms": [
+            -2.735,
+            0.693
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 73.811,
+          "interval_ms": [
+            -1526.127,
+            828.303
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 6.352,
+          "interval_ms": [
+            -13.428,
+            7.578
+          ],
+          "wins": 2
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 3.758,
+          "interval_ms": [
+            3.311,
+            8.947
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 3.286,
+          "interval_ms": [
+            3.078,
+            8.857
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 4.049,
+          "interval_ms": [
+            3.633,
+            10.489
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 25.795,
+          "interval_ms": [
+            10.11,
+            335.987
+          ],
+          "wins": 1
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.233,
+          "interval_ms": [
+            0.052,
+            0.666
+          ],
+          "wins": 1
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.234,
+          "interval_ms": [
+            -0.012,
+            0.672
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 3.091,
+          "interval_ms": [
+            -138.538,
+            78.881
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 4.76,
+          "interval_ms": [
+            -1.579,
+            14.082
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 21.036,
+          "interval_ms": [
+            11.689,
+            321.905
+          ],
+          "wins": 1
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 4.037,
+          "interval_ms": [
+            3.617,
+            10.672
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 72.983,
+          "interval_ms": [
+            -98.734,
+            237.254
+          ],
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-later-image": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 60.6688,
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.6084,
+        "first_copy_ms": 2.9814,
+        "first_stage_ms": 4.2337,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 445.7099,
+        "later_copy_ms": 3.6555,
+        "later_stage_ms": 3.8141,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1736.6214,
+        "parse_ms": 82.3327,
+        "pure_check_ms": 363.3773,
+        "reservation": 1,
+        "reservation_ms": 0.0255,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 15.3289,
+        "stage_total_ms": 7.9979,
+        "wall_ms": 2362.3551
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 1.891,
+          "interval_ms": [
+            -35.443,
+            24.1
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 20.097,
+          "interval_ms": [
+            -59.33,
+            187.025
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 22.853,
+          "interval_ms": [
+            -198.591,
+            469.977
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 7.76,
+          "interval_ms": [
+            -8.642,
+            13.31
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 12.337,
+          "interval_ms": [
+            -50.688,
+            173.715
+          ],
+          "wins": 3
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 50.202,
+          "interval_ms": [
+            -337.687,
+            689.458
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -4.461,
+          "interval_ms": [
+            -69.621,
+            10.476
+          ],
+          "wins": 4
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -3.005,
+          "interval_ms": [
+            -10.208,
+            2.534
+          ],
+          "wins": 5
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.761,
+          "interval_ms": [
+            -8.61,
+            0.762
+          ],
+          "wins": 5
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -2.486,
+          "interval_ms": [
+            -9.762,
+            0.556
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 26.437,
+          "interval_ms": [
+            -21.045,
+            267.432
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.245,
+          "interval_ms": [
+            -1.598,
+            1.472
+          ],
+          "wins": 5
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.251,
+          "interval_ms": [
+            -1.623,
+            1.589
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 20.667,
+          "interval_ms": [
+            -1290.833,
+            599.989
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 9.774,
+          "interval_ms": [
+            -1.245,
+            52.014
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 20.752,
+          "interval_ms": [
+            -27.668,
+            229.88
+          ],
+          "wins": 3
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -3.737,
+          "interval_ms": [
+            -11.386,
+            3.585
+          ],
+          "wins": 5
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 46.853,
+          "interval_ms": [
+            -1601.681,
+            1117.2
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -3.855,
+          "interval_ms": [
+            -7.483,
+            -1.924
+          ],
+          "wins": 6
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 0.87,
+          "interval_ms": [
+            -0.128,
+            6.119
+          ],
+          "wins": 2
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.74,
+          "interval_ms": [
+            0.291,
+            2.16
+          ],
+          "wins": 1
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.854,
+          "interval_ms": [
+            0.538,
+            2.4
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 12.07,
+          "interval_ms": [
+            -36.312,
+            265.776
+          ],
+          "wins": 2
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.13,
+          "interval_ms": [
+            -0.101,
+            2.471
+          ],
+          "wins": 3
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.077,
+          "interval_ms": [
+            -0.113,
+            2.585
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -20.564,
+          "interval_ms": [
+            -135.521,
+            610.493
+          ],
+          "wins": 5
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.877,
+          "interval_ms": [
+            -23.064,
+            40.164
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 9.87,
+          "interval_ms": [
+            -13.248,
+            225.612
+          ],
+          "wins": 2
+        },
+        "reservation_ms": {
+          "pairs": 7,
+          "median_ms": 0.001,
+          "interval_ms": [
+            -0.003,
+            0.014
+          ],
+          "wins": 3
+        },
+        "reserve_prepare_ms": {
+          "pairs": 7,
+          "median_ms": 2.412,
+          "interval_ms": [
+            -1.099,
+            4.373
+          ],
+          "wins": 2
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 0.844,
+          "interval_ms": [
+            -0.087,
+            6.48
+          ],
+          "wins": 2
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -2.571,
+          "interval_ms": [
+            -248.329,
+            855.851
+          ],
+          "wins": 5
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-image": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 60.2039,
+        "bytes_needed": 157659136,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.1334,
+        "first_copy_ms": 2.563,
+        "first_stage_ms": 3.6957,
+        "first_stream": 1,
+        "first_workers": 8,
+        "front_end_ms": 333.0547,
+        "later_copy_ms": 3.5522,
+        "later_stage_ms": 3.7409,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1346.9003,
+        "parse_ms": 55.5238,
+        "pure_check_ms": 277.3478,
+        "reservation": 1,
+        "reservation_ms": 0.0216,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 13.082,
+        "stage_total_ms": 7.6158,
+        "wall_ms": 1778.3548
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.913,
+          "interval_ms": [
+            -27.961,
+            33.477
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -36.902,
+          "interval_ms": [
+            -78.751,
+            4.611
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -63.07,
+          "interval_ms": [
+            -558.137,
+            43.416
+          ],
+          "wins": 5
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -0.899,
+          "interval_ms": [
+            -9.545,
+            20.07
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -27.358,
+          "interval_ms": [
+            -53.927,
+            -2.272
+          ],
+          "wins": 6
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -89.359,
+          "interval_ms": [
+            -679.856,
+            51.403
+          ],
+          "wins": 5
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -1.32,
+          "interval_ms": [
+            -67.697,
+            17.959
+          ],
+          "wins": 5
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -4.607,
+          "interval_ms": [
+            -9.399,
+            -3.586
+          ],
+          "wins": 7
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -3.608,
+          "interval_ms": [
+            -8.901,
+            -2.309
+          ],
+          "wins": 7
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -4.878,
+          "interval_ms": [
+            -10.3,
+            -1.844
+          ],
+          "wins": 7
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 1.656,
+          "interval_ms": [
+            -47.34,
+            60.85
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.337,
+          "interval_ms": [
+            -1.409,
+            -0.999
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.319,
+          "interval_ms": [
+            -1.434,
+            -0.996
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 41.231,
+          "interval_ms": [
+            -1235.018,
+            224.641
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -1.172,
+          "interval_ms": [
+            -3.445,
+            40.238
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 4.268,
+          "interval_ms": [
+            -46.169,
+            20.612
+          ],
+          "wins": 3
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -5.874,
+          "interval_ms": [
+            -10.821,
+            -3.174
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 48.054,
+          "interval_ms": [
+            -1599.11,
+            261.349
+          ],
+          "wins": 3
+        }
+      }
+    }
+  },
+  "snapshot-copy-sparse": {
+    "ordinary": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 50.22,
+        "front_end_ms": 326.1299,
+        "lifetime_ms": 1252.9881,
+        "parse_ms": 47.2318,
+        "pure_check_ms": 281.1086,
+        "wall_ms": 1668.869
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.777,
+          "interval_ms": [
+            -14.376,
+            3.637
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 6.441,
+          "interval_ms": [
+            -6.362,
+            19.14
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 4.595,
+          "interval_ms": [
+            -6.74,
+            11.347
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.268,
+          "interval_ms": [
+            -3.055,
+            2.398
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 4.043,
+          "interval_ms": [
+            -4.094,
+            18.677
+          ],
+          "wins": 3
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 3.543,
+          "interval_ms": [
+            -5.962,
+            33.04
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -3.842,
+          "interval_ms": [
+            -10.033,
+            -0.571
+          ],
+          "wins": 6
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 9.607,
+          "interval_ms": [
+            -0.693,
+            11.215
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -8.351,
+          "interval_ms": [
+            -17.613,
+            128.143
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -5.008,
+          "interval_ms": [
+            -7.497,
+            -1.503
+          ],
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 16.224,
+          "interval_ms": [
+            0.902,
+            22.572
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -3.687,
+          "interval_ms": [
+            -29.638,
+            126.409
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 53.3101,
+        "copy_total_ms": 9.9236,
+        "first_copy_ms": 4.7019,
+        "first_stage_ms": 6.6384,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 321.4857,
+        "later_copy_ms": 4.9811,
+        "later_stage_ms": 5.1518,
+        "later_stream": 0,
+        "later_workers": 8,
+        "lifetime_ms": 1255.2127,
+        "parse_ms": 48.0766,
+        "pure_check_ms": 274.9746,
+        "stage_total_ms": 12.0814,
+        "wall_ms": 1658.6775
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.777,
+          "interval_ms": [
+            -3.637,
+            14.376
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -6.441,
+          "interval_ms": [
+            -19.14,
+            6.362
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -4.595,
+          "interval_ms": [
+            -11.347,
+            6.74
+          ],
+          "wins": 5
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 2.268,
+          "interval_ms": [
+            -2.398,
+            3.055
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -4.043,
+          "interval_ms": [
+            -18.677,
+            4.094
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -3.543,
+          "interval_ms": [
+            -33.04,
+            5.962
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.206,
+          "interval_ms": [
+            -4.115,
+            4.343
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 3.77,
+          "interval_ms": [
+            3.554,
+            4.863
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 2.335,
+          "interval_ms": [
+            2.073,
+            3.129
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 3.134,
+          "interval_ms": [
+            2.798,
+            4.139
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -0.926,
+          "interval_ms": [
+            -7.134,
+            13.47
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 1.324,
+          "interval_ms": [
+            1.282,
+            1.426
+          ],
+          "wins": 0
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 1.313,
+          "interval_ms": [
+            1.284,
+            1.446
+          ],
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 19.202,
+          "interval_ms": [
+            -19.148,
+            91.57
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -4.442,
+          "interval_ms": [
+            -5.47,
+            -3.193
+          ],
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 4.996,
+          "interval_ms": [
+            -3.072,
+            17.912
+          ],
+          "wins": 2
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 4.558,
+          "interval_ms": [
+            4.412,
+            5.467
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 18.708,
+          "interval_ms": [
+            -36.727,
+            132.371
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 55.5678,
+        "front_end_ms": 322.644,
+        "lifetime_ms": 1249.1019,
+        "parse_ms": 47.0432,
+        "pure_check_ms": 277.9891,
+        "wall_ms": 1662.1185
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 3.402,
+          "interval_ms": [
+            -0.044,
+            9.182
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -1.246,
+          "interval_ms": [
+            -16.766,
+            14.039
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 2.002,
+          "interval_ms": [
+            -137.034,
+            89.881
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.334,
+          "interval_ms": [
+            -4.053,
+            1.751
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -3.584,
+          "interval_ms": [
+            -17.1,
+            7.108
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 1.88,
+          "interval_ms": [
+            -124.716,
+            119.35
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 2.215,
+          "interval_ms": [
+            -10.439,
+            7.741
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -4.624,
+          "interval_ms": [
+            -10.668,
+            5.195
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -19.302,
+          "interval_ms": [
+            -81.827,
+            13.349
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -1.304,
+          "interval_ms": [
+            -2.389,
+            4.682
+          ],
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -2.235,
+          "interval_ms": [
+            -17.986,
+            5.34
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -23.04,
+          "interval_ms": [
+            -117.629,
+            5.423
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.102,
+          "interval_ms": [
+            -5.55,
+            6.386
+          ],
+          "wins": 4
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 2.961,
+          "interval_ms": [
+            -5.55,
+            18.2
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -8.891,
+          "interval_ms": [
+            -42.396,
+            72.268
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -5.03,
+          "interval_ms": [
+            -5.746,
+            -4.046
+          ],
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 8.01,
+          "interval_ms": [
+            -0.876,
+            18.988
+          ],
+          "wins": 2
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 1.693,
+          "interval_ms": [
+            -48.614,
+            89.712
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-later": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 55.576,
+        "copy_total_ms": 8.7393,
+        "first_copy_ms": 5.1445,
+        "first_stage_ms": 7.1169,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 327.9977,
+        "later_copy_ms": 3.598,
+        "later_stage_ms": 3.8104,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1285.0114,
+        "parse_ms": 50.0966,
+        "pure_check_ms": 277.9335,
+        "stage_total_ms": 10.9123,
+        "wall_ms": 1705.4676
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 2.049,
+          "interval_ms": [
+            -2.19,
+            5.987
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 0.088,
+          "interval_ms": [
+            -9.584,
+            8.547
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 4.354,
+          "interval_ms": [
+            -117.727,
+            56.167
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 3.669,
+          "interval_ms": [
+            -1.734,
+            5.106
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -3.582,
+          "interval_ms": [
+            -7.85,
+            4.445
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -3.011,
+          "interval_ms": [
+            -119.421,
+            69.834
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.032,
+          "interval_ms": [
+            -12.023,
+            5.211
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.17,
+          "interval_ms": [
+            -2.287,
+            -0.699
+          ],
+          "wins": 7
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.122,
+          "interval_ms": [
+            -0.096,
+            0.652
+          ],
+          "wins": 2
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.392,
+          "interval_ms": [
+            -0.032,
+            0.642
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 4.684,
+          "interval_ms": [
+            -15.668,
+            10.176
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.292,
+          "interval_ms": [
+            -1.926,
+            -1.08
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.306,
+          "interval_ms": [
+            -1.978,
+            -1.083
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -21.645,
+          "interval_ms": [
+            -44.514,
+            29.799
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.13,
+          "interval_ms": [
+            -1.271,
+            4.083
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 0.601,
+          "interval_ms": [
+            -15.798,
+            10.791
+          ],
+          "wins": 3
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.073,
+          "interval_ms": [
+            -2.236,
+            -0.691
+          ],
+          "wins": 6
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -2.774,
+          "interval_ms": [
+            -99.103,
+            46.79
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.621,
+          "interval_ms": [
+            -6.109,
+            1.732
+          ],
+          "wins": 5
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 2.855,
+          "interval_ms": [
+            2.447,
+            3.533
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 2.785,
+          "interval_ms": [
+            2.457,
+            3.262
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 3.671,
+          "interval_ms": [
+            3.288,
+            4.531
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 7.61,
+          "interval_ms": [
+            -4.472,
+            18.154
+          ],
+          "wins": 2
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -0.009,
+          "interval_ms": [
+            -0.149,
+            0.265
+          ],
+          "wins": 4
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -0.022,
+          "interval_ms": [
+            -0.057,
+            0.23
+          ],
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 10.567,
+          "interval_ms": [
+            -2.443,
+            16.802
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.9,
+          "interval_ms": [
+            -12.22,
+            -0.359
+          ],
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 7.756,
+          "interval_ms": [
+            -2.68,
+            18.513
+          ],
+          "wins": 2
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 3.725,
+          "interval_ms": [
+            3.231,
+            4.695
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 15.934,
+          "interval_ms": [
+            -6.698,
+            27.276
+          ],
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-image": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 55.5613,
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 6.154,
+        "first_copy_ms": 2.3582,
+        "first_stage_ms": 3.5046,
+        "first_stream": 1,
+        "first_workers": 8,
+        "front_end_ms": 319.6834,
+        "later_copy_ms": 3.6725,
+        "later_stage_ms": 3.8321,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1268.2097,
+        "parse_ms": 52.5187,
+        "pure_check_ms": 265.7837,
+        "reservation": 1,
+        "reservation_ms": 0.0205,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 13.0711,
+        "stage_total_ms": 7.5235,
+        "wall_ms": 1684.2513
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 3.842,
+          "interval_ms": [
+            0.571,
+            10.033
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -9.607,
+          "interval_ms": [
+            -11.215,
+            0.693
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 8.351,
+          "interval_ms": [
+            -128.143,
+            17.613
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 5.008,
+          "interval_ms": [
+            1.503,
+            7.497
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -16.224,
+          "interval_ms": [
+            -22.572,
+            -0.902
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 3.687,
+          "interval_ms": [
+            -126.409,
+            29.638
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.206,
+          "interval_ms": [
+            -4.343,
+            4.115
+          ],
+          "wins": 4
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -3.77,
+          "interval_ms": [
+            -4.863,
+            -3.554
+          ],
+          "wins": 7
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -2.335,
+          "interval_ms": [
+            -3.129,
+            -2.073
+          ],
+          "wins": 7
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -3.134,
+          "interval_ms": [
+            -4.139,
+            -2.798
+          ],
+          "wins": 7
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 0.926,
+          "interval_ms": [
+            -13.47,
+            7.134
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.324,
+          "interval_ms": [
+            -1.426,
+            -1.282
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.313,
+          "interval_ms": [
+            -1.446,
+            -1.284
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -19.202,
+          "interval_ms": [
+            -91.57,
+            19.148
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 4.442,
+          "interval_ms": [
+            3.193,
+            5.47
+          ],
+          "wins": 0
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -4.996,
+          "interval_ms": [
+            -17.912,
+            3.072
+          ],
+          "wins": 5
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -4.558,
+          "interval_ms": [
+            -5.467,
+            -4.412
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -18.708,
+          "interval_ms": [
+            -132.371,
+            36.727
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-sparse-image": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 53.3311,
+        "bytes_needed": 158707712,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 7.1606,
+        "first_copy_ms": 3.6636,
+        "first_stage_ms": 6.4013,
+        "first_stream": 1,
+        "first_workers": 8,
+        "front_end_ms": 320.2655,
+        "hint_accepted": 1,
+        "hint_pages": 11774,
+        "hint_ranges": 352,
+        "later_copy_ms": 3.4531,
+        "later_stage_ms": 3.6129,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1260.9813,
+        "parse_ms": 49.7237,
+        "pure_check_ms": 271.4019,
+        "reservation": 1,
+        "reservation_ms": 0.0209,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 20.6386,
+        "stage_total_ms": 10.2001,
+        "wall_ms": 1676.726
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.194,
+          "interval_ms": [
+            -2.315,
+            6.455
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -8.084,
+          "interval_ms": [
+            -13.399,
+            5.142
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 1.173,
+          "interval_ms": [
+            -96.814,
+            33.451
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 3.059,
+          "interval_ms": [
+            0.138,
+            4.621
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -13.168,
+          "interval_ms": [
+            -16.458,
+            0.521
+          ],
+          "wins": 5
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 4.935,
+          "interval_ms": [
+            -92.275,
+            34.119
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 1.322,
+          "interval_ms": [
+            -15.331,
+            2.617
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -2.883,
+          "interval_ms": [
+            -3.743,
+            -2.712
+          ],
+          "wins": 7
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.828,
+          "interval_ms": [
+            -2.302,
+            -0.832
+          ],
+          "wins": 7
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.282,
+          "interval_ms": [
+            -1.442,
+            0.103
+          ],
+          "wins": 5
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -1.257,
+          "interval_ms": [
+            -11.947,
+            13.586
+          ],
+          "wins": 5
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.618,
+          "interval_ms": [
+            -1.845,
+            -0.885
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.593,
+          "interval_ms": [
+            -1.851,
+            -0.87
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -20.106,
+          "interval_ms": [
+            -75.732,
+            30.109
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 2.028,
+          "interval_ms": [
+            0.336,
+            2.536
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -3.573,
+          "interval_ms": [
+            -16.965,
+            11.999
+          ],
+          "wins": 5
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -2.152,
+          "interval_ms": [
+            -2.808,
+            -1.903
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -28.166,
+          "interval_ms": [
+            -100.309,
+            47.88
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -4.319,
+          "interval_ms": [
+            -7.964,
+            2.541
+          ],
+          "wins": 4
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 0.887,
+          "interval_ms": [
+            0.841,
+            1.655
+          ],
+          "wins": 1
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 1.196,
+          "interval_ms": [
+            0.403,
+            1.405
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 2.827,
+          "interval_ms": [
+            1.866,
+            2.957
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 0.582,
+          "interval_ms": [
+            -6.533,
+            5.568
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -0.285,
+          "interval_ms": [
+            -0.419,
+            0.439
+          ],
+          "wins": 5
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -0.274,
+          "interval_ms": [
+            -0.405,
+            0.439
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 10.96,
+          "interval_ms": [
+            -34.966,
+            31.328
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.414,
+          "interval_ms": [
+            -7.133,
+            -1.365
+          ],
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 3.937,
+          "interval_ms": [
+            -0.234,
+            8.928
+          ],
+          "wins": 2
+        },
+        "reservation_ms": {
+          "pairs": 7,
+          "median_ms": -0.002,
+          "interval_ms": [
+            -0.005,
+            0.004
+          ],
+          "wins": 4
+        },
+        "reserve_prepare_ms": {
+          "pairs": 7,
+          "median_ms": 7.51,
+          "interval_ms": [
+            6.795,
+            9.368
+          ],
+          "wins": 0
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 2.627,
+          "interval_ms": [
+            2.304,
+            3.549
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 4.481,
+          "interval_ms": [
+            -66.242,
+            34.134
+          ],
+          "wins": 3
+        }
+      }
+    }
+  },
+  "snapshot-copy-cold": {
+    "ordinary": {
+      "rounds": 13,
+      "medians": {
+        "wall_ms": 2902.3613
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": -38.234,
+          "interval_ms": [
+            -253.333,
+            288.008
+          ],
+          "wins": 8
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": -137.723,
+          "interval_ms": [
+            -605.33,
+            -16.74
+          ],
+          "wins": 10
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 13,
+      "medians": {
+        "copy_total_ms": 17.5439,
+        "first_copy_ms": 12.2604,
+        "first_stage_ms": 15.5071,
+        "first_stream": 0,
+        "first_workers": 8,
+        "later_copy_ms": 6.3796,
+        "later_stage_ms": 6.5484,
+        "later_stream": 0,
+        "later_workers": 8,
+        "stage_total_ms": 20.9727,
+        "wall_ms": 2591.2982
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": 38.234,
+          "interval_ms": [
+            -288.008,
+            253.333
+          ],
+          "wins": 5
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "copy_total_ms": {
+          "pairs": 13,
+          "median_ms": 7.026,
+          "interval_ms": [
+            3.537,
+            15.106
+          ],
+          "wins": 1
+        },
+        "first_copy_ms": {
+          "pairs": 13,
+          "median_ms": 8.02,
+          "interval_ms": [
+            2.124,
+            15.428
+          ],
+          "wins": 1
+        },
+        "first_stage_ms": {
+          "pairs": 13,
+          "median_ms": 9.971,
+          "interval_ms": [
+            2.889,
+            16.021
+          ],
+          "wins": 1
+        },
+        "later_copy_ms": {
+          "pairs": 13,
+          "median_ms": 1.184,
+          "interval_ms": [
+            0.732,
+            3.505
+          ],
+          "wins": 3
+        },
+        "later_stage_ms": {
+          "pairs": 13,
+          "median_ms": 1.174,
+          "interval_ms": [
+            0.732,
+            3.466
+          ],
+          "wins": 3
+        },
+        "stage_total_ms": {
+          "pairs": 13,
+          "median_ms": 8.992,
+          "interval_ms": [
+            4.244,
+            15.632
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": -55.125,
+          "interval_ms": [
+            -134.892,
+            59.074
+          ],
+          "wins": 9
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 13,
+      "medians": {
+        "wall_ms": 3460.2587
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": 30.43,
+          "interval_ms": [
+            -69.618,
+            232.468
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": -40.332,
+          "interval_ms": [
+            -282.855,
+            88.673
+          ],
+          "wins": 7
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": -13.579,
+          "interval_ms": [
+            -434.065,
+            33.548
+          ],
+          "wins": 8
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-image": {
+      "rounds": 13,
+      "medians": {
+        "bytes_needed": 166031360,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 8.6724,
+        "first_copy_ms": 3.9475,
+        "first_stage_ms": 5.3102,
+        "first_stream": 1,
+        "first_workers": 8,
+        "later_copy_ms": 4.7134,
+        "later_stage_ms": 4.924,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0229,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 19.7962,
+        "stage_total_ms": 10.2696,
+        "wall_ms": 3512.7593
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": 137.723,
+          "interval_ms": [
+            16.74,
+            605.33
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "copy_total_ms": {
+          "pairs": 13,
+          "median_ms": -7.026,
+          "interval_ms": [
+            -15.106,
+            -3.537
+          ],
+          "wins": 12
+        },
+        "first_copy_ms": {
+          "pairs": 13,
+          "median_ms": -8.02,
+          "interval_ms": [
+            -15.428,
+            -2.124
+          ],
+          "wins": 12
+        },
+        "first_stage_ms": {
+          "pairs": 13,
+          "median_ms": -9.971,
+          "interval_ms": [
+            -16.021,
+            -2.889
+          ],
+          "wins": 12
+        },
+        "later_copy_ms": {
+          "pairs": 13,
+          "median_ms": -1.184,
+          "interval_ms": [
+            -3.505,
+            -0.732
+          ],
+          "wins": 10
+        },
+        "later_stage_ms": {
+          "pairs": 13,
+          "median_ms": -1.174,
+          "interval_ms": [
+            -3.466,
+            -0.732
+          ],
+          "wins": 10
+        },
+        "stage_total_ms": {
+          "pairs": 13,
+          "median_ms": -8.992,
+          "interval_ms": [
+            -15.632,
+            -4.244
+          ],
+          "wins": 12
+        },
+        "wall_ms": {
+          "pairs": 13,
+          "median_ms": 55.125,
+          "interval_ms": [
+            -59.074,
+            134.892
+          ],
+          "wins": 4
+        }
+      }
+    }
+  },
+  "snapshot-copy-cold-repeat": {
+    "install-explain-prefix-private-huge-copy-stream-image": {
+      "rounds": 17,
+      "medians": {
+        "bytes_needed": 166047744,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.7764,
+        "first_copy_ms": 2.372,
+        "first_stage_ms": 3.5514,
+        "first_stream": 1,
+        "first_workers": 8,
+        "later_copy_ms": 3.535,
+        "later_stage_ms": 3.7088,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0205,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 12.5562,
+        "stage_total_ms": 7.2414,
+        "wall_ms": 1644.0105
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": 17.219,
+          "interval_ms": [
+            -16.485,
+            22.408
+          ],
+          "wins": 8
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "copy_total_ms": {
+          "pairs": 17,
+          "median_ms": -3.418,
+          "interval_ms": [
+            -3.76,
+            -3.241
+          ],
+          "wins": 17
+        },
+        "first_copy_ms": {
+          "pairs": 17,
+          "median_ms": -2.057,
+          "interval_ms": [
+            -2.361,
+            -1.99
+          ],
+          "wins": 17
+        },
+        "first_stage_ms": {
+          "pairs": 17,
+          "median_ms": -2.757,
+          "interval_ms": [
+            -2.995,
+            -2.607
+          ],
+          "wins": 17
+        },
+        "later_copy_ms": {
+          "pairs": 17,
+          "median_ms": -1.339,
+          "interval_ms": [
+            -1.471,
+            -1.193
+          ],
+          "wins": 17
+        },
+        "later_stage_ms": {
+          "pairs": 17,
+          "median_ms": -1.323,
+          "interval_ms": [
+            -1.52,
+            -1.179
+          ],
+          "wins": 17
+        },
+        "stage_total_ms": {
+          "pairs": 17,
+          "median_ms": -4.058,
+          "interval_ms": [
+            -4.449,
+            -3.899
+          ],
+          "wins": 17
+        },
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": 0.79,
+          "interval_ms": [
+            -18.276,
+            32.729
+          ],
+          "wins": 8
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 17,
+      "medians": {
+        "wall_ms": 1622.844
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -12.654,
+          "interval_ms": [
+            -28.251,
+            17.912
+          ],
+          "wins": 10
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -10.614,
+          "interval_ms": [
+            -33.054,
+            25.681
+          ],
+          "wins": 11
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -33.033,
+          "interval_ms": [
+            -51.424,
+            15.129
+          ],
+          "wins": 11
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 17,
+      "medians": {
+        "copy_total_ms": 9.3894,
+        "first_copy_ms": 4.446,
+        "first_stage_ms": 6.3667,
+        "first_stream": 0,
+        "first_workers": 8,
+        "later_copy_ms": 4.8625,
+        "later_stage_ms": 5.0495,
+        "later_stream": 0,
+        "later_workers": 8,
+        "stage_total_ms": 11.3998,
+        "wall_ms": 1632.0309
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": 3.502,
+          "interval_ms": [
+            -10.571,
+            18.107
+          ],
+          "wins": 7
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "copy_total_ms": {
+          "pairs": 17,
+          "median_ms": 3.418,
+          "interval_ms": [
+            3.241,
+            3.76
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 17,
+          "median_ms": 2.057,
+          "interval_ms": [
+            1.99,
+            2.361
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 17,
+          "median_ms": 2.757,
+          "interval_ms": [
+            2.607,
+            2.995
+          ],
+          "wins": 0
+        },
+        "later_copy_ms": {
+          "pairs": 17,
+          "median_ms": 1.339,
+          "interval_ms": [
+            1.193,
+            1.471
+          ],
+          "wins": 0
+        },
+        "later_stage_ms": {
+          "pairs": 17,
+          "median_ms": 1.323,
+          "interval_ms": [
+            1.179,
+            1.52
+          ],
+          "wins": 0
+        },
+        "stage_total_ms": {
+          "pairs": 17,
+          "median_ms": 4.058,
+          "interval_ms": [
+            3.899,
+            4.449
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -0.79,
+          "interval_ms": [
+            -32.729,
+            18.276
+          ],
+          "wins": 9
+        }
+      }
+    },
+    "ordinary": {
+      "rounds": 17,
+      "medians": {
+        "wall_ms": 1632.9166
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -3.502,
+          "interval_ms": [
+            -18.107,
+            10.571
+          ],
+          "wins": 10
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -17.219,
+          "interval_ms": [
+            -22.408,
+            16.485
+          ],
+          "wins": 9
+        }
+      }
+    }
+  },
+  "snapshot-copy-start": {
+    "ordinary": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 48.0287,
+        "front_end_ms": 333.1676,
+        "lifetime_ms": 1211.5113,
+        "parse_ms": 49.4086,
+        "pure_check_ms": 286.1301,
+        "wall_ms": 1617.5905
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -1.878,
+          "interval_ms": [
+            -12.613,
+            0.046
+          ],
+          "wins": 5
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 7.516,
+          "interval_ms": [
+            0.028,
+            23.502
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -3.094,
+          "interval_ms": [
+            -48.871,
+            18.117
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.035,
+          "interval_ms": [
+            -2.472,
+            3.024
+          ],
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 8.259,
+          "interval_ms": [
+            2.323,
+            20.934
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 9.2,
+          "interval_ms": [
+            -35.758,
+            25.548
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -6.201,
+          "interval_ms": [
+            -9.232,
+            0.738
+          ],
+          "wins": 5
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 23.531,
+          "interval_ms": [
+            6.891,
+            33.011
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -10.085,
+          "interval_ms": [
+            -96.831,
+            -4.449
+          ],
+          "wins": 6
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -4.329,
+          "interval_ms": [
+            -7.66,
+            -1.509
+          ],
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 31.191,
+          "interval_ms": [
+            10.072,
+            35.318
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 14.501,
+          "interval_ms": [
+            -107.425,
+            21.117
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 53.2258,
+        "copy_total_ms": 9.7805,
+        "first_copy_ms": 4.6077,
+        "first_stage_ms": 6.4662,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 319.3062,
+        "later_copy_ms": 4.9286,
+        "later_stage_ms": 5.0961,
+        "later_stream": 0,
+        "later_workers": 8,
+        "lifetime_ms": 1248.5594,
+        "parse_ms": 47.2584,
+        "pure_check_ms": 272.2306,
+        "stage_total_ms": 11.6831,
+        "wall_ms": 1650.1544
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 1.878,
+          "interval_ms": [
+            -0.046,
+            12.613
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -7.516,
+          "interval_ms": [
+            -23.502,
+            -0.028
+          ],
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 3.094,
+          "interval_ms": [
+            -18.117,
+            48.871
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 2.035,
+          "interval_ms": [
+            -3.024,
+            2.472
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -8.259,
+          "interval_ms": [
+            -20.934,
+            -2.323
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -9.2,
+          "interval_ms": [
+            -25.548,
+            35.758
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -4.337,
+          "interval_ms": [
+            -6.855,
+            3.381
+          ],
+          "wins": 4
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 3.894,
+          "interval_ms": [
+            3.505,
+            4.34
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 2.385,
+          "interval_ms": [
+            2.199,
+            3.053
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 3.105,
+          "interval_ms": [
+            2.977,
+            4.231
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 2.893,
+          "interval_ms": [
+            -5.859,
+            21.982
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 1.421,
+          "interval_ms": [
+            1.253,
+            1.509
+          ],
+          "wins": 0
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 1.435,
+          "interval_ms": [
+            1.259,
+            1.521
+          ],
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -22.566,
+          "interval_ms": [
+            -48.171,
+            -0.875
+          ],
+          "wins": 6
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.686,
+          "interval_ms": [
+            -5.89,
+            -1.238
+          ],
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 5.579,
+          "interval_ms": [
+            -4.621,
+            23.839
+          ],
+          "wins": 2
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 4.59,
+          "interval_ms": [
+            4.364,
+            5.51
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -4.431,
+          "interval_ms": [
+            -60.709,
+            5.301
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 53.6695,
+        "front_end_ms": 327.1289,
+        "lifetime_ms": 1242.6578,
+        "parse_ms": 47.8791,
+        "pure_check_ms": 281.6749,
+        "wall_ms": 1666.3465
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 5.26,
+          "interval_ms": [
+            0.963,
+            9.951
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -10.348,
+          "interval_ms": [
+            -17.083,
+            14.764
+          ],
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -0.306,
+          "interval_ms": [
+            -38.087,
+            86.629
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.701,
+          "interval_ms": [
+            -6.233,
+            2.838
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -4.724,
+          "interval_ms": [
+            -16.951,
+            14.062
+          ],
+          "wins": 4
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -3.892,
+          "interval_ms": [
+            -58.562,
+            74.995
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 3.396,
+          "interval_ms": [
+            -4.234,
+            6.837
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 5.91,
+          "interval_ms": [
+            -1.616,
+            14.707
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -0.582,
+          "interval_ms": [
+            -47.296,
+            37.758
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -1.852,
+          "interval_ms": [
+            -3.415,
+            0.803
+          ],
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 14.438,
+          "interval_ms": [
+            -2.42,
+            16.56
+          ],
+          "wins": 2
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 18.565,
+          "interval_ms": [
+            -33.014,
+            39.237
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.292,
+          "interval_ms": [
+            -2.383,
+            8.679
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 10.049,
+          "interval_ms": [
+            0.051,
+            12.998
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -10.412,
+          "interval_ms": [
+            -48.172,
+            3.565
+          ],
+          "wins": 5
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -6.101,
+          "interval_ms": [
+            -9.766,
+            -3.152
+          ],
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 13.837,
+          "interval_ms": [
+            9.817,
+            20.74
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -26.687,
+          "interval_ms": [
+            -37.445,
+            63.154
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-later": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 50.5464,
+        "copy_total_ms": 8.1614,
+        "first_copy_ms": 4.5318,
+        "first_stage_ms": 6.3976,
+        "first_stream": 0,
+        "first_workers": 8,
+        "front_end_ms": 310.0552,
+        "later_copy_ms": 3.5921,
+        "later_stage_ms": 3.7427,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1233.8958,
+        "parse_ms": 50.4604,
+        "pure_check_ms": 260.6269,
+        "stage_total_ms": 10.2783,
+        "wall_ms": 1626.5844
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.945,
+          "interval_ms": [
+            -2.37,
+            8.832
+          ],
+          "wins": 3
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -14.059,
+          "interval_ms": [
+            -29.319,
+            -6.845
+          ],
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 17.671,
+          "interval_ms": [
+            -13.243,
+            34.207
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.634,
+          "interval_ms": [
+            -3.121,
+            4.557
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -17.606,
+          "interval_ms": [
+            -28.18,
+            -10.767
+          ],
+          "wins": 6
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -9.558,
+          "interval_ms": [
+            -21.399,
+            18.973
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.642,
+          "interval_ms": [
+            -5.447,
+            7.955
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.788,
+          "interval_ms": [
+            -2.056,
+            -1.474
+          ],
+          "wins": 7
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -0.406,
+          "interval_ms": [
+            -0.775,
+            0.193
+          ],
+          "wins": 5
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -0.368,
+          "interval_ms": [
+            -0.778,
+            0.28
+          ],
+          "wins": 5
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -2.062,
+          "interval_ms": [
+            -6.799,
+            5.019
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.334,
+          "interval_ms": [
+            -1.347,
+            -1.248
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.353,
+          "interval_ms": [
+            -1.394,
+            -1.254
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 8.461,
+          "interval_ms": [
+            -14.664,
+            43.63
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 0.754,
+          "interval_ms": [
+            -3.435,
+            3.202
+          ],
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -3.707,
+          "interval_ms": [
+            -8.058,
+            -2.812
+          ],
+          "wins": 6
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -1.762,
+          "interval_ms": [
+            -2.033,
+            -1.518
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 4.149,
+          "interval_ms": [
+            -21.587,
+            33.477
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.369,
+          "interval_ms": [
+            -6.213,
+            0.995
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": 2.333,
+          "interval_ms": [
+            1.885,
+            2.532
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 2.498,
+          "interval_ms": [
+            1.825,
+            2.578
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 3.323,
+          "interval_ms": [
+            2.525,
+            3.658
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 3.692,
+          "interval_ms": [
+            -8.508,
+            16.685
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.087,
+          "interval_ms": [
+            -0.165,
+            0.252
+          ],
+          "wins": 3
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.085,
+          "interval_ms": [
+            -0.201,
+            0.202
+          ],
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -6.823,
+          "interval_ms": [
+            -62.834,
+            21.064
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -3.446,
+          "interval_ms": [
+            -5.91,
+            -1.103
+          ],
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 7.138,
+          "interval_ms": [
+            -3.878,
+            15.599
+          ],
+          "wins": 3
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 3.122,
+          "interval_ms": [
+            2.672,
+            3.374
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -0.281,
+          "interval_ms": [
+            -59.835,
+            36.568
+          ],
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-image": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 52.8937,
+        "bytes_needed": 157659136,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.7473,
+        "first_copy_ms": 2.2537,
+        "first_stage_ms": 3.2469,
+        "first_stream": 1,
+        "first_workers": 8,
+        "front_end_ms": 314.1312,
+        "later_copy_ms": 3.5182,
+        "later_stage_ms": 3.7244,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1293.6899,
+        "parse_ms": 52.921,
+        "pure_check_ms": 261.3221,
+        "reservation": 1,
+        "reservation_ms": 0.0208,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 12.7743,
+        "stage_total_ms": 7.0674,
+        "wall_ms": 1682.7377
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 6.201,
+          "interval_ms": [
+            -0.738,
+            9.232
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -23.531,
+          "interval_ms": [
+            -33.011,
+            -6.891
+          ],
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 10.085,
+          "interval_ms": [
+            4.449,
+            96.831
+          ],
+          "wins": 1
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 4.329,
+          "interval_ms": [
+            1.509,
+            7.66
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -31.191,
+          "interval_ms": [
+            -35.318,
+            -10.072
+          ],
+          "wins": 6
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -14.501,
+          "interval_ms": [
+            -21.117,
+            107.425
+          ],
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 4.337,
+          "interval_ms": [
+            -3.381,
+            6.855
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -3.894,
+          "interval_ms": [
+            -4.34,
+            -3.505
+          ],
+          "wins": 7
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -2.385,
+          "interval_ms": [
+            -3.053,
+            -2.199
+          ],
+          "wins": 7
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -3.105,
+          "interval_ms": [
+            -4.231,
+            -2.977
+          ],
+          "wins": 7
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -2.893,
+          "interval_ms": [
+            -21.982,
+            5.859
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.421,
+          "interval_ms": [
+            -1.509,
+            -1.253
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.435,
+          "interval_ms": [
+            -1.521,
+            -1.259
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 22.566,
+          "interval_ms": [
+            0.875,
+            48.171
+          ],
+          "wins": 1
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": 2.686,
+          "interval_ms": [
+            1.238,
+            5.89
+          ],
+          "wins": 0
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -5.579,
+          "interval_ms": [
+            -23.839,
+            4.621
+          ],
+          "wins": 5
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -4.59,
+          "interval_ms": [
+            -5.51,
+            -4.364
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 4.431,
+          "interval_ms": [
+            -5.301,
+            60.709
+          ],
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-delayed-image": {
+      "rounds": 7,
+      "medians": {
+        "backend_ms": 52.9653,
+        "bytes_needed": 158707712,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.7146,
+        "first_copy_ms": 2.2628,
+        "first_stage_ms": 3.5087,
+        "first_stream": 1,
+        "first_workers": 8,
+        "front_end_ms": 318.5741,
+        "later_copy_ms": 3.4165,
+        "later_stage_ms": 3.5991,
+        "later_stream": 1,
+        "later_workers": 8,
+        "lifetime_ms": 1238.1379,
+        "parse_ms": 46.8833,
+        "pure_check_ms": 269.3279,
+        "reservation": 1,
+        "reservation_ms": 0.021,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 9.6297,
+        "stage_total_ms": 7.0892,
+        "wall_ms": 1647.3733
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 3.158,
+          "interval_ms": [
+            2.413,
+            7.849
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -15.414,
+          "interval_ms": [
+            -18.399,
+            -3.468
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 32.309,
+          "interval_ms": [
+            -9.578,
+            71.756
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -2.08,
+          "interval_ms": [
+            -3.203,
+            -1.014
+          ],
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": -13.188,
+          "interval_ms": [
+            -19.147,
+            -2.066
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 27.971,
+          "interval_ms": [
+            -41.345,
+            69.942
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": 0.549,
+          "interval_ms": [
+            -5.574,
+            6.17
+          ],
+          "wins": 3
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -3.867,
+          "interval_ms": [
+            -4.674,
+            -3.504
+          ],
+          "wins": 7
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": -2.333,
+          "interval_ms": [
+            -3.325,
+            -1.994
+          ],
+          "wins": 7
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": -2.827,
+          "interval_ms": [
+            -4.35,
+            -2.603
+          ],
+          "wins": 7
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": -3.44,
+          "interval_ms": [
+            -9.926,
+            4.429
+          ],
+          "wins": 4
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -1.485,
+          "interval_ms": [
+            -1.567,
+            -1.35
+          ],
+          "wins": 7
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -1.461,
+          "interval_ms": [
+            -1.572,
+            -1.317
+          ],
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": 30.436,
+          "interval_ms": [
+            -18.787,
+            64.124
+          ],
+          "wins": 3
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -0.635,
+          "interval_ms": [
+            -4.998,
+            1.699
+          ],
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 0.935,
+          "interval_ms": [
+            -5.248,
+            2.426
+          ],
+          "wins": 3
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": -4.75,
+          "interval_ms": [
+            -5.666,
+            -4.175
+          ],
+          "wins": 7
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": 4.463,
+          "interval_ms": [
+            -15.797,
+            51.374
+          ],
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 7,
+          "median_ms": -0.685,
+          "interval_ms": [
+            -3.437,
+            3.007
+          ],
+          "wins": 5
+        },
+        "copy_total_ms": {
+          "pairs": 7,
+          "median_ms": -0.227,
+          "interval_ms": [
+            -0.334,
+            0.074
+          ],
+          "wins": 4
+        },
+        "first_copy_ms": {
+          "pairs": 7,
+          "median_ms": 0.037,
+          "interval_ms": [
+            -0.235,
+            0.39
+          ],
+          "wins": 2
+        },
+        "first_stage_ms": {
+          "pairs": 7,
+          "median_ms": 0.18,
+          "interval_ms": [
+            -0.119,
+            0.475
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 7,
+          "median_ms": 7.322,
+          "interval_ms": [
+            -11.508,
+            12.056
+          ],
+          "wins": 3
+        },
+        "later_copy_ms": {
+          "pairs": 7,
+          "median_ms": -0.063,
+          "interval_ms": [
+            -0.232,
+            -0.006
+          ],
+          "wins": 6
+        },
+        "later_stage_ms": {
+          "pairs": 7,
+          "median_ms": -0.037,
+          "interval_ms": [
+            -0.202,
+            -0.015
+          ],
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "pairs": 7,
+          "median_ms": -16.409,
+          "interval_ms": [
+            -63.039,
+            35.731
+          ],
+          "wins": 4
+        },
+        "parse_ms": {
+          "pairs": 7,
+          "median_ms": -6.343,
+          "interval_ms": [
+            -10.743,
+            -3.926
+          ],
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "pairs": 7,
+          "median_ms": 8.006,
+          "interval_ms": [
+            -0.766,
+            18.91
+          ],
+          "wins": 2
+        },
+        "reservation_ms": {
+          "pairs": 7,
+          "median_ms": 0.001,
+          "interval_ms": [
+            -0.003,
+            0.004
+          ],
+          "wins": 3
+        },
+        "reserve_prepare_ms": {
+          "pairs": 7,
+          "median_ms": -2.941,
+          "interval_ms": [
+            -4.364,
+            -2.064
+          ],
+          "wins": 7
+        },
+        "stage_total_ms": {
+          "pairs": 7,
+          "median_ms": 0.016,
+          "interval_ms": [
+            -0.337,
+            0.084
+          ],
+          "wins": 3
+        },
+        "wall_ms": {
+          "pairs": 7,
+          "median_ms": -20.228,
+          "interval_ms": [
+            -54.482,
+            42.472
+          ],
+          "wins": 4
+        }
+      }
+    }
+  },
+  "snapshot-copy-layout": {
+    "ordinary": {
+      "rounds": 2,
+      "medians": {
+        "backend_ms": 45.1207,
+        "effect_heads_huge_mib": 28.0,
+        "front_end_ms": 324.4968,
+        "lifetime_ms": 1213.3926,
+        "nodes_huge_mib": 96.0,
+        "parse_ms": 47.8718,
+        "pure_check_ms": 276.6249,
+        "return_root_heads_huge_mib": 28.0,
+        "wall_ms": 1616.8844
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": 2.67,
+          "interval_ms": [
+            2.246,
+            3.094
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -3.783,
+          "interval_ms": [
+            -9.916,
+            2.349
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": 27.38,
+          "interval_ms": [
+            7.615,
+            47.144
+          ],
+          "wins": 0
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -1.111,
+          "interval_ms": [
+            -2.782,
+            0.56
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": -2.673,
+          "interval_ms": [
+            -10.477,
+            5.131
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": 25.933,
+          "interval_ms": [
+            12.257,
+            39.609
+          ],
+          "wins": 0
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": 4.885,
+          "interval_ms": [
+            -1.499,
+            11.269
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -2.461,
+          "interval_ms": [
+            -12.393,
+            7.47
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": 48.843,
+          "interval_ms": [
+            45.468,
+            52.218
+          ],
+          "wins": 0
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -0.793,
+          "interval_ms": [
+            -2.576,
+            0.99
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": -1.668,
+          "interval_ms": [
+            -9.817,
+            6.48
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": 53.044,
+          "interval_ms": [
+            38.59,
+            67.499
+          ],
+          "wins": 0
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 2,
+      "medians": {
+        "backend_ms": 42.4509,
+        "copy_total_ms": 8.9159,
+        "effect_heads_huge_mib": 10.0,
+        "first_copy_ms": 4.0801,
+        "first_stage_ms": 5.8466,
+        "first_stream": 0.0,
+        "first_workers": 8.0,
+        "front_end_ms": 328.2802,
+        "later_copy_ms": 4.8358,
+        "later_stage_ms": 4.9934,
+        "later_stream": 0.0,
+        "later_workers": 8.0,
+        "lifetime_ms": 1186.0128,
+        "nodes_huge_mib": 95.0,
+        "parse_ms": 48.9826,
+        "pure_check_ms": 279.2976,
+        "return_root_heads_huge_mib": 10.0,
+        "stage_total_ms": 10.84,
+        "wall_ms": 1590.9512
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -2.67,
+          "interval_ms": [
+            -3.094,
+            -2.246
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": 3.783,
+          "interval_ms": [
+            -2.349,
+            9.916
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -27.38,
+          "interval_ms": [
+            -47.144,
+            -7.615
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": 1.111,
+          "interval_ms": [
+            -0.56,
+            2.782
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 2.673,
+          "interval_ms": [
+            -5.131,
+            10.477
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -25.933,
+          "interval_ms": [
+            -39.609,
+            -12.257
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": 2.215,
+          "interval_ms": [
+            -4.593,
+            9.023
+          ],
+          "wins": 1
+        },
+        "copy_total_ms": {
+          "pairs": 2,
+          "median_ms": 3.151,
+          "interval_ms": [
+            3.088,
+            3.214
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 2,
+          "median_ms": 1.817,
+          "interval_ms": [
+            1.735,
+            1.899
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 2,
+          "median_ms": 2.541,
+          "interval_ms": [
+            2.393,
+            2.689
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": 1.322,
+          "interval_ms": [
+            -2.476,
+            5.121
+          ],
+          "wins": 1
+        },
+        "later_copy_ms": {
+          "pairs": 2,
+          "median_ms": 1.334,
+          "interval_ms": [
+            1.189,
+            1.478
+          ],
+          "wins": 0
+        },
+        "later_stage_ms": {
+          "pairs": 2,
+          "median_ms": 1.31,
+          "interval_ms": [
+            1.163,
+            1.457
+          ],
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": 21.463,
+          "interval_ms": [
+            5.074,
+            37.852
+          ],
+          "wins": 0
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": 0.318,
+          "interval_ms": [
+            -3.137,
+            3.772
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 1.004,
+          "interval_ms": [
+            0.66,
+            1.349
+          ],
+          "wins": 0
+        },
+        "stage_total_ms": {
+          "pairs": 2,
+          "median_ms": 3.851,
+          "interval_ms": [
+            3.85,
+            3.852
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": 27.111,
+          "interval_ms": [
+            -1.019,
+            55.242
+          ],
+          "wins": 1
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 2,
+      "medians": {
+        "backend_ms": 43.1307,
+        "effect_heads_huge_mib": 28.0,
+        "front_end_ms": 324.5334,
+        "lifetime_ms": 1189.2618,
+        "nodes_huge_mib": 96.0,
+        "parse_ms": 44.8178,
+        "pure_check_ms": 279.7156,
+        "return_root_heads_huge_mib": 28.0,
+        "wall_ms": 1590.6015
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -1.99,
+          "interval_ms": [
+            -3.217,
+            -0.763
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": 0.037,
+          "interval_ms": [
+            -3.027,
+            3.1
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -24.131,
+          "interval_ms": [
+            -38.138,
+            -10.124
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -3.054,
+          "interval_ms": [
+            -5.999,
+            -0.109
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 3.091,
+          "interval_ms": [
+            -2.918,
+            9.099
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -26.283,
+          "interval_ms": [
+            -44.791,
+            -7.775
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": 0.68,
+          "interval_ms": [
+            -0.123,
+            1.483
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -3.747,
+          "interval_ms": [
+            -12.943,
+            5.45
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": 3.249,
+          "interval_ms": [
+            -2.508,
+            9.006
+          ],
+          "wins": 1
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -4.165,
+          "interval_ms": [
+            -8.781,
+            0.451
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 0.418,
+          "interval_ms": [
+            -13.394,
+            14.23
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -0.35,
+          "interval_ms": [
+            -5.181,
+            4.482
+          ],
+          "wins": 1
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": 2.895,
+          "interval_ms": [
+            -4.716,
+            10.506
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -2.425,
+          "interval_ms": [
+            -15.42,
+            10.57
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": 24.712,
+          "interval_ms": [
+            14.081,
+            35.344
+          ],
+          "wins": 0
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -3.847,
+          "interval_ms": [
+            -5.008,
+            -2.686
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 1.422,
+          "interval_ms": [
+            -12.734,
+            15.579
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": 26.762,
+          "interval_ms": [
+            -6.201,
+            59.724
+          ],
+          "wins": 1
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-later": {
+      "rounds": 2,
+      "medians": {
+        "backend_ms": 38.8586,
+        "copy_total_ms": 8.0543,
+        "effect_heads_huge_mib": 10.0,
+        "first_copy_ms": 4.4233,
+        "first_stage_ms": 6.4155,
+        "first_stream": 0.0,
+        "first_workers": 8.0,
+        "front_end_ms": 327.6918,
+        "later_copy_ms": 3.6311,
+        "later_stage_ms": 3.7771,
+        "later_stream": 1.0,
+        "later_workers": 8.0,
+        "lifetime_ms": 1168.3377,
+        "nodes_huge_mib": 96.0,
+        "parse_ms": 45.9175,
+        "pure_check_ms": 281.7743,
+        "return_root_heads_huge_mib": 10.0,
+        "stage_total_ms": 10.1926,
+        "wall_ms": 1568.3571
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -6.262,
+          "interval_ms": [
+            -9.701,
+            -2.824
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": 3.195,
+          "interval_ms": [
+            1.08,
+            5.31
+          ],
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -45.055,
+          "interval_ms": [
+            -60.66,
+            -29.45
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -1.954,
+          "interval_ms": [
+            -4.189,
+            0.281
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 5.149,
+          "interval_ms": [
+            5.029,
+            5.269
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -48.527,
+          "interval_ms": [
+            -59.38,
+            -37.674
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -3.592,
+          "interval_ms": [
+            -7.455,
+            0.27
+          ],
+          "wins": 1
+        },
+        "copy_total_ms": {
+          "pairs": 2,
+          "median_ms": -0.862,
+          "interval_ms": [
+            -1.096,
+            -0.627
+          ],
+          "wins": 2
+        },
+        "first_copy_ms": {
+          "pairs": 2,
+          "median_ms": 0.343,
+          "interval_ms": [
+            0.109,
+            0.578
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 2,
+          "median_ms": 0.569,
+          "interval_ms": [
+            0.082,
+            1.056
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -0.588,
+          "interval_ms": [
+            -4.606,
+            3.429
+          ],
+          "wins": 1
+        },
+        "later_copy_ms": {
+          "pairs": 2,
+          "median_ms": -1.205,
+          "interval_ms": [
+            -1.205,
+            -1.204
+          ],
+          "wins": 2
+        },
+        "later_stage_ms": {
+          "pairs": 2,
+          "median_ms": -1.216,
+          "interval_ms": [
+            -1.226,
+            -1.206
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -17.675,
+          "interval_ms": [
+            -21.835,
+            -13.516
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -3.065,
+          "interval_ms": [
+            -6.971,
+            0.841
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 2.477,
+          "interval_ms": [
+            -5.447,
+            10.401
+          ],
+          "wins": 1
+        },
+        "stage_total_ms": {
+          "pairs": 2,
+          "median_ms": -0.647,
+          "interval_ms": [
+            -1.125,
+            -0.17
+          ],
+          "wins": 2
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -22.594,
+          "interval_ms": [
+            -25.417,
+            -19.771
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -1.377,
+          "interval_ms": [
+            -4.323,
+            1.568
+          ],
+          "wins": 1
+        },
+        "copy_total_ms": {
+          "pairs": 2,
+          "median_ms": 2.289,
+          "interval_ms": [
+            2.118,
+            2.461
+          ],
+          "wins": 0
+        },
+        "first_copy_ms": {
+          "pairs": 2,
+          "median_ms": 2.161,
+          "interval_ms": [
+            1.844,
+            2.477
+          ],
+          "wins": 0
+        },
+        "first_stage_ms": {
+          "pairs": 2,
+          "median_ms": 3.11,
+          "interval_ms": [
+            2.474,
+            3.745
+          ],
+          "wins": 0
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": 0.734,
+          "interval_ms": [
+            -7.083,
+            8.55
+          ],
+          "wins": 1
+        },
+        "later_copy_ms": {
+          "pairs": 2,
+          "median_ms": 0.129,
+          "interval_ms": [
+            -0.016,
+            0.274
+          ],
+          "wins": 1
+        },
+        "later_stage_ms": {
+          "pairs": 2,
+          "median_ms": 0.094,
+          "interval_ms": [
+            -0.063,
+            0.251
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": 3.788,
+          "interval_ms": [
+            -8.441,
+            16.018
+          ],
+          "wins": 1
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -2.747,
+          "interval_ms": [
+            -3.199,
+            -2.296
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 3.481,
+          "interval_ms": [
+            -4.787,
+            11.749
+          ],
+          "wins": 1
+        },
+        "stage_total_ms": {
+          "pairs": 2,
+          "median_ms": 3.203,
+          "interval_ms": [
+            2.725,
+            3.682
+          ],
+          "wins": 0
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": 4.517,
+          "interval_ms": [
+            -20.79,
+            29.825
+          ],
+          "wins": 1
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-stream-image": {
+      "rounds": 2,
+      "medians": {
+        "backend_ms": 40.2358,
+        "bytes_needed": 161853440.0,
+        "bytes_reserved": 184549376.0,
+        "copy_total_ms": 5.765,
+        "effect_heads_huge_mib": 10.0,
+        "first_copy_ms": 2.2627,
+        "first_stage_ms": 3.306,
+        "first_stream": 1.0,
+        "first_workers": 8.0,
+        "front_end_ms": 326.9581,
+        "later_copy_ms": 3.5023,
+        "later_stage_ms": 3.6831,
+        "later_stream": 1.0,
+        "later_workers": 8.0,
+        "lifetime_ms": 1164.5495,
+        "nodes_huge_mib": 95.0,
+        "parse_ms": 48.6648,
+        "pure_check_ms": 278.2933,
+        "reservation": 1.0,
+        "reservation_ms": 0.0193,
+        "reserve_allocated": 1.0,
+        "reserve_prepare_ms": 12.5542,
+        "return_root_heads_huge_mib": 10.0,
+        "stage_total_ms": 6.9891,
+        "wall_ms": 1563.84
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -4.885,
+          "interval_ms": [
+            -11.269,
+            1.499
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": 2.461,
+          "interval_ms": [
+            -7.47,
+            12.393
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -48.843,
+          "interval_ms": [
+            -52.218,
+            -45.468
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": 0.793,
+          "interval_ms": [
+            -0.99,
+            2.576
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 1.668,
+          "interval_ms": [
+            -6.48,
+            9.817
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -53.044,
+          "interval_ms": [
+            -67.499,
+            -38.59
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -2.215,
+          "interval_ms": [
+            -9.023,
+            4.593
+          ],
+          "wins": 1
+        },
+        "copy_total_ms": {
+          "pairs": 2,
+          "median_ms": -3.151,
+          "interval_ms": [
+            -3.214,
+            -3.088
+          ],
+          "wins": 2
+        },
+        "first_copy_ms": {
+          "pairs": 2,
+          "median_ms": -1.817,
+          "interval_ms": [
+            -1.899,
+            -1.735
+          ],
+          "wins": 2
+        },
+        "first_stage_ms": {
+          "pairs": 2,
+          "median_ms": -2.541,
+          "interval_ms": [
+            -2.689,
+            -2.393
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -1.322,
+          "interval_ms": [
+            -5.121,
+            2.476
+          ],
+          "wins": 1
+        },
+        "later_copy_ms": {
+          "pairs": 2,
+          "median_ms": -1.334,
+          "interval_ms": [
+            -1.478,
+            -1.189
+          ],
+          "wins": 2
+        },
+        "later_stage_ms": {
+          "pairs": 2,
+          "median_ms": -1.31,
+          "interval_ms": [
+            -1.457,
+            -1.163
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -21.463,
+          "interval_ms": [
+            -37.852,
+            -5.074
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -0.318,
+          "interval_ms": [
+            -3.772,
+            3.137
+          ],
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": -1.004,
+          "interval_ms": [
+            -1.349,
+            -0.66
+          ],
+          "wins": 2
+        },
+        "stage_total_ms": {
+          "pairs": 2,
+          "median_ms": -3.851,
+          "interval_ms": [
+            -3.852,
+            -3.85
+          ],
+          "wins": 2
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -27.111,
+          "interval_ms": [
+            -55.242,
+            1.019
+          ],
+          "wins": 1
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-copy-delayed-image": {
+      "rounds": 2,
+      "medians": {
+        "backend_ms": 42.0415,
+        "bytes_needed": 162902016.0,
+        "bytes_reserved": 184549376.0,
+        "copy_total_ms": 5.6719,
+        "effect_heads_huge_mib": 10.0,
+        "first_copy_ms": 2.1896,
+        "first_stage_ms": 3.2558,
+        "first_stream": 1.0,
+        "first_workers": 8.0,
+        "front_end_ms": 323.6886,
+        "later_copy_ms": 3.4823,
+        "later_stage_ms": 3.8794,
+        "later_stream": 1.0,
+        "later_workers": 8.0,
+        "lifetime_ms": 1151.482,
+        "nodes_huge_mib": 95.0,
+        "parse_ms": 45.0897,
+        "pure_check_ms": 278.5989,
+        "reservation": 1.0,
+        "reservation_ms": 0.0198,
+        "reserve_allocated": 1.0,
+        "reserve_prepare_ms": 9.2974,
+        "return_root_heads_huge_mib": 12.0,
+        "stage_total_ms": 7.1352,
+        "wall_ms": 1550.5251
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -3.079,
+          "interval_ms": [
+            -9.605,
+            3.447
+          ],
+          "wins": 1
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -0.808,
+          "interval_ms": [
+            -9.906,
+            8.29
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -61.911,
+          "interval_ms": [
+            -82.069,
+            -41.752
+          ],
+          "wins": 2
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -2.782,
+          "interval_ms": [
+            -4.784,
+            -0.78
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 1.974,
+          "interval_ms": [
+            -5.122,
+            9.07
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -66.359,
+          "interval_ms": [
+            -104.068,
+            -28.65
+          ],
+          "wins": 2
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": -0.409,
+          "interval_ms": [
+            -7.359,
+            6.541
+          ],
+          "wins": 1
+        },
+        "copy_total_ms": {
+          "pairs": 2,
+          "median_ms": -3.244,
+          "interval_ms": [
+            -3.41,
+            -3.078
+          ],
+          "wins": 2
+        },
+        "first_copy_ms": {
+          "pairs": 2,
+          "median_ms": -1.89,
+          "interval_ms": [
+            -2.079,
+            -1.702
+          ],
+          "wins": 2
+        },
+        "first_stage_ms": {
+          "pairs": 2,
+          "median_ms": -2.591,
+          "interval_ms": [
+            -2.702,
+            -2.48
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -4.592,
+          "interval_ms": [
+            -7.557,
+            -1.626
+          ],
+          "wins": 2
+        },
+        "later_copy_ms": {
+          "pairs": 2,
+          "median_ms": -1.353,
+          "interval_ms": [
+            -1.376,
+            -1.331
+          ],
+          "wins": 2
+        },
+        "later_stage_ms": {
+          "pairs": 2,
+          "median_ms": -1.114,
+          "interval_ms": [
+            -1.329,
+            -0.899
+          ],
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -34.531,
+          "interval_ms": [
+            -74.454,
+            5.392
+          ],
+          "wins": 1
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -3.893,
+          "interval_ms": [
+            -7.566,
+            -0.22
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": -0.699,
+          "interval_ms": [
+            -1.407,
+            0.009
+          ],
+          "wins": 1
+        },
+        "stage_total_ms": {
+          "pairs": 2,
+          "median_ms": -3.705,
+          "interval_ms": [
+            -4.031,
+            -3.379
+          ],
+          "wins": 2
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -40.426,
+          "interval_ms": [
+            -91.811,
+            10.959
+          ],
+          "wins": 1
+        }
+      },
+      "vs_install-explain-prefix-private-huge-copy-stream-image": {
+        "backend_ms": {
+          "pairs": 2,
+          "median_ms": 1.806,
+          "interval_ms": [
+            1.664,
+            1.947
+          ],
+          "wins": 0
+        },
+        "copy_total_ms": {
+          "pairs": 2,
+          "median_ms": -0.093,
+          "interval_ms": [
+            -0.322,
+            0.136
+          ],
+          "wins": 1
+        },
+        "first_copy_ms": {
+          "pairs": 2,
+          "median_ms": -0.073,
+          "interval_ms": [
+            -0.18,
+            0.034
+          ],
+          "wins": 1
+        },
+        "first_stage_ms": {
+          "pairs": 2,
+          "median_ms": -0.05,
+          "interval_ms": [
+            -0.087,
+            -0.013
+          ],
+          "wins": 2
+        },
+        "front_end_ms": {
+          "pairs": 2,
+          "median_ms": -3.269,
+          "interval_ms": [
+            -4.103,
+            -2.436
+          ],
+          "wins": 2
+        },
+        "later_copy_ms": {
+          "pairs": 2,
+          "median_ms": -0.02,
+          "interval_ms": [
+            -0.142,
+            0.102
+          ],
+          "wins": 1
+        },
+        "later_stage_ms": {
+          "pairs": 2,
+          "median_ms": 0.196,
+          "interval_ms": [
+            -0.166,
+            0.558
+          ],
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "pairs": 2,
+          "median_ms": -13.068,
+          "interval_ms": [
+            -36.601,
+            10.466
+          ],
+          "wins": 1
+        },
+        "parse_ms": {
+          "pairs": 2,
+          "median_ms": -3.575,
+          "interval_ms": [
+            -3.794,
+            -3.356
+          ],
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "pairs": 2,
+          "median_ms": 0.306,
+          "interval_ms": [
+            -0.747,
+            1.358
+          ],
+          "wins": 1
+        },
+        "reservation_ms": {
+          "pairs": 2,
+          "median_ms": 0.0,
+          "interval_ms": [
+            -0.003,
+            0.004
+          ],
+          "wins": 1
+        },
+        "reserve_prepare_ms": {
+          "pairs": 2,
+          "median_ms": -3.257,
+          "interval_ms": [
+            -3.633,
+            -2.881
+          ],
+          "wins": 2
+        },
+        "stage_total_ms": {
+          "pairs": 2,
+          "median_ms": 0.146,
+          "interval_ms": [
+            -0.179,
+            0.471
+          ],
+          "wins": 1
+        },
+        "wall_ms": {
+          "pairs": 2,
+          "median_ms": -13.315,
+          "interval_ms": [
+            -36.569,
+            9.94
+          ],
+          "wins": 1
+        }
+      }
+    }
+  },
+  "snapshot-copy-delay-cold": {
+    "install-explain-prefix-private-huge-copy-delayed-image": {
+      "rounds": 17,
+      "medians": {
+        "bytes_needed": 167096320,
+        "bytes_reserved": 184549376,
+        "copy_total_ms": 5.9337,
+        "first_copy_ms": 2.3607,
+        "first_stage_ms": 3.468,
+        "first_stream": 1,
+        "first_workers": 8,
+        "later_copy_ms": 3.5465,
+        "later_stage_ms": 3.7043,
+        "later_stream": 1,
+        "later_workers": 8,
+        "reservation": 1,
+        "reservation_ms": 0.0191,
+        "reserve_allocated": 1,
+        "reserve_prepare_ms": 9.5144,
+        "stage_total_ms": 7.2383,
+        "wall_ms": 1594.8725
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -0.282,
+          "interval_ms": [
+            -29.417,
+            36.543
+          ],
+          "wins": 9
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "copy_total_ms": {
+          "pairs": 17,
+          "median_ms": -3.522,
+          "interval_ms": [
+            -3.772,
+            -3.307
+          ],
+          "wins": 17
+        },
+        "first_copy_ms": {
+          "pairs": 17,
+          "median_ms": -2.235,
+          "interval_ms": [
+            -2.566,
+            -2.041
+          ],
+          "wins": 17
+        },
+        "first_stage_ms": {
+          "pairs": 17,
+          "median_ms": -3.051,
+          "interval_ms": [
+            -3.642,
+            -2.781
+          ],
+          "wins": 17
+        },
+        "later_copy_ms": {
+          "pairs": 17,
+          "median_ms": -1.237,
+          "interval_ms": [
+            -1.362,
+            -1.132
+          ],
+          "wins": 17
+        },
+        "later_stage_ms": {
+          "pairs": 17,
+          "median_ms": -1.241,
+          "interval_ms": [
+            -1.347,
+            -1.122
+          ],
+          "wins": 17
+        },
+        "stage_total_ms": {
+          "pairs": 17,
+          "median_ms": -4.165,
+          "interval_ms": [
+            -4.764,
+            -3.971
+          ],
+          "wins": 17
+        },
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": 31.506,
+          "interval_ms": [
+            -34.141,
+            47.599
+          ],
+          "wins": 7
+        }
+      }
+    },
+    "ordinary-copy-control": {
+      "rounds": 17,
+      "medians": {
+        "wall_ms": 1593.3755
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -2.376,
+          "interval_ms": [
+            -17.515,
+            43.65
+          ],
+          "wins": 10
+        }
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": 4.358,
+          "interval_ms": [
+            -31.391,
+            19.029
+          ],
+          "wins": 8
+        }
+      }
+    },
+    "install-explain-prefix-private-huge": {
+      "rounds": 17,
+      "medians": {
+        "copy_total_ms": 9.2375,
+        "first_copy_ms": 4.4511,
+        "first_stage_ms": 6.3212,
+        "first_stream": 0,
+        "first_workers": 8,
+        "later_copy_ms": 4.7834,
+        "later_stage_ms": 4.9471,
+        "later_stream": 0,
+        "later_workers": 8,
+        "stage_total_ms": 11.2963,
+        "wall_ms": 1591.9498
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": -0.334,
+          "interval_ms": [
+            -15.638,
+            50.966
+          ],
+          "wins": 9
+        }
+      }
+    },
+    "ordinary": {
+      "rounds": 17,
+      "medians": {
+        "wall_ms": 1596.3535
+      },
+      "vs_install-explain-prefix-private-huge": {
+        "wall_ms": {
+          "pairs": 17,
+          "median_ms": 0.334,
+          "interval_ms": [
+            -50.966,
+            15.638
+          ],
+          "wins": 8
+        }
+      }
+    }
+  }
+}
