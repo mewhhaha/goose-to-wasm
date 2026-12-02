@@ -131,7 +131,10 @@ tables would reduce the cost of the overlapping launch. A useful
 comparison would replace the first fork with the
 [private checker thread](../prepared-compile/README.md)
 while keeping the three exact installations and validating both
-later workers against the same ordered coordinator state.
+later workers against the same ordered coordinator state. The
+[combined private-thread experiment](../combined-private-thread/README.md)
+measures that replacement and the effects of staggered preparation,
+mapping exclusion, and sharded packet encoding.
 
 ## Reproduce
 

@@ -1,16 +1,28 @@
 #!/usr/bin/env python3
 """Build a combined native checker with disjoint experiment state."""
+import argparse
 from pathlib import Path
 import re
-import sys
 
-compile_source, pairs_source, names_file, output = map(Path, sys.argv[1:])
+parser = argparse.ArgumentParser(description=__doc__)
+for arg in ('compile_source', 'pairs_source', 'names_file', 'output'):
+    parser.add_argument(arg, type=Path)
+parser.add_argument('--thread-hooks', type=Path)
+args = parser.parse_args()
+compile_source, pairs_source, names_file, output = (
+    args.compile_source, args.pairs_source, args.names_file, args.output)
 marker = '/* Linux-only measurement of publishing an ordinary ordered checker closure. */'
 _, first = compile_source.read_text().split(marker)
 prefix, pair = pairs_source.read_text().split(marker)
 
 hooks = {'lease_begin_native', 'native_owner_frame_fast', 'gt_owner_active',
          'gt_owner_event', 'gt_owner_call', 'record_expansion_clone'}
+if args.thread_hooks:
+    hooks.update({'cycle_check', 'prepare_root_before', 'prepare_root_after',
+                  'prepare_root_watch', 'prepare_add_root_head', 'prepare_copy_root_head',
+                  'pull_prepare_prefix', 'supply_prepare_symbol_prefix', 'replay_skip_body',
+                  'sibling_route', 'sibling_shape_limit', 'sibling_install_result',
+                  'sibling_publish_result'})
 tokens = re.compile(r'''(?s:/\*.*?\*/)|//[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?P<ident>[A-Za-z_]\w*)''')
 
 
@@ -99,5 +111,27 @@ static const char *combined_first_getenv(const char *key) {
 }
 '''
 wrapper = Path(__file__).with_name('hooks.c').read_text()
+if args.thread_hooks:
+    # Generated calls are shared by all three checkers. Route sensitive
+    # hooks with the private checkout's thread-local flag.
+    prefix = one(prefix, 'static void gs_fault_handler(int sig, siginfo_t *info, void *ctx) {',
+                 'static GS_TLS int first_delta_child;\n'
+                 'static void first_checkout_guard_fault(uintptr_t address);\n'
+                 'static void gs_fault_handler(int sig, siginfo_t *info, void *ctx) {')
+    prefix = one(prefix, '    uint8_t *hit = (uint8_t *)info->si_addr;',
+                 '    uint8_t *hit = (uint8_t *)info->si_addr;\n'
+                 '    first_checkout_guard_fault((uintptr_t)hit);')
+    prefix = one(prefix, '    extern void pair_image_start(void);',
+                 '    extern void pair_image_start(void);\n'
+                 '    extern void combined_checkout_prime(void);')
+    prefix = one(prefix, '    pair_image_start();', '    combined_checkout_prime();\n    pair_image_start();')
+    pair = one(pair, '    if (!frontier_receipts || !delta_child || stream_stage != 1) return false;',
+               '    if (first_delta_child || !frontier_receipts || !delta_child || stream_stage != 1) return false;')
+    pair = one(pair, '    if (!frontier_enabled || delta_child || owned_side != PREDECESSOR) return;',
+               '    if (first_delta_child || !frontier_enabled || delta_child || owned_side != PREDECESSOR) return;')
+    wrapper = one(wrapper, '    return track_expansion_clones || first_track_expansion_clones;',
+                  '    if (first_delta_child) return first_track_expansion_clones;\n'
+                  '    return track_expansion_clones || first_track_expansion_clones;')
+    wrapper += '\n' + args.thread_hooks.read_text()
 output.write_text(prefix + marker + pair + '\n' + undef + '\n' + helpers +
                   '#line 1 "compile-worker"\n' + first + '\n' + wrapper)

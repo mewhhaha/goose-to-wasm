@@ -1,0 +1,755 @@
+{
+  "compiler": "95b1b48409b5edf8afc989703a9fa2e04d9957cd8f8066e8b7aab4c3aada7823",
+  "options": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/goose-combined-thread.ubknBs/goosew-shards",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 635492,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": true,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "trial",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1783999000,
+      "cpu_pressure_us": 17143,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          0
+        ],
+        [
+          1,
+          1037136,
+          0
+        ]
+      ],
+      "audits": [
+        [
+          39,
+          0
+        ],
+        [
+          37,
+          0
+        ]
+      ],
+      "packets": [
+        [
+          13080414,
+          0,
+          0,
+          247270,
+          8698087,
+          31710,
+          63551441,
+          12855461,
+          -42717448
+        ],
+        [
+          8245647,
+          124,
+          39,
+          67116,
+          15042548,
+          1960408,
+          49130119,
+          4850520,
+          -1626161
+        ],
+        [
+          9605653,
+          366,
+          101,
+          80356,
+          12795842,
+          1218213,
+          67264457,
+          5042170,
+          -92642372
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    },
+    {
+      "arm": "audit-second",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1691059270,
+      "cpu_pressure_us": 17926,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          0
+        ]
+      ],
+      "audits": [
+        [
+          37,
+          0
+        ]
+      ],
+      "packets": [
+        [
+          13080414,
+          0,
+          0,
+          247270,
+          10153358,
+          25620,
+          72460606,
+          13684256,
+          -43381374
+        ],
+        [
+          8245647,
+          124,
+          39,
+          67116,
+          18825625,
+          1519500,
+          44276589,
+          7159846,
+          -7502624
+        ],
+        [
+          9605653,
+          366,
+          101,
+          80356,
+          16938926,
+          1402732,
+          66558642,
+          5647785,
+          -6461991
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1842760681,
+      "cpu_pressure_us": 9786,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          0,
+          0,
+          247270,
+          11527429,
+          18460,
+          63588800,
+          20302776,
+          -49500037
+        ],
+        [
+          8245647,
+          124,
+          39,
+          67116,
+          29855297,
+          1545551,
+          43688632,
+          11540629,
+          -6278012
+        ],
+        [
+          9605653,
+          366,
+          101,
+          80356,
+          26812766,
+          1609780,
+          65393379,
+          11600779,
+          -9837830
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    },
+    {
+      "arm": "install",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3276927548,
+      "cpu_pressure_us": 18884,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          0,
+          0,
+          247270,
+          11438210,
+          15410,
+          69235906,
+          21723257,
+          -46819893
+        ],
+        [
+          8248471,
+          128,
+          40,
+          67116,
+          30107225,
+          1537511,
+          44200339,
+          12157326,
+          -6665979
+        ],
+        [
+          9607709,
+          370,
+          102,
+          80356,
+          27553511,
+          1513141,
+          67107668,
+          12688143,
+          -8764656
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1616814257,
+      "cpu_pressure_us": 12295,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          0,
+          0,
+          247270,
+          7906332,
+          43570,
+          64597884,
+          21038561,
+          -35007976
+        ],
+        [
+          8245647,
+          124,
+          39,
+          67116,
+          15384026,
+          1602170,
+          44917745,
+          7272066,
+          -6315431
+        ],
+        [
+          9605653,
+          366,
+          101,
+          80356,
+          13480338,
+          1618750,
+          65123961,
+          6355001,
+          -6304932
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    },
+    {
+      "arm": "install",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3205084611,
+      "cpu_pressure_us": 38075,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          0,
+          0,
+          247270,
+          7770582,
+          18280,
+          63931078,
+          17690162,
+          -34312490
+        ],
+        [
+          8248471,
+          128,
+          40,
+          67116,
+          15080618,
+          1218722,
+          45588041,
+          5923664,
+          -5206988
+        ],
+        [
+          9607709,
+          370,
+          102,
+          80356,
+          13094240,
+          1495381,
+          67090369,
+          7390434,
+          970364
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1596738343,
+      "cpu_pressure_us": 19943,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          0,
+          0,
+          247270,
+          8758256,
+          25780,
+          66355504,
+          19154663,
+          -36494816
+        ],
+        [
+          8245647,
+          124,
+          39,
+          67116,
+          15743664,
+          1660830,
+          48877080,
+          6413261,
+          -6951278
+        ],
+        [
+          9605653,
+          366,
+          101,
+          80356,
+          13730706,
+          1552351,
+          72621235,
+          5305118,
+          -2474785
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3239468155,
+      "cpu_pressure_us": 40978,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          0,
+          0,
+          247270,
+          8448868,
+          24510,
+          64195617,
+          18579006,
+          -36705075
+        ],
+        [
+          8248471,
+          128,
+          40,
+          67116,
+          14396992,
+          1444331,
+          44696366,
+          5393197,
+          -8718257
+        ],
+        [
+          9607709,
+          370,
+          102,
+          80356,
+          12484984,
+          1230872,
+          66910280,
+          5242818,
+          -6130903
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          16629068,
+          14938
+        ],
+        [
+          16458768,
+          16890
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "private_thread": true,
+      "isolate_first": true,
+      "defer_pair_prime": true,
+      "thread_shards": true
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 0
+    }
+  }
+}
