@@ -1,0 +1,170 @@
+{
+ "schema": "goose-qualification-v1",
+ "started": "2026-12-02T15:50:05+0100",
+ "head": "40da6082c15f575d4534f0c195648eb4675e7395",
+ "dirty": true,
+ "since": "origin/main",
+ "units_pass": false,
+ "stages": [
+  {
+   "stage": "bootstrap",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/.venv/bin/python",
+    "scripts/bootstrap.py",
+    "--verify",
+    "--build-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/bootstrap",
+    "--cache-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-cache/bootstrap"
+   ],
+   "exit": 0,
+   "seconds": 47.4,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/bootstrap.log"
+  },
+  {
+   "stage": "conformance",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "gcc",
+    "--known-gaps",
+    "tests/conformance/known-gaps.json",
+    "--native-cache",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-cache/native",
+    "--output-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/conformance",
+    "--jobs",
+    "8"
+   ],
+   "exit": 0,
+   "seconds": 474.5,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/conformance.log",
+   "summary": "{'selected': 10801, 'passed': 10790, 'failed': 11}",
+   "gaps": "{'open_gaps': 11, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 3302, 'cache_hits': 1369}"
+  },
+  {
+   "stage": "native-checks",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/.venv/bin/python",
+    "native/tests/check.py",
+    "--output",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/native"
+   ],
+   "exit": 0,
+   "seconds": 16.4,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/native-checks.log",
+   "summary": "54 steps ok"
+  },
+  {
+   "stage": "conformance-memory64",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/.venv/bin/python",
+    "tests/conformance.py",
+    "--compiler",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/bootstrap/bin/goosew",
+    "--levels",
+    "0",
+    "2",
+    "--cc",
+    "gcc",
+    "--known-gaps",
+    "tests/conformance/known-gaps-memory64.json",
+    "--native-cache",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-cache/native",
+    "--output-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/conformance-memory64",
+    "--jobs",
+    "4",
+    "--targets",
+    "wasm-direct",
+    "--wasm-memory64"
+   ],
+   "exit": 0,
+   "seconds": 34.3,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/conformance-memory64.log",
+   "summary": "{'selected': 4779, 'passed': 4771, 'failed': 8}",
+   "gaps": "{'open_gaps': 8, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+   "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+  },
+  {
+   "stage": "equivalence",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/.venv/bin/python",
+    "tests/output_equivalence.py",
+    "--baseline",
+    "/home/mewhhaha/src/goose-to-wasm/build/baselines/v2026.4-12/goosew",
+    "--candidate",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/bootstrap/bin/goosew",
+    "--output-dir",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/equivalence",
+    "--selfhost",
+    "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/frozen/selfhost",
+    "--jobs",
+    "4"
+   ],
+   "exit": 0,
+   "seconds": 35.1,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/equivalence.log",
+   "summary": "{\"compared\": 10061, \"differing\": 0, \"seconds\": {\"baseline\": 68.396, \"candidate\": 65.473}}",
+   "differing": []
+  },
+  {
+   "stage": "unit-tests",
+   "command": [
+    "/home/mewhhaha/src/goose-to-wasm/.venv/bin/python",
+    "-m",
+    "unittest",
+    "--durations",
+    "10",
+    "tests.test_conformance_runner",
+    "tests.test_bootstrap_optimization",
+    "tests.test_native_units",
+    "tests.test_driver_outputs",
+    "tests.test_cli_outputs",
+    "tests.test_root_struct_backends",
+    "tests.test_slice_pool_backends",
+    "tests.test_loop_ordinals",
+    "tests.test_dynamic_remainder",
+    "tests.test_descending_while",
+    "tests.test_zero_stores",
+    "tests.test_owner_view_host",
+    "tests.test_ordinary_owner_modes",
+    "tests.test_aggregate_print",
+    "tests.test_while_unroll",
+    "tests.test_fixed_memory_frames",
+    "tests.test_holder_walks",
+    "tests.test_data_segments",
+    "tests.test_fixed_memory_ops",
+    "tests.test_diagnostics",
+    "tests.test_wtime_host",
+    "tests.test_web_stdlib",
+    "tests.test_incremental_cache"
+   ],
+   "exit": 0,
+   "seconds": 129.7,
+   "log": "/home/mewhhaha/src/goose-to-wasm/build/qualify-batch1/unit-tests.log"
+  }
+ ],
+ "bootstrap": {
+  "fixed_point": true,
+  "generated_c_sha256": "c1e71689b1ea3424b79095ea5713bab9a862ed7a0f615f41a5bb698d391e6512",
+  "next_generation_c_sha256": "c1e71689b1ea3424b79095ea5713bab9a862ed7a0f615f41a5bb698d391e6512",
+  "third_generation_c_sha256": null,
+  "executable_sha256": "0200648af0403a577dbfc195c8eb2e3940bb1288c9df713a9e45729af7a64deb",
+  "profile_used": false,
+  "cached": {
+   "build-seed": true,
+   "build-goose": false
+  }
+ },
+ "seconds": 522.0,
+ "status": "passed",
+ "failed": []
+}

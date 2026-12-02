@@ -12096,8 +12096,28 @@ fn life_may_reach_local(p: Program&, node: i64, candidate: i64) -> bool {
     var work: i64[>..] = [];
     return life_may_reach_local_with(p, node, candidate, work);
 }
+inline fn life_type_may_need_named_result_cached(p: Program&, ty: i64, memo: u8[>..]&) -> bool {
+    if ty < 0 { return false; }
+    if ty < memo.len {
+        let m = memo[ty];
+        if m != 0 { return m == 2; }
+    } else {
+        memo.resize(p.types.len, 0);
+    }
+    let ans = life_type_may_need_named_result(p, ty);
+    memo[ty] = if ans { 2 } else { 1 };
+    return ans;
+}
+inline fn life_named_result_push(p: Program&, work: i64[>..]&, id: i64) {
+    let k = p.nodes[id].kind;
+    if (k < N_INTEGER || k > N_NAME) && k != N_EMPTY && k != N_CONTINUE && k != N_PATTERN &&
+       k != N_FUNCTION && k != N_STRUCT && k != N_ENUM && k != N_ALIAS && k != N_IMPORT {
+        work.push(id);
+    }
+}
 fn life_named_results_into(p: Program&, function_node: i64, inline_body: bool, symbols: i64[>..]&, ordinals: i64[>..]&,
-                           locals: i64[>..]&, returns: i64[>..]&, work: i64[>..]&, others: i64[>..]&, bound: i64[>..]&, reach_work: i64[>..]&) {
+                           locals: i64[>..]&, returns: i64[>..]&, work: i64[>..]&, others: i64[>..]&, bound: i64[>..]&, reach_work: i64[>..]&,
+                           ty_memo: u8[>..]&) {
     let fn_node: const Node& = p.nodes[function_node];
     if fn_node.type_id < 0 { return; }
     var body_node: i64 = fn_node.right; var result_type = p.types[fn_node.type_id].element;
@@ -12108,11 +12128,11 @@ fn life_named_results_into(p: Program&, function_node: i64, inline_body: bool, s
     if p.types[result_type].kind == TY_TUPLE {
         results = 0; var item = p.types[result_type].first;
         while item >= 0 {
-            if !any_needed && life_type_may_need_named_result(p, p.nodes[item].type_id) { any_needed = true; }
+            if !any_needed && life_type_may_need_named_result_cached(p, p.nodes[item].type_id, ty_memo) { any_needed = true; }
             results += 1; item = p.nodes[item].next;
         }
     } else {
-        any_needed = life_type_may_need_named_result(p, result_type);
+        any_needed = life_type_may_need_named_result_cached(p, result_type, ty_memo);
     }
     if !any_needed { return; }
     locals.clear(); var statement = p.nodes[body_node].first;
@@ -12130,12 +12150,13 @@ fn life_named_results_into(p: Program&, function_node: i64, inline_body: bool, s
     while at < work.len {
         let current = work[at]; at += 1; let n: const Node& = p.nodes[current];
         if n.kind == N_FUNCTION || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS || n.kind == N_IMPORT { continue; }
-        if n.kind == N_FUNCTION_VALUE { if n.right >= 0 { work.push(n.right); } continue; }
+        if n.kind == N_FUNCTION_VALUE { if n.right >= 0 { life_named_result_push(p, work, n.right); } continue; }
         if !inline_body && n.kind == N_RETURN && n.symbol == fn_node.symbol || inline_body && n.kind == N_BREAK && n.symbol == function_node { returns.push(current); }
-        var child = n.first; while child >= 0 { work.push(child); child = p.nodes[child].next; }
-        if n.left >= 0 { work.push(n.left); }
-        if n.right >= 0 { work.push(n.right); }
-        if n.third >= 0 { work.push(n.third); }
+        var child = n.first;
+        while child >= 0 { life_named_result_push(p, work, child); child = p.nodes[child].next; }
+        if n.left >= 0 { life_named_result_push(p, work, n.left); }
+        if n.right >= 0 { life_named_result_push(p, work, n.right); }
+        if n.third >= 0 { life_named_result_push(p, work, n.third); }
     }
     bound.clear();
     var tuple_item = -1;
@@ -12144,7 +12165,7 @@ fn life_named_results_into(p: Program&, function_node: i64, inline_body: bool, s
     for ordinal in 0..results {
         var ord_ty = result_type;
         if tuple_item >= 0 { ord_ty = p.nodes[tuple_item].type_id; tuple_item = p.nodes[tuple_item].next; }
-        if !life_type_may_need_named_result(p, ord_ty) { continue; }
+        if !life_type_may_need_named_result_cached(p, ord_ty, ty_memo) { continue; }
         var candidate = -1; var blocked = false; others.clear();
         for ret in returns {
             var count = 0; var value = -1; var child = p.nodes[ret].first;
@@ -12179,6 +12200,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
     var locals: i64[>..] = []; var returns: i64[>..] = [];
     var work: i64[>..] = []; var others: i64[>..] = [];
     var bound: i64[>..] = []; var reach_work: i64[>..] = [];
+    var ty_memo: u8[>..] = []; ty_memo.resize(p.types.len, 0);
     let sym_count = p.symbols.len;
     for s_id in 0..sym_count {
         let sym: const Symbol& = p.symbols[s_id];
@@ -12188,7 +12210,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
         if fn_n.kind != N_FUNCTION || fn_n.symbol != s_id || fn_n.type_id < 0 || fn_n.right < 0 || (fn_n.flags & F_CHECKED) == 0 { continue; }
         set_node_named_results(p, function_node, -1);
         symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, false, symbols, ordinals, locals, returns, work, others, bound, reach_work);
+        life_named_results_into(p, function_node, false, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
         for candidate, index in symbols {
             let binding = p.nodes.len;
             p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
@@ -12205,7 +12227,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
         if origin < 0 || (p.nodes[origin].kind != N_FUNCTION && p.nodes[origin].kind != N_FUNCTION_VALUE) { continue; }
         set_node_named_results(p, function_node, -1);
         symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, true, symbols, ordinals, locals, returns, work, others, bound, reach_work);
+        life_named_results_into(p, function_node, true, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
         for candidate, index in symbols {
             let binding = p.nodes.len;
             p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
@@ -12220,6 +12242,7 @@ fn life_refresh_named_results(p: Program&) {
     var locals: i64[>..] = []; var returns: i64[>..] = [];
     var work: i64[>..] = []; var others: i64[>..] = [];
     var bound: i64[>..] = []; var reach_work: i64[>..] = [];
+    var ty_memo: u8[>..] = []; ty_memo.resize(p.types.len, 0);
     for function_node in 0..node_count {
         let kind = p.nodes[function_node].kind;
         if kind != N_FUNCTION && kind != N_BLOCK { continue; }
@@ -12237,7 +12260,7 @@ fn life_refresh_named_results(p: Program&) {
         }
         set_node_named_results(p, function_node, -1);
         symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work);
+        life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
         for candidate, index in symbols {
             let binding = p.nodes.len;
             p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
@@ -12253,7 +12276,8 @@ fn life_named_results_of(p: Program&, function_node: i64, inline_body: bool, sym
     var locals: i64[>..] = []; var returns: i64[>..] = [];
     var work: i64[>..] = []; var others: i64[>..] = [];
     var bound: i64[>..] = []; var reach_work: i64[>..] = [];
-    life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work);
+    var ty_memo: u8[>..] = [];
+    life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
 }
 
 struct LifeStandalone { function_node: i64, arguments: i64 }
