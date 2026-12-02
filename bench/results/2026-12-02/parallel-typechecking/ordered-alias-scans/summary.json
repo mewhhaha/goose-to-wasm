@@ -1,0 +1,3882 @@
+{
+  "ordered-join-writers-census": {
+    "install-explain-prefix-private-huge": {
+      "medians": {
+        "alias_passes_ms": 4.11,
+        "all_map_steps_ms": 7.993,
+        "backend_ms": 39.04,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.019,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.038,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.645,
+        "compile_join_ms": 12.952,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 2.549,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.008,
+        "complete_declarations_ms": 0.646,
+        "complete_finish_ms": 0.181,
+        "complete_instances_ms": 0.249,
+        "complete_interned_types_ms": 0.65,
+        "complete_links_ms": 0.46,
+        "complete_scopes_ms": 0.431,
+        "coordinator_fact_rows_ms": 2.942,
+        "lifetime_ms": 1154.378,
+        "node_preparation_ms": 11.196,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.006,
+        "open_declarations_ms": 0.62,
+        "open_finish_ms": 0.133,
+        "open_instances_ms": 0.198,
+        "open_interned_types_ms": 0.373,
+        "open_links_ms": 0.408,
+        "open_scopes_ms": 0.355,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.015,
+        "prepare_declarations_ms": 0.514,
+        "prepare_finish_ms": 0.172,
+        "prepare_instances_ms": 0.322,
+        "prepare_interned_types_ms": 0.704,
+        "prepare_lead_ms": 1.528,
+        "prepare_links_ms": 0.35,
+        "prepare_scopes_ms": 0.31,
+        "pure_check_ms": 258.614,
+        "timed_joins_ms": 37.656,
+        "wall_ms": 1531.33
+      },
+      "rounds": 7,
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            2.243,
+            8.29
+          ],
+          "median_ms": 3.39,
+          "pairs": 7,
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -31.047,
+            34.989
+          ],
+          "median_ms": 3.888,
+          "pairs": 7,
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -19.376,
+            0.471
+          ],
+          "median_ms": -15.253,
+          "pairs": 7,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -40.764,
+            23.363
+          ],
+          "median_ms": 8.705,
+          "pairs": 7,
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-all": {
+      "medians": {
+        "alias_passes_ms": 5.715,
+        "all_map_steps_ms": 9.749,
+        "backend_ms": 41.508,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.022,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.039,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.636,
+        "compile_join_ms": 11.433,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 0.02,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.01,
+        "complete_declarations_ms": 0.974,
+        "complete_finish_ms": 0.194,
+        "complete_instances_ms": 0.25,
+        "complete_interned_types_ms": 0.778,
+        "complete_links_ms": 0.512,
+        "complete_scopes_ms": 0.66,
+        "coordinator_fact_rows_ms": 0,
+        "lifetime_ms": 1138.764,
+        "node_preparation_ms": 13.073,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.006,
+        "open_declarations_ms": 0.956,
+        "open_finish_ms": 0.14,
+        "open_instances_ms": 0.207,
+        "open_interned_types_ms": 0.402,
+        "open_links_ms": 0.408,
+        "open_scopes_ms": 0.715,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.014,
+        "prepare_declarations_ms": 0.599,
+        "prepare_finish_ms": 0.16,
+        "prepare_instances_ms": 0.319,
+        "prepare_interned_types_ms": 0.71,
+        "prepare_lead_ms": 1.157,
+        "prepare_links_ms": 0.376,
+        "prepare_scopes_ms": 0.43,
+        "pure_check_ms": 262.181,
+        "timed_joins_ms": 35.722,
+        "wall_ms": 1524.513
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "alias_passes_ms": {
+          "interval_ms": [
+            1.188,
+            1.825
+          ],
+          "median_ms": 1.624,
+          "pairs": 7,
+          "wins": 0
+        },
+        "all_map_steps_ms": {
+          "interval_ms": [
+            1.282,
+            2.123
+          ],
+          "median_ms": 1.723,
+          "pairs": 7,
+          "wins": 0
+        },
+        "backend_ms": {
+          "interval_ms": [
+            -4.251,
+            8.181
+          ],
+          "median_ms": -1.158,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_builtins_ms": {
+          "interval_ms": [
+            -0.003,
+            0.004
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_declarations_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_finish_ms": {
+          "interval_ms": [
+            -0.001,
+            0.003
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_instances_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_interned_types_ms": {
+          "interval_ms": [
+            -0.024,
+            0.126
+          ],
+          "median_ms": 0.005,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -2.164,
+            -0.781
+          ],
+          "median_ms": -0.857,
+          "pairs": 7,
+          "wins": 7
+        },
+        "compile_links_ms": {
+          "interval_ms": [
+            -0.0,
+            -0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 6
+        },
+        "compile_scope_rows_ms": {
+          "interval_ms": [
+            -2.843,
+            -2.408
+          ],
+          "median_ms": -2.52,
+          "pairs": 7,
+          "wins": 7
+        },
+        "compile_scopes_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_builtins_ms": {
+          "interval_ms": [
+            -0.002,
+            0.002
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_declarations_ms": {
+          "interval_ms": [
+            0.163,
+            0.402
+          ],
+          "median_ms": 0.309,
+          "pairs": 7,
+          "wins": 0
+        },
+        "complete_finish_ms": {
+          "interval_ms": [
+            -0.011,
+            0.037
+          ],
+          "median_ms": 0.006,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_instances_ms": {
+          "interval_ms": [
+            -0.047,
+            0.068
+          ],
+          "median_ms": -0.01,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_interned_types_ms": {
+          "interval_ms": [
+            -0.033,
+            0.211
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_links_ms": {
+          "interval_ms": [
+            -0.032,
+            0.096
+          ],
+          "median_ms": 0.051,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_scopes_ms": {
+          "interval_ms": [
+            0.211,
+            0.306
+          ],
+          "median_ms": 0.236,
+          "pairs": 7,
+          "wins": 0
+        },
+        "coordinator_fact_rows_ms": {
+          "interval_ms": [
+            -3.11,
+            -2.847
+          ],
+          "median_ms": -2.942,
+          "pairs": 7,
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -31.596,
+            9.669
+          ],
+          "median_ms": -0.559,
+          "pairs": 7,
+          "wins": 4
+        },
+        "node_preparation_ms": {
+          "interval_ms": [
+            1.315,
+            2.081
+          ],
+          "median_ms": 1.708,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "open_builtins_ms": {
+          "interval_ms": [
+            -0.001,
+            0.003
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_declarations_ms": {
+          "interval_ms": [
+            0.304,
+            0.356
+          ],
+          "median_ms": 0.315,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_finish_ms": {
+          "interval_ms": [
+            -0.007,
+            0.013
+          ],
+          "median_ms": 0.004,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_instances_ms": {
+          "interval_ms": [
+            -0.004,
+            0.066
+          ],
+          "median_ms": 0.012,
+          "pairs": 7,
+          "wins": 2
+        },
+        "open_interned_types_ms": {
+          "interval_ms": [
+            0.001,
+            0.127
+          ],
+          "median_ms": 0.022,
+          "pairs": 7,
+          "wins": 1
+        },
+        "open_links_ms": {
+          "interval_ms": [
+            -0.025,
+            0.074
+          ],
+          "median_ms": 0.003,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_scopes_ms": {
+          "interval_ms": [
+            0.314,
+            0.387
+          ],
+          "median_ms": 0.36,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            -0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 6
+        },
+        "prepare_builtins_ms": {
+          "interval_ms": [
+            -0.004,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_declarations_ms": {
+          "interval_ms": [
+            0.038,
+            0.09
+          ],
+          "median_ms": 0.082,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_finish_ms": {
+          "interval_ms": [
+            -0.191,
+            0.088
+          ],
+          "median_ms": -0.006,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_instances_ms": {
+          "interval_ms": [
+            -0.015,
+            0.021
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_interned_types_ms": {
+          "interval_ms": [
+            -0.004,
+            0.031
+          ],
+          "median_ms": 0.01,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -1.849,
+            2.882
+          ],
+          "median_ms": -0.183,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_links_ms": {
+          "interval_ms": [
+            -0.065,
+            0.026
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_scopes_ms": {
+          "interval_ms": [
+            0.084,
+            0.132
+          ],
+          "median_ms": 0.126,
+          "pairs": 7,
+          "wins": 0
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -9.122,
+            17.068
+          ],
+          "median_ms": 2.191,
+          "pairs": 7,
+          "wins": 3
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -4.751,
+            0.586
+          ],
+          "median_ms": -0.829,
+          "pairs": 7,
+          "wins": 4
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -36.267,
+            10.243
+          ],
+          "median_ms": -1.29,
+          "pairs": 7,
+          "wins": 4
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            1.084,
+            10.706
+          ],
+          "median_ms": 4.159,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -31.606,
+            17.792
+          ],
+          "median_ms": -11.964,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -25.32,
+            1.505
+          ],
+          "median_ms": -10.831,
+          "pairs": 7,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -36.579,
+            13.753
+          ],
+          "median_ms": -12.904,
+          "pairs": 7,
+          "wins": 5
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-facts": {
+      "medians": {
+        "alias_passes_ms": 4.315,
+        "all_map_steps_ms": 8.44,
+        "backend_ms": 39.369,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.021,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.038,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.648,
+        "compile_join_ms": 12.125,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 2.624,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.01,
+        "complete_declarations_ms": 0.688,
+        "complete_finish_ms": 0.183,
+        "complete_instances_ms": 0.248,
+        "complete_interned_types_ms": 0.675,
+        "complete_links_ms": 0.465,
+        "complete_scopes_ms": 0.437,
+        "coordinator_fact_rows_ms": 0,
+        "lifetime_ms": 1144.153,
+        "node_preparation_ms": 11.58,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.006,
+        "open_declarations_ms": 0.657,
+        "open_finish_ms": 0.142,
+        "open_instances_ms": 0.2,
+        "open_interned_types_ms": 0.393,
+        "open_links_ms": 0.412,
+        "open_scopes_ms": 0.356,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.014,
+        "prepare_declarations_ms": 0.534,
+        "prepare_finish_ms": 0.169,
+        "prepare_instances_ms": 0.308,
+        "prepare_interned_types_ms": 0.713,
+        "prepare_lead_ms": 1.792,
+        "prepare_links_ms": 0.346,
+        "prepare_scopes_ms": 0.339,
+        "pure_check_ms": 257.674,
+        "timed_joins_ms": 35.853,
+        "wall_ms": 1514.519
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "alias_passes_ms": {
+          "interval_ms": [
+            0.205,
+            0.37
+          ],
+          "median_ms": 0.215,
+          "pairs": 7,
+          "wins": 1
+        },
+        "all_map_steps_ms": {
+          "interval_ms": [
+            0.078,
+            0.699
+          ],
+          "median_ms": 0.363,
+          "pairs": 7,
+          "wins": 1
+        },
+        "backend_ms": {
+          "interval_ms": [
+            -4.954,
+            2.303
+          ],
+          "median_ms": 0.111,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_builtins_ms": {
+          "interval_ms": [
+            -0.004,
+            0.003
+          ],
+          "median_ms": -0.002,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_declarations_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_finish_ms": {
+          "interval_ms": [
+            -0.002,
+            0.004
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_instances_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_interned_types_ms": {
+          "interval_ms": [
+            -0.005,
+            0.016
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.455,
+            0.123
+          ],
+          "median_ms": -1.104,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_links_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_scope_rows_ms": {
+          "interval_ms": [
+            -0.049,
+            0.192
+          ],
+          "median_ms": -0.023,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_scopes_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "complete_builtins_ms": {
+          "interval_ms": [
+            -0.004,
+            0.002
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_declarations_ms": {
+          "interval_ms": [
+            -0.077,
+            0.079
+          ],
+          "median_ms": 0.045,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_finish_ms": {
+          "interval_ms": [
+            -0.022,
+            0.013
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_instances_ms": {
+          "interval_ms": [
+            -0.055,
+            0.041
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_interned_types_ms": {
+          "interval_ms": [
+            -0.137,
+            0.176
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_links_ms": {
+          "interval_ms": [
+            -0.01,
+            0.044
+          ],
+          "median_ms": 0.006,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_scopes_ms": {
+          "interval_ms": [
+            -0.012,
+            0.053
+          ],
+          "median_ms": 0.008,
+          "pairs": 7,
+          "wins": 2
+        },
+        "coordinator_fact_rows_ms": {
+          "interval_ms": [
+            -3.11,
+            -2.847
+          ],
+          "median_ms": -2.942,
+          "pairs": 7,
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -15.44,
+            0.888
+          ],
+          "median_ms": -4.034,
+          "pairs": 7,
+          "wins": 4
+        },
+        "node_preparation_ms": {
+          "interval_ms": [
+            -0.263,
+            0.919
+          ],
+          "median_ms": 0.33,
+          "pairs": 7,
+          "wins": 2
+        },
+        "open_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "open_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.002
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_declarations_ms": {
+          "interval_ms": [
+            -0.008,
+            0.087
+          ],
+          "median_ms": 0.051,
+          "pairs": 7,
+          "wins": 2
+        },
+        "open_finish_ms": {
+          "interval_ms": [
+            -0.001,
+            0.018
+          ],
+          "median_ms": 0.01,
+          "pairs": 7,
+          "wins": 2
+        },
+        "open_instances_ms": {
+          "interval_ms": [
+            -0.004,
+            0.042
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_interned_types_ms": {
+          "interval_ms": [
+            -0.004,
+            0.096
+          ],
+          "median_ms": 0.021,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_links_ms": {
+          "interval_ms": [
+            0.001,
+            0.096
+          ],
+          "median_ms": 0.005,
+          "pairs": 7,
+          "wins": 1
+        },
+        "open_scopes_ms": {
+          "interval_ms": [
+            -0.001,
+            0.102
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_builtins_ms": {
+          "interval_ms": [
+            -0.004,
+            0.003
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_declarations_ms": {
+          "interval_ms": [
+            -0.016,
+            0.098
+          ],
+          "median_ms": 0.042,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_finish_ms": {
+          "interval_ms": [
+            -0.226,
+            0.002
+          ],
+          "median_ms": -0.014,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_instances_ms": {
+          "interval_ms": [
+            -0.029,
+            0.05
+          ],
+          "median_ms": -0.015,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_interned_types_ms": {
+          "interval_ms": [
+            -0.02,
+            0.19
+          ],
+          "median_ms": 0.005,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -3.886,
+            2.326
+          ],
+          "median_ms": 0.327,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_links_ms": {
+          "interval_ms": [
+            -0.037,
+            0.074
+          ],
+          "median_ms": 0.006,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_scopes_ms": {
+          "interval_ms": [
+            0.005,
+            0.066
+          ],
+          "median_ms": 0.032,
+          "pairs": 7,
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -13.035,
+            7.929
+          ],
+          "median_ms": 1.037,
+          "pairs": 7,
+          "wins": 3
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -5.517,
+            2.463
+          ],
+          "median_ms": -0.821,
+          "pairs": 7,
+          "wins": 4
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -15.28,
+            -2.012
+          ],
+          "median_ms": -8.449,
+          "pairs": 7,
+          "wins": 6
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            2.247,
+            4.828
+          ],
+          "median_ms": 2.804,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -30.457,
+            28.143
+          ],
+          "median_ms": -11.552,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -19.971,
+            -4.697
+          ],
+          "median_ms": -12.718,
+          "pairs": 7,
+          "wins": 7
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -48.678,
+            14.914
+          ],
+          "median_ms": -6.575,
+          "pairs": 7,
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-lazy": {
+      "medians": {
+        "alias_passes_ms": 5.297,
+        "all_map_steps_ms": 9.11,
+        "backend_ms": 39.776,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.022,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.038,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.646,
+        "compile_join_ms": 13.041,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 2.573,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.008,
+        "complete_declarations_ms": 0.859,
+        "complete_finish_ms": 0.187,
+        "complete_instances_ms": 0.241,
+        "complete_interned_types_ms": 0.646,
+        "complete_links_ms": 0.472,
+        "complete_scopes_ms": 0.597,
+        "coordinator_fact_rows_ms": 2.782,
+        "lifetime_ms": 1132.148,
+        "node_preparation_ms": 12.253,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.006,
+        "open_declarations_ms": 0.902,
+        "open_finish_ms": 0.125,
+        "open_instances_ms": 0.201,
+        "open_interned_types_ms": 0.375,
+        "open_links_ms": 0.405,
+        "open_scopes_ms": 0.671,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.014,
+        "prepare_declarations_ms": 0.587,
+        "prepare_finish_ms": 0.155,
+        "prepare_instances_ms": 0.307,
+        "prepare_interned_types_ms": 0.69,
+        "prepare_lead_ms": 2.157,
+        "prepare_links_ms": 0.348,
+        "prepare_scopes_ms": 0.418,
+        "pure_check_ms": 259.806,
+        "timed_joins_ms": 38.283,
+        "wall_ms": 1516.08
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "alias_passes_ms": {
+          "interval_ms": [
+            0.879,
+            1.223
+          ],
+          "median_ms": 1.029,
+          "pairs": 7,
+          "wins": 0
+        },
+        "all_map_steps_ms": {
+          "interval_ms": [
+            0.572,
+            1.687
+          ],
+          "median_ms": 1.008,
+          "pairs": 7,
+          "wins": 0
+        },
+        "backend_ms": {
+          "interval_ms": [
+            -6.032,
+            1.915
+          ],
+          "median_ms": -1.033,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_builtins_ms": {
+          "interval_ms": [
+            -0.001,
+            0.002
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_declarations_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_finish_ms": {
+          "interval_ms": [
+            -0.0,
+            0.011
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_instances_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_interned_types_ms": {
+          "interval_ms": [
+            -0.027,
+            0.073
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.528,
+            1.251
+          ],
+          "median_ms": 0.039,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_links_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_scope_rows_ms": {
+          "interval_ms": [
+            -0.251,
+            0.292
+          ],
+          "median_ms": -0.03,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_scopes_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "complete_builtins_ms": {
+          "interval_ms": [
+            -0.003,
+            0.0
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_declarations_ms": {
+          "interval_ms": [
+            0.149,
+            0.252
+          ],
+          "median_ms": 0.196,
+          "pairs": 7,
+          "wins": 0
+        },
+        "complete_finish_ms": {
+          "interval_ms": [
+            -0.018,
+            0.007
+          ],
+          "median_ms": 0.003,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_instances_ms": {
+          "interval_ms": [
+            -0.045,
+            0.001
+          ],
+          "median_ms": -0.007,
+          "pairs": 7,
+          "wins": 5
+        },
+        "complete_interned_types_ms": {
+          "interval_ms": [
+            -0.158,
+            0.005
+          ],
+          "median_ms": -0.008,
+          "pairs": 7,
+          "wins": 5
+        },
+        "complete_links_ms": {
+          "interval_ms": [
+            -0.038,
+            0.063
+          ],
+          "median_ms": -0.019,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_scopes_ms": {
+          "interval_ms": [
+            0.165,
+            0.234
+          ],
+          "median_ms": 0.179,
+          "pairs": 7,
+          "wins": 0
+        },
+        "coordinator_fact_rows_ms": {
+          "interval_ms": [
+            -0.244,
+            0.469
+          ],
+          "median_ms": -0.196,
+          "pairs": 7,
+          "wins": 5
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -36.936,
+            -2.347
+          ],
+          "median_ms": -24.677,
+          "pairs": 7,
+          "wins": 6
+        },
+        "node_preparation_ms": {
+          "interval_ms": [
+            0.303,
+            1.834
+          ],
+          "median_ms": 1.122,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_declarations_ms": {
+          "interval_ms": [
+            0.233,
+            0.296
+          ],
+          "median_ms": 0.275,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_finish_ms": {
+          "interval_ms": [
+            -0.018,
+            0.008
+          ],
+          "median_ms": -0.005,
+          "pairs": 7,
+          "wins": 5
+        },
+        "open_instances_ms": {
+          "interval_ms": [
+            -0.003,
+            0.014
+          ],
+          "median_ms": 0.012,
+          "pairs": 7,
+          "wins": 2
+        },
+        "open_interned_types_ms": {
+          "interval_ms": [
+            -0.002,
+            0.006
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_links_ms": {
+          "interval_ms": [
+            -0.015,
+            -0.003
+          ],
+          "median_ms": -0.009,
+          "pairs": 7,
+          "wins": 6
+        },
+        "open_scopes_ms": {
+          "interval_ms": [
+            0.301,
+            0.328
+          ],
+          "median_ms": 0.313,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_builtins_ms": {
+          "interval_ms": [
+            -0.003,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_declarations_ms": {
+          "interval_ms": [
+            0.051,
+            0.107
+          ],
+          "median_ms": 0.068,
+          "pairs": 7,
+          "wins": 1
+        },
+        "prepare_finish_ms": {
+          "interval_ms": [
+            -0.163,
+            -0.01
+          ],
+          "median_ms": -0.018,
+          "pairs": 7,
+          "wins": 6
+        },
+        "prepare_instances_ms": {
+          "interval_ms": [
+            -0.035,
+            0.005
+          ],
+          "median_ms": -0.016,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_interned_types_ms": {
+          "interval_ms": [
+            -0.044,
+            0.009
+          ],
+          "median_ms": -0.018,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -0.609,
+            2.979
+          ],
+          "median_ms": 2.155,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_links_ms": {
+          "interval_ms": [
+            -0.055,
+            0.023
+          ],
+          "median_ms": -0.015,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_scopes_ms": {
+          "interval_ms": [
+            0.054,
+            0.123
+          ],
+          "median_ms": 0.108,
+          "pairs": 7,
+          "wins": 0
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -1.627,
+            6.742
+          ],
+          "median_ms": 0.882,
+          "pairs": 7,
+          "wins": 2
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -2.735,
+            4.029
+          ],
+          "median_ms": 1.385,
+          "pairs": 7,
+          "wins": 3
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -37.694,
+            2.013
+          ],
+          "median_ms": -24.161,
+          "pairs": 7,
+          "wins": 5
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            2.258,
+            4.157
+          ],
+          "median_ms": 2.569,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -33.394,
+            -1.947
+          ],
+          "median_ms": -16.964,
+          "pairs": 7,
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -18.456,
+            -1.156
+          ],
+          "median_ms": -16.227,
+          "pairs": 7,
+          "wins": 7
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -43.848,
+            -9.117
+          ],
+          "median_ms": -14.331,
+          "pairs": 7,
+          "wins": 6
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-scope": {
+      "medians": {
+        "alias_passes_ms": 4.092,
+        "all_map_steps_ms": 7.876,
+        "backend_ms": 39.7,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.022,
+        "compile_declarations_ms": 0.001,
+        "compile_finish_ms": 0.039,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.659,
+        "compile_join_ms": 11.921,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 0.017,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.009,
+        "complete_declarations_ms": 0.624,
+        "complete_finish_ms": 0.183,
+        "complete_instances_ms": 0.237,
+        "complete_interned_types_ms": 0.665,
+        "complete_links_ms": 0.458,
+        "complete_scopes_ms": 0.42,
+        "coordinator_fact_rows_ms": 3.373,
+        "lifetime_ms": 1144.326,
+        "node_preparation_ms": 11.076,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.006,
+        "open_declarations_ms": 0.601,
+        "open_finish_ms": 0.129,
+        "open_instances_ms": 0.199,
+        "open_interned_types_ms": 0.376,
+        "open_links_ms": 0.408,
+        "open_scopes_ms": 0.355,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.014,
+        "prepare_declarations_ms": 0.504,
+        "prepare_finish_ms": 0.162,
+        "prepare_instances_ms": 0.315,
+        "prepare_interned_types_ms": 0.7,
+        "prepare_lead_ms": 3.387,
+        "prepare_links_ms": 0.361,
+        "prepare_scopes_ms": 0.338,
+        "pure_check_ms": 256.758,
+        "timed_joins_ms": 36.165,
+        "wall_ms": 1522.835
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "alias_passes_ms": {
+          "interval_ms": [
+            -0.325,
+            0.154
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "all_map_steps_ms": {
+          "interval_ms": [
+            -0.531,
+            0.194
+          ],
+          "median_ms": 0.07,
+          "pairs": 7,
+          "wins": 3
+        },
+        "backend_ms": {
+          "interval_ms": [
+            -0.544,
+            1.54
+          ],
+          "median_ms": 1.207,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_anchors_ms": {
+          "interval_ms": [
+            0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 1
+        },
+        "compile_builtins_ms": {
+          "interval_ms": [
+            -0.001,
+            0.005
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_declarations_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_finish_ms": {
+          "interval_ms": [
+            -0.0,
+            0.007
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_instances_ms": {
+          "interval_ms": [
+            -0.0,
+            -0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 6
+        },
+        "compile_interned_types_ms": {
+          "interval_ms": [
+            0.014,
+            0.057
+          ],
+          "median_ms": 0.029,
+          "pairs": 7,
+          "wins": 1
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.639,
+            -0.675
+          ],
+          "median_ms": -1.03,
+          "pairs": 7,
+          "wins": 7
+        },
+        "compile_links_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_scope_rows_ms": {
+          "interval_ms": [
+            -2.831,
+            -2.406
+          ],
+          "median_ms": -2.532,
+          "pairs": 7,
+          "wins": 7
+        },
+        "compile_scopes_ms": {
+          "interval_ms": [
+            0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 1
+        },
+        "complete_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            -0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 6
+        },
+        "complete_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.003
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_declarations_ms": {
+          "interval_ms": [
+            -0.096,
+            0.017
+          ],
+          "median_ms": -0.033,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_finish_ms": {
+          "interval_ms": [
+            -0.007,
+            0.004
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_instances_ms": {
+          "interval_ms": [
+            -0.051,
+            0.003
+          ],
+          "median_ms": -0.013,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_interned_types_ms": {
+          "interval_ms": [
+            -0.004,
+            0.021
+          ],
+          "median_ms": 0.005,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_links_ms": {
+          "interval_ms": [
+            -0.006,
+            0.092
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_scopes_ms": {
+          "interval_ms": [
+            -0.017,
+            0.003
+          ],
+          "median_ms": -0.01,
+          "pairs": 7,
+          "wins": 5
+        },
+        "coordinator_fact_rows_ms": {
+          "interval_ms": [
+            0.218,
+            0.704
+          ],
+          "median_ms": 0.491,
+          "pairs": 7,
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -19.194,
+            -2.256
+          ],
+          "median_ms": -16.603,
+          "pairs": 7,
+          "wins": 6
+        },
+        "node_preparation_ms": {
+          "interval_ms": [
+            -1.02,
+            0.253
+          ],
+          "median_ms": 0.164,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_declarations_ms": {
+          "interval_ms": [
+            -0.023,
+            -0.005
+          ],
+          "median_ms": -0.011,
+          "pairs": 7,
+          "wins": 6
+        },
+        "open_finish_ms": {
+          "interval_ms": [
+            -0.011,
+            -0.001
+          ],
+          "median_ms": -0.003,
+          "pairs": 7,
+          "wins": 6
+        },
+        "open_instances_ms": {
+          "interval_ms": [
+            -0.004,
+            0.02
+          ],
+          "median_ms": 0.006,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_interned_types_ms": {
+          "interval_ms": [
+            -0.007,
+            0.005
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_links_ms": {
+          "interval_ms": [
+            -0.013,
+            0.001
+          ],
+          "median_ms": -0.006,
+          "pairs": 7,
+          "wins": 5
+        },
+        "open_scopes_ms": {
+          "interval_ms": [
+            -0.003,
+            0.039
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_builtins_ms": {
+          "interval_ms": [
+            -0.003,
+            0.002
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_declarations_ms": {
+          "interval_ms": [
+            -0.054,
+            0.09
+          ],
+          "median_ms": 0.024,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_finish_ms": {
+          "interval_ms": [
+            -0.198,
+            0.005
+          ],
+          "median_ms": -0.006,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_instances_ms": {
+          "interval_ms": [
+            -0.046,
+            0.048
+          ],
+          "median_ms": -0.029,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_interned_types_ms": {
+          "interval_ms": [
+            -0.034,
+            0.015
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            0.17,
+            4.276
+          ],
+          "median_ms": 1.835,
+          "pairs": 7,
+          "wins": 1
+        },
+        "prepare_links_ms": {
+          "interval_ms": [
+            -0.044,
+            0.046
+          ],
+          "median_ms": 0.007,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_scopes_ms": {
+          "interval_ms": [
+            -0.008,
+            0.036
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -5.097,
+            4.928
+          ],
+          "median_ms": -3.662,
+          "pairs": 7,
+          "wins": 5
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -3.347,
+            -0.044
+          ],
+          "median_ms": -0.781,
+          "pairs": 7,
+          "wins": 6
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -27.544,
+            -3.646
+          ],
+          "median_ms": -13.197,
+          "pairs": 7,
+          "wins": 6
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            1.952,
+            9.616
+          ],
+          "median_ms": 3.686,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -47.65,
+            22.955
+          ],
+          "median_ms": -6.403,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -22.971,
+            -4.627
+          ],
+          "median_ms": -19.418,
+          "pairs": 7,
+          "wins": 7
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -59.058,
+            12.168
+          ],
+          "median_ms": -8.406,
+          "pairs": 7,
+          "wins": 4
+        }
+      }
+    },
+    "ordinary": {
+      "medians": {
+        "backend_ms": 36.158,
+        "lifetime_ms": 1150.729,
+        "pure_check_ms": 275.723,
+        "wall_ms": 1528.83
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "interval_ms": [
+            -8.29,
+            -2.243
+          ],
+          "median_ms": -3.39,
+          "pairs": 7,
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -34.989,
+            31.047
+          ],
+          "median_ms": -3.888,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -0.471,
+            19.376
+          ],
+          "median_ms": 15.253,
+          "pairs": 7,
+          "wins": 2
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -23.363,
+            40.764
+          ],
+          "median_ms": -8.705,
+          "pairs": 7,
+          "wins": 4
+        }
+      }
+    }
+  },
+  "ordered-join-writers-cold": {
+    "install-explain-prefix-private-huge": {
+      "medians": {
+        "compile_join_ms": 12.91,
+        "prepare_lead_ms": 2.504,
+        "timed_joins_ms": 36.874,
+        "wall_ms": 1509.923
+      },
+      "rounds": 25,
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            -5.604,
+            16.759
+          ],
+          "median_ms": 5.062,
+          "pairs": 25,
+          "wins": 9
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-facts": {
+      "medians": {
+        "compile_join_ms": 12.238,
+        "prepare_lead_ms": 1.919,
+        "timed_joins_ms": 35.378,
+        "wall_ms": 1507.167
+      },
+      "rounds": 25,
+      "vs_install-explain-prefix-private-huge": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.055,
+            -0.238
+          ],
+          "median_ms": -0.851,
+          "pairs": 25,
+          "wins": 21
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -3.285,
+            1.615
+          ],
+          "median_ms": -1.085,
+          "pairs": 25,
+          "wins": 14
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -2.368,
+            0.199
+          ],
+          "median_ms": -1.717,
+          "pairs": 25,
+          "wins": 16
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -24.055,
+            9.328
+          ],
+          "median_ms": -0.722,
+          "pairs": 25,
+          "wins": 13
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            4.34,
+            21.955
+          ],
+          "median_ms": 12.415,
+          "pairs": 25,
+          "wins": 7
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-scope": {
+      "medians": {
+        "compile_join_ms": 11.661,
+        "prepare_lead_ms": 2.394,
+        "timed_joins_ms": 35.463,
+        "wall_ms": 1512.563
+      },
+      "rounds": 25,
+      "vs_install-explain-prefix-private-huge": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.649,
+            -0.901
+          ],
+          "median_ms": -1.296,
+          "pairs": 25,
+          "wins": 24
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -3.206,
+            1.271
+          ],
+          "median_ms": -0.596,
+          "pairs": 25,
+          "wins": 14
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -2.082,
+            0.232
+          ],
+          "median_ms": -1.199,
+          "pairs": 25,
+          "wins": 17
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -9.958,
+            18.534
+          ],
+          "median_ms": -3.844,
+          "pairs": 25,
+          "wins": 14
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            0.218,
+            34.942
+          ],
+          "median_ms": 6.762,
+          "pairs": 25,
+          "wins": 7
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-writers": {
+      "medians": {
+        "compile_join_ms": 11.56,
+        "prepare_lead_ms": 2.249,
+        "timed_joins_ms": 34.925,
+        "wall_ms": 1514.798
+      },
+      "rounds": 25,
+      "vs_install-explain-prefix-private-huge": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.787,
+            -1.136
+          ],
+          "median_ms": -1.454,
+          "pairs": 25,
+          "wins": 24
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -3.73,
+            1.663
+          ],
+          "median_ms": -0.775,
+          "pairs": 25,
+          "wins": 14
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -2.513,
+            -0.963
+          ],
+          "median_ms": -1.721,
+          "pairs": 25,
+          "wins": 20
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -15.529,
+            11.585
+          ],
+          "median_ms": -0.115,
+          "pairs": 25,
+          "wins": 13
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            7.904,
+            22.344
+          ],
+          "median_ms": 14.922,
+          "pairs": 25,
+          "wins": 7
+        }
+      }
+    },
+    "ordinary": {
+      "medians": {
+        "wall_ms": 1499.826
+      },
+      "rounds": 25,
+      "vs_install-explain-prefix-private-huge": {
+        "wall_ms": {
+          "interval_ms": [
+            -16.759,
+            5.604
+          ],
+          "median_ms": -5.062,
+          "pairs": 25,
+          "wins": 16
+        }
+      }
+    }
+  },
+  "ordered-scope-census": {
+    "install-explain-prefix-private-huge": {
+      "medians": {
+        "alias_passes_ms": 4.134,
+        "all_map_steps_ms": 7.937,
+        "backend_ms": 40.276,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.02,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.042,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.641,
+        "compile_join_ms": 13.149,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 2.634,
+        "compile_scopes_ms": 0.0,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.007,
+        "complete_declarations_ms": 0.611,
+        "complete_finish_ms": 0.203,
+        "complete_instances_ms": 0.245,
+        "complete_interned_types_ms": 0.651,
+        "complete_links_ms": 0.477,
+        "complete_scopes_ms": 0.439,
+        "coordinator_fact_rows_ms": 2.978,
+        "lifetime_ms": 1140.022,
+        "node_preparation_ms": 11.13,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.005,
+        "open_declarations_ms": 0.593,
+        "open_finish_ms": 0.134,
+        "open_instances_ms": 0.22,
+        "open_interned_types_ms": 0.373,
+        "open_links_ms": 0.408,
+        "open_scopes_ms": 0.366,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.013,
+        "prepare_declarations_ms": 0.474,
+        "prepare_finish_ms": 0.165,
+        "prepare_instances_ms": 0.323,
+        "prepare_interned_types_ms": 0.697,
+        "prepare_lead_ms": -0.146,
+        "prepare_links_ms": 0.358,
+        "prepare_scopes_ms": 0.314,
+        "pure_check_ms": 254.676,
+        "timed_joins_ms": 36.368,
+        "wall_ms": 1514.849
+      },
+      "rounds": 7,
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            0.576,
+            4.203
+          ],
+          "median_ms": 2.229,
+          "pairs": 7,
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            0.991,
+            28.944
+          ],
+          "median_ms": 5.764,
+          "pairs": 7,
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -16.067,
+            -7.228
+          ],
+          "median_ms": -13.425,
+          "pairs": 7,
+          "wins": 7
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -13.509,
+            27.503
+          ],
+          "median_ms": 0.041,
+          "pairs": 7,
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-both": {
+      "medians": {
+        "alias_passes_ms": 5.695,
+        "all_map_steps_ms": 9.672,
+        "backend_ms": 39.628,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.019,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.042,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.641,
+        "compile_join_ms": 11.608,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 0.019,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.007,
+        "complete_declarations_ms": 1.013,
+        "complete_finish_ms": 0.194,
+        "complete_instances_ms": 0.257,
+        "complete_interned_types_ms": 0.66,
+        "complete_links_ms": 0.498,
+        "complete_scopes_ms": 0.672,
+        "coordinator_fact_rows_ms": 3.462,
+        "lifetime_ms": 1135.634,
+        "node_preparation_ms": 12.738,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.005,
+        "open_declarations_ms": 1.002,
+        "open_finish_ms": 0.136,
+        "open_instances_ms": 0.208,
+        "open_interned_types_ms": 0.371,
+        "open_links_ms": 0.408,
+        "open_scopes_ms": 0.74,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.013,
+        "prepare_declarations_ms": 0.606,
+        "prepare_finish_ms": 0.167,
+        "prepare_instances_ms": 0.307,
+        "prepare_interned_types_ms": 0.708,
+        "prepare_lead_ms": 1.651,
+        "prepare_links_ms": 0.351,
+        "prepare_scopes_ms": 0.403,
+        "pure_check_ms": 256.555,
+        "timed_joins_ms": 36.123,
+        "wall_ms": 1514.52
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "alias_passes_ms": {
+          "interval_ms": [
+            1.292,
+            1.804
+          ],
+          "median_ms": 1.508,
+          "pairs": 7,
+          "wins": 0
+        },
+        "all_map_steps_ms": {
+          "interval_ms": [
+            1.38,
+            1.963
+          ],
+          "median_ms": 1.529,
+          "pairs": 7,
+          "wins": 0
+        },
+        "backend_ms": {
+          "interval_ms": [
+            -2.153,
+            1.329
+          ],
+          "median_ms": -0.648,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_builtins_ms": {
+          "interval_ms": [
+            -0.002,
+            0.002
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_declarations_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_finish_ms": {
+          "interval_ms": [
+            -0.001,
+            0.001
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_instances_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_interned_types_ms": {
+          "interval_ms": [
+            -0.008,
+            0.015
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -2.087,
+            -0.398
+          ],
+          "median_ms": -1.361,
+          "pairs": 7,
+          "wins": 6
+        },
+        "compile_links_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_scope_rows_ms": {
+          "interval_ms": [
+            -2.682,
+            -2.404
+          ],
+          "median_ms": -2.607,
+          "pairs": 7,
+          "wins": 7
+        },
+        "compile_scopes_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_builtins_ms": {
+          "interval_ms": [
+            -0.001,
+            0.002
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_declarations_ms": {
+          "interval_ms": [
+            0.326,
+            0.447
+          ],
+          "median_ms": 0.394,
+          "pairs": 7,
+          "wins": 0
+        },
+        "complete_finish_ms": {
+          "interval_ms": [
+            -0.022,
+            0.015
+          ],
+          "median_ms": -0.007,
+          "pairs": 7,
+          "wins": 5
+        },
+        "complete_instances_ms": {
+          "interval_ms": [
+            -0.004,
+            0.057
+          ],
+          "median_ms": 0.005,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_interned_types_ms": {
+          "interval_ms": [
+            -0.014,
+            0.103
+          ],
+          "median_ms": 0.022,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_links_ms": {
+          "interval_ms": [
+            -0.021,
+            0.027
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_scopes_ms": {
+          "interval_ms": [
+            0.221,
+            0.275
+          ],
+          "median_ms": 0.243,
+          "pairs": 7,
+          "wins": 0
+        },
+        "coordinator_fact_rows_ms": {
+          "interval_ms": [
+            0.283,
+            0.847
+          ],
+          "median_ms": 0.483,
+          "pairs": 7,
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -16.742,
+            21.499
+          ],
+          "median_ms": 0.922,
+          "pairs": 7,
+          "wins": 3
+        },
+        "node_preparation_ms": {
+          "interval_ms": [
+            1.41,
+            2.145
+          ],
+          "median_ms": 1.608,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_declarations_ms": {
+          "interval_ms": [
+            0.384,
+            0.422
+          ],
+          "median_ms": 0.401,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_finish_ms": {
+          "interval_ms": [
+            -0.02,
+            0.005
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_instances_ms": {
+          "interval_ms": [
+            -0.022,
+            0.031
+          ],
+          "median_ms": -0.008,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_interned_types_ms": {
+          "interval_ms": [
+            -0.107,
+            0.021
+          ],
+          "median_ms": -0.002,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_links_ms": {
+          "interval_ms": [
+            -0.021,
+            0.003
+          ],
+          "median_ms": -0.003,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_scopes_ms": {
+          "interval_ms": [
+            0.247,
+            0.403
+          ],
+          "median_ms": 0.363,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_builtins_ms": {
+          "interval_ms": [
+            -0.001,
+            0.002
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_declarations_ms": {
+          "interval_ms": [
+            0.064,
+            0.157
+          ],
+          "median_ms": 0.128,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_finish_ms": {
+          "interval_ms": [
+            -0.001,
+            0.013
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_instances_ms": {
+          "interval_ms": [
+            -0.034,
+            0.042
+          ],
+          "median_ms": 0.004,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_interned_types_ms": {
+          "interval_ms": [
+            0.014,
+            0.089
+          ],
+          "median_ms": 0.019,
+          "pairs": 7,
+          "wins": 1
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -3.533,
+            5.763
+          ],
+          "median_ms": 1.441,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_links_ms": {
+          "interval_ms": [
+            -0.049,
+            0.031
+          ],
+          "median_ms": -0.005,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_scopes_ms": {
+          "interval_ms": [
+            0.034,
+            0.109
+          ],
+          "median_ms": 0.095,
+          "pairs": 7,
+          "wins": 0
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            0.937,
+            6.484
+          ],
+          "median_ms": 1.956,
+          "pairs": 7,
+          "wins": 1
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -2.771,
+            2.626
+          ],
+          "median_ms": -0.026,
+          "pairs": 7,
+          "wins": 4
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -19.443,
+            14.854
+          ],
+          "median_ms": 9.327,
+          "pairs": 7,
+          "wins": 2
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            0.348,
+            3.906
+          ],
+          "median_ms": 1.486,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            13.161,
+            27.125
+          ],
+          "median_ms": 24.556,
+          "pairs": 7,
+          "wins": 1
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -17.237,
+            1.047
+          ],
+          "median_ms": -12.617,
+          "pairs": 7,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            5.718,
+            37.124
+          ],
+          "median_ms": 14.895,
+          "pairs": 7,
+          "wins": 1
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-lazy": {
+      "medians": {
+        "alias_passes_ms": 5.521,
+        "all_map_steps_ms": 9.423,
+        "backend_ms": 39.163,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.024,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.042,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.651,
+        "compile_join_ms": 12.704,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 2.548,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.007,
+        "complete_declarations_ms": 0.937,
+        "complete_finish_ms": 0.191,
+        "complete_instances_ms": 0.253,
+        "complete_interned_types_ms": 0.658,
+        "complete_links_ms": 0.441,
+        "complete_scopes_ms": 0.621,
+        "coordinator_fact_rows_ms": 2.856,
+        "lifetime_ms": 1147.868,
+        "node_preparation_ms": 12.529,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.005,
+        "open_declarations_ms": 0.992,
+        "open_finish_ms": 0.129,
+        "open_instances_ms": 0.208,
+        "open_interned_types_ms": 0.374,
+        "open_links_ms": 0.396,
+        "open_scopes_ms": 0.728,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.013,
+        "prepare_declarations_ms": 0.609,
+        "prepare_finish_ms": 0.177,
+        "prepare_instances_ms": 0.32,
+        "prepare_interned_types_ms": 0.705,
+        "prepare_lead_ms": 1.939,
+        "prepare_links_ms": 0.369,
+        "prepare_scopes_ms": 0.396,
+        "pure_check_ms": 259.064,
+        "timed_joins_ms": 37.677,
+        "wall_ms": 1518.631
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "alias_passes_ms": {
+          "interval_ms": [
+            1.173,
+            1.505
+          ],
+          "median_ms": 1.418,
+          "pairs": 7,
+          "wins": 0
+        },
+        "all_map_steps_ms": {
+          "interval_ms": [
+            1.107,
+            1.605
+          ],
+          "median_ms": 1.529,
+          "pairs": 7,
+          "wins": 0
+        },
+        "backend_ms": {
+          "interval_ms": [
+            -4.079,
+            0.685
+          ],
+          "median_ms": -1.018,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_builtins_ms": {
+          "interval_ms": [
+            -0.002,
+            0.006
+          ],
+          "median_ms": 0.005,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_declarations_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_finish_ms": {
+          "interval_ms": [
+            -0.002,
+            0.002
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_instances_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_interned_types_ms": {
+          "interval_ms": [
+            -0.01,
+            0.047
+          ],
+          "median_ms": 0.011,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.498,
+            0.289
+          ],
+          "median_ms": -0.391,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_links_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_scope_rows_ms": {
+          "interval_ms": [
+            -0.118,
+            -0.019
+          ],
+          "median_ms": -0.086,
+          "pairs": 7,
+          "wins": 6
+        },
+        "compile_scopes_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.001
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_declarations_ms": {
+          "interval_ms": [
+            0.258,
+            0.355
+          ],
+          "median_ms": 0.326,
+          "pairs": 7,
+          "wins": 0
+        },
+        "complete_finish_ms": {
+          "interval_ms": [
+            -0.026,
+            -0.003
+          ],
+          "median_ms": -0.012,
+          "pairs": 7,
+          "wins": 6
+        },
+        "complete_instances_ms": {
+          "interval_ms": [
+            -0.023,
+            0.021
+          ],
+          "median_ms": 0.004,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_interned_types_ms": {
+          "interval_ms": [
+            -0.011,
+            0.088
+          ],
+          "median_ms": -0.005,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_links_ms": {
+          "interval_ms": [
+            -0.061,
+            0.012
+          ],
+          "median_ms": -0.021,
+          "pairs": 7,
+          "wins": 4
+        },
+        "complete_scopes_ms": {
+          "interval_ms": [
+            0.172,
+            0.206
+          ],
+          "median_ms": 0.178,
+          "pairs": 7,
+          "wins": 0
+        },
+        "coordinator_fact_rows_ms": {
+          "interval_ms": [
+            -0.325,
+            0.489
+          ],
+          "median_ms": -0.078,
+          "pairs": 7,
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -7.978,
+            40.99
+          ],
+          "median_ms": 7.461,
+          "pairs": 7,
+          "wins": 3
+        },
+        "node_preparation_ms": {
+          "interval_ms": [
+            1.095,
+            1.649
+          ],
+          "median_ms": 1.598,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 5
+        },
+        "open_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_declarations_ms": {
+          "interval_ms": [
+            0.37,
+            0.401
+          ],
+          "median_ms": 0.374,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_finish_ms": {
+          "interval_ms": [
+            -0.013,
+            0.0
+          ],
+          "median_ms": -0.008,
+          "pairs": 7,
+          "wins": 5
+        },
+        "open_instances_ms": {
+          "interval_ms": [
+            -0.024,
+            -0.002
+          ],
+          "median_ms": -0.008,
+          "pairs": 7,
+          "wins": 6
+        },
+        "open_interned_types_ms": {
+          "interval_ms": [
+            -0.094,
+            0.004
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_links_ms": {
+          "interval_ms": [
+            -0.034,
+            0.005
+          ],
+          "median_ms": -0.013,
+          "pairs": 7,
+          "wins": 5
+        },
+        "open_scopes_ms": {
+          "interval_ms": [
+            0.278,
+            0.369
+          ],
+          "median_ms": 0.337,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_anchors_ms": {
+          "interval_ms": [
+            0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 1
+        },
+        "prepare_builtins_ms": {
+          "interval_ms": [
+            -0.001,
+            0.002
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_declarations_ms": {
+          "interval_ms": [
+            0.081,
+            0.16
+          ],
+          "median_ms": 0.148,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_finish_ms": {
+          "interval_ms": [
+            0.0,
+            0.182
+          ],
+          "median_ms": 0.012,
+          "pairs": 7,
+          "wins": 1
+        },
+        "prepare_instances_ms": {
+          "interval_ms": [
+            -0.026,
+            0.021
+          ],
+          "median_ms": -0.002,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_interned_types_ms": {
+          "interval_ms": [
+            -0.006,
+            0.037
+          ],
+          "median_ms": 0.022,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -3.056,
+            3.326
+          ],
+          "median_ms": -1.107,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_links_ms": {
+          "interval_ms": [
+            -0.023,
+            0.03
+          ],
+          "median_ms": 0.018,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_scopes_ms": {
+          "interval_ms": [
+            0.07,
+            0.109
+          ],
+          "median_ms": 0.086,
+          "pairs": 7,
+          "wins": 0
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -1.487,
+            9.915
+          ],
+          "median_ms": 5.17,
+          "pairs": 7,
+          "wins": 2
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            0.721,
+            2.26
+          ],
+          "median_ms": 1.471,
+          "pairs": 7,
+          "wins": 1
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -8.462,
+            51.896
+          ],
+          "median_ms": 3.811,
+          "pairs": 7,
+          "wins": 2
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            -0.846,
+            4.315
+          ],
+          "median_ms": 1.632,
+          "pairs": 7,
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -2.214,
+            67.193
+          ],
+          "median_ms": 12.425,
+          "pairs": 7,
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -14.525,
+            -2.072
+          ],
+          "median_ms": -4.543,
+          "pairs": 7,
+          "wins": 6
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -21.972,
+            79.399
+          ],
+          "median_ms": 0.202,
+          "pairs": 7,
+          "wins": 3
+        }
+      }
+    },
+    "install-explain-prefix-private-huge-scope": {
+      "medians": {
+        "alias_passes_ms": 4.157,
+        "all_map_steps_ms": 8.134,
+        "backend_ms": 39.437,
+        "compile_anchors_ms": 0.0,
+        "compile_builtins_ms": 0.023,
+        "compile_declarations_ms": 0.002,
+        "compile_finish_ms": 0.044,
+        "compile_instances_ms": 0.001,
+        "compile_interned_types_ms": 0.647,
+        "compile_join_ms": 11.733,
+        "compile_links_ms": 0.001,
+        "compile_scope_rows_ms": 0.021,
+        "compile_scopes_ms": 0.001,
+        "complete_anchors_ms": 0.0,
+        "complete_builtins_ms": 0.008,
+        "complete_declarations_ms": 0.617,
+        "complete_finish_ms": 0.202,
+        "complete_instances_ms": 0.268,
+        "complete_interned_types_ms": 0.792,
+        "complete_links_ms": 0.469,
+        "complete_scopes_ms": 0.447,
+        "coordinator_fact_rows_ms": 3.409,
+        "lifetime_ms": 1127.127,
+        "node_preparation_ms": 11.321,
+        "open_anchors_ms": 0.0,
+        "open_builtins_ms": 0.005,
+        "open_declarations_ms": 0.579,
+        "open_finish_ms": 0.134,
+        "open_instances_ms": 0.212,
+        "open_interned_types_ms": 0.376,
+        "open_links_ms": 0.41,
+        "open_scopes_ms": 0.362,
+        "prepare_anchors_ms": 0.0,
+        "prepare_builtins_ms": 0.013,
+        "prepare_declarations_ms": 0.496,
+        "prepare_finish_ms": 0.164,
+        "prepare_instances_ms": 0.31,
+        "prepare_interned_types_ms": 0.704,
+        "prepare_lead_ms": 0.715,
+        "prepare_links_ms": 0.366,
+        "prepare_scopes_ms": 0.327,
+        "pure_check_ms": 255.31,
+        "timed_joins_ms": 34.556,
+        "wall_ms": 1508.569
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "alias_passes_ms": {
+          "interval_ms": [
+            -0.249,
+            0.111
+          ],
+          "median_ms": 0.052,
+          "pairs": 7,
+          "wins": 2
+        },
+        "all_map_steps_ms": {
+          "interval_ms": [
+            0.001,
+            0.587
+          ],
+          "median_ms": 0.247,
+          "pairs": 7,
+          "wins": 1
+        },
+        "backend_ms": {
+          "interval_ms": [
+            -2.285,
+            0.847
+          ],
+          "median_ms": -0.838,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_builtins_ms": {
+          "interval_ms": [
+            -0.002,
+            0.006
+          ],
+          "median_ms": 0.003,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_declarations_ms": {
+          "interval_ms": [
+            0.0,
+            0.001
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 1
+        },
+        "compile_finish_ms": {
+          "interval_ms": [
+            -0.002,
+            0.021
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_instances_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_interned_types_ms": {
+          "interval_ms": [
+            -0.015,
+            0.159
+          ],
+          "median_ms": 0.022,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.709,
+            0.007
+          ],
+          "median_ms": -0.982,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_links_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_scope_rows_ms": {
+          "interval_ms": [
+            -2.686,
+            -2.403
+          ],
+          "median_ms": -2.614,
+          "pairs": 7,
+          "wins": 7
+        },
+        "compile_scopes_ms": {
+          "interval_ms": [
+            0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 1
+        },
+        "complete_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.003
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 2
+        },
+        "complete_declarations_ms": {
+          "interval_ms": [
+            -0.01,
+            0.055
+          ],
+          "median_ms": 0.028,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_finish_ms": {
+          "interval_ms": [
+            -0.016,
+            0.006
+          ],
+          "median_ms": 0.002,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_instances_ms": {
+          "interval_ms": [
+            0.009,
+            0.086
+          ],
+          "median_ms": 0.023,
+          "pairs": 7,
+          "wins": 1
+        },
+        "complete_interned_types_ms": {
+          "interval_ms": [
+            0.007,
+            0.249
+          ],
+          "median_ms": 0.14,
+          "pairs": 7,
+          "wins": 1
+        },
+        "complete_links_ms": {
+          "interval_ms": [
+            -0.037,
+            0.081
+          ],
+          "median_ms": 0.006,
+          "pairs": 7,
+          "wins": 3
+        },
+        "complete_scopes_ms": {
+          "interval_ms": [
+            0.001,
+            0.119
+          ],
+          "median_ms": 0.015,
+          "pairs": 7,
+          "wins": 1
+        },
+        "coordinator_fact_rows_ms": {
+          "interval_ms": [
+            0.377,
+            0.887
+          ],
+          "median_ms": 0.607,
+          "pairs": 7,
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -22.829,
+            15.035
+          ],
+          "median_ms": -12.895,
+          "pairs": 7,
+          "wins": 4
+        },
+        "node_preparation_ms": {
+          "interval_ms": [
+            0.165,
+            1.217
+          ],
+          "median_ms": 0.326,
+          "pairs": 7,
+          "wins": 1
+        },
+        "open_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_builtins_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": -0.0,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_declarations_ms": {
+          "interval_ms": [
+            -0.039,
+            -0.001
+          ],
+          "median_ms": -0.026,
+          "pairs": 7,
+          "wins": 6
+        },
+        "open_finish_ms": {
+          "interval_ms": [
+            -0.016,
+            0.004
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_instances_ms": {
+          "interval_ms": [
+            -0.016,
+            -0.001
+          ],
+          "median_ms": -0.007,
+          "pairs": 7,
+          "wins": 6
+        },
+        "open_interned_types_ms": {
+          "interval_ms": [
+            -0.092,
+            0.011
+          ],
+          "median_ms": -0.003,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_links_ms": {
+          "interval_ms": [
+            -0.021,
+            0.01
+          ],
+          "median_ms": 0.005,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_scopes_ms": {
+          "interval_ms": [
+            -0.081,
+            0.002
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_anchors_ms": {
+          "interval_ms": [
+            -0.0,
+            0.0
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_builtins_ms": {
+          "interval_ms": [
+            -0.001,
+            0.001
+          ],
+          "median_ms": 0.0,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_declarations_ms": {
+          "interval_ms": [
+            -0.058,
+            0.057
+          ],
+          "median_ms": 0.009,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_finish_ms": {
+          "interval_ms": [
+            -0.006,
+            0.005
+          ],
+          "median_ms": -0.001,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_instances_ms": {
+          "interval_ms": [
+            -0.028,
+            0.032
+          ],
+          "median_ms": 0.004,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_interned_types_ms": {
+          "interval_ms": [
+            0.002,
+            0.016
+          ],
+          "median_ms": 0.006,
+          "pairs": 7,
+          "wins": 1
+        },
+        "prepare_lead_ms": {
+          "interval_ms": [
+            -6.704,
+            4.206
+          ],
+          "median_ms": -1.299,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_links_ms": {
+          "interval_ms": [
+            -0.034,
+            0.054
+          ],
+          "median_ms": -0.006,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_scopes_ms": {
+          "interval_ms": [
+            -0.017,
+            0.048
+          ],
+          "median_ms": 0.001,
+          "pairs": 7,
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -1.006,
+            3.384
+          ],
+          "median_ms": 0.148,
+          "pairs": 7,
+          "wins": 3
+        },
+        "timed_joins_ms": {
+          "interval_ms": [
+            -3.514,
+            0.637
+          ],
+          "median_ms": -0.018,
+          "pairs": 7,
+          "wins": 4
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -20.861,
+            17.796
+          ],
+          "median_ms": -8.082,
+          "pairs": 7,
+          "wins": 4
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            -0.571,
+            4.713
+          ],
+          "median_ms": 1.129,
+          "pairs": 7,
+          "wins": 2
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -15.801,
+            29.782
+          ],
+          "median_ms": 10.73,
+          "pairs": 7,
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -17.393,
+            -8.151
+          ],
+          "median_ms": -10.215,
+          "pairs": 7,
+          "wins": 7
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -21.592,
+            17.837
+          ],
+          "median_ms": 10.486,
+          "pairs": 7,
+          "wins": 2
+        }
+      }
+    },
+    "ordinary": {
+      "medians": {
+        "backend_ms": 37.198,
+        "lifetime_ms": 1129.215,
+        "pure_check_ms": 268.144,
+        "wall_ms": 1508.802
+      },
+      "rounds": 7,
+      "vs_install-explain-prefix-private-huge": {
+        "backend_ms": {
+          "interval_ms": [
+            -4.203,
+            -0.576
+          ],
+          "median_ms": -2.229,
+          "pairs": 7,
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -28.944,
+            -0.991
+          ],
+          "median_ms": -5.764,
+          "pairs": 7,
+          "wins": 6
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            7.228,
+            16.067
+          ],
+          "median_ms": 13.425,
+          "pairs": 7,
+          "wins": 0
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -27.503,
+            13.509
+          ],
+          "median_ms": -0.041,
+          "pairs": 7,
+          "wins": 4
+        }
+      }
+    }
+  }
+}

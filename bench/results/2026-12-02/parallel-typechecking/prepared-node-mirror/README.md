@@ -97,6 +97,7 @@ specialization keys in order. That eliminates the later node
 snapshot and gives independent checking more room to overlap.
 It changes checker allocation and the consumers of checked nodes.
 The cold gain for that architecture is unmeasured.
+[Ordered install follow-up](../ordered-alias-scans/README.md).
 
 ## Reproduce
 

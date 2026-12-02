@@ -1,0 +1,90 @@
+{
+  "medians": {
+    "dependency_cli.process": {
+      "elapsed_ms": 9.602,
+      "starts_after_first_launch_ms": 213.118,
+      "starts_after_later_launch_ms": 156.905
+    },
+    "lowerWithOrigins": {
+      "elapsed_ms": 14.803,
+      "starts_after_first_launch_ms": 70.623,
+      "starts_after_later_launch_ms": 12.279
+    },
+    "validateMemberRequirements": {
+      "elapsed_ms": 28.608,
+      "starts_after_first_launch_ms": 28.179,
+      "starts_after_later_launch_ms": -30.164
+    }
+  },
+  "samples": [
+    {
+      "226773": {
+        "elapsed_ms": 27.135561,
+        "name": "validateMemberRequirements",
+        "source_token": 402243,
+        "starts_after_first_launch_ms": 27.507359,
+        "starts_after_later_launch_ms": -28.705920999999996
+      },
+      "546931": {
+        "elapsed_ms": 14.802553,
+        "name": "lowerWithOrigins",
+        "source_token": 941758,
+        "starts_after_first_launch_ms": 68.713307,
+        "starts_after_later_launch_ms": 12.500027000000003
+      },
+      "1620360": {
+        "elapsed_ms": 9.602254,
+        "name": "dependency_cli.process",
+        "source_token": 1519037,
+        "starts_after_first_launch_ms": 213.11818,
+        "starts_after_later_launch_ms": 156.9049
+      }
+    },
+    {
+      "226773": {
+        "elapsed_ms": 28.608393,
+        "name": "validateMemberRequirements",
+        "source_token": 402243,
+        "starts_after_first_launch_ms": 28.179164,
+        "starts_after_later_launch_ms": -30.164043
+      },
+      "546931": {
+        "elapsed_ms": 17.807926,
+        "name": "lowerWithOrigins",
+        "source_token": 941758,
+        "starts_after_first_launch_ms": 70.622555,
+        "starts_after_later_launch_ms": 12.279348000000006
+      },
+      "1620360": {
+        "elapsed_ms": 9.723473,
+        "name": "dependency_cli.process",
+        "source_token": 1519037,
+        "starts_after_first_launch_ms": 219.672432,
+        "starts_after_later_launch_ms": 161.32922499999998
+      }
+    },
+    {
+      "226773": {
+        "elapsed_ms": 29.224829,
+        "name": "validateMemberRequirements",
+        "source_token": 402243,
+        "starts_after_first_launch_ms": 29.921095,
+        "starts_after_later_launch_ms": -30.76621
+      },
+      "546931": {
+        "elapsed_ms": 14.571605,
+        "name": "lowerWithOrigins",
+        "source_token": 941758,
+        "starts_after_first_launch_ms": 72.332426,
+        "starts_after_later_launch_ms": 11.645120999999996
+      },
+      "1620360": {
+        "elapsed_ms": 9.378296,
+        "name": "dependency_cli.process",
+        "source_token": 1519037,
+        "starts_after_first_launch_ms": 211.800438,
+        "starts_after_later_launch_ms": 151.113133
+      }
+    }
+  ]
+}
