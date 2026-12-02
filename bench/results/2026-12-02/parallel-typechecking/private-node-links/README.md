@@ -126,6 +126,9 @@ worker's backups. About 264 ms of pure checking remains in the
 eight-job profile, and the gain would depend on how much of that work
 runs off the coordinator with a cheaper handoff. The link-only helper
 failure gives a test for finding references that escape the body layout.
+The [node publication follow-up](../ordered-node-spans/README.md)
+measures how often these checked rows need ID translation and how much
+application time overlaps other join work.
 
 ## Reproduce
 
