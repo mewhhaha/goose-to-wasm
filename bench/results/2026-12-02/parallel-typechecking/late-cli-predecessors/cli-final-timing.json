@@ -1,0 +1,4859 @@
+{
+  "compiler": "408a9b341fd65929e23655598622e645861b98d93e8e683085bd18c98fb1cfc8",
+  "options": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/goose-dispatch-slice.QoaVnw/goosew-dispatch-cli-predecessors-final",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 635492,
+  "worker_mirror": null,
+  "reference_compiler": null,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": false,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1778091960,
+      "cpu_pressure_us": 32230,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 52574621,
+      "typecheck_ns": 1637942407,
+      "lifetime_ns": 1350967484,
+      "optimize_ns": 13778824,
+      "backend_ns": 50171436,
+      "pure_check_ns": 286974923
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1879088961,
+      "cpu_pressure_us": 40218,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          3816606,
+          1018164,
+          73877787,
+          11906986,
+          -57443830
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9324022,
+          1769779,
+          57364901,
+          11826146,
+          2100057
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7251785,
+          1674699,
+          99649657,
+          6492109,
+          10583944
+        ],
+        [
+          12171597,
+          3070,
+          782,
+          139003,
+          8380398,
+          1433201,
+          139283278,
+          9573120,
+          28267833
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15494350,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 64523587,
+      "typecheck_ns": 1721050259,
+      "lifetime_ns": 1376556606,
+      "optimize_ns": 14626709,
+      "backend_ns": 55355283,
+      "pure_check_ns": 344493653
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1863170833,
+      "cpu_pressure_us": 35157,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2750794,
+          867954,
+          85772413,
+          13858564,
+          -52601630
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          11771757,
+          1737659,
+          55275074,
+          7228355,
+          -12968268
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          8870624,
+          1860969,
+          74535774,
+          5862493,
+          -18902172
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50760263,
+      "typecheck_ns": 1702077521,
+      "lifetime_ns": 1392362889,
+      "optimize_ns": 16534766,
+      "backend_ns": 65926368,
+      "pure_check_ns": 309714632
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1779825508,
+      "cpu_pressure_us": 27503,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          17477400,
+          950964,
+          63263405,
+          15714521,
+          -50900882
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8819325,
+          1410271,
+          50081947,
+          6830877,
+          -10199506
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7181435,
+          1496601,
+          77998042,
+          5087458,
+          -359198
+        ],
+        [
+          6777443,
+          2244,
+          574,
+          55617,
+          8031080,
+          1810458,
+          91572668,
+          6278320,
+          -62840
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 52729801,
+      "typecheck_ns": 1636871731,
+      "lifetime_ns": 1352596160,
+      "optimize_ns": 13556475,
+      "backend_ns": 52539092,
+      "pure_check_ns": 284275571
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1847430577,
+      "cpu_pressure_us": 40410,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          12723200,
+          1053103,
+          65498561,
+          12396002,
+          -65345352
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          10400096,
+          1439781,
+          61397516,
+          8073659,
+          -1963968
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          12578602,
+          1354161,
+          76757550,
+          8667746,
+          -879315
+        ],
+        [
+          6777443,
+          2244,
+          574,
+          55617,
+          9152683,
+          1480271,
+          99893555,
+          7539333,
+          1079953
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 49027933,
+      "typecheck_ns": 1689352166,
+      "lifetime_ns": 1382466025,
+      "optimize_ns": 16768715,
+      "backend_ns": 64191719,
+      "pure_check_ns": 306886141
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 0,
+      "wall_ns": 1938080354,
+      "cpu_pressure_us": 50403,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          11439849,
+          1017633,
+          87050626,
+          13899823,
+          -35653577
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9951368,
+          1337551,
+          60617561,
+          6592969,
+          1965698
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          12082164,
+          1309462,
+          78538269,
+          6189121,
+          4847489
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 57328792,
+      "typecheck_ns": 1777660726,
+      "lifetime_ns": 1470346788,
+      "optimize_ns": 15495884,
+      "backend_ns": 62132861,
+      "pure_check_ns": 307313938
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1899235800,
+      "cpu_pressure_us": 37573,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2912962,
+          869014,
+          78401750,
+          13147768,
+          -43116531
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          11340159,
+          1475491,
+          55311944,
+          6492259,
+          -5745305
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          9299462,
+          1534920,
+          85636065,
+          7448353,
+          -2772533
+        ],
+        [
+          12176696,
+          3154,
+          803,
+          139031,
+          10425444,
+          1804589,
+          134469920,
+          10563434,
+          36225734
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15554168,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 55885851,
+      "typecheck_ns": 1738399315,
+      "lifetime_ns": 1407280705,
+      "optimize_ns": 15452953,
+      "backend_ns": 56816505,
+      "pure_check_ns": 331118610
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1937757762,
+      "cpu_pressure_us": 41781,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          3681977,
+          906894,
+          81744079,
+          14595069,
+          -49665650
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9537990,
+          1712939,
+          68460393,
+          6619818,
+          7873870
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7663672,
+          1797029,
+          85407146,
+          6870537,
+          -6857077
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 55512042,
+      "typecheck_ns": 1772422705,
+      "lifetime_ns": 1451379641,
+      "optimize_ns": 15049167,
+      "backend_ns": 66334835,
+      "pure_check_ns": 321043064
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1810865028,
+      "cpu_pressure_us": 30290,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          12287113,
+          1387512,
+          67379468,
+          13731815,
+          -62863527
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9731279,
+          1637100,
+          58902562,
+          6556879,
+          -4897849
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7750422,
+          1493930,
+          80537007,
+          7287135,
+          -845574
+        ],
+        [
+          6777443,
+          2160,
+          553,
+          55617,
+          8635936,
+          1558240,
+          92456013,
+          6038862,
+          -6681598
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53040869,
+      "typecheck_ns": 1651042195,
+      "lifetime_ns": 1349396610,
+      "optimize_ns": 15712472,
+      "backend_ns": 64694316,
+      "pure_check_ns": 301645585
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1821606203,
+      "cpu_pressure_us": 32223,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10532705,
+          1108993,
+          73603350,
+          16066259,
+          -48094720
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          10010497,
+          1253692,
+          55269675,
+          6736558,
+          -4550851
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          11733536,
+          1240492,
+          75718938,
+          7920000,
+          5246977
+        ],
+        [
+          7577538,
+          2370,
+          607,
+          64120,
+          8332608,
+          1298341,
+          98026558,
+          6784258,
+          3048451
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10183082,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 52641521,
+      "typecheck_ns": 1673458009,
+      "lifetime_ns": 1381096734,
+      "optimize_ns": 14827437,
+      "backend_ns": 55444104,
+      "pure_check_ns": 292361275
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1727474484,
+      "cpu_pressure_us": 40922,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10776262,
+          1701290,
+          72880635,
+          17743909,
+          -44277003
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9995077,
+          1461511,
+          54587199,
+          9801509,
+          -6092792
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          13358926,
+          1326712,
+          79036506,
+          5389187,
+          4287733
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53165638,
+      "typecheck_ns": 1559029825,
+      "lifetime_ns": 1261656362,
+      "optimize_ns": 13022579,
+      "backend_ns": 70535780,
+      "pure_check_ns": 297373463
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 1,
+      "wall_ns": 1757672217,
+      "cpu_pressure_us": 24881,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 50408055,
+      "typecheck_ns": 1600650048,
+      "lifetime_ns": 1319690352,
+      "optimize_ns": 14122682,
+      "backend_ns": 66417465,
+      "pure_check_ns": 280959696
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1716733536,
+      "cpu_pressure_us": 32356,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2807043,
+          899144,
+          74824893,
+          13818464,
+          -43018841
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9351192,
+          1927428,
+          54358330,
+          12150055,
+          3314350
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7262415,
+          1763039,
+          73989228,
+          8579686,
+          -13990093
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 54184412,
+      "typecheck_ns": 1558034356,
+      "lifetime_ns": 1264501688,
+      "optimize_ns": 16953004,
+      "backend_ns": 57932689,
+      "pure_check_ns": 293532668
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1722515232,
+      "cpu_pressure_us": 30696,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10159476,
+          943064,
+          68543303,
+          15104895,
+          -46552650
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9062903,
+          1243972,
+          49641341,
+          9513000,
+          -8076130
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7652312,
+          1463191,
+          88213199,
+          6691068,
+          10794442
+        ],
+        [
+          7407046,
+          2352,
+          601,
+          63572,
+          8150639,
+          1378951,
+          96831806,
+          7461663,
+          -3510668
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9931896,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53037148,
+      "typecheck_ns": 1565663781,
+      "lifetime_ns": 1276278826,
+      "optimize_ns": 14054132,
+      "backend_ns": 64179150,
+      "pure_check_ns": 289384955
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1803760717,
+      "cpu_pressure_us": 32737,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          12141454,
+          1181942,
+          73597961,
+          15829601,
+          -43213821
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8784495,
+          1288322,
+          54378591,
+          6474100,
+          1112054
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          11776337,
+          1237732,
+          77998263,
+          5450896,
+          12781650
+        ],
+        [
+          7577538,
+          2370,
+          607,
+          64120,
+          8005720,
+          1274982,
+          102743899,
+          8392198,
+          9573270
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10183082,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 52393273,
+      "typecheck_ns": 1644762139,
+      "lifetime_ns": 1331065396,
+      "optimize_ns": 13390796,
+      "backend_ns": 65993729,
+      "pure_check_ns": 313696743
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1741821187,
+      "cpu_pressure_us": 32904,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10743323,
+          1048114,
+          64649057,
+          15963770,
+          -54222732
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          13212097,
+          1683150,
+          61885864,
+          6618229,
+          -1831048
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          12606881,
+          1305652,
+          91264911,
+          7417174,
+          12368903
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 56778356,
+      "typecheck_ns": 1576868585,
+      "lifetime_ns": 1272354854,
+      "optimize_ns": 13097658,
+      "backend_ns": 64812746,
+      "pure_check_ns": 304513731
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1718788423,
+      "cpu_pressure_us": 23682,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 49513091,
+      "typecheck_ns": 1570503077,
+      "lifetime_ns": 1271284453,
+      "optimize_ns": 14865977,
+      "backend_ns": 57995119,
+      "pure_check_ns": 299218624
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 2,
+      "wall_ns": 1718740375,
+      "cpu_pressure_us": 25161,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          3460539,
+          963384,
+          73721040,
+          13912503,
+          -55536564
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9914469,
+          1511870,
+          52711951,
+          12057315,
+          -2706413
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7333505,
+          1558690,
+          81003485,
+          5544485,
+          -7109596
+        ],
+        [
+          12171597,
+          3154,
+          803,
+          139003,
+          8590907,
+          2365465,
+          124756052,
+          8918675,
+          27558689
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15494350,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 51229881,
+      "typecheck_ns": 1572335077,
+      "lifetime_ns": 1252803010,
+      "optimize_ns": 13515526,
+      "backend_ns": 56760136,
+      "pure_check_ns": 319532067
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1699403228,
+      "cpu_pressure_us": 24355,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          10636204,
+          1042233,
+          65937609,
+          15651993,
+          -53024699
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          10103077,
+          1382612,
+          52966840,
+          6677448,
+          -5046509
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7964581,
+          1750519,
+          78111713,
+          6501090,
+          4186784
+        ],
+        [
+          7743709,
+          2370,
+          607,
+          65048,
+          9179403,
+          1264482,
+          86139993,
+          7038617,
+          -6025482
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10217498,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53582306,
+      "typecheck_ns": 1551242141,
+      "lifetime_ns": 1264375049,
+      "optimize_ns": 12879599,
+      "backend_ns": 57082015,
+      "pure_check_ns": 286867092
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1658182176,
+      "cpu_pressure_us": 25343,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10488404,
+          1067804,
+          67625798,
+          16674566,
+          -43049852
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8897455,
+          1250432,
+          54338961,
+          6639789,
+          380838
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          11639248,
+          1285581,
+          80300540,
+          8196589,
+          15310235
+        ],
+        [
+          7743709,
+          2370,
+          607,
+          65048,
+          8084760,
+          1525610,
+          96564368,
+          9319072,
+          1924018
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10217498,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 49217973,
+      "typecheck_ns": 1507174968,
+      "lifetime_ns": 1222409013,
+      "optimize_ns": 13269218,
+      "backend_ns": 60510733,
+      "pure_check_ns": 284765955
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1759613228,
+      "cpu_pressure_us": 34588,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9837089,
+          1000253,
+          71868393,
+          17871958,
+          -44443413
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9624320,
+          1281242,
+          54810598,
+          9184413,
+          -387038
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          11848996,
+          1321562,
+          90027889,
+          5504856,
+          19313510
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 48206929,
+      "typecheck_ns": 1611621800,
+      "lifetime_ns": 1298032833,
+      "optimize_ns": 13589465,
+      "backend_ns": 59386200,
+      "pure_check_ns": 313588967
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1776792453,
+      "cpu_pressure_us": 32388,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 52878811,
+      "typecheck_ns": 1622270765,
+      "lifetime_ns": 1334764336,
+      "optimize_ns": 15251355,
+      "backend_ns": 58210087,
+      "pure_check_ns": 287506429
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1800239869,
+      "cpu_pressure_us": 30753,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2876692,
+          776195,
+          75797888,
+          12401543,
+          -58683344
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9886459,
+          1798998,
+          58161258,
+          6770628,
+          -3021931
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7403754,
+          1511351,
+          82084818,
+          6295771,
+          -4998289
+        ],
+        [
+          12171597,
+          3154,
+          803,
+          139003,
+          8599957,
+          1497090,
+          134521112,
+          10086408,
+          38077123
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15494350,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 54097143,
+      "typecheck_ns": 1641696257,
+      "lifetime_ns": 1311194225,
+      "optimize_ns": 17290192,
+      "backend_ns": 60712302,
+      "pure_check_ns": 330502032
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 3,
+      "wall_ns": 1850485319,
+      "cpu_pressure_us": 67450,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2658733,
+          875095,
+          75524079,
+          11600658,
+          -60823031
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9895928,
+          1669280,
+          53334308,
+          9569500,
+          -7773972
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7379914,
+          1478971,
+          85776885,
+          6357971,
+          -6539119
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 58948093,
+      "typecheck_ns": 1664939704,
+      "lifetime_ns": 1358169144,
+      "optimize_ns": 18822103,
+      "backend_ns": 77691217,
+      "pure_check_ns": 306770560
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1756086279,
+      "cpu_pressure_us": 56644,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          9890128,
+          844405,
+          67443190,
+          16312379,
+          -52406404
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9712079,
+          1263362,
+          51247141,
+          9906158,
+          -8240739
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          12505072,
+          1739929,
+          72417219,
+          8309688,
+          -3701477
+        ],
+        [
+          6777443,
+          2160,
+          553,
+          55617,
+          8905984,
+          1254322,
+          92568054,
+          6363020,
+          -6603879
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53281208,
+      "typecheck_ns": 1609770450,
+      "lifetime_ns": 1320923008,
+      "optimize_ns": 13215808,
+      "backend_ns": 55508335,
+      "pure_check_ns": 288847442
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1773035666,
+      "cpu_pressure_us": 73044,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10726294,
+          1090293,
+          65769840,
+          16299169,
+          -50368916
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9299563,
+          1402031,
+          57189924,
+          7135145,
+          790605
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          15148166,
+          1783779,
+          80628218,
+          6479550,
+          16208599
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50430126,
+      "typecheck_ns": 1622269174,
+      "lifetime_ns": 1321438667,
+      "optimize_ns": 14936077,
+      "backend_ns": 58010699,
+      "pure_check_ns": 300830507
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1714806111,
+      "cpu_pressure_us": 22039,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 52492994,
+      "typecheck_ns": 1573327901,
+      "lifetime_ns": 1280661342,
+      "optimize_ns": 13893183,
+      "backend_ns": 52810122,
+      "pure_check_ns": 292666559
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1727606974,
+      "cpu_pressure_us": 23529,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          3005761,
+          746395,
+          74513367,
+          13751554,
+          -46752839
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9389831,
+          1643870,
+          51553539,
+          7485754,
+          -3996725
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7595542,
+          1612210,
+          75790949,
+          6029822,
+          -6579839
+        ],
+        [
+          12171597,
+          3070,
+          782,
+          139003,
+          8515667,
+          1406451,
+          127457637,
+          9581180,
+          34040148
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15494350,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50592565,
+      "typecheck_ns": 1575879948,
+      "lifetime_ns": 1261428484,
+      "optimize_ns": 16468807,
+      "backend_ns": 56720537,
+      "pure_check_ns": 314451464
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1853699891,
+      "cpu_pressure_us": 46956,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2950871,
+          744156,
+          76237566,
+          13414346,
+          -61407708
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          10569495,
+          1655559,
+          63761154,
+          6579489,
+          4025375
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          8592687,
+          1687709,
+          76517674,
+          8492148,
+          -9713719
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 51180092,
+      "typecheck_ns": 1697079356,
+      "lifetime_ns": 1389359099,
+      "optimize_ns": 14388800,
+      "backend_ns": 63326516,
+      "pure_check_ns": 307720257
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 4,
+      "wall_ns": 1774053160,
+      "cpu_pressure_us": 46785,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10709903,
+          985354,
+          68790552,
+          14942137,
+          -45726506
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9679499,
+          1284462,
+          56823207,
+          7936731,
+          3471239
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7847161,
+          1541080,
+          82262749,
+          12006495,
+          15691972
+        ],
+        [
+          7743709,
+          2454,
+          628,
+          65048,
+          8787675,
+          1218582,
+          95560046,
+          6795618,
+          -4534722
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10217498,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53583196,
+      "typecheck_ns": 1628913862,
+      "lifetime_ns": 1332615784,
+      "optimize_ns": 14245502,
+      "backend_ns": 53182579,
+      "pure_check_ns": 296298078
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1747353428,
+      "cpu_pressure_us": 33344,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10526565,
+          988864,
+          74767545,
+          18330186,
+          -32394939
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9111123,
+          1687449,
+          55435376,
+          8148509,
+          -2722423
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          12613081,
+          1252032,
+          81450294,
+          5816074,
+          7698532
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50942084,
+      "typecheck_ns": 1600345361,
+      "lifetime_ns": 1309086423,
+      "optimize_ns": 15065947,
+      "backend_ns": 53886755,
+      "pure_check_ns": 291258938
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1731342690,
+      "cpu_pressure_us": 28260,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 52770072,
+      "typecheck_ns": 1586378430,
+      "lifetime_ns": 1309713540,
+      "optimize_ns": 15511884,
+      "backend_ns": 55673634,
+      "pure_check_ns": 276664890
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1842796139,
+      "cpu_pressure_us": 52104,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2602963,
+          737206,
+          78511832,
+          12335843,
+          -55167327
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          11176651,
+          1871868,
+          60462605,
+          7161395,
+          -1523631
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7949201,
+          1963448,
+          88425740,
+          6972047,
+          -7050606
+        ],
+        [
+          12171597,
+          3070,
+          782,
+          139003,
+          10260387,
+          1696039,
+          150205327,
+          9529910,
+          39596883
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15494350,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50040889,
+      "typecheck_ns": 1688959615,
+      "lifetime_ns": 1337515249,
+      "optimize_ns": 15574283,
+      "backend_ns": 59256072,
+      "pure_check_ns": 351444366
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1855745212,
+      "cpu_pressure_us": 51950,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          3240400,
+          788995,
+          82489078,
+          13870144,
+          -55274616
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          10574194,
+          1848509,
+          60772542,
+          10057928,
+          -2041087
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          8107020,
+          1503760,
+          83391482,
+          6681599,
+          -8799595
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 57315794,
+      "typecheck_ns": 1687751405,
+      "lifetime_ns": 1358318122,
+      "optimize_ns": 15934371,
+      "backend_ns": 64421990,
+      "pure_check_ns": 329433283
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1687134792,
+      "cpu_pressure_us": 33406,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9725169,
+          989084,
+          68283926,
+          12858790,
+          -52324215
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8420297,
+          4028405,
+          54808010,
+          7523813,
+          2990341
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          6680588,
+          1432901,
+          77786337,
+          5820694,
+          4762060
+        ],
+        [
+          7401947,
+          2436,
+          622,
+          63544,
+          7568203,
+          1444431,
+          88574899,
+          6442960,
+          -811945
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9931550,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 53312908,
+      "typecheck_ns": 1539371980,
+      "lifetime_ns": 1248317837,
+      "optimize_ns": 13106378,
+      "backend_ns": 58859995,
+      "pure_check_ns": 291054143
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 5,
+      "wall_ns": 1761489432,
+      "cpu_pressure_us": 38808,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          11492489,
+          1122553,
+          67051163,
+          14914518,
+          -47230847
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8909604,
+          1576070,
+          50715356,
+          6632008,
+          -3999866
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          11533318,
+          1340942,
+          74531257,
+          4968459,
+          6288191
+        ],
+        [
+          6808452,
+          2244,
+          574,
+          55618,
+          7911121,
+          1293702,
+          91429352,
+          6478230,
+          3183261
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9463420,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 48178111,
+      "typecheck_ns": 1619492404,
+      "lifetime_ns": 1339318483,
+      "optimize_ns": 12293453,
+      "backend_ns": 57843541,
+      "pure_check_ns": 280173921
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1714373166,
+      "cpu_pressure_us": 31519,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 50849355,
+      "typecheck_ns": 1575220620,
+      "lifetime_ns": 1296495681,
+      "optimize_ns": 13071409,
+      "backend_ns": 55189627,
+      "pure_check_ns": 278724939
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1764367709,
+      "cpu_pressure_us": 37559,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2792453,
+          869264,
+          75387502,
+          11557539,
+          -59270142
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9376822,
+          1544040,
+          54747400,
+          9865699,
+          -4796470
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7344714,
+          3299010,
+          89070237,
+          6053312,
+          -43730
+        ],
+        [
+          12176696,
+          3070,
+          782,
+          139031,
+          8418907,
+          1888709,
+          127804276,
+          11888856,
+          28360233
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15554168,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 49997109,
+      "typecheck_ns": 1616068669,
+      "lifetime_ns": 1285965558,
+      "optimize_ns": 14069113,
+      "backend_ns": 59520800,
+      "pure_check_ns": 330103111
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1739713484,
+      "cpu_pressure_us": 31447,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2811793,
+          722115,
+          73774883,
+          11095881,
+          -57072866
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8762865,
+          1501591,
+          51479771,
+          9061843,
+          -6316971
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          6865377,
+          1588270,
+          81837542,
+          5971533,
+          -6576500
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50347857,
+      "typecheck_ns": 1586420475,
+      "lifetime_ns": 1279219882,
+      "optimize_ns": 14632360,
+      "backend_ns": 63040988,
+      "pure_check_ns": 307200593
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1771163061,
+      "cpu_pressure_us": 40771,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          11243411,
+          1358851,
+          68515655,
+          19590678,
+          -37695187
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9411292,
+          1275262,
+          55332937,
+          8680536,
+          2306946
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7670583,
+          1335912,
+          74993564,
+          7237615,
+          2003817
+        ],
+        [
+          6777443,
+          2160,
+          553,
+          55617,
+          8564227,
+          1463461,
+          83287543,
+          6125712,
+          -6687209
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 47419006,
+      "typecheck_ns": 1613891667,
+      "lifetime_ns": 1333035770,
+      "optimize_ns": 14795048,
+      "backend_ns": 66664286,
+      "pure_check_ns": 280855897
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1753096115,
+      "cpu_pressure_us": 32963,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          10413325,
+          941705,
+          70567512,
+          17054664,
+          -55144168
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9397282,
+          1298452,
+          61841486,
+          7929831,
+          -7751972
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          12502163,
+          1564960,
+          80257952,
+          9732720,
+          -564556
+        ],
+        [
+          7743709,
+          2370,
+          607,
+          65048,
+          8562887,
+          1739659,
+          100923234,
+          9031694,
+          -5968153
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10217498,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 52406875,
+      "typecheck_ns": 1610477480,
+      "lifetime_ns": 1306145718,
+      "optimize_ns": 13217208,
+      "backend_ns": 51714099,
+      "pure_check_ns": 304331762
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 6,
+      "wall_ns": 1735240649,
+      "cpu_pressure_us": 30245,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          10076817,
+          911975,
+          65224925,
+          15487494,
+          -46256223
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9516671,
+          1423291,
+          54891449,
+          6956847,
+          -1663700
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          12221914,
+          1275902,
+          72442441,
+          5978203,
+          2277216
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50705376,
+      "typecheck_ns": 1580247339,
+      "lifetime_ns": 1295940263,
+      "optimize_ns": 16791286,
+      "backend_ns": 62691761,
+      "pure_check_ns": 284307076
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1724242729,
+      "cpu_pressure_us": 24278,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2996901,
+          712826,
+          75112514,
+          13489777,
+          -42074429
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9154513,
+          1472871,
+          53461669,
+          6403050,
+          175509
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7264395,
+          1825249,
+          74387198,
+          6520290,
+          -1746779
+        ],
+        [
+          12171597,
+          3154,
+          803,
+          139003,
+          8133259,
+          1472741,
+          131897223,
+          9087373,
+          44024907
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15494350,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 47101168,
+      "typecheck_ns": 1576027738,
+      "lifetime_ns": 1259468821,
+      "optimize_ns": 14822358,
+      "backend_ns": 61018891,
+      "pure_check_ns": 316558917
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1756804009,
+      "cpu_pressure_us": 31353,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          3071441,
+          858195,
+          87908355,
+          11917396,
+          -58400778
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          13085219,
+          1524621,
+          63050109,
+          7087326,
+          -13359397
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          9515241,
+          2033997,
+          85293362,
+          6168262,
+          -16425978
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 52945652,
+      "typecheck_ns": 1595125661,
+      "lifetime_ns": 1282911127,
+      "optimize_ns": 17830490,
+      "backend_ns": 59376042,
+      "pure_check_ns": 312214534
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1665577506,
+      "cpu_pressure_us": 25404,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9664600,
+          925504,
+          68010959,
+          15228945,
+          -47673495
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8957945,
+          1613320,
+          55674755,
+          6739568,
+          -3102881
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7249035,
+          1248933,
+          79139999,
+          6429800,
+          2255726
+        ],
+        [
+          6808452,
+          2244,
+          574,
+          55618,
+          8137600,
+          1397251,
+          88067714,
+          6380411,
+          -4959269
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9463420,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 48469389,
+      "typecheck_ns": 1515435008,
+      "lifetime_ns": 1237954987,
+      "optimize_ns": 12700171,
+      "backend_ns": 62187454,
+      "pure_check_ns": 277480021
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1725322478,
+      "cpu_pressure_us": 27129,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9853039,
+          848835,
+          64407501,
+          18456926,
+          -40370419
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9399772,
+          1267022,
+          57205866,
+          6379030,
+          4298983
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          11753927,
+          1475411,
+          74369979,
+          5295247,
+          7179825
+        ],
+        [
+          6777443,
+          2160,
+          553,
+          55617,
+          8306178,
+          1242853,
+          93710369,
+          7202035,
+          5361026
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 46905309,
+      "typecheck_ns": 1585924932,
+      "lifetime_ns": 1305406291,
+      "optimize_ns": 14897628,
+      "backend_ns": 51704909,
+      "pure_check_ns": 280518641
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1752631462,
+      "cpu_pressure_us": 23542,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          9997949,
+          905464,
+          68078178,
+          12381723,
+          -54557182
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9994008,
+          1273992,
+          53672098,
+          10840892,
+          -9820300
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          12426693,
+          1245692,
+          78466894,
+          7699212,
+          -202479
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 49547704,
+      "typecheck_ns": 1610926349,
+      "lifetime_ns": 1310509661,
+      "optimize_ns": 12786261,
+      "backend_ns": 54007365,
+      "pure_check_ns": 300416688
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 7,
+      "wall_ns": 1660453025,
+      "cpu_pressure_us": 14970,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 47746904,
+      "typecheck_ns": 1526709413,
+      "lifetime_ns": 1248794075,
+      "optimize_ns": 14487330,
+      "backend_ns": 48808998,
+      "pure_check_ns": 277915338
+    },
+    {
+      "arm": "install-cli-ready",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1843577043,
+      "cpu_pressure_us": 33449,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2859743,
+          873914,
+          72385202,
+          12302414,
+          -54180244
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8861905,
+          1605120,
+          54673811,
+          8211989,
+          -5507746
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          6966887,
+          1449521,
+          84806374,
+          5641115,
+          -3381239
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 45777996,
+      "typecheck_ns": 1699230237,
+      "lifetime_ns": 1402456754,
+      "optimize_ns": 14580449,
+      "backend_ns": 59041305,
+      "pure_check_ns": 296773483
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1739151011,
+      "cpu_pressure_us": 27247,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9932598,
+          1098533,
+          67133035,
+          16410868,
+          -47006369
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8807286,
+          1481190,
+          61865587,
+          6542400,
+          10585195
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7118316,
+          1773239,
+          77333561,
+          7500974,
+          3461599
+        ],
+        [
+          6777443,
+          2160,
+          553,
+          55617,
+          7952501,
+          1450341,
+          88340273,
+          6573649,
+          -3662398
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50192079,
+      "typecheck_ns": 1589168631,
+      "lifetime_ns": 1302239117,
+      "optimize_ns": 12460102,
+      "backend_ns": 60539245,
+      "pure_check_ns": 286929514
+    },
+    {
+      "arm": "install-cli-mirror-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1670092751,
+      "cpu_pressure_us": 17219,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          9911418,
+          1393131,
+          70483624,
+          16486228,
+          -40771388
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9443122,
+          1375071,
+          53774357,
+          6870698,
+          -1242652
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          12630882,
+          1251892,
+          75207295,
+          6263881,
+          9269393
+        ],
+        [
+          7743709,
+          2370,
+          607,
+          65048,
+          8291469,
+          1407531,
+          93203343,
+          7016977,
+          1260372
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10217498,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 50170439,
+      "typecheck_ns": 1534636860,
+      "lifetime_ns": 1253303561,
+      "optimize_ns": 12124225,
+      "backend_ns": 49451934,
+      "pure_check_ns": 281333299
+    },
+    {
+      "arm": "install-cli-mirror-ready-commit",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1706627137,
+      "cpu_pressure_us": 22019,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9935739,
+          1149892,
+          71554387,
+          15904012,
+          -38359923
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9805819,
+          1298872,
+          52588024,
+          6869498,
+          -2481765
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          13208088,
+          1266632,
+          73247927,
+          5620825,
+          6451220
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 48258531,
+      "typecheck_ns": 1565418031,
+      "lifetime_ns": 1282507302,
+      "optimize_ns": 13364458,
+      "backend_ns": 53668247,
+      "pure_check_ns": 282910729
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1697168727,
+      "cpu_pressure_us": 21393,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null,
+      "parse_ns": 45389899,
+      "typecheck_ns": 1568646923,
+      "lifetime_ns": 1260891268,
+      "optimize_ns": 13840694,
+      "backend_ns": 49940681,
+      "pure_check_ns": 307755655
+    },
+    {
+      "arm": "install",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": 8,
+      "wall_ns": 1723765966,
+      "cpu_pressure_us": 21194,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          6101,
+          1541,
+          247270,
+          2725614,
+          1468750,
+          78387296,
+          14328771,
+          -38888829
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9112833,
+          1648980,
+          55441067,
+          6484010,
+          2632693
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7201295,
+          1627150,
+          75720802,
+          5478116,
+          -2286856
+        ],
+        [
+          12171597,
+          3154,
+          803,
+          139003,
+          8121730,
+          1895208,
+          124878427,
+          8632537,
+          37563658
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          15494350,
+          12406
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null,
+      "parse_ns": 52873063,
+      "typecheck_ns": 1577508370,
+      "lifetime_ns": 1266680103,
+      "optimize_ns": 14068463,
+      "backend_ns": 53359720,
+      "pure_check_ns": 310828267
+    }
+  ],
+  "summary": {
+    "install": {
+      "paired": 9,
+      "wall_ms": 49.994543,
+      "wall_wins": 1,
+      "pure_check_ms": 42.995603,
+      "pure_check_wins": 0,
+      "lifetime_ms": 5.788835,
+      "lifetime_wins": 4
+    },
+    "install-cli-ready": {
+      "paired": 9,
+      "wall_ms": 96.350984,
+      "wall_wins": 1,
+      "pure_check_ms": 22.739709,
+      "pure_check_wins": 2,
+      "lifetime_ms": 41.395405,
+      "lifetime_wins": 2
+    },
+    "install-cli-mirror": {
+      "paired": 9,
+      "wall_ms": 5.124481,
+      "wall_wins": 2,
+      "pure_check_ms": -0.435317,
+      "pure_check_wins": 5,
+      "lifetime_ms": 4.994373,
+      "lifetime_wins": 3
+    },
+    "install-cli-mirror-commit": {
+      "paired": 9,
+      "wall_ms": 41.280168,
+      "wall_wins": 2,
+      "pure_check_ms": 3.509031,
+      "pure_check_wins": 3,
+      "lifetime_ms": 31.498541,
+      "lifetime_wins": 2
+    },
+    "install-cli-mirror-ready-commit": {
+      "paired": 9,
+      "wall_ms": 20.867483,
+      "wall_wins": 2,
+      "pure_check_ms": 14.594048,
+      "pure_check_wins": 1,
+      "lifetime_ms": 1.070401,
+      "lifetime_wins": 4
+    }
+  }
+}

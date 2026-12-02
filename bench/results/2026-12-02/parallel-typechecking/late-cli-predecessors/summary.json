@@ -1,0 +1,5041 @@
+{
+  "cli-async-timing": {
+    "arms": {
+      "ordinary": {
+        "rounds": 9,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1654.192578,
+          "pure_ms": 276.460588
+        },
+        "paired": {
+          "install": {
+            "wall_ms": {
+              "median_ms": -59.930057,
+              "faster": 8,
+              "range_ms": [
+                -104.404373,
+                14.80142
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -36.646795,
+              "faster": 9,
+              "range_ms": [
+                -68.773428,
+                -18.255739
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install": {
+        "rounds": 9,
+        "prepare_installs": 9,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1693.119115,
+          "pure_ms": 309.782954,
+          "prepare_worker_ms": 122.729559,
+          "prepare_pack_ms": 9.146111,
+          "prepare_late_ms": 28.467564,
+          "prepare_join_ms": 43.705687,
+          "ordinary_cli_ms": 11.729275
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 59.930057,
+              "faster": 1,
+              "range_ms": [
+                -14.80142,
+                104.404373
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 36.646795,
+              "faster": 0,
+              "range_ms": [
+                18.255739,
+                68.773428
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install-cli-ready": {
+        "rounds": 9,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1688.362182,
+          "pure_ms": 283.237767,
+          "cancel_ms": 0.669116
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 18.522177,
+              "faster": 2,
+              "range_ms": [
+                -61.725543,
+                131.58182
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 9.033123,
+              "faster": 1,
+              "range_ms": [
+                -0.936866,
+                30.99926
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -23.768885,
+              "faster": 6,
+              "range_ms": [
+                -98.384284,
+                57.610007
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -19.427538,
+              "faster": 9,
+              "range_ms": [
+                -62.934849,
+                -16.692185
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install-cli-mirror": {
+        "rounds": 9,
+        "prepare_installs": 9,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1693.176245,
+          "pure_ms": 268.928472,
+          "prepare_worker_ms": 81.573556,
+          "prepare_pack_ms": 6.833856,
+          "prepare_late_ms": -2.680383,
+          "prepare_join_ms": 13.505383
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 28.255857,
+              "faster": 2,
+              "range_ms": [
+                -88.013651,
+                398.523351
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -6.757979,
+              "faster": 6,
+              "range_ms": [
+                -16.854284,
+                46.048448
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 10.565209,
+              "faster": 4,
+              "range_ms": [
+                -103.958176,
+                324.551538
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -44.109697,
+              "faster": 8,
+              "range_ms": [
+                -75.531407,
+                17.236575
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -31.147947,
+              "faster": 9,
+              "range_ms": [
+                -36.067156,
+                -27.258194
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -29.744868,
+              "faster": 9,
+              "range_ms": [
+                -34.746575,
+                -25.958402
+              ]
+            }
+          }
+        }
+      },
+      "install-cli-mirror-commit": {
+        "rounds": 9,
+        "prepare_installs": 9,
+        "cli_installs": 3,
+        "worker_symbols": {
+          "80820": 3,
+          "81446": 2,
+          "81483": 1,
+          "80877": 1,
+          "80833": 1,
+          "82346": 1
+        },
+        "variants": {
+          "2": 3,
+          "1": 1
+        },
+        "median": {
+          "wall_ms": 1686.495911,
+          "pure_ms": 291.398111,
+          "prepare_worker_ms": 93.814786,
+          "prepare_pack_ms": 7.040335,
+          "prepare_late_ms": 1.251802,
+          "prepare_join_ms": 17.07794,
+          "commit_ms": 2.588673,
+          "ordinary_cli_ms": 12.283391
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 88.303059,
+              "faster": 2,
+              "range_ms": [
+                -33.284572,
+                140.887862
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 11.502038,
+              "faster": 3,
+              "range_ms": [
+                -6.023074,
+                21.157265
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 14.331246,
+              "faster": 4,
+              "range_ms": [
+                -87.655918,
+                67.789452
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -23.032764,
+              "faster": 9,
+              "range_ms": [
+                -74.796502,
+                -6.969752
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -26.061202,
+              "faster": 9,
+              "range_ms": [
+                -32.459701,
+                -20.776064
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -26.16703,
+              "faster": 9,
+              "range_ms": [
+                -35.044303,
+                -17.601927
+              ]
+            }
+          }
+        }
+      },
+      "install-cli-mirror-ready-commit": {
+        "rounds": 9,
+        "prepare_installs": 1,
+        "cli_installs": 1,
+        "worker_symbols": {
+          "80820": 1
+        },
+        "variants": {
+          "1": 1,
+          "2": 3
+        },
+        "median": {
+          "wall_ms": 1698.870342,
+          "pure_ms": 276.933886,
+          "prepare_worker_ms": 90.452158,
+          "prepare_pack_ms": 6.757527,
+          "prepare_late_ms": -7.372912,
+          "prepare_join_ms": 14.386688,
+          "cancel_ms": 0.703416,
+          "commit_ms": 1.934567,
+          "ordinary_cli_ms": 11.332671
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 46.108762,
+              "faster": 3,
+              "range_ms": [
+                -26.103399,
+                110.739308
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 4.446531,
+              "faster": 4,
+              "range_ms": [
+                -7.380653,
+                40.467068
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -9.197537,
+              "faster": 5,
+              "range_ms": [
+                -120.582571,
+                80.222732
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -25.636392,
+              "faster": 8,
+              "range_ms": [
+                -74.619402,
+                11.655195
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -34.685916,
+              "faster": 1,
+              "range_ms": [
+                -34.685916,
+                -34.685916
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -28.278287,
+              "faster": 1,
+              "range_ms": [
+                -28.278287,
+                -28.278287
+              ]
+            }
+          }
+        }
+      }
+    },
+    "runs": [
+      {
+        "arm": "ordinary",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1771.8376,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 279.896073
+      },
+      {
+        "arm": "install",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1815.884297,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.756753,
+          41.065463
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.810583,
+        "pure_ms": 306.932037,
+        "prepare_worker_ms": 118.201999,
+        "prepare_pack_ms": 8.966272,
+        "prepare_late_ms": 28.133877,
+        "prepare_join_ms": 41.065463
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1717.500013,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.178117
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.662366,
+        "pure_ms": 288.929196
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1861.26063,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.7155,
+          14.152928
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 282.438239,
+        "prepare_worker_ms": 95.610767,
+        "prepare_pack_ms": 6.979954,
+        "prepare_late_ms": -0.115809,
+        "prepare_join_ms": 14.152928
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1883.673749,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.096122,
+          14.898433
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 2.588673,
+        "pure_ms": 291.398111,
+        "prepare_worker_ms": 92.414658,
+        "prepare_pack_ms": 8.917042,
+        "prepare_late_ms": -0.236608,
+        "prepare_join_ms": 14.898433
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1745.734201,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.155594
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "cancel_ms": 0.951564,
+        "ordinary_cli_ms": 11.168978,
+        "pure_ms": 290.157891
+      },
+      {
+        "arm": "install",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1715.520712,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.016515,
+          46.447767
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.151767,
+        "pure_ms": 346.172616,
+        "prepare_worker_ms": 132.824876,
+        "prepare_pack_ms": 10.332692,
+        "prepare_late_ms": 28.467564,
+        "prepare_join_ms": 46.447767
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1625.8172,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.453802
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.597206,
+        "pure_ms": 283.237767
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1611.562536,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.920586,
+          12.050951
+        ],
+        "receipt_tokens": [
+          941758,
+          773093,
+          947325
+        ],
+        "pure_ms": 270.641209,
+        "prepare_worker_ms": 80.556456,
+        "prepare_pack_ms": 7.361602,
+        "prepare_late_ms": -2.680383,
+        "prepare_join_ms": 12.050951
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1627.864794,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.77074,
+          18.875357
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "worker_symbol": 81446,
+        "ordinary_cli_ms": 13.099525,
+        "pure_ms": 271.376114,
+        "prepare_worker_ms": 95.30564,
+        "prepare_pack_ms": 6.839016,
+        "prepare_late_ms": 7.6915,
+        "prepare_join_ms": 18.875357
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1594.938141,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.114955
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "cancel_ms": 0.691965,
+        "ordinary_cli_ms": 11.279646,
+        "pure_ms": 271.553214
+      },
+      {
+        "arm": "ordinary",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1611.116339,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 277.399188
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1729.774672,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.751095
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.669116,
+        "pure_ms": 288.031628
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1996.716203,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.609825,
+          17.747285
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "pure_ms": 321.960388,
+        "prepare_worker_ms": 101.387211,
+        "prepare_pack_ms": 6.582347,
+        "prepare_late_ms": -4.826059,
+        "prepare_join_ms": 17.747285
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1686.495911,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.714898,
+          19.798112
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "worker_symbol": 81446,
+        "ordinary_cli_ms": 12.078712,
+        "pure_ms": 291.555998,
+        "prepare_worker_ms": 103.618158,
+        "prepare_pack_ms": 6.610647,
+        "prepare_late_ms": 8.278327,
+        "prepare_join_ms": 19.798112
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1708.93216,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.713021
+        ],
+        "receipt_tokens": [
+          941758,
+          773093,
+          947325
+        ],
+        "cancel_ms": 0.706526,
+        "ordinary_cli_ms": 12.127002,
+        "pure_ms": 316.379008
+      },
+      {
+        "arm": "ordinary",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1598.192852,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 275.91194
+      },
+      {
+        "arm": "install",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1672.164665,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.299823,
+          43.705687
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.336586,
+        "pure_ms": 304.723813,
+        "prepare_worker_ms": 119.610404,
+        "prepare_pack_ms": 8.954962,
+        "prepare_late_ms": 29.610098,
+        "prepare_join_ms": 43.705687
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1607.296989,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.455416,
+          15.580949
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 265.673257,
+        "prepare_worker_ms": 82.053667,
+        "prepare_pack_ms": 6.26277,
+        "prepare_late_ms": -3.368638,
+        "prepare_join_ms": 15.580949
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1662.026068,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.274144,
+          15.283221
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "coordinator_variant": 1,
+        "worker_symbol": 81483,
+        "ordinary_cli_ms": 11.718694,
+        "pure_ms": 270.393067,
+        "prepare_worker_ms": 91.192499,
+        "prepare_pack_ms": 6.814496,
+        "prepare_late_ms": 4.298562,
+        "prepare_join_ms": 15.283221
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1760.731952,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.622451
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "cancel_ms": 0.715716,
+        "coordinator_variant": 1,
+        "ordinary_cli_ms": 11.385696,
+        "pure_ms": 276.933886
+      },
+      {
+        "arm": "ordinary",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1695.31064,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 272.487355
+      },
+      {
+        "arm": "install",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1680.50922,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.495143,
+          50.327524
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.444756,
+        "pure_ms": 309.782954,
+        "prepare_worker_ms": 123.145832,
+        "prepare_pack_ms": 9.26161,
+        "prepare_late_ms": 32.698518,
+        "prepare_join_ms": 50.327524
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1633.585097,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.718131
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.595146,
+        "pure_ms": 277.293045
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1752.162183,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.830447,
+          13.802011
+        ],
+        "receipt_tokens": [
+          941758,
+          773093,
+          947325
+        ],
+        "worker_symbol": 80877,
+        "ordinary_cli_ms": 11.742984,
+        "pure_ms": 267.31725,
+        "prepare_worker_ms": 86.42035,
+        "prepare_pack_ms": 7.040335,
+        "prepare_late_ms": 0.940304,
+        "prepare_join_ms": 13.802011
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1683.921578,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.757071
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "cancel_ms": 0.661136,
+        "coordinator_variant": 2,
+        "ordinary_cli_ms": 12.028783,
+        "pure_ms": 276.607491
+      },
+      {
+        "arm": "ordinary",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1611.274321,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 267.55565
+      },
+      {
+        "arm": "install",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1693.119115,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.208321,
+          40.406838
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.43858,
+        "pure_ms": 300.733805,
+        "prepare_worker_ms": 116.817035,
+        "prepare_pack_ms": 9.146111,
+        "prepare_late_ms": 26.505668,
+        "prepare_join_ms": 40.406838
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1651.874646,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.309271
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.680056,
+        "pure_ms": 282.288615
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1639.530178,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.066495,
+          11.837684
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 268.928472,
+        "prepare_worker_ms": 81.215265,
+        "prepare_pack_ms": 6.787526,
+        "prepare_late_ms": -2.707522,
+        "prepare_join_ms": 11.837684
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1665.774122,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.093056
+        ],
+        "receipt_tokens": [
+          941758,
+          773411,
+          947325
+        ],
+        "cancel_ms": 0.734055,
+        "ordinary_cli_ms": 11.030209,
+        "pure_ms": 296.743543
+      },
+      {
+        "arm": "ordinary",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1654.890286,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 265.875404
+      },
+      {
+        "arm": "install",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1714.820343,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.222548,
+          45.940824
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.877563,
+        "pure_ms": 317.52732,
+        "prepare_worker_ms": 124.688465,
+        "prepare_pack_ms": 9.135001,
+        "prepare_late_ms": 32.116613,
+        "prepare_join_ms": 45.940824
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1766.841021,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.788861
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 1.108033,
+        "pure_ms": 296.874664
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1755.862836,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.351531,
+          13.505383
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 261.060577,
+        "prepare_worker_ms": 80.75286,
+        "prepare_pack_ms": 7.038824,
+        "prepare_late_ms": -1.092933,
+        "prepare_join_ms": 13.505383
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1751.239139,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          17.354958,
+          13.209385
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 3.08736,
+        "pure_ms": 287.032669,
+        "prepare_worker_ms": 99.575619,
+        "prepare_pack_ms": 9.049391,
+        "prepare_late_ms": -0.343088,
+        "prepare_join_ms": 13.209385
+      },
+      {
+        "arm": "ordinary",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1654.192578,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 276.460588
+      },
+      {
+        "arm": "install",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1717.819361,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.477387,
+          42.664975
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.340511,
+        "pure_ms": 313.107383,
+        "prepare_worker_ms": 122.729559,
+        "prepare_pack_ms": 9.37405,
+        "prepare_late_ms": 27.313004,
+        "prepare_join_ms": 42.664975
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1700.01791,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.975203
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 1.941268,
+        "pure_ms": 277.898549
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1775.190489,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.666012,
+          12.920107
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 265.720649,
+        "prepare_worker_ms": 80.885729,
+        "prepare_pack_ms": 8.947993,
+        "prepare_late_ms": 0.05481,
+        "prepare_join_ms": 12.920107
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1780.859387,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.790882,
+          17.07794
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 2.048647,
+        "pure_ms": 293.871477,
+        "prepare_worker_ms": 93.814786,
+        "prepare_pack_ms": 7.833689,
+        "prepare_late_ms": 1.251802,
+        "prepare_join_ms": 17.07794
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1725.931114,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.980367,
+          14.386688
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 1.934567,
+        "pure_ms": 275.409068,
+        "prepare_worker_ms": 90.452158,
+        "prepare_pack_ms": 6.757527,
+        "prepare_late_ms": -7.372912,
+        "prepare_join_ms": 14.386688
+      },
+      {
+        "arm": "install",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1682.611036,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.146746,
+          40.028713
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.729275,
+        "pure_ms": 301.885117,
+        "prepare_worker_ms": 118.605227,
+        "prepare_pack_ms": 9.190531,
+        "prepare_late_ms": 25.376527,
+        "prepare_join_ms": 40.028713
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1688.362182,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.95171
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.657495,
+        "pure_ms": 282.692512
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1693.176245,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.748305,
+          11.668735
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 272.501029,
+        "prepare_worker_ms": 81.573556,
+        "prepare_pack_ms": 6.270629,
+        "prepare_late_ms": -4.296203,
+        "prepare_join_ms": 11.668735
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1654.624636,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.067906,
+          22.426786
+        ],
+        "receipt_tokens": [
+          941758,
+          774568,
+          947325
+        ],
+        "worker_symbol": 80833,
+        "ordinary_cli_ms": 12.48807,
+        "pure_ms": 294.915365,
+        "prepare_worker_ms": 88.336442,
+        "prepare_pack_ms": 6.639477,
+        "prepare_late_ms": 0.729525,
+        "prepare_join_ms": 22.426786
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1658.656354,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.022107
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "cancel_ms": 0.700306,
+        "coordinator_variant": 2,
+        "ordinary_cli_ms": 12.147272,
+        "pure_ms": 276.248725
+      },
+      {
+        "arm": "ordinary",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1669.840005,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 283.629378
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1664.211483,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          17.345079
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.733675,
+        "pure_ms": 300.834388
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1626.480549,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.881501,
+          13.784392
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "pure_ms": 266.742247,
+        "prepare_worker_ms": 86.526825,
+        "prepare_pack_ms": 6.833856,
+        "prepare_late_ms": 2.001757,
+        "prepare_join_ms": 13.784392
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1669.398188,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.583143,
+          20.564089
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 82346,
+        "ordinary_cli_ms": 13.186526,
+        "pure_ms": 297.229162,
+        "prepare_worker_ms": 102.368942,
+        "prepare_pack_ms": 7.555402,
+        "prepare_late_ms": 1.322622,
+        "prepare_join_ms": 20.564089
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1698.870342,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.804452
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "cancel_ms": 0.679415,
+        "ordinary_cli_ms": 11.0052,
+        "pure_ms": 281.011247
+      },
+      {
+        "arm": "ordinary",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1652.76158,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 283.596531
+      },
+      {
+        "arm": "install",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1687.980368,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.248232,
+          46.202293
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.406217,
+        "pure_ms": 320.261926,
+        "prepare_worker_ms": 132.070173,
+        "prepare_pack_ms": 8.964573,
+        "prepare_late_ms": 33.338806,
+        "prepare_join_ms": 46.202293
+      }
+    ]
+  },
+  "cli-fast-capture": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 1,
+        "cli_installs": 0,
+        "worker_symbols": {
+          "81483": 1
+        },
+        "variants": {},
+        "median": {
+          "wall_ms": 2316.84725,
+          "pure_ms": 494.592221,
+          "prepare_worker_ms": 115.228068,
+          "prepare_pack_ms": 10.61395,
+          "prepare_late_ms": -11.152007,
+          "prepare_join_ms": 18.422096,
+          "ordinary_cli_ms": 78.427756
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2316.84725,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.233297,
+          18.422096
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 81483,
+        "ordinary_cli_ms": 78.427756,
+        "pure_ms": 494.592221,
+        "prepare_worker_ms": 115.228068,
+        "prepare_pack_ms": 10.61395,
+        "prepare_late_ms": -11.152007,
+        "prepare_join_ms": 18.422096
+      }
+    ]
+  },
+  "cli-fast-mirror-capture": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 1,
+        "cli_installs": 0,
+        "worker_symbols": {
+          "82348": 1
+        },
+        "variants": {},
+        "median": {
+          "wall_ms": 2250.6137,
+          "pure_ms": 445.070847,
+          "prepare_worker_ms": 113.319658,
+          "prepare_pack_ms": 7.787845,
+          "prepare_late_ms": 5.971416,
+          "prepare_join_ms": 22.236084,
+          "ordinary_cli_ms": 76.929034
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2250.6137,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.28133,
+          22.236084
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 82348,
+        "ordinary_cli_ms": 76.929034,
+        "pure_ms": 445.070847,
+        "prepare_worker_ms": 113.319658,
+        "prepare_pack_ms": 7.787845,
+        "prepare_late_ms": 5.971416,
+        "prepare_join_ms": 22.236084
+      }
+    ]
+  },
+  "cli-fast-timing": {
+    "arms": {
+      "ordinary": {
+        "rounds": 7,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 2152.579238,
+          "pure_ms": 308.728163
+        },
+        "paired": {
+          "install": {
+            "wall_ms": {
+              "median_ms": -83.045478,
+              "faster": 6,
+              "range_ms": [
+                -1267.15791,
+                236.502516
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -67.749525,
+              "faster": 6,
+              "range_ms": [
+                -686.975323,
+                40.026952
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install": {
+        "rounds": 7,
+        "prepare_installs": 7,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 2328.682385,
+          "pure_ms": 415.482298,
+          "prepare_worker_ms": 167.839205,
+          "prepare_pack_ms": 10.265061,
+          "prepare_late_ms": 34.691553,
+          "prepare_join_ms": 55.774372,
+          "ordinary_cli_ms": 15.656511
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 83.045478,
+              "faster": 1,
+              "range_ms": [
+                -236.502516,
+                1267.15791
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 67.749525,
+              "faster": 1,
+              "range_ms": [
+                -40.026952,
+                686.975323
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install-cli-receipts": {
+        "rounds": 7,
+        "prepare_installs": 7,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 2058.607338,
+          "pure_ms": 326.039896,
+          "prepare_worker_ms": 116.408918,
+          "prepare_pack_ms": 11.096976,
+          "prepare_late_ms": 2.109797,
+          "prepare_join_ms": 17.622369
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 14.5711,
+              "faster": 3,
+              "range_ms": [
+                -255.06053,
+                696.46801
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 17.311733,
+              "faster": 2,
+              "range_ms": [
+                -57.641832,
+                493.013578
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -125.027419,
+              "faster": 4,
+              "range_ms": [
+                -1252.58681,
+                658.081268
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -53.347096,
+              "faster": 6,
+              "range_ms": [
+                -663.761746,
+                476.807619
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -34.448345,
+              "faster": 7,
+              "range_ms": [
+                -65.398328,
+                -16.678486
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -39.662084,
+              "faster": 6,
+              "range_ms": [
+                -69.882973,
+                28.714036
+              ]
+            }
+          }
+        }
+      },
+      "install-cli-commit": {
+        "rounds": 7,
+        "prepare_installs": 7,
+        "cli_installs": 1,
+        "worker_symbols": {
+          "81186": 1,
+          "80820": 3,
+          "82778": 1,
+          "81483": 1,
+          "82346": 1
+        },
+        "variants": {},
+        "median": {
+          "wall_ms": 2010.991407,
+          "pure_ms": 356.96445,
+          "prepare_worker_ms": 116.410868,
+          "prepare_pack_ms": 10.58499,
+          "prepare_late_ms": -4.417885,
+          "prepare_join_ms": 20.913751,
+          "commit_ms": 2.588835,
+          "ordinary_cli_ms": 14.453083
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 20.315743,
+              "faster": 3,
+              "range_ms": [
+                -549.033597,
+                118.001937
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 25.837353,
+              "faster": 1,
+              "range_ms": [
+                -95.937704,
+                79.275789
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -198.895571,
+              "faster": 7,
+              "range_ms": [
+                -1343.898382,
+                -50.836602
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -55.910752,
+              "faster": 6,
+              "range_ms": [
+                -639.790292,
+                0.984904
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -39.109438,
+              "faster": 7,
+              "range_ms": [
+                -68.040293,
+                -17.139813
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -34.750412,
+              "faster": 7,
+              "range_ms": [
+                -67.767444,
+                -17.279392
+              ]
+            }
+          }
+        }
+      },
+      "install-cli-mirror": {
+        "rounds": 7,
+        "prepare_installs": 7,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 2018.843992,
+          "pure_ms": 323.773808,
+          "prepare_worker_ms": 97.321146,
+          "prepare_pack_ms": 7.989245,
+          "prepare_late_ms": -6.102405,
+          "prepare_join_ms": 16.999643
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": -80.948739,
+              "faster": 5,
+              "range_ms": [
+                -364.616499,
+                122.716552
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 15.045645,
+              "faster": 2,
+              "range_ms": [
+                -138.016294,
+                84.25892
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -171.135378,
+              "faster": 6,
+              "range_ms": [
+                -1399.374701,
+                155.553777
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -56.851638,
+              "faster": 7,
+              "range_ms": [
+                -654.478618,
+                -18.020938
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -44.101619,
+              "faster": 7,
+              "range_ms": [
+                -63.891926,
+                -13.924041
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -41.259875,
+              "faster": 7,
+              "range_ms": [
+                -70.319929,
+                -22.208154
+              ]
+            }
+          }
+        }
+      },
+      "install-cli-mirror-commit": {
+        "rounds": 7,
+        "prepare_installs": 7,
+        "cli_installs": 1,
+        "worker_symbols": {
+          "81446": 2,
+          "81483": 2,
+          "80820": 2,
+          "81186": 1
+        },
+        "variants": {},
+        "median": {
+          "wall_ms": 1943.488613,
+          "pure_ms": 318.668668,
+          "prepare_worker_ms": 108.428004,
+          "prepare_pack_ms": 8.988249,
+          "prepare_late_ms": 0.523557,
+          "prepare_join_ms": 17.53102,
+          "commit_ms": 3.088493,
+          "ordinary_cli_ms": 13.378958999999998
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 25.128708,
+              "faster": 3,
+              "range_ms": [
+                -346.80703,
+                773.719011
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 16.174458,
+              "faster": 2,
+              "range_ms": [
+                -28.570658,
+                380.302477
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -215.204995,
+              "faster": 6,
+              "range_ms": [
+                -1576.442011,
+                1010.221527
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -51.575067,
+              "faster": 6,
+              "range_ms": [
+                -668.987436,
+                420.329429
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -37.475657,
+              "faster": 7,
+              "range_ms": [
+                -85.481164,
+                -11.689004
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -40.150262,
+              "faster": 7,
+              "range_ms": [
+                -71.086335,
+                -13.005987
+              ]
+            }
+          }
+        }
+      }
+    },
+    "runs": [
+      {
+        "arm": "ordinary",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2290.295643,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 347.239326
+      },
+      {
+        "arm": "install",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2328.682385,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          19.747158,
+          39.407566
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.161151,
+        "pure_ms": 363.445285,
+        "prepare_worker_ms": 149.43176,
+        "prepare_pack_ms": 9.422447,
+        "prepare_late_ms": 23.793125,
+        "prepare_join_ms": 39.407566
+      },
+      {
+        "arm": "install-cli-receipts",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2986.763653,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          50.817121,
+          68.121602
+        ],
+        "receipt_tokens": [
+          774401,
+          947325
+        ],
+        "pure_ms": 840.252904,
+        "prepare_worker_ms": 298.368574,
+        "prepare_pack_ms": 27.307354,
+        "prepare_late_ms": 2.109797,
+        "prepare_join_ms": 68.121602
+      },
+      {
+        "arm": "install-cli-commit",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2129.786814,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.689715,
+          22.128174
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "worker_symbol": 81186,
+        "ordinary_cli_ms": 14.376608,
+        "pure_ms": 364.430189,
+        "prepare_worker_ms": 114.659698,
+        "prepare_pack_ms": 10.58499,
+        "prepare_late_ms": -4.947592,
+        "prepare_join_ms": 22.128174
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1925.679144,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.209253,
+          17.199412
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "pure_ms": 306.593647,
+        "prepare_worker_ms": 91.045973,
+        "prepare_pack_ms": 8.036284,
+        "prepare_late_ms": -5.152211,
+        "prepare_join_ms": 17.199412
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1943.488613,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.614384,
+          26.401579
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "worker_symbol": 81446,
+        "ordinary_cli_ms": 13.195405,
+        "pure_ms": 318.668668,
+        "prepare_worker_ms": 108.428004,
+        "prepare_pack_ms": 9.390247,
+        "prepare_late_ms": 12.104121,
+        "prepare_join_ms": 26.401579
+      },
+      {
+        "arm": "install",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 3311.194148,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          29.376613,
+          74.248078
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 57.603203,
+        "pure_ms": 988.642349,
+        "prepare_worker_ms": 381.238823,
+        "prepare_pack_ms": 32.104167,
+        "prepare_late_ms": 18.170337,
+        "prepare_join_ms": 74.248078
+      },
+      {
+        "arm": "install-cli-receipts",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2058.607338,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.060498,
+          14.417908
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 324.880603,
+        "prepare_worker_ms": 114.736348,
+        "prepare_pack_ms": 11.096976,
+        "prepare_late_ms": 1.491851,
+        "prepare_join_ms": 14.417908
+      },
+      {
+        "arm": "install-cli-commit",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1967.295766,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          19.25084,
+          17.49134
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "worker_symbol": 80820,
+        "ordinary_cli_ms": 20.197145,
+        "pure_ms": 348.852057,
+        "prepare_worker_ms": 116.410868,
+        "prepare_pack_ms": 11.510555,
+        "prepare_late_ms": 1.030524,
+        "prepare_join_ms": 17.49134
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2018.843992,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          19.109712,
+          18.207447
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 334.163731,
+        "prepare_worker_ms": 121.191171,
+        "prepare_pack_ms": 6.704562,
+        "prepare_late_ms": 4.246296,
+        "prepare_join_ms": 18.207447
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2069.164946,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.563277,
+          17.53102
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 81483,
+        "commit_ms": 3.088493,
+        "pure_ms": 319.654913,
+        "prepare_worker_ms": 102.00412,
+        "prepare_pack_ms": 8.224673,
+        "prepare_late_ms": -13.161025,
+        "prepare_join_ms": 17.53102
+      },
+      {
+        "arm": "ordinary",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2044.036238,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 301.667026
+      },
+      {
+        "arm": "install-cli-receipts",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2550.617568,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          20.116396,
+          16.112288
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 397.867418,
+        "prepare_worker_ms": 132.190249,
+        "prepare_pack_ms": 9.370086,
+        "prepare_late_ms": -13.347525,
+        "prepare_join_ms": 16.112288
+      },
+      {
+        "arm": "install-cli-commit",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2003.693017,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.583827,
+          21.02396
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 82778,
+        "ordinary_cli_ms": 14.529558,
+        "pure_ms": 359.571546,
+        "prepare_worker_ms": 119.392521,
+        "prepare_pack_ms": 11.045107,
+        "prepare_late_ms": -14.714977,
+        "prepare_join_ms": 21.02396
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2471.777875,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.008159,
+          14.514497
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 317.492956,
+        "prepare_worker_ms": 93.705428,
+        "prepare_pack_ms": 7.01184,
+        "prepare_late_ms": -9.526956,
+        "prepare_join_ms": 14.514497
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 3326.445625,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          49.074271,
+          35.123431
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "worker_symbol": 80820,
+        "ordinary_cli_ms": 22.458162,
+        "pure_ms": 835.811727,
+        "prepare_worker_ms": 219.76275,
+        "prepare_pack_ms": 21.256719,
+        "prepare_late_ms": -52.388102,
+        "prepare_join_ms": 35.123431
+      },
+      {
+        "arm": "ordinary",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2552.726614,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 455.50925
+      },
+      {
+        "arm": "install",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2316.224098,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          19.454239,
+          55.774372
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 15.880749,
+        "pure_ms": 415.482298,
+        "prepare_worker_ms": 167.839205,
+        "prepare_pack_ms": 12.625729,
+        "prepare_late_ms": 33.093062,
+        "prepare_join_ms": 55.774372
+      },
+      {
+        "arm": "install-cli-commit",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2228.911834,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.026237,
+          20.913751
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "worker_symbol": 80820,
+        "ordinary_cli_ms": 15.989939,
+        "pure_ms": 356.96445,
+        "prepare_worker_ms": 115.909611,
+        "prepare_pack_ms": 6.778871,
+        "prepare_late_ms": -1.484602,
+        "prepare_join_ms": 20.913751
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2275.29579,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          19.990616,
+          22.126455
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 405.900251,
+        "prepare_worker_ms": 145.109255,
+        "prepare_pack_ms": 10.335841,
+        "prepare_late_ms": 3.833598,
+        "prepare_join_ms": 22.126455
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2180.612799,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          21.852816,
+          17.76178
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "worker_symbol": 80820,
+        "ordinary_cli_ms": 13.562513,
+        "pure_ms": 370.295493,
+        "prepare_worker_ms": 118.922324,
+        "prepare_pack_ms": 8.988249,
+        "prepare_late_ms": -17.49887,
+        "prepare_join_ms": 17.76178
+      },
+      {
+        "arm": "ordinary",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2152.579238,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 321.641331
+      },
+      {
+        "arm": "install",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2395.817794,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.528274,
+          86.311739
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 15.656511,
+        "pure_ms": 443.109968,
+        "prepare_worker_ms": 205.580401,
+        "prepare_pack_ms": 10.265061,
+        "prepare_late_ms": 66.555691,
+        "prepare_join_ms": 86.311739
+      },
+      {
+        "arm": "install-cli-receipts",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1897.518708,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.149894,
+          16.428766
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "pure_ms": 309.238391,
+        "prepare_worker_ms": 95.218398,
+        "prepare_pack_ms": 8.76801,
+        "prepare_late_ms": 1.157363,
+        "prepare_join_ms": 16.428766
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1848.635265,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.250423,
+          16.999643
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 323.773808,
+        "prepare_worker_ms": 97.321146,
+        "prepare_pack_ms": 7.330249,
+        "prepare_late_ms": -13.114265,
+        "prepare_join_ms": 16.999643
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1905.281473,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.804755,
+          15.81197
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "worker_symbol": 81446,
+        "ordinary_cli_ms": 14.420868,
+        "pure_ms": 302.838708,
+        "prepare_worker_ms": 100.702927,
+        "prepare_pack_ms": 7.977745,
+        "prepare_late_ms": 1.158493,
+        "prepare_join_ms": 15.81197
+      },
+      {
+        "arm": "ordinary",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1845.85931,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 308.728163
+      },
+      {
+        "arm": "install",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1928.904788,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.243173,
+          50.086356
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.402719,
+        "pure_ms": 341.794746,
+        "prepare_worker_ms": 139.209468,
+        "prepare_pack_ms": 9.659025,
+        "prepare_late_ms": 34.691553,
+        "prepare_join_ms": 50.086356
+      },
+      {
+        "arm": "install-cli-receipts",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2017.935491,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.343473,
+          20.708432
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "pure_ms": 326.039896,
+        "prepare_worker_ms": 116.408918,
+        "prepare_pack_ms": 9.007359,
+        "prepare_late_ms": 5.429349,
+        "prepare_join_ms": 20.708432
+      },
+      {
+        "arm": "install-cli-commit",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1873.405864,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.193786,
+          18.653804
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 81483,
+        "commit_ms": 2.588835,
+        "pure_ms": 309.700948,
+        "prepare_worker_ms": 103.374832,
+        "prepare_pack_ms": 7.510707,
+        "prepare_late_ms": -4.417885,
+        "prepare_join_ms": 18.653804
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1881.160159,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.738417,
+          15.147914
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 81483,
+        "ordinary_cli_ms": 12.657098,
+        "pure_ms": 301.862582,
+        "prepare_worker_ms": 104.671895,
+        "prepare_pack_ms": 7.836675,
+        "prepare_late_ms": 4.077856,
+        "prepare_join_ms": 15.147914
+      },
+      {
+        "arm": "ordinary",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2210.995552,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 294.454535
+      },
+      {
+        "arm": "install",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 3457.60217,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          23.590366,
+          86.234249
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 22.112385,
+        "pure_ms": 640.601235,
+        "prepare_worker_ms": 278.992083,
+        "prepare_pack_ms": 19.29614,
+        "prepare_late_ms": 56.845196,
+        "prepare_join_ms": 86.234249
+      },
+      {
+        "arm": "install-cli-receipts",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2834.173846,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          25.794143,
+          23.729775
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "pure_ms": 512.393045,
+        "prepare_worker_ms": 208.761602,
+        "prepare_pack_ms": 14.787216,
+        "prepare_late_ms": 3.211742,
+        "prepare_join_ms": 23.729775
+      },
+      {
+        "arm": "install-cli-commit",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2328.997489,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.036759,
+          18.466805
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "worker_symbol": 80820,
+        "ordinary_cli_ms": 13.108376,
+        "pure_ms": 373.730324,
+        "prepare_worker_ms": 118.246237,
+        "prepare_pack_ms": 11.432685,
+        "prepare_late_ms": -4.771913,
+        "prepare_join_ms": 18.466805
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2058.227469,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          21.677377,
+          15.91432
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 345.868642,
+        "prepare_worker_ms": 117.100984,
+        "prepare_pack_ms": 8.433011,
+        "prepare_late_ms": -7.04673,
+        "prepare_join_ms": 15.91432
+      },
+      {
+        "arm": "ordinary",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1990.675664,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 301.715633
+      },
+      {
+        "arm": "install",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2061.828009,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.606327,
+          54.56294
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 13.656272,
+        "pure_ms": 369.465158,
+        "prepare_worker_ms": 142.778028,
+        "prepare_pack_ms": 10.143222,
+        "prepare_late_ms": 37.999214,
+        "prepare_join_ms": 54.56294
+      },
+      {
+        "arm": "install-cli-receipts",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1936.80059,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.192299,
+          17.622369
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 316.118062,
+        "prepare_worker_ms": 106.191536,
+        "prepare_pack_ms": 13.218524,
+        "prepare_late_ms": 3.550869,
+        "prepare_join_ms": 17.622369
+      },
+      {
+        "arm": "install-cli-commit",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2010.991407,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.74803,
+          23.008659
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 82346,
+        "ordinary_cli_ms": 12.4583,
+        "pure_ms": 327.552986,
+        "prepare_worker_ms": 120.854912,
+        "prepare_pack_ms": 9.224078,
+        "prepare_late_ms": 10.62956,
+        "prepare_join_ms": 23.008659
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1890.692631,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.471907,
+          13.672802
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "pure_ms": 314.778719,
+        "prepare_worker_ms": 96.736649,
+        "prepare_pack_ms": 7.989245,
+        "prepare_late_ms": -6.102405,
+        "prepare_join_ms": 13.672802
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1929.798988,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.061476,
+          14.412678
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "worker_symbol": 81186,
+        "ordinary_cli_ms": 11.750613,
+        "pure_ms": 317.890091,
+        "prepare_worker_ms": 116.320029,
+        "prepare_pack_ms": 9.000798,
+        "prepare_late_ms": 0.523557,
+        "prepare_join_ms": 14.412678
+      }
+    ]
+  },
+  "cli-final-fallback-1-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 3648.223774,
+          "cancel_ms": 0.801805
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "wall_ms": 3648.223774,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          17.035643
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.801805,
+        "reaped": [
+          -1,
+          9
+        ]
+      }
+    ]
+  },
+  "cli-final-fallback-1-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 2032.45014,
+          "pure_ms": 341.390257,
+          "cancel_ms": 1.078083
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "wasm",
+        "wall_ms": 2032.45014,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          17.236091
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 1.078083,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 341.390257
+      }
+    ]
+  },
+  "cli-final-fallback-4-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 3543.610751,
+          "cancel_ms": 0.650316
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "ir",
+        "wall_ms": 3543.610751,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.135404
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.650316,
+        "reaped": [
+          -1,
+          9
+        ]
+      }
+    ]
+  },
+  "cli-final-fallback-4-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1817.137941,
+          "pure_ms": 290.826945,
+          "cancel_ms": 0.673806
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1817.137941,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.994936
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.673806,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 290.826945
+      }
+    ]
+  },
+  "cli-final-fallback-8-ir": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 3498.744555,
+          "cancel_ms": 0.672856
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "ir",
+        "wall_ms": 3498.744555,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.472186
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.672856,
+        "reaped": [
+          -1,
+          9
+        ]
+      }
+    ]
+  },
+  "cli-final-fallback-8-wasm": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1938.138751,
+          "pure_ms": 331.799015,
+          "cancel_ms": 0.766995
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1938.138751,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.519849
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.766995,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 331.799015
+      }
+    ]
+  },
+  "cli-final-layout-1": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 1,
+        "cli_installs": 1,
+        "worker_symbols": {
+          "80820": 1
+        },
+        "variants": {
+          "2": 1
+        },
+        "median": {
+          "wall_ms": 3632.103156,
+          "prepare_worker_ms": 97.4944,
+          "prepare_pack_ms": 9.847108,
+          "prepare_late_ms": -10.335985,
+          "prepare_join_ms": 17.085583,
+          "commit_ms": 2.864642
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "wall_ms": 3632.103156,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.847412,
+          17.085583
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 2.864642,
+        "prepare_worker_ms": 97.4944,
+        "prepare_pack_ms": 9.847108,
+        "prepare_late_ms": -10.335985,
+        "prepare_join_ms": 17.085583
+      }
+    ]
+  },
+  "cli-final-layout-4": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 1,
+        "cli_installs": 1,
+        "worker_symbols": {
+          "80820": 1
+        },
+        "variants": {
+          "2": 1
+        },
+        "median": {
+          "wall_ms": 1818.492358,
+          "pure_ms": 300.912235,
+          "prepare_worker_ms": 93.916001,
+          "prepare_pack_ms": 6.927927,
+          "prepare_late_ms": -11.23508,
+          "prepare_join_ms": 12.70126,
+          "commit_ms": 2.227066
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1818.492358,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.125184,
+          12.70126
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 2.227066,
+        "pure_ms": 300.912235,
+        "prepare_worker_ms": 93.916001,
+        "prepare_pack_ms": 6.927927,
+        "prepare_late_ms": -11.23508,
+        "prepare_join_ms": 12.70126
+      }
+    ]
+  },
+  "cli-final-layout-8": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 1,
+        "cli_installs": 1,
+        "worker_symbols": {
+          "80820": 1
+        },
+        "variants": {
+          "2": 1
+        },
+        "median": {
+          "wall_ms": 1842.80553,
+          "pure_ms": 299.484862,
+          "prepare_worker_ms": 91.448676,
+          "prepare_pack_ms": 8.656686,
+          "prepare_late_ms": -14.457979,
+          "prepare_join_ms": 12.129655,
+          "commit_ms": 2.221836
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1842.80553,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.369406,
+          12.129655
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 2.221836,
+        "pure_ms": 299.484862,
+        "prepare_worker_ms": 91.448676,
+        "prepare_pack_ms": 8.656686,
+        "prepare_late_ms": -14.457979,
+        "prepare_join_ms": 12.129655
+      }
+    ]
+  },
+  "cli-final-timing": {
+    "arms": {
+      "ordinary": {
+        "rounds": 9,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1718.788423,
+          "pure_ms": 286.974923
+        },
+        "paired": {
+          "install": {
+            "wall_ms": {
+              "median_ms": -49.994543,
+              "faster": 8,
+              "range_ms": [
+                -141.563583,
+                0.048048
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -42.995603,
+              "faster": 9,
+              "range_ms": [
+                -74.779476,
+                -3.072612
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install": {
+        "rounds": 9,
+        "prepare_installs": 9,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1764.367709,
+          "pure_ms": 330.103111,
+          "prepare_worker_ms": 131.897223,
+          "prepare_pack_ms": 9.57312,
+          "prepare_late_ms": 36.225734,
+          "prepare_join_ms": 50.429648,
+          "ordinary_cli_ms": 12.329434
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 49.994543,
+              "faster": 1,
+              "range_ms": [
+                -0.048048,
+                141.563583
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 42.995603,
+              "faster": 0,
+              "range_ms": [
+                3.072612,
+                74.779476
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install-cli-ready": {
+        "rounds": 9,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1850.485319,
+          "pure_ms": 307.720257,
+          "cancel_ms": 0.646126
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 96.350984,
+              "faster": 1,
+              "range_ms": [
+                -2.054887,
+                180.085545
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 22.739709,
+              "faster": 2,
+              "range_ms": [
+                -10.982172,
+                52.768393
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": 32.56128,
+              "faster": 3,
+              "range_ms": [
+                -24.654225,
+                126.092917
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -22.011083,
+              "faster": 9,
+              "range_ms": [
+                -34.779021,
+                -4.344383
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      },
+      "install-cli-mirror": {
+        "rounds": 9,
+        "prepare_installs": 9,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {},
+        "median": {
+          "wall_ms": 1739.151011,
+          "pure_ms": 286.929514,
+          "prepare_worker_ms": 88.574899,
+          "prepare_pack_ms": 6.44296,
+          "prepare_late_ms": -4.534722,
+          "prepare_join_ms": 14.39675
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 5.124481,
+              "faster": 2,
+              "range_ms": [
+                -77.389225,
+                59.247049
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -0.435317,
+              "faster": 5,
+              "range_ms": [
+                -20.826141,
+                20.685889
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -58.665223,
+              "faster": 5,
+              "range_ms": [
+                -155.661347,
+                46.446186
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -39.078896,
+              "faster": 9,
+              "range_ms": [
+                -60.390223,
+                -18.153386
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -40.408828,
+              "faster": 9,
+              "range_ms": [
+                -48.984176,
+                -28.330673
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -34.711983,
+              "faster": 9,
+              "range_ms": [
+                -46.547991,
+                -29.284978
+              ]
+            }
+          }
+        }
+      },
+      "install-cli-mirror-commit": {
+        "rounds": 9,
+        "prepare_installs": 9,
+        "cli_installs": 3,
+        "worker_symbols": {
+          "80820": 3,
+          "81446": 2,
+          "81483": 3,
+          "80833": 1
+        },
+        "variants": {
+          "2": 3,
+          "1": 3
+        },
+        "median": {
+          "wall_ms": 1756.086279,
+          "pure_ms": 288.847442,
+          "prepare_worker_ms": 96.564368,
+          "prepare_pack_ms": 7.202035,
+          "prepare_late_ms": 1.924018,
+          "prepare_join_ms": 15.268105,
+          "commit_ms": 2.343835,
+          "ordinary_cli_ms": 12.303103
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 41.280168,
+              "faster": 2,
+              "range_ms": [
+                -118.610277,
+                84.972294
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 3.509031,
+              "faster": 3,
+              "range_ms": [
+                -26.422356,
+                25.606823
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -31.658384,
+              "faster": 6,
+              "range_ms": [
+                -142.057693,
+                85.020342
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -36.040276,
+              "faster": 9,
+              "range_ms": [
+                -71.270445,
+                -5.835324
+              ]
+            },
+            "prepare_late_ms": {
+              "median_ms": -36.153105,
+              "faster": 9,
+              "range_ms": [
+                -40.644027,
+                -17.985419
+              ]
+            },
+            "prepare_join_ms": {
+              "median_ms": -32.290399,
+              "faster": 9,
+              "range_ms": [
+                -43.090192,
+                -18.414907
+              ]
+            }
+          }
+        }
+      },
+      "install-cli-mirror-ready-commit": {
+        "rounds": 9,
+        "prepare_installs": 0,
+        "cli_installs": 0,
+        "worker_symbols": {},
+        "variants": {
+          "2": 1,
+          "1": 3
+        },
+        "median": {
+          "wall_ms": 1747.353428,
+          "pure_ms": 300.416688,
+          "cancel_ms": 0.729366,
+          "ordinary_cli_ms": 11.804347
+        },
+        "paired": {
+          "ordinary": {
+            "wall_ms": {
+              "median_ms": 20.867483,
+              "faster": 2,
+              "range_ms": [
+                -30.197733,
+                159.988394
+              ]
+            },
+            "pure_ms": {
+              "median_ms": 14.594048,
+              "faster": 1,
+              "range_ms": [
+                -24.844926,
+                26.082538
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          },
+          "install": {
+            "wall_ms": {
+              "median_ms": -17.138829,
+              "faster": 5,
+              "range_ms": [
+                -171.761316,
+                58.991393
+              ]
+            },
+            "pure_ms": {
+              "median_ms": -27.917538,
+              "faster": 9,
+              "range_ms": [
+                -60.185428,
+                -13.620957
+              ]
+            },
+            "prepare_late_ms": null,
+            "prepare_join_ms": null
+          }
+        }
+      }
+    },
+    "runs": [
+      {
+        "arm": "ordinary",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1778.09196,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 286.974923
+      },
+      {
+        "arm": "install",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1879.088961,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.001236,
+          44.361472
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.803706,
+        "pure_ms": 344.493653,
+        "prepare_worker_ms": 139.283278,
+        "prepare_pack_ms": 9.57312,
+        "prepare_late_ms": 28.267833,
+        "prepare_join_ms": 44.361472
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1863.170833,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.791555
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.629136,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 309.714632
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1779.825508,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.549673,
+          14.639088
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 284.275571,
+        "prepare_worker_ms": 91.572668,
+        "prepare_pack_ms": 6.27832,
+        "prepare_late_ms": -0.06284,
+        "prepare_join_ms": 14.639088
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1847.430577,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.603163,
+          15.870451
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "coordinator_variant": 2,
+        "worker_symbol": 80820,
+        "ordinary_cli_ms": 12.119554,
+        "pure_ms": 306.886141,
+        "prepare_worker_ms": 99.893555,
+        "prepare_pack_ms": 7.539333,
+        "prepare_late_ms": 1.079953,
+        "prepare_join_ms": 15.870451
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1938.080354,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.754204
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "cancel_ms": 1.817209,
+        "coordinator_variant": 2,
+        "ordinary_cli_ms": 12.061845,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 307.313938
+      },
+      {
+        "arm": "install",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1899.2358,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.905822,
+          50.770063
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 13.895304,
+        "pure_ms": 331.11861,
+        "prepare_worker_ms": 134.46992,
+        "prepare_pack_ms": 10.563434,
+        "prepare_late_ms": 36.225734,
+        "prepare_join_ms": 50.770063
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1937.757762,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.026638
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 1.59255,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 321.043064
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1810.865028,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.325174,
+          13.389497
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 301.645585,
+        "prepare_worker_ms": 92.456013,
+        "prepare_pack_ms": 6.038862,
+        "prepare_late_ms": -6.681598,
+        "prepare_join_ms": 13.389497
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1821.606203,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.770161,
+          14.579989
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "worker_symbol": 81446,
+        "ordinary_cli_ms": 12.166854,
+        "pure_ms": 292.361275,
+        "prepare_worker_ms": 98.026558,
+        "prepare_pack_ms": 6.784258,
+        "prepare_late_ms": 3.048451,
+        "prepare_join_ms": 14.579989
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1727.474484,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.505537
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "cancel_ms": 0.684415,
+        "coordinator_variant": 1,
+        "ordinary_cli_ms": 12.297564,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 297.373463
+      },
+      {
+        "arm": "ordinary",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1757.672217,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 280.959696
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1716.733536,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.181522
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.770595,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 293.532668
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1722.515232,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.402334,
+          12.006886
+        ],
+        "receipt_tokens": [
+          941758,
+          773411,
+          947325
+        ],
+        "pure_ms": 289.384955,
+        "prepare_worker_ms": 96.831806,
+        "prepare_pack_ms": 7.461663,
+        "prepare_late_ms": -3.510668,
+        "prepare_join_ms": 12.006886
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1803.760717,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.343187,
+          23.599822
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "worker_symbol": 81446,
+        "ordinary_cli_ms": 15.535533,
+        "pure_ms": 313.696743,
+        "prepare_worker_ms": 102.743899,
+        "prepare_pack_ms": 8.392198,
+        "prepare_late_ms": 9.57327,
+        "prepare_join_ms": 23.599822
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1741.821187,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.819862
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "cancel_ms": 0.715495,
+        "ordinary_cli_ms": 11.573198,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 304.513731
+      },
+      {
+        "arm": "ordinary",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1718.788423,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 299.218624
+      },
+      {
+        "arm": "install",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1718.740375,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.022539,
+          42.014729
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.756791,
+        "pure_ms": 319.532067,
+        "prepare_worker_ms": 124.756052,
+        "prepare_pack_ms": 8.918675,
+        "prepare_late_ms": 27.558689,
+        "prepare_join_ms": 42.014729
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1699.403228,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.702125,
+          16.269439
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "pure_ms": 286.867092,
+        "prepare_worker_ms": 86.139993,
+        "prepare_pack_ms": 7.038617,
+        "prepare_late_ms": -6.025482,
+        "prepare_join_ms": 16.269439
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1658.182176,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.75649,
+          18.711594
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "worker_symbol": 81483,
+        "coordinator_variant": 1,
+        "commit_ms": 2.343835,
+        "pure_ms": 284.765955,
+        "prepare_worker_ms": 96.564368,
+        "prepare_pack_ms": 9.319072,
+        "prepare_late_ms": 1.924018,
+        "prepare_join_ms": 18.711594
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1759.613228,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.416024
+        ],
+        "receipt_tokens": [
+          941758,
+          773411,
+          947325
+        ],
+        "cancel_ms": 0.833104,
+        "ordinary_cli_ms": 11.804347,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 313.588967
+      },
+      {
+        "arm": "ordinary",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1776.792453,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 287.506429
+      },
+      {
+        "arm": "install",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1800.239869,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.229322,
+          50.981422
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.337543,
+        "pure_ms": 330.502032,
+        "prepare_worker_ms": 134.521112,
+        "prepare_pack_ms": 10.086408,
+        "prepare_late_ms": 38.077123,
+        "prepare_join_ms": 50.981422
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1850.485319,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.16765
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.638576,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 306.77056
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1756.086279,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.119569,
+          15.268105
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "worker_symbol": 80820,
+        "coordinator_variant": 2,
+        "commit_ms": 2.196217,
+        "pure_ms": 288.847442,
+        "prepare_worker_ms": 92.568054,
+        "prepare_pack_ms": 6.36302,
+        "prepare_late_ms": -6.603879,
+        "prepare_join_ms": 15.268105
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1773.035666,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.044539
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "cancel_ms": 0.655926,
+        "ordinary_cli_ms": 11.679998,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 300.830507
+      },
+      {
+        "arm": "ordinary",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1714.806111,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 292.666559
+      },
+      {
+        "arm": "install",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1727.606974,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.186168,
+          47.558504
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.241694,
+        "pure_ms": 314.451464,
+        "prepare_worker_ms": 127.457637,
+        "prepare_pack_ms": 9.58118,
+        "prepare_late_ms": 34.040148,
+        "prepare_join_ms": 47.558504
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1853.699891,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.119609
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.666626,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 307.720257
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1774.05316,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.693495,
+          14.39675
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "pure_ms": 296.298078,
+        "prepare_worker_ms": 95.560046,
+        "prepare_pack_ms": 6.795618,
+        "prepare_late_ms": -4.534722,
+        "prepare_join_ms": 14.39675
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1747.353428,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.890887
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "cancel_ms": 0.729366,
+        "coordinator_variant": 1,
+        "ordinary_cli_ms": 13.352687,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 291.258938
+      },
+      {
+        "arm": "ordinary",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1731.34269,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 276.66489
+      },
+      {
+        "arm": "install",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1842.796139,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          17.478602,
+          54.6862
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.329434,
+        "pure_ms": 351.444366,
+        "prepare_worker_ms": 150.205327,
+        "prepare_pack_ms": 9.52991,
+        "prepare_late_ms": 39.596883,
+        "prepare_join_ms": 54.6862
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1855.745212,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          18.959163
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.646126,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 329.433283
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1687.134792,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.435997,
+          15.125546
+        ],
+        "receipt_tokens": [
+          941758,
+          773411,
+          947325
+        ],
+        "pure_ms": 291.054143,
+        "prepare_worker_ms": 88.574899,
+        "prepare_pack_ms": 6.44296,
+        "prepare_late_ms": -0.811945,
+        "prepare_join_ms": 15.125546
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1761.489432,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.863623,
+          11.596008
+        ],
+        "receipt_tokens": [
+          941758,
+          774568,
+          947325
+        ],
+        "worker_symbol": 80833,
+        "ordinary_cli_ms": 12.104485,
+        "pure_ms": 280.173921,
+        "prepare_worker_ms": 91.429352,
+        "prepare_pack_ms": 6.47823,
+        "prepare_late_ms": 3.183261,
+        "prepare_join_ms": 11.596008
+      },
+      {
+        "arm": "ordinary",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1714.373166,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 278.724939
+      },
+      {
+        "arm": "install",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1764.367709,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.729766,
+          44.126306
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.693378,
+        "pure_ms": 330.103111,
+        "prepare_worker_ms": 127.804276,
+        "prepare_pack_ms": 11.888856,
+        "prepare_late_ms": 28.360233,
+        "prepare_join_ms": 44.126306
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1739.713484,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          17.843689
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.602736,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 307.200593
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1771.163061,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.726864,
+          14.841328
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 280.855897,
+        "prepare_worker_ms": 83.287543,
+        "prepare_pack_ms": 6.125712,
+        "prepare_late_ms": -6.687209,
+        "prepare_join_ms": 14.841328
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1753.096115,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          19.055322,
+          14.764799
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "worker_symbol": 81483,
+        "coordinator_variant": 1,
+        "commit_ms": 3.117021,
+        "pure_ms": 304.331762,
+        "prepare_worker_ms": 100.923234,
+        "prepare_pack_ms": 9.031694,
+        "prepare_late_ms": -5.968153,
+        "prepare_join_ms": 14.764799
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1735.240649,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.727255
+        ],
+        "receipt_tokens": [
+          941758,
+          776384,
+          947325
+        ],
+        "cancel_ms": 0.867635,
+        "ordinary_cli_ms": 10.833513,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 284.307076
+      },
+      {
+        "arm": "install",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1724.242729,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.83456,
+          58.05846
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 11.532868,
+        "pure_ms": 316.558917,
+        "prepare_worker_ms": 131.897223,
+        "prepare_pack_ms": 9.087373,
+        "prepare_late_ms": 44.024907,
+        "prepare_join_ms": 58.05846
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1756.804009,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          15.267305
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.608117,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 312.214534
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1665.577506,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          14.811388,
+          11.510469
+        ],
+        "receipt_tokens": [
+          941758,
+          774568,
+          947325
+        ],
+        "pure_ms": 277.480021,
+        "prepare_worker_ms": 88.067714,
+        "prepare_pack_ms": 6.380411,
+        "prepare_late_ms": -4.959269,
+        "prepare_join_ms": 11.510469
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1725.322478,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.89023,
+          18.692294
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "variant": 2,
+        "coordinator_variant": 2,
+        "worker_symbol": 80820,
+        "ordinary_cli_ms": 12.439352,
+        "pure_ms": 280.518641,
+        "prepare_worker_ms": 93.710369,
+        "prepare_pack_ms": 7.202035,
+        "prepare_late_ms": 5.361026,
+        "prepare_join_ms": 18.692294
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1752.631462,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          23.719263
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "cancel_ms": 0.675185,
+        "coordinator_variant": 1,
+        "ordinary_cli_ms": 10.787214,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 300.416688
+      },
+      {
+        "arm": "ordinary",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1660.453025,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 277.915338
+      },
+      {
+        "arm": "install-cli-ready",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1843.577043,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.18403
+        ],
+        "receipt_tokens": [],
+        "cancel_ms": 0.783915,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 296.773483
+      },
+      {
+        "arm": "install-cli-mirror",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1739.151011,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.569432,
+          13.301697
+        ],
+        "receipt_tokens": [
+          941758,
+          774401,
+          947325
+        ],
+        "pure_ms": 286.929514,
+        "prepare_worker_ms": 88.340273,
+        "prepare_pack_ms": 6.573649,
+        "prepare_late_ms": -3.662398,
+        "prepare_join_ms": 13.301697
+      },
+      {
+        "arm": "install-cli-mirror-commit",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1670.092751,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.887114,
+          14.54906
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "variant": 1,
+        "coordinator_variant": 1,
+        "worker_symbol": 81483,
+        "ordinary_cli_ms": 12.845521,
+        "pure_ms": 281.333299,
+        "prepare_worker_ms": 93.203343,
+        "prepare_pack_ms": 7.016977,
+        "prepare_late_ms": 1.260372,
+        "prepare_join_ms": 14.54906
+      },
+      {
+        "arm": "install-cli-mirror-ready-commit",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1706.627137,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          12.749071
+        ],
+        "receipt_tokens": [
+          941758,
+          773093,
+          947325
+        ],
+        "cancel_ms": 0.832075,
+        "ordinary_cli_ms": 12.703321,
+        "reaped": [
+          -1,
+          9
+        ],
+        "pure_ms": 282.910729
+      },
+      {
+        "arm": "ordinary",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1697.168727,
+        "prepare_installed": false,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [],
+        "receipt_tokens": [],
+        "pure_ms": 307.755655
+      },
+      {
+        "arm": "install",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1723.765966,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          13.405027,
+          50.429648
+        ],
+        "receipt_tokens": [],
+        "ordinary_cli_ms": 12.677682,
+        "pure_ms": 310.828267,
+        "prepare_worker_ms": 124.878427,
+        "prepare_pack_ms": 8.632537,
+        "prepare_late_ms": 37.563658,
+        "prepare_join_ms": 50.429648
+      }
+    ]
+  },
+  "cli-join-baseline": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 1,
+        "cli_installs": 1,
+        "worker_symbols": {
+          "85802": 1
+        },
+        "variants": {},
+        "median": {
+          "wall_ms": 1969.558894,
+          "pure_ms": 338.193948,
+          "prepare_worker_ms": 139.113353,
+          "prepare_pack_ms": 10.68484,
+          "prepare_late_ms": 28.113751,
+          "prepare_join_ms": 41.402986,
+          "commit_ms": 2.084748
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1969.558894,
+        "prepare_installed": true,
+        "cli_installed": true,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          16.146799,
+          41.402986
+        ],
+        "receipt_tokens": [],
+        "worker_symbol": 85802,
+        "commit_ms": 2.084748,
+        "pure_ms": 338.193948,
+        "prepare_worker_ms": 139.113353,
+        "prepare_pack_ms": 10.68484,
+        "prepare_late_ms": 28.113751,
+        "prepare_join_ms": 41.402986
+      }
+    ]
+  },
+  "cli-join-both": {
+    "arms": {
+      "install": {
+        "rounds": 1,
+        "prepare_installs": 1,
+        "cli_installs": 0,
+        "worker_symbols": {
+          "81483": 1
+        },
+        "variants": {},
+        "median": {
+          "wall_ms": 2186.966634,
+          "pure_ms": 342.830142,
+          "prepare_worker_ms": 114.735701,
+          "prepare_pack_ms": 13.490963,
+          "prepare_late_ms": -0.995505,
+          "prepare_join_ms": 16.908404,
+          "ordinary_cli_ms": 15.103285
+        },
+        "paired": {}
+      }
+    },
+    "runs": [
+      {
+        "arm": "install",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 2186.966634,
+        "prepare_installed": true,
+        "cli_installed": false,
+        "sha256": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+        "warnings_sha256": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+        "joins": [
+          17.70982,
+          16.908404
+        ],
+        "receipt_tokens": [
+          941758,
+          947325
+        ],
+        "worker_symbol": 81483,
+        "ordinary_cli_ms": 15.103285,
+        "pure_ms": 342.830142,
+        "prepare_worker_ms": 114.735701,
+        "prepare_pack_ms": 13.490963,
+        "prepare_late_ms": -0.995505,
+        "prepare_join_ms": 16.908404
+      }
+    ]
+  }
+}
