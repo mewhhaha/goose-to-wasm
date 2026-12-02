@@ -1,0 +1,23 @@
+[
+  {
+    "jobs": 1,
+    "kind": "ir",
+    "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+    "summary_sha256": "4aec8f68ca748bdf7f11bfd25cbceb1829f27f92f34c507d9f07823143e95bf6"
+  },
+  {
+    "jobs": 4,
+    "kind": "wasm",
+    "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+    "summary_sha256": "4aec8f68ca748bdf7f11bfd25cbceb1829f27f92f34c507d9f07823143e95bf6"
+  },
+  {
+    "jobs": 8,
+    "kind": "wasm",
+    "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+    "summary_sha256": "4aec8f68ca748bdf7f11bfd25cbceb1829f27f92f34c507d9f07823143e95bf6"
+  }
+]

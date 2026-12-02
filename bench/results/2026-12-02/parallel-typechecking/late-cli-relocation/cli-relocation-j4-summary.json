@@ -1,0 +1,2296 @@
+{
+  "shared_at_launch": {
+    "nodes": 1067531,
+    "types": 23544,
+    "symbols": 53090,
+    "scopes": 21712,
+    "tokens": 1761691,
+    "text": 7510451,
+    "effects": 2099,
+    "frames": 395,
+    "specializations": 609,
+    "bindings": 810,
+    "operations": 4,
+    "roots": 15811,
+    "returns": 230,
+    "variables": 27157,
+    "integer_work": 26145,
+    "binding_work": 1516,
+    "interval_work": 102,
+    "syntax": 3075,
+    "environments": 0,
+    "extras": 1973,
+    "edges": 2085,
+    "flow": 42204
+  },
+  "matching_specializations": [
+    {
+      "worker_specialization": 2157,
+      "worker_function": 1356141,
+      "token": 1519037,
+      "original": 898613,
+      "binding_count": 1,
+      "hash": "908eb419691326f6",
+      "ordered_specialization": 3414,
+      "ordered_function": 1620360,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2158,
+      "worker_function": 1356363,
+      "token": 1517461,
+      "original": 897738,
+      "binding_count": 1,
+      "hash": "91c27971df1ab111",
+      "ordered_specialization": 3415,
+      "ordered_function": 1620582,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2159,
+      "worker_function": 1356435,
+      "token": 1517580,
+      "original": 897805,
+      "binding_count": 1,
+      "hash": "9299998b579c94e2",
+      "ordered_specialization": 3416,
+      "ordered_function": 1620654,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2160,
+      "worker_function": 1356650,
+      "token": 1516881,
+      "original": 897400,
+      "binding_count": 1,
+      "hash": "0687ea53de128e0f",
+      "ordered_specialization": 3417,
+      "ordered_function": 1620869,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2161,
+      "worker_function": 1357078,
+      "token": 635896,
+      "original": 366816,
+      "binding_count": 2,
+      "hash": "80f9400e442929fe",
+      "ordered_specialization": 3418,
+      "ordered_function": 1621297,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2162,
+      "worker_function": 1357196,
+      "token": 629244,
+      "original": 362927,
+      "binding_count": 1,
+      "hash": "d52e3209defa50ec",
+      "ordered_specialization": 3419,
+      "ordered_function": 1621415,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2163,
+      "worker_function": 1357391,
+      "token": 636485,
+      "original": 367120,
+      "binding_count": 1,
+      "hash": "eea551c9528eef1f",
+      "ordered_specialization": 3420,
+      "ordered_function": 1621610,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2164,
+      "worker_function": 1357417,
+      "token": 636579,
+      "original": 367169,
+      "binding_count": 2,
+      "hash": "f09a1131c62377bd",
+      "ordered_specialization": 3421,
+      "ordered_function": 1621636,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2165,
+      "worker_function": 1357850,
+      "token": 631236,
+      "original": 364104,
+      "binding_count": 1,
+      "hash": "db8367092e72039f",
+      "ordered_specialization": 3422,
+      "ordered_function": 1622069,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2166,
+      "worker_function": 1358090,
+      "token": 631086,
+      "original": 364023,
+      "binding_count": 1,
+      "hash": "7a7efca242a420d1",
+      "ordered_specialization": 3423,
+      "ordered_function": 1622309,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2167,
+      "worker_function": 1358361,
+      "token": 632768,
+      "original": 365029,
+      "binding_count": 1,
+      "hash": "88e6db3348960de4",
+      "ordered_specialization": 3424,
+      "ordered_function": 1622580,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2168,
+      "worker_function": 1358510,
+      "token": 633024,
+      "original": 365171,
+      "binding_count": 1,
+      "hash": "46f8761c6de4360d",
+      "ordered_specialization": 3425,
+      "ordered_function": 1622729,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2169,
+      "worker_function": 1358917,
+      "token": 633642,
+      "original": 365532,
+      "binding_count": 1,
+      "hash": "b59502b475a73ed4",
+      "ordered_specialization": 3426,
+      "ordered_function": 1623136,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2170,
+      "worker_function": 1359355,
+      "token": 632530,
+      "original": 364883,
+      "binding_count": 1,
+      "hash": "287b6d98f7a25685",
+      "ordered_specialization": 3427,
+      "ordered_function": 1623574,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2171,
+      "worker_function": 1359518,
+      "token": 631726,
+      "original": 364385,
+      "binding_count": 1,
+      "hash": "271bd3bfa493cc47",
+      "ordered_specialization": 3428,
+      "ordered_function": 1623737,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2172,
+      "worker_function": 1359613,
+      "token": 631821,
+      "original": 364444,
+      "binding_count": 1,
+      "hash": "92a8587f81acd1c3",
+      "ordered_specialization": 3429,
+      "ordered_function": 1623832,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2173,
+      "worker_function": 1360260,
+      "token": 634437,
+      "original": 365972,
+      "binding_count": 1,
+      "hash": "8a5929455632e916",
+      "ordered_specialization": 3430,
+      "ordered_function": 1624479,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2174,
+      "worker_function": 1360751,
+      "token": 635122,
+      "original": 366374,
+      "binding_count": 1,
+      "hash": "d82801eb2588c143",
+      "ordered_specialization": 3431,
+      "ordered_function": 1624970,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2175,
+      "worker_function": 1361122,
+      "token": 635050,
+      "original": 366337,
+      "binding_count": 1,
+      "hash": "d9964ad0d710b25a",
+      "ordered_specialization": 3432,
+      "ordered_function": 1625341,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2176,
+      "worker_function": 1361275,
+      "token": 636551,
+      "original": 367156,
+      "binding_count": 1,
+      "hash": "444b8e377074d8b1",
+      "ordered_specialization": 3433,
+      "ordered_function": 1625491,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2177,
+      "worker_function": 1361321,
+      "token": 638392,
+      "original": 368290,
+      "binding_count": 1,
+      "hash": "cbbacb2029f3d965",
+      "ordered_specialization": 3434,
+      "ordered_function": 1625537,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2178,
+      "worker_function": 1361695,
+      "token": 631023,
+      "original": 363992,
+      "binding_count": 1,
+      "hash": "6c720fc8ab34013e",
+      "ordered_specialization": 3435,
+      "ordered_function": 1625911,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2179,
+      "worker_function": 1361860,
+      "token": 1516514,
+      "original": 897198,
+      "binding_count": 1,
+      "hash": "b73bb02fb1eec1fd",
+      "ordered_specialization": 3436,
+      "ordered_function": 1626076,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2180,
+      "worker_function": 1361970,
+      "token": 1516405,
+      "original": 897141,
+      "binding_count": 2,
+      "hash": "19f56fe8fecf99a3",
+      "ordered_specialization": 3437,
+      "ordered_function": 1626186,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2181,
+      "worker_function": 1362028,
+      "token": 1481884,
+      "original": 876510,
+      "binding_count": 1,
+      "hash": "3f273f8c34c45058",
+      "ordered_specialization": 3438,
+      "ordered_function": 1626244,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2182,
+      "worker_function": 1362081,
+      "token": 1516405,
+      "original": 897141,
+      "binding_count": 2,
+      "hash": "f42bb47ec1ac4df3",
+      "ordered_specialization": 3439,
+      "ordered_function": 1626297,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2183,
+      "worker_function": 1362148,
+      "token": 1516220,
+      "original": 897053,
+      "binding_count": 2,
+      "hash": "9bcf123887c4f627",
+      "ordered_specialization": 3440,
+      "ordered_function": 1626364,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2184,
+      "worker_function": 1362328,
+      "token": 774066,
+      "original": 449000,
+      "binding_count": 1,
+      "hash": "c9d01e24862a7f91",
+      "ordered_specialization": 3441,
+      "ordered_function": 1626544,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2185,
+      "worker_function": 1362366,
+      "token": 774102,
+      "original": 449018,
+      "binding_count": 1,
+      "hash": "3acad1f151f968e1",
+      "ordered_specialization": 3442,
+      "ordered_function": 1626582,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2186,
+      "worker_function": 1362404,
+      "token": 1516715,
+      "original": 897308,
+      "binding_count": 1,
+      "hash": "133a3a8c2aec20e0",
+      "ordered_specialization": 3443,
+      "ordered_function": 1626620,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2187,
+      "worker_function": 1362571,
+      "token": 683763,
+      "original": 395120,
+      "binding_count": 1,
+      "hash": "a05b4afc194e9a74",
+      "ordered_specialization": 1983,
+      "ordered_function": 1371550,
+      "already_ordered": true
+    },
+    {
+      "worker_specialization": 2188,
+      "worker_function": 1362653,
+      "token": 683763,
+      "original": 395120,
+      "binding_count": 1,
+      "hash": "f0011c14fa6fa63b",
+      "ordered_specialization": 1989,
+      "ordered_function": 1372170,
+      "already_ordered": true
+    },
+    {
+      "worker_specialization": 2189,
+      "worker_function": 1364183,
+      "token": 683763,
+      "original": 395120,
+      "binding_count": 1,
+      "hash": "7b2d9ae6acb171dc",
+      "ordered_specialization": 1998,
+      "ordered_function": 1375847,
+      "already_ordered": true
+    },
+    {
+      "worker_specialization": 2190,
+      "worker_function": 1364369,
+      "token": 683802,
+      "original": 395140,
+      "binding_count": 1,
+      "hash": "948dd8d7c14fe55e",
+      "ordered_specialization": 3444,
+      "ordered_function": 1627741,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2191,
+      "worker_function": 1364435,
+      "token": 683802,
+      "original": 395140,
+      "binding_count": 1,
+      "hash": "0ce5c1db721b591d",
+      "ordered_specialization": 3445,
+      "ordered_function": 1627807,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2192,
+      "worker_function": 1364497,
+      "token": 683802,
+      "original": 395140,
+      "binding_count": 1,
+      "hash": "ee83643ff936c048",
+      "ordered_specialization": 3446,
+      "ordered_function": 1627869,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2193,
+      "worker_function": 1364559,
+      "token": 683802,
+      "original": 395140,
+      "binding_count": 1,
+      "hash": "0ba1bd2e02e9b9b6",
+      "ordered_specialization": 3447,
+      "ordered_function": 1627931,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2194,
+      "worker_function": 1364621,
+      "token": 683802,
+      "original": 395140,
+      "binding_count": 1,
+      "hash": "bab82ddb325e3a4c",
+      "ordered_specialization": 3448,
+      "ordered_function": 1627993,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2195,
+      "worker_function": 1364687,
+      "token": 683802,
+      "original": 395140,
+      "binding_count": 1,
+      "hash": "c07c33bc4b02ac16",
+      "ordered_specialization": 3449,
+      "ordered_function": 1628059,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2196,
+      "worker_function": 1364779,
+      "token": 683802,
+      "original": 395140,
+      "binding_count": 1,
+      "hash": "0e6358734c917546",
+      "ordered_specialization": 3450,
+      "ordered_function": 1628151,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2197,
+      "worker_function": 1364828,
+      "token": 683763,
+      "original": 395120,
+      "binding_count": 1,
+      "hash": "42f697b94489e063",
+      "ordered_specialization": 2202,
+      "ordered_function": 1443850,
+      "already_ordered": true
+    },
+    {
+      "worker_specialization": 2198,
+      "worker_function": 1373095,
+      "token": 24854,
+      "original": 14289,
+      "binding_count": 1,
+      "hash": "e7da43941cec38cd",
+      "ordered_specialization": 3451,
+      "ordered_function": 1636403,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2199,
+      "worker_function": 1373169,
+      "token": 24854,
+      "original": 14289,
+      "binding_count": 1,
+      "hash": "ee4bd765a5056c13",
+      "ordered_specialization": 3452,
+      "ordered_function": 1636477,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2200,
+      "worker_function": 1373253,
+      "token": 24854,
+      "original": 14289,
+      "binding_count": 1,
+      "hash": "15a7380cc86266ff",
+      "ordered_specialization": 3453,
+      "ordered_function": 1636561,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2201,
+      "worker_function": 1373330,
+      "token": 683263,
+      "original": 394788,
+      "binding_count": 1,
+      "hash": "774976d036bf7a60",
+      "ordered_specialization": 3454,
+      "ordered_function": 1636638,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2202,
+      "worker_function": 1373740,
+      "token": 678106,
+      "original": 392150,
+      "binding_count": 1,
+      "hash": "c31fb28913668ebc",
+      "ordered_specialization": 3455,
+      "ordered_function": 1637048,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2203,
+      "worker_function": 1374078,
+      "token": 677125,
+      "original": 391582,
+      "binding_count": 2,
+      "hash": "ab9648c61975a497",
+      "ordered_specialization": 3456,
+      "ordered_function": 1637386,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2204,
+      "worker_function": 1374163,
+      "token": 676872,
+      "original": 391427,
+      "binding_count": 1,
+      "hash": "4e9d8a76f4cbed8f",
+      "ordered_specialization": 3457,
+      "ordered_function": 1637471,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2205,
+      "worker_function": 1374239,
+      "token": 676948,
+      "original": 391475,
+      "binding_count": 2,
+      "hash": "3197ca0ad88897a6",
+      "ordered_specialization": 3458,
+      "ordered_function": 1637547,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2206,
+      "worker_function": 1374276,
+      "token": 676980,
+      "original": 391493,
+      "binding_count": 1,
+      "hash": "f5cc6c4f862256cb",
+      "ordered_specialization": 3459,
+      "ordered_function": 1637584,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2207,
+      "worker_function": 1374405,
+      "token": 676948,
+      "original": 391475,
+      "binding_count": 2,
+      "hash": "04a14024a75056e4",
+      "ordered_specialization": 3460,
+      "ordered_function": 1637713,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2208,
+      "worker_function": 1374447,
+      "token": 677266,
+      "original": 391663,
+      "binding_count": 2,
+      "hash": "9e2d9a5dab45bd2b",
+      "ordered_specialization": 3461,
+      "ordered_function": 1637755,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2209,
+      "worker_function": 1374546,
+      "token": 677384,
+      "original": 391730,
+      "binding_count": 1,
+      "hash": "53d5a97991f3a42f",
+      "ordered_specialization": 3462,
+      "ordered_function": 1637854,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2210,
+      "worker_function": 1374814,
+      "token": 677125,
+      "original": 391582,
+      "binding_count": 2,
+      "hash": "74a67229c17292e8",
+      "ordered_specialization": 3463,
+      "ordered_function": 1638122,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2211,
+      "worker_function": 1374943,
+      "token": 677266,
+      "original": 391663,
+      "binding_count": 2,
+      "hash": "81c241c31dede663",
+      "ordered_specialization": 3464,
+      "ordered_function": 1638251,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2212,
+      "worker_function": 1375547,
+      "token": 683263,
+      "original": 394788,
+      "binding_count": 1,
+      "hash": "4bb1d404a079cdd0",
+      "ordered_specialization": 1952,
+      "ordered_function": 1358627,
+      "already_ordered": true
+    },
+    {
+      "worker_specialization": 2213,
+      "worker_function": 1375644,
+      "token": 1520708,
+      "original": 899578,
+      "binding_count": 1,
+      "hash": "6726ff396ab04f43",
+      "ordered_specialization": 3465,
+      "ordered_function": 1638913,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2214,
+      "worker_function": 1375668,
+      "token": 1520743,
+      "original": 899596,
+      "binding_count": 1,
+      "hash": "4e58fbdb2a96760f",
+      "ordered_specialization": 3466,
+      "ordered_function": 1638937,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2215,
+      "worker_function": 1376354,
+      "token": 1541608,
+      "original": 911645,
+      "binding_count": 1,
+      "hash": "9d862c2a4f3cfd1a",
+      "ordered_specialization": 3467,
+      "ordered_function": 1639623,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2216,
+      "worker_function": 1376537,
+      "token": 1527716,
+      "original": 903599,
+      "binding_count": 1,
+      "hash": "9ffb1eb1fe61f094",
+      "ordered_specialization": 3468,
+      "ordered_function": 1639806,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2217,
+      "worker_function": 1376647,
+      "token": 1544972,
+      "original": 913586,
+      "binding_count": 1,
+      "hash": "7ca4ec6fef4111eb",
+      "ordered_specialization": 3469,
+      "ordered_function": 1639916,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2218,
+      "worker_function": 1376833,
+      "token": 1546718,
+      "original": 914569,
+      "binding_count": 1,
+      "hash": "78ae6111bf492805",
+      "ordered_specialization": 3470,
+      "ordered_function": 1640102,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2219,
+      "worker_function": 1379235,
+      "token": 1626214,
+      "original": 960516,
+      "binding_count": 1,
+      "hash": "eec819d1d3c760e7",
+      "ordered_specialization": 3471,
+      "ordered_function": 1642504,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2220,
+      "worker_function": 1379374,
+      "token": 1628129,
+      "original": 961595,
+      "binding_count": 1,
+      "hash": "2734190a20ad5def",
+      "ordered_specialization": 3472,
+      "ordered_function": 1642643,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2221,
+      "worker_function": 1379519,
+      "token": 1553294,
+      "original": 918430,
+      "binding_count": 1,
+      "hash": "b2a9b87e400933cd",
+      "ordered_specialization": 3473,
+      "ordered_function": 1642788,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2222,
+      "worker_function": 1379666,
+      "token": 1630491,
+      "original": 962964,
+      "binding_count": 1,
+      "hash": "9e9a112b442fede3",
+      "ordered_specialization": 3474,
+      "ordered_function": 1642935,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2223,
+      "worker_function": 1379825,
+      "token": 1632009,
+      "original": 963837,
+      "binding_count": 1,
+      "hash": "ea440218fb15bf71",
+      "ordered_specialization": 3475,
+      "ordered_function": 1643094,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2224,
+      "worker_function": 1379960,
+      "token": 1633639,
+      "original": 964772,
+      "binding_count": 1,
+      "hash": "572f2c8e5703ffbe",
+      "ordered_specialization": 3476,
+      "ordered_function": 1643229,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2225,
+      "worker_function": 1380098,
+      "token": 1634843,
+      "original": 965459,
+      "binding_count": 1,
+      "hash": "881af163f7619b22",
+      "ordered_specialization": 3477,
+      "ordered_function": 1643367,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2226,
+      "worker_function": 1380224,
+      "token": 1635945,
+      "original": 966084,
+      "binding_count": 1,
+      "hash": "ace11ef36f7e25e5",
+      "ordered_specialization": 3478,
+      "ordered_function": 1643493,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2227,
+      "worker_function": 1380347,
+      "token": 1638103,
+      "original": 967329,
+      "binding_count": 1,
+      "hash": "f139bfa820b27ca2",
+      "ordered_specialization": 3479,
+      "ordered_function": 1643616,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2228,
+      "worker_function": 1380503,
+      "token": 1605305,
+      "original": 948509,
+      "binding_count": 1,
+      "hash": "5284b038f5b37e6a",
+      "ordered_specialization": 3480,
+      "ordered_function": 1643772,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2229,
+      "worker_function": 1380609,
+      "token": 1607469,
+      "original": 949755,
+      "binding_count": 1,
+      "hash": "a2767407527a4f8c",
+      "ordered_specialization": 3481,
+      "ordered_function": 1643878,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2230,
+      "worker_function": 1380718,
+      "token": 1609328,
+      "original": 950808,
+      "binding_count": 1,
+      "hash": "b4429aa4d5740f56",
+      "ordered_specialization": 3482,
+      "ordered_function": 1643987,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2231,
+      "worker_function": 1380824,
+      "token": 1610430,
+      "original": 951433,
+      "binding_count": 1,
+      "hash": "a3407a8de1844bff",
+      "ordered_specialization": 3483,
+      "ordered_function": 1644093,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2232,
+      "worker_function": 1381042,
+      "token": 1522617,
+      "original": 900733,
+      "binding_count": 1,
+      "hash": "6d779ea1a9760794",
+      "ordered_specialization": 1975,
+      "ordered_function": 1365307,
+      "already_ordered": true
+    },
+    {
+      "worker_specialization": 2233,
+      "worker_function": 1381167,
+      "token": 1714556,
+      "original": 1012772,
+      "binding_count": 1,
+      "hash": "4b2d4f85d2b90654",
+      "ordered_specialization": 1964,
+      "ordered_function": 1363627,
+      "already_ordered": true
+    },
+    {
+      "worker_specialization": 2234,
+      "worker_function": 1381254,
+      "token": 1517984,
+      "original": 898040,
+      "binding_count": 1,
+      "hash": "8edaa757a6c51c05",
+      "ordered_specialization": 3484,
+      "ordered_function": 1644425,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2235,
+      "worker_function": 1381711,
+      "token": 635896,
+      "original": 366816,
+      "binding_count": 2,
+      "hash": "d28f8fb7f648cee8",
+      "ordered_specialization": 3485,
+      "ordered_function": 1644882,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2236,
+      "worker_function": 1381980,
+      "token": 640160,
+      "original": 369295,
+      "binding_count": 1,
+      "hash": "6fefa228e89d4654",
+      "ordered_specialization": 3486,
+      "ordered_function": 1645151,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2237,
+      "worker_function": 1384363,
+      "token": 1518554,
+      "original": 898363,
+      "binding_count": 1,
+      "hash": "f4e046fc40dad8b1",
+      "ordered_specialization": 3487,
+      "ordered_function": 1647528,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2238,
+      "worker_function": 1385182,
+      "token": 1516220,
+      "original": 897053,
+      "binding_count": 2,
+      "hash": "bd820124b7c6172a",
+      "ordered_specialization": 3488,
+      "ordered_function": 1648265,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2239,
+      "worker_function": 1385365,
+      "token": 1516220,
+      "original": 897053,
+      "binding_count": 2,
+      "hash": "701da50d0b7b1537",
+      "ordered_specialization": 3489,
+      "ordered_function": 1648448,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2240,
+      "worker_function": 1385536,
+      "token": 22623,
+      "original": 13055,
+      "binding_count": 1,
+      "hash": "a08d5a0bab4710d8",
+      "ordered_specialization": 3490,
+      "ordered_function": 1648619,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2241,
+      "worker_function": 1385570,
+      "token": 24477,
+      "original": 14081,
+      "binding_count": 2,
+      "hash": "770982c8cc3b5aca",
+      "ordered_specialization": 3491,
+      "ordered_function": 1648653,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2242,
+      "worker_function": 1385588,
+      "token": 92522,
+      "original": 48982,
+      "binding_count": 1,
+      "hash": "d708f0310249ba46",
+      "ordered_specialization": 3492,
+      "ordered_function": 1648671,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2243,
+      "worker_function": 1385632,
+      "token": 24122,
+      "original": 13878,
+      "binding_count": 1,
+      "hash": "9357b6d7c1fb80de",
+      "ordered_specialization": 3493,
+      "ordered_function": 1648715,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2244,
+      "worker_function": 1386201,
+      "token": 22623,
+      "original": 13055,
+      "binding_count": 1,
+      "hash": "3152bd9793686113",
+      "ordered_specialization": 3494,
+      "ordered_function": 1649284,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2245,
+      "worker_function": 1386235,
+      "token": 24477,
+      "original": 14081,
+      "binding_count": 2,
+      "hash": "14e9b1ff90208dd0",
+      "ordered_specialization": 3495,
+      "ordered_function": 1649318,
+      "already_ordered": false
+    },
+    {
+      "worker_specialization": 2246,
+      "worker_function": 1386253,
+      "token": 93707,
+      "original": 49597,
+      "binding_count": 1,
+      "hash": "df24ff9c5a6c5856",
+      "ordered_specialization": 3496,
+      "ordered_function": 1649336,
+      "already_ordered": false
+    }
+  ],
+  "ambiguous_specializations": [],
+  "missing_specializations": [],
+  "events": {
+    "paired": 492,
+    "skipped_worker": 16,
+    "skipped_ordered": 0
+  },
+  "worker_only_events": [
+    {
+      "label": "1:363959:363959",
+      "identity": [
+        "prefix",
+        363959
+      ],
+      "ordered_function": 363959,
+      "checked_at_entry": true,
+      "scopes": [
+        71078,
+        71079
+      ],
+      "symbols": [
+        86145,
+        86145
+      ]
+    },
+    {
+      "label": "1:877804:877804",
+      "identity": [
+        "prefix",
+        877804
+      ],
+      "ordered_function": 877804,
+      "checked_at_entry": true,
+      "scopes": [
+        71241,
+        71243
+      ],
+      "symbols": [
+        86288,
+        86288
+      ]
+    },
+    {
+      "label": "3:395120:1362571",
+      "identity": [
+        "specialization",
+        395120,
+        1,
+        11554911715565935220
+      ],
+      "ordered_function": 1371550,
+      "checked_at_entry": true,
+      "scopes": [
+        71277,
+        71286
+      ],
+      "symbols": [
+        86304,
+        86310
+      ]
+    },
+    {
+      "label": "3:395120:1362653",
+      "identity": [
+        "specialization",
+        395120,
+        1,
+        17294134920505959995
+      ],
+      "ordered_function": 1372170,
+      "checked_at_entry": true,
+      "scopes": [
+        71299,
+        71308
+      ],
+      "symbols": [
+        86320,
+        86326
+      ]
+    },
+    {
+      "label": "3:395120:1364183",
+      "identity": [
+        "specialization",
+        395120,
+        1,
+        8875920756147581404
+      ],
+      "ordered_function": 1375847,
+      "checked_at_entry": true,
+      "scopes": [
+        71345,
+        71354
+      ],
+      "symbols": [
+        86347,
+        86353
+      ]
+    },
+    {
+      "label": "3:395120:1364828",
+      "identity": [
+        "specialization",
+        395120,
+        1,
+        4825210872748695651
+      ],
+      "ordered_function": 1443850,
+      "checked_at_entry": true,
+      "scopes": [
+        71488,
+        71497
+      ],
+      "symbols": [
+        86457,
+        86463
+      ]
+    },
+    {
+      "label": "1:354632:354632",
+      "identity": [
+        "prefix",
+        354632
+      ],
+      "ordered_function": 354632,
+      "checked_at_entry": true,
+      "scopes": [
+        71650,
+        71657
+      ],
+      "symbols": [
+        86573,
+        86573
+      ]
+    },
+    {
+      "label": "1:1001619:1001619",
+      "identity": [
+        "prefix",
+        1001619
+      ],
+      "ordered_function": 1001619,
+      "checked_at_entry": true,
+      "scopes": [
+        72126,
+        72131
+      ],
+      "symbols": [
+        86834,
+        86836
+      ]
+    },
+    {
+      "label": "3:394788:1375547",
+      "identity": [
+        "specialization",
+        394788,
+        1,
+        5454373740059676112
+      ],
+      "ordered_function": 1358627,
+      "checked_at_entry": true,
+      "scopes": [
+        72151,
+        72157
+      ],
+      "symbols": [
+        86852,
+        86858
+      ]
+    },
+    {
+      "label": "3:900733:1381042",
+      "identity": [
+        "specialization",
+        900733,
+        1,
+        7887947689532721044
+      ],
+      "ordered_function": 1365307,
+      "checked_at_entry": true,
+      "scopes": [
+        74995,
+        74997
+      ],
+      "symbols": [
+        87793,
+        87796
+      ]
+    },
+    {
+      "label": "1:898921:898921",
+      "identity": [
+        "prefix",
+        898921
+      ],
+      "ordered_function": 898921,
+      "checked_at_entry": true,
+      "scopes": [
+        75033,
+        75034
+      ],
+      "symbols": [
+        87811,
+        87811
+      ]
+    },
+    {
+      "label": "1:57566:57566",
+      "identity": [
+        "prefix",
+        57566
+      ],
+      "ordered_function": 57566,
+      "checked_at_entry": true,
+      "scopes": [
+        75055,
+        75055
+      ],
+      "symbols": [
+        87824,
+        87824
+      ]
+    },
+    {
+      "label": "3:1012772:1381167",
+      "identity": [
+        "specialization",
+        1012772,
+        1,
+        5417073362981160532
+      ],
+      "ordered_function": 1363627,
+      "checked_at_entry": true,
+      "scopes": [
+        75071,
+        75073
+      ],
+      "symbols": [
+        87831,
+        87839
+      ]
+    },
+    {
+      "label": "1:874652:874652",
+      "identity": [
+        "prefix",
+        874652
+      ],
+      "ordered_function": 874652,
+      "checked_at_entry": true,
+      "scopes": [
+        75619,
+        75623
+      ],
+      "symbols": [
+        88084,
+        88087
+      ]
+    },
+    {
+      "label": "1:877484:877484",
+      "identity": [
+        "prefix",
+        877484
+      ],
+      "ordered_function": 877484,
+      "checked_at_entry": true,
+      "scopes": [
+        75625,
+        75630
+      ],
+      "symbols": [
+        88089,
+        88091
+      ]
+    },
+    {
+      "label": "1:876597:876597",
+      "identity": [
+        "prefix",
+        876597
+      ],
+      "ordered_function": 876597,
+      "checked_at_entry": true,
+      "scopes": [
+        75748,
+        75864
+      ],
+      "symbols": [
+        88109,
+        88109
+      ]
+    }
+  ],
+  "raw_span_coverage": {
+    "nodes": {
+      "mapped": 29085,
+      "ordered_appended": 29085,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "types": {
+      "mapped": 336,
+      "ordered_appended": 336,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "symbols": {
+      "mapped": 2356,
+      "ordered_appended": 2356,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "scopes": {
+      "mapped": 5126,
+      "ordered_appended": 5126,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "tokens": {
+      "mapped": 99,
+      "ordered_appended": 99,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "text": {
+      "mapped": 38,
+      "ordered_appended": 38,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "effects": {
+      "mapped": 14329,
+      "ordered_appended": 14329,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "frames": {
+      "mapped": 321,
+      "ordered_appended": 321,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "specializations": {
+      "mapped": 83,
+      "ordered_appended": 83,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "bindings": {
+      "mapped": 99,
+      "ordered_appended": 99,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "operations": {
+      "mapped": 0,
+      "ordered_appended": 0,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "roots": {
+      "mapped": 3642,
+      "ordered_appended": 3642,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "returns": {
+      "mapped": 802,
+      "ordered_appended": 802,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "variables": {
+      "mapped": 1986,
+      "ordered_appended": 1986,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "integer_work": {
+      "mapped": 23539,
+      "ordered_appended": 23539,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "binding_work": {
+      "mapped": 646,
+      "ordered_appended": 646,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "interval_work": {
+      "mapped": 12,
+      "ordered_appended": 12,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "syntax": {
+      "mapped": 8001,
+      "ordered_appended": 8001,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "environments": {
+      "mapped": 0,
+      "ordered_appended": 0,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "extras": {
+      "mapped": 4179,
+      "ordered_appended": 4179,
+      "conflicts": 0,
+      "different_spans": 0
+    },
+    "edges": {
+      "mapped": 2638,
+      "ordered_appended": 2772,
+      "conflicts": 0,
+      "different_spans": 17
+    }
+  },
+  "accepted_imports": {
+    "nodes": {
+      "first": 1210754,
+      "span": 145387,
+      "mapped": 145387
+    },
+    "types": {
+      "first": 27934,
+      "span": 3131,
+      "mapped": 3131
+    },
+    "symbols": {
+      "first": 72945,
+      "span": 12857,
+      "mapped": 12857
+    },
+    "scopes": {
+      "first": 49675,
+      "span": 21041,
+      "mapped": 21041
+    },
+    "tokens": {
+      "first": 1765459,
+      "span": 690,
+      "mapped": 690
+    },
+    "text": {
+      "first": 7530665,
+      "span": 9873,
+      "mapped": 9873
+    },
+    "effects": {
+      "first": 43196,
+      "span": 46588,
+      "mapped": 46588
+    },
+    "frames": {
+      "first": 2508,
+      "span": 1828,
+      "mapped": 1828
+    },
+    "specializations": {
+      "first": 1397,
+      "span": 760,
+      "mapped": 760
+    },
+    "bindings": {
+      "first": 2207,
+      "span": 1011,
+      "mapped": 1011
+    },
+    "operations": {
+      "first": 56,
+      "span": 25,
+      "mapped": 25
+    },
+    "roots": {
+      "first": 29034,
+      "span": 17364,
+      "mapped": 17364
+    },
+    "returns": {
+      "first": 1622,
+      "span": 4559,
+      "mapped": 4559
+    },
+    "variables": {
+      "first": 41258,
+      "span": 10018,
+      "mapped": 10018
+    },
+    "binding_work": {
+      "first": 9737,
+      "span": 10064,
+      "mapped": 10064
+    },
+    "syntax": {
+      "first": 49288,
+      "span": 38058,
+      "mapped": 38058
+    },
+    "environments": {
+      "first": 20,
+      "span": 9,
+      "mapped": 9
+    },
+    "extras": {
+      "first": 16748,
+      "span": 10632,
+      "mapped": 10632
+    },
+    "flow": {
+      "first": 135172,
+      "span": 70390,
+      "mapped": 70390
+    }
+  },
+  "tuple_type_imports": [
+    {
+      "worker": 31166,
+      "ordered": 32680,
+      "original": 395120
+    },
+    {
+      "worker": 31176,
+      "ordered": 32716,
+      "original": 395120
+    },
+    {
+      "worker": 31188,
+      "ordered": 32770,
+      "original": 395120
+    },
+    {
+      "worker": 31254,
+      "ordered": 34495,
+      "original": 395120
+    },
+    {
+      "worker": 31378,
+      "ordered": 32596,
+      "original": 1012772
+    }
+  ],
+  "first_span_differences": [
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22139,
+          22141
+        ],
+        [
+          22142,
+          22142
+        ]
+      ],
+      "ordered": [
+        [
+          58068,
+          58071
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22249,
+          22251
+        ],
+        [
+          22251,
+          22253
+        ]
+      ],
+      "ordered": [
+        [
+          58178,
+          58183
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22261,
+          22261
+        ],
+        [
+          22264,
+          22268
+        ]
+      ],
+      "ordered": [
+        [
+          58191,
+          58196
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22268,
+          22270
+        ],
+        [
+          22273,
+          22276
+        ]
+      ],
+      "ordered": [
+        [
+          58196,
+          58202
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22283,
+          22283
+        ],
+        [
+          22286,
+          22287
+        ]
+      ],
+      "ordered": [
+        [
+          58209,
+          58211
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22344,
+          22344
+        ],
+        [
+          22347,
+          22348
+        ]
+      ],
+      "ordered": [
+        [
+          58268,
+          58270
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22410,
+          22422
+        ],
+        [
+          22422,
+          22422
+        ]
+      ],
+      "ordered": [
+        [
+          58332,
+          58345
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22646,
+          22650
+        ]
+      ],
+      "ordered": [
+        [
+          58569,
+          58574
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22682,
+          22684
+        ],
+        [
+          22686,
+          22712
+        ]
+      ],
+      "ordered": [
+        [
+          58606,
+          58635
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          22712,
+          22713
+        ],
+        [
+          22714,
+          22716
+        ]
+      ],
+      "ordered": [
+        [
+          58635,
+          58639
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          24281,
+          24287
+        ],
+        [
+          24287,
+          24287
+        ]
+      ],
+      "ordered": [
+        [
+          60204,
+          60211
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          24300,
+          24305
+        ],
+        [
+          24306,
+          24310
+        ]
+      ],
+      "ordered": [
+        [
+          60224,
+          60234
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          24313,
+          24313
+        ],
+        [
+          24313,
+          24315
+        ]
+      ],
+      "ordered": [
+        [
+          60237,
+          60240
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          24319,
+          24324
+        ],
+        [
+          24324,
+          24325
+        ]
+      ],
+      "ordered": [
+        [
+          60244,
+          60251
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          24485,
+          24487
+        ],
+        [
+          24487,
+          24487
+        ]
+      ],
+      "ordered": [
+        [
+          60411,
+          60415
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          24487,
+          24492
+        ],
+        [
+          24492,
+          24498
+        ]
+      ],
+      "ordered": [
+        [
+          60415,
+          60427
+        ]
+      ]
+    },
+    {
+      "category": 1,
+      "table": "edges",
+      "worker": [
+        [
+          24501,
+          24512
+        ],
+        [
+          24512,
+          24517
+        ]
+      ],
+      "ordered": [
+        [
+          60430,
+          60447
+        ]
+      ]
+    }
+  ],
+  "effects_for_previously_checked_functions": {
+    "999478": 10,
+    "660704": 35
+  },
+  "node_audit": {
+    "paired": 29085,
+    "exact_after_translation": 29085,
+    "ordered_appended": 29085,
+    "unresolved": {},
+    "different_fields": {},
+    "samples": []
+  },
+  "inherited_audit": {
+    "ordered_changed": 22050,
+    "exact_patches": 22050,
+    "ordered_rows_without_worker_patch": 0,
+    "other_outcomes": {
+      "redundant": 147
+    },
+    "excluded_by_event": {
+      "1:354632:354632": 15,
+      "1:363959:363959": 10,
+      "3:395120:1364183": 40,
+      "3:395120:1364828": 40,
+      "3:395120:1362571": 40,
+      "3:395120:1362653": 40,
+      "1:876597:876597": 323,
+      "1:874652:874652": 18,
+      "1:877484:877484": 15,
+      "1:877804:877804": 12,
+      "1:898921:898921": 4,
+      "1:1001619:1001619": 30
+    },
+    "worker_only_samples": [],
+    "unmatched_ordered_samples": []
+  },
+  "table_audit": {
+    "types": {
+      "paired": 336,
+      "exact_after_translation": 336,
+      "ordered_appended": 336,
+      "unresolved": {},
+      "frequent_different_bytes": [],
+      "samples": []
+    },
+    "symbols": {
+      "paired": 2356,
+      "exact_after_translation": 2297,
+      "ordered_appended": 2356,
+      "unresolved": {},
+      "frequent_different_bytes": [
+        [
+          88,
+          58
+        ],
+        [
+          89,
+          57
+        ],
+        [
+          90,
+          38
+        ],
+        [
+          91,
+          36
+        ],
+        [
+          92,
+          36
+        ],
+        [
+          93,
+          36
+        ],
+        [
+          94,
+          36
+        ],
+        [
+          95,
+          36
+        ],
+        [
+          56,
+          1
+        ],
+        [
+          57,
+          1
+        ]
+      ],
+      "samples": [
+        {
+          "worker": 85803,
+          "ordered": 115016,
+          "unresolved": [],
+          "different_bytes": [
+            56,
+            57,
+            58
+          ]
+        },
+        {
+          "worker": 85804,
+          "ordered": 115017,
+          "unresolved": [],
+          "different_bytes": [
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95
+          ]
+        },
+        {
+          "worker": 85805,
+          "ordered": 115018,
+          "unresolved": [],
+          "different_bytes": [
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95
+          ]
+        }
+      ]
+    },
+    "specializations": {
+      "paired": 83,
+      "exact_after_translation": 73,
+      "ordered_appended": 83,
+      "unresolved": {},
+      "frequent_different_bytes": [
+        [
+          48,
+          9
+        ],
+        [
+          49,
+          9
+        ],
+        [
+          50,
+          7
+        ],
+        [
+          51,
+          7
+        ],
+        [
+          52,
+          7
+        ],
+        [
+          53,
+          7
+        ],
+        [
+          54,
+          7
+        ],
+        [
+          55,
+          7
+        ],
+        [
+          40,
+          1
+        ],
+        [
+          41,
+          1
+        ]
+      ],
+      "samples": [
+        {
+          "worker": 2168,
+          "ordered": 3425,
+          "unresolved": [],
+          "different_bytes": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        {
+          "worker": 2201,
+          "ordered": 3454,
+          "unresolved": [],
+          "different_bytes": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ]
+        },
+        {
+          "worker": 2204,
+          "ordered": 3457,
+          "unresolved": [],
+          "different_bytes": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        }
+      ]
+    },
+    "bindings": {
+      "paired": 99,
+      "exact_after_translation": 99,
+      "ordered_appended": 99,
+      "unresolved": {},
+      "frequent_different_bytes": [],
+      "samples": []
+    },
+    "frames": {
+      "paired": 321,
+      "exact_after_translation": 320,
+      "ordered_appended": 321,
+      "unresolved": {},
+      "frequent_different_bytes": [
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          1
+        ]
+      ],
+      "samples": [
+        {
+          "worker": 4336,
+          "ordered": 7511,
+          "unresolved": [],
+          "different_bytes": [
+            8,
+            9
+          ]
+        }
+      ]
+    },
+    "edges": {
+      "paired": 2638,
+      "exact_after_translation": 2638,
+      "ordered_appended": 2772,
+      "unresolved": {},
+      "frequent_different_bytes": [],
+      "samples": []
+    },
+    "effects": {
+      "paired": 14329,
+      "exact_after_translation": 14329,
+      "ordered_appended": 14329,
+      "unresolved": {},
+      "frequent_different_bytes": [],
+      "samples": []
+    },
+    "returns": {
+      "paired": 802,
+      "exact_after_translation": 802,
+      "ordered_appended": 802,
+      "unresolved": {},
+      "frequent_different_bytes": [],
+      "samples": []
+    },
+    "variables": {
+      "paired": 1986,
+      "exact_after_translation": 1986,
+      "ordered_appended": 1986,
+      "unresolved": {},
+      "frequent_different_bytes": [],
+      "samples": []
+    }
+  },
+  "ordered_specialization_index": {
+    "appended": 83,
+    "rows": 3497,
+    "all_specializations_exact": true,
+    "all_declaration_heads_exact": true,
+    "all_hash_buckets_exact": true
+  },
+  "diagnostics": [
+    {
+      "kind": "errors",
+      "worker": [],
+      "ordered": [],
+      "equal": true
+    },
+    {
+      "kind": "warnings",
+      "worker": [
+        [
+          152,
+          6528434,
+          6528435,
+          29,
+          143,
+          0,
+          "comparison is always false: u8 values are 0 to 255"
+        ],
+        [
+          152,
+          6528445,
+          6528446,
+          29,
+          154,
+          0,
+          "comparison is always false: u8 values are 0 to 255"
+        ],
+        [
+          152,
+          6542606,
+          6542607,
+          53,
+          145,
+          0,
+          "comparison is always false: u32 values are 0 to 4294967295"
+        ],
+        [
+          152,
+          6542617,
+          6542618,
+          53,
+          156,
+          0,
+          "comparison is always false: u32 values are 0 to 4294967295"
+        ]
+      ],
+      "ordered": [
+        [
+          152,
+          6528434,
+          6528435,
+          29,
+          143,
+          0,
+          "comparison is always false: u8 values are 0 to 255"
+        ],
+        [
+          152,
+          6528445,
+          6528446,
+          29,
+          154,
+          0,
+          "comparison is always false: u8 values are 0 to 255"
+        ],
+        [
+          152,
+          6542606,
+          6542607,
+          53,
+          145,
+          0,
+          "comparison is always false: u32 values are 0 to 4294967295"
+        ],
+        [
+          152,
+          6542617,
+          6542618,
+          53,
+          156,
+          0,
+          "comparison is always false: u32 values are 0 to 4294967295"
+        ]
+      ],
+      "equal": true
+    }
+  ]
+}
