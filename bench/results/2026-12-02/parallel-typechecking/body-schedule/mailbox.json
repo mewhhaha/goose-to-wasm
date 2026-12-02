@@ -1,0 +1,665 @@
+{
+  "executable_sha256": "30cafc57ba0d3d1c353c55ad313cb952887bc5c3cafec9176d8b341450a14b0a",
+  "load_start": [
+    4.62109375,
+    4.6318359375,
+    5.08447265625
+  ],
+  "load_end": [
+    4.65185546875,
+    4.63818359375,
+    5.083984375
+  ],
+  "summary": {
+    "0-1 batch1": {
+      "roundtrip_ns": 203.10583209991455,
+      "per_request_ns": 203.10583209991455
+    },
+    "0-1 batch4": {
+      "roundtrip_ns": 201.50978088378906,
+      "per_request_ns": 50.377445220947266
+    },
+    "0-1 batch16": {
+      "roundtrip_ns": 234.49234008789062,
+      "per_request_ns": 14.655771255493164
+    },
+    "0-1 batch64": {
+      "roundtrip_ns": 505.68133544921875,
+      "per_request_ns": 7.901270866394043
+    },
+    "0-8 batch1": {
+      "roundtrip_ns": 87.0500135421753,
+      "per_request_ns": 87.0500135421753
+    },
+    "0-8 batch4": {
+      "roundtrip_ns": 97.99760055541992,
+      "per_request_ns": 24.49940013885498
+    },
+    "0-8 batch16": {
+      "roundtrip_ns": 132.19573974609375,
+      "per_request_ns": 8.26223373413086
+    },
+    "0-8 batch64": {
+      "roundtrip_ns": 257.98651123046875,
+      "per_request_ns": 4.031039237976074
+    }
+  },
+  "rows": [
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 212854243,
+      "checksum": 549755289600,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 54213664,
+      "checksum": 137440002048,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 15260101,
+      "checksum": 34367078400,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 7320557,
+      "checksum": 8622440448,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 90471509,
+      "checksum": 549755289600,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 24659798,
+      "checksum": 137440002048,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 8663580,
+      "checksum": 34367078400,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 4394610,
+      "checksum": 8622440448,
+      "round": 1
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 208449412,
+      "checksum": 549755289600,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 4356840,
+      "checksum": 8622440448,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 9121909,
+      "checksum": 34367078400,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 26367051,
+      "checksum": 137440002048,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 92368490,
+      "checksum": 549755289600,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 7634376,
+      "checksum": 8622440448,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 18993384,
+      "checksum": 34367078400,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 56691413,
+      "checksum": 137440002048,
+      "round": 2
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 15071561,
+      "checksum": 34367078400,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 8176653,
+      "checksum": 8622440448,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 98682911,
+      "checksum": 549755289600,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 25689483,
+      "checksum": 137440002048,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 7504196,
+      "checksum": 34367078400,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 3934022,
+      "checksum": 8622440448,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 220045160,
+      "checksum": 549755289600,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 57416729,
+      "checksum": 137440002048,
+      "round": 3
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 14938612,
+      "checksum": 34367078400,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 52824580,
+      "checksum": 137440002048,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 214070397,
+      "checksum": 549755289600,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 3143115,
+      "checksum": 8622440448,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 7852774,
+      "checksum": 34367078400,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 24902806,
+      "checksum": 137440002048,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 91278555,
+      "checksum": 549755289600,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 8285083,
+      "checksum": 8622440448,
+      "round": 4
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 91808642,
+      "checksum": 549755289600,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 23521183,
+      "checksum": 137440002048,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 7781525,
+      "checksum": 34367078400,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 4811568,
+      "checksum": 8622440448,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 218093398,
+      "checksum": 549755289600,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 47236815,
+      "checksum": 137440002048,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 15367690,
+      "checksum": 34367078400,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 8659551,
+      "checksum": 8622440448,
+      "round": 5
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 90979296,
+      "checksum": 549755289600,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 9627996,
+      "checksum": 8622440448,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 16856483,
+      "checksum": 34367078400,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 51272137,
+      "checksum": 137440002048,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 212971901,
+      "checksum": 549755289600,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 4226851,
+      "checksum": 8622440448,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 8863500,
+      "checksum": 34367078400,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 37056302,
+      "checksum": 137440002048,
+      "round": 6
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 12639773,
+      "checksum": 34367078400,
+      "round": 7
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 2559688,
+      "checksum": 8622440448,
+      "round": 7
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 206512250,
+      "checksum": 549755289600,
+      "round": 7
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 52268863,
+      "checksum": 137440002048,
+      "round": 7
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 16,
+      "rounds": 65536,
+      "elapsed_ns": 16155196,
+      "checksum": 34367078400,
+      "round": 7
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "batch": 64,
+      "rounds": 16384,
+      "elapsed_ns": 9861805,
+      "checksum": 8622440448,
+      "round": 7
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 1,
+      "rounds": 1048576,
+      "elapsed_ns": 87101243,
+      "checksum": 549755289600,
+      "round": 7
+    },
+    {
+      "cpus": [
+        0,
+        8
+      ],
+      "batch": 4,
+      "rounds": 262144,
+      "elapsed_ns": 25876132,
+      "checksum": 137440002048,
+      "round": 7
+    }
+  ]
+}

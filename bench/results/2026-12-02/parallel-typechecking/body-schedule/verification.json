@@ -1,0 +1,64 @@
+{
+  "source_base": "3092c7c625f395b6951d3c7ea06077890255d2e8",
+  "c_compiler": "clang version 23.1.5",
+  "instrumented_c_sha256": "e932e3ccfa8158441b16321c683d0190f862379784b1d5d2847cdf586d379762",
+  "instrumented_compiler_sha256": "5ba924dc6a52b1826c560675de4e228c301e2ba14555f24677290c49ad30fc28",
+  "emitter_sha256": "0c4006c376a613fffbc7611f029a880cb45203c5614ee1d6ab18d5e41245ba1b",
+  "cpu": "AMD Ryzen 7 7800X3D",
+  "kernel": "7.3.5-2-cachyos",
+  "processors": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "source_tree_sha256": "f887cd5df6b7c1b7e66d2d8064b360bf58f6fc72a7b6f62429f40a6e1611cdc9",
+  "stdlib_tree_sha256": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "commands": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "captures": [
+    {
+      "trace_sha256": "094ca4babf8e530d1f519ff1c2393fb3688ff97a4df6badcf256a0f38b04897f",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "trace_sha256": "f87e3fb7382b1b4aeb10d30310915e5afa4c9aa59a6fb5e456b1bc7afa9c7b71",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "trace_sha256": "9255623667cc06e9e5d606e299438ca6cace0de0d639a8620494e25a9b29c1f3",
+      "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    }
+  ],
+  "checked_ir": {
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  }
+}

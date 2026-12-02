@@ -100,6 +100,10 @@ not price.
 [Earlier private body publication](../private-body-results/README.md) ·
 [Whole-program snapshot costs](../combined-worker-image/README.md).
 
+The [schedule replay](../body-schedule/README.md) measures the body and
+call order and prices a synchronous request at each call against
+whole-body publication.
+
 ## Reproduce
 
 Apply either patch independently at `afdc1f1`. Emit native C with the

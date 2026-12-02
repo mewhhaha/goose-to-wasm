@@ -1,0 +1,3869 @@
+[
+  {
+    "trace_sha256": "094ca4babf8e530d1f519ff1c2393fb3688ff97a4df6badcf256a0f38b04897f",
+    "bodies": 7876,
+    "prepared_bodies": 3660,
+    "regions": 344685,
+    "serial_ms": 267.537666,
+    "phase_ms": {
+      "0": 105.852469,
+      "1": 40.667826,
+      "2": 81.13958,
+      "3": 39.877791
+    },
+    "policies": {
+      "demand": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 267.537666,
+          "critical_ms": 267.537666,
+          "worker_ms": 146.520295,
+          "coordinator_ms": 121.017371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 267.537666,
+          "critical_ms": 267.537666,
+          "worker_ms": 146.520295,
+          "coordinator_ms": 121.017371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 267.537666,
+          "critical_ms": 267.537666,
+          "worker_ms": 146.520295,
+          "coordinator_ms": 121.017371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 301.128466,
+          "critical_ms": 301.128466,
+          "worker_ms": 163.315695,
+          "coordinator_ms": 137.812771,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 301.128466,
+          "critical_ms": 301.128466,
+          "worker_ms": 163.315695,
+          "coordinator_ms": 137.812771,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 301.128466,
+          "critical_ms": 301.128466,
+          "worker_ms": 163.315695,
+          "coordinator_ms": 137.812771,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 351.514666,
+          "critical_ms": 351.514666,
+          "worker_ms": 188.508795,
+          "coordinator_ms": 163.005871,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 351.514666,
+          "critical_ms": 351.514666,
+          "worker_ms": 188.508795,
+          "coordinator_ms": 163.005871,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 351.514666,
+          "critical_ms": 351.514666,
+          "worker_ms": 188.508795,
+          "coordinator_ms": 163.005871,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 435.491666,
+          "critical_ms": 435.491666,
+          "worker_ms": 230.497295,
+          "coordinator_ms": 204.994371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 435.491666,
+          "critical_ms": 435.491666,
+          "worker_ms": 230.497295,
+          "coordinator_ms": 204.994371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 435.491666,
+          "critical_ms": 435.491666,
+          "worker_ms": 230.497295,
+          "coordinator_ms": 204.994371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        }
+      ],
+      "ordered": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 263.403222,
+          "critical_ms": 251.501495,
+          "worker_ms": 146.520295,
+          "coordinator_ms": 121.017371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 251.868824,
+          "critical_ms": 251.501495,
+          "worker_ms": 146.520295,
+          "coordinator_ms": 121.017371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 251.50539,
+          "critical_ms": 251.501495,
+          "worker_ms": 146.520295,
+          "coordinator_ms": 121.017371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 296.509882,
+          "critical_ms": 285.091895,
+          "worker_ms": 163.315695,
+          "coordinator_ms": 137.812771,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 285.478072,
+          "critical_ms": 285.091895,
+          "worker_ms": 163.315695,
+          "coordinator_ms": 137.812771,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 285.096785,
+          "critical_ms": 285.091895,
+          "worker_ms": 163.315695,
+          "coordinator_ms": 137.812771,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 346.193681,
+          "critical_ms": 335.477495,
+          "worker_ms": 188.508795,
+          "coordinator_ms": 163.005871,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 335.893307,
+          "critical_ms": 335.477495,
+          "worker_ms": 188.508795,
+          "coordinator_ms": 163.005871,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 335.479697,
+          "critical_ms": 335.477495,
+          "worker_ms": 188.508795,
+          "coordinator_ms": 163.005871,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 429.480979,
+          "critical_ms": 419.453495,
+          "worker_ms": 230.497295,
+          "coordinator_ms": 204.994371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 419.882862,
+          "critical_ms": 419.453495,
+          "worker_ms": 230.497295,
+          "coordinator_ms": 204.994371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 419.456932,
+          "critical_ms": 419.453495,
+          "worker_ms": 230.497295,
+          "coordinator_ms": 204.994371,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        }
+      ],
+      "plain": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 259.160793,
+          "critical_ms": 245.336411,
+          "worker_ms": 175.919656,
+          "coordinator_ms": 91.61801,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 245.705208,
+          "critical_ms": 245.336411,
+          "worker_ms": 175.919656,
+          "coordinator_ms": 91.61801,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 245.360641,
+          "critical_ms": 245.336411,
+          "worker_ms": 175.919656,
+          "coordinator_ms": 91.61801,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 274.377199,
+          "critical_ms": 260.894091,
+          "worker_ms": 183.708256,
+          "coordinator_ms": 99.40661,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 261.248139,
+          "critical_ms": 260.894091,
+          "worker_ms": 183.708256,
+          "coordinator_ms": 99.40661,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 260.917711,
+          "critical_ms": 260.894091,
+          "worker_ms": 183.708256,
+          "coordinator_ms": 99.40661,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 297.264946,
+          "critical_ms": 284.232291,
+          "worker_ms": 195.391156,
+          "coordinator_ms": 111.08951,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 284.577473,
+          "critical_ms": 284.232291,
+          "worker_ms": 195.391156,
+          "coordinator_ms": 111.08951,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 284.257154,
+          "critical_ms": 284.232291,
+          "worker_ms": 195.391156,
+          "coordinator_ms": 111.08951,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 335.45667,
+          "critical_ms": 323.147101,
+          "worker_ms": 214.862656,
+          "coordinator_ms": 130.56101,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 323.497461,
+          "critical_ms": 323.147101,
+          "worker_ms": 214.862656,
+          "coordinator_ms": 130.56101,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 323.172844,
+          "critical_ms": 323.147101,
+          "worker_ms": 214.862656,
+          "coordinator_ms": 130.56101,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        }
+      ],
+      "no-new-rows": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 256.444302,
+          "critical_ms": 239.255167,
+          "worker_ms": 200.830911,
+          "coordinator_ms": 66.706755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 239.73896,
+          "critical_ms": 239.255167,
+          "worker_ms": 200.830911,
+          "coordinator_ms": 66.706755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 239.294993,
+          "critical_ms": 239.255167,
+          "worker_ms": 200.830911,
+          "coordinator_ms": 66.706755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 267.787788,
+          "critical_ms": 250.934977,
+          "worker_ms": 206.682511,
+          "coordinator_ms": 72.558355,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 251.386889,
+          "critical_ms": 250.934977,
+          "worker_ms": 206.682511,
+          "coordinator_ms": 72.558355,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 250.971882,
+          "critical_ms": 250.934977,
+          "worker_ms": 206.682511,
+          "coordinator_ms": 72.558355,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 284.437497,
+          "critical_ms": 268.457708,
+          "worker_ms": 215.459911,
+          "coordinator_ms": 81.335755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 268.887706,
+          "critical_ms": 268.457708,
+          "worker_ms": 215.459911,
+          "coordinator_ms": 81.335755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 268.492154,
+          "critical_ms": 268.457708,
+          "worker_ms": 215.459911,
+          "coordinator_ms": 81.335755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 312.751823,
+          "critical_ms": 297.683948,
+          "worker_ms": 230.088911,
+          "coordinator_ms": 95.964755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 298.124948,
+          "critical_ms": 297.683948,
+          "worker_ms": 230.088911,
+          "coordinator_ms": 95.964755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 297.7203,
+          "critical_ms": 297.683948,
+          "worker_ms": 230.088911,
+          "coordinator_ms": 95.964755,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        }
+      ],
+      "selected": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 258.927075,
+          "critical_ms": 256.857269,
+          "worker_ms": 68.491623,
+          "coordinator_ms": 199.046043,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 256.87023,
+          "critical_ms": 256.857269,
+          "worker_ms": 68.491623,
+          "coordinator_ms": 199.046043,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 256.857699,
+          "critical_ms": 256.857269,
+          "worker_ms": 68.491623,
+          "coordinator_ms": 199.046043,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 260.087954,
+          "critical_ms": 257.748869,
+          "worker_ms": 68.937823,
+          "coordinator_ms": 199.492243,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 257.76103,
+          "critical_ms": 257.748869,
+          "worker_ms": 68.937823,
+          "coordinator_ms": 199.492243,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 257.749299,
+          "critical_ms": 257.748869,
+          "worker_ms": 68.937823,
+          "coordinator_ms": 199.492243,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 261.418564,
+          "critical_ms": 259.086269,
+          "worker_ms": 69.607123,
+          "coordinator_ms": 200.161543,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 259.0975,
+          "critical_ms": 259.086269,
+          "worker_ms": 69.607123,
+          "coordinator_ms": 200.161543,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 259.086699,
+          "critical_ms": 259.086269,
+          "worker_ms": 69.607123,
+          "coordinator_ms": 200.161543,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 263.644354,
+          "critical_ms": 261.315269,
+          "worker_ms": 70.722623,
+          "coordinator_ms": 201.277043,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 261.327238,
+          "critical_ms": 261.315269,
+          "worker_ms": 70.722623,
+          "coordinator_ms": 201.277043,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 261.315699,
+          "critical_ms": 261.315269,
+          "worker_ms": 70.722623,
+          "coordinator_ms": 201.277043,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77360,
+            "worker": 52675
+          },
+          "handoffs": 4462,
+          "worker_functions": 454
+        }
+      ],
+      "private": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 267.537666,
+          "critical_ms": 32.935098,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 89.295343,
+          "critical_ms": 32.935098,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 38.981509,
+          "critical_ms": 32.935098,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 267.538666,
+          "critical_ms": 32.936098,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 89.326076,
+          "critical_ms": 32.936098,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 38.995253,
+          "critical_ms": 32.936098,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 5000,
+          "elapsed_ms": 267.542666,
+          "critical_ms": 43.723922,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 5000,
+          "elapsed_ms": 89.330926,
+          "critical_ms": 43.723922,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 5000,
+          "elapsed_ms": 43.725155,
+          "critical_ms": 43.723922,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 20000,
+          "elapsed_ms": 267.646557,
+          "critical_ms": 161.364427,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 20000,
+          "elapsed_ms": 161.364427,
+          "critical_ms": 161.364427,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 20000,
+          "elapsed_ms": 161.364427,
+          "critical_ms": 161.364427,
+          "worker_ms": 267.537666,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        }
+      ]
+    },
+    "hot_bodies": [
+      {
+        "function": 1177963,
+        "worker_ms": 1.624031,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 440144,
+        "worker_ms": 1.414502,
+        "coordinator_ms": 0.02743,
+        "prepared": false
+      },
+      {
+        "function": 1057486,
+        "worker_ms": 1.395492,
+        "coordinator_ms": 0.00176,
+        "prepared": false
+      },
+      {
+        "function": 444461,
+        "worker_ms": 1.377203,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 1528886,
+        "worker_ms": 1.211243,
+        "coordinator_ms": 0.01268,
+        "prepared": false
+      },
+      {
+        "function": 363384,
+        "worker_ms": 1.181444,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 1052576,
+        "worker_ms": 1.016135,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 874600,
+        "worker_ms": 0.967944,
+        "coordinator_ms": 0.00264,
+        "prepared": true
+      },
+      {
+        "function": 515049,
+        "worker_ms": 0.939763,
+        "coordinator_ms": 0.0615,
+        "prepared": true
+      },
+      {
+        "function": 557619,
+        "worker_ms": 0.900534,
+        "coordinator_ms": 0.297008,
+        "prepared": true
+      },
+      {
+        "function": 855786,
+        "worker_ms": 0.881205,
+        "coordinator_ms": 0.902367,
+        "prepared": true
+      },
+      {
+        "function": 781239,
+        "worker_ms": 0.864307,
+        "coordinator_ms": 0.844003,
+        "prepared": true
+      },
+      {
+        "function": 588722,
+        "worker_ms": 0.703164,
+        "coordinator_ms": 0.900945,
+        "prepared": true
+      },
+      {
+        "function": 683912,
+        "worker_ms": 0.651936,
+        "coordinator_ms": 1.328472,
+        "prepared": true
+      },
+      {
+        "function": 632173,
+        "worker_ms": 0.622644,
+        "coordinator_ms": 0.302009,
+        "prepared": true
+      },
+      {
+        "function": 97004,
+        "worker_ms": 0.604447,
+        "coordinator_ms": 0.243779,
+        "prepared": false
+      },
+      {
+        "function": 810340,
+        "worker_ms": 0.547726,
+        "coordinator_ms": 0.01742,
+        "prepared": true
+      },
+      {
+        "function": 787324,
+        "worker_ms": 0.534064,
+        "coordinator_ms": 0.34182,
+        "prepared": true
+      },
+      {
+        "function": 835217,
+        "worker_ms": 0.532467,
+        "coordinator_ms": 0.258468,
+        "prepared": true
+      },
+      {
+        "function": 1028193,
+        "worker_ms": 0.496927,
+        "coordinator_ms": 0.367529,
+        "prepared": true
+      },
+      {
+        "function": 144679,
+        "worker_ms": 0.485087,
+        "coordinator_ms": 0.00573,
+        "prepared": false
+      },
+      {
+        "function": 1224489,
+        "worker_ms": 0.472408,
+        "coordinator_ms": 0.195277,
+        "prepared": false
+      },
+      {
+        "function": 843762,
+        "worker_ms": 0.457477,
+        "coordinator_ms": 0.247139,
+        "prepared": true
+      },
+      {
+        "function": 6744,
+        "worker_ms": 0.454847,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 9208,
+        "worker_ms": 0.446438,
+        "coordinator_ms": 0.344899,
+        "prepared": true
+      },
+      {
+        "function": 1491297,
+        "worker_ms": 0.445428,
+        "coordinator_ms": 0.127408,
+        "prepared": false
+      },
+      {
+        "function": 750301,
+        "worker_ms": 0.435237,
+        "coordinator_ms": 0.216279,
+        "prepared": true
+      },
+      {
+        "function": 1038112,
+        "worker_ms": 0.412157,
+        "coordinator_ms": 0.257649,
+        "prepared": true
+      },
+      {
+        "function": 850823,
+        "worker_ms": 0.400588,
+        "coordinator_ms": 0.237488,
+        "prepared": true
+      },
+      {
+        "function": 747286,
+        "worker_ms": 0.388849,
+        "coordinator_ms": 0.387418,
+        "prepared": true
+      }
+    ]
+  },
+  {
+    "trace_sha256": "f87e3fb7382b1b4aeb10d30310915e5afa4c9aa59a6fb5e456b1bc7afa9c7b71",
+    "bodies": 7876,
+    "prepared_bodies": 3660,
+    "regions": 344685,
+    "serial_ms": 257.867636,
+    "phase_ms": {
+      "0": 101.757678,
+      "1": 38.445769,
+      "2": 80.272773,
+      "3": 37.391416
+    },
+    "policies": {
+      "demand": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 257.867636,
+          "critical_ms": 257.867636,
+          "worker_ms": 140.203447,
+          "coordinator_ms": 117.664189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 257.867636,
+          "critical_ms": 257.867636,
+          "worker_ms": 140.203447,
+          "coordinator_ms": 117.664189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 257.867636,
+          "critical_ms": 257.867636,
+          "worker_ms": 140.203447,
+          "coordinator_ms": 117.664189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 291.458436,
+          "critical_ms": 291.458436,
+          "worker_ms": 156.998847,
+          "coordinator_ms": 134.459589,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 291.458436,
+          "critical_ms": 291.458436,
+          "worker_ms": 156.998847,
+          "coordinator_ms": 134.459589,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 291.458436,
+          "critical_ms": 291.458436,
+          "worker_ms": 156.998847,
+          "coordinator_ms": 134.459589,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 341.844636,
+          "critical_ms": 341.844636,
+          "worker_ms": 182.191947,
+          "coordinator_ms": 159.652689,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 341.844636,
+          "critical_ms": 341.844636,
+          "worker_ms": 182.191947,
+          "coordinator_ms": 159.652689,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 341.844636,
+          "critical_ms": 341.844636,
+          "worker_ms": 182.191947,
+          "coordinator_ms": 159.652689,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 425.821636,
+          "critical_ms": 425.821636,
+          "worker_ms": 224.180447,
+          "coordinator_ms": 201.641189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 425.821636,
+          "critical_ms": 425.821636,
+          "worker_ms": 224.180447,
+          "coordinator_ms": 201.641189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 425.821636,
+          "critical_ms": 425.821636,
+          "worker_ms": 224.180447,
+          "coordinator_ms": 201.641189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        }
+      ],
+      "ordered": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 254.049912,
+          "critical_ms": 242.482357,
+          "worker_ms": 140.203447,
+          "coordinator_ms": 117.664189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 242.928772,
+          "critical_ms": 242.482357,
+          "worker_ms": 140.203447,
+          "coordinator_ms": 117.664189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 242.489838,
+          "critical_ms": 242.482357,
+          "worker_ms": 140.203447,
+          "coordinator_ms": 117.664189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 287.189982,
+          "critical_ms": 276.072757,
+          "worker_ms": 156.998847,
+          "coordinator_ms": 134.459589,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 276.469396,
+          "critical_ms": 276.072757,
+          "worker_ms": 156.998847,
+          "coordinator_ms": 134.459589,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 276.078058,
+          "critical_ms": 276.072757,
+          "worker_ms": 156.998847,
+          "coordinator_ms": 134.459589,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 336.905421,
+          "critical_ms": 326.458357,
+          "worker_ms": 182.191947,
+          "coordinator_ms": 159.652689,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 326.826646,
+          "critical_ms": 326.458357,
+          "worker_ms": 182.191947,
+          "coordinator_ms": 159.652689,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 326.462351,
+          "critical_ms": 326.458357,
+          "worker_ms": 182.191947,
+          "coordinator_ms": 159.652689,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 420.061229,
+          "critical_ms": 410.434357,
+          "worker_ms": 224.180447,
+          "coordinator_ms": 201.641189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 410.819733,
+          "critical_ms": 410.434357,
+          "worker_ms": 224.180447,
+          "coordinator_ms": 201.641189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 410.439999,
+          "critical_ms": 410.434357,
+          "worker_ms": 224.180447,
+          "coordinator_ms": 201.641189,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        }
+      ],
+      "plain": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 250.565226,
+          "critical_ms": 236.913848,
+          "worker_ms": 168.043502,
+          "coordinator_ms": 89.824134,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 237.331024,
+          "critical_ms": 236.913848,
+          "worker_ms": 168.043502,
+          "coordinator_ms": 89.824134,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 236.934339,
+          "critical_ms": 236.913848,
+          "worker_ms": 168.043502,
+          "coordinator_ms": 89.824134,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 265.701574,
+          "critical_ms": 252.471538,
+          "worker_ms": 175.832102,
+          "coordinator_ms": 97.612734,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 252.853682,
+          "critical_ms": 252.471538,
+          "worker_ms": 175.832102,
+          "coordinator_ms": 97.612734,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 252.4913,
+          "critical_ms": 252.471538,
+          "worker_ms": 175.832102,
+          "coordinator_ms": 97.612734,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 288.424521,
+          "critical_ms": 275.810888,
+          "worker_ms": 187.515002,
+          "coordinator_ms": 109.295634,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 276.175779,
+          "critical_ms": 275.810888,
+          "worker_ms": 187.515002,
+          "coordinator_ms": 109.295634,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 275.831978,
+          "critical_ms": 275.810888,
+          "worker_ms": 187.515002,
+          "coordinator_ms": 109.295634,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 326.560178,
+          "critical_ms": 314.736927,
+          "worker_ms": 206.986502,
+          "coordinator_ms": 128.767134,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 315.042338,
+          "critical_ms": 314.736927,
+          "worker_ms": 206.986502,
+          "coordinator_ms": 128.767134,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 314.755808,
+          "critical_ms": 314.736927,
+          "worker_ms": 206.986502,
+          "coordinator_ms": 128.767134,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        }
+      ],
+      "no-new-rows": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 247.862304,
+          "critical_ms": 232.695543,
+          "worker_ms": 192.099889,
+          "coordinator_ms": 65.767747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 233.137426,
+          "critical_ms": 232.695543,
+          "worker_ms": 192.099889,
+          "coordinator_ms": 65.767747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 232.731199,
+          "critical_ms": 232.695543,
+          "worker_ms": 192.099889,
+          "coordinator_ms": 65.767747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 259.232841,
+          "critical_ms": 244.375633,
+          "worker_ms": 197.951489,
+          "coordinator_ms": 71.619347,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 244.806652,
+          "critical_ms": 244.375633,
+          "worker_ms": 197.951489,
+          "coordinator_ms": 71.619347,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 244.408467,
+          "critical_ms": 244.375633,
+          "worker_ms": 197.951489,
+          "coordinator_ms": 71.619347,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 275.981107,
+          "critical_ms": 261.898583,
+          "worker_ms": 206.728889,
+          "coordinator_ms": 80.396747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 262.321089,
+          "critical_ms": 261.898583,
+          "worker_ms": 206.728889,
+          "coordinator_ms": 80.396747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 261.929633,
+          "critical_ms": 261.898583,
+          "worker_ms": 206.728889,
+          "coordinator_ms": 80.396747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 304.227432,
+          "critical_ms": 291.135213,
+          "worker_ms": 221.357889,
+          "coordinator_ms": 95.025747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 291.514666,
+          "critical_ms": 291.135213,
+          "worker_ms": 221.357889,
+          "coordinator_ms": 95.025747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 291.165006,
+          "critical_ms": 291.135213,
+          "worker_ms": 221.357889,
+          "coordinator_ms": 95.025747,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        }
+      ],
+      "selected": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 251.555815,
+          "critical_ms": 250.016389,
+          "worker_ms": 59.834788,
+          "coordinator_ms": 198.032848,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 250.023249,
+          "critical_ms": 250.016389,
+          "worker_ms": 59.834788,
+          "coordinator_ms": 198.032848,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 250.016389,
+          "critical_ms": 250.016389,
+          "worker_ms": 59.834788,
+          "coordinator_ms": 198.032848,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 252.404244,
+          "critical_ms": 250.850789,
+          "worker_ms": 60.252188,
+          "coordinator_ms": 198.450248,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 250.857249,
+          "critical_ms": 250.850789,
+          "worker_ms": 60.252188,
+          "coordinator_ms": 198.450248,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 250.850789,
+          "critical_ms": 250.850789,
+          "worker_ms": 60.252188,
+          "coordinator_ms": 198.450248,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 253.645294,
+          "critical_ms": 252.102389,
+          "worker_ms": 60.878288,
+          "coordinator_ms": 199.076348,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 252.108249,
+          "critical_ms": 252.102389,
+          "worker_ms": 60.878288,
+          "coordinator_ms": 199.076348,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 252.102389,
+          "critical_ms": 252.102389,
+          "worker_ms": 60.878288,
+          "coordinator_ms": 199.076348,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 255.720604,
+          "critical_ms": 254.188389,
+          "worker_ms": 61.921788,
+          "coordinator_ms": 200.119848,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 254.193759,
+          "critical_ms": 254.188389,
+          "worker_ms": 61.921788,
+          "coordinator_ms": 200.119848,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 254.188389,
+          "critical_ms": 254.188389,
+          "worker_ms": 61.921788,
+          "coordinator_ms": 200.119848,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 78341,
+            "worker": 51406
+          },
+          "handoffs": 4174,
+          "worker_functions": 401
+        }
+      ],
+      "private": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 257.867636,
+          "critical_ms": 29.924598,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 86.039308,
+          "critical_ms": 29.924598,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 37.476468,
+          "critical_ms": 29.924598,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 257.868636,
+          "critical_ms": 29.925598,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 86.065998,
+          "critical_ms": 29.925598,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 37.488478,
+          "critical_ms": 29.925598,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 5000,
+          "elapsed_ms": 257.872636,
+          "critical_ms": 43.432764,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 5000,
+          "elapsed_ms": 86.099209,
+          "critical_ms": 43.432764,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 5000,
+          "elapsed_ms": 43.432824,
+          "critical_ms": 43.432764,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 20000,
+          "elapsed_ms": 257.984616,
+          "critical_ms": 160.843301,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 20000,
+          "elapsed_ms": 160.843301,
+          "critical_ms": 160.843301,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 20000,
+          "elapsed_ms": 160.843301,
+          "critical_ms": 160.843301,
+          "worker_ms": 257.867636,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        }
+      ]
+    },
+    "hot_bodies": [
+      {
+        "function": 1177963,
+        "worker_ms": 1.547382,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 1057486,
+        "worker_ms": 1.507071,
+        "coordinator_ms": 0.00174,
+        "prepared": false
+      },
+      {
+        "function": 440144,
+        "worker_ms": 1.337983,
+        "coordinator_ms": 0.01989,
+        "prepared": false
+      },
+      {
+        "function": 444461,
+        "worker_ms": 1.310212,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 363384,
+        "worker_ms": 1.177323,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 1528886,
+        "worker_ms": 1.159903,
+        "coordinator_ms": 0.01088,
+        "prepared": false
+      },
+      {
+        "function": 1253098,
+        "worker_ms": 1.155714,
+        "coordinator_ms": 0.073489,
+        "prepared": false
+      },
+      {
+        "function": 874600,
+        "worker_ms": 0.985804,
+        "coordinator_ms": 0.00219,
+        "prepared": true
+      },
+      {
+        "function": 635069,
+        "worker_ms": 0.827466,
+        "coordinator_ms": 0.096439,
+        "prepared": true
+      },
+      {
+        "function": 855786,
+        "worker_ms": 0.794017,
+        "coordinator_ms": 0.847233,
+        "prepared": true
+      },
+      {
+        "function": 588722,
+        "worker_ms": 0.722904,
+        "coordinator_ms": 0.861098,
+        "prepared": true
+      },
+      {
+        "function": 781239,
+        "worker_ms": 0.677186,
+        "coordinator_ms": 0.692337,
+        "prepared": true
+      },
+      {
+        "function": 557619,
+        "worker_ms": 0.675968,
+        "coordinator_ms": 0.252218,
+        "prepared": true
+      },
+      {
+        "function": 1052576,
+        "worker_ms": 0.665987,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 683912,
+        "worker_ms": 0.663378,
+        "coordinator_ms": 1.334725,
+        "prepared": true
+      },
+      {
+        "function": 818963,
+        "worker_ms": 0.661096,
+        "coordinator_ms": 0.04186,
+        "prepared": true
+      },
+      {
+        "function": 144679,
+        "worker_ms": 0.614177,
+        "coordinator_ms": 0.01083,
+        "prepared": false
+      },
+      {
+        "function": 632173,
+        "worker_ms": 0.601838,
+        "coordinator_ms": 0.268747,
+        "prepared": true
+      },
+      {
+        "function": 843762,
+        "worker_ms": 0.528195,
+        "coordinator_ms": 0.33531,
+        "prepared": true
+      },
+      {
+        "function": 787324,
+        "worker_ms": 0.502714,
+        "coordinator_ms": 0.31756,
+        "prepared": true
+      },
+      {
+        "function": 97004,
+        "worker_ms": 0.470317,
+        "coordinator_ms": 0.217998,
+        "prepared": false
+      },
+      {
+        "function": 1224489,
+        "worker_ms": 0.467548,
+        "coordinator_ms": 0.23098,
+        "prepared": false
+      },
+      {
+        "function": 1491297,
+        "worker_ms": 0.456558,
+        "coordinator_ms": 0.091109,
+        "prepared": false
+      },
+      {
+        "function": 6744,
+        "worker_ms": 0.456537,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 835217,
+        "worker_ms": 0.423338,
+        "coordinator_ms": 0.242078,
+        "prepared": true
+      },
+      {
+        "function": 1028193,
+        "worker_ms": 0.420435,
+        "coordinator_ms": 0.301269,
+        "prepared": true
+      },
+      {
+        "function": 1038112,
+        "worker_ms": 0.416148,
+        "coordinator_ms": 0.259517,
+        "prepared": true
+      },
+      {
+        "function": 1058774,
+        "worker_ms": 0.409718,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 1212871,
+        "worker_ms": 0.408639,
+        "coordinator_ms": 0.560997,
+        "prepared": false
+      },
+      {
+        "function": 1005099,
+        "worker_ms": 0.392739,
+        "coordinator_ms": 0.274867,
+        "prepared": true
+      }
+    ]
+  },
+  {
+    "trace_sha256": "9255623667cc06e9e5d606e299438ca6cace0de0d639a8620494e25a9b29c1f3",
+    "bodies": 7876,
+    "prepared_bodies": 3660,
+    "regions": 344685,
+    "serial_ms": 254.269492,
+    "phase_ms": {
+      "0": 100.972499,
+      "1": 38.523418,
+      "2": 77.494097,
+      "3": 37.279478
+    },
+    "policies": {
+      "demand": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 254.269492,
+          "critical_ms": 254.269492,
+          "worker_ms": 139.495917,
+          "coordinator_ms": 114.773575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 254.269492,
+          "critical_ms": 254.269492,
+          "worker_ms": 139.495917,
+          "coordinator_ms": 114.773575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 254.269492,
+          "critical_ms": 254.269492,
+          "worker_ms": 139.495917,
+          "coordinator_ms": 114.773575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 287.860292,
+          "critical_ms": 287.860292,
+          "worker_ms": 156.291317,
+          "coordinator_ms": 131.568975,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 287.860292,
+          "critical_ms": 287.860292,
+          "worker_ms": 156.291317,
+          "coordinator_ms": 131.568975,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 287.860292,
+          "critical_ms": 287.860292,
+          "worker_ms": 156.291317,
+          "coordinator_ms": 131.568975,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 338.246492,
+          "critical_ms": 338.246492,
+          "worker_ms": 181.484417,
+          "coordinator_ms": 156.762075,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 338.246492,
+          "critical_ms": 338.246492,
+          "worker_ms": 181.484417,
+          "coordinator_ms": 156.762075,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 338.246492,
+          "critical_ms": 338.246492,
+          "worker_ms": 181.484417,
+          "coordinator_ms": 156.762075,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 422.223492,
+          "critical_ms": 422.223492,
+          "worker_ms": 223.472917,
+          "coordinator_ms": 198.750575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 422.223492,
+          "critical_ms": 422.223492,
+          "worker_ms": 223.472917,
+          "coordinator_ms": 198.750575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 422.223492,
+          "critical_ms": 422.223492,
+          "worker_ms": 223.472917,
+          "coordinator_ms": 198.750575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        }
+      ],
+      "ordered": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 250.259363,
+          "critical_ms": 238.6727,
+          "worker_ms": 139.495917,
+          "coordinator_ms": 114.773575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 239.175552,
+          "critical_ms": 238.6727,
+          "worker_ms": 139.495917,
+          "coordinator_ms": 114.773575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 238.6784,
+          "critical_ms": 238.6727,
+          "worker_ms": 139.495917,
+          "coordinator_ms": 114.773575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 283.394552,
+          "critical_ms": 272.2631,
+          "worker_ms": 156.291317,
+          "coordinator_ms": 131.568975,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 272.744337,
+          "critical_ms": 272.2631,
+          "worker_ms": 156.291317,
+          "coordinator_ms": 131.568975,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 272.26918,
+          "critical_ms": 272.2631,
+          "worker_ms": 156.291317,
+          "coordinator_ms": 131.568975,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 333.103722,
+          "critical_ms": 322.6487,
+          "worker_ms": 181.484417,
+          "coordinator_ms": 156.762075,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 323.102425,
+          "critical_ms": 322.6487,
+          "worker_ms": 181.484417,
+          "coordinator_ms": 156.762075,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 322.654642,
+          "critical_ms": 322.6487,
+          "worker_ms": 181.484417,
+          "coordinator_ms": 156.762075,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 416.29686,
+          "critical_ms": 406.6247,
+          "worker_ms": 223.472917,
+          "coordinator_ms": 198.750575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 407.012661,
+          "critical_ms": 406.6247,
+          "worker_ms": 223.472917,
+          "coordinator_ms": 198.750575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 406.63117,
+          "critical_ms": 406.6247,
+          "worker_ms": 223.472917,
+          "coordinator_ms": 198.750575,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 91853,
+            "coordinator": 91852
+          },
+          "handoffs": 167954,
+          "worker_functions": 7876
+        }
+      ],
+      "plain": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 246.45823,
+          "critical_ms": 232.707927,
+          "worker_ms": 168.412666,
+          "coordinator_ms": 85.856826,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 233.076027,
+          "critical_ms": 232.707927,
+          "worker_ms": 168.412666,
+          "coordinator_ms": 85.856826,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 232.731089,
+          "critical_ms": 232.707927,
+          "worker_ms": 168.412666,
+          "coordinator_ms": 85.856826,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 261.531968,
+          "critical_ms": 248.266497,
+          "worker_ms": 176.201266,
+          "coordinator_ms": 93.645426,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 248.61334,
+          "critical_ms": 248.266497,
+          "worker_ms": 176.201266,
+          "coordinator_ms": 93.645426,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 248.29582,
+          "critical_ms": 248.266497,
+          "worker_ms": 176.201266,
+          "coordinator_ms": 93.645426,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 284.367016,
+          "critical_ms": 271.604947,
+          "worker_ms": 187.884166,
+          "coordinator_ms": 105.328326,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 271.919818,
+          "critical_ms": 271.604947,
+          "worker_ms": 187.884166,
+          "coordinator_ms": 105.328326,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 271.626278,
+          "critical_ms": 271.604947,
+          "worker_ms": 187.884166,
+          "coordinator_ms": 105.328326,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 322.498622,
+          "critical_ms": 310.535317,
+          "worker_ms": 207.355666,
+          "coordinator_ms": 124.799826,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 310.879866,
+          "critical_ms": 310.535317,
+          "worker_ms": 207.355666,
+          "coordinator_ms": 124.799826,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 310.560265,
+          "critical_ms": 310.535317,
+          "worker_ms": 207.355666,
+          "coordinator_ms": 124.799826,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 136887,
+            "coordinator": 46818
+          },
+          "handoffs": 77886,
+          "worker_functions": 7876
+        }
+      ],
+      "no-new-rows": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 243.869481,
+          "critical_ms": 228.538086,
+          "worker_ms": 190.336309,
+          "coordinator_ms": 63.933183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 228.984002,
+          "critical_ms": 228.538086,
+          "worker_ms": 190.336309,
+          "coordinator_ms": 63.933183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 228.574035,
+          "critical_ms": 228.538086,
+          "worker_ms": 190.336309,
+          "coordinator_ms": 63.933183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 255.1541,
+          "critical_ms": 240.219056,
+          "worker_ms": 196.187909,
+          "coordinator_ms": 69.784783,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 240.603895,
+          "critical_ms": 240.219056,
+          "worker_ms": 196.187909,
+          "coordinator_ms": 69.784783,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 240.254572,
+          "critical_ms": 240.219056,
+          "worker_ms": 196.187909,
+          "coordinator_ms": 69.784783,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 271.950019,
+          "critical_ms": 257.741106,
+          "worker_ms": 204.965309,
+          "coordinator_ms": 78.562183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 258.143961,
+          "critical_ms": 257.741106,
+          "worker_ms": 204.965309,
+          "coordinator_ms": 78.562183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 257.770734,
+          "critical_ms": 257.741106,
+          "worker_ms": 204.965309,
+          "coordinator_ms": 78.562183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 300.167855,
+          "critical_ms": 286.980195,
+          "worker_ms": 219.594309,
+          "coordinator_ms": 93.191183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 287.352971,
+          "critical_ms": 286.980195,
+          "worker_ms": 219.594309,
+          "coordinator_ms": 93.191183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 287.013407,
+          "critical_ms": 286.980195,
+          "worker_ms": 219.594309,
+          "coordinator_ms": 93.191183,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 146954,
+            "coordinator": 37133
+          },
+          "handoffs": 58516,
+          "worker_functions": 7876
+        }
+      ],
+      "selected": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 247.607556,
+          "critical_ms": 246.085506,
+          "worker_ms": 61.286277,
+          "coordinator_ms": 192.983215,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 246.092035,
+          "critical_ms": 246.085506,
+          "worker_ms": 61.286277,
+          "coordinator_ms": 192.983215,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 246.085576,
+          "critical_ms": 246.085506,
+          "worker_ms": 61.286277,
+          "coordinator_ms": 192.983215,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 200,
+          "elapsed_ms": 248.447036,
+          "critical_ms": 246.924306,
+          "worker_ms": 61.706077,
+          "coordinator_ms": 193.403015,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 200,
+          "elapsed_ms": 246.930099,
+          "critical_ms": 246.924306,
+          "worker_ms": 61.706077,
+          "coordinator_ms": 193.403015,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 200,
+          "elapsed_ms": 246.924376,
+          "critical_ms": 246.924306,
+          "worker_ms": 61.706077,
+          "coordinator_ms": 193.403015,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 500,
+          "elapsed_ms": 249.694136,
+          "critical_ms": 248.182506,
+          "worker_ms": 62.335777,
+          "coordinator_ms": 194.032715,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 500,
+          "elapsed_ms": 248.187745,
+          "critical_ms": 248.182506,
+          "worker_ms": 62.335777,
+          "coordinator_ms": 194.032715,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 500,
+          "elapsed_ms": 248.182576,
+          "critical_ms": 248.182506,
+          "worker_ms": 62.335777,
+          "coordinator_ms": 194.032715,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 251.775986,
+          "critical_ms": 250.279506,
+          "worker_ms": 63.385277,
+          "coordinator_ms": 195.082215,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 250.283832,
+          "critical_ms": 250.279506,
+          "worker_ms": 63.385277,
+          "coordinator_ms": 195.082215,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 250.279576,
+          "critical_ms": 250.279506,
+          "worker_ms": 63.385277,
+          "coordinator_ms": 195.082215,
+          "tasks": {
+            "barrier": 7877,
+            "coordinator": 77943,
+            "worker": 51828
+          },
+          "handoffs": 4198,
+          "worker_functions": 425
+        }
+      ],
+      "private": [
+        {
+          "jobs": 2,
+          "handoff_ns": 0,
+          "elapsed_ms": 254.269492,
+          "critical_ms": 28.598078,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 0,
+          "elapsed_ms": 84.864689,
+          "critical_ms": 28.598078,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 0,
+          "elapsed_ms": 36.9231,
+          "critical_ms": 28.598078,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 0.0,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 1000,
+          "elapsed_ms": 254.270492,
+          "critical_ms": 28.599078,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 1000,
+          "elapsed_ms": 84.891046,
+          "critical_ms": 28.599078,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 1000,
+          "elapsed_ms": 36.934969,
+          "critical_ms": 28.599078,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 7.876,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 5000,
+          "elapsed_ms": 254.274492,
+          "critical_ms": 42.944478,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 5000,
+          "elapsed_ms": 84.89504,
+          "critical_ms": 42.944478,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 5000,
+          "elapsed_ms": 42.945156,
+          "critical_ms": 42.944478,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 39.38,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 2,
+          "handoff_ns": 20000,
+          "elapsed_ms": 254.328593,
+          "critical_ms": 160.556372,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 4,
+          "handoff_ns": 20000,
+          "elapsed_ms": 160.556372,
+          "critical_ms": 160.556372,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        },
+        {
+          "jobs": 8,
+          "handoff_ns": 20000,
+          "elapsed_ms": 160.556372,
+          "critical_ms": 160.556372,
+          "worker_ms": 254.269492,
+          "coordinator_ms": 157.52,
+          "tasks": {
+            "barrier": 7877,
+            "worker": 125573,
+            "coordinator": 7876
+          },
+          "handoffs": 7876,
+          "worker_functions": 7876
+        }
+      ]
+    },
+    "hot_bodies": [
+      {
+        "function": 1177963,
+        "worker_ms": 1.634721,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 444461,
+        "worker_ms": 1.234414,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 1528886,
+        "worker_ms": 1.232553,
+        "coordinator_ms": 0.01069,
+        "prepared": false
+      },
+      {
+        "function": 1057486,
+        "worker_ms": 1.223873,
+        "coordinator_ms": 0.00106,
+        "prepared": false
+      },
+      {
+        "function": 440144,
+        "worker_ms": 1.188043,
+        "coordinator_ms": 0.02688,
+        "prepared": false
+      },
+      {
+        "function": 363384,
+        "worker_ms": 1.181914,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 874600,
+        "worker_ms": 1.027874,
+        "coordinator_ms": 0.0021,
+        "prepared": true
+      },
+      {
+        "function": 855786,
+        "worker_ms": 0.864105,
+        "coordinator_ms": 0.911924,
+        "prepared": true
+      },
+      {
+        "function": 683912,
+        "worker_ms": 0.745177,
+        "coordinator_ms": 2.279916,
+        "prepared": true
+      },
+      {
+        "function": 557619,
+        "worker_ms": 0.722703,
+        "coordinator_ms": 0.24223,
+        "prepared": true
+      },
+      {
+        "function": 588722,
+        "worker_ms": 0.679716,
+        "coordinator_ms": 0.832355,
+        "prepared": true
+      },
+      {
+        "function": 1052576,
+        "worker_ms": 0.637026,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 1037136,
+        "worker_ms": 0.619237,
+        "coordinator_ms": 0.203358,
+        "prepared": true
+      },
+      {
+        "function": 632173,
+        "worker_ms": 0.603797,
+        "coordinator_ms": 0.30561,
+        "prepared": true
+      },
+      {
+        "function": 781239,
+        "worker_ms": 0.581817,
+        "coordinator_ms": 0.567377,
+        "prepared": true
+      },
+      {
+        "function": 144679,
+        "worker_ms": 0.493247,
+        "coordinator_ms": 0.006,
+        "prepared": false
+      },
+      {
+        "function": 1491297,
+        "worker_ms": 0.470557,
+        "coordinator_ms": 0.099088,
+        "prepared": false
+      },
+      {
+        "function": 1224489,
+        "worker_ms": 0.457157,
+        "coordinator_ms": 0.22509,
+        "prepared": false
+      },
+      {
+        "function": 6744,
+        "worker_ms": 0.457057,
+        "coordinator_ms": 0.0,
+        "prepared": true
+      },
+      {
+        "function": 843762,
+        "worker_ms": 0.440025,
+        "coordinator_ms": 0.2395,
+        "prepared": true
+      },
+      {
+        "function": 787324,
+        "worker_ms": 0.431728,
+        "coordinator_ms": 0.278397,
+        "prepared": true
+      },
+      {
+        "function": 1028193,
+        "worker_ms": 0.430838,
+        "coordinator_ms": 0.328568,
+        "prepared": true
+      },
+      {
+        "function": 1038112,
+        "worker_ms": 0.423468,
+        "coordinator_ms": 0.248008,
+        "prepared": true
+      },
+      {
+        "function": 97004,
+        "worker_ms": 0.408348,
+        "coordinator_ms": 0.18368,
+        "prepared": false
+      },
+      {
+        "function": 446342,
+        "worker_ms": 0.407528,
+        "coordinator_ms": 0.446066,
+        "prepared": true
+      },
+      {
+        "function": 835217,
+        "worker_ms": 0.396588,
+        "coordinator_ms": 0.228279,
+        "prepared": true
+      },
+      {
+        "function": 868727,
+        "worker_ms": 0.392136,
+        "coordinator_ms": 0.330689,
+        "prepared": true
+      },
+      {
+        "function": 1058774,
+        "worker_ms": 0.363438,
+        "coordinator_ms": 0.0,
+        "prepared": false
+      },
+      {
+        "function": 1212871,
+        "worker_ms": 0.357119,
+        "coordinator_ms": 0.443547,
+        "prepared": false
+      },
+      {
+        "function": 1005099,
+        "worker_ms": 0.356267,
+        "coordinator_ms": 0.15838,
+        "prepared": true
+      }
+    ]
+  }
+]
