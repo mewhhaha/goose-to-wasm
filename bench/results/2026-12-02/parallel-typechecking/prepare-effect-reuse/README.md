@@ -84,6 +84,9 @@ check and reduce the state copied at the join. It changes how the
 checker creates and publishes specializations. The speed and cost
 of coordinating those requests remain unmeasured.
 
+The [specialization follow-up](../dispatch-specializations/README.md)
+pairs the repeated sort tree and installs all four results.
+
 ## Reproduce
 
 Build the [previous trace variants](../prepare-reuse/README.md#reproduce)

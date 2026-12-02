@@ -1,0 +1,198 @@
+{
+  "worker": {
+    "event": 2381,
+    "function": 1303724,
+    "specializations": [
+      1819,
+      1851
+    ]
+  },
+  "ordered": {
+    "event": 2132,
+    "function": 1300615,
+    "specializations": [
+      1779,
+      1811
+    ]
+  },
+  "relative_tree_events": 110,
+  "allocation_deltas": {
+    "nodes": 1527,
+    "types": 74,
+    "tokens": 0,
+    "specializations": 32
+  },
+  "unmapped_specializations": 342,
+  "unmapped_before": 117,
+  "unmapped_after": 197,
+  "unmapped_inside": {
+    "1820": {
+      "template": 4145,
+      "arity": 2,
+      "prior_templates": 8,
+      "prior_bindings": 1
+    },
+    "1821": {
+      "template": 1300631,
+      "arity": 2,
+      "prior_templates": 1,
+      "prior_bindings": 1
+    },
+    "1823": {
+      "template": 4153,
+      "arity": 2,
+      "prior_templates": 4,
+      "prior_bindings": 1
+    },
+    "1824": {
+      "template": 1300644,
+      "arity": 2,
+      "prior_templates": 1,
+      "prior_bindings": 1
+    },
+    "1827": {
+      "template": 4177,
+      "arity": 2,
+      "prior_templates": 4,
+      "prior_bindings": 1
+    },
+    "1828": {
+      "template": 4162,
+      "arity": 2,
+      "prior_templates": 20,
+      "prior_bindings": 0
+    },
+    "1829": {
+      "template": 1576642,
+      "arity": 2,
+      "prior_templates": 0,
+      "prior_bindings": 0
+    },
+    "1830": {
+      "template": 1300703,
+      "arity": 2,
+      "prior_templates": 1,
+      "prior_bindings": 1
+    },
+    "1831": {
+      "template": 4162,
+      "arity": 2,
+      "prior_templates": 20,
+      "prior_bindings": 0
+    },
+    "1832": {
+      "template": 1576669,
+      "arity": 2,
+      "prior_templates": 0,
+      "prior_bindings": 0
+    },
+    "1833": {
+      "template": 4162,
+      "arity": 2,
+      "prior_templates": 20,
+      "prior_bindings": 0
+    },
+    "1834": {
+      "template": 1576692,
+      "arity": 2,
+      "prior_templates": 0,
+      "prior_bindings": 0
+    },
+    "1835": {
+      "template": 4162,
+      "arity": 2,
+      "prior_templates": 20,
+      "prior_bindings": 0
+    },
+    "1836": {
+      "template": 1576715,
+      "arity": 2,
+      "prior_templates": 0,
+      "prior_bindings": 0
+    },
+    "1837": {
+      "template": 4162,
+      "arity": 2,
+      "prior_templates": 20,
+      "prior_bindings": 0
+    },
+    "1838": {
+      "template": 1576730,
+      "arity": 2,
+      "prior_templates": 0,
+      "prior_bindings": 0
+    },
+    "1839": {
+      "template": 4186,
+      "arity": 2,
+      "prior_templates": 8,
+      "prior_bindings": 1
+    },
+    "1840": {
+      "template": 1300733,
+      "arity": 2,
+      "prior_templates": 1,
+      "prior_bindings": 1
+    },
+    "1841": {
+      "template": 4186,
+      "arity": 2,
+      "prior_templates": 8,
+      "prior_bindings": 1
+    },
+    "1842": {
+      "template": 1300757,
+      "arity": 2,
+      "prior_templates": 1,
+      "prior_bindings": 1
+    },
+    "1843": {
+      "template": 4195,
+      "arity": 2,
+      "prior_templates": 4,
+      "prior_bindings": 1
+    },
+    "1844": {
+      "template": 4338,
+      "arity": 2,
+      "prior_templates": 8,
+      "prior_bindings": 0
+    },
+    "1845": {
+      "template": 1577271,
+      "arity": 2,
+      "prior_templates": 0,
+      "prior_bindings": 0
+    },
+    "1846": {
+      "template": 1300831,
+      "arity": 2,
+      "prior_templates": 1,
+      "prior_bindings": 1
+    },
+    "1847": {
+      "template": 4338,
+      "arity": 2,
+      "prior_templates": 8,
+      "prior_bindings": 0
+    },
+    "1848": {
+      "template": 1577301,
+      "arity": 2,
+      "prior_templates": 0,
+      "prior_bindings": 0
+    },
+    "1849": {
+      "template": 4145,
+      "arity": 2,
+      "prior_templates": 8,
+      "prior_bindings": 1
+    },
+    "1850": {
+      "template": 1300843,
+      "arity": 2,
+      "prior_templates": 1,
+      "prior_bindings": 1
+    }
+  }
+}
