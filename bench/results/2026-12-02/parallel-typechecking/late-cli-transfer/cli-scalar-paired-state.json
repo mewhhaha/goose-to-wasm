@@ -1,0 +1,181 @@
+{
+  "ordered": {
+    "p.node_extra_neg": [
+      2523,
+      2619
+    ],
+    "p.type_indexed": [
+      37821,
+      38156
+    ],
+    "p.type_scan_stamp": [
+      2285,
+      2902
+    ],
+    "p.ident_count": [
+      2693,
+      2695
+    ],
+    "c.effect_table_used": [
+      3648,
+      3338
+    ],
+    "c.flow_clock": [
+      368362,
+      384504
+    ],
+    "c.list_first": [
+      231749,
+      254983
+    ],
+    "c.list_index": [
+      17,
+      22
+    ],
+    "c.list_item": [
+      231782,
+      255005
+    ],
+    "c.list_other_first": [
+      231748,
+      254903
+    ],
+    "c.list_other_index": [
+      7,
+      8
+    ],
+    "c.list_other_item": [
+      231776,
+      254911
+    ],
+    "c.expansion_nodes": [
+      15748,
+      16730
+    ],
+    "c.eff_fn0": [
+      9970,
+      1649284
+    ],
+    "c.eff_root0": [
+      13345,
+      117355
+    ],
+    "c.eff_fn1": [
+      9970,
+      1649318
+    ],
+    "c.eff_root1": [
+      13345,
+      117362
+    ],
+    "c.eff_kind1": [
+      6,
+      0
+    ]
+  },
+  "worker": {
+    "p.node_extra_neg": [
+      1249,
+      1350
+    ],
+    "p.type_indexed": [
+      30041,
+      30405
+    ],
+    "p.type_scan_stamp": [
+      16893,
+      16979
+    ],
+    "p.ident_count": [
+      1879,
+      1881
+    ],
+    "c.effect_table_used": [
+      2784,
+      1849
+    ],
+    "c.flow_clock": [
+      173559,
+      190097
+    ],
+    "c.list_first": [
+      351374,
+      375010
+    ],
+    "c.list_index": [
+      2,
+      22
+    ],
+    "c.list_item": [
+      351376,
+      375032
+    ],
+    "c.list_other_first": [
+      351380,
+      374930
+    ],
+    "c.list_other_index": [
+      4,
+      8
+    ],
+    "c.list_other_item": [
+      351385,
+      374938
+    ],
+    "c.expansion_nodes": [
+      2906,
+      3888
+    ],
+    "c.eff_fn0": [
+      1028544,
+      1335728
+    ],
+    "c.eff_root0": [
+      4817,
+      83208
+    ],
+    "c.eff_kind0": [
+      2,
+      0
+    ],
+    "c.eff_fn1": [
+      1028544,
+      1335762
+    ],
+    "c.eff_root1": [
+      3182,
+      83215
+    ],
+    "c.eff_kind1": [
+      2,
+      0
+    ]
+  },
+  "candidate_updates": {
+    "p.type_indexed": {
+      "value": 38156,
+      "source": "type-link extent",
+      "matches": true
+    },
+    "p.node_extra_neg": {
+      "value": 2619,
+      "source": "count negative extra keys",
+      "matches": true
+    },
+    "p.ident_count": {
+      "value": 2695,
+      "source": "add newly interned names",
+      "matches": true
+    },
+    "c.expansion_nodes": {
+      "value": 16730,
+      "source": "charge worker expansion delta",
+      "matches": true
+    },
+    "c.flow_clock": {
+      "value": 384504,
+      "source": "translate final worker flow coordinate",
+      "matches": true
+    }
+  }
+}

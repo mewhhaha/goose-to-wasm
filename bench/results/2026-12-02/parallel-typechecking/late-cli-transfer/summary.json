@@ -1,0 +1,1514 @@
+{
+  "cli-raw-stable": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {},
+        "wall_ms": 1566.162464,
+        "pure_ms": 300.067331
+      },
+      "initopen": {
+        "statuses": {},
+        "wall_ms": 1573.329082,
+        "pure_ms": 300.856186,
+        "worker_check_ms": 18.606723,
+        "body_lead_ms": 0.753925
+      },
+      "transfer": {
+        "statuses": {
+          "late": 7,
+          "staged": 2
+        },
+        "wall_ms": 1575.085948,
+        "pure_ms": 306.151485,
+        "worker_check_ms": 18.453354,
+        "body_lead_ms": 0.315038,
+        "setup_ms": 0.329828,
+        "capture_ms": 0.515487,
+        "publish_ms": 1.262712,
+        "lead_ms": -1.336622,
+        "stage_ms": 2.6979525,
+        "paired_wall_ms_vs_checkpoints": 7.166058,
+        "paired_pure_ms_vs_checkpoints": 8.1253,
+        "paired_wall_ms_vs_initopen": 1.78549,
+        "paired_pure_ms_vs_initopen": 4.513622,
+        "paired_body_lead_ms_vs_initopen": -0.618866
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1560.214003,
+        "pure_ms": 299.254185
+      },
+      {
+        "arm": "initopen",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1572.608017,
+        "pure_ms": 300.856186,
+        "worker_check_ms": 21.471874,
+        "body_lead_ms": 1.362602
+      },
+      {
+        "arm": "transfer",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1574.393507,
+        "pure_ms": 311.849877,
+        "worker_check_ms": 17.594059,
+        "body_lead_ms": 0.509627,
+        "setup_ms": 0.355598,
+        "packet_bytes": 2734360,
+        "status": "late",
+        "publish_ms": 1.195712,
+        "capture_ms": 0.554377
+      },
+      {
+        "arm": "initopen",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1581.299705,
+        "pure_ms": 296.699242,
+        "worker_check_ms": 17.742169,
+        "body_lead_ms": 1.50073
+      },
+      {
+        "arm": "transfer",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1559.366124,
+        "pure_ms": 296.227825,
+        "worker_check_ms": 19.260879,
+        "body_lead_ms": 0.315038,
+        "setup_ms": 0.328728,
+        "packet_bytes": 2734360,
+        "status": "late",
+        "publish_ms": 1.173443,
+        "capture_ms": 0.473487
+      },
+      {
+        "arm": "checkpoints",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1595.626797,
+        "pure_ms": 301.558572
+      },
+      {
+        "arm": "transfer",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1575.085948,
+        "pure_ms": 308.192631,
+        "worker_check_ms": 17.607169,
+        "body_lead_ms": 6.29709,
+        "setup_ms": 0.340327,
+        "packet_bytes": 2734360,
+        "status": "staged",
+        "publish_ms": 1.158502,
+        "capture_ms": 0.479177,
+        "lead_ms": -2.320756,
+        "stage_ms": 2.814482,
+        "changed": 22050,
+        "appended": 29085
+      },
+      {
+        "arm": "checkpoints",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1569.391135,
+        "pure_ms": 300.067331
+      },
+      {
+        "arm": "initopen",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1608.134652,
+        "pure_ms": 304.298115,
+        "worker_check_ms": 17.622789,
+        "body_lead_ms": 1.934298
+      },
+      {
+        "arm": "checkpoints",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1555.214416,
+        "pure_ms": 305.32672
+      },
+      {
+        "arm": "initopen",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1563.688324,
+        "pure_ms": 299.086849,
+        "worker_check_ms": 18.956861,
+        "body_lead_ms": 0.753925
+      },
+      {
+        "arm": "transfer",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1562.380474,
+        "pure_ms": 302.271309,
+        "worker_check_ms": 17.632449,
+        "body_lead_ms": 1.170383,
+        "setup_ms": 0.347658,
+        "packet_bytes": 2734360,
+        "status": "late",
+        "publish_ms": 1.320702,
+        "capture_ms": 0.515487
+      },
+      {
+        "arm": "initopen",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1582.089391,
+        "pure_ms": 299.508876,
+        "worker_check_ms": 18.606723,
+        "body_lead_ms": 0.495627
+      },
+      {
+        "arm": "transfer",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1602.776092,
+        "pure_ms": 304.022498,
+        "worker_check_ms": 18.453354,
+        "body_lead_ms": -0.123239,
+        "setup_ms": 0.328818,
+        "packet_bytes": 2734360,
+        "status": "late",
+        "publish_ms": 1.954808,
+        "capture_ms": 0.610776
+      },
+      {
+        "arm": "checkpoints",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1566.162464,
+        "pure_ms": 294.817067
+      },
+      {
+        "arm": "transfer",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1543.211959,
+        "pure_ms": 306.151485,
+        "worker_check_ms": 20.818669,
+        "body_lead_ms": -1.167663,
+        "setup_ms": 0.328947,
+        "packet_bytes": 2734360,
+        "status": "late",
+        "publish_ms": 1.386641,
+        "capture_ms": 0.561197
+      },
+      {
+        "arm": "checkpoints",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1581.954717,
+        "pure_ms": 296.721504
+      },
+      {
+        "arm": "initopen",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1573.329082,
+        "pure_ms": 305.397411,
+        "worker_check_ms": 18.905971,
+        "body_lead_ms": -0.033259
+      },
+      {
+        "arm": "checkpoints",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1547.885083,
+        "pure_ms": 300.256963
+      },
+      {
+        "arm": "initopen",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1559.459552,
+        "pure_ms": 302.320711,
+        "worker_check_ms": 18.259545,
+        "body_lead_ms": 0.351718
+      },
+      {
+        "arm": "transfer",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1577.510579,
+        "pure_ms": 307.050311,
+        "worker_check_ms": 18.872381,
+        "body_lead_ms": 0.01488,
+        "setup_ms": 0.328508,
+        "packet_bytes": 2734360,
+        "status": "late",
+        "publish_ms": 1.221053,
+        "capture_ms": 0.573327
+      },
+      {
+        "arm": "initopen",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1552.382528,
+        "pure_ms": 303.520613,
+        "worker_check_ms": 19.191769,
+        "body_lead_ms": 0.506287
+      },
+      {
+        "arm": "transfer",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1580.612542,
+        "pure_ms": 308.77974,
+        "worker_check_ms": 19.793475,
+        "body_lead_ms": -0.444927,
+        "setup_ms": 0.333148,
+        "packet_bytes": 2734360,
+        "status": "late",
+        "publish_ms": 1.294692,
+        "capture_ms": 0.484537
+      },
+      {
+        "arm": "checkpoints",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1663.495702,
+        "pure_ms": 298.044968
+      },
+      {
+        "arm": "transfer",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1584.770069,
+        "pure_ms": 305.625531,
+        "worker_check_ms": 18.288865,
+        "body_lead_ms": 4.199333,
+        "setup_ms": 0.329828,
+        "packet_bytes": 2734360,
+        "status": "staged",
+        "publish_ms": 1.262712,
+        "capture_ms": 0.481277,
+        "lead_ms": -0.352488,
+        "stage_ms": 2.581423,
+        "changed": 22050,
+        "appended": 29085
+      },
+      {
+        "arm": "checkpoints",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1562.48423,
+        "pure_ms": 302.250622
+      },
+      {
+        "arm": "initopen",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1581.72281,
+        "pure_ms": 296.621118,
+        "worker_check_ms": 17.796668,
+        "body_lead_ms": 2.029628
+      }
+    ]
+  },
+  "cli-compact-stable": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {},
+        "wall_ms": 1570.60401,
+        "pure_ms": 299.914748
+      },
+      "initopen": {
+        "statuses": {},
+        "wall_ms": 1572.47776,
+        "pure_ms": 302.390918,
+        "worker_check_ms": 18.484391,
+        "body_lead_ms": 1.57009
+      },
+      "transfer": {
+        "statuses": {
+          "late": 8,
+          "staged": 1
+        },
+        "wall_ms": 1578.128148,
+        "pure_ms": 301.209186,
+        "worker_check_ms": 18.66651,
+        "body_lead_ms": 0.413118,
+        "setup_ms": 0.349108,
+        "capture_ms": 0.613256,
+        "publish_ms": 1.725489,
+        "lead_ms": -0.04805,
+        "stage_ms": 1.039333,
+        "paired_wall_ms_vs_checkpoints": 0.561515,
+        "paired_pure_ms_vs_checkpoints": 1.079295,
+        "paired_wall_ms_vs_initopen": 1.495133,
+        "paired_pure_ms_vs_initopen": -1.181732,
+        "paired_body_lead_ms_vs_initopen": -1.746679
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1578.467204,
+        "pure_ms": 317.477504
+      },
+      {
+        "arm": "initopen",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1545.101081,
+        "pure_ms": 297.572851,
+        "worker_check_ms": 17.857555,
+        "body_lead_ms": 0.895765
+      },
+      {
+        "arm": "transfer",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1561.763436,
+        "pure_ms": 305.881908,
+        "worker_check_ms": 17.074429,
+        "body_lead_ms": 1.441221,
+        "setup_ms": 0.343048,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 2.185007,
+        "capture_ms": 0.589757
+      },
+      {
+        "arm": "initopen",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1573.141014,
+        "pure_ms": 303.052737,
+        "worker_check_ms": 21.018335,
+        "body_lead_ms": 3.408477
+      },
+      {
+        "arm": "transfer",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1553.454753,
+        "pure_ms": 298.759646,
+        "worker_check_ms": 20.463268,
+        "body_lead_ms": 0.616816,
+        "setup_ms": 0.347308,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 1.702469,
+        "capture_ms": 0.602876
+      },
+      {
+        "arm": "checkpoints",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1582.636097,
+        "pure_ms": 299.914748
+      },
+      {
+        "arm": "transfer",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1578.128148,
+        "pure_ms": 304.945866,
+        "worker_check_ms": 22.460085,
+        "body_lead_ms": -1.670219,
+        "setup_ms": 0.349108,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 1.781469,
+        "capture_ms": 0.725426
+      },
+      {
+        "arm": "checkpoints",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1599.664201,
+        "pure_ms": 298.289949
+      },
+      {
+        "arm": "initopen",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1550.466449,
+        "pure_ms": 302.434513,
+        "worker_check_ms": 18.504821,
+        "body_lead_ms": 2.132667
+      },
+      {
+        "arm": "checkpoints",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1568.909303,
+        "pure_ms": 297.997792
+      },
+      {
+        "arm": "initopen",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1588.779197,
+        "pure_ms": 303.681406,
+        "worker_check_ms": 20.303299,
+        "body_lead_ms": -0.015759
+      },
+      {
+        "arm": "transfer",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1590.27433,
+        "pure_ms": 300.964323,
+        "worker_check_ms": 17.387798,
+        "body_lead_ms": 2.843721,
+        "setup_ms": 0.466627,
+        "packet_bytes": 2778464,
+        "status": "staged",
+        "publish_ms": 1.753718,
+        "capture_ms": 0.596287,
+        "lead_ms": -0.04805,
+        "stage_ms": 1.039333,
+        "changed": 22050,
+        "appended": 29085
+      },
+      {
+        "arm": "initopen",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1602.263414,
+        "pure_ms": 302.348056,
+        "worker_check_ms": 17.496837,
+        "body_lead_ms": 1.57009
+      },
+      {
+        "arm": "transfer",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1552.515936,
+        "pure_ms": 300.481438,
+        "worker_check_ms": 18.249372,
+        "body_lead_ms": 0.413118,
+        "setup_ms": 0.340158,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 1.700369,
+        "capture_ms": 0.687796
+      },
+      {
+        "arm": "checkpoints",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1551.954421,
+        "pure_ms": 296.343225
+      },
+      {
+        "arm": "transfer",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1584.983542,
+        "pure_ms": 296.765963,
+        "worker_check_ms": 18.522891,
+        "body_lead_ms": -0.489346,
+        "setup_ms": 0.357557,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 1.725489,
+        "capture_ms": 0.613256
+      },
+      {
+        "arm": "checkpoints",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1551.989105,
+        "pure_ms": 301.746571
+      },
+      {
+        "arm": "initopen",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1570.018811,
+        "pure_ms": 299.625064,
+        "worker_check_ms": 17.514428,
+        "body_lead_ms": 4.101353
+      },
+      {
+        "arm": "checkpoints",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1570.60401,
+        "pure_ms": 300.129891
+      },
+      {
+        "arm": "initopen",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1572.47776,
+        "pure_ms": 302.390918,
+        "worker_check_ms": 17.700226,
+        "body_lead_ms": 3.437168
+      },
+      {
+        "arm": "transfer",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1559.696863,
+        "pure_ms": 301.209186,
+        "worker_check_ms": 19.550875,
+        "body_lead_ms": -1.464171,
+        "setup_ms": 0.445347,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 1.691139,
+        "capture_ms": 0.744965
+      },
+      {
+        "arm": "initopen",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1717.330403,
+        "pure_ms": 304.129307,
+        "worker_check_ms": 18.484391,
+        "body_lead_ms": 0.602046
+      },
+      {
+        "arm": "transfer",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1644.611341,
+        "pure_ms": 320.575611,
+        "worker_check_ms": 19.739734,
+        "body_lead_ms": -1.144633,
+        "setup_ms": 0.357778,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 1.960447,
+        "capture_ms": 0.777615
+      },
+      {
+        "arm": "checkpoints",
+        "round": 7,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1534.62165,
+        "pure_ms": 299.750436
+      },
+      {
+        "arm": "transfer",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1588.447256,
+        "pure_ms": 301.660865,
+        "worker_check_ms": 18.66651,
+        "body_lead_ms": 1.012634,
+        "setup_ms": 0.343458,
+        "packet_bytes": 2778464,
+        "status": "late",
+        "publish_ms": 1.674689,
+        "capture_ms": 0.607336
+      },
+      {
+        "arm": "checkpoints",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1571.385448,
+        "pure_ms": 304.903085
+      },
+      {
+        "arm": "initopen",
+        "round": 8,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1568.921225,
+        "pure_ms": 298.230256,
+        "worker_check_ms": 19.526144,
+        "body_lead_ms": 0.337198
+      }
+    ]
+  },
+  "cli-raw-proof-1": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "exact": 1
+        },
+        "wall_ms": 3255.252808,
+        "worker_check_ms": 20.235663,
+        "body_lead_ms": 6.014812,
+        "setup_ms": 0.328088,
+        "capture_ms": 0.721495,
+        "publish_ms": 1.48957,
+        "lead_ms": -1.897758,
+        "stage_ms": 2.624904
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "wall_ms": 3255.252808,
+        "worker_check_ms": 20.235663,
+        "body_lead_ms": 6.014812,
+        "setup_ms": 0.328088,
+        "packet_bytes": 2734360,
+        "status": "exact",
+        "publish_ms": 1.48957,
+        "capture_ms": 0.721495,
+        "lead_ms": -1.897758,
+        "stage_ms": 2.624904,
+        "changed": 22050,
+        "appended": 29085,
+        "audit_ms": 0.134209
+      }
+    ]
+  },
+  "cli-raw-proof-4": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "exact": 1
+        },
+        "wall_ms": 1594.317916,
+        "worker_check_ms": 19.979734,
+        "body_lead_ms": 3.100701,
+        "setup_ms": 0.342778,
+        "capture_ms": 0.480177,
+        "publish_ms": 1.165033,
+        "lead_ms": 2.322395,
+        "stage_ms": 4.254833
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1594.317916,
+        "worker_check_ms": 19.979734,
+        "body_lead_ms": 3.100701,
+        "setup_ms": 0.342778,
+        "packet_bytes": 2734360,
+        "status": "exact",
+        "publish_ms": 1.165033,
+        "capture_ms": 0.480177,
+        "lead_ms": 2.322395,
+        "stage_ms": 4.254833,
+        "changed": 22050,
+        "appended": 29085,
+        "audit_ms": 0.139139
+      }
+    ]
+  },
+  "cli-raw-proof-8": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "exact": 1
+        },
+        "wall_ms": 1578.800615,
+        "worker_check_ms": 18.805652,
+        "body_lead_ms": 3.642747,
+        "setup_ms": 0.428137,
+        "capture_ms": 0.534096,
+        "publish_ms": 1.252352,
+        "lead_ms": 0.926764,
+        "stage_ms": 3.314389
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1578.800615,
+        "worker_check_ms": 18.805652,
+        "body_lead_ms": 3.642747,
+        "setup_ms": 0.428137,
+        "packet_bytes": 2734360,
+        "status": "exact",
+        "publish_ms": 1.252352,
+        "capture_ms": 0.534096,
+        "lead_ms": 0.926764,
+        "stage_ms": 3.314389,
+        "changed": 22050,
+        "appended": 29085,
+        "audit_ms": 0.120599
+      }
+    ]
+  },
+  "cli-compact-proof-1": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "exact": 1
+        },
+        "wall_ms": 3406.914736,
+        "worker_check_ms": 21.1226,
+        "body_lead_ms": 2.896111,
+        "setup_ms": 0.349888,
+        "capture_ms": 0.641235,
+        "publish_ms": 1.854248,
+        "lead_ms": 0.600536,
+        "stage_ms": 1.640319
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "wall_ms": 3406.914736,
+        "worker_check_ms": 21.1226,
+        "body_lead_ms": 2.896111,
+        "setup_ms": 0.349888,
+        "packet_bytes": 2778464,
+        "status": "exact",
+        "publish_ms": 1.854248,
+        "capture_ms": 0.641235,
+        "lead_ms": 0.600536,
+        "stage_ms": 1.640319,
+        "changed": 22050,
+        "appended": 29085,
+        "audit_ms": 0.234238
+      }
+    ]
+  },
+  "cli-compact-proof-4": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "exact": 1
+        },
+        "wall_ms": 1675.948851,
+        "worker_check_ms": 19.410972,
+        "body_lead_ms": 2.879611,
+        "setup_ms": 0.505166,
+        "capture_ms": 0.755175,
+        "publish_ms": 1.699168,
+        "lead_ms": 1.718608,
+        "stage_ms": 2.896831
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1675.948851,
+        "worker_check_ms": 19.410972,
+        "body_lead_ms": 2.879611,
+        "setup_ms": 0.505166,
+        "packet_bytes": 2778464,
+        "status": "exact",
+        "publish_ms": 1.699168,
+        "capture_ms": 0.755175,
+        "lead_ms": 1.718608,
+        "stage_ms": 2.896831,
+        "changed": 22050,
+        "appended": 29085,
+        "audit_ms": 0.223578
+      }
+    ]
+  },
+  "cli-compact-proof-8": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "exact": 1
+        },
+        "wall_ms": 1900.083261,
+        "worker_check_ms": 19.718789,
+        "body_lead_ms": 3.169669,
+        "setup_ms": 0.407607,
+        "capture_ms": 0.612346,
+        "publish_ms": 2.127466,
+        "lead_ms": 1.381081,
+        "stage_ms": 2.421204
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1900.083261,
+        "worker_check_ms": 19.718789,
+        "body_lead_ms": 3.169669,
+        "setup_ms": 0.407607,
+        "packet_bytes": 2778464,
+        "status": "exact",
+        "publish_ms": 2.127466,
+        "capture_ms": 0.612346,
+        "lead_ms": 1.381081,
+        "stage_ms": 2.421204,
+        "changed": 22050,
+        "appended": 29085,
+        "audit_ms": 0.229049
+      }
+    ]
+  },
+  "cli-transfer-timing": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {},
+        "wall_ms": 1534.022054,
+        "pure_ms": 260.458337
+      },
+      "initopen": {
+        "statuses": {},
+        "wall_ms": 1533.947231,
+        "pure_ms": 262.648332,
+        "worker_check_ms": 19.162957,
+        "body_lead_ms": 4.528078
+      },
+      "transfer": {
+        "statuses": {
+          "rejected": 7
+        },
+        "wall_ms": 1543.986174,
+        "pure_ms": 262.554903,
+        "worker_check_ms": 19.704114,
+        "body_lead_ms": 4.252631,
+        "setup_ms": 0.332988,
+        "paired_wall_ms_vs_checkpoints": 5.137021,
+        "paired_pure_ms_vs_checkpoints": 4.315461,
+        "paired_wall_ms_vs_initopen": 4.95901,
+        "paired_pure_ms_vs_initopen": 2.125466,
+        "paired_body_lead_ms_vs_initopen": -1.535191
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1698.39572,
+        "pure_ms": 275.50387
+      },
+      {
+        "arm": "initopen",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1612.053823,
+        "pure_ms": 280.523537,
+        "worker_check_ms": 24.326912,
+        "body_lead_ms": 4.528078
+      },
+      {
+        "arm": "transfer",
+        "round": 0,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1554.424026,
+        "pure_ms": 261.936736,
+        "worker_check_ms": 19.131987,
+        "body_lead_ms": 1.200372,
+        "setup_ms": 0.457417,
+        "packet_bytes": 4860256,
+        "status": "rejected",
+        "rejection": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "arm": "initopen",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1542.534603,
+        "pure_ms": 259.039857,
+        "worker_check_ms": 18.562941,
+        "body_lead_ms": 2.754221
+      },
+      {
+        "arm": "transfer",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1550.579731,
+        "pure_ms": 262.554903,
+        "worker_check_ms": 22.843632,
+        "body_lead_ms": 4.196551,
+        "setup_ms": 0.328868,
+        "packet_bytes": 4860256,
+        "status": "rejected",
+        "rejection": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "arm": "checkpoints",
+        "round": 1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1524.891383,
+        "pure_ms": 256.020889
+      },
+      {
+        "arm": "transfer",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1539.854244,
+        "pure_ms": 267.921577,
+        "worker_check_ms": 19.704114,
+        "body_lead_ms": 8.016625,
+        "setup_ms": 0.337228,
+        "packet_bytes": 4860256,
+        "status": "rejected",
+        "rejection": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "arm": "checkpoints",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1520.281493,
+        "pure_ms": 259.991313
+      },
+      {
+        "arm": "initopen",
+        "round": 2,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1521.228831,
+        "pure_ms": 256.826385,
+        "worker_check_ms": 18.263984,
+        "body_lead_ms": -1.882808
+      },
+      {
+        "arm": "checkpoints",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1532.238038,
+        "pure_ms": 261.085616
+      },
+      {
+        "arm": "initopen",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1533.947231,
+        "pure_ms": 265.607556,
+        "worker_check_ms": 18.315083,
+        "body_lead_ms": 5.82609
+      },
+      {
+        "arm": "transfer",
+        "round": 3,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1516.104418,
+        "pure_ms": 258.185139,
+        "worker_check_ms": 18.85742,
+        "body_lead_ms": 4.252631,
+        "setup_ms": 0.427537,
+        "packet_bytes": 4860256,
+        "status": "rejected",
+        "rejection": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "arm": "initopen",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1554.138739,
+        "pure_ms": 271.690875,
+        "worker_check_ms": 19.162957,
+        "body_lead_ms": 8.402452
+      },
+      {
+        "arm": "transfer",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1543.986174,
+        "pure_ms": 261.392297,
+        "worker_check_ms": 20.635328,
+        "body_lead_ms": 5.82279,
+        "setup_ms": 0.327128,
+        "packet_bytes": 4860256,
+        "status": "rejected",
+        "rejection": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "arm": "checkpoints",
+        "round": 4,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1538.849153,
+        "pure_ms": 262.897127
+      },
+      {
+        "arm": "transfer",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1548.126484,
+        "pure_ms": 266.447295,
+        "worker_check_ms": 19.045809,
+        "body_lead_ms": 4.447979,
+        "setup_ms": 0.317047,
+        "packet_bytes": 4860256,
+        "status": "rejected",
+        "rejection": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "arm": "checkpoints",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1534.022054,
+        "pure_ms": 258.018023
+      },
+      {
+        "arm": "initopen",
+        "round": 5,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1516.531728,
+        "pure_ms": 259.222434,
+        "worker_check_ms": 20.975396,
+        "body_lead_ms": 5.897249
+      },
+      {
+        "arm": "checkpoints",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1546.712175,
+        "pure_ms": 260.458337
+      },
+      {
+        "arm": "initopen",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1529.999373,
+        "pure_ms": 262.648332,
+        "worker_check_ms": 23.045351,
+        "body_lead_ms": 3.779815
+      },
+      {
+        "arm": "transfer",
+        "round": 6,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1534.958383,
+        "pure_ms": 264.773798,
+        "worker_check_ms": 22.106188,
+        "body_lead_ms": 2.244624,
+        "setup_ms": 0.332988,
+        "packet_bytes": 4860256,
+        "status": "rejected",
+        "rejection": [
+          2,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "cli-transfer-j8": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1593.207068,
+        "worker_check_ms": 19.749721,
+        "body_lead_ms": -1.49403,
+        "setup_ms": 0.448516,
+        "capture_ms": 1.3844,
+        "publish_ms": 1.582899
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1593.207068,
+        "worker_check_ms": 19.749721,
+        "body_lead_ms": -1.49403,
+        "setup_ms": 0.448516,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.582899,
+        "capture_ms": 1.3844
+      }
+    ]
+  },
+  "cli-transfer-proof-1-1": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "exact": 1
+        },
+        "wall_ms": 3209.8451,
+        "worker_check_ms": 19.119177,
+        "body_lead_ms": 2.393073,
+        "setup_ms": 0.319308,
+        "capture_ms": 1.212312,
+        "publish_ms": 1.32443,
+        "lead_ms": -0.02088,
+        "stage_ms": 1.045633
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 1,
+        "kind": "ir",
+        "wall_ms": 3209.8451,
+        "worker_check_ms": 19.119177,
+        "body_lead_ms": 2.393073,
+        "setup_ms": 0.319308,
+        "packet_bytes": 4860256,
+        "status": "exact",
+        "publish_ms": 1.32443,
+        "capture_ms": 1.212312,
+        "lead_ms": -0.02088,
+        "stage_ms": 1.045633,
+        "changed": 22050,
+        "appended": 29085,
+        "audit_ms": 0.239698
+      }
+    ]
+  },
+  "cli-transfer-proof-4-1": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1576.027044,
+        "worker_check_ms": 18.369712,
+        "body_lead_ms": 0.496606,
+        "setup_ms": 0.332628,
+        "capture_ms": 1.175092,
+        "publish_ms": 1.34691
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1576.027044,
+        "worker_check_ms": 18.369712,
+        "body_lead_ms": 0.496606,
+        "setup_ms": 0.332628,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.34691,
+        "capture_ms": 1.175092
+      }
+    ]
+  },
+  "cli-transfer-proof-4-2": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1576.698685,
+        "worker_check_ms": 21.272282,
+        "body_lead_ms": -1.084403,
+        "setup_ms": 0.373028,
+        "capture_ms": 1.260391,
+        "publish_ms": 1.43987
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1576.698685,
+        "worker_check_ms": 21.272282,
+        "body_lead_ms": -1.084403,
+        "setup_ms": 0.373028,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.43987,
+        "capture_ms": 1.260391
+      }
+    ]
+  },
+  "cli-transfer-proof-4-3": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1597.790043,
+        "worker_check_ms": 17.909675,
+        "body_lead_ms": 0.890874,
+        "setup_ms": 0.328428,
+        "capture_ms": 1.211532,
+        "publish_ms": 1.37648
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1597.790043,
+        "worker_check_ms": 17.909675,
+        "body_lead_ms": 0.890874,
+        "setup_ms": 0.328428,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.37648,
+        "capture_ms": 1.211532
+      }
+    ]
+  },
+  "cli-transfer-proof-4-4": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1564.714728,
+        "worker_check_ms": 17.725026,
+        "body_lead_ms": 0.266368,
+        "setup_ms": 0.351068,
+        "capture_ms": 1.326371,
+        "publish_ms": 1.333581
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 4,
+        "kind": "wasm",
+        "wall_ms": 1564.714728,
+        "worker_check_ms": 17.725026,
+        "body_lead_ms": 0.266368,
+        "setup_ms": 0.351068,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.333581,
+        "capture_ms": 1.326371
+      }
+    ]
+  },
+  "cli-transfer-proof-8-1": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1569.74053,
+        "worker_check_ms": 19.617673,
+        "body_lead_ms": -0.697425,
+        "setup_ms": 0.380678,
+        "capture_ms": 1.3658,
+        "publish_ms": 1.536359
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1569.74053,
+        "worker_check_ms": 19.617673,
+        "body_lead_ms": -0.697425,
+        "setup_ms": 0.380678,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.536359,
+        "capture_ms": 1.3658
+      }
+    ]
+  },
+  "cli-transfer-proof-8-2": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1574.256922,
+        "worker_check_ms": 18.297152,
+        "body_lead_ms": 1.097892,
+        "setup_ms": 0.328827,
+        "capture_ms": 1.262901,
+        "publish_ms": 1.672698
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1574.256922,
+        "worker_check_ms": 18.297152,
+        "body_lead_ms": 1.097892,
+        "setup_ms": 0.328827,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.672698,
+        "capture_ms": 1.262901
+      }
+    ]
+  },
+  "cli-transfer-proof-8-3": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1547.345956,
+        "worker_check_ms": 19.632173,
+        "body_lead_ms": -0.679206,
+        "setup_ms": 0.349418,
+        "capture_ms": 1.272601,
+        "publish_ms": 1.39694
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1547.345956,
+        "worker_check_ms": 19.632173,
+        "body_lead_ms": -0.679206,
+        "setup_ms": 0.349418,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.39694,
+        "capture_ms": 1.272601
+      }
+    ]
+  },
+  "cli-transfer-proof-8-4": {
+    "medians": {
+      "checkpoints": {
+        "statuses": {
+          "late": 1
+        },
+        "wall_ms": 1540.287939,
+        "worker_check_ms": 18.009584,
+        "body_lead_ms": 0.308578,
+        "setup_ms": 0.361367,
+        "capture_ms": 1.226582,
+        "publish_ms": 1.705098
+      }
+    },
+    "runs": [
+      {
+        "arm": "checkpoints",
+        "round": -1,
+        "jobs": 8,
+        "kind": "wasm",
+        "wall_ms": 1540.287939,
+        "worker_check_ms": 18.009584,
+        "body_lead_ms": 0.308578,
+        "setup_ms": 0.361367,
+        "packet_bytes": 4860256,
+        "status": "late",
+        "publish_ms": 1.705098,
+        "capture_ms": 1.226582
+      }
+    ]
+  }
+}
