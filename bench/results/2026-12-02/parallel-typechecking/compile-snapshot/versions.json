@@ -1,0 +1,21 @@
+{
+  "clang": "clang version 23.1.5",
+  "cpu": "AMD Ryzen 7 7800X3D",
+  "kernel": "7.3.5-2-cachyos",
+  "sha256": {
+    "snapshot.c": "e6a9391716b0b4407daf4d9d215bd35aef502eaaec1c6f7121d4bbf8b71d4319",
+    "wipe.c": "5eab6c2720cee506d481201e0ba91105794adda452bf38f311fb71ef7e7c435d",
+    "goosew-snapshot": "c127b96918f6afd5a374758133ed9919a96dfc4a3bf36ce4070549fe444a9a3e",
+    "goosew-wipe": "4be1ac1a62d157376faec76334c9adbfc21cb477a9711b7db9132cec8b21b5de",
+    "omit-16.txt": "e2ada9b47517e0951a6e0fca2131034f440b4079003cb72328e005696706f825",
+    "independent-fast.c": "7a917d5a70fb96d734cf0ebb5af5578ce6ba50419971bdbfcbbc1151e5a31baf",
+    "goosew-independent": "498969ad0847c2e9a405ac92c90ec38ad36048a86fa27aa8d46c4a8a84c62251",
+    "direct-effects-plan/transfer.660668": "6d19cbfcf2651ab9fdd3d5406dbd22e9c63ef8250abf2ddb808ffb790e2dd0db",
+    "direct-effects-compact/transfer.660668": "4ae7d1c9f9e53000a155866b08ffb89d106fca90fe96013a608f332566381454",
+    "pair.c": "7e36f7dd743b0a14add1cad57154fd002c475a8b20f0ad29ccba599baefa8ca5",
+    "pair-omit.c": "b2006df6e086c6d3f99277c11a9a963f6ee2e6b54d3c790bfe91bab1e5422bd4",
+    "goosew-pair": "ae67938f908682c472314a24e399807293f8cd2d7ffec262481b46f46f3d952b",
+    "goosew-pair-omit": "5531aa2d5c610ec65a4a7761a763064bdec3542634bb31343c2dd398cc6df7a3",
+    "omit-pair-16.txt": "4604481c175150929f445a98ab9e405ed500aea83960255b56b5ee3f9fa02242"
+  }
+}

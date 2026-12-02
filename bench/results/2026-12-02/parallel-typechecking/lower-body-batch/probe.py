@@ -30,6 +30,7 @@ def trace_rows(log):
     keys, frames = defaultdict(list), defaultdict(list)
     fork, work, reaped = None, None, None
     transfers = []
+    snapshot = {}
     names = ("start", "end", "frames", "specs", "types", "effects", "nodes", "symbols", "warnings", "errors")
     for line in log.decode().splitlines():
         event, *values = line.split()
@@ -57,8 +58,21 @@ def trace_rows(log):
         elif event == "LOWER_TRANSFER":
             state, side, item, ns = values
             transfers.append(dict(state=state, side=int(side), item=int(item), ns=int(ns)))
+        elif event == "LOWER_COW_WINDOW":
+            elapsed, user, system, faults = map(int, values)
+            snapshot["prefix"] = dict(ms=elapsed / 1e6, user_ms=user / 1e3,
+                                      system_ms=system / 1e3, minor_faults=faults)
+        elif event == "LOWER_COW_OMIT":
+            ranges, pages, elapsed = map(int, values)
+            snapshot["omitted"] = dict(ranges=ranges, pages=pages, ms=elapsed / 1e6)
+        elif event == "LOWER_COW_SCRATCH":
+            ranges, size, elapsed = map(int, values)
+            snapshot["scratch"] = dict(ranges=ranges, bytes=size, ms=elapsed / 1e6)
+        elif event == "LOWER_COW_MISS":
+            table, page = map(int, values)
+            snapshot["miss"] = dict(table=table, page=page)
         elif event not in ("LOWER_UNAVAILABLE", "LIVE_REVERSE_WRITE_TABLE", "LIVE_REVERSE_WRITES",
-                          "LOWER_LEDGER_START", "LOWER_SPEC", "LOWER_CUT"):
+                          "LOWER_LEDGER_START", "LOWER_SPEC", "LOWER_CUT", "LOWER_COW_TABLE", "LOWER_COW_RANGE"):
             raise ValueError(line)
     equality = {}
     for name in sorted(bodies["P"].keys() & bodies["W"].keys()):
@@ -74,7 +88,8 @@ def trace_rows(log):
                 if a != b:
                     row[f"{label}_difference"] = [first, a[first:first+1], b[first:first+1]]
         equality[name] = row
-    return dict(bodies=bodies, comparisons=equality, fork=fork, work=work, reaped=reaped, transfers=transfers)
+    return dict(bodies=bodies, comparisons=equality, fork=fork, work=work, reaped=reaped, transfers=transfers,
+                **({"snapshot": snapshot} if snapshot else {}))
 
 
 def main():
@@ -93,9 +108,15 @@ def main():
     p.add_argument("--state", action="store_true", help="Compare ordered specialization tables with the first build")
     p.add_argument("--stats", action="store_true", help="Record a separate phase timing series")
     p.add_argument("--install-at", default="headers")
-    p.add_argument("--install-worker", choices=("compile", "siblings"))
+    install_workers = ("compile", "compile-omit", "compile-track", "compile-wipe", "compile-omit-wipe",
+                       "compile-pair", "compile-pair-omit", "compile-track-lower", "siblings")
+    p.add_argument("--install-worker", choices=install_workers)
+    p.add_argument("--alternate-worker", choices=install_workers)
+    p.add_argument("--alternate-snapshot-plan", type=Path)
     p.add_argument("--wait-us", type=int, default=3_000)
     args = p.parse_args()
+    if not 0 <= args.wait_us <= 50_000:
+        p.error("--wait-us must be between 0 and 50000")
     expected = json.loads(args.reference.read_bytes())["expected"]
     start_load = os.getloadavg()
     mode_names, rows = args.modes, []
@@ -152,6 +173,10 @@ def main():
                                            GOOSE_LOWER_TRANSFER_DIR=str(Path(alternate_plan).resolve()),
                                            GOOSE_LOWER_PARALLEL_PACK="1", GOOSE_LOWER_PARALLEL_APPLY="1",
                                            GOOSE_LOWER_EARLY_PREFLIGHT="1")
+                            if args.alternate_worker:
+                                options["GOOSE_LOWER_BATCH"] = args.alternate_worker
+                            if args.alternate_snapshot_plan:
+                                options["GOOSE_LOWER_COW_PLAN"] = str(args.alternate_snapshot_plan.resolve())
                     elif batch:
                         options["GOOSE_LOWER_BATCH"] = batch
                     if args.trace:

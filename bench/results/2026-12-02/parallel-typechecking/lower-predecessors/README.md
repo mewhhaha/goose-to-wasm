@@ -182,6 +182,7 @@ measured 17.78 ms of prefix cost even with guarded input pages and no
 worker checking. That is a reference for the scale of this opportunity.
 Moving the current join to an earlier cut already removed most of its
 wait, leaving roughly 5.55 ms of ordered work to optimize locally.
+[Guarded snapshot follow-up](../compile-snapshot/README.md).
 
 A larger design would share immutable inputs and let workers keep local
 results and consume typed dependencies. This changes checker storage
