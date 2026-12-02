@@ -1,0 +1,748 @@
+{
+  "compiler": "e7a079a91c3697dd32320aed20c6d31dd51e561ea893d256eb456c9fd0cbef38",
+  "source": "f887cd5df6b7c1b7e66d2d8064b360bf58f6fc72a7b6f62429f40a6e1611cdc9",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "flags": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    8.45849609375,
+    14.15380859375,
+    14.97119140625
+  ],
+  "load_end": [
+    8.880859375,
+    13.08056640625,
+    14.53271484375
+  ],
+  "summary": {
+    "ordinary": {
+      "wall_ms": {
+        "median": 1913.389412,
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "check_ms": {
+        "median": 297.928725,
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "lifetime_ms": {
+        "median": 1418.24423,
+        "delta": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "compact": {
+      "wall_ms": {
+        "median": 1965.105838,
+        "delta": 43.2253189999999,
+        "interval": [
+          -15.653728000000001,
+          111.56568500000003
+        ]
+      },
+      "check_ms": {
+        "median": 293.050612,
+        "delta": 7.207789999999989,
+        "interval": [
+          -13.40402899999998,
+          26.723707999999988
+        ]
+      },
+      "lifetime_ms": {
+        "median": 1474.074136,
+        "delta": 19.47492699999998,
+        "interval": [
+          -38.196226000000024,
+          94.93679399999996
+        ]
+      }
+    },
+    "compact-serial": {
+      "wall_ms": {
+        "median": 1956.304571,
+        "delta": 63.56741800000009,
+        "interval": [
+          33.775466999999935,
+          117.46558499999992
+        ]
+      },
+      "check_ms": {
+        "median": 301.13027,
+        "delta": 0.45453800000001365,
+        "interval": [
+          -10.388324000000011,
+          28.785347
+        ]
+      },
+      "lifetime_ms": {
+        "median": 1465.733324,
+        "delta": 58.10046800000009,
+        "interval": [
+          37.05311299999994,
+          110.02816499999994
+        ]
+      }
+    },
+    "control": {
+      "wall_ms": {
+        "median": 1943.779939,
+        "delta": 60.15855099999999,
+        "interval": [
+          8.493144999999913,
+          119.819301
+        ]
+      },
+      "check_ms": {
+        "median": 294.611306,
+        "delta": -0.1306589999999801,
+        "interval": [
+          -18.838190999999995,
+          18.067003
+        ]
+      },
+      "lifetime_ms": {
+        "median": 1459.464925,
+        "delta": 47.47229500000003,
+        "interval": [
+          10.583883999999898,
+          89.79023200000006
+        ]
+      }
+    }
+  },
+  "rows": [
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2135.602213,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 378.703431,
+      "lifetime_ms": 1518.658222
+    },
+    {
+      "round": 0,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2065.719153,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 353.472855,
+      "lifetime_ms": 1489.080449
+    },
+    {
+      "round": 0,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2035.478004,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 311.144391,
+      "lifetime_ms": 1500.795665
+    },
+    {
+      "round": 0,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2013.265831,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 279.909367,
+      "lifetime_ms": 1568.219125
+    },
+    {
+      "round": 1,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1907.651664,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 288.52784,
+      "lifetime_ms": 1447.669338
+    },
+    {
+      "round": 1,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2052.801929,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 291.543545,
+      "lifetime_ms": 1587.66178
+    },
+    {
+      "round": 1,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2007.632559,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 319.998872,
+      "lifetime_ms": 1512.365211
+    },
+    {
+      "round": 1,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1947.474008,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 301.931869,
+      "lifetime_ms": 1465.210791
+    },
+    {
+      "round": 2,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2119.34008,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 303.940388,
+      "lifetime_ms": 1626.637299
+    },
+    {
+      "round": 2,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2123.068189,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 318.338632,
+      "lifetime_ms": 1606.399366
+    },
+    {
+      "round": 2,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2001.874495,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 307.222461,
+      "lifetime_ms": 1516.609134
+    },
+    {
+      "round": 2,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2004.43999,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 328.437497,
+      "lifetime_ms": 1478.412908
+    },
+    {
+      "round": 3,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2040.451456,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 331.008103,
+      "lifetime_ms": 1509.68712
+    },
+    {
+      "round": 3,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1920.632155,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 293.650322,
+      "lifetime_ms": 1443.707032
+    },
+    {
+      "round": 3,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1917.114833,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 320.37403,
+      "lifetime_ms": 1400.104774
+    },
+    {
+      "round": 3,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1954.407622,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 298.601635,
+      "lifetime_ms": 1459.409456
+    },
+    {
+      "round": 4,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1943.779939,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 292.851576,
+      "lifetime_ms": 1459.464925
+    },
+    {
+      "round": 4,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1981.282308,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 327.67034,
+      "lifetime_ms": 1472.222716
+    },
+    {
+      "round": 4,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2027.573819,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 348.31647,
+      "lifetime_ms": 1474.074136
+    },
+    {
+      "round": 4,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1854.89869,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 287.979312,
+      "lifetime_ms": 1403.429862
+    },
+    {
+      "round": 5,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1867.635112,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 277.576297,
+      "lifetime_ms": 1412.928411
+    },
+    {
+      "round": 5,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1828.37111,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 270.352835,
+      "lifetime_ms": 1357.638806
+    },
+    {
+      "round": 5,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1931.20253,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 301.13027,
+      "lifetime_ms": 1450.635599
+    },
+    {
+      "round": 5,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1965.105838,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 284.784087,
+      "lifetime_ms": 1486.652096
+    },
+    {
+      "round": 6,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2024.955097,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 301.389059,
+      "lifetime_ms": 1536.725537
+    },
+    {
+      "round": 6,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1913.389412,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 327.469119,
+      "lifetime_ms": 1407.632856
+    },
+    {
+      "round": 6,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1942.838684,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 294.611306,
+      "lifetime_ms": 1455.105151
+    },
+    {
+      "round": 6,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1956.304571,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 304.255263,
+      "lifetime_ms": 1465.733324
+    },
+    {
+      "round": 7,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1935.160994,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 305.076149,
+      "lifetime_ms": 1458.456102
+    },
+    {
+      "round": 7,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1867.005897,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 292.204077,
+      "lifetime_ms": 1399.751426
+    },
+    {
+      "round": 7,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1823.780578,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 276.290802,
+      "lifetime_ms": 1380.276499
+    },
+    {
+      "round": 7,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1854.343253,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 276.160143,
+      "lifetime_ms": 1411.307903
+    },
+    {
+      "round": 8,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1969.386047,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 302.008175,
+      "lifetime_ms": 1464.374588
+    },
+    {
+      "round": 8,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1953.732319,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 293.050612,
+      "lifetime_ms": 1471.126261
+    },
+    {
+      "round": 8,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1996.761499,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 297.556369,
+      "lifetime_ms": 1504.457932
+    },
+    {
+      "round": 8,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2046.179133,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 283.169984,
+      "lifetime_ms": 1559.224449
+    },
+    {
+      "round": 9,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1999.232103,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 291.887788,
+      "lifetime_ms": 1513.181024
+    },
+    {
+      "round": 9,
+      "mode": "compact-serial",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1938.440598,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 298.383263,
+      "lifetime_ms": 1455.297343
+    },
+    {
+      "round": 9,
+      "mode": "control",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1903.803892,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 294.863192,
+      "lifetime_ms": 1428.828114
+    },
+    {
+      "round": 9,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1895.310747,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "check_ms": 297.928725,
+      "lifetime_ms": 1418.24423
+    }
+  ]
+}

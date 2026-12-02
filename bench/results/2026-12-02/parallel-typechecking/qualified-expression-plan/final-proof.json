@@ -1,0 +1,319 @@
+{
+  "compiler": "e7a079a91c3697dd32320aed20c6d31dd51e561ea893d256eb456c9fd0cbef38",
+  "source": "f887cd5df6b7c1b7e66d2d8064b360bf58f6fc72a7b6f62429f40a6e1611cdc9",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "flags": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    8.880859375,
+    13.08056640625,
+    14.53271484375
+  ],
+  "load_end": [
+    7.96728515625,
+    12.12939453125,
+    14.12255859375
+  ],
+  "summary": null,
+  "rows": [
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "wall_ms": 4186.6032,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "compact-audit",
+      "jobs": 1,
+      "kind": "ir",
+      "wall_ms": 3830.504014,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "tokens": 1760939,
+      "plans": 8446,
+      "applied": 38366,
+      "rejected": 0,
+      "prep_ms": 1.99529,
+      "scope_checks": 0,
+      "new_root_members": 38361
+    },
+    {
+      "round": 0,
+      "mode": "compact",
+      "jobs": 1,
+      "kind": "ir",
+      "wall_ms": 3742.283592,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "wall_ms": 1959.558476,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "compact-audit",
+      "jobs": 1,
+      "kind": "wasm",
+      "wall_ms": 2052.618067,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "tokens": 1760939,
+      "plans": 8446,
+      "applied": 38366,
+      "rejected": 0,
+      "prep_ms": 1.68891,
+      "scope_checks": 0,
+      "new_root_members": 38361
+    },
+    {
+      "round": 0,
+      "mode": "compact",
+      "jobs": 1,
+      "kind": "wasm",
+      "wall_ms": 2145.035561,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "wall_ms": 4001.696974,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "compact-audit",
+      "jobs": 4,
+      "kind": "ir",
+      "wall_ms": 3750.765845,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "tokens": 1760939,
+      "plans": 8446,
+      "applied": 38366,
+      "rejected": 0,
+      "prep_ms": 1.488042,
+      "scope_checks": 0,
+      "new_root_members": 38361
+    },
+    {
+      "round": 0,
+      "mode": "compact",
+      "jobs": 4,
+      "kind": "ir",
+      "wall_ms": 3775.31304,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "wall_ms": 1740.481913,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "compact-audit",
+      "jobs": 4,
+      "kind": "wasm",
+      "wall_ms": 1794.199143,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "tokens": 1760939,
+      "plans": 8446,
+      "applied": 38366,
+      "rejected": 0,
+      "prep_ms": 1.345163,
+      "scope_checks": 0,
+      "new_root_members": 38361
+    },
+    {
+      "round": 0,
+      "mode": "compact",
+      "jobs": 4,
+      "kind": "wasm",
+      "wall_ms": 1845.514618,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "wall_ms": 3496.784675,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "compact-audit",
+      "jobs": 8,
+      "kind": "ir",
+      "wall_ms": 3482.044931,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "tokens": 1760939,
+      "plans": 8446,
+      "applied": 38366,
+      "rejected": 0,
+      "prep_ms": 1.478152,
+      "scope_checks": 0,
+      "new_root_members": 38361
+    },
+    {
+      "round": 0,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "ir",
+      "wall_ms": 3592.722305,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1775.11374,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    },
+    {
+      "round": 0,
+      "mode": "compact-audit",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1917.934934,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ],
+      "tokens": 1760939,
+      "plans": 8446,
+      "applied": 38366,
+      "rejected": 0,
+      "prep_ms": 1.660321,
+      "scope_checks": 0,
+      "new_root_members": 38361
+    },
+    {
+      "round": 0,
+      "mode": "compact",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2036.899435,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "specializations": [
+        3528,
+        "8ab728c1706b0510"
+      ]
+    }
+  ]
+}

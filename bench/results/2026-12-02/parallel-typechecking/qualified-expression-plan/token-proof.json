@@ -1,0 +1,235 @@
+{
+  "compiler": "11f9b136b8b2aa64ae4bd16bd32f0f93452eca701b7561f6d31e69b5fef11047",
+  "source": "f887cd5df6b7c1b7e66d2d8064b360bf58f6fc72a7b6f62429f40a6e1611cdc9",
+  "stdlib": "0e55e384d1c0c5d016cef7ff388babfe51c5c2f769b13e6c6b0e815616b6c075",
+  "flags": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "load_start": [
+    16.9873046875,
+    18.65087890625,
+    15.380859375
+  ],
+  "load_end": [
+    16.34375,
+    18.47705078125,
+    15.59814453125
+  ],
+  "summary": null,
+  "rows": [
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "wall_ms": 7554.808449,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e"
+    },
+    {
+      "round": 0,
+      "mode": "audit",
+      "jobs": 1,
+      "kind": "ir",
+      "wall_ms": 6865.848323,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "tokens": 1760939,
+      "plans": 48199,
+      "applied": 38365,
+      "rejected": 0,
+      "prep_ms": 17.66296
+    },
+    {
+      "round": 0,
+      "mode": "parallel",
+      "jobs": 1,
+      "kind": "ir",
+      "wall_ms": 4865.953257,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e"
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "wall_ms": 2527.953522,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa"
+    },
+    {
+      "round": 0,
+      "mode": "audit",
+      "jobs": 1,
+      "kind": "wasm",
+      "wall_ms": 4806.457005,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "tokens": 1760939,
+      "plans": 48199,
+      "applied": 38365,
+      "rejected": 0,
+      "prep_ms": 4.396248
+    },
+    {
+      "round": 0,
+      "mode": "parallel",
+      "jobs": 1,
+      "kind": "wasm",
+      "wall_ms": 4457.854883,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa"
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "wall_ms": 8970.136696,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e"
+    },
+    {
+      "round": 0,
+      "mode": "audit",
+      "jobs": 4,
+      "kind": "ir",
+      "wall_ms": 5048.341223,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "tokens": 1760939,
+      "plans": 48199,
+      "applied": 38365,
+      "rejected": 0,
+      "prep_ms": 7.539331
+    },
+    {
+      "round": 0,
+      "mode": "parallel",
+      "jobs": 4,
+      "kind": "ir",
+      "wall_ms": 4532.115775,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e"
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "wall_ms": 2212.457047,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa"
+    },
+    {
+      "round": 0,
+      "mode": "audit",
+      "jobs": 4,
+      "kind": "wasm",
+      "wall_ms": 2244.394409,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "tokens": 1760939,
+      "plans": 48199,
+      "applied": 38365,
+      "rejected": 0,
+      "prep_ms": 5.273013
+    },
+    {
+      "round": 0,
+      "mode": "parallel",
+      "jobs": 4,
+      "kind": "wasm",
+      "wall_ms": 2355.204178,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa"
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "wall_ms": 4393.143234,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e"
+    },
+    {
+      "round": 0,
+      "mode": "audit",
+      "jobs": 8,
+      "kind": "ir",
+      "wall_ms": 4059.118938,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "tokens": 1760939,
+      "plans": 48199,
+      "applied": 38365,
+      "rejected": 0,
+      "prep_ms": 5.156333
+    },
+    {
+      "round": 0,
+      "mode": "parallel",
+      "jobs": 8,
+      "kind": "ir",
+      "wall_ms": 4182.498852,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e"
+    },
+    {
+      "round": 0,
+      "mode": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 1974.338123,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa"
+    },
+    {
+      "round": 0,
+      "mode": "audit",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2395.669442,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "tokens": 1760939,
+      "plans": 48199,
+      "applied": 38365,
+      "rejected": 0,
+      "prep_ms": 4.339897
+    },
+    {
+      "round": 0,
+      "mode": "parallel",
+      "jobs": 8,
+      "kind": "wasm",
+      "wall_ms": 2531.042421,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa"
+    }
+  ]
+}

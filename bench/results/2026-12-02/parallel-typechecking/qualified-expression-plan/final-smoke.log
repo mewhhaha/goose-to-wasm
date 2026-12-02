@@ -1,0 +1,6 @@
+QUAL_PLAN 1760939 8446 38366 0 2521377 0 38361
+QUAL_SPEC 3528 8ab728c1706b0510
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:143: warning: comparison is always false: u8 values are 0 to 255
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:29:154: warning: comparison is always false: u8 values are 0 to 255
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:145: warning: comparison is always false: u32 values are 0 to 4294967295
+/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/reuse/dependency_format_codecs.goose:53:156: warning: comparison is always false: u32 values are 0 to 4294967295
