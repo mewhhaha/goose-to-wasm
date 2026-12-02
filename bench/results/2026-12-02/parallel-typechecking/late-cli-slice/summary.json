@@ -1,0 +1,1992 @@
+{
+  "late-cli-after": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1822.285,
+          "ordered_ms": 11.148,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 246.153,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 75.942,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.148,
+        "worker_ms": 246.153,
+        "ready_before_demand_ms": 75.942
+      }
+    }
+  },
+  "late-cli-deferred-key": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1611.416,
+          "ordered_ms": 12.834,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 267.32,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -97.769,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 200.231
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.834,
+        "worker_ms": 267.32,
+        "ready_before_demand_ms": -97.769
+      }
+    }
+  },
+  "late-cli-early": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1895.725,
+          "ordered_ms": 13.354,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 276.748,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 79.999,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false
+        }
+      ],
+      "medians": {
+        "ordered_ms": 13.354,
+        "worker_ms": 276.748,
+        "ready_before_demand_ms": 79.999
+      }
+    }
+  },
+  "late-cli-harvest": {
+    "install-explain-prefix-private-huge": {
+      "runs": [
+        {
+          "wall_ms": 1546.691,
+          "ordered_ms": 11.944,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1526.656,
+          "ordered_ms": 11.605,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1519.014,
+          "ordered_ms": 11.091,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1509.274,
+          "ordered_ms": 12.756,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1553.784,
+          "ordered_ms": 11.759,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1544.156,
+          "ordered_ms": 11.682,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1536.081,
+          "ordered_ms": 11.189,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.682
+      }
+    },
+    "install-explain-prefix-private-huge-cli-after": {
+      "runs": [
+        {
+          "wall_ms": 1753.074,
+          "ordered_ms": 12.284,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 244.004,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 64.49,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 206.383,
+          "pure_delta_ms": 180.904
+        },
+        {
+          "wall_ms": 1743.946,
+          "ordered_ms": 12.498,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 240.36,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 64.679,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 217.29,
+          "pure_delta_ms": 203.324
+        },
+        {
+          "wall_ms": 1715.971,
+          "ordered_ms": 13.515,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 239.342,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 63.855,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 196.957,
+          "pure_delta_ms": 195.741
+        },
+        {
+          "wall_ms": 1709.332,
+          "ordered_ms": 11.38,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 240.096,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 66.627,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 200.057,
+          "pure_delta_ms": 190.347
+        },
+        {
+          "wall_ms": 1724.395,
+          "ordered_ms": 11.367,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 237.962,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 67.943,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 170.611,
+          "pure_delta_ms": 183.365
+        },
+        {
+          "wall_ms": 1723.477,
+          "ordered_ms": 11.222,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 240.318,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 67.843,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 179.321,
+          "pure_delta_ms": 191.605
+        },
+        {
+          "wall_ms": 1782.57,
+          "ordered_ms": 12.157,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 241.445,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 67.97,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 246.488,
+          "pure_delta_ms": 204.26
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.157,
+        "worker_ms": 240.318,
+        "ready_before_demand_ms": 66.627,
+        "wall_delta_ms": 200.057,
+        "pure_delta_ms": 191.605
+      }
+    },
+    "install-explain-prefix-private-huge-cli-defer": {
+      "runs": [
+        {
+          "wall_ms": 1546.455,
+          "ordered_ms": 13.247,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 253.522,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -126.388,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 193.037,
+          "wall_delta_ms": -0.236,
+          "pure_delta_ms": 3.847
+        },
+        {
+          "wall_ms": 1548.158,
+          "ordered_ms": 13.415,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 250.034,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -126.582,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 189.747,
+          "wall_delta_ms": 21.502,
+          "pure_delta_ms": 13.812
+        },
+        {
+          "wall_ms": 1560.498,
+          "ordered_ms": 13.347,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.018,
+          "worker_ms": 247.382,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -121.692,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 183.86,
+          "wall_delta_ms": 41.484,
+          "pure_delta_ms": 16.964
+        },
+        {
+          "wall_ms": 1545.403,
+          "ordered_ms": 12.866,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.018,
+          "worker_ms": 239.854,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -122.731,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 183.117,
+          "wall_delta_ms": 36.128,
+          "pure_delta_ms": 7.994
+        },
+        {
+          "wall_ms": 1556.963,
+          "ordered_ms": 13.703,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 254.003,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -136.696,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 195.129,
+          "wall_delta_ms": 3.179,
+          "pure_delta_ms": -1.047
+        },
+        {
+          "wall_ms": 1605.166,
+          "ordered_ms": 13.17,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.018,
+          "worker_ms": 249.725,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -119.71,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 181.003,
+          "wall_delta_ms": 61.01,
+          "pure_delta_ms": 13.817
+        },
+        {
+          "wall_ms": 1577.929,
+          "ordered_ms": 12.865,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 248.058,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -123.351,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 186.348,
+          "wall_delta_ms": 41.848,
+          "pure_delta_ms": 16.819
+        }
+      ],
+      "medians": {
+        "ordered_ms": 13.247,
+        "worker_ms": 249.725,
+        "ready_before_demand_ms": -123.351,
+        "wall_delta_ms": 36.128,
+        "pure_delta_ms": 13.812
+      }
+    }
+  },
+  "late-cli-reject": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1637.67,
+          "ordered_ms": 12.136,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "unavailable": [
+            "type"
+          ],
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.016
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.136
+      }
+    }
+  },
+  "late-cli-seed": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1719.668,
+          "ordered_ms": 11.359,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.359
+      }
+    }
+  },
+  "late-cli-sparse": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1593.386,
+          "ordered_ms": 12.268,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "hole": [
+            4,
+            14040
+          ],
+          "observer_exit": [
+            96,
+            0
+          ]
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.268
+      }
+    }
+  },
+  "late-cli-timing": {
+    "install-explain-prefix-private-huge": {
+      "runs": [
+        {
+          "wall_ms": 1594.926,
+          "ordered_ms": 12.399,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1563.31,
+          "ordered_ms": 12.96,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1535.319,
+          "ordered_ms": 11.236,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1559.925,
+          "ordered_ms": 11.931,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1549.025,
+          "ordered_ms": 11.233,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1556.228,
+          "ordered_ms": 11.656,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1538.145,
+          "ordered_ms": 12.653,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.931
+      }
+    },
+    "install-explain-prefix-private-huge-cli-early": {
+      "runs": [
+        {
+          "wall_ms": 1633.769,
+          "ordered_ms": 15.2,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 251.019,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 61.513,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 38.843,
+          "pure_delta_ms": 106.943
+        },
+        {
+          "wall_ms": 1633.321,
+          "ordered_ms": 11.209,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 254.606,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 63.586,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 70.011,
+          "pure_delta_ms": 119.799
+        },
+        {
+          "wall_ms": 1659.948,
+          "ordered_ms": 11.143,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 261.731,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 64.168,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 124.629,
+          "pure_delta_ms": 122.499
+        },
+        {
+          "wall_ms": 1661.45,
+          "ordered_ms": 11.702,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 252.493,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 62.897,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 101.525,
+          "pure_delta_ms": 116.66
+        },
+        {
+          "wall_ms": 1672.344,
+          "ordered_ms": 12.003,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 252.164,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 62.391,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 123.319,
+          "pure_delta_ms": 122.796
+        },
+        {
+          "wall_ms": 1712.345,
+          "ordered_ms": 13.116,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 254.314,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 66.162,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 156.118,
+          "pure_delta_ms": 113.199
+        },
+        {
+          "wall_ms": 1680.09,
+          "ordered_ms": 12.352,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 53090,
+          "observer_exit": [
+            0,
+            0
+          ],
+          "worker_ms": 251.687,
+          "worker_growth": [
+            2377,
+            6293,
+            494824,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 62.673,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 141.945,
+          "pure_delta_ms": 119.605
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.003,
+        "worker_ms": 252.493,
+        "ready_before_demand_ms": 62.897,
+        "wall_delta_ms": 123.319,
+        "pure_delta_ms": 119.605
+      }
+    },
+    "install-explain-prefix-private-huge-cli-after": {
+      "runs": [
+        {
+          "wall_ms": 1716.073,
+          "ordered_ms": 11.209,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 242.074,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 66.946,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 121.147,
+          "pure_delta_ms": 182.246
+        },
+        {
+          "wall_ms": 1743.395,
+          "ordered_ms": 12.596,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 237.282,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 65.144,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 180.085,
+          "pure_delta_ms": 191.169
+        },
+        {
+          "wall_ms": 1850.449,
+          "ordered_ms": 11.992,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 251.872,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 70.854,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 315.13,
+          "pure_delta_ms": 204.981
+        },
+        {
+          "wall_ms": 1741.832,
+          "ordered_ms": 11.466,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 243.555,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 67.924,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 181.907,
+          "pure_delta_ms": 194.339
+        },
+        {
+          "wall_ms": 1760.695,
+          "ordered_ms": 12.634,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 246.179,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 62.024,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 211.67,
+          "pure_delta_ms": 198.984
+        },
+        {
+          "wall_ms": 1760.749,
+          "ordered_ms": 11.196,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 239.009,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 65.648,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 204.522,
+          "pure_delta_ms": 184.443
+        },
+        {
+          "wall_ms": 1748.151,
+          "ordered_ms": 11.121,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 63509,
+          "worker_ms": 243.775,
+          "worker_growth": [
+            2291,
+            5290,
+            454055,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": 65.358,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "wall_delta_ms": 210.006,
+          "pure_delta_ms": 192.432
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.466,
+        "worker_ms": 243.555,
+        "ready_before_demand_ms": 65.648,
+        "wall_delta_ms": 204.522,
+        "pure_delta_ms": 192.432
+      }
+    }
+  }
+}
