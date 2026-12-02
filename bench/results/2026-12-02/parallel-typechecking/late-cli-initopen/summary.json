@@ -1,0 +1,2014 @@
+{
+  "output_matrix": [
+    {
+      "jobs": 1,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "receipt": {
+        "send": {
+          "load": [
+            0,
+            1234267,
+            149,
+            58
+          ],
+          "validate": [
+            0,
+            999478,
+            10,
+            0
+          ],
+          "schema": [
+            0,
+            1235947,
+            0,
+            0
+          ]
+        },
+        "apply": {
+          "validate": [
+            0,
+            999478
+          ],
+          "schema": [
+            0,
+            1381042
+          ],
+          "load": [
+            0,
+            1381167
+          ]
+        },
+        "compile": [
+          0
+        ]
+      },
+      "ordered_keys": 83,
+      "worker_keys": 90,
+      "extra_keys": [
+        {
+          "ordered_offset": 30,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "a05b4afc194e9a74"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "f0011c14fa6fa63b"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "7b2d9ae6acb171dc"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 37,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "42f697b94489e063"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 51,
+          "worker_keys": [
+            [
+              3,
+              683263,
+              1,
+              "4bb1d404a079cdd0"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 70,
+          "worker_keys": [
+            [
+              3,
+              1522617,
+              1,
+              "6d779ea1a9760794"
+            ],
+            [
+              3,
+              1714556,
+              1,
+              "4b2d4f85d2b90654"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "jobs": 1,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "receipt": {
+        "send": {
+          "load": [
+            0,
+            1234267,
+            149,
+            58
+          ],
+          "validate": [
+            0,
+            999478,
+            10,
+            0
+          ],
+          "schema": [
+            0,
+            1235947,
+            0,
+            0
+          ]
+        },
+        "apply": {
+          "validate": [
+            0,
+            999478
+          ],
+          "schema": [
+            0,
+            1381042
+          ],
+          "load": [
+            0,
+            1381167
+          ]
+        },
+        "compile": [
+          0
+        ]
+      },
+      "ordered_keys": 83,
+      "worker_keys": 90,
+      "extra_keys": [
+        {
+          "ordered_offset": 30,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "a05b4afc194e9a74"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "f0011c14fa6fa63b"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "7b2d9ae6acb171dc"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 37,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "42f697b94489e063"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 51,
+          "worker_keys": [
+            [
+              3,
+              683263,
+              1,
+              "4bb1d404a079cdd0"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 70,
+          "worker_keys": [
+            [
+              3,
+              1522617,
+              1,
+              "6d779ea1a9760794"
+            ],
+            [
+              3,
+              1714556,
+              1,
+              "4b2d4f85d2b90654"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "receipt": {
+        "send": {
+          "load": [
+            0,
+            1234267,
+            149,
+            58
+          ],
+          "validate": [
+            0,
+            999478,
+            10,
+            0
+          ],
+          "schema": [
+            0,
+            1235947,
+            0,
+            0
+          ]
+        },
+        "apply": {
+          "validate": [
+            0,
+            999478
+          ],
+          "schema": [
+            0,
+            1381042
+          ],
+          "load": [
+            0,
+            1381167
+          ]
+        },
+        "compile": [
+          0
+        ]
+      },
+      "ordered_keys": 83,
+      "worker_keys": 90,
+      "extra_keys": [
+        {
+          "ordered_offset": 30,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "a05b4afc194e9a74"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "f0011c14fa6fa63b"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "7b2d9ae6acb171dc"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 37,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "42f697b94489e063"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 51,
+          "worker_keys": [
+            [
+              3,
+              683263,
+              1,
+              "4bb1d404a079cdd0"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 70,
+          "worker_keys": [
+            [
+              3,
+              1522617,
+              1,
+              "6d779ea1a9760794"
+            ],
+            [
+              3,
+              1714556,
+              1,
+              "4b2d4f85d2b90654"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "jobs": 4,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "receipt": {
+        "send": {
+          "load": [
+            0,
+            1234267,
+            149,
+            58
+          ],
+          "validate": [
+            0,
+            999478,
+            10,
+            0
+          ],
+          "schema": [
+            0,
+            1235947,
+            0,
+            0
+          ]
+        },
+        "apply": {
+          "validate": [
+            0,
+            999478
+          ],
+          "schema": [
+            0,
+            1381042
+          ],
+          "load": [
+            0,
+            1381167
+          ]
+        },
+        "compile": [
+          0
+        ]
+      },
+      "ordered_keys": 83,
+      "worker_keys": 90,
+      "extra_keys": [
+        {
+          "ordered_offset": 30,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "a05b4afc194e9a74"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "f0011c14fa6fa63b"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "7b2d9ae6acb171dc"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 37,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "42f697b94489e063"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 51,
+          "worker_keys": [
+            [
+              3,
+              683263,
+              1,
+              "4bb1d404a079cdd0"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 70,
+          "worker_keys": [
+            [
+              3,
+              1522617,
+              1,
+              "6d779ea1a9760794"
+            ],
+            [
+              3,
+              1714556,
+              1,
+              "4b2d4f85d2b90654"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "jobs": 8,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "receipt": {
+        "send": {
+          "load": [
+            0,
+            1234267,
+            149,
+            58
+          ],
+          "validate": [
+            0,
+            999478,
+            10,
+            0
+          ],
+          "schema": [
+            0,
+            1235947,
+            0,
+            0
+          ]
+        },
+        "apply": {
+          "validate": [
+            0,
+            999478
+          ],
+          "schema": [
+            0,
+            1381042
+          ],
+          "load": [
+            0,
+            1381167
+          ]
+        },
+        "compile": [
+          0
+        ]
+      },
+      "ordered_keys": 83,
+      "worker_keys": 90,
+      "extra_keys": [
+        {
+          "ordered_offset": 30,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "a05b4afc194e9a74"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "f0011c14fa6fa63b"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "7b2d9ae6acb171dc"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 37,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "42f697b94489e063"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 51,
+          "worker_keys": [
+            [
+              3,
+              683263,
+              1,
+              "4bb1d404a079cdd0"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 70,
+          "worker_keys": [
+            [
+              3,
+              1522617,
+              1,
+              "6d779ea1a9760794"
+            ],
+            [
+              3,
+              1714556,
+              1,
+              "4b2d4f85d2b90654"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "jobs": 8,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "receipt": {
+        "send": {
+          "load": [
+            0,
+            1234267,
+            149,
+            58
+          ],
+          "validate": [
+            0,
+            999478,
+            10,
+            0
+          ],
+          "schema": [
+            0,
+            1235947,
+            0,
+            0
+          ]
+        },
+        "apply": {
+          "validate": [
+            0,
+            999478
+          ],
+          "schema": [
+            0,
+            1381042
+          ],
+          "load": [
+            0,
+            1381167
+          ]
+        },
+        "compile": [
+          0
+        ]
+      },
+      "ordered_keys": 83,
+      "worker_keys": 90,
+      "extra_keys": [
+        {
+          "ordered_offset": 30,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "a05b4afc194e9a74"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "f0011c14fa6fa63b"
+            ],
+            [
+              3,
+              683763,
+              1,
+              "7b2d9ae6acb171dc"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 37,
+          "worker_keys": [
+            [
+              3,
+              683763,
+              1,
+              "42f697b94489e063"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 51,
+          "worker_keys": [
+            [
+              3,
+              683263,
+              1,
+              "4bb1d404a079cdd0"
+            ]
+          ]
+        },
+        {
+          "ordered_offset": 70,
+          "worker_keys": [
+            [
+              3,
+              1522617,
+              1,
+              "6d779ea1a9760794"
+            ],
+            [
+              3,
+              1714556,
+              1,
+              "4b2d4f85d2b90654"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "medians": {
+      "four": {
+        "wall_ms": 1536.347,
+        "pure_ms": 259.469,
+        "ordered_ms": 11.821
+      },
+      "receipt": {
+        "wall_ms": 1528.594,
+        "pure_ms": 261.809,
+        "ordered_ms": 11.822,
+        "worker_ms": 52.429,
+        "lead_ms": -25.407,
+        "keys": 415,
+        "frames": 970,
+        "nodes": 122174,
+        "finished_before_demand": 0,
+        "paired_against_four": {
+          "wall_ms": -3.884999999999991,
+          "pure_ms": 0.8650000000000091,
+          "ordered_ms": -0.09700000000000131
+        }
+      },
+      "initopen": {
+        "wall_ms": 1536.911,
+        "pure_ms": 262.373,
+        "ordered_ms": 11.846,
+        "worker_ms": 19.158,
+        "lead_ms": 3.956,
+        "keys": 90,
+        "frames": 340,
+        "nodes": 30221,
+        "finished_before_demand": 8,
+        "paired_against_four": {
+          "wall_ms": 3.5109999999999673,
+          "pure_ms": 3.103999999999985,
+          "ordered_ms": 0.8620000000000001
+        },
+        "paired_against_receipt": {
+          "wall_ms": -1.2590000000000146,
+          "pure_ms": 2.709000000000003,
+          "ordered_ms": 0.5300000000000011,
+          "worker_ms": -31.802999999999997,
+          "lead_ms": 29.363,
+          "keys": -325,
+          "frames": -630,
+          "nodes": -91953
+        }
+      }
+    },
+    "catalog_complete_rounds": [
+      9,
+      9
+    ],
+    "rounds": {
+      "0": {
+        "four": {
+          "wall_ms": 1549.894,
+          "pure_ms": 277.364,
+          "ordered_ms": 12.231
+        },
+        "receipt": {
+          "wall_ms": 1513.769,
+          "pure_ms": 260.951,
+          "ordered_ms": 12.002,
+          "worker_ms": 53.3,
+          "lead_ms": -25.892,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        },
+        "initopen": {
+          "wall_ms": 1512.51,
+          "pure_ms": 258.968,
+          "ordered_ms": 13.499,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1339418
+              ],
+              "load": [
+                0,
+                1339543
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 20.761,
+          "lead_ms": -1.11,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        }
+      },
+      "1": {
+        "receipt": {
+          "wall_ms": 1551.233,
+          "pure_ms": 261.809,
+          "ordered_ms": 12.103,
+          "worker_ms": 53.651,
+          "lead_ms": -34.165,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        },
+        "initopen": {
+          "wall_ms": 1519.772,
+          "pure_ms": 252.725,
+          "ordered_ms": 11.182,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1330993
+              ],
+              "load": [
+                0,
+                1331118
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 21.794,
+          "lead_ms": 0.905,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        },
+        "four": {
+          "wall_ms": 1565.779,
+          "pure_ms": 262.06,
+          "ordered_ms": 12.142
+        }
+      },
+      "2": {
+        "initopen": {
+          "wall_ms": 1566.197,
+          "pure_ms": 262.835,
+          "ordered_ms": 10.991,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1332062
+              ],
+              "load": [
+                0,
+                1332187
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 21.214,
+          "lead_ms": 4.148,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        },
+        "four": {
+          "wall_ms": 1551.692,
+          "pure_ms": 259.731,
+          "ordered_ms": 12.91
+        },
+        "receipt": {
+          "wall_ms": 1576.65,
+          "pure_ms": 259.548,
+          "ordered_ms": 11.493,
+          "worker_ms": 52.429,
+          "lead_ms": -31.219,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        }
+      },
+      "3": {
+        "four": {
+          "wall_ms": 1521.641,
+          "pure_ms": 259.066,
+          "ordered_ms": 11.821
+        },
+        "receipt": {
+          "wall_ms": 1520.742,
+          "pure_ms": 259.752,
+          "ordered_ms": 11.601,
+          "worker_ms": 49.312,
+          "lead_ms": -26.172,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        },
+        "initopen": {
+          "wall_ms": 1545.631,
+          "pure_ms": 263.648,
+          "ordered_ms": 12.993,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1330569
+              ],
+              "load": [
+                0,
+                1330694
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 19.517,
+          "lead_ms": 6.212,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        }
+      },
+      "4": {
+        "receipt": {
+          "wall_ms": 1654.146,
+          "pure_ms": 263.484,
+          "ordered_ms": 12.648,
+          "worker_ms": 53.561,
+          "lead_ms": -23.546,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        },
+        "initopen": {
+          "wall_ms": 1585.288,
+          "pure_ms": 270.465,
+          "ordered_ms": 11.846,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1330993
+              ],
+              "load": [
+                0,
+                1331118
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 19.081,
+          "lead_ms": 2.383,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        },
+        "four": {
+          "wall_ms": 1535.039,
+          "pure_ms": 259.469,
+          "ordered_ms": 10.984
+        }
+      },
+      "5": {
+        "initopen": {
+          "wall_ms": 1536.911,
+          "pure_ms": 260.908,
+          "ordered_ms": 13.587,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1330993
+              ],
+              "load": [
+                0,
+                1331118
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 19.158,
+          "lead_ms": 5.327,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        },
+        "four": {
+          "wall_ms": 1538.938,
+          "pure_ms": 257.845,
+          "ordered_ms": 11.742
+        },
+        "receipt": {
+          "wall_ms": 1528.594,
+          "pure_ms": 264.869,
+          "ordered_ms": 11.588,
+          "worker_ms": 52.784,
+          "lead_ms": -21.466,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        }
+      },
+      "6": {
+        "four": {
+          "wall_ms": 1525.809,
+          "pure_ms": 258.799,
+          "ordered_ms": 11.316
+        },
+        "receipt": {
+          "wall_ms": 1521.924,
+          "pure_ms": 259.664,
+          "ordered_ms": 11.219,
+          "worker_ms": 48.246,
+          "lead_ms": -23.173,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        },
+        "initopen": {
+          "wall_ms": 1540.955,
+          "pure_ms": 262.373,
+          "ordered_ms": 11.749,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1339850
+              ],
+              "load": [
+                0,
+                1339975
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 18.983,
+          "lead_ms": 2.308,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        }
+      },
+      "7": {
+        "receipt": {
+          "wall_ms": 1508.174,
+          "pure_ms": 262.695,
+          "ordered_ms": 11.822,
+          "worker_ms": 50.005,
+          "lead_ms": -23.069,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        },
+        "initopen": {
+          "wall_ms": 1530.704,
+          "pure_ms": 265.612,
+          "ordered_ms": 11.572,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1332062
+              ],
+              "load": [
+                0,
+                1332187
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 19.003,
+          "lead_ms": 10.013,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        },
+        "four": {
+          "wall_ms": 1536.347,
+          "pure_ms": 258.377,
+          "ordered_ms": 11.8
+        }
+      },
+      "8": {
+        "initopen": {
+          "wall_ms": 1513.319,
+          "pure_ms": 260.745,
+          "ordered_ms": 13.941,
+          "catalog": {
+            "send": {
+              "load": [
+                0,
+                1234267,
+                149,
+                58
+              ],
+              "validate": [
+                0,
+                999478,
+                10,
+                0
+              ],
+              "schema": [
+                0,
+                1235947,
+                0,
+                0
+              ]
+            },
+            "apply": {
+              "validate": [
+                0,
+                999478
+              ],
+              "schema": [
+                0,
+                1330569
+              ],
+              "load": [
+                0,
+                1330694
+              ]
+            },
+            "compile": [
+              0
+            ]
+          },
+          "worker_ms": 18.661,
+          "lead_ms": 3.956,
+          "keys": 90,
+          "frames": 340,
+          "nodes": 30221
+        },
+        "four": {
+          "wall_ms": 1509.808,
+          "pure_ms": 262.759,
+          "ordered_ms": 12.662
+        },
+        "receipt": {
+          "wall_ms": 1537.612,
+          "pure_ms": 268.286,
+          "ordered_ms": 12.751,
+          "worker_ms": 50.464,
+          "lead_ms": -25.407,
+          "keys": 415,
+          "frames": 970,
+          "nodes": 122174
+        }
+      }
+    }
+  },
+  "census": {
+    "0": {
+      "name": "P_text",
+      "policy": 1,
+      "width": 1,
+      "W": {
+        "before": 7540538,
+        "after": 7540576,
+        "growth": 38,
+        "changed": 0
+      },
+      "P": {
+        "before": 7554347,
+        "after": 7554385,
+        "growth": 38,
+        "changed": 0
+      }
+    },
+    "1": {
+      "name": "P_messages",
+      "policy": 0,
+      "width": 1,
+      "W": {
+        "before": 0,
+        "after": 216,
+        "growth": 216,
+        "changed": -1
+      },
+      "P": {
+        "before": 0,
+        "after": 216,
+        "growth": 216,
+        "changed": -1
+      }
+    },
+    "3": {
+      "name": "P_tokens",
+      "policy": 1,
+      "width": 32,
+      "W": {
+        "before": 1766149,
+        "after": 1766248,
+        "growth": 99,
+        "changed": 0
+      },
+      "P": {
+        "before": 1767789,
+        "after": 1767888,
+        "growth": 99,
+        "changed": 0
+      }
+    },
+    "4": {
+      "name": "P_nodes",
+      "policy": 1,
+      "width": 64,
+      "W": {
+        "before": 1356141,
+        "after": 1386362,
+        "growth": 30221,
+        "changed": 22784
+      },
+      "P": {
+        "before": 1620360,
+        "after": 1649445,
+        "growth": 29085,
+        "changed": 22050
+      }
+    },
+    "5": {
+      "name": "P_types",
+      "policy": 1,
+      "width": 173,
+      "W": {
+        "before": 31065,
+        "after": 31429,
+        "growth": 364,
+        "changed": 25
+      },
+      "P": {
+        "before": 37821,
+        "after": 38157,
+        "growth": 336,
+        "changed": 23
+      }
+    },
+    "8": {
+      "name": "P_node_extras",
+      "policy": 1,
+      "width": 32,
+      "W": {
+        "before": 27380,
+        "after": 31603,
+        "growth": 4223,
+        "changed": 0
+      },
+      "P": {
+        "before": 55112,
+        "after": 59291,
+        "growth": 4179,
+        "changed": 0
+      }
+    },
+    "10": {
+      "name": "P_symbols",
+      "policy": 1,
+      "width": 112,
+      "W": {
+        "before": 85802,
+        "after": 88206,
+        "growth": 2404,
+        "changed": 0
+      },
+      "P": {
+        "before": 115015,
+        "after": 117371,
+        "growth": 2356,
+        "changed": 0
+      }
+    },
+    "12": {
+      "name": "P_warnings",
+      "policy": 0,
+      "width": 64,
+      "W": {
+        "before": 0,
+        "after": 4,
+        "growth": 4,
+        "changed": -1
+      },
+      "P": {
+        "before": 0,
+        "after": 4,
+        "growth": 4,
+        "changed": -1
+      }
+    },
+    "13": {
+      "name": "P_type_properties",
+      "policy": 2,
+      "width": 1,
+      "W": {
+        "before": 248042,
+        "after": 251026,
+        "growth": 2984,
+        "changed": -1
+      },
+      "P": {
+        "before": 302255,
+        "after": 304611,
+        "growth": 2356,
+        "changed": -1
+      }
+    },
+    "16": {
+      "name": "P_type_links",
+      "policy": 2,
+      "width": 16,
+      "W": {
+        "before": 31064,
+        "after": 31428,
+        "growth": 364,
+        "changed": -1
+      },
+      "P": {
+        "before": 37821,
+        "after": 38156,
+        "growth": 335,
+        "changed": -1
+      }
+    },
+    "17": {
+      "name": "P_type_scan_marks",
+      "policy": 2,
+      "width": 8,
+      "W": {
+        "before": 31064,
+        "after": 31418,
+        "growth": 354,
+        "changed": -1
+      },
+      "P": {
+        "before": 37821,
+        "after": 38155,
+        "growth": 334,
+        "changed": -1
+      }
+    },
+    "30": {
+      "name": "C_scopes",
+      "policy": 1,
+      "width": 94,
+      "W": {
+        "before": 70716,
+        "after": 76029,
+        "growth": 5313,
+        "changed": 211
+      },
+      "P": {
+        "before": 121077,
+        "after": 126203,
+        "growth": 5126,
+        "changed": 204
+      }
+    },
+    "31": {
+      "name": "C_variables",
+      "policy": 1,
+      "width": 84,
+      "W": {
+        "before": 51276,
+        "after": 53293,
+        "growth": 2017,
+        "changed": 4
+      },
+      "P": {
+        "before": 74183,
+        "after": 76169,
+        "growth": 1986,
+        "changed": 4
+      }
+    },
+    "32": {
+      "name": "C_variable_lookup",
+      "policy": 1,
+      "width": 8,
+      "W": {
+        "before": 85802,
+        "after": 88206,
+        "growth": 2404,
+        "changed": 0
+      },
+      "P": {
+        "before": 115015,
+        "after": 117371,
+        "growth": 2356,
+        "changed": 0
+      }
+    },
+    "33": {
+      "name": "C_roots",
+      "policy": 1,
+      "width": 16,
+      "W": {
+        "before": 46398,
+        "after": 50115,
+        "growth": 3717,
+        "changed": 0
+      },
+      "P": {
+        "before": 76498,
+        "after": 80140,
+        "growth": 3642,
+        "changed": 0
+      }
+    },
+    "34": {
+      "name": "C_root_nodes",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 1356092,
+        "after": 1386290,
+        "growth": 30198,
+        "changed": 3754
+      },
+      "P": {
+        "before": 1620248,
+        "after": 1649373,
+        "growth": 29125,
+        "changed": 3615
+      }
+    },
+    "35": {
+      "name": "C_root_symbols",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 85810,
+        "after": 88212,
+        "growth": 2402,
+        "changed": 1
+      },
+      "P": {
+        "before": 115015,
+        "after": 117377,
+        "growth": 2362,
+        "changed": 1
+      }
+    },
+    "36": {
+      "name": "C_effects",
+      "policy": 1,
+      "width": 32,
+      "W": {
+        "before": 89784,
+        "after": 104482,
+        "growth": 14698,
+        "changed": 0
+      },
+      "P": {
+        "before": 123323,
+        "after": 137652,
+        "growth": 14329,
+        "changed": 0
+      }
+    },
+    "37": {
+      "name": "C_effect_lists",
+      "policy": 1,
+      "width": 20,
+      "W": {
+        "before": 1354137,
+        "after": 1386254,
+        "growth": 32117,
+        "changed": 228
+      },
+      "P": {
+        "before": 1612422,
+        "after": 1649337,
+        "growth": 36915,
+        "changed": 218
+      }
+    },
+    "39": {
+      "name": "C_name_table",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 32768,
+        "after": 32768,
+        "growth": 0,
+        "changed": 93
+      },
+      "P": {
+        "before": 32768,
+        "after": 32768,
+        "growth": 0,
+        "changed": 87
+      }
+    },
+    "40": {
+      "name": "C_link_scopes",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 85761,
+        "after": 87851,
+        "growth": 2090,
+        "changed": 0
+      },
+      "P": {
+        "before": 114921,
+        "after": 117021,
+        "growth": 2100,
+        "changed": 0
+      }
+    },
+    "41": {
+      "name": "C_name_hashes",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 85761,
+        "after": 87851,
+        "growth": 2090,
+        "changed": 0
+      },
+      "P": {
+        "before": 114921,
+        "after": 117021,
+        "growth": 2100,
+        "changed": 0
+      }
+    },
+    "42": {
+      "name": "C_linked",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 24361,
+        "after": 24454,
+        "growth": 93,
+        "changed": 0
+      },
+      "P": {
+        "before": 24771,
+        "after": 24858,
+        "growth": 87,
+        "changed": 0
+      }
+    },
+    "19": {
+      "name": "P_enum_fixed_cache",
+      "policy": 2,
+      "width": 1,
+      "P": {
+        "before": 877730,
+        "after": 897393,
+        "growth": 19663,
+        "changed": -1
+      }
+    },
+    "46": {
+      "name": "C_syntax_nodes",
+      "policy": 1,
+      "width": 64,
+      "W": {
+        "before": 87346,
+        "after": 95399,
+        "growth": 8053,
+        "changed": 0
+      },
+      "P": {
+        "before": 177036,
+        "after": 185037,
+        "growth": 8001,
+        "changed": 0
+      }
+    },
+    "47": {
+      "name": "C_syntax_lookup",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 1355651,
+        "after": 1386292,
+        "growth": 30641,
+        "changed": 0
+      },
+      "P": {
+        "before": 1617169,
+        "after": 1649375,
+        "growth": 32206,
+        "changed": 0
+      }
+    },
+    "49": {
+      "name": "C_reparse_body_tok",
+      "policy": 1,
+      "width": 4,
+      "W": {
+        "before": 1056649,
+        "after": 1056649,
+        "growth": 0,
+        "changed": 206
+      },
+      "P": {
+        "before": 1056649,
+        "after": 1056649,
+        "growth": 0,
+        "changed": 199
+      }
+    },
+    "50": {
+      "name": "C_reparse_body_node",
+      "policy": 0,
+      "width": 4,
+      "W": {
+        "before": 0,
+        "after": 951434,
+        "growth": 951434,
+        "changed": -1
+      },
+      "P": {
+        "before": 0,
+        "after": 951434,
+        "growth": 951434,
+        "changed": -1
+      }
+    },
+    "51": {
+      "name": "C_reparse_nodes",
+      "policy": 0,
+      "width": 64,
+      "W": {
+        "before": 0,
+        "after": 395,
+        "growth": 395,
+        "changed": -1
+      },
+      "P": {
+        "before": 0,
+        "after": 395,
+        "growth": 395,
+        "changed": -1
+      }
+    },
+    "55": {
+      "name": "C_node_nonnegative",
+      "policy": 1,
+      "width": 8,
+      "W": {
+        "before": 1356097,
+        "after": 1385432,
+        "growth": 29335,
+        "changed": 1498
+      },
+      "P": {
+        "before": 1620306,
+        "after": 1648515,
+        "growth": 28209,
+        "changed": 1449
+      }
+    },
+    "56": {
+      "name": "C_return_roots",
+      "policy": 1,
+      "width": 40,
+      "W": {
+        "before": 6181,
+        "after": 7119,
+        "growth": 938,
+        "changed": 0
+      },
+      "P": {
+        "before": 10004,
+        "after": 10806,
+        "growth": 802,
+        "changed": 0
+      }
+    },
+    "57": {
+      "name": "C_return_root_lists",
+      "policy": 1,
+      "width": 20,
+      "W": {
+        "before": 1351808,
+        "after": 1381168,
+        "growth": 29360,
+        "changed": 38
+      },
+      "P": {
+        "before": 1607193,
+        "after": 1638938,
+        "growth": 31745,
+        "changed": 30
+      }
+    },
+    "58": {
+      "name": "C_specializations",
+      "policy": 1,
+      "width": 56,
+      "W": {
+        "before": 2157,
+        "after": 2247,
+        "growth": 90,
+        "changed": 31
+      },
+      "P": {
+        "before": 3414,
+        "after": 3497,
+        "growth": 83,
+        "changed": 32
+      }
+    },
+    "59": {
+      "name": "C_specialization_rows",
+      "policy": 1,
+      "width": 16,
+      "W": {
+        "before": 1304937,
+        "after": 1304937,
+        "growth": 0,
+        "changed": 69
+      },
+      "P": {
+        "before": 1486410,
+        "after": 1486410,
+        "growth": 0,
+        "changed": 66
+      }
+    },
+    "61": {
+      "name": "C_bindings",
+      "policy": 1,
+      "width": 25,
+      "W": {
+        "before": 3218,
+        "after": 3324,
+        "growth": 106,
+        "changed": 0
+      },
+      "P": {
+        "before": 4939,
+        "after": 5038,
+        "growth": 99,
+        "changed": 0
+      }
+    },
+    "64": {
+      "name": "C_need_frames",
+      "policy": 1,
+      "width": 16,
+      "W": {
+        "before": 4336,
+        "after": 4676,
+        "growth": 340,
+        "changed": 0
+      },
+      "P": {
+        "before": 7511,
+        "after": 7832,
+        "growth": 321,
+        "changed": 0
+      }
+    },
+    "65": {
+      "name": "C_need_edges",
+      "policy": 1,
+      "width": 24,
+      "W": {
+        "before": 21942,
+        "after": 24713,
+        "growth": 2771,
+        "changed": 0
+      },
+      "P": {
+        "before": 57871,
+        "after": 60643,
+        "growth": 2772,
+        "changed": 0
+      }
+    },
+    "70": {
+      "name": "C_integer_work",
+      "policy": 3,
+      "width": 16,
+      "W": {
+        "before": 395568,
+        "after": 419725,
+        "growth": 24157,
+        "changed": -1
+      },
+      "P": {
+        "before": 231987,
+        "after": 255526,
+        "growth": 23539,
+        "changed": -1
+      }
+    },
+    "71": {
+      "name": "C_binding_work",
+      "policy": 3,
+      "width": 25,
+      "W": {
+        "before": 19802,
+        "after": 20451,
+        "growth": 649,
+        "changed": -1
+      },
+      "P": {
+        "before": 54863,
+        "after": 55509,
+        "growth": 646,
+        "changed": -1
+      }
+    },
+    "75": {
+      "name": "C_narrowed_variables",
+      "policy": 1,
+      "width": 8,
+      "W": {
+        "before": 9,
+        "after": 9,
+        "growth": 0,
+        "changed": 3
+      },
+      "P": {
+        "before": 9,
+        "after": 9,
+        "growth": 0,
+        "changed": 3
+      }
+    },
+    "81": {
+      "name": "C_interval_work",
+      "policy": 3,
+      "width": 41,
+      "W": {
+        "before": 750,
+        "after": 762,
+        "growth": 12,
+        "changed": -1
+      },
+      "P": {
+        "before": 716,
+        "after": 728,
+        "growth": 12,
+        "changed": -1
+      }
+    }
+  }
+}
