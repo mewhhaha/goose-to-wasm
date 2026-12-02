@@ -150,6 +150,7 @@ Reducing the remaining launch and adoption costs requires
 changing how the worker publishes typed state and how the
 coordinator installs it. The gain from that change remains an
 estimate.
+[Early matching and follow-up measurements](../dispatch-join-ahead/README.md).
 
 ## Reproduce
 

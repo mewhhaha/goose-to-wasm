@@ -1,0 +1,3912 @@
+{
+  "cold": {
+    "install-explain": {
+      "explain_reused": 13,
+      "lower_reused": 13,
+      "medians": {
+        "compile_join_ms": 18.066,
+        "open_join_ms": 20.045,
+        "packet_delay_ms": -10.684,
+        "packet_size": 6896204,
+        "prepare_domain_maps_ms": 1.209,
+        "prepare_join_ms": 12.886,
+        "prepare_matching_ms": 0.73,
+        "restore_ms": 1.631,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1539.659
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 13,
+      "vs_install-explain-prefix": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.502,
+            0.495
+          ],
+          "median_ms": -0.081,
+          "pairs": 13,
+          "wins": 8
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            6.713,
+            7.917
+          ],
+          "median_ms": 7.15,
+          "pairs": 13,
+          "wins": 0
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -9.819,
+            -4.162
+          ],
+          "median_ms": -7.941,
+          "pairs": 13,
+          "wins": 12
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.002,
+            0.089
+          ],
+          "median_ms": 0.016,
+          "pairs": 13,
+          "wins": 5
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -0.427,
+            1.381
+          ],
+          "median_ms": 0.227,
+          "pairs": 13,
+          "wins": 5
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.025,
+            0.121
+          ],
+          "median_ms": 0.029,
+          "pairs": 13,
+          "wins": 4
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.084,
+            0.623
+          ],
+          "median_ms": -0.02,
+          "pairs": 13,
+          "wins": 8
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -25.727,
+            33.514
+          ],
+          "median_ms": 24.418,
+          "pairs": 13,
+          "wins": 6
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            20.193,
+            64.282
+          ],
+          "median_ms": 28.542,
+          "pairs": 13,
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-both": {
+      "explain_reused": 13,
+      "lower_reused": 13,
+      "medians": {
+        "compile_join_ms": 17.921,
+        "open_join_ms": 12.379,
+        "packet_delay_ms": -5.904,
+        "packet_size": 6777443,
+        "prepare_domain_maps_ms": 0.793,
+        "prepare_join_ms": 11.598,
+        "prepare_matching_ms": 0.251,
+        "restore_ms": 1.684,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1554.755
+      },
+      "plan_ms": {
+        "lead": 2.023,
+        "wait": 0.0,
+        "work": 0.739
+      },
+      "plans": 13,
+      "rounds": 13,
+      "vs_install-explain": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.85,
+            0.309
+          ],
+          "median_ms": 0.022,
+          "pairs": 13,
+          "wins": 6
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -7.864,
+            -7.32
+          ],
+          "median_ms": -7.537,
+          "pairs": 13,
+          "wins": 13
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            3.112,
+            8.252
+          ],
+          "median_ms": 4.552,
+          "pairs": 13,
+          "wins": 2
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.489,
+            -0.341
+          ],
+          "median_ms": -0.414,
+          "pairs": 13,
+          "wins": 13
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -2.785,
+            -0.524
+          ],
+          "median_ms": -1.111,
+          "pairs": 13,
+          "wins": 12
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.514,
+            -0.471
+          ],
+          "median_ms": -0.483,
+          "pairs": 13,
+          "wins": 13
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.288,
+            0.158
+          ],
+          "median_ms": -0.024,
+          "pairs": 13,
+          "wins": 7
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -19.593,
+            29.852
+          ],
+          "median_ms": 13.537,
+          "pairs": 13,
+          "wins": 5
+        }
+      },
+      "vs_install-explain-prefix": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.931,
+            0.305
+          ],
+          "median_ms": 0.164,
+          "pairs": 13,
+          "wins": 6
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -1.051,
+            0.101
+          ],
+          "median_ms": -0.387,
+          "pairs": 13,
+          "wins": 9
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -4.1,
+            2.43
+          ],
+          "median_ms": 0.311,
+          "pairs": 13,
+          "wins": 5
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.425,
+            -0.351
+          ],
+          "median_ms": -0.4,
+          "pairs": 13,
+          "wins": 13
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -2.198,
+            -0.94
+          ],
+          "median_ms": -1.359,
+          "pairs": 13,
+          "wins": 12
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.473,
+            -0.452
+          ],
+          "median_ms": -0.454,
+          "pairs": 13,
+          "wins": 13
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.565,
+            0.201
+          ],
+          "median_ms": 0.0,
+          "pairs": 13,
+          "wins": 6
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -5.279,
+            34.972
+          ],
+          "median_ms": 5.139,
+          "pairs": 13,
+          "wins": 5
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            40.349,
+            54.034
+          ],
+          "median_ms": 46.452,
+          "pairs": 13,
+          "wins": 0
+        }
+      }
+    },
+    "install-explain-plan": {
+      "explain_reused": 13,
+      "lower_reused": 12,
+      "medians": {
+        "compile_join_ms": 17.739,
+        "open_join_ms": 20.23,
+        "packet_delay_ms": -13.452,
+        "packet_size": 6896204,
+        "prepare_domain_maps_ms": 0.796,
+        "prepare_join_ms": 11.606,
+        "prepare_matching_ms": 0.244,
+        "restore_ms": 1.594,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1542.179
+      },
+      "plan_ms": {
+        "lead": 1.871,
+        "wait": 0.0,
+        "work": 0.733
+      },
+      "plans": 12,
+      "rounds": 13,
+      "vs_install-explain": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.717,
+            0.201
+          ],
+          "median_ms": -0.251,
+          "pairs": 13,
+          "wins": 9
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -0.27,
+            0.411
+          ],
+          "median_ms": 0.358,
+          "pairs": 13,
+          "wins": 4
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -4.133,
+            5.818
+          ],
+          "median_ms": -2.317,
+          "pairs": 13,
+          "wins": 7
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.477,
+            -0.363
+          ],
+          "median_ms": -0.416,
+          "pairs": 13,
+          "wins": 12
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -2.635,
+            -1.033
+          ],
+          "median_ms": -1.324,
+          "pairs": 13,
+          "wins": 11
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.499,
+            -0.464
+          ],
+          "median_ms": -0.485,
+          "pairs": 13,
+          "wins": 13
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.422,
+            0.026
+          ],
+          "median_ms": -0.009,
+          "pairs": 13,
+          "wins": 7
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -11.969,
+            11.997
+          ],
+          "median_ms": -7.091,
+          "pairs": 13,
+          "wins": 7
+        }
+      },
+      "vs_install-explain-prefix": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.622,
+            0.183
+          ],
+          "median_ms": -0.257,
+          "pairs": 13,
+          "wins": 8
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            6.543,
+            7.477
+          ],
+          "median_ms": 6.858,
+          "pairs": 13,
+          "wins": 0
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -11.11,
+            -1.074
+          ],
+          "median_ms": -5.794,
+          "pairs": 13,
+          "wins": 10
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.415,
+            -0.345
+          ],
+          "median_ms": -0.378,
+          "pairs": 13,
+          "wins": 12
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -2.528,
+            -0.786
+          ],
+          "median_ms": -1.686,
+          "pairs": 13,
+          "wins": 11
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.489,
+            -0.435
+          ],
+          "median_ms": -0.459,
+          "pairs": 13,
+          "wins": 12
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.562,
+            0.082
+          ],
+          "median_ms": -0.067,
+          "pairs": 13,
+          "wins": 8
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -39.175,
+            26.422
+          ],
+          "median_ms": 3.478,
+          "pairs": 13,
+          "wins": 6
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            21.27,
+            43.569
+          ],
+          "median_ms": 36.379,
+          "pairs": 13,
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-prefix": {
+      "explain_reused": 13,
+      "lower_reused": 13,
+      "medians": {
+        "compile_join_ms": 18.083,
+        "open_join_ms": 12.699,
+        "packet_delay_ms": -6.598,
+        "packet_size": 6777443,
+        "prepare_domain_maps_ms": 1.172,
+        "prepare_join_ms": 13.265,
+        "prepare_matching_ms": 0.7,
+        "restore_ms": 1.596,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1536.11
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 13,
+      "vs_install-explain": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.495,
+            0.502
+          ],
+          "median_ms": 0.081,
+          "pairs": 13,
+          "wins": 5
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -7.917,
+            -6.713
+          ],
+          "median_ms": -7.15,
+          "pairs": 13,
+          "wins": 13
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            4.162,
+            9.819
+          ],
+          "median_ms": 7.941,
+          "pairs": 13,
+          "wins": 1
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.089,
+            0.002
+          ],
+          "median_ms": -0.016,
+          "pairs": 13,
+          "wins": 8
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -1.381,
+            0.427
+          ],
+          "median_ms": -0.227,
+          "pairs": 13,
+          "wins": 8
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.121,
+            0.025
+          ],
+          "median_ms": -0.029,
+          "pairs": 13,
+          "wins": 9
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.623,
+            0.084
+          ],
+          "median_ms": 0.02,
+          "pairs": 13,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -33.514,
+            25.727
+          ],
+          "median_ms": -24.418,
+          "pairs": 13,
+          "wins": 7
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            11.48,
+            52.106
+          ],
+          "median_ms": 35.988,
+          "pairs": 13,
+          "wins": 2
+        }
+      }
+    },
+    "ordinary": {
+      "explain_reused": 0,
+      "lower_reused": 0,
+      "medians": {
+        "wall_ms": 1511.919
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 13,
+      "vs_install-explain": {
+        "wall_ms": {
+          "interval_ms": [
+            -64.282,
+            -20.193
+          ],
+          "median_ms": -28.542,
+          "pairs": 13,
+          "wins": 11
+        }
+      },
+      "vs_install-explain-prefix": {
+        "wall_ms": {
+          "interval_ms": [
+            -52.106,
+            -11.48
+          ],
+          "median_ms": -35.988,
+          "pairs": 13,
+          "wins": 11
+        }
+      }
+    }
+  },
+  "ordered": {
+    "arm": "install",
+    "audits": [
+      [
+        33,
+        2
+      ]
+    ],
+    "checkpoints": [
+      [
+        0,
+        1028193,
+        1
+      ],
+      [
+        1,
+        1037136,
+        1
+      ]
+    ],
+    "compile_audit": null,
+    "compile_installed": true,
+    "cpu_pressure_us": 2856,
+    "frozen": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "jobs": 8,
+    "kind": "wasm",
+    "output": null,
+    "packets": [
+      [
+        13080414,
+        63,
+        28,
+        247270,
+        9314080,
+        862076,
+        64106474,
+        12230534,
+        -39361027
+      ],
+      [
+        6564263,
+        5303,
+        1339,
+        67116,
+        3542720,
+        1420873,
+        52550406,
+        6669134,
+        -8002547
+      ],
+      [
+        8392660,
+        5142,
+        1301,
+        80356,
+        1865559,
+        1551732,
+        73912021,
+        5397451,
+        -3583941
+      ],
+      [
+        6777443,
+        4327,
+        1095,
+        55617,
+        2692515,
+        1359433,
+        82403035,
+        5865989,
+        -9225080
+      ]
+    ],
+    "returncode": -6,
+    "round": -1,
+    "shared": [
+      [
+        4647082,
+        10272
+      ],
+      [
+        11519848,
+        11638
+      ],
+      [
+        11702572,
+        12406
+      ],
+      [
+        9431090,
+        11638
+      ]
+    ],
+    "success": false,
+    "wall_ns": 442785072,
+    "warnings": "de25f493e2a030af329f5f01121c9f9249da8508936bfa0a119d0a5c8f638731"
+  },
+  "phase": {
+    "install-explain": {
+      "explain_reused": 7,
+      "lower_reused": 7,
+      "medians": {
+        "backend_ms": 43.952,
+        "compile_join_ms": 17.925,
+        "lifetime_ms": 1149.38,
+        "open_join_ms": 19.507,
+        "open_spec_index_ms": 7.696,
+        "optimize_ms": 12.924,
+        "packet_delay_ms": -11.136,
+        "packet_size": 6808452,
+        "parse_ms": 44.327,
+        "prepare_domain_maps_ms": 1.087,
+        "prepare_join_ms": 12.944,
+        "prepare_matching_ms": 0.701,
+        "pure_check_ms": 265.346,
+        "restore_ms": 1.654,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1537.262
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 7,
+      "vs_install-explain-prefix": {
+        "backend_ms": {
+          "interval_ms": [
+            -8.716,
+            8.333
+          ],
+          "median_ms": 1.149,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.625,
+            0.518
+          ],
+          "median_ms": -0.69,
+          "pairs": 7,
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -20.46,
+            1.714
+          ],
+          "median_ms": -5.235,
+          "pairs": 7,
+          "wins": 5
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            6.077,
+            7.311
+          ],
+          "median_ms": 6.859,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_spec_index_ms": {
+          "interval_ms": [
+            6.882,
+            7.311
+          ],
+          "median_ms": 7.218,
+          "pairs": 7,
+          "wins": 0
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -0.99,
+            2.022
+          ],
+          "median_ms": 0.325,
+          "pairs": 7,
+          "wins": 3
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -11.398,
+            -0.924
+          ],
+          "median_ms": -3.079,
+          "pairs": 7,
+          "wins": 7
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -1.538,
+            0.724
+          ],
+          "median_ms": -1.274,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.161,
+            0.23
+          ],
+          "median_ms": -0.074,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -0.306,
+            0.013
+          ],
+          "median_ms": -0.139,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.029,
+            0.05
+          ],
+          "median_ms": -0.02,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -7.387,
+            5.659
+          ],
+          "median_ms": 0.473,
+          "pairs": 7,
+          "wins": 3
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.666,
+            0.119
+          ],
+          "median_ms": -0.258,
+          "pairs": 7,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -33.936,
+            6.67
+          ],
+          "median_ms": 4.152,
+          "pairs": 7,
+          "wins": 3
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            0.53,
+            15.407
+          ],
+          "median_ms": 4.635,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -3.457,
+            32.047
+          ],
+          "median_ms": 11.057,
+          "pairs": 7,
+          "wins": 2
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            0.525,
+            2.359
+          ],
+          "median_ms": 1.573,
+          "pairs": 7,
+          "wins": 1
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -1.009,
+            0.5
+          ],
+          "median_ms": -0.172,
+          "pairs": 7,
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -8.623,
+            6.697
+          ],
+          "median_ms": 4.739,
+          "pairs": 7,
+          "wins": 3
+        },
+        "wall_ms": {
+          "interval_ms": [
+            11.437,
+            28.348
+          ],
+          "median_ms": 22.243,
+          "pairs": 7,
+          "wins": 0
+        }
+      }
+    },
+    "install-explain-both": {
+      "explain_reused": 7,
+      "lower_reused": 7,
+      "medians": {
+        "backend_ms": 48.093,
+        "compile_join_ms": 18.294,
+        "lifetime_ms": 1154.123,
+        "open_join_ms": 12.864,
+        "open_spec_index_ms": 0.425,
+        "optimize_ms": 12.117,
+        "packet_delay_ms": -7.628,
+        "packet_size": 6896204,
+        "parse_ms": 44.232,
+        "prepare_domain_maps_ms": 0.846,
+        "prepare_join_ms": 12.721,
+        "prepare_matching_ms": 0.243,
+        "pure_check_ms": 264.838,
+        "restore_ms": 2.22,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1544.997
+      },
+      "plan_ms": {
+        "lead": 1.998,
+        "wait": 0.0,
+        "work": 0.75
+      },
+      "plans": 7,
+      "rounds": 7,
+      "vs_install-explain": {
+        "backend_ms": {
+          "interval_ms": [
+            -1.773,
+            2.037
+          ],
+          "median_ms": 0.761,
+          "pairs": 7,
+          "wins": 3
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.463,
+            0.877
+          ],
+          "median_ms": 0.09,
+          "pairs": 7,
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -18.168,
+            21.069
+          ],
+          "median_ms": 7.309,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -7.106,
+            -6.191
+          ],
+          "median_ms": -7.059,
+          "pairs": 7,
+          "wins": 7
+        },
+        "open_spec_index_ms": {
+          "interval_ms": [
+            -7.32,
+            -6.815
+          ],
+          "median_ms": -7.267,
+          "pairs": 7,
+          "wins": 7
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -1.805,
+            1.812
+          ],
+          "median_ms": -0.325,
+          "pairs": 7,
+          "wins": 5
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            2.271,
+            8.476
+          ],
+          "median_ms": 5.32,
+          "pairs": 7,
+          "wins": 0
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -2.029,
+            0.143
+          ],
+          "median_ms": -0.677,
+          "pairs": 7,
+          "wins": 5
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.549,
+            -0.176
+          ],
+          "median_ms": -0.359,
+          "pairs": 7,
+          "wins": 7
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -0.592,
+            0.556
+          ],
+          "median_ms": 0.234,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.487,
+            -0.443
+          ],
+          "median_ms": -0.464,
+          "pairs": 7,
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -9.728,
+            3.277
+          ],
+          "median_ms": -5.753,
+          "pairs": 7,
+          "wins": 4
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.137,
+            1.389
+          ],
+          "median_ms": 0.81,
+          "pairs": 7,
+          "wins": 2
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -23.687,
+            27.636
+          ],
+          "median_ms": -8.639,
+          "pairs": 7,
+          "wins": 4
+        }
+      },
+      "vs_install-explain-prefix": {
+        "backend_ms": {
+          "interval_ms": [
+            -7.955,
+            7.639
+          ],
+          "median_ms": 5.934,
+          "pairs": 7,
+          "wins": 2
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.934,
+            0.444
+          ],
+          "median_ms": -0.069,
+          "pairs": 7,
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -26.979,
+            14.088
+          ],
+          "median_ms": 2.075,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -0.666,
+            0.268
+          ],
+          "median_ms": -0.115,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_spec_index_ms": {
+          "interval_ms": [
+            -0.011,
+            0.07
+          ],
+          "median_ms": 0.019,
+          "pairs": 7,
+          "wins": 3
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -1.301,
+            -0.293
+          ],
+          "median_ms": -0.482,
+          "pairs": 7,
+          "wins": 6
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -2.922,
+            6.621
+          ],
+          "median_ms": 0.814,
+          "pairs": 7,
+          "wins": 3
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -3.003,
+            -0.11
+          ],
+          "median_ms": -1.951,
+          "pairs": 7,
+          "wins": 6
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.46,
+            -0.25
+          ],
+          "median_ms": -0.336,
+          "pairs": 7,
+          "wins": 7
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -2.539,
+            0.417
+          ],
+          "median_ms": 0.247,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.484,
+            -0.437
+          ],
+          "median_ms": -0.476,
+          "pairs": 7,
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -14.372,
+            5.973
+          ],
+          "median_ms": -9.255,
+          "pairs": 7,
+          "wins": 4
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -1.176,
+            1.058
+          ],
+          "median_ms": 0.552,
+          "pairs": 7,
+          "wins": 2
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -30.208,
+            6.98
+          ],
+          "median_ms": -1.969,
+          "pairs": 7,
+          "wins": 4
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            2.357,
+            13.007
+          ],
+          "median_ms": 11.485,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -7.111,
+            33.532
+          ],
+          "median_ms": 17.587,
+          "pairs": 7,
+          "wins": 2
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            0.554,
+            2.706
+          ],
+          "median_ms": 1.227,
+          "pairs": 7,
+          "wins": 1
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -2.969,
+            0.323
+          ],
+          "median_ms": -0.849,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -14.376,
+            3.927
+          ],
+          "median_ms": -4.989,
+          "pairs": 7,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -9.051,
+            55.988
+          ],
+          "median_ms": 30.469,
+          "pairs": 7,
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-plan": {
+      "explain_reused": 7,
+      "lower_reused": 7,
+      "medians": {
+        "backend_ms": 42.147,
+        "compile_join_ms": 17.662,
+        "lifetime_ms": 1150.2,
+        "open_join_ms": 20.516,
+        "open_spec_index_ms": 7.68,
+        "optimize_ms": 12.564,
+        "packet_delay_ms": -15.386,
+        "packet_size": 6777443,
+        "parse_ms": 44.412,
+        "prepare_domain_maps_ms": 0.754,
+        "prepare_join_ms": 11.408,
+        "prepare_matching_ms": 0.246,
+        "pure_check_ms": 265.171,
+        "restore_ms": 1.502,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1539.312
+      },
+      "plan_ms": {
+        "lead": 1.984,
+        "wait": 0.0,
+        "work": 0.725
+      },
+      "plans": 7,
+      "rounds": 7,
+      "vs_install-explain": {
+        "backend_ms": {
+          "interval_ms": [
+            -4.171,
+            1.505
+          ],
+          "median_ms": -0.098,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.653,
+            0.821
+          ],
+          "median_ms": -0.114,
+          "pairs": 7,
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -14.801,
+            35.842
+          ],
+          "median_ms": 11.212,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            0.232,
+            1.291
+          ],
+          "median_ms": 1.097,
+          "pairs": 7,
+          "wins": 1
+        },
+        "open_spec_index_ms": {
+          "interval_ms": [
+            -0.149,
+            0.572
+          ],
+          "median_ms": 0.196,
+          "pairs": 7,
+          "wins": 2
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -0.567,
+            0.805
+          ],
+          "median_ms": -0.091,
+          "pairs": 7,
+          "wins": 4
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -4.249,
+            -1.881
+          ],
+          "median_ms": -2.588,
+          "pairs": 7,
+          "wins": 7
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -0.661,
+            1.244
+          ],
+          "median_ms": -0.011,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.665,
+            -0.266
+          ],
+          "median_ms": -0.342,
+          "pairs": 7,
+          "wins": 7
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -1.719,
+            -0.947
+          ],
+          "median_ms": -1.44,
+          "pairs": 7,
+          "wins": 7
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.493,
+            -0.432
+          ],
+          "median_ms": -0.451,
+          "pairs": 7,
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -5.796,
+            7.243
+          ],
+          "median_ms": 0.341,
+          "pairs": 7,
+          "wins": 3
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.407,
+            0.064
+          ],
+          "median_ms": -0.143,
+          "pairs": 7,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -21.148,
+            34.775
+          ],
+          "median_ms": 21.951,
+          "pairs": 7,
+          "wins": 3
+        }
+      },
+      "vs_install-explain-prefix": {
+        "backend_ms": {
+          "interval_ms": [
+            -7.21,
+            -0.135
+          ],
+          "median_ms": -0.338,
+          "pairs": 7,
+          "wins": 6
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -1.738,
+            1.209
+          ],
+          "median_ms": -0.248,
+          "pairs": 7,
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -12.803,
+            9.748
+          ],
+          "median_ms": -5.007,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            7.092,
+            8.408
+          ],
+          "median_ms": 7.594,
+          "pairs": 7,
+          "wins": 0
+        },
+        "open_spec_index_ms": {
+          "interval_ms": [
+            7.171,
+            7.482
+          ],
+          "median_ms": 7.324,
+          "pairs": 7,
+          "wins": 0
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -1.408,
+            2.566
+          ],
+          "median_ms": -0.139,
+          "pairs": 7,
+          "wins": 4
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -12.937,
+            -5.174
+          ],
+          "median_ms": -6.387,
+          "pairs": 7,
+          "wins": 7
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -1.043,
+            0.063
+          ],
+          "median_ms": -0.199,
+          "pairs": 7,
+          "wins": 4
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.465,
+            -0.34
+          ],
+          "median_ms": -0.406,
+          "pairs": 7,
+          "wins": 7
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -2.82,
+            -1.512
+          ],
+          "median_ms": -1.841,
+          "pairs": 7,
+          "wins": 7
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.491,
+            -0.439
+          ],
+          "median_ms": -0.461,
+          "pairs": 7,
+          "wins": 7
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -5.323,
+            5.479
+          ],
+          "median_ms": 2.862,
+          "pairs": 7,
+          "wins": 3
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -1.693,
+            -0.024
+          ],
+          "median_ms": -0.15,
+          "pairs": 7,
+          "wins": 6
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -16.67,
+            1.351
+          ],
+          "median_ms": -2.856,
+          "pairs": 7,
+          "wins": 4
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            0.433,
+            7.002
+          ],
+          "median_ms": 5.92,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -18.14,
+            46.899
+          ],
+          "median_ms": 13.664,
+          "pairs": 7,
+          "wins": 3
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            0.789,
+            3.36
+          ],
+          "median_ms": 1.397,
+          "pairs": 7,
+          "wins": 0
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -0.994,
+            0.994
+          ],
+          "median_ms": -0.73,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -6.0,
+            2.722
+          ],
+          "median_ms": -1.056,
+          "pairs": 7,
+          "wins": 4
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -4.761,
+            47.608
+          ],
+          "median_ms": 33.388,
+          "pairs": 7,
+          "wins": 2
+        }
+      }
+    },
+    "install-explain-prefix": {
+      "explain_reused": 7,
+      "lower_reused": 7,
+      "medians": {
+        "backend_ms": 44.173,
+        "compile_join_ms": 18.423,
+        "lifetime_ms": 1148.028,
+        "open_join_ms": 12.596,
+        "open_spec_index_ms": 0.385,
+        "optimize_ms": 12.6,
+        "packet_delay_ms": -7.956,
+        "packet_size": 6777443,
+        "parse_ms": 45.132,
+        "prepare_domain_maps_ms": 1.182,
+        "prepare_join_ms": 13.222,
+        "prepare_matching_ms": 0.708,
+        "pure_check_ms": 265.314,
+        "restore_ms": 1.668,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1538.016
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 7,
+      "vs_install-explain": {
+        "backend_ms": {
+          "interval_ms": [
+            -8.333,
+            8.716
+          ],
+          "median_ms": -1.149,
+          "pairs": 7,
+          "wins": 4
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.518,
+            1.625
+          ],
+          "median_ms": 0.69,
+          "pairs": 7,
+          "wins": 3
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -1.714,
+            20.46
+          ],
+          "median_ms": 5.235,
+          "pairs": 7,
+          "wins": 2
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -7.311,
+            -6.077
+          ],
+          "median_ms": -6.859,
+          "pairs": 7,
+          "wins": 7
+        },
+        "open_spec_index_ms": {
+          "interval_ms": [
+            -7.311,
+            -6.882
+          ],
+          "median_ms": -7.218,
+          "pairs": 7,
+          "wins": 7
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -2.022,
+            0.99
+          ],
+          "median_ms": -0.325,
+          "pairs": 7,
+          "wins": 4
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            0.924,
+            11.398
+          ],
+          "median_ms": 3.079,
+          "pairs": 7,
+          "wins": 0
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -0.724,
+            1.538
+          ],
+          "median_ms": 1.274,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.23,
+            0.161
+          ],
+          "median_ms": 0.074,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            -0.013,
+            0.306
+          ],
+          "median_ms": 0.139,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.05,
+            0.029
+          ],
+          "median_ms": 0.02,
+          "pairs": 7,
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -5.659,
+            7.387
+          ],
+          "median_ms": -0.473,
+          "pairs": 7,
+          "wins": 4
+        },
+        "restore_ms": {
+          "interval_ms": [
+            -0.119,
+            0.666
+          ],
+          "median_ms": 0.258,
+          "pairs": 7,
+          "wins": 2
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -6.67,
+            33.936
+          ],
+          "median_ms": -4.152,
+          "pairs": 7,
+          "wins": 4
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            0.567,
+            10.312
+          ],
+          "median_ms": 7.074,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            1.778,
+            52.506
+          ],
+          "median_ms": 7.534,
+          "pairs": 7,
+          "wins": 1
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            0.2,
+            2.152
+          ],
+          "median_ms": 1.52,
+          "pairs": 7,
+          "wins": 1
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -1.372,
+            2.038
+          ],
+          "median_ms": 0.433,
+          "pairs": 7,
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -9.036,
+            4.266
+          ],
+          "median_ms": -0.139,
+          "pairs": 7,
+          "wins": 4
+        },
+        "wall_ms": {
+          "interval_ms": [
+            3.647,
+            56.235
+          ],
+          "median_ms": 18.091,
+          "pairs": 7,
+          "wins": 1
+        }
+      }
+    },
+    "ordinary": {
+      "explain_reused": 0,
+      "lower_reused": 0,
+      "medians": {
+        "backend_ms": 38.189,
+        "lifetime_ms": 1138.685,
+        "optimize_ms": 11.387,
+        "parse_ms": 44.397,
+        "pure_check_ms": 266.551,
+        "wall_ms": 1519.967
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 7,
+      "vs_install-explain": {
+        "backend_ms": {
+          "interval_ms": [
+            -15.407,
+            -0.53
+          ],
+          "median_ms": -4.635,
+          "pairs": 7,
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -32.047,
+            3.457
+          ],
+          "median_ms": -11.057,
+          "pairs": 7,
+          "wins": 5
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -2.359,
+            -0.525
+          ],
+          "median_ms": -1.573,
+          "pairs": 7,
+          "wins": 6
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -0.5,
+            1.009
+          ],
+          "median_ms": 0.172,
+          "pairs": 7,
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -6.697,
+            8.623
+          ],
+          "median_ms": -4.739,
+          "pairs": 7,
+          "wins": 4
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -28.348,
+            -11.437
+          ],
+          "median_ms": -22.243,
+          "pairs": 7,
+          "wins": 7
+        }
+      },
+      "vs_install-explain-prefix": {
+        "backend_ms": {
+          "interval_ms": [
+            -10.312,
+            -0.567
+          ],
+          "median_ms": -7.074,
+          "pairs": 7,
+          "wins": 6
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -52.506,
+            -1.778
+          ],
+          "median_ms": -7.534,
+          "pairs": 7,
+          "wins": 6
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -2.152,
+            -0.2
+          ],
+          "median_ms": -1.52,
+          "pairs": 7,
+          "wins": 6
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -2.038,
+            1.372
+          ],
+          "median_ms": -0.433,
+          "pairs": 7,
+          "wins": 4
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -4.266,
+            9.036
+          ],
+          "median_ms": 0.139,
+          "pairs": 7,
+          "wins": 3
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -56.235,
+            -3.647
+          ],
+          "median_ms": -18.091,
+          "pairs": 7,
+          "wins": 6
+        }
+      }
+    }
+  },
+  "proof": [
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 8789,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 1,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "packets": [
+        [
+          13086086,
+          65,
+          29,
+          247270,
+          22481609,
+          929405,
+          60342795,
+          20651278,
+          -36991391
+        ],
+        [
+          6567087,
+          5307,
+          1340,
+          67116,
+          3172913,
+          1406462,
+          53112554,
+          11170329,
+          -3995579
+        ],
+        [
+          8394716,
+          5146,
+          1302,
+          80356,
+          1804010,
+          1695351,
+          71339615,
+          13151849,
+          -3631281
+        ],
+        [
+          6779531,
+          4331,
+          1096,
+          55617,
+          2645705,
+          1322853,
+          79452092,
+          10416214,
+          -18593910
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 3199009926,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 4489,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 1,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          21412914,
+          1069515,
+          63715116,
+          20818408,
+          -28294447
+        ],
+        [
+          6564263,
+          5303,
+          1339,
+          67116,
+          3142153,
+          1487502,
+          52329408,
+          11452188,
+          -2931534
+        ],
+        [
+          8392660,
+          5142,
+          1301,
+          80356,
+          1777540,
+          1329243,
+          71213946,
+          12639722,
+          -2238748
+        ],
+        [
+          6777443,
+          4327,
+          1095,
+          55617,
+          2466217,
+          1340122,
+          79315672,
+          10280405,
+          -17339367
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 1732636565,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 9130,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 4,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "packets": [
+        [
+          13086086,
+          69,
+          30,
+          247270,
+          9960166,
+          1040504,
+          65546727,
+          13024110,
+          -42183982
+        ],
+        [
+          6567087,
+          5307,
+          1340,
+          67116,
+          3841239,
+          1472212,
+          54282157,
+          6856143,
+          -6065568
+        ],
+        [
+          8394716,
+          5146,
+          1302,
+          80356,
+          2135248,
+          1453802,
+          74546248,
+          6135987,
+          -3527221
+        ],
+        [
+          6898292,
+          4343,
+          1099,
+          56131,
+          2968974,
+          1458292,
+          82248326,
+          6010288,
+          -9866617
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9547056,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 3115047369,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 5255,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 4,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          10095396,
+          1053764,
+          64003515,
+          13593276,
+          -39494588
+        ],
+        [
+          6564263,
+          5303,
+          1339,
+          67116,
+          4256917,
+          1568482,
+          51860970,
+          6790373,
+          -7900647
+        ],
+        [
+          8392660,
+          5142,
+          1301,
+          80356,
+          1988659,
+          1344323,
+          73611493,
+          6098447,
+          -4309207
+        ],
+        [
+          6777443,
+          4327,
+          1095,
+          55617,
+          3294352,
+          1459502,
+          82320876,
+          7321001,
+          -9430009
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 1576687597,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 10878,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 8,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "packets": [
+        [
+          13086086,
+          65,
+          29,
+          247270,
+          8885482,
+          863906,
+          63600887,
+          13426757,
+          -37005121
+        ],
+        [
+          6567087,
+          5307,
+          1340,
+          67116,
+          3550751,
+          1649821,
+          52303068,
+          6658284,
+          -4331537
+        ],
+        [
+          8394716,
+          5146,
+          1302,
+          80356,
+          1865710,
+          1666681,
+          73281525,
+          5608520,
+          -1403452
+        ],
+        [
+          6779531,
+          4331,
+          1096,
+          55617,
+          2704886,
+          1380402,
+          82799194,
+          6156756,
+          -6858853
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 3151714040,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 5703,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 8,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          8572233,
+          902355,
+          61189740,
+          13980705,
+          -43793094
+        ],
+        [
+          6564263,
+          5303,
+          1339,
+          67116,
+          3690400,
+          1482192,
+          51488662,
+          7950507,
+          -6689314
+        ],
+        [
+          8392660,
+          5142,
+          1301,
+          80356,
+          1819030,
+          1429823,
+          74496728,
+          6268016,
+          -1572752
+        ],
+        [
+          6896204,
+          4339,
+          1098,
+          56131,
+          2860775,
+          1445712,
+          82040437,
+          5952018,
+          -7987127
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9547056,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 1505880408,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    }
+  ],
+  "recovery_cold": {
+    "install-explain-prefix": {
+      "explain_reused": 13,
+      "lower_reused": 13,
+      "medians": {
+        "compile_join_ms": 17.793,
+        "open_join_ms": 12.521,
+        "packet_delay_ms": -6.901,
+        "packet_size": 6808452,
+        "prepare_domain_maps_ms": 1.157,
+        "prepare_join_ms": 12.632,
+        "prepare_matching_ms": 0.717,
+        "restore_ms": 1.664,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1537.286
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 13,
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            5.636,
+            35.417
+          ],
+          "median_ms": 13.559,
+          "pairs": 13,
+          "wins": 1
+        }
+      }
+    },
+    "install-explain-prefix-full": {
+      "explain_reused": 13,
+      "lower_reused": 13,
+      "medians": {
+        "compile_join_ms": 18.073,
+        "open_join_ms": 12.835,
+        "packet_delay_ms": -6.116,
+        "packet_size": 6777443,
+        "prepare_domain_maps_ms": 1.151,
+        "prepare_join_ms": 26.672,
+        "prepare_matching_ms": 0.705,
+        "restore_ms": 14.885,
+        "restore_rejected": 0,
+        "restore_windows": 84,
+        "wall_ms": 1530.042
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 13,
+      "vs_install-explain-prefix": {
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.465,
+            0.62
+          ],
+          "median_ms": -0.137,
+          "pairs": 13,
+          "wins": 8
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            0.115,
+            0.957
+          ],
+          "median_ms": 0.199,
+          "pairs": 13,
+          "wins": 2
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            -2.163,
+            2.211
+          ],
+          "median_ms": -0.176,
+          "pairs": 13,
+          "wins": 7
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.13,
+            0.045
+          ],
+          "median_ms": -0.0,
+          "pairs": 13,
+          "wins": 7
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            11.994,
+            15.609
+          ],
+          "median_ms": 13.218,
+          "pairs": 13,
+          "wins": 0
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.029,
+            0.0
+          ],
+          "median_ms": -0.013,
+          "pairs": 13,
+          "wins": 9
+        },
+        "restore_ms": {
+          "interval_ms": [
+            11.99,
+            14.2
+          ],
+          "median_ms": 12.761,
+          "pairs": 13,
+          "wins": 0
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -24.335,
+            13.226
+          ],
+          "median_ms": 1.583,
+          "pairs": 13,
+          "wins": 6
+        }
+      },
+      "vs_ordinary": {
+        "wall_ms": {
+          "interval_ms": [
+            8.059,
+            30.206
+          ],
+          "median_ms": 26.002,
+          "pairs": 13,
+          "wins": 2
+        }
+      }
+    },
+    "ordinary": {
+      "explain_reused": 0,
+      "lower_reused": 0,
+      "medians": {
+        "wall_ms": 1508.353
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 13,
+      "vs_install-explain-prefix": {
+        "wall_ms": {
+          "interval_ms": [
+            -35.417,
+            -5.636
+          ],
+          "median_ms": -13.559,
+          "pairs": 13,
+          "wins": 12
+        }
+      }
+    }
+  },
+  "recovery_pages": {
+    "install-explain-prefix": [
+      {
+        "4": [
+          102857152,
+          101376,
+          28672
+        ],
+        "5": [
+          6499437,
+          8192,
+          4096
+        ],
+        "10": [
+          12740112,
+          14336,
+          8192
+        ],
+        "37": [
+          32103920,
+          31744,
+          10240
+        ],
+        "46": [
+          11237120,
+          12288,
+          10240
+        ],
+        "57": [
+          32057340,
+          31744,
+          10240
+        ]
+      },
+      {
+        "4": [
+          102857152,
+          101376,
+          28672
+        ],
+        "5": [
+          6499437,
+          8192,
+          4096
+        ],
+        "10": [
+          12740112,
+          14336,
+          8192
+        ],
+        "37": [
+          32103920,
+          31744,
+          10240
+        ],
+        "46": [
+          11237120,
+          12288,
+          10240
+        ],
+        "57": [
+          32057340,
+          31744,
+          10240
+        ]
+      }
+    ],
+    "install-explain-prefix-full": [
+      {
+        "4": [
+          102857152,
+          101376,
+          98304
+        ],
+        "5": [
+          6499437,
+          8192,
+          6144
+        ],
+        "10": [
+          12740112,
+          14336,
+          12288
+        ],
+        "37": [
+          32103920,
+          31744,
+          28672
+        ],
+        "46": [
+          11237120,
+          12288,
+          10240
+        ],
+        "57": [
+          32057340,
+          31744,
+          28672
+        ]
+      },
+      {
+        "4": [
+          102857152,
+          101376,
+          98304
+        ],
+        "5": [
+          6499437,
+          8192,
+          6144
+        ],
+        "10": [
+          12740112,
+          13312,
+          10240
+        ],
+        "37": [
+          32103920,
+          32768,
+          30720
+        ],
+        "46": [
+          11237120,
+          12288,
+          10240
+        ],
+        "57": [
+          32057340,
+          32768,
+          30720
+        ]
+      }
+    ],
+    "ordinary": [
+      {
+        "4": [
+          102857152,
+          101376,
+          98304
+        ],
+        "5": [
+          6499437,
+          8192,
+          6144
+        ],
+        "10": [
+          12740112,
+          14336,
+          12288
+        ],
+        "37": [
+          32103920,
+          31744,
+          28672
+        ],
+        "46": [
+          11237120,
+          12288,
+          10240
+        ],
+        "57": [
+          32057340,
+          31744,
+          28672
+        ]
+      },
+      {
+        "4": [
+          102857152,
+          101376,
+          98304
+        ],
+        "5": [
+          6499437,
+          8192,
+          6144
+        ],
+        "10": [
+          12740112,
+          14336,
+          12288
+        ],
+        "37": [
+          32103920,
+          31744,
+          28672
+        ],
+        "46": [
+          11237120,
+          12288,
+          10240
+        ],
+        "57": [
+          32057340,
+          31744,
+          28672
+        ]
+      }
+    ]
+  },
+  "recovery_phase": {
+    "install-explain-prefix": {
+      "explain_reused": 7,
+      "lower_reused": 7,
+      "medians": {
+        "backend_ms": 43.993,
+        "compile_join_ms": 18.226,
+        "lifetime_ms": 1146.223,
+        "open_join_ms": 12.606,
+        "open_spec_index_ms": 0.36,
+        "optimize_ms": 12.614,
+        "packet_delay_ms": -7.597,
+        "packet_size": 6896204,
+        "parse_ms": 43.447,
+        "prepare_domain_maps_ms": 1.213,
+        "prepare_join_ms": 12.598,
+        "prepare_matching_ms": 0.729,
+        "pure_check_ms": 261.4,
+        "restore_ms": 1.605,
+        "restore_rejected": 0,
+        "restore_windows": 6,
+        "wall_ms": 1533.536
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 7,
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            4.238,
+            10.175
+          ],
+          "median_ms": 6.688,
+          "pairs": 7,
+          "wins": 0
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -21.12,
+            54.645
+          ],
+          "median_ms": -7.609,
+          "pairs": 7,
+          "wins": 4
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            1.319,
+            2.675
+          ],
+          "median_ms": 1.895,
+          "pairs": 7,
+          "wins": 0
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -2.798,
+            0.105
+          ],
+          "median_ms": -1.491,
+          "pairs": 7,
+          "wins": 5
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -18.61,
+            0.962
+          ],
+          "median_ms": -8.723,
+          "pairs": 7,
+          "wins": 5
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -42.873,
+            61.316
+          ],
+          "median_ms": -6.03,
+          "pairs": 7,
+          "wins": 4
+        }
+      }
+    },
+    "install-explain-prefix-full": {
+      "explain_reused": 7,
+      "lower_reused": 7,
+      "medians": {
+        "backend_ms": 42.519,
+        "compile_join_ms": 17.909,
+        "lifetime_ms": 1136.469,
+        "open_join_ms": 12.77,
+        "open_spec_index_ms": 0.394,
+        "optimize_ms": 11.089,
+        "packet_delay_ms": 0.215,
+        "packet_size": 7577538,
+        "parse_ms": 44.605,
+        "prepare_domain_maps_ms": 1.246,
+        "prepare_join_ms": 26.111,
+        "prepare_matching_ms": 0.736,
+        "pure_check_ms": 270.046,
+        "restore_ms": 14.52,
+        "restore_rejected": 0,
+        "restore_windows": 84,
+        "wall_ms": 1533.442
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 7,
+      "vs_install-explain-prefix": {
+        "backend_ms": {
+          "interval_ms": [
+            -3.816,
+            0.255
+          ],
+          "median_ms": -2.03,
+          "pairs": 7,
+          "wins": 5
+        },
+        "compile_join_ms": {
+          "interval_ms": [
+            -0.317,
+            0.359
+          ],
+          "median_ms": -0.137,
+          "pairs": 7,
+          "wins": 4
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -41.956,
+            15.483
+          ],
+          "median_ms": -9.753,
+          "pairs": 7,
+          "wins": 4
+        },
+        "open_join_ms": {
+          "interval_ms": [
+            -0.47,
+            1.136
+          ],
+          "median_ms": 0.225,
+          "pairs": 7,
+          "wins": 3
+        },
+        "open_spec_index_ms": {
+          "interval_ms": [
+            -0.02,
+            0.155
+          ],
+          "median_ms": 0.053,
+          "pairs": 7,
+          "wins": 2
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -2.261,
+            -0.877
+          ],
+          "median_ms": -1.328,
+          "pairs": 7,
+          "wins": 7
+        },
+        "packet_delay_ms": {
+          "interval_ms": [
+            1.74,
+            9.728
+          ],
+          "median_ms": 5.142,
+          "pairs": 7,
+          "wins": 1
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -0.659,
+            2.932
+          ],
+          "median_ms": 1.26,
+          "pairs": 7,
+          "wins": 2
+        },
+        "prepare_domain_maps_ms": {
+          "interval_ms": [
+            -0.043,
+            0.104
+          ],
+          "median_ms": 0.081,
+          "pairs": 7,
+          "wins": 3
+        },
+        "prepare_join_ms": {
+          "interval_ms": [
+            12.668,
+            15.017
+          ],
+          "median_ms": 13.813,
+          "pairs": 7,
+          "wins": 0
+        },
+        "prepare_matching_ms": {
+          "interval_ms": [
+            -0.004,
+            0.097
+          ],
+          "median_ms": 0.03,
+          "pairs": 7,
+          "wins": 3
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            8.646,
+            16.9
+          ],
+          "median_ms": 12.691,
+          "pairs": 7,
+          "wins": 0
+        },
+        "restore_ms": {
+          "interval_ms": [
+            11.07,
+            13.835
+          ],
+          "median_ms": 12.875,
+          "pairs": 7,
+          "wins": 0
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -27.383,
+            20.052
+          ],
+          "median_ms": -15.565,
+          "pairs": 7,
+          "wins": 4
+        }
+      },
+      "vs_ordinary": {
+        "backend_ms": {
+          "interval_ms": [
+            1.903,
+            6.774
+          ],
+          "median_ms": 4.912,
+          "pairs": 7,
+          "wins": 1
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -30.873,
+            14.546
+          ],
+          "median_ms": -4.538,
+          "pairs": 7,
+          "wins": 4
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -0.022,
+            1.178
+          ],
+          "median_ms": 0.414,
+          "pairs": 7,
+          "wins": 2
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -0.255,
+            0.758
+          ],
+          "median_ms": 0.134,
+          "pairs": 7,
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -1.709,
+            16.749
+          ],
+          "median_ms": 2.862,
+          "pairs": 7,
+          "wins": 3
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -58.438,
+            33.933
+          ],
+          "median_ms": 23.539,
+          "pairs": 7,
+          "wins": 2
+        }
+      }
+    },
+    "ordinary": {
+      "explain_reused": 0,
+      "lower_reused": 0,
+      "medians": {
+        "backend_ms": 37.349,
+        "lifetime_ms": 1143.979,
+        "optimize_ms": 11.093,
+        "parse_ms": 44.841,
+        "pure_check_ms": 266.97,
+        "wall_ms": 1522.864
+      },
+      "plan_ms": {},
+      "plans": 0,
+      "rounds": 7,
+      "vs_install-explain-prefix": {
+        "backend_ms": {
+          "interval_ms": [
+            -10.175,
+            -4.238
+          ],
+          "median_ms": -6.688,
+          "pairs": 7,
+          "wins": 7
+        },
+        "lifetime_ms": {
+          "interval_ms": [
+            -54.645,
+            21.12
+          ],
+          "median_ms": 7.609,
+          "pairs": 7,
+          "wins": 3
+        },
+        "optimize_ms": {
+          "interval_ms": [
+            -2.675,
+            -1.319
+          ],
+          "median_ms": -1.895,
+          "pairs": 7,
+          "wins": 7
+        },
+        "parse_ms": {
+          "interval_ms": [
+            -0.105,
+            2.798
+          ],
+          "median_ms": 1.491,
+          "pairs": 7,
+          "wins": 2
+        },
+        "pure_check_ms": {
+          "interval_ms": [
+            -0.962,
+            18.61
+          ],
+          "median_ms": 8.723,
+          "pairs": 7,
+          "wins": 2
+        },
+        "wall_ms": {
+          "interval_ms": [
+            -61.316,
+            42.873
+          ],
+          "median_ms": 6.03,
+          "pairs": 7,
+          "wins": 3
+        }
+      }
+    }
+  },
+  "recovery_proof": [
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 9186,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 1,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "packets": [
+        [
+          13086086,
+          65,
+          29,
+          247270,
+          24653227,
+          973085,
+          70331570,
+          21551694,
+          -33067821
+        ],
+        [
+          6567087,
+          5307,
+          1340,
+          67116,
+          3476921,
+          1262563,
+          55276412,
+          12007885,
+          -7440780
+        ],
+        [
+          8394716,
+          5146,
+          1302,
+          80356,
+          1862050,
+          1260123,
+          79079863,
+          13981474,
+          -2922574
+        ],
+        [
+          6779531,
+          4331,
+          1096,
+          55617,
+          2710835,
+          1338793,
+          86943840,
+          10789162,
+          -18319591
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 3226883863,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 5036,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 1,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          21063356,
+          1243013,
+          61678327,
+          20412710,
+          -30939583
+        ],
+        [
+          6564263,
+          5303,
+          1339,
+          67116,
+          3221042,
+          1502042,
+          53721140,
+          11341659,
+          -4184127
+        ],
+        [
+          8392660,
+          5142,
+          1301,
+          80356,
+          1586491,
+          1377933,
+          74432798,
+          13010500,
+          -2110638
+        ],
+        [
+          6808452,
+          4327,
+          1095,
+          55618,
+          2327077,
+          1713181,
+          81289401,
+          9818357,
+          -18317061
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9463420,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 1758769852,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 16201,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 4,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "packets": [
+        [
+          13086086,
+          69,
+          30,
+          247270,
+          9727638,
+          1101084,
+          63297068,
+          13567507,
+          -44340770
+        ],
+        [
+          6567087,
+          5307,
+          1340,
+          67116,
+          3704991,
+          1484981,
+          53509442,
+          6846022,
+          -6012438
+        ],
+        [
+          8394716,
+          5146,
+          1302,
+          80356,
+          2055419,
+          1378363,
+          75105204,
+          6119367,
+          -1514572
+        ],
+        [
+          7579626,
+          4745,
+          1201,
+          64120,
+          2859975,
+          1483582,
+          87231289,
+          6839413,
+          -3913439
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10183082,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 3191229456,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 6750,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 4,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          9801847,
+          1045624,
+          63430828,
+          13138949,
+          -40000854
+        ],
+        [
+          6564263,
+          5303,
+          1339,
+          67116,
+          3500381,
+          1169644,
+          54730344,
+          6797884,
+          -4384996
+        ],
+        [
+          8392660,
+          5142,
+          1301,
+          80356,
+          1872420,
+          1318183,
+          75203514,
+          6197546,
+          -161159
+        ],
+        [
+          6896204,
+          4339,
+          1098,
+          56131,
+          2658796,
+          1244653,
+          82301966,
+          5960277,
+          -8185176
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9547056,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 1545298704,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 10344,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 8,
+      "kind": "ir",
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "packets": [
+        [
+          13086086,
+          65,
+          29,
+          247270,
+          9041001,
+          1216793,
+          61385459,
+          12642012,
+          -40455231
+        ],
+        [
+          6567087,
+          5307,
+          1340,
+          67116,
+          3751000,
+          1242543,
+          53119523,
+          6940052,
+          -2811725
+        ],
+        [
+          8394716,
+          5146,
+          1302,
+          80356,
+          2002449,
+          1447612,
+          73854331,
+          5374551,
+          412507
+        ],
+        [
+          6779531,
+          4331,
+          1096,
+          55617,
+          2841274,
+          1715681,
+          82292956,
+          6394075,
+          -3589401
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 3085877035,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    },
+    {
+      "arm": "install",
+      "audits": [],
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "compile_audit": null,
+      "compile_installed": true,
+      "cpu_pressure_us": 5793,
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "jobs": 8,
+      "kind": "wasm",
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9081720,
+          1067355,
+          61791966,
+          13559927,
+          -47331824
+        ],
+        [
+          6564263,
+          5303,
+          1339,
+          67116,
+          4535455,
+          1333833,
+          54004538,
+          6721074,
+          -5682549
+        ],
+        [
+          8392660,
+          5142,
+          1301,
+          80356,
+          2726605,
+          1174294,
+          72909456,
+          5656809,
+          -4578486
+        ],
+        [
+          6777443,
+          4327,
+          1095,
+          55617,
+          3656080,
+          1506852,
+          84466564,
+          6062417,
+          -6492005
+        ]
+      ],
+      "returncode": 0,
+      "round": -1,
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "success": true,
+      "wall_ns": 1508415874,
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+    }
+  ]
+}
