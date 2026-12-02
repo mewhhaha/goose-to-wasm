@@ -1,0 +1,2421 @@
+{
+  "late-checkpoint-dense-complete": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1573.638,
+          "ordered_ms": 13.349,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 174.261,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -99.527,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 148.729
+        }
+      ],
+      "medians": {
+        "ordered_ms": 13.349,
+        "worker_ms": 174.261,
+        "ready_before_demand_ms": -99.527
+      }
+    }
+  },
+  "late-checkpoint-dense-prepare": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1609.792,
+          "ordered_ms": 12.413,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 85802,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 120.699,
+          "worker_growth": [
+            447,
+            1818,
+            155324,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -99.393,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 111.467
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.413,
+        "worker_ms": 120.699,
+        "ready_before_demand_ms": -99.393
+      }
+    }
+  },
+  "late-checkpoint-receipt-declared": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1554.894,
+          "ordered_ms": 11.473,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 85802,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 109.692,
+          "worker_growth": [
+            447,
+            1818,
+            155324,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -88.275,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 100.432
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.473,
+        "worker_ms": 109.692,
+        "ready_before_demand_ms": -88.275
+      }
+    }
+  },
+  "late-checkpoint-receipt-owner": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1542.376,
+          "ordered_ms": 11.509,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 85802,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 48.598,
+          "worker_growth": [
+            411,
+            947,
+            120946,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -28.791,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 39.451
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.509,
+        "worker_ms": 48.598,
+        "ready_before_demand_ms": -28.791
+      }
+    }
+  },
+  "late-checkpoint-receipt-strict": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1578.963,
+          "ordered_ms": 12.411,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 85802,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 109.418,
+          "worker_growth": [
+            447,
+            1818,
+            155324,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -91.728,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 101.119
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.411,
+        "worker_ms": 109.418,
+        "ready_before_demand_ms": -91.728
+      }
+    }
+  },
+  "late-checkpoint-receipt-timing": {
+    "install-explain-prefix-private-huge": {
+      "runs": [
+        {
+          "wall_ms": 1605.302,
+          "ordered_ms": 11.706,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1794.089,
+          "ordered_ms": 13.759,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1788.159,
+          "ordered_ms": 11.747,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1838.816,
+          "ordered_ms": 12.279,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1516.845,
+          "ordered_ms": 11.943,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1522.888,
+          "ordered_ms": 11.193,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1521.31,
+          "ordered_ms": 13.326,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.943
+      }
+    },
+    "install-explain-prefix-private-huge-cli-prepare": {
+      "runs": [
+        {
+          "wall_ms": 1552.105,
+          "ordered_ms": 11.576,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81483,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 115.237,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -97.662,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 108.666,
+          "wall_delta_ms": -53.197,
+          "pure_delta_ms": -66.856
+        },
+        {
+          "wall_ms": 1573.996,
+          "ordered_ms": 12.496,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80877,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 119.608,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -90.866,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 105.539,
+          "wall_delta_ms": -220.093,
+          "pure_delta_ms": -2.33
+        },
+        {
+          "wall_ms": 1907.872,
+          "ordered_ms": 12.827,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81446,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.013,
+          "worker_ms": 129.161,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -102.31,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 115.238,
+          "wall_delta_ms": 119.712,
+          "pure_delta_ms": 23.286
+        },
+        {
+          "wall_ms": 1552.077,
+          "ordered_ms": 12.559,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81483,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 119.188,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -86.457,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 100.173,
+          "wall_delta_ms": -286.739,
+          "pure_delta_ms": 10.374
+        },
+        {
+          "wall_ms": 1520.345,
+          "ordered_ms": 12.376,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80820,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 113.29,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -84.781,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 94.512,
+          "wall_delta_ms": 3.499,
+          "pure_delta_ms": 3.655
+        },
+        {
+          "wall_ms": 1504.925,
+          "ordered_ms": 12.2,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80820,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 111.56,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -84.63,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 95.927,
+          "wall_delta_ms": -17.963,
+          "pure_delta_ms": 2.137
+        },
+        {
+          "wall_ms": 1522.374,
+          "ordered_ms": 12.042,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80820,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 107.83,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -84.686,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 98.724,
+          "wall_delta_ms": 1.064,
+          "pure_delta_ms": -5.527
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.376,
+        "worker_ms": 115.237,
+        "ready_before_demand_ms": -86.457,
+        "wall_delta_ms": -17.963,
+        "pure_delta_ms": 2.137
+      }
+    },
+    "install-explain-prefix-private-huge-cli-receipt": {
+      "runs": [
+        {
+          "wall_ms": 1534.372,
+          "ordered_ms": 13.348,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80877,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 47.438,
+          "worker_growth": [
+            415,
+            970,
+            122174,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -17.27,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 32.093,
+          "wall_delta_ms": -70.931,
+          "pure_delta_ms": -61.433
+        },
+        {
+          "wall_ms": 1546.66,
+          "ordered_ms": 11.323,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80833,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 51.815,
+          "worker_growth": [
+            415,
+            970,
+            122174,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -30.262,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 40.544,
+          "wall_delta_ms": -247.428,
+          "pure_delta_ms": -10.23
+        },
+        {
+          "wall_ms": 1877.79,
+          "ordered_ms": 13.379,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80820,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.015,
+          "worker_ms": 52.191,
+          "worker_growth": [
+            415,
+            970,
+            122174,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -22.954,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 37.461,
+          "wall_delta_ms": 89.631,
+          "pure_delta_ms": 5.643
+        },
+        {
+          "wall_ms": 1560.165,
+          "ordered_ms": 11.331,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81446,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 48.518,
+          "worker_growth": [
+            415,
+            970,
+            122174,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -31.078,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 41.714,
+          "wall_delta_ms": -278.651,
+          "pure_delta_ms": -28.469
+        },
+        {
+          "wall_ms": 1523.022,
+          "ordered_ms": 12.055,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80877,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 49.506,
+          "worker_growth": [
+            415,
+            970,
+            122174,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -23.039,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 34.308,
+          "wall_delta_ms": 6.176,
+          "pure_delta_ms": 2.868
+        },
+        {
+          "wall_ms": 1562.124,
+          "ordered_ms": 12.034,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81446,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 50.042,
+          "worker_growth": [
+            415,
+            970,
+            122174,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -26.89,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 41.308,
+          "wall_delta_ms": 39.236,
+          "pure_delta_ms": 11.048
+        },
+        {
+          "wall_ms": 1539.089,
+          "ordered_ms": 12.574,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80820,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 52.976,
+          "worker_growth": [
+            415,
+            970,
+            122174,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -22.5,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 36.444,
+          "wall_delta_ms": 17.779,
+          "pure_delta_ms": -2.664
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.055,
+        "worker_ms": 50.042,
+        "ready_before_demand_ms": -23.039,
+        "wall_delta_ms": 6.176,
+        "pure_delta_ms": -2.664
+      }
+    }
+  },
+  "late-checkpoint-sparse-complete": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1753.455,
+          "ordered_ms": 12.536,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.018,
+          "worker_ms": 176.384,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -99.023,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 158.769
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.536,
+        "worker_ms": 176.384,
+        "ready_before_demand_ms": -99.023
+      }
+    }
+  },
+  "late-checkpoint-sparse-prepare": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1601.233,
+          "ordered_ms": 12.004,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 85802,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.024,
+          "worker_ms": 119.811,
+          "worker_growth": [
+            447,
+            1818,
+            155324,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -100.66,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "matched_raw_keys": 83,
+          "matched_declaration_keys": 83,
+          "exact_key_order": false,
+          "worker_active_after_first_join_ms": 110.806
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.004,
+        "worker_ms": 119.811,
+        "ready_before_demand_ms": -100.66
+      }
+    }
+  },
+  "late-checkpoint-timing": {
+    "install-explain-prefix-private-huge": {
+      "runs": [
+        {
+          "wall_ms": 1554.281,
+          "ordered_ms": 14.286,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1533.15,
+          "ordered_ms": 12.518,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1551.698,
+          "ordered_ms": 13.119,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1537.158,
+          "ordered_ms": 12.118,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1506.1,
+          "ordered_ms": 12.005,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1512.713,
+          "ordered_ms": 11.293,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        },
+        {
+          "wall_ms": 1499.913,
+          "ordered_ms": 12.533,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ]
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.518
+      }
+    },
+    "install-explain-prefix-private-huge-cli-complete": {
+      "runs": [
+        {
+          "wall_ms": 1525.309,
+          "ordered_ms": 11.89,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.026,
+          "worker_ms": 164.072,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -130.684,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 153.022,
+          "wall_delta_ms": -28.972,
+          "pure_delta_ms": -22.433
+        },
+        {
+          "wall_ms": 1555.525,
+          "ordered_ms": 12.803,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.018,
+          "worker_ms": 159.976,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -123.287,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 144.336,
+          "wall_delta_ms": 22.375,
+          "pure_delta_ms": -0.984
+        },
+        {
+          "wall_ms": 1625.364,
+          "ordered_ms": 13.158,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 161.743,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -126.644,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 148.806,
+          "wall_delta_ms": 73.665,
+          "pure_delta_ms": -1.602
+        },
+        {
+          "wall_ms": 1552.761,
+          "ordered_ms": 13.432,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.018,
+          "worker_ms": 160.336,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -127.85,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 150.326,
+          "wall_delta_ms": 15.603,
+          "pure_delta_ms": -2.62
+        },
+        {
+          "wall_ms": 1534.948,
+          "ordered_ms": 11.875,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 155.767,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -123.642,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 145.619,
+          "wall_delta_ms": 28.849,
+          "pure_delta_ms": -3.523
+        },
+        {
+          "wall_ms": 1535.861,
+          "ordered_ms": 11.772,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.027,
+          "worker_ms": 157.004,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -123.212,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 146.373,
+          "wall_delta_ms": 23.148,
+          "pure_delta_ms": 2.165
+        },
+        {
+          "wall_ms": 1540.582,
+          "ordered_ms": 12.403,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 156.658,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -119.938,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 141.384,
+          "wall_delta_ms": 40.669,
+          "pure_delta_ms": -6.308
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.403,
+        "worker_ms": 159.976,
+        "ready_before_demand_ms": -123.642,
+        "wall_delta_ms": 23.148,
+        "pure_delta_ms": -2.62
+      }
+    },
+    "install-explain-prefix-private-huge-cli-prepare": {
+      "runs": [
+        {
+          "wall_ms": 1522.387,
+          "ordered_ms": 11.765,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80877,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 109.698,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -87.342,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 96.524,
+          "wall_delta_ms": -31.894,
+          "pure_delta_ms": -10.949
+        },
+        {
+          "wall_ms": 1553.229,
+          "ordered_ms": 11.613,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81446,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 113.488,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -94.603,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 104.087,
+          "wall_delta_ms": 20.079,
+          "pure_delta_ms": -3.084
+        },
+        {
+          "wall_ms": 1501.379,
+          "ordered_ms": 13.277,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80877,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 108.777,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -84.397,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 96.772,
+          "wall_delta_ms": -50.319,
+          "pure_delta_ms": -1.959
+        },
+        {
+          "wall_ms": 1554.698,
+          "ordered_ms": 11.947,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80820,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.021,
+          "worker_ms": 112.268,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -89.845,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 100.485,
+          "wall_delta_ms": 17.54,
+          "pure_delta_ms": -5.286
+        },
+        {
+          "wall_ms": 1512.906,
+          "ordered_ms": 12.556,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81446,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.022,
+          "worker_ms": 112.079,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -94.59,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 104.38,
+          "wall_delta_ms": 6.807,
+          "pure_delta_ms": 2.226
+        },
+        {
+          "wall_ms": 1508.574,
+          "ordered_ms": 11.984,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 80820,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 111.714,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -80.398,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 91.591,
+          "wall_delta_ms": -4.139,
+          "pure_delta_ms": 2.189
+        },
+        {
+          "wall_ms": 1535.676,
+          "ordered_ms": 12.17,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 81483,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.016,
+          "worker_ms": 108.271,
+          "worker_growth": [
+            451,
+            1872,
+            156677,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -87.44,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 98.392,
+          "wall_delta_ms": 35.762,
+          "pure_delta_ms": 6.009
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.984,
+        "worker_ms": 111.714,
+        "ready_before_demand_ms": -87.44,
+        "wall_delta_ms": 6.807,
+        "pure_delta_ms": -1.959
+      }
+    }
+  },
+  "late-checkpoint-tree-complete": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1607.554,
+          "ordered_ms": 12.924,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 82508,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.022,
+          "worker_ms": 174.412,
+          "worker_growth": [
+            922,
+            2948,
+            254883,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -97.399,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 153.544
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.924,
+        "worker_ms": 174.412,
+        "ready_before_demand_ms": -97.399
+      }
+    }
+  },
+  "late-checkpoint-tree-prepare": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1600.612,
+          "ordered_ms": 12.919,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 85802,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.02,
+          "worker_ms": 119.723,
+          "worker_growth": [
+            447,
+            1818,
+            155324,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -100.245,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 110.423
+        }
+      ],
+      "medians": {
+        "ordered_ms": 12.919,
+        "worker_ms": 119.723,
+        "ready_before_demand_ms": -100.245
+      }
+    }
+  },
+  "late-checkpoint-tree-receipt": {
+    "install": {
+      "runs": [
+        {
+          "wall_ms": 1588.656,
+          "ordered_ms": 11.835,
+          "ordered_growth": [
+            83,
+            321,
+            29085,
+            0,
+            4
+          ],
+          "ordered_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "return_symbol": 85802,
+          "deferred_exit": [
+            0,
+            0
+          ],
+          "deferred_wait_ms": 0.019,
+          "worker_ms": 49.069,
+          "worker_growth": [
+            411,
+            947,
+            120946,
+            0,
+            4
+          ],
+          "ready_before_demand_ms": -29.595,
+          "worker_bindings": [
+            [
+              18606,
+              0,
+              898614,
+              253,
+              8,
+              422059,
+              0
+            ]
+          ],
+          "worker_active_after_first_join_ms": 39.879
+        }
+      ],
+      "medians": {
+        "ordered_ms": 11.835,
+        "worker_ms": 49.069,
+        "ready_before_demand_ms": -29.595
+      }
+    }
+  }
+}

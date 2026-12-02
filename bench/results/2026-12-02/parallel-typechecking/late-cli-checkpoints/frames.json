@@ -1,0 +1,860 @@
+{
+  "late-checkpoint-tree-complete.frames.gz": {
+    "ordered_frame_records": 321,
+    "worker_frame_records": 2948,
+    "prior_declaration_records": 2492,
+    "worker_recorded_exclusive_ms": 173.469,
+    "prior_declaration_exclusive_ms": 152.651,
+    "largest_prior_declaration_regions": [
+      {
+        "token": 1130968,
+        "node": 660704,
+        "names": [
+          "compileWithStaged"
+        ],
+        "elapsed_ms": 68.169,
+        "exclusive_ms": 0.065,
+        "frames": 847,
+        "specializations": 27
+      },
+      {
+        "token": 941758,
+        "node": 546931,
+        "names": [
+          "lowerWithOrigins"
+        ],
+        "elapsed_ms": 25.118,
+        "exclusive_ms": 0.488,
+        "frames": 438,
+        "specializations": 93
+      },
+      {
+        "token": 1714556,
+        "node": 1425669,
+        "names": [
+          "load"
+        ],
+        "elapsed_ms": 16.398,
+        "exclusive_ms": 0.097,
+        "frames": 235,
+        "specializations": 226
+      },
+      {
+        "token": 1484719,
+        "node": 877958,
+        "names": [
+          "prepareProject"
+        ],
+        "elapsed_ms": 13.874,
+        "exclusive_ms": 0.094,
+        "frames": 273,
+        "specializations": 151
+      },
+      {
+        "token": 1693317,
+        "node": 999478,
+        "names": [
+          "validate"
+        ],
+        "elapsed_ms": 9.793,
+        "exclusive_ms": 0.121,
+        "frames": 209,
+        "specializations": 88
+      },
+      {
+        "token": 1522617,
+        "node": 1420429,
+        "names": [
+          "schema"
+        ],
+        "elapsed_ms": 5.645,
+        "exclusive_ms": 0.013,
+        "frames": 159,
+        "specializations": 0
+      },
+      {
+        "token": 1009666,
+        "node": 588722,
+        "names": [
+          "freezeMode"
+        ],
+        "elapsed_ms": 4.503,
+        "exclusive_ms": 2.287,
+        "frames": 57,
+        "specializations": 38
+      },
+      {
+        "token": 717816,
+        "node": 415456,
+        "names": [
+          "cloneValue"
+        ],
+        "elapsed_ms": 3.297,
+        "exclusive_ms": 0.704,
+        "frames": 141,
+        "specializations": 92
+      },
+      {
+        "token": 679198,
+        "node": 392788,
+        "names": [
+          "relink"
+        ],
+        "elapsed_ms": 1.922,
+        "exclusive_ms": 0.185,
+        "frames": 42,
+        "specializations": 24
+      },
+      {
+        "token": 761723,
+        "node": 441967,
+        "names": [
+          "canonical"
+        ],
+        "elapsed_ms": 1.75,
+        "exclusive_ms": 0.277,
+        "frames": 89,
+        "specializations": 41
+      },
+      {
+        "token": 1486746,
+        "node": 879111,
+        "names": [
+          "rejectChecked"
+        ],
+        "elapsed_ms": 1.42,
+        "exclusive_ms": 0.305,
+        "frames": 47,
+        "specializations": 29
+      },
+      {
+        "token": 1515219,
+        "node": 896479,
+        "names": [
+          "initCanonical"
+        ],
+        "elapsed_ms": 0.849,
+        "exclusive_ms": 0.099,
+        "frames": 13,
+        "specializations": 2
+      }
+    ],
+    "largest_prior_declaration_exclusive": [
+      {
+        "token": 1168787,
+        "node": 683912,
+        "names": [
+          "emitWithOptions"
+        ],
+        "elapsed_ms": 3.969,
+        "exclusive_ms": 3.482,
+        "frames": 32,
+        "specializations": 0
+      },
+      {
+        "token": 1532240,
+        "node": 1432432,
+        "names": [
+          "read_check_core_Module"
+        ],
+        "elapsed_ms": 11.186,
+        "exclusive_ms": 2.793,
+        "frames": 159,
+        "specializations": 158
+      },
+      {
+        "token": 1446743,
+        "node": 855786,
+        "names": [
+          "emitStageRoot"
+        ],
+        "elapsed_ms": 2.978,
+        "exclusive_ms": 2.608,
+        "frames": 11,
+        "specializations": 0
+      },
+      {
+        "token": 1009666,
+        "node": 588722,
+        "names": [
+          "freezeMode"
+        ],
+        "elapsed_ms": 4.503,
+        "exclusive_ms": 2.287,
+        "frames": 57,
+        "specializations": 38
+      },
+      {
+        "token": 938396,
+        "node": 545113,
+        "names": [
+          "finish"
+        ],
+        "elapsed_ms": 2.265,
+        "exclusive_ms": 1.883,
+        "frames": 15,
+        "specializations": 12
+      },
+      {
+        "token": 1326843,
+        "node": 781239,
+        "names": [
+          "tryEmitBlockedMatmulRowLoop"
+        ],
+        "elapsed_ms": 2.19,
+        "exclusive_ms": 1.757,
+        "frames": 7,
+        "specializations": 0
+      },
+      {
+        "token": 1336901,
+        "node": 787324,
+        "names": [
+          "loop_"
+        ],
+        "elapsed_ms": 19.299,
+        "exclusive_ms": 1.371,
+        "frames": 113,
+        "specializations": 0
+      },
+      {
+        "token": 959630,
+        "node": 557619,
+        "names": [
+          "visit"
+        ],
+        "elapsed_ms": 5.879,
+        "exclusive_ms": 1.353,
+        "frames": 128,
+        "specializations": 6
+      },
+      {
+        "token": 1319336,
+        "node": 776581,
+        "names": [
+          "tryEmitStridedFillLoop"
+        ],
+        "elapsed_ms": 1.201,
+        "exclusive_ms": 1.201,
+        "frames": 1,
+        "specializations": 0
+      },
+      {
+        "token": 7257,
+        "node": 1371809,
+        "names": [
+          "sort_insertion"
+        ],
+        "elapsed_ms": 1.121,
+        "exclusive_ms": 1.098,
+        "frames": 3,
+        "specializations": 2
+      },
+      {
+        "token": 1468290,
+        "node": 868727,
+        "names": [
+          "emitKernelExports"
+        ],
+        "elapsed_ms": 4.445,
+        "exclusive_ms": 1.094,
+        "frames": 22,
+        "specializations": 0
+      },
+      {
+        "token": 1427346,
+        "node": 843762,
+        "names": [
+          "tryEmitVectorEscapeLoop"
+        ],
+        "elapsed_ms": 1.133,
+        "exclusive_ms": 1.057,
+        "frames": 3,
+        "specializations": 0
+      }
+    ],
+    "root": {
+      "token": 1519037,
+      "node": 1310973,
+      "names": [
+        "process"
+      ],
+      "elapsed_ms": 173.469,
+      "exclusive_ms": 0.164,
+      "frames": 2948,
+      "specializations": 921
+    }
+  },
+  "late-checkpoint-tree-prepare.frames.gz": {
+    "ordered_frame_records": 321,
+    "worker_frame_records": 1818,
+    "prior_declaration_records": 1484,
+    "worker_recorded_exclusive_ms": 119.149,
+    "prior_declaration_exclusive_ms": 98.78,
+    "largest_prior_declaration_regions": [
+      {
+        "token": 1130968,
+        "node": 660704,
+        "names": [
+          "compileWithStaged"
+        ],
+        "elapsed_ms": 65.494,
+        "exclusive_ms": 0.064,
+        "frames": 871,
+        "specializations": 36
+      },
+      {
+        "token": 1714556,
+        "node": 1397880,
+        "names": [
+          "load"
+        ],
+        "elapsed_ms": 18.402,
+        "exclusive_ms": 0.228,
+        "frames": 234,
+        "specializations": 226
+      },
+      {
+        "token": 1693317,
+        "node": 999478,
+        "names": [
+          "validate"
+        ],
+        "elapsed_ms": 9.634,
+        "exclusive_ms": 0.107,
+        "frames": 214,
+        "specializations": 95
+      },
+      {
+        "token": 1522617,
+        "node": 1392640,
+        "names": [
+          "schema"
+        ],
+        "elapsed_ms": 4.883,
+        "exclusive_ms": 0.01,
+        "frames": 159,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1362653,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.117,
+        "exclusive_ms": 0.063,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 1482064,
+        "node": 876597,
+        "names": [
+          "text"
+        ],
+        "elapsed_ms": 0.084,
+        "exclusive_ms": 0.007,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1362571,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.074,
+        "exclusive_ms": 0.018,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1364828,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.051,
+        "exclusive_ms": 0.013,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1364183,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.049,
+        "exclusive_ms": 0.019,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 1478623,
+        "node": 874652,
+        "names": [
+          "ownU32s"
+        ],
+        "elapsed_ms": 0.048,
+        "exclusive_ms": 0.048,
+        "frames": 1,
+        "specializations": 0
+      },
+      {
+        "token": 614523,
+        "node": 354632,
+        "names": [
+          "exportKindCode"
+        ],
+        "elapsed_ms": 0.022,
+        "exclusive_ms": 0.022,
+        "frames": 1,
+        "specializations": 0
+      },
+      {
+        "token": 1696737,
+        "node": 1001619,
+        "names": [
+          "text"
+        ],
+        "elapsed_ms": 0.018,
+        "exclusive_ms": 0.006,
+        "frames": 2,
+        "specializations": 0
+      }
+    ],
+    "largest_prior_declaration_exclusive": [
+      {
+        "token": 1532240,
+        "node": 1404643,
+        "names": [
+          "read_check_core_Module"
+        ],
+        "elapsed_ms": 12.593,
+        "exclusive_ms": 3.712,
+        "frames": 159,
+        "specializations": 158
+      },
+      {
+        "token": 1168787,
+        "node": 683912,
+        "names": [
+          "emitWithOptions"
+        ],
+        "elapsed_ms": 3.633,
+        "exclusive_ms": 3.163,
+        "frames": 32,
+        "specializations": 0
+      },
+      {
+        "token": 1446743,
+        "node": 855786,
+        "names": [
+          "emitStageRoot"
+        ],
+        "elapsed_ms": 2.789,
+        "exclusive_ms": 2.452,
+        "frames": 11,
+        "specializations": 0
+      },
+      {
+        "token": 1326843,
+        "node": 781239,
+        "names": [
+          "tryEmitBlockedMatmulRowLoop"
+        ],
+        "elapsed_ms": 2.37,
+        "exclusive_ms": 1.758,
+        "frames": 7,
+        "specializations": 0
+      },
+      {
+        "token": 1413684,
+        "node": 835217,
+        "names": [
+          "tryEmitVectorForLoop"
+        ],
+        "elapsed_ms": 3.508,
+        "exclusive_ms": 1.138,
+        "frames": 26,
+        "specializations": 0
+      },
+      {
+        "token": 1336901,
+        "node": 787324,
+        "names": [
+          "loop_"
+        ],
+        "elapsed_ms": 18.373,
+        "exclusive_ms": 1.105,
+        "frames": 113,
+        "specializations": 0
+      },
+      {
+        "token": 1427346,
+        "node": 843762,
+        "names": [
+          "tryEmitVectorEscapeLoop"
+        ],
+        "elapsed_ms": 1.054,
+        "exclusive_ms": 0.979,
+        "frames": 3,
+        "specializations": 0
+      },
+      {
+        "token": 1702545,
+        "node": 1005099,
+        "names": [
+          "validate"
+        ],
+        "elapsed_ms": 1.184,
+        "exclusive_ms": 0.93,
+        "frames": 14,
+        "specializations": 0
+      },
+      {
+        "token": 1468290,
+        "node": 868727,
+        "names": [
+          "emitKernelExports"
+        ],
+        "elapsed_ms": 4.068,
+        "exclusive_ms": 0.928,
+        "frames": 22,
+        "specializations": 0
+      },
+      {
+        "token": 1102684,
+        "node": 643229,
+        "names": [
+          "catalogs"
+        ],
+        "elapsed_ms": 2.135,
+        "exclusive_ms": 0.904,
+        "frames": 19,
+        "specializations": 4
+      },
+      {
+        "token": 1313579,
+        "node": 772984,
+        "names": [
+          "tryEmitFastMergeLoop"
+        ],
+        "elapsed_ms": 0.897,
+        "exclusive_ms": 0.811,
+        "frames": 3,
+        "specializations": 0
+      },
+      {
+        "token": 1272378,
+        "node": 747286,
+        "names": [
+          "tryEmitVec3MaybeLoop4x"
+        ],
+        "elapsed_ms": 0.78,
+        "exclusive_ms": 0.772,
+        "frames": 2,
+        "specializations": 0
+      }
+    ],
+    "root": {
+      "token": 1519037,
+      "node": 1356141,
+      "names": [
+        "process"
+      ],
+      "elapsed_ms": 119.149,
+      "exclusive_ms": 0.146,
+      "frames": 1818,
+      "specializations": 446
+    }
+  },
+  "late-checkpoint-tree-receipt.frames.gz": {
+    "ordered_frame_records": 321,
+    "worker_frame_records": 947,
+    "prior_declaration_records": 621,
+    "worker_recorded_exclusive_ms": 48.917,
+    "prior_declaration_exclusive_ms": 31.308,
+    "largest_prior_declaration_regions": [
+      {
+        "token": 1714556,
+        "node": 1397880,
+        "names": [
+          "load"
+        ],
+        "elapsed_ms": 16.973,
+        "exclusive_ms": 0.088,
+        "frames": 234,
+        "specializations": 226
+      },
+      {
+        "token": 1693317,
+        "node": 999478,
+        "names": [
+          "validate"
+        ],
+        "elapsed_ms": 9.621,
+        "exclusive_ms": 0.102,
+        "frames": 214,
+        "specializations": 95
+      },
+      {
+        "token": 1522617,
+        "node": 1392640,
+        "names": [
+          "schema"
+        ],
+        "elapsed_ms": 4.294,
+        "exclusive_ms": 0.013,
+        "frames": 159,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1362653,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.121,
+        "exclusive_ms": 0.063,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 1482064,
+        "node": 876597,
+        "names": [
+          "text"
+        ],
+        "elapsed_ms": 0.097,
+        "exclusive_ms": 0.006,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1362571,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.073,
+        "exclusive_ms": 0.017,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1364183,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.037,
+        "exclusive_ms": 0.013,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 683763,
+        "node": 1364828,
+        "names": [
+          "alloc"
+        ],
+        "elapsed_ms": 0.03,
+        "exclusive_ms": 0.007,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 614523,
+        "node": 354632,
+        "names": [
+          "exportKindCode"
+        ],
+        "elapsed_ms": 0.02,
+        "exclusive_ms": 0.02,
+        "frames": 1,
+        "specializations": 0
+      },
+      {
+        "token": 1696737,
+        "node": 1001619,
+        "names": [
+          "text"
+        ],
+        "elapsed_ms": 0.019,
+        "exclusive_ms": 0.007,
+        "frames": 2,
+        "specializations": 0
+      },
+      {
+        "token": 1478623,
+        "node": 874652,
+        "names": [
+          "ownU32s"
+        ],
+        "elapsed_ms": 0.017,
+        "exclusive_ms": 0.017,
+        "frames": 1,
+        "specializations": 0
+      },
+      {
+        "token": 630954,
+        "node": 363959,
+        "names": [
+          "resolve"
+        ],
+        "elapsed_ms": 0.014,
+        "exclusive_ms": 0.014,
+        "frames": 1,
+        "specializations": 0
+      }
+    ],
+    "largest_prior_declaration_exclusive": [
+      {
+        "token": 1532240,
+        "node": 1404643,
+        "names": [
+          "read_check_core_Module"
+        ],
+        "elapsed_ms": 12.466,
+        "exclusive_ms": 3.665,
+        "frames": 159,
+        "specializations": 158
+      },
+      {
+        "token": 1702545,
+        "node": 1005099,
+        "names": [
+          "validate"
+        ],
+        "elapsed_ms": 1.178,
+        "exclusive_ms": 0.974,
+        "frames": 14,
+        "specializations": 0
+      },
+      {
+        "token": 1102684,
+        "node": 643229,
+        "names": [
+          "catalogs"
+        ],
+        "elapsed_ms": 1.984,
+        "exclusive_ms": 0.806,
+        "frames": 19,
+        "specializations": 4
+      },
+      {
+        "token": 1107018,
+        "node": 645927,
+        "names": [
+          "executableCatalogs"
+        ],
+        "elapsed_ms": 0.804,
+        "exclusive_ms": 0.719,
+        "frames": 7,
+        "specializations": 0
+      },
+      {
+        "token": 1526260,
+        "node": 1401214,
+        "names": [
+          "read_reuse_frozen_dependency_Module"
+        ],
+        "elapsed_ms": 15.54,
+        "exclusive_ms": 0.566,
+        "frames": 204,
+        "specializations": 203
+      },
+      {
+        "token": 1112264,
+        "node": 649207,
+        "names": [
+          "nodes"
+        ],
+        "elapsed_ms": 0.745,
+        "exclusive_ms": 0.558,
+        "frames": 7,
+        "specializations": 2
+      },
+      {
+        "token": 1116283,
+        "node": 651739,
+        "names": [
+          "validateBounds"
+        ],
+        "elapsed_ms": 4.093,
+        "exclusive_ms": 0.505,
+        "frames": 98,
+        "specializations": 54
+      },
+      {
+        "token": 1565808,
+        "node": 1415520,
+        "names": [
+          "read_check_core_Binding"
+        ],
+        "elapsed_ms": 0.748,
+        "exclusive_ms": 0.502,
+        "frames": 5,
+        "specializations": 4
+      },
+      {
+        "token": 1521642,
+        "node": 1398521,
+        "names": [
+          "decodeInto"
+        ],
+        "elapsed_ms": 16.568,
+        "exclusive_ms": 0.389,
+        "frames": 225,
+        "specializations": 223
+      },
+      {
+        "token": 1623088,
+        "node": 1457739,
+        "names": [
+          "read_reuse_principal_interface_Interface"
+        ],
+        "elapsed_ms": 2.193,
+        "exclusive_ms": 0.388,
+        "frames": 32,
+        "specializations": 31
+      },
+      {
+        "token": 1099594,
+        "node": 641259,
+        "names": [
+          "types"
+        ],
+        "elapsed_ms": 0.627,
+        "exclusive_ms": 0.358,
+        "frames": 17,
+        "specializations": 3
+      },
+      {
+        "token": 1693795,
+        "node": 999755,
+        "names": [
+          "validateModules"
+        ],
+        "elapsed_ms": 9.499,
+        "exclusive_ms": 0.342,
+        "frames": 209,
+        "specializations": 94
+      }
+    ],
+    "root": {
+      "token": 1519037,
+      "node": 1356141,
+      "names": [
+        "process"
+      ],
+      "elapsed_ms": 48.917,
+      "exclusive_ms": 0.172,
+      "frames": 947,
+      "specializations": 410
+    }
+  }
+}
