@@ -170,6 +170,11 @@ medians and the data still admit a cold slowdown.
 [Repeat](pair-repeat.json) · [Repeat analysis](pair-repeat-summary.json) ·
 [Combined analysis](combined-cold.json).
 
+The two-arm runner at this commit places ordinary checking first in
+every pair. The staggered launch follow-up corrects the ordering and
+reruns the comparison with equal counts in each order.
+[Balanced-repeat follow-up](../staggered-pair/README.md).
+
 ## Remaining opportunities
 
 A short experiment can supply the 2,138 `lower`-only pages through
@@ -178,6 +183,7 @@ image. Those pages total 8.35 MiB, before any rounding for contiguous
 ranges. The relevant ceiling is the measured 5.62 ms rise in
 coordinator system CPU. This approach trades a small staging copy
 and extra mapping checks for fewer coordinator faults.
+[Private page experiment](../projected-lower-pages/README.md).
 
 In a standalone mapping test, a parent waits for a forked child to
 exit and writes one byte per page across 64 MiB. A read/write

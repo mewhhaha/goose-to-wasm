@@ -31,6 +31,9 @@ def trace_rows(log):
     fork, work, reaped = None, None, None
     transfers = []
     snapshot = {}
+    postcheck = defaultdict(list)
+    postcheck_layout = {}
+    postcheck_promotion = {}
     names = ("start", "end", "frames", "specs", "types", "effects", "nodes", "symbols", "warnings", "errors")
     for line in log.decode().splitlines():
         event, *values = line.split()
@@ -50,6 +53,9 @@ def trace_rows(log):
         elif event == "LOWER_FORK":
             fn, start, end, started = map(int, values)
             fork = dict(function=fn, start=start, end=end, success=bool(started))
+        elif event == "LOWER_STAGGER_FORK":
+            start, end, started = map(int, values)
+            snapshot["earlier_fork"] = dict(start=start, end=end, success=bool(started))
         elif event == "LOWER_WORK":
             start, end, errors, warnings = map(int, values)
             work = dict(start=start, end=end, ms=(end-start) / 1e6, errors=errors, warnings=warnings)
@@ -71,8 +77,31 @@ def trace_rows(log):
         elif event == "LOWER_COW_MISS":
             table, page = map(int, values)
             snapshot["miss"] = dict(table=table, page=page)
+        elif event in ("LOWER_PROJECTION_PACK", "LOWER_PROJECTION_MAP"):
+            ranges, size, elapsed = map(int, values)
+            snapshot["projection_" + event.rsplit("_", 1)[-1].lower()] = dict(
+                ranges=ranges, bytes=size, ms=elapsed / 1e6)
+        elif event == "LOWER_PROJECTION_REJECT":
+            snapshot["projection_reject"] = values[0]
+        elif event == "LIVE_POST_PHASE":
+            phase, *counters = values
+            elapsed, thread_user, thread_system, thread_faults, thread_switches, user, system, faults, switches = (
+                map(int, counters)
+            )
+            postcheck[phase].append(dict(ms=elapsed / 1e6, user_ms=user / 1e6, system_ms=system / 1e6,
+                                         minor_faults=faults, involuntary_switches=switches,
+                                         thread_user_ms=thread_user / 1e6, thread_system_ms=thread_system / 1e6,
+                                         thread_faults=thread_faults, thread_switches=thread_switches))
+        elif event == "LIVE_POST_LAYOUT":
+            name, *counters = values
+            size, resident, huge = map(int, counters)
+            postcheck_layout[name] = dict(bytes=size, resident_kib=resident, huge_kib=huge)
+        elif event == "LIVE_POST_PROMOTE":
+            name, accepted, eligible = values
+            postcheck_promotion[name] = dict(accepted=int(accepted), eligible=int(eligible))
         elif event not in ("LOWER_UNAVAILABLE", "LIVE_REVERSE_WRITE_TABLE", "LIVE_REVERSE_WRITES",
-                          "LOWER_LEDGER_START", "LOWER_SPEC", "LOWER_CUT", "LOWER_COW_TABLE", "LOWER_COW_RANGE"):
+                          "LOWER_LEDGER_START", "LOWER_SPEC", "LOWER_CUT", "LOWER_COW_TABLE", "LOWER_COW_RANGE",
+                          "LIVE_POST_ATTEMPT"):
             raise ValueError(line)
     equality = {}
     for name in sorted(bodies["P"].keys() & bodies["W"].keys()):
@@ -89,7 +118,10 @@ def trace_rows(log):
                     row[f"{label}_difference"] = [first, a[first:first+1], b[first:first+1]]
         equality[name] = row
     return dict(bodies=bodies, comparisons=equality, fork=fork, work=work, reaped=reaped, transfers=transfers,
-                **({"snapshot": snapshot} if snapshot else {}))
+                **({"snapshot": snapshot} if snapshot else {}),
+                **({"postcheck": dict(postcheck)} if postcheck else {}),
+                **({"postcheck_layout": postcheck_layout} if postcheck_layout else {}),
+                **({"postcheck_promotion": postcheck_promotion} if postcheck_promotion else {}))
 
 
 def main():
@@ -109,10 +141,13 @@ def main():
     p.add_argument("--stats", action="store_true", help="Record a separate phase timing series")
     p.add_argument("--install-at", default="headers")
     install_workers = ("compile", "compile-omit", "compile-track", "compile-wipe", "compile-omit-wipe",
-                       "compile-pair", "compile-pair-omit", "compile-track-lower", "siblings")
+                       "compile-pair", "compile-pair-omit", "compile-pair-omit-project", "compile-track-lower",
+                       "compile-stagger", "compile-stagger-omit", "compile-stagger-track", "siblings")
     p.add_argument("--install-worker", choices=install_workers)
     p.add_argument("--alternate-worker", choices=install_workers)
     p.add_argument("--alternate-snapshot-plan", type=Path)
+    p.add_argument("--alternate-wait", action="store_true", help="Use the same bounded wait in the alternate arm")
+    p.add_argument("--alternate-promote", choices=("inputs", "extras"), help="Promote lifetime inputs in the alternate arm")
     p.add_argument("--wait-us", type=int, default=3_000)
     args = p.parse_args()
     if not 0 <= args.wait_us <= 50_000:
@@ -141,7 +176,9 @@ def main():
         for r in range(args.rounds):
             offset = r % len(mode_names)
             order = mode_names[offset:] + mode_names[:offset]
-            for name in reversed(order) if r % 2 else order:
+            if (r // len(mode_names)) % 2:
+                order.reverse()
+            for name in order:
                 options = env.copy()
                 if args.state:
                     state.unlink(missing_ok=True)
@@ -177,6 +214,10 @@ def main():
                                 options["GOOSE_LOWER_BATCH"] = args.alternate_worker
                             if args.alternate_snapshot_plan:
                                 options["GOOSE_LOWER_COW_PLAN"] = str(args.alternate_snapshot_plan.resolve())
+                            if args.alternate_wait:
+                                options["GOOSE_LOWER_WAIT_US"] = str(args.wait_us)
+                            if args.alternate_promote:
+                                options["GOOSE_POSTCHECK_PROMOTE"] = args.alternate_promote
                     elif batch:
                         options["GOOSE_LOWER_BATCH"] = batch
                     if args.trace:
@@ -193,7 +234,8 @@ def main():
                 ms = (time.perf_counter_ns() - began) / 1e6
                 after = resource.getrusage(resource.RUSAGE_CHILDREN)
                 logs = run.stderr.splitlines(keepends=True)
-                prefixes = (b"LOWER_", b"LIVE_REVERSE_WRITE_TABLE ", b"LIVE_REVERSE_WRITES ")
+                prefixes = (b"LOWER_", b"LIVE_REVERSE_WRITE_TABLE ", b"LIVE_REVERSE_WRITES ",
+                            b"LIVE_POST_PHASE ", b"LIVE_POST_ATTEMPT ", b"LIVE_POST_LAYOUT ", b"LIVE_POST_PROMOTE ")
                 trace = b"".join(row for row in logs if row.startswith(prefixes))
                 warnings = hashlib.sha256(b"".join(row for row in logs if not row.startswith(prefixes))).hexdigest()
                 output = sha(out)
@@ -204,7 +246,9 @@ def main():
                 assert expected_state == state_output, (name, expected_state, state_output)
                 trials = trace_rows(trace)
                 if name not in ("ordinary", "observe"):
-                    assert trials["fork"] and trials["fork"]["success"] and trials["reaped"] == 0, (name, trace[-1500:])
+                    launches = [trials["fork"], trials.get("snapshot", {}).get("earlier_fork")]
+                    launches = [launch for launch in launches if launch]
+                    assert launches and all(launch["success"] for launch in launches) and trials["reaped"] == 0, (name, trace[-1500:])
                 installs = sum(item["state"] == "installed" for item in trials["transfers"])
                 if name.startswith("install"):
                     assert installs >= args.require, (installs, trials["transfers"])

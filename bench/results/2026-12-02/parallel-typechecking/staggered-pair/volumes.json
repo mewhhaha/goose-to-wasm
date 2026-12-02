@@ -1,0 +1,41 @@
+{
+  "plan_bytes": 76950440,
+  "packed_bytes": 75860288,
+  "defaults": [
+    {
+      "table": 34,
+      "rows": 35120,
+      "exceptions": 558,
+      "bytes": 140480,
+      "encoded_bytes": 6708
+    },
+    {
+      "table": 37,
+      "rows": 19587,
+      "exceptions": 32,
+      "bytes": 391740,
+      "encoded_bytes": 924
+    },
+    {
+      "table": 47,
+      "rows": 34995,
+      "exceptions": 1377,
+      "bytes": 139980,
+      "encoded_bytes": 16536
+    },
+    {
+      "table": 55,
+      "rows": 35092,
+      "exceptions": 1408,
+      "bytes": 280736,
+      "encoded_bytes": 22544
+    },
+    {
+      "table": 57,
+      "rows": 9202,
+      "exceptions": 3,
+      "bytes": 184040,
+      "encoded_bytes": 112
+    }
+  ]
+}

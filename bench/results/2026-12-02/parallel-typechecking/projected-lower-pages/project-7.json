@@ -1,0 +1,224 @@
+{
+  "maximum_gap_pages": 7,
+  "tables": [
+    {
+      "table": 3,
+      "omitted_pages": 1,
+      "omitted_ranges": 1,
+      "copied_ranges": 1,
+      "copied_pages": 1,
+      "copied_bytes": 4096,
+      "covered_coordinator_writes": 1,
+      "lower_only_coordinator_writes": 1
+    },
+    {
+      "table": 4,
+      "omitted_pages": 10408,
+      "omitted_ranges": 84,
+      "copied_ranges": 44,
+      "copied_pages": 1464,
+      "copied_bytes": 5996544,
+      "covered_coordinator_writes": 3180,
+      "lower_only_coordinator_writes": 1289
+    },
+    {
+      "table": 5,
+      "omitted_pages": 44,
+      "omitted_ranges": 21,
+      "copied_ranges": 21,
+      "copied_pages": 44,
+      "copied_bytes": 180224,
+      "covered_coordinator_writes": 44,
+      "lower_only_coordinator_writes": 40
+    },
+    {
+      "table": 7,
+      "omitted_pages": 1316,
+      "omitted_ranges": 17,
+      "copied_ranges": 12,
+      "copied_pages": 116,
+      "copied_bytes": 475136,
+      "covered_coordinator_writes": 344,
+      "lower_only_coordinator_writes": 110
+    },
+    {
+      "table": 13,
+      "omitted_pages": 3,
+      "omitted_ranges": 3,
+      "copied_ranges": 3,
+      "copied_pages": 3,
+      "copied_bytes": 12288,
+      "covered_coordinator_writes": 3,
+      "lower_only_coordinator_writes": 3
+    },
+    {
+      "table": 16,
+      "omitted_pages": 8,
+      "omitted_ranges": 8,
+      "copied_ranges": 8,
+      "copied_pages": 8,
+      "copied_bytes": 32768,
+      "covered_coordinator_writes": 8,
+      "lower_only_coordinator_writes": 8
+    },
+    {
+      "table": 17,
+      "omitted_pages": 2,
+      "omitted_ranges": 2,
+      "copied_ranges": 2,
+      "copied_pages": 2,
+      "copied_bytes": 8192,
+      "covered_coordinator_writes": 2,
+      "lower_only_coordinator_writes": 2
+    },
+    {
+      "table": 19,
+      "omitted_pages": 34,
+      "omitted_ranges": 3,
+      "copied_ranges": 2,
+      "copied_pages": 2,
+      "copied_bytes": 8192,
+      "covered_coordinator_writes": 4,
+      "lower_only_coordinator_writes": 2
+    },
+    {
+      "table": 26,
+      "omitted_pages": 46,
+      "omitted_ranges": 3,
+      "copied_ranges": 2,
+      "copied_pages": 14,
+      "copied_bytes": 57344,
+      "covered_coordinator_writes": 24,
+      "lower_only_coordinator_writes": 12
+    },
+    {
+      "table": 30,
+      "omitted_pages": 47,
+      "omitted_ranges": 10,
+      "copied_ranges": 9,
+      "copied_pages": 31,
+      "copied_bytes": 126976,
+      "covered_coordinator_writes": 35,
+      "lower_only_coordinator_writes": 24
+    },
+    {
+      "table": 31,
+      "omitted_pages": 153,
+      "omitted_ranges": 7,
+      "copied_ranges": 5,
+      "copied_pages": 25,
+      "copied_bytes": 102400,
+      "covered_coordinator_writes": 57,
+      "lower_only_coordinator_writes": 18
+    },
+    {
+      "table": 34,
+      "omitted_pages": 430,
+      "omitted_ranges": 9,
+      "copied_ranges": 5,
+      "copied_pages": 94,
+      "copied_bytes": 385024,
+      "covered_coordinator_writes": 231,
+      "lower_only_coordinator_writes": 91
+    },
+    {
+      "table": 35,
+      "omitted_pages": 6,
+      "omitted_ranges": 2,
+      "copied_ranges": 2,
+      "copied_pages": 6,
+      "copied_bytes": 24576,
+      "covered_coordinator_writes": 5,
+      "lower_only_coordinator_writes": 3
+    },
+    {
+      "table": 36,
+      "omitted_pages": 80,
+      "omitted_ranges": 1,
+      "copied_ranges": 0,
+      "copied_pages": 0,
+      "copied_bytes": 0,
+      "covered_coordinator_writes": 1,
+      "lower_only_coordinator_writes": 0
+    },
+    {
+      "table": 37,
+      "omitted_pages": 3067,
+      "omitted_ranges": 14,
+      "copied_ranges": 6,
+      "copied_pages": 379,
+      "copied_bytes": 1552384,
+      "covered_coordinator_writes": 557,
+      "lower_only_coordinator_writes": 208
+    },
+    {
+      "table": 47,
+      "omitted_pages": 64,
+      "omitted_ranges": 2,
+      "copied_ranges": 0,
+      "copied_pages": 0,
+      "copied_bytes": 0,
+      "covered_coordinator_writes": 3,
+      "lower_only_coordinator_writes": 0
+    },
+    {
+      "table": 49,
+      "omitted_pages": 407,
+      "omitted_ranges": 7,
+      "copied_ranges": 3,
+      "copied_pages": 87,
+      "copied_bytes": 356352,
+      "covered_coordinator_writes": 205,
+      "lower_only_coordinator_writes": 79
+    },
+    {
+      "table": 55,
+      "omitted_pages": 1290,
+      "omitted_ranges": 12,
+      "copied_ranges": 6,
+      "copied_pages": 186,
+      "copied_bytes": 761856,
+      "covered_coordinator_writes": 458,
+      "lower_only_coordinator_writes": 176
+    },
+    {
+      "table": 56,
+      "omitted_pages": 1,
+      "omitted_ranges": 1,
+      "copied_ranges": 1,
+      "copied_pages": 1,
+      "copied_bytes": 4096,
+      "covered_coordinator_writes": 1,
+      "lower_only_coordinator_writes": 1
+    },
+    {
+      "table": 57,
+      "omitted_pages": 2246,
+      "omitted_ranges": 12,
+      "copied_ranges": 6,
+      "copied_pages": 86,
+      "copied_bytes": 352256,
+      "covered_coordinator_writes": 112,
+      "lower_only_coordinator_writes": 55
+    },
+    {
+      "table": 59,
+      "omitted_pages": 2273,
+      "omitted_ranges": 15,
+      "copied_ranges": 8,
+      "copied_pages": 17,
+      "copied_bytes": 69632,
+      "covered_coordinator_writes": 77,
+      "lower_only_coordinator_writes": 16
+    }
+  ],
+  "total": {
+    "omitted_pages": 21926,
+    "omitted_ranges": 234,
+    "copied_ranges": 146,
+    "copied_pages": 2566,
+    "copied_bytes": 10510336,
+    "covered_coordinator_writes": 5352,
+    "lower_only_coordinator_writes": 2138
+  }
+}

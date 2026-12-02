@@ -1,0 +1,11 @@
+{
+  "clang": "clang version 23.1.5",
+  "cpu": "AMD Ryzen 7 7800X3D",
+  "kernel": "7.3.5-2-cachyos",
+  "sha256": {
+    "projection.c": "5960b3dcc43b36da21cbf9912e5a3cf81f5d1c1ed479f4ca250678a3f0e768b2",
+    "goosew-projection": "ecc7dcc96ac9eb0f7112a875b9284e11ceac0ec3313edadbc5ea5cdaddc7275c",
+    "project-7.txt": "9658b20181e8178704264567bfe0a4bdbf361c932a6ba3bd2c22b1e114f263c9",
+    "pair-omit.c": "b2006df6e086c6d3f99277c11a9a963f6ee2e6b54d3c790bfe91bab1e5422bd4"
+  }
+}

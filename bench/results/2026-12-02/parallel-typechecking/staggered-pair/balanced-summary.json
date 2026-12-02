@@ -1,0 +1,99 @@
+{
+  "balanced": {
+    "loads": [
+      [
+        2.2861328125,
+        2.08056640625,
+        3.14306640625
+      ],
+      [
+        2.83544921875,
+        2.30615234375,
+        3.10986328125
+      ]
+    ],
+    "medians": {
+      "ordinary": {
+        "ms": 1570.8842575,
+        "minor_faults": 55992.5,
+        "system_ms": 137.01199999999992
+      },
+      "install:fast-wait": {
+        "ms": 1574.2060455,
+        "minor_faults": 98402.0,
+        "system_ms": 200.55099999999993
+      }
+    },
+    "paired": {
+      "install:fast-wait vs ordinary": {
+        "ms": {
+          "pairs": 32,
+          "median_ms": -9.904,
+          "interval_ms": [
+            -30.917,
+            18.442
+          ],
+          "wins": 18
+        },
+        "minor_faults": {
+          "pairs": 32,
+          "median_ms": 42228.5,
+          "interval_ms": [
+            41812.5,
+            42561.5
+          ],
+          "wins": 0
+        },
+        "system_ms": {
+          "pairs": 32,
+          "median_ms": 63.56,
+          "interval_ms": [
+            58.108,
+            70.08
+          ],
+          "wins": 0
+        }
+      }
+    },
+    "compiler": {
+      "ordinary": {
+        "rounds": 32,
+        "medians": {
+          "ms": 1570.8842575
+        },
+        "paired": {},
+        "installs": {},
+        "ordinary_lower_median_ms": null,
+        "transfer_ms": {}
+      },
+      "install:fast-wait": {
+        "rounds": 32,
+        "medians": {
+          "ms": 1574.2060455
+        },
+        "paired": {
+          "ms": {
+            "pairs": 32,
+            "median_ms": -9.904,
+            "interval_ms": [
+              -30.917,
+              18.442
+            ],
+            "wins": 18
+          }
+        },
+        "installs": {
+          "546908": 32,
+          "660668": 32
+        },
+        "ordinary_lower_median_ms": 2.8320305,
+        "transfer_ms": {
+          "installed.546908": 2.8251055,
+          "installed.660668": 5.1585555,
+          "publish.546908": 2.851056,
+          "publish.660668": 5.555978
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "trace-1.tsv.gz": {
+    "effectHeaders": {
+      "start_ms": 38.112647,
+      "end_ms": 48.763221,
+      "elapsed_ms": 10.650573999999999
+    },
+    "lower": {
+      "start_ms": 91.679869,
+      "end_ms": 110.705432,
+      "elapsed_ms": 19.025563000000005
+    },
+    "compile": {
+      "start_ms": 111.07983,
+      "end_ms": 156.582675,
+      "elapsed_ms": 45.50284499999999
+    }
+  },
+  "trace-2.tsv.gz": {
+    "effectHeaders": {
+      "start_ms": 31.810497,
+      "end_ms": 42.000208,
+      "elapsed_ms": 10.189710999999999
+    },
+    "lower": {
+      "start_ms": 88.346406,
+      "end_ms": 106.178595,
+      "elapsed_ms": 17.832189
+    },
+    "compile": {
+      "start_ms": 106.481494,
+      "end_ms": 149.594244,
+      "elapsed_ms": 43.112750000000005
+    }
+  },
+  "trace-3.tsv.gz": {
+    "effectHeaders": {
+      "start_ms": 32.519193,
+      "end_ms": 43.459881,
+      "elapsed_ms": 10.940688000000002
+    },
+    "lower": {
+      "start_ms": 90.225058,
+      "end_ms": 107.249552,
+      "elapsed_ms": 17.02449399999999
+    },
+    "compile": {
+      "start_ms": 107.64092,
+      "end_ms": 149.612121,
+      "elapsed_ms": 41.97120100000001
+    }
+  }
+}
