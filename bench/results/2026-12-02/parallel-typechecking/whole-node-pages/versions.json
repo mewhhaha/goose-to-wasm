@@ -1,0 +1,16 @@
+{
+  "clang": "clang version 23.1.5",
+  "cpu": "AMD Ryzen 7 7800X3D",
+  "kernel": "7.3.5-2-cachyos",
+  "sha256": {
+    "whole.c": "c59caad6c931711ed1f2a9ad7fc05f066c2eb7500f02cfec2f2ad9ab8dcdd4e3",
+    "goosew-whole": "60eb04626c713a0cbc4a00b4b7f2a88d14ed3f0079bea6e4745bce20a102460f",
+    "early-64.txt": "6e4de1df54297ebc827ed1b9e84fe747ea818580a5c97983d43001eaa649b87f",
+    "late-64.txt": "bc667737a23ed3d10355169bb011b33075fc3a2ddc77e13e0cf08a7c34f4c3f1",
+    "early-inherit-nodes.txt": "47b3ea52afe072ae59e5c7564a83b207748297c83bb455257ea21f27ed478629",
+    "late-inherit-nodes.txt": "c051548e451b23ae5a9b94e0c293814f829487ca3646a1e1562e6a0b811a53c5",
+    "stagger.c": "c4f9fbd5ae5e477a00ab5309d9c347bd7bac86d4fc06a991c5488dfe1a130eba",
+    "compact/transfer.546908": "885fde550186ab7477e7f6435f68cc266bdef2260015c027bb34638847946626",
+    "compact/transfer.660668": "ae4d160b43e0b1dc270619247422fffa614df2aeb7c8d9d8cdf869de20c83670"
+  }
+}

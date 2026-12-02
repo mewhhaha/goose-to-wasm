@@ -1,0 +1,104 @@
+{
+  "geometry": [
+    4096,
+    17843,
+    1141991,
+    64
+  ],
+  "alignment": 1048576,
+  "maximum_reads": 64,
+  "minimum_writes": 8,
+  "windows": [
+    {
+      "first": 1280,
+      "end": 1792,
+      "copies": 47,
+      "writes": 27
+    },
+    {
+      "first": 1792,
+      "end": 2304,
+      "copies": 31,
+      "writes": 137
+    },
+    {
+      "first": 2816,
+      "end": 3328,
+      "copies": 61,
+      "writes": 249
+    },
+    {
+      "first": 3328,
+      "end": 3840,
+      "copies": 11,
+      "writes": 261
+    },
+    {
+      "first": 3840,
+      "end": 4352,
+      "copies": 2,
+      "writes": 349
+    },
+    {
+      "first": 4352,
+      "end": 4864,
+      "copies": 0,
+      "writes": 508
+    },
+    {
+      "first": 4864,
+      "end": 5376,
+      "copies": 7,
+      "writes": 232
+    },
+    {
+      "first": 5376,
+      "end": 5888,
+      "copies": 9,
+      "writes": 65
+    },
+    {
+      "first": 6400,
+      "end": 6912,
+      "copies": 50,
+      "writes": 55
+    },
+    {
+      "first": 9472,
+      "end": 9984,
+      "copies": 3,
+      "writes": 147
+    },
+    {
+      "first": 13568,
+      "end": 14080,
+      "copies": 0,
+      "writes": 17
+    },
+    {
+      "first": 16128,
+      "end": 16640,
+      "copies": 37,
+      "writes": 17
+    },
+    {
+      "first": 16640,
+      "end": 17152,
+      "copies": 33,
+      "writes": 34
+    },
+    {
+      "first": 17152,
+      "end": 17664,
+      "copies": 22,
+      "writes": 23
+    }
+  ],
+  "omitted_pages": 7168,
+  "omitted_ranges": 6,
+  "copied_pages": 313,
+  "copied_ranges": 122,
+  "copied_bytes": 1282048,
+  "covered_parent_writes": 2121,
+  "total_parent_writes": 3541
+}

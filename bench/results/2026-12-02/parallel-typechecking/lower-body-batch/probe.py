@@ -32,6 +32,7 @@ def trace_rows(log):
     transfers = []
     snapshot = {}
     postcheck = defaultdict(list)
+    postcheck_inputs = {}
     postcheck_layout = {}
     postcheck_promotion = {}
     names = ("start", "end", "frames", "specs", "types", "effects", "nodes", "symbols", "warnings", "errors")
@@ -77,6 +78,14 @@ def trace_rows(log):
         elif event == "LOWER_COW_MISS":
             table, page = map(int, values)
             snapshot["miss"] = dict(table=table, page=page)
+        elif event == "LOWER_NODE_LAYOUT":
+            stage, page, pages, rows, width, alignment = map(int, values)
+            snapshot.setdefault("node_layout", {})[("early", "late")[stage]] = dict(
+                page=page, pages=pages, rows=rows, width=width, alignment=alignment)
+        elif event == "LOWER_NODE_WINDOWS":
+            stage, ranges, pages, copies = map(int, values)
+            snapshot.setdefault("node_windows", {})[("early", "late")[stage]] = dict(
+                ranges=ranges, pages=pages, copy_ranges=copies)
         elif event in ("LOWER_PROJECTION_PACK", "LOWER_PROJECTION_MAP"):
             ranges, size, elapsed = map(int, values)
             snapshot["projection_" + event.rsplit("_", 1)[-1].lower()] = dict(
@@ -96,6 +105,9 @@ def trace_rows(log):
             name, *counters = values
             size, resident, huge = map(int, counters)
             postcheck_layout[name] = dict(bytes=size, resident_kib=resident, huge_kib=huge)
+        elif event == "LIVE_POST_INPUT":
+            name, count, fingerprint = values
+            postcheck_inputs[name] = dict(count=int(count), fingerprint=fingerprint)
         elif event == "LIVE_POST_PROMOTE":
             name, accepted, eligible = values
             postcheck_promotion[name] = dict(accepted=int(accepted), eligible=int(eligible))
@@ -120,6 +132,7 @@ def trace_rows(log):
     return dict(bodies=bodies, comparisons=equality, fork=fork, work=work, reaped=reaped, transfers=transfers,
                 **({"snapshot": snapshot} if snapshot else {}),
                 **({"postcheck": dict(postcheck)} if postcheck else {}),
+                **({"postcheck_inputs": postcheck_inputs} if postcheck_inputs else {}),
                 **({"postcheck_layout": postcheck_layout} if postcheck_layout else {}),
                 **({"postcheck_promotion": postcheck_promotion} if postcheck_promotion else {}))
 
@@ -142,12 +155,15 @@ def main():
     p.add_argument("--install-at", default="headers")
     install_workers = ("compile", "compile-omit", "compile-track", "compile-wipe", "compile-omit-wipe",
                        "compile-pair", "compile-pair-omit", "compile-pair-omit-project", "compile-track-lower",
-                       "compile-stagger", "compile-stagger-omit", "compile-stagger-track", "siblings")
+                       "compile-stagger", "compile-stagger-omit", "compile-stagger-omit-pmd",
+                       "compile-stagger-track", "siblings")
     p.add_argument("--install-worker", choices=install_workers)
     p.add_argument("--alternate-worker", choices=install_workers)
     p.add_argument("--alternate-snapshot-plan", type=Path)
+    p.add_argument("--alternate-stagger-plan", type=Path)
     p.add_argument("--alternate-wait", action="store_true", help="Use the same bounded wait in the alternate arm")
     p.add_argument("--alternate-promote", choices=("inputs", "extras"), help="Promote lifetime inputs in the alternate arm")
+    p.add_argument("--alternate-fresh-scratch", action="store_true", help="Use dedicated lifetime scratch in the alternate arm")
     p.add_argument("--wait-us", type=int, default=3_000)
     args = p.parse_args()
     if not 0 <= args.wait_us <= 50_000:
@@ -214,10 +230,14 @@ def main():
                                 options["GOOSE_LOWER_BATCH"] = args.alternate_worker
                             if args.alternate_snapshot_plan:
                                 options["GOOSE_LOWER_COW_PLAN"] = str(args.alternate_snapshot_plan.resolve())
+                            if args.alternate_stagger_plan:
+                                options["GOOSE_LOWER_STAGGER_PLAN"] = str(args.alternate_stagger_plan.resolve())
                             if args.alternate_wait:
                                 options["GOOSE_LOWER_WAIT_US"] = str(args.wait_us)
                             if args.alternate_promote:
                                 options["GOOSE_POSTCHECK_PROMOTE"] = args.alternate_promote
+                            if args.alternate_fresh_scratch:
+                                options["GOOSE_POSTCHECK_SCRATCH_FRESH"] = "1"
                     elif batch:
                         options["GOOSE_LOWER_BATCH"] = batch
                     if args.trace:
@@ -235,7 +255,8 @@ def main():
                 after = resource.getrusage(resource.RUSAGE_CHILDREN)
                 logs = run.stderr.splitlines(keepends=True)
                 prefixes = (b"LOWER_", b"LIVE_REVERSE_WRITE_TABLE ", b"LIVE_REVERSE_WRITES ",
-                            b"LIVE_POST_PHASE ", b"LIVE_POST_ATTEMPT ", b"LIVE_POST_LAYOUT ", b"LIVE_POST_PROMOTE ")
+                            b"LIVE_POST_PHASE ", b"LIVE_POST_ATTEMPT ", b"LIVE_POST_INPUT ", b"LIVE_POST_LAYOUT ",
+                            b"LIVE_POST_PROMOTE ")
                 trace = b"".join(row for row in logs if row.startswith(prefixes))
                 warnings = hashlib.sha256(b"".join(row for row in logs if not row.startswith(prefixes))).hexdigest()
                 output = sha(out)

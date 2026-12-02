@@ -1,0 +1,134 @@
+{
+  "geometry": [
+    4096,
+    17440,
+    1116199,
+    64
+  ],
+  "alignment": 1048576,
+  "maximum_reads": 512,
+  "minimum_writes": 8,
+  "windows": [
+    {
+      "first": 768,
+      "end": 1280,
+      "copies": 53,
+      "writes": 78
+    },
+    {
+      "first": 1280,
+      "end": 1792,
+      "copies": 237,
+      "writes": 27
+    },
+    {
+      "first": 1792,
+      "end": 2304,
+      "copies": 19,
+      "writes": 186
+    },
+    {
+      "first": 2304,
+      "end": 2816,
+      "copies": 2,
+      "writes": 48
+    },
+    {
+      "first": 2816,
+      "end": 3328,
+      "copies": 3,
+      "writes": 274
+    },
+    {
+      "first": 3328,
+      "end": 3840,
+      "copies": 1,
+      "writes": 469
+    },
+    {
+      "first": 3840,
+      "end": 4352,
+      "copies": 0,
+      "writes": 459
+    },
+    {
+      "first": 4352,
+      "end": 4864,
+      "copies": 0,
+      "writes": 508
+    },
+    {
+      "first": 4864,
+      "end": 5376,
+      "copies": 6,
+      "writes": 238
+    },
+    {
+      "first": 5376,
+      "end": 5888,
+      "copies": 24,
+      "writes": 65
+    },
+    {
+      "first": 5888,
+      "end": 6400,
+      "copies": 1,
+      "writes": 117
+    },
+    {
+      "first": 6400,
+      "end": 6912,
+      "copies": 0,
+      "writes": 55
+    },
+    {
+      "first": 7936,
+      "end": 8448,
+      "copies": 0,
+      "writes": 461
+    },
+    {
+      "first": 8448,
+      "end": 8960,
+      "copies": 7,
+      "writes": 504
+    },
+    {
+      "first": 8960,
+      "end": 9472,
+      "copies": 9,
+      "writes": 181
+    },
+    {
+      "first": 9472,
+      "end": 9984,
+      "copies": 12,
+      "writes": 202
+    },
+    {
+      "first": 13568,
+      "end": 14080,
+      "copies": 77,
+      "writes": 17
+    },
+    {
+      "first": 16128,
+      "end": 16640,
+      "copies": 35,
+      "writes": 17
+    },
+    {
+      "first": 16640,
+      "end": 17152,
+      "copies": 36,
+      "writes": 38
+    }
+  ],
+  "omitted_pages": 9728,
+  "omitted_ranges": 4,
+  "copied_pages": 522,
+  "copied_ranges": 85,
+  "copied_bytes": 2138112,
+  "covered_parent_writes": 3944,
+  "total_parent_writes": 4024
+}

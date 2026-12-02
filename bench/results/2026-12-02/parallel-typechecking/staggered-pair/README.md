@@ -153,6 +153,7 @@ handoff and avoid some of the 4.45 ms reclamation cost. It also leaves
 more coordinator-written pages shared with the workers. A matched
 phase test would quantify the lost prefix savings and the page
 coverage preserved at lifetime entry.
+[Whole-window follow-up](../whole-node-pages/README.md).
 
 The larger storage change would let more workers share immutable
 syntax and declaration inputs directly. Keeping local typed rows and

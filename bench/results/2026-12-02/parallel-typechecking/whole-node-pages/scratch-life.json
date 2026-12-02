@@ -1,0 +1,240 @@
+{
+  "loads": [
+    [
+      3.32275390625,
+      5.396484375,
+      5.138671875
+    ],
+    [
+      5.87744140625,
+      5.72900390625,
+      5.25927734375
+    ]
+  ],
+  "medians": {
+    "ordinary": {
+      "life_wall_ms": 1227.54739,
+      "life_user_ms": 1212.539,
+      "life_system_ms": 34.231,
+      "life_faults": 21689,
+      "promote_ms": 0,
+      "life_with_promote_ms": 1227.54739,
+      "wall_ms": 1644.878027
+    },
+    "install:alternate": {
+      "life_wall_ms": 1214.975762,
+      "life_user_ms": 1210.355,
+      "life_system_ms": 34.279,
+      "life_faults": 25933,
+      "promote_ms": 0,
+      "life_with_promote_ms": 1214.975762,
+      "wall_ms": 1605.956326
+    },
+    "install:fast-wait": {
+      "life_wall_ms": 1304.887619,
+      "life_user_ms": 1277.951,
+      "life_system_ms": 35.696,
+      "life_faults": 25110,
+      "promote_ms": 0,
+      "life_with_promote_ms": 1304.887619,
+      "wall_ms": 1708.252609
+    }
+  },
+  "paired": {
+    "install:fast-wait vs ordinary": {
+      "life_wall_ms": {
+        "pairs": 9,
+        "median_ms": 67.08,
+        "interval_ms": [
+          -91.259,
+          123.715
+        ],
+        "wins": 3
+      },
+      "life_user_ms": {
+        "pairs": 9,
+        "median_ms": 68.438,
+        "interval_ms": [
+          -76.466,
+          98.956
+        ],
+        "wins": 3
+      },
+      "life_system_ms": {
+        "pairs": 9,
+        "median_ms": -1.474,
+        "interval_ms": [
+          -5.45,
+          10.466
+        ],
+        "wins": 5
+      },
+      "life_faults": {
+        "pairs": 9,
+        "median_ms": 3406,
+        "interval_ms": [
+          3146,
+          3913
+        ],
+        "wins": 0
+      },
+      "promote_ms": {
+        "pairs": 9,
+        "median_ms": 0,
+        "interval_ms": [
+          0,
+          0
+        ],
+        "wins": 0
+      },
+      "life_with_promote_ms": {
+        "pairs": 9,
+        "median_ms": 67.08,
+        "interval_ms": [
+          -91.259,
+          123.715
+        ],
+        "wins": 3
+      },
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": 40.422,
+        "interval_ms": [
+          -109.277,
+          129.324
+        ],
+        "wins": 3
+      }
+    },
+    "install:alternate vs ordinary": {
+      "life_wall_ms": {
+        "pairs": 9,
+        "median_ms": 8.517,
+        "interval_ms": [
+          -70.667,
+          51.018
+        ],
+        "wins": 4
+      },
+      "life_user_ms": {
+        "pairs": 9,
+        "median_ms": 15.583,
+        "interval_ms": [
+          -75.947,
+          49.587
+        ],
+        "wins": 4
+      },
+      "life_system_ms": {
+        "pairs": 9,
+        "median_ms": -0.47,
+        "interval_ms": [
+          -4.115,
+          1.719
+        ],
+        "wins": 6
+      },
+      "life_faults": {
+        "pairs": 9,
+        "median_ms": 4455,
+        "interval_ms": [
+          4191,
+          4493
+        ],
+        "wins": 0
+      },
+      "promote_ms": {
+        "pairs": 9,
+        "median_ms": 0,
+        "interval_ms": [
+          0,
+          0
+        ],
+        "wins": 0
+      },
+      "life_with_promote_ms": {
+        "pairs": 9,
+        "median_ms": 8.517,
+        "interval_ms": [
+          -70.667,
+          51.018
+        ],
+        "wins": 4
+      },
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": -13.074,
+        "interval_ms": [
+          -117.666,
+          33.737
+        ],
+        "wins": 6
+      }
+    },
+    "install:alternate vs install:fast-wait": {
+      "life_wall_ms": {
+        "pairs": 9,
+        "median_ms": 1.772,
+        "interval_ms": [
+          -118.503,
+          20.592
+        ],
+        "wins": 4
+      },
+      "life_user_ms": {
+        "pairs": 9,
+        "median_ms": -11.716,
+        "interval_ms": [
+          -115.311,
+          15.01
+        ],
+        "wins": 7
+      },
+      "life_system_ms": {
+        "pairs": 9,
+        "median_ms": -2.641,
+        "interval_ms": [
+          -10.117,
+          3.608
+        ],
+        "wins": 5
+      },
+      "life_faults": {
+        "pairs": 9,
+        "median_ms": 792,
+        "interval_ms": [
+          584,
+          1105
+        ],
+        "wins": 0
+      },
+      "promote_ms": {
+        "pairs": 9,
+        "median_ms": 0,
+        "interval_ms": [
+          0,
+          0
+        ],
+        "wins": 0
+      },
+      "life_with_promote_ms": {
+        "pairs": 9,
+        "median_ms": 1.772,
+        "interval_ms": [
+          -118.503,
+          20.592
+        ],
+        "wins": 4
+      },
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": -6.684,
+        "interval_ms": [
+          -151.641,
+          15.115
+        ],
+        "wins": 5
+      }
+    }
+  }
+}

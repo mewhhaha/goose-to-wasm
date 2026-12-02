@@ -1,0 +1,23 @@
+{
+  "series": {
+    "cold.json": {
+      "pairs": 32,
+      "median_ms": 1.6491234999999733,
+      "wins": 16,
+      "both_checks_installed": 32
+    },
+    "repeat.json": {
+      "pairs": 36,
+      "median_ms": -33.65572599999996,
+      "wins": 22,
+      "both_checks_installed": 36
+    }
+  },
+  "pairs": 68,
+  "median_ms": -3.5913409999998294,
+  "wins": 38,
+  "interval_ms": [
+    -22.293571999999813,
+    13.166431999999986
+  ]
+}
