@@ -1025,8 +1025,8 @@ fn parse_deferred_body(p: Program&, function_node: i64) {
     p.nodes[body].flags = 0; p.nodes[body].integer = 0; p.nodes[body].left = -1;
     if p.tokens[open].kind == T_LAZY_BODY {
         // Lex the skipped text through its closing brace, after all existing tokens.
+        // Keep p.tokens[open] intact as T_LAZY_BODY so repeated clones/reparses can re-lex safely.
         let brace = p.tokens[open];
-        p.tokens[open].kind = T_LCURLY as u8; p.tokens[open].integer = 0;
         var l = LexCursor { source: source, at: brace.end, end: brace.integer + 1, line: brace.line };
         start = p.tokens.len; lex_tokens(p, l); end = p.tokens.len;
     }
@@ -1045,7 +1045,6 @@ fn parse_reparse_function_body(p: Program&, open: i64, namespace_token: i64) -> 
     var end = p.sources[source].token_end;
     if p.tokens[open].kind == T_LAZY_BODY {
         let brace = p.tokens[open];
-        p.tokens[open].kind = T_LCURLY as u8; p.tokens[open].integer = 0;
         var l = LexCursor { source: source, at: brace.end, end: brace.integer + 1, line: brace.line };
         start = p.tokens.len; lex_tokens(p, l); end = p.tokens.len;
     }

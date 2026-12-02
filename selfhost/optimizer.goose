@@ -1111,12 +1111,6 @@ recursive fn opt_separate_call(p: Program&, o: Optimizer&, symbol: i64, query: c
         if (function.kind != N_FUNCTION && function.kind != N_FUNCTION_VALUE) || function.right < 0 { return true; }
     }
     if function_node == query.owner { return true; }
-    if query.strict && function_node < o.function_states.len &&
-       (o.function_states[function_node] & (OPT_SDEP_KNOWN | OPT_SDEP_BAD)) == OPT_SDEP_KNOWN &&
-       query.owner < o.function_states.len &&
-       (o.function_states[query.owner] & (OPT_DEP_KNOWN | OPT_DEP_BAD)) == OPT_DEP_KNOWN {
-        return false;
-    }
     if function_node >= o.dependency_seen.len { o.dependency_seen.resize(p.nodes.len, 0); }
     if o.dependency_seen[function_node] == query.epoch { return false; }
     o.dependency_seen[function_node] = query.epoch;
@@ -1312,11 +1306,25 @@ recursive fn opt_fix_inline(p: Program&, o: Optimizer&, node: i64, callee: i64, 
         let lk = p.nodes[left].kind;
         if lk < N_INTEGER || lk > N_STRING { opt_fix_inline(p, o, left, callee, target, map_start, node_start); }
     }
-    if right >= 0 {
+    if kind == N_VARIABLE {
+        child = right;
+        while child >= 0 {
+            let ck = p.nodes[child].kind;
+            if ck < N_INTEGER || ck > N_STRING { opt_fix_inline(p, o, child, callee, target, map_start, node_start); }
+            child = p.nodes[child].next;
+        }
+    } else if right >= 0 {
         let rk = p.nodes[right].kind;
         if rk < N_INTEGER || rk > N_STRING { opt_fix_inline(p, o, right, callee, target, map_start, node_start); }
     }
-    if third >= 0 && (kind != N_CALL || (flags & F_DISPATCH) != 0) {
+    if kind == N_CALL && (flags & F_DISPATCH) != 0 {
+        child = third;
+        while child >= 0 {
+            let ck = p.nodes[child].kind;
+            if ck < N_INTEGER || ck > N_STRING { opt_fix_inline(p, o, child, callee, target, map_start, node_start); }
+            child = p.nodes[child].next;
+        }
+    } else if third >= 0 && kind != N_CALL {
         let tk = p.nodes[third].kind;
         if tk < N_INTEGER || tk > N_STRING { opt_fix_inline(p, o, third, callee, target, map_start, node_start); }
     }

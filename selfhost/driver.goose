@@ -596,7 +596,8 @@ fn driver_stats(p: Program&, path: const u8[:], bytes: i64, parsing: i64, checki
     out.append(",\"nodes\":"); driver_integer(out, p.nodes.len);
     out.append(",\"types\":"); driver_integer(out, p.types.len);
     if watch_active { out.append(",\"reused_parse_modules\":"); driver_integer(out, watch_reused);
-        out.append(",\"reused_typed_bodies\":"); driver_integer(out, watch_reused_bodies); }
+        out.append(",\"reused_typed_bodies\":"); driver_integer(out, watch_reused_bodies);
+        out.append(",\"reused_wasm_bodies\":"); driver_integer(out, watch_reused_wasm_bodies); }
     out.append(",\"parse_ns\":"); driver_integer(out, parsing);
     out.append(",\"typecheck_ns\":"); driver_integer(out, checking);
     out.append(",\"lifetime_ns\":"); driver_integer(out, p.lifetime_ns);
@@ -866,7 +867,7 @@ fn driver_main() -> i64 {
     watch_active = o.watch;
     loop {
         watch_probes.clear(); watch_probe_bytes.clear(); watch_source_modules.clear();
-        watch_reused = 0; watch_reused_bodies = 0;
+        watch_reused = 0; watch_reused_bodies = 0; watch_reused_wasm_bodies = 0;
         let code = driver_build(arguments, o);
         if !o.watch || watch_probes.len == 0 { return code; }
         write_stderr("goosew: watching for changes\n");

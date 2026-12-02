@@ -1021,6 +1021,7 @@ class IncrementalCache(unittest.TestCase):
 
             reader = threading.Thread(target=read_stderr, daemon=True)
             reader.start()
+            last_good_wasm = None
             try:
                 for step_name, mutator, check_fn in steps:
                     if mutator is not None:
@@ -1038,7 +1039,12 @@ class IncrementalCache(unittest.TestCase):
                     self.assertEqual(bytes(diagnostics), one.stderr, f"{step_name}: stderr mismatch")
                     if one.returncode == 0:
                         self.assertTrue(output.is_file(), f"{step_name}: missing watch wasm")
-                        self.assertEqual(output.read_bytes(), plain.read_bytes(), f"{step_name}: wasm mismatch")
+                        current = output.read_bytes()
+                        self.assertEqual(current, plain.read_bytes(), f"{step_name}: wasm mismatch")
+                        last_good_wasm = current
+                    elif last_good_wasm is not None:
+                        self.assertTrue(output.is_file(), f"{step_name}: failed rebuild deleted prior good wasm")
+                        self.assertEqual(output.read_bytes(), last_good_wasm, f"{step_name}: failed rebuild corrupted prior good wasm")
                     data = json.loads(stats.read_bytes()) if stats.is_file() and one.returncode == 0 else None
                     if check_fn is not None:
                         check_fn(one, data)
@@ -1221,7 +1227,8 @@ class IncrementalCache(unittest.TestCase):
                  "    print(lib::call_all(a) + (b as i64));\n"
                  "}\n"),
              lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
-                              self.assertGreaterEqual(st["reused_typed_bodies"], 70))),
+                              self.assertGreaterEqual(st["reused_typed_bodies"], 70),
+                              self.assertGreaterEqual(st["reused_wasm_bodies"], 70))),
             # 2. Add string literals in main -> deferred CG_REQ_DATA fixups shift data offsets.
             ("string_literal_shift",
              lambda: write_atom(entry,
@@ -1297,6 +1304,394 @@ class IncrementalCache(unittest.TestCase):
                               self.assertGreater(st["reused_typed_bodies"], 0))),
         ]
         self._run_watch_sequence(entry, command, steps)
+
+    def test_o2_inline_strict_and_multivar_regression(self):
+        """Regression tests for -O2 optimizer inlining: cross-mode strict/non-strict dep
+        shortcut and multi-variable let a, b = ... parameter/capture fixup."""
+        runner = ROOT / "scripts" / "run_wasm.mjs"
+        # 1. Multi-variable inline parameter fixup + closure capture inlining at -O2.
+        multi = self.work / "multi.goose"
+        multi.write_text(
+            "import std;\n"
+            "var g_acc: i64 = 0;\n"
+            "inline fn pair(x: i64) -> i64 { let a, b = 1, x; return a + b; }\n"
+            "recursive fn run(d: i64, v: i64) -> i64 {\n"
+            "    if d <= 0 { return pair(v); }\n"
+            "    return run(d - 1, v) + 1;\n"
+            "}\n"
+            "fn each_big<F>(n: i64) {\n"
+            "    var i: i64 = 0; var z: i64 = 0;\n"
+            "    while i < n {\n"
+            "        if i % 2 == 0 { F(i); } else { F(i + 1); }\n"
+            "        z += (i * 3 + 1) % 7; if z > 100 { z -= 5; }\n"
+            "        z += (i * 5 + 2) % 9; if z > 101 { z -= 6; }\n"
+            "        z += (i * 7 + 3) % 11; if z > 102 { z -= 7; }\n"
+            "        z += (i * 9 + 4) % 13; if z > 103 { z -= 8; }\n"
+            "        z += (i * 11 + 5) % 15; if z > 104 { z -= 9; }\n"
+            "        i += 1;\n"
+            "    }\n"
+            "}\n"
+            "fn owner_extra(n: i64) -> i64 {\n"
+            "    var secret = n * 100 + 7;\n"
+            "    each_big(n) { let a, b = it, secret; g_acc += a + b; };\n"
+            "    return g_acc;\n"
+            "}\n"
+            "fn caller_extra(n: i64) -> i64 { return owner_extra(n) * 2; }\n"
+            "fn main() { print(run(17, 30), \" \", caller_extra(3)); }\n"
+        )
+        # 2. Cross-mode strict/non-strict inline separation: normal() checks helper non-strictly
+        #    before recursive strict() checks helper strictly!
+        strict = self.work / "strict.goose"
+        strict.write_text(
+            "recursive fn rec_leaf(n: i64) -> i64 {\n"
+            "    if n <= 0 { return 77; }\n"
+            "    return rec_leaf(n - 1);\n"
+            "}\n"
+            "inline fn helper(n: i64) -> i64 { return rec_leaf(n); }\n"
+            "fn normal() -> i64 { return helper(2); }\n"
+            "recursive fn strict_fn(d: i64) -> i64 {\n"
+            "    if d <= 0 { return helper(2); }\n"
+            "    return strict_fn(d - 1);\n"
+            "}\n"
+            "fn main() { print(normal(), \" \", strict_fn(2)); }\n"
+        )
+        for src in (multi, strict):
+            w0 = self.work / (src.stem + "_o0.wasm")
+            w2 = self.work / (src.stem + "_o2.wasm")
+            r0 = self.run_goose(str(src), "-O0", "--jobs", "4", "-o", str(w0))
+            self.assertEqual(r0.returncode, 0, f"{src.name} -O0 failed: {r0.stderr}")
+            r2 = self.run_goose(str(src), "-O2", "--jobs", "4", "-o", str(w2))
+            self.assertEqual(r2.returncode, 0, f"{src.name} -O2 failed: {r2.stderr}")
+            run0 = subprocess.run(["node", str(runner), str(w0)], stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True, timeout=30)
+            run2 = subprocess.run(["node", str(runner), str(w2)], stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True, timeout=30)
+            self.assertEqual(run2.stdout, run0.stdout, f"{src.name} -O2 output mismatch vs -O0")
+
+    def test_watch_embed_file_global_const_and_stdlib_const_clones(self):
+        """Regression tests for --watch replay soundness:
+        1. embed_file changes on first AND second edit trigger rebuilds with updated bytes.
+        2. Global named-constant writable/literal conflicts across modules are never missed.
+        3. Deep (>64 AST depth) global constant initializers invalidate watch env hash.
+        4. Replaying a stdlib function preserves pristine T_LAZY_BODY for const-poly clones."""
+        def write_atom(path, text):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            tmp.replace(path)
+
+        # Part A: embed_file + second edit trigger + global let constant conflict + deep const.
+        g = self.work / "g.goose"
+        x = self.work / "x.goose"
+        y = self.work / "y.goose"
+        emb = self.work / "emb.goose"
+        data_file = self.work / "data.txt"
+        entry = self.work / "main.goose"
+
+        def nest(depth, leaf_val):
+            return "1 + (" * depth + str(leaf_val) + ")" * depth
+
+        data_file.write_text("OLD-DATA\n")
+        g.write_text(
+            f"namespace g;\nlet G = 5;\nlet DEEP = {nest(72, 1)};\n"
+            "fn bump(r: i64&) { r += 1; }\n"
+        )
+        x.write_text("import g;\nnamespace x;\nfn a() { g::bump(g::G); }\n")
+        y.write_text("import g;\nnamespace y;\nfn b() { g::bump(g::G); }\n")
+        emb.write_text(
+            "namespace emb;\n"
+            "fn blob1() -> const u8[:] { return embed_file(\"data.txt\"); }\n"
+            "fn blob2() -> const u8[:] { return embed_file(\"data.txt\"); }\n"
+            "fn keep(v: i64) -> i64 { return v + 1; }\n"
+        )
+        entry.write_text(
+            "import std;\nimport g;\nimport x;\nimport y;\nimport emb;\n"
+            "fn main() {\n"
+            "    x::a(); y::b();\n"
+            "    var m: u8[>..] = []; m.append(\"abc\");\n"
+            "    var n: u8[>..] = []; n.append(\"abd\");\n"
+            "    print(compare(m[..], n[..]), g::DEEP, emb::blob1(), emb::blob2(), emb::keep(1));\n"
+            "}\n"
+        )
+        command = [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "2", "-O0"]
+        steps = [
+            ("prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 1. Edit embedded file data.txt -> must rebuild with new bytes.
+            ("embed_edit_1",
+             lambda: write_atom(data_file, "NEW-DATA-LONGER\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 2. Edit data.txt a SECOND time -> watcher must still be subscribed and rebuild!
+            ("embed_edit_2",
+             lambda: write_atom(data_file, "THIRD\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 3. Add two const-polymorphic calls to replayed stdlib compare().
+            ("stdlib_const_clones",
+             lambda: write_atom(entry,
+                 "import std;\nimport g;\nimport x;\nimport y;\nimport emb;\n"
+                 "fn main() {\n"
+                 "    x::a(); y::b();\n"
+                 "    var m: u8[>..] = []; m.append(\"abc\");\n"
+                 "    var n: u8[>..] = []; n.append(\"abd\");\n"
+                 "    let c: const u8[:] = \"abd\";\n"
+                 "    print(compare(m[..], n[..]), compare(c, m[..]), compare(m[..], c), g::DEEP, emb::blob1(), emb::keep(2));\n"
+                 "}\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 4. Global named-constant conflict: x::a uses g::G as u8 literal while y::b binds g::G writable!
+            ("global_const_conflict",
+             lambda: write_atom(x, "import g;\nnamespace x;\nfn a() { let v: u8 = g::G; print(v); }\n"),
+             lambda one, st: (self.assertNotEqual(one.returncode, 0),
+                              self.assertIn(b"named constant is bound to a writable reference", one.stderr))),
+            # 5. Revert x::a and mutate DEEP leaf past depth 64 -> must invalidate & match bit-for-bit!
+            ("deep_global_const",
+             lambda: (
+                 write_atom(x, "import g;\nnamespace x;\nfn a() { g::bump(g::G); }\n"),
+                 write_atom(g,
+                     f"namespace g;\nlet G = 5;\nlet DEEP = {nest(72, 9)};\n"
+                     "fn bump(r: i64&) { r += 1; }\n"),
+             ),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+        ]
+        self._run_watch_sequence(entry, command, steps)
+
+    def test_watch_failed_spec_replay_batch_and_expansion_limit(self):
+        """Regression tests for failed specialization replay recovery (newly recursive callee +
+        preserved instantiation diagnostic note), parallel pre-check batch + fixed scalar array
+        globals, and --expansion-node-limit enforcement on replayed const-for bodies."""
+        def write_atom(path, text):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            tmp.replace(path)
+
+        # Part A: failed spec replay (newly recursive cycle + instantiation note) + parallel batch array global.
+        leaf = self.work / "leaf.goose"
+        u = self.work / "u.goose"
+        arr = self.work / "arr.goose"
+        entry = self.work / "main.goose"
+        leaf.write_text(
+            "import u;\nnamespace leaf;\n"
+            "recursive fn step(n: i64) -> i64 { return n - 1; }\n"
+        )
+        u.write_text(
+            "import leaf;\nnamespace u;\n"
+            "recursive fn walk<T>(x: T, n: i64) -> i64 { if n <= 0 { return 0; } return leaf::step(n) + 1; }\n"
+        )
+        arr.write_text(
+            "namespace arr;\n"
+            "let TABLE: i64[4] = [1, 2, 3, 4];\n" +
+            "".join(f"fn f{i}(x: i64) -> i64 {{ return x + TABLE[{i % 4}] + {i}; }}\n" for i in range(16))
+        )
+        entry.write_text(
+            "import u;\nimport arr;\n"
+            "fn main() {\n"
+            "    let v: i64 = 3;\n"
+            "    var s: i64 = u::walk(v, 4);\n" +
+            "".join(f"    s += arr::f{i}(1);\n" for i in range(16)) +
+            "    print(s);\n}\n"
+        )
+        command = [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "4", "-O0"]
+        steps = [
+            ("prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 1. Scalar edit in main exercises parallel pre-check batch + fixed array global replay.
+            ("batch_array_replay",
+             lambda: write_atom(entry,
+                 "import u;\nimport arr;\n"
+                 "fn main() {\n"
+                 "    let v: i64 = 5;\n"
+                 "    var s: i64 = u::walk(v, 4);\n" +
+                 "".join(f"    s += arr::f{i}(2);\n" for i in range(16)) +
+                 "    print(s);\n}\n"),
+             lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                              self.assertGreater(st["reused_typed_bodies"], 0))),
+            # 2. leaf::step becomes mutually recursive with u::walk<i64> -> spec replay fails & recovers in-place!
+            ("spec_newly_recursive",
+             lambda: write_atom(leaf,
+                 "import u;\nnamespace leaf;\n"
+                 "recursive fn step(n: i64) -> i64 { let v: i64 = 7; if n <= 1 { return 0; } return u::walk(v, n - 1); }\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 3. leaf::step fails with an error -> must preserve `while instantiating` note!
+            ("spec_error_note",
+             lambda: write_atom(leaf,
+                 "import u;\nnamespace leaf;\n"
+                 "recursive fn step(n: i64) -> i64 { let bad: u8 = 300; return bad + n; }\n"),
+             lambda one, st: (self.assertNotEqual(one.returncode, 0),
+                              self.assertIn(b"while instantiating", one.stderr))),
+            # 4. Recover cleanly.
+            ("spec_recover",
+             lambda: write_atom(leaf,
+                 "import u;\nnamespace leaf;\n"
+                 "recursive fn step(n: i64) -> i64 { return n - 1; }\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+        ]
+        self._run_watch_sequence(entry, command, steps)
+
+        # Part B: --expansion-node-limit enforcement across replayed const-for bodies.
+        exp_h = self.work / "exp_h.goose"
+        exp_m = self.work / "exp_m.goose"
+        exp_h.write_text(
+            "namespace exp_h;\n"
+            "fn unroll() -> i64 {\n"
+            "    var s: i64 = 0;\n"
+            "    const for<V> in [1, 2, 3, 4] { s += V; }\n"
+            "    return s;\n}\n"
+        )
+        exp_m.write_text(
+            "import exp_h;\n"
+            "fn main() {\n"
+            "    var t: i64 = exp_h::unroll();\n"
+            "    const for<W> in [1, 2] { t += W; }\n"
+            "    print(t);\n}\n"
+        )
+        # Set a tight limit that passes on prime (6 iterations) and overflows on edit (10 iterations)!
+        exp_cmd = [COMPILER, exp_m, "--stdlib", STDLIB, "--jobs", "2", "-O0", "--expansion-node-limit", "35"]
+        exp_steps = [
+            ("exp_prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            ("exp_overflow",
+             lambda: write_atom(exp_m,
+                 "import exp_h;\n"
+                 "fn main() {\n"
+                 "    var t: i64 = exp_h::unroll();\n"
+                 "    const for<W> in [1, 2, 3, 4, 5, 6, 7, 8] { t += W; }\n"
+                 "    print(t);\n}\n"),
+             lambda one, st: self.assertNotEqual(one.returncode, 0)),
+            ("exp_recover",
+             lambda: write_atom(exp_m,
+                 "import exp_h;\n"
+                 "fn main() {\n"
+                 "    var t: i64 = exp_h::unroll();\n"
+                 "    const for<W> in [1] { t += W; }\n"
+                 "    print(t);\n}\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+        ]
+        self._run_watch_sequence(exp_m, exp_cmd, exp_steps)
+
+    def test_watch_wasm_cache_checkfree_same_abi_spec_and_reprime(self):
+        """Regression tests for parallel Wasm body cache soundness & post-body-check prime error recovery:
+        1. -O0 checkfree + inline fn edit must not serve stale Wasm bodies.
+        2. Parameterless same-ABI specialization swap (width<u8>() vs width<u64>()) must invalidate.
+        3. Large (>=64 fns) -> small (<64 fns, decl change) -> large transition must not resurrect stale Wasm.
+        4. Prime build failing in lifetime analysis (after body checking) must clear replay state cleanly."""
+        def write_atom(path, text):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            tmp.replace(path)
+
+        # Part A: checkfree + inline fn at -O0 with >= 64 functions.
+        cf_lib = self.work / "cf_lib.goose"
+        cf_inl = self.work / "cf_inl.goose"
+        cf_main = self.work / "cf_main.goose"
+        cf_inl.write_text("namespace cf_inl;\ninline fn addk(x: i64) -> i64 { return x + 10; }\n")
+        cf_lib.write_text(
+            "import cf_inl;\nnamespace cf_lib;\n"
+            "checkfree fn sum_arr(xs: i64[:]) -> i64 {\n"
+            "    var s: i64 = 0;\n"
+            "    for i in 0..xs.len { s += cf_inl::addk(xs[i]); }\n"
+            "    return s;\n}\n" +
+            "".join(f"fn p{i}(x: i64) -> i64 {{ return cf_inl::addk(x) + {i}; }}\n" for i in range(68))
+        )
+        cf_main.write_text(
+            "import cf_lib;\n"
+            "fn main() {\n"
+            "    var xs: i64[>..] = [1, 2, 3];\n"
+            "    var t: i64 = cf_lib::sum_arr(xs[..]);\n" +
+            "".join(f"    t += cf_lib::p{i}(1);\n" for i in range(68)) +
+            "    print(t);\n}\n"
+        )
+        self._run_watch_sequence(
+            cf_main,
+            [COMPILER, cf_main, "--stdlib", STDLIB, "--jobs", "4", "-O0"],
+            [
+                ("cf_prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                ("cf_edit_inline",
+                 lambda: write_atom(cf_inl, "namespace cf_inl;\ninline fn addk(x: i64) -> i64 { return x + 99; }\n"),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            ],
+        )
+
+        # Part B: parameterless same-ABI spec swap (width<u8>() vs width<u64>()) + large -> small -> large re-prime.
+        sp_lib = self.work / "sp_lib.goose"
+        sp_main = self.work / "sp_main.goose"
+
+        def make_sp_lib(count, delta):
+            return (
+                "namespace sp_lib;\n"
+                "fn width<T>() -> i64 { var one: T[1] = [0]; return bytes_of(one).len; }\n" +
+                "".join(f"fn q{i}(x: i64) -> i64 {{ var buf: i64[>..] = [x, {i + delta}]; return buf[0] + buf[1]; }}\n" for i in range(count)) +
+                "fn run_all(x: i64) -> i64 {\n"
+                "    var t: i64 = 0;\n" +
+                "".join(f"    t += q{i}(x);\n" for i in range(count)) +
+                "    return t;\n}\n"
+            )
+
+        def make_sp_main(type_name, k):
+            return (
+                "import sp_lib;\n"
+                "fn main() {\n"
+                f"    var t: i64 = sp_lib::width<{type_name}>() + sp_lib::run_all({k});\n"
+                "    print(t);\n}\n"
+            )
+
+        sp_lib.write_text(make_sp_lib(70, 0))
+        sp_main.write_text(make_sp_main("u8", 1))
+        self._run_watch_sequence(
+            sp_main,
+            [COMPILER, sp_main, "--stdlib", STDLIB, "--jobs", "4", "-O0"],
+            [
+                ("sp_prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Swap parameterless specialization from width<u8>() to width<u64>() (same Wasm ABI ()->i64!).
+                ("sp_swap_same_abi",
+                 lambda: write_atom(sp_main, make_sp_main("u64", 1)),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Shrink below 64 fns with declaration change (checker re-primes; serial Wasm path runs).
+                ("sp_shrink_small",
+                 lambda: write_atom(sp_lib, make_sp_lib(4, 1)),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Grow back to 70 fns with altered bodies (must not resurrect stale Build 1 Wasm!).
+                ("sp_grow_large",
+                 lambda: write_atom(sp_lib, make_sp_lib(70, 100)),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Scalar edit in main on the new large build -> hits Wasm body cache cleanly!
+                ("sp_large_hit",
+                 lambda: write_atom(sp_main, make_sp_main("u64", 2)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_wasm_bodies"], 65))),
+            ],
+        )
+
+        # Part C: Prime build fails in LIFETIME analysis (after body checking succeeded!), then recovers.
+        lf_h = self.work / "lf_h.goose"
+        lf_m = self.work / "lf_m.goose"
+        lf_h.write_text("namespace lf_h;\nfn helper(x: i64) -> i64 { return x * 3 + 1; }\n")
+        lf_m.write_text(
+            "import lf_h;\n"
+            "fn main() {\n"
+            "    var xs: i64[>..] = [1, 2, 3];\n"
+            "    let r: i64& = xs[0];\n"
+            "    xs.clear();\n"
+            "    print(r + lf_h::helper(2));\n}\n"
+        )
+        self._run_watch_sequence(
+            lf_m,
+            [COMPILER, lf_m, "--stdlib", STDLIB, "--jobs", "2", "-O0"],
+            [
+                ("life_prime_err", None, lambda one, st: self.assertNotEqual(one.returncode, 0)),
+                ("life_fix",
+                 lambda: write_atom(lf_m,
+                     "import lf_h;\n"
+                     "fn main() {\n"
+                     "    var xs: i64[>..] = [1, 2, 3];\n"
+                     "    let v = xs[0];\n"
+                     "    xs.clear();\n"
+                     "    print(v + lf_h::helper(2));\n}\n"),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                ("life_replay",
+                 lambda: write_atom(lf_m,
+                     "import lf_h;\n"
+                     "fn main() {\n"
+                     "    var xs: i64[>..] = [1, 2, 3];\n"
+                     "    let v = xs[1];\n"
+                     "    xs.clear();\n"
+                     "    print(v + lf_h::helper(5));\n}\n"),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreater(st["reused_typed_bodies"], 0))),
+            ],
+        )
 
 
 if __name__ == "__main__":
