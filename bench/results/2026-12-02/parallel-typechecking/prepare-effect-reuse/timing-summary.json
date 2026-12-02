@@ -1,0 +1,266 @@
+{
+  "install-cohort": {
+    "rounds": 9,
+    "medians": {
+      "wall_ms": 1598.928,
+      "prepare_bytes": 12171597,
+      "prepare_work_ms": 124.308,
+      "prepare_pack_ms": 13.654,
+      "prepare_lateness_ms": 34.416,
+      "projected_specializations": 3355
+    },
+    "projected_specializations": {
+      "3355": 9
+    },
+    "received_by_token": {},
+    "vs_ordinary": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": 95.257,
+        "interval_ms": [
+          70.202,
+          115.208
+        ],
+        "wins": 0
+      }
+    },
+    "vs_install-effects": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": -1.05,
+        "interval_ms": [
+          -7.562,
+          42.616
+        ],
+        "wins": 5
+      },
+      "prepare_work_ms": {
+        "pairs": 9,
+        "median_ms": 5.561,
+        "interval_ms": [
+          2.896,
+          9.757
+        ],
+        "wins": 1
+      },
+      "prepare_pack_ms": {
+        "pairs": 9,
+        "median_ms": 0.921,
+        "interval_ms": [
+          0.144,
+          1.493
+        ],
+        "wins": 1
+      },
+      "prepare_lateness_ms": {
+        "pairs": 9,
+        "median_ms": 8.521,
+        "interval_ms": [
+          1.548,
+          13.422
+        ],
+        "wins": 0
+      }
+    }
+  },
+  "install-effects": {
+    "rounds": 9,
+    "medians": {
+      "wall_ms": 1573.857,
+      "prepare_bytes": 11245504,
+      "prepare_work_ms": 117.828,
+      "prepare_pack_ms": 12.801,
+      "prepare_lateness_ms": 25.253,
+      "projected_specializations": 3355
+    },
+    "projected_specializations": {
+      "3355": 9
+    },
+    "received_by_token": {
+      "774568": 9
+    },
+    "vs_ordinary": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": 77.764,
+        "interval_ms": [
+          61.387,
+          101.284
+        ],
+        "wins": 0
+      }
+    },
+    "vs_install-cohort": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": 1.05,
+        "interval_ms": [
+          -42.616,
+          7.562
+        ],
+        "wins": 4
+      },
+      "prepare_work_ms": {
+        "pairs": 9,
+        "median_ms": -5.561,
+        "interval_ms": [
+          -9.757,
+          -2.896
+        ],
+        "wins": 8
+      },
+      "prepare_pack_ms": {
+        "pairs": 9,
+        "median_ms": -0.921,
+        "interval_ms": [
+          -1.493,
+          -0.144
+        ],
+        "wins": 8
+      },
+      "prepare_lateness_ms": {
+        "pairs": 9,
+        "median_ms": -8.521,
+        "interval_ms": [
+          -13.422,
+          -1.548
+        ],
+        "wins": 9
+      }
+    }
+  },
+  "install-returns": {
+    "rounds": 9,
+    "medians": {
+      "wall_ms": 1578.979,
+      "prepare_bytes": 11214495,
+      "prepare_work_ms": 117.153,
+      "prepare_pack_ms": 12.368,
+      "prepare_lateness_ms": 27.148,
+      "projected_specializations": 3355
+    },
+    "projected_specializations": {
+      "3355": 9
+    },
+    "received_by_token": {
+      "774401": 9
+    },
+    "vs_ordinary": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": 68.915,
+        "interval_ms": [
+          49.638,
+          103.039
+        ],
+        "wins": 0
+      }
+    },
+    "vs_install-cohort": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": -27.931,
+        "interval_ms": [
+          -34.849,
+          23.425
+        ],
+        "wins": 7
+      },
+      "prepare_work_ms": {
+        "pairs": 9,
+        "median_ms": -6.042,
+        "interval_ms": [
+          -10.068,
+          -3.246
+        ],
+        "wins": 9
+      },
+      "prepare_pack_ms": {
+        "pairs": 9,
+        "median_ms": -0.843,
+        "interval_ms": [
+          -1.418,
+          -0.047
+        ],
+        "wins": 8
+      },
+      "prepare_lateness_ms": {
+        "pairs": 9,
+        "median_ms": -6.261,
+        "interval_ms": [
+          -10.753,
+          -3.077
+        ],
+        "wins": 9
+      }
+    },
+    "vs_install-effects": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": 5.122,
+        "interval_ms": [
+          -32.987,
+          25.47
+        ],
+        "wins": 3
+      },
+      "prepare_work_ms": {
+        "pairs": 9,
+        "median_ms": -0.368,
+        "interval_ms": [
+          -3.378,
+          2.85
+        ],
+        "wins": 5
+      },
+      "prepare_pack_ms": {
+        "pairs": 9,
+        "median_ms": -0.207,
+        "interval_ms": [
+          -0.731,
+          1.137
+        ],
+        "wins": 5
+      },
+      "prepare_lateness_ms": {
+        "pairs": 9,
+        "median_ms": 1.603,
+        "interval_ms": [
+          -1.528,
+          4.814
+        ],
+        "wins": 3
+      }
+    }
+  },
+  "ordinary": {
+    "rounds": 9,
+    "medians": {
+      "wall_ms": 1501.421
+    },
+    "projected_specializations": {},
+    "received_by_token": {},
+    "vs_install-cohort": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": -95.257,
+        "interval_ms": [
+          -115.208,
+          -70.202
+        ],
+        "wins": 9
+      }
+    },
+    "vs_install-effects": {
+      "wall_ms": {
+        "pairs": 9,
+        "median_ms": -77.764,
+        "interval_ms": [
+          -101.284,
+          -61.387
+        ],
+        "wins": 9
+      }
+    }
+  }
+}

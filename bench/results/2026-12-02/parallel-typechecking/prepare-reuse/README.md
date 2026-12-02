@@ -121,6 +121,9 @@ work. The overlap traces bound the observed work at roughly 52 ms
 before synchronization and transfer; the coverage and gain of
 a richer contract remain to be measured.
 
+The [effect-root follow-up](../prepare-effect-reuse/README.md) reuses the
+enclosing project checker body and measures the fourth worker again.
+
 ## Reproduce
 
 Use the [previous four-worker setup](../dispatch-prepare/README.md#reproduce)
