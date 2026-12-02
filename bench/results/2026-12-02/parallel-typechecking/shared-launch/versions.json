@@ -1,0 +1,14 @@
+{
+  "clang": "clang version 23.1.5",
+  "kernel": "7.3.5-2-cachyos",
+  "cpu": "AMD Ryzen 7 7800X3D",
+  "sha256": {
+    "shared.c": "d6902d32715b63442da9627bb7f8e837ef28d7197ac42010fe6cc33bc3fe2dac",
+    "goosew-shared": "1516e44715e0bd250bbce200dab395015d9d8382b7dd6d26421264d063b7a9c1",
+    "whole.c": "c59caad6c931711ed1f2a9ad7fc05f066c2eb7500f02cfec2f2ad9ab8dcdd4e3",
+    "8-wasm/nodes-64.txt": "510163397a1efd50b21a53eaa30687e6f1cd5b58c1e74b91d72aef96e4f0ff53",
+    "8-wasm/other-tables.txt": "a539995503f7083958df5acbf1c64ac2bd2f5008e367a27f6e83f5c008958342",
+    "8-wasm/compact/transfer.546908": "434bbc2c0953d9d44fa082a8661e96e080822a027bd422b814186a50340af0e0",
+    "8-wasm/compact/transfer.660668": "ae4d160b43e0b1dc270619247422fffa614df2aeb7c8d9d8cdf869de20c83670"
+  }
+}

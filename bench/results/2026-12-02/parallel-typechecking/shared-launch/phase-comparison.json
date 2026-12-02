@@ -1,0 +1,117 @@
+{
+  "ordinary": {
+    "prefix": {
+      "ms": 68.11465,
+      "user_ms": 63.817,
+      "system_ms": 3.426,
+      "minor_faults": 2656
+    },
+    "shared_change": {
+      "ms": {
+        "pairs": 9,
+        "median_ms": -18.732,
+        "interval_ms": [
+          -42.186,
+          -3.968
+        ],
+        "wins": 8
+      },
+      "check_ms": {
+        "pairs": 9,
+        "median_ms": -28.097,
+        "interval_ms": [
+          -29.683,
+          -26.159
+        ],
+        "wins": 9
+      },
+      "lifetime_ms": {
+        "pairs": 9,
+        "median_ms": 6.929,
+        "interval_ms": [
+          -12.056,
+          12.856
+        ],
+        "wins": 3
+      },
+      "parse_ms": {
+        "pairs": 9,
+        "median_ms": 0.635,
+        "interval_ms": [
+          -2.888,
+          1.078
+        ],
+        "wins": 2
+      }
+    }
+  },
+  "install:alternate": {
+    "prefix": {
+      "ms": 75.414797,
+      "user_ms": 56.61,
+      "system_ms": 20.703,
+      "minor_faults": 11523
+    },
+    "lower": {
+      "body_return_lead_ms": 27.028506
+    },
+    "compile": {
+      "body_return_lead_ms": 14.729645
+    },
+    "parent_fork_ms": 1.982011,
+    "shared_change": {
+      "ms": {
+        "pairs": 9,
+        "median_ms": -20.648,
+        "interval_ms": [
+          -45.331,
+          6.688
+        ],
+        "wins": 7
+      },
+      "check_ms": {
+        "pairs": 9,
+        "median_ms": -5.018,
+        "interval_ms": [
+          -7.685,
+          2.239
+        ],
+        "wins": 7
+      },
+      "lifetime_ms": {
+        "pairs": 9,
+        "median_ms": -9.293,
+        "interval_ms": [
+          -38.873,
+          6.133
+        ],
+        "wins": 7
+      },
+      "parse_ms": {
+        "pairs": 9,
+        "median_ms": -0.609,
+        "interval_ms": [
+          -3.256,
+          0.697
+        ],
+        "wins": 7
+      }
+    }
+  },
+  "install:fast-wait": {
+    "prefix": {
+      "ms": 72.934471,
+      "user_ms": 54.27,
+      "system_ms": 21.203,
+      "minor_faults": 10677
+    },
+    "lower": {
+      "body_return_lead_ms": 37.16667
+    },
+    "compile": {
+      "body_return_lead_ms": 11.060794
+    },
+    "parent_fork_ms": 2.057001,
+    "nested_fork_ms": 1.466801
+  }
+}

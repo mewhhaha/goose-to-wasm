@@ -1,0 +1,42 @@
+{
+  "cold": {
+    "ordinary": {
+      "rounds": 36,
+      "medians": {
+        "ms": 1558.9249025
+      },
+      "paired": {},
+      "installs": {},
+      "ordinary_lower_median_ms": null,
+      "transfer_ms": {}
+    },
+    "install:fast-wait": {
+      "rounds": 36,
+      "medians": {
+        "ms": 1548.701599
+      },
+      "paired": {
+        "ms": {
+          "pairs": 36,
+          "median_ms": -4.175,
+          "interval_ms": [
+            -15.961,
+            3.332
+          ],
+          "wins": 20
+        }
+      },
+      "installs": {
+        "546908": 36,
+        "660668": 36
+      },
+      "ordinary_lower_median_ms": 3.5982244999999997,
+      "transfer_ms": {
+        "installed.546908": 3.5931794999999997,
+        "installed.660668": 5.015674499999999,
+        "publish.546908": 2.7915834999999998,
+        "publish.660668": 5.807083
+      }
+    }
+  }
+}

@@ -57,6 +57,9 @@ def trace_rows(log):
         elif event == "LOWER_STAGGER_FORK":
             start, end, started = map(int, values)
             snapshot["earlier_fork"] = dict(start=start, end=end, success=bool(started))
+        elif event == "LOWER_SHARED_FORK":
+            start, end, started = map(int, values)
+            snapshot["shared_fork"] = dict(start=start, end=end, success=bool(started))
         elif event == "LOWER_WORK":
             start, end, errors, warnings = map(int, values)
             work = dict(start=start, end=end, ms=(end-start) / 1e6, errors=errors, warnings=warnings)
@@ -156,11 +159,13 @@ def main():
     install_workers = ("compile", "compile-omit", "compile-track", "compile-wipe", "compile-omit-wipe",
                        "compile-pair", "compile-pair-omit", "compile-pair-omit-project", "compile-track-lower",
                        "compile-stagger", "compile-stagger-omit", "compile-stagger-omit-pmd",
-                       "compile-stagger-track", "siblings")
+                       "compile-stagger-track", "compile-stagger-shared", "compile-stagger-shared-track",
+                       "compile-stagger-shared-omit-pmd", "siblings")
     p.add_argument("--install-worker", choices=install_workers)
     p.add_argument("--alternate-worker", choices=install_workers)
     p.add_argument("--alternate-snapshot-plan", type=Path)
     p.add_argument("--alternate-stagger-plan", type=Path)
+    p.add_argument("--alternate-early-node-plan", type=Path)
     p.add_argument("--alternate-wait", action="store_true", help="Use the same bounded wait in the alternate arm")
     p.add_argument("--alternate-promote", choices=("inputs", "extras"), help="Promote lifetime inputs in the alternate arm")
     p.add_argument("--alternate-fresh-scratch", action="store_true", help="Use dedicated lifetime scratch in the alternate arm")
@@ -232,6 +237,8 @@ def main():
                                 options["GOOSE_LOWER_COW_PLAN"] = str(args.alternate_snapshot_plan.resolve())
                             if args.alternate_stagger_plan:
                                 options["GOOSE_LOWER_STAGGER_PLAN"] = str(args.alternate_stagger_plan.resolve())
+                            if args.alternate_early_node_plan:
+                                options["GOOSE_LOWER_EARLY_NODE_PLAN"] = str(args.alternate_early_node_plan.resolve())
                             if args.alternate_wait:
                                 options["GOOSE_LOWER_WAIT_US"] = str(args.wait_us)
                             if args.alternate_promote:

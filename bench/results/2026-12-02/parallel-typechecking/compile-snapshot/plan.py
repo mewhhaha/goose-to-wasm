@@ -21,10 +21,13 @@ class Table:
 
 def load(path):
     sides = defaultdict(dict)
+    shared = False
     with gzip.open(path, 'rt') as stream:
         for line in stream:
             event, *args = line.split()
-            if event == 'LOWER_COW_TABLE':
+            if event == 'LOWER_SHARED_FORK':
+                shared = True
+            elif event == 'LOWER_COW_TABLE':
                 side, index, *shape = args
                 sides[side][int(index)] = Table(*map(int, shape))
             elif event == 'LOWER_COW_RANGE':
@@ -36,6 +39,14 @@ def load(path):
                 if int(flags) & 2:
                     table.written.update(span)
     assert sides['P'] and sides['P'].keys() == sides['W'].keys()
+    if shared:
+        assert sides['L'].keys() == sides['W'].keys()
+        for index, lower in sides['L'].items():
+            compile_worker = sides['W'][index]
+            assert (compile_worker.page, compile_worker.pages, compile_worker.rows, compile_worker.width) == (
+                lower.page, lower.pages, lower.rows, lower.width)
+            compile_worker.accessed.update(lower.accessed)
+            compile_worker.written.update(lower.written)
     return sides
 
 

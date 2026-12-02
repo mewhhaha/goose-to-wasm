@@ -1,0 +1,42 @@
+{
+  "repeat": {
+    "ordinary": {
+      "rounds": 40,
+      "medians": {
+        "ms": 1616.053776
+      },
+      "paired": {},
+      "installs": {},
+      "ordinary_lower_median_ms": null,
+      "transfer_ms": {}
+    },
+    "install:fast-wait": {
+      "rounds": 40,
+      "medians": {
+        "ms": 1571.224247
+      },
+      "paired": {
+        "ms": {
+          "pairs": 40,
+          "median_ms": -15.32,
+          "interval_ms": [
+            -23.829,
+            -3.272
+          ],
+          "wins": 27
+        }
+      },
+      "installs": {
+        "546908": 40,
+        "660668": 40
+      },
+      "ordinary_lower_median_ms": 3.974568,
+      "transfer_ms": {
+        "installed.546908": 3.969323,
+        "installed.660668": 5.3301115,
+        "publish.546908": 2.8853155,
+        "publish.660668": 5.962001000000001
+      }
+    }
+  }
+}

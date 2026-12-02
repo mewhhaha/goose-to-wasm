@@ -122,6 +122,10 @@ holds in the proofs and the pure-check gain holds in the phase
 screens. End-to-end cold speedup remains unproven.
 [First cold series](cold.json) · [Repeat](repeat.json) · [Combined estimate](combined.json).
 
+The [shared-launch follow-up](../shared-launch/README.md) removes one
+coordinator fork. Its two matched cold series measure a combined
+7.05 ms paired gain against ordinary checking.
+
 ## Test fresh lifetime scratch
 
 The whole-window plan still adds about 3,400 lifetime faults relative

@@ -1,0 +1,33 @@
+{
+  "series": {
+    "cold.json": {
+      "pairs": 36,
+      "median_ms": -4.175173000000086,
+      "wins": 20,
+      "both_checks_installed": 36,
+      "shared_plan_applied": 35,
+      "pair_first_arm": {
+        "ordinary": 18,
+        "install:fast-wait": 18
+      }
+    },
+    "repeat.json": {
+      "pairs": 40,
+      "median_ms": -15.319795,
+      "wins": 27,
+      "both_checks_installed": 40,
+      "shared_plan_applied": 40,
+      "pair_first_arm": {
+        "ordinary": 20,
+        "install:fast-wait": 20
+      }
+    }
+  },
+  "pairs": 76,
+  "median_ms": -7.052491000000032,
+  "wins": 47,
+  "interval_ms": [
+    -17.044531500000062,
+    -3.0830909999999676
+  ]
+}
