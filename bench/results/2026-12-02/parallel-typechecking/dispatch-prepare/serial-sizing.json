@@ -1,0 +1,56 @@
+[
+  {
+    "name": "dispatch",
+    "node": 1038112,
+    "ms": 85.577438,
+    "exclusive_ms": 0.551885,
+    "nodes": 265297,
+    "specs": 1476,
+    "lead_635492": 71.018354
+  },
+  {
+    "name": "complete",
+    "node": 1037136,
+    "ms": 41.266118,
+    "exclusive_ms": 0.270337,
+    "nodes": 91122,
+    "specs": 710,
+    "lead_635492": 90.624119
+  },
+  {
+    "name": "build",
+    "node": 1034809,
+    "ms": 20.984227,
+    "exclusive_ms": 0.06231,
+    "nodes": 73102,
+    "specs": 411,
+    "lead_635492": 135.588815
+  },
+  {
+    "name": "initOpen",
+    "node": 1028193,
+    "ms": 19.466226,
+    "exclusive_ms": 0.633887,
+    "nodes": 100206,
+    "specs": 341,
+    "lead_635492": 71.296012
+  },
+  {
+    "name": "prepare",
+    "node": 1028544,
+    "ms": 16.874611,
+    "exclusive_ms": 0.18108,
+    "nodes": 59049,
+    "specs": 314,
+    "lead_635492": 135.815484
+  },
+  {
+    "name": "buildPrepared",
+    "node": 1035392,
+    "ms": 3.47072,
+    "exclusive_ms": 0.281589,
+    "nodes": 12729,
+    "specs": 87,
+    "lead_635492": 152.762845
+  }
+]

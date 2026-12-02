@@ -149,6 +149,9 @@ specializations, and measure how much work resumes without a
 second check. The 92–95 ms is observed serial work, and the gain
 would depend on how much is independent.
 [Earlier subtree survey](../../../2026-12-01/parallel-typechecking/demand-windows/README.md#choose-a-boundary-with-overlap).
+The [dispatch follow-up](../dispatch-prepare/README.md) separates
+the existing installs from the uncovered `prepare` work and follows
+the fourth worker through an ordered-state rejection.
 
 ## Reproduce
 

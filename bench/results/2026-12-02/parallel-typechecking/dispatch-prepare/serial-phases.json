@@ -1,0 +1,18 @@
+{
+  "implementation": "goose",
+  "backend": "direct",
+  "functions": 7961,
+  "module_bytes": 9290310,
+  "source_files": 172,
+  "nodes": 1658754,
+  "types": 38228,
+  "parse_ns": 47769612,
+  "typecheck_ns": 1447143695,
+  "lifetime_ns": 1161749335,
+  "optimize_ns": 12499120,
+  "backend_ns": 37761648,
+  "cache_complete": false,
+  "life_cache_hit": false,
+  "life_isl_hits": 0,
+  "life_isl_total": 0
+}
