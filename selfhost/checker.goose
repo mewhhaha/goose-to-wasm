@@ -10209,11 +10209,8 @@ struct WatchChkRecFrame {
 struct WatchChkRecCall { sym: i32 = -1, tok: i32 = -1 }
 
 // Persistent across watch rebuilds:
-var watch_chk_env_valid: bool = false;
 var watch_chk_env_h0: u64 = 0;
 var watch_chk_env_h1: u64 = 0;
-var watch_chk_decls: i64 = 0;
-var watch_chk_decl_types: i64 = 0;
 var watch_chk_decl_scopes: i64 = 0;
 var watch_chk_miss_nonce: i64 = 0;
 var watch_chk_types: WatchChkTypeRec[>..] = [];
@@ -10253,11 +10250,7 @@ var watch_syn_h_valid: u8[>..] = [];
 var watch_syn_h0: u64[>..] = [];
 var watch_syn_h1: u64[>..] = [];
 
-// Per-build flags exposed to downstream passes (cleared on begin_build / watch_chk_clear):
-var watch_chk_gen: i64 = 0;
-var watch_chk_was_replaying: bool = false;
-var watch_chk_was_priming: bool = false;
-var watch_fn_replay_key: i32[>..] = [];
+// Per-build flags exposed to downstream passes (bridge globals live in cache.goose):
 var watch_fn_spec_bind_h: u64[>..] = [];
 
 // Per-build ephemeral state (cleared at begin/end of check_program_types):
@@ -10268,7 +10261,6 @@ var watch_chk_glob_embeds: i64 = 0;
 var watch_chk_spec_by_sym: i32[>..] = [];
 var watch_chk_op_by_sym: i32[>..] = [];
 var watch_chk_op_recs: WatchChkOpRec[>..] = [];
-var watch_chk_type_map: i32[>..] = [];
 var watch_chk_rev_type_map: i32[>..] = [];
 var watch_chk_decl_unlaid: u8[>..] = [];
 var watch_chk_ty_ready: u8[>..] = [];
@@ -10361,6 +10353,7 @@ fn watch_chk_clear() {
     watch_chk_req_tys.clear();
     watch_chk_was_replaying = false; watch_chk_was_priming = false;
     watch_fn_replay_key.clear(); watch_fn_spec_bind_h.clear();
+    watch_fn_sym_base.clear(); watch_fn_sym_count.clear(); watch_fn_local_sym_ord.clear();
     watch_chk_added_fn_slots.clear(); watch_chk_added_scc_slots.clear(); watch_chk_added_cg_slots.clear();
 }
 
@@ -10722,6 +10715,9 @@ fn watch_chk_begin_build(p: Program&, c: Checker&, declarations: i64) {
     watch_chk_was_priming = false;
     watch_fn_replay_key.clear();
     watch_fn_spec_bind_h.clear();
+    watch_fn_sym_base.clear();
+    watch_fn_sym_count.clear();
+    watch_fn_local_sym_ord.clear();
     watch_chk_glob_var_writes = 0;
     if !watch_active || p.diagnostics.len > 0 || p.warnings.len > 0 || c.optional_globals || c.has_format_hooks {
         return;
@@ -11669,6 +11665,14 @@ inline fn wchk_set_replay_key(fn_node: i64, key: i32) {
     if fn_node < 0 { return; }
     if watch_fn_replay_key.len <= fn_node { watch_fn_replay_key.resize(fn_node + 1, -1); }
     watch_fn_replay_key[fn_node] = key;
+}
+
+inline fn wchk_set_fn_syms(fn_node: i64, base: i32, count: i32) {
+    if fn_node < 0 { return; }
+    if watch_fn_sym_base.len <= fn_node { watch_fn_sym_base.resize(fn_node + 1, -1); }
+    if watch_fn_sym_count.len <= fn_node { watch_fn_sym_count.resize(fn_node + 1, 0); }
+    watch_fn_sym_base[fn_node] = base;
+    watch_fn_sym_count[fn_node] = count;
 }
 
 recursive fn wchk_hash_type_any(p: Program&, tid: i64, depth: i64) -> u64 {
@@ -12696,6 +12700,11 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             req_ty_first: rty_first, req_ty_count: req_tys_tmp.len as i32,
         });
         wchk_set_replay_key(fn_node, fn_entry);
+        wchk_set_fn_syms(fn_node, -2, local_syms.len as i32);
+        for lsym, li in local_syms {
+            if watch_fn_local_sym_ord.len <= (lsym as i64) { watch_fn_local_sym_ord.resize((lsym as i64) + 1, -1); }
+            watch_fn_local_sym_ord[lsym] = li as i32;
+        }
         watch_chk_last_recorded_fn = fn_entry;
     } else {
         let sb_first = watch_chk_binds.len as i32; watch_chk_binds.append(spec_binds_tmp);
@@ -12723,6 +12732,11 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         });
         wchk_spec_ht_upsert(spec_k0, spec_k1, spec_orig_sym as i32, spec_binds_tmp[..], sp_entry);
         wchk_set_replay_key(fn_node, 1000000 + sp_entry);
+        wchk_set_fn_syms(fn_node, -2, local_syms.len as i32);
+        for lsym, li in local_syms {
+            if watch_fn_local_sym_ord.len <= (lsym as i64) { watch_fn_local_sym_ord.resize((lsym as i64) + 1, -1); }
+            watch_fn_local_sym_ord[lsym] = li as i32;
+        }
     }
 }
 
@@ -12966,6 +12980,7 @@ fn wchk_install_fn_body(p: Program&, c: Checker&, fn_node: i64, entry_idx: i64, 
     c.expansion_nodes += entry.exp_nodes as i64;
     c.function_node = saved_fn;
     wchk_set_replay_key(fn_node, entry_idx as i32);
+    wchk_set_fn_syms(fn_node, sym_base as i32, entry.sym_count);
     watch_reused_bodies += 1;
     watch_reused_chk_bodies += 1;
 }
@@ -14045,6 +14060,7 @@ recursive fn watch_chk_try_replay_spec(p: Program&, c: Checker&, original: i64, 
     watch_chk_spec_stack.resize(spec_base);
     wchk_child_mark_end(p, c, child_mark);
     wchk_set_replay_key(copy_node, 1000000 + (entry_idx as i32));
+    wchk_set_fn_syms(copy_node, sym_base as i32, entry.sym_count);
     watch_reused_bodies += 1;
     watch_reused_chk_bodies += 1;
     return copy_sym;

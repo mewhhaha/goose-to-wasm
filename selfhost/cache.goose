@@ -941,3 +941,16 @@ fn cache_write_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], isl_bytes:
     }
     return gp_publish_island_cache(ipath, isl_bytes);
 }
+
+// Per-build --watch checker/lifetime/codegen bridge state (populated by checker.goose).
+var watch_chk_env_valid: bool = false;
+var watch_chk_decls: i64 = 0;
+var watch_chk_decl_types: i64 = 0;
+var watch_chk_gen: i64 = 0;
+var watch_chk_was_replaying: bool = false;
+var watch_chk_was_priming: bool = false;
+var watch_fn_replay_key: i32[>..] = [];
+var watch_fn_sym_base: i32[>..] = [];
+var watch_fn_sym_count: i32[>..] = [];
+var watch_fn_local_sym_ord: i32[>..] = [];
+var watch_chk_type_map: i32[>..] = [];

@@ -882,6 +882,7 @@ fn driver_main() -> i64 {
             watch_chk_clear();
             watch_chk_clear_syn_cache();
             cg_watch_wasm_clear();
+            life_isl_watch_clear();
         }
     }
 }

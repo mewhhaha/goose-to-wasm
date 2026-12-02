@@ -2094,6 +2094,183 @@ class IncrementalCache(unittest.TestCase):
             ))
         self._run_watch_sequence(mm, [COMPILER, mm, "--stdlib", STDLIB, "--jobs", "2", "-O0"], steps)
 
+    def test_watch_batchB_zero_copy_wasm_rotating_admission_and_relocs(self):
+        """Batch B: parallel zero-copy watch_wasm hits, string/fixup relocations, and
+        incremental replay-build Wasm admission across rotating edits (>= 64 functions)."""
+        def write_atom(path: Path, text: str):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            os.replace(tmp, path)
+
+        ma = self.work / "wb_a.goose"
+        mb = self.work / "wb_b.goose"
+        mm = self.work / "wb_m.goose"
+
+        def render_a(k: int, tag: str) -> str:
+            lines = ["namespace wb_a;\n"]
+            for i in range(36):
+                if i == 0:
+                    lines.append(
+                        f'fn fa_0(x: i64) -> i64 {{ let s = "{tag}"; return x + {k} + s.len; }}\n'
+                    )
+                else:
+                    lines.append(
+                        f'fn fa_{i}(x: i64) -> i64 {{ var a: i64[>..] = [x, {i}]; a.push(x + {i}); let t = "a_{i}"; return a[0] + a[2] + t.len; }}\n'
+                    )
+            lines.append("fn sum_a(x: i64) -> i64 {\n    var acc: i64 = 0;\n")
+            for i in range(36):
+                lines.append(f"    acc += fa_{i}(x + {i});\n")
+            lines.append("    return acc;\n}\n")
+            return "".join(lines)
+
+        def render_b(k: int, extra_ref: bool) -> str:
+            lines = ["namespace wb_b;\n"]
+            for i in range(36):
+                if i == 0:
+                    if extra_ref:
+                        lines.append(
+                            f"fn fb_0(x: i64) -> i64 {{ var xs: i64[>..] = [x, {k}]; let r: i64& = xs[1]; let v = r + 1; xs.push(v); return xs[0] + xs[2]; }}\n"
+                        )
+                    else:
+                        lines.append(f"fn fb_0(x: i64) -> i64 {{ return x + {k}; }}\n")
+                else:
+                    lines.append(
+                        f'fn fb_{i}(x: i64) -> i64 {{ let t = "b_{i}"; return x * 2 + {i} + t.len; }}\n'
+                    )
+            lines.append("fn sum_b(x: i64) -> i64 {\n    var acc: i64 = 0;\n")
+            for i in range(36):
+                lines.append(f"    acc += fb_{i}(x + {i});\n")
+            lines.append("    return acc;\n}\n")
+            return "".join(lines)
+
+        def render_m(k: int) -> str:
+            return (
+                "import wb_a;\nimport wb_b;\n"
+                f"fn main() {{ print(wb_a::sum_a({k}) + wb_b::sum_b({k})); }}\n"
+            )
+
+        ma.write_text(render_a(1, "alpha"))
+        mb.write_text(render_b(2, False))
+        mm.write_text(render_m(3))
+
+        self._run_watch_sequence(
+            mm,
+            [COMPILER, mm, "--stdlib", STDLIB, "--jobs", "4", "-O0"],
+            [
+                ("wb_prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                ("wb_edit_m1",
+                 lambda: write_atom(mm, render_m(4)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_wasm_bodies"], 70))),
+                # Edit wb_a with a longer string literal (shifts data-segment fixups across cached bodies).
+                ("wb_edit_a_reloc",
+                 lambda: write_atom(ma, render_a(9, "alpha_much_longer_data_segment_tag")),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_wasm_bodies"], 37))),
+                # Structural edit to wb_b (allocates/borrows a growable array); newly admitted wb_a hits!
+                ("wb_edit_b_struct",
+                 lambda: write_atom(mb, render_b(11, True)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_wasm_bodies"], 37))),
+                # Rotate back to wb_m: newly emitted bodies from BOTH wb_a & wb_b MUST have been incrementally admitted!
+                ("wb_rotate_back_m",
+                 lambda: write_atom(mm, render_m(12)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_wasm_bodies"], 73))),
+                # Revert wb_a string length back (tests fixup width shrink).
+                ("wb_edit_a_shrink",
+                 lambda: write_atom(ma, render_a(1, "x")),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertGreaterEqual(st["reused_wasm_bodies"], 37))),
+            ],
+        )
+
+    def test_watch_batchB_lifetime_fp_cache_invalidation_and_resident_isl(self):
+        """Batch B: watch_lfp (mode 4), watch_lisl_fp (mode 5), and zero-copy resident .isl
+        must invalidate cleanly when a callee changes inertness/aliasing or introduces a lifetime error."""
+        def write_atom(path: Path, text: str):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            os.replace(tmp, path)
+
+        lh = self.work / "bl_h.goose"
+        lu = self.work / "bl_u.goose"
+        lm = self.work / "bl_m.goose"
+
+        def render_h(shrink_arg: bool) -> str:
+            if shrink_arg:
+                return (
+                    "namespace bl_h;\n"
+                    "fn touch(xs: i64[>..]& , x: i64) -> i64 { xs.clear(); xs.push(x); return xs.len; }\n"
+                )
+            return (
+                "namespace bl_h;\n"
+                "fn touch(xs: i64[>..]& , x: i64) -> i64 { return xs.len + x; }\n"
+            )
+
+        def render_u() -> str:
+            lines = ["namespace bl_u;\nimport bl_h;\n"]
+            for i in range(40):
+                lines.append(
+                    f"fn helper_{i}(v: i64) -> i64 {{ var a: i64[>..] = [v, {i}]; return bl_h::touch(a, {i}) + a[0]; }}\n"
+                )
+            lines.append("fn sum_u(v: i64) -> i64 {\n    var acc: i64 = 0;\n")
+            for i in range(40):
+                lines.append(f"    acc += helper_{i}(v + {i});\n")
+            lines.append("    return acc;\n}\n")
+            return "".join(lines)
+
+        def render_m(k: int, hold_across_touch: bool) -> str:
+            if hold_across_touch:
+                return (
+                    "import bl_h;\nimport bl_u;\n"
+                    "fn main() {\n"
+                    f"    var xs: i64[>..] = [{k}, 2];\n"
+                    "    let r: i64& = xs[0];\n"
+                    f"    let n = bl_h::touch(xs, {k});\n"
+                    "    print(r + n + bl_u::sum_u(1));\n"
+                    "}\n"
+                )
+            return (
+                "import bl_h;\nimport bl_u;\n"
+                "fn main() {\n"
+                f"    var xs: i64[>..] = [{k}, 2];\n"
+                f"    let n = bl_h::touch(xs, {k});\n"
+                "    print(xs[0] + n + bl_u::sum_u(1));\n"
+                "}\n"
+            )
+
+        lh.write_text(render_h(False))
+        lu.write_text(render_u())
+        lm.write_text(render_m(1, True))
+
+        self._run_watch_sequence(
+            lm,
+            [COMPILER, lm, "--stdlib", STDLIB, "--jobs", "2", "-O0"],
+            [
+                # Prime: touch() does NOT grow xs, so holding r across touch() is valid!
+                ("bl_prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Scalar edit: hits .life cache & watch_lfp.
+                ("bl_scalar_hit",
+                 lambda: write_atom(lm, render_m(5, True)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertTrue(st["life_cache_hit"]))),
+                # Structural edit to bl_h: touch() now calls xs.push(x), invalidating r in main()!
+                ("bl_callee_grow_err",
+                 lambda: write_atom(lh, render_h(True)),
+                 lambda one, st: self.assertNotEqual(one.returncode, 0)),
+                # Fix main() not to hold r across touch(): must succeed via resident .isl + delta!
+                ("bl_fix_main",
+                 lambda: write_atom(lm, render_m(7, False)),
+                 lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+                # Follow-up scalar edit after resident .isl delta update.
+                ("bl_post_delta_scalar",
+                 lambda: write_atom(lm, render_m(9, False)),
+                 lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                                  self.assertTrue(st["life_cache_hit"]))),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
