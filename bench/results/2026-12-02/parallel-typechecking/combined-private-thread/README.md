@@ -141,7 +141,9 @@ the ordered join takes 10.61 ms at the median. Moving independent
 packet validation and index preparation into that lead time is a
 small experiment with an upper bound of roughly 11 ms for this
 checkpoint. The coordinator would still assign canonical IDs and
-apply writes in order.
+apply writes in order. The
+[first fork follow-up](../combined-worker-image/README.md) measured how
+much that saves and tested moving snapshot work inside the child.
 
 A larger change would give each worker access to immutable checker
 input and keep only its writable rows private. The thread path
