@@ -1,0 +1,1642 @@
+{
+  "terminal-maintenance-choices": {
+    "ordinary": {
+      "rounds": 7,
+      "median": {
+        "wall_ms": 1605.319177,
+        "pure_check_ms": 277.111794,
+        "lifetime_ms": 1214.208625,
+        "backend_ms": 43.453254
+      },
+      "paired": {
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 17.69937700000014,
+            "faster": 2,
+            "interval_ms": [
+              -1.8126290000000154,
+              50.20580299999983
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": 8.56013999999999,
+            "faster": 2,
+            "interval_ms": [
+              -0.718227000000013,
+              20.603819999999985
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 14.479134000000158,
+            "faster": 1,
+            "interval_ms": [
+              9.361583999999993,
+              25.919216000000006
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -0.483228000000004,
+            "faster": 4,
+            "interval_ms": [
+              -2.9690420000000017,
+              4.5284130000000005
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror": {
+      "rounds": 7,
+      "median": {
+        "wall_ms": 1602.68552,
+        "pure_check_ms": 266.907006,
+        "lifetime_ms": 1194.636779,
+        "backend_ms": 42.29685,
+        "ready_ms": -0.082149,
+        "join_ms": 13.824339,
+        "seam_ms": 2.162138,
+        "ownership_ms": 2.933453,
+        "packet_mapping_ms": 0.038269,
+        "node_projection_ms": 3.339401,
+        "packet_close_ms": 0.915855
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": -17.69937700000014,
+            "faster": 5,
+            "interval_ms": [
+              -50.20580299999983,
+              1.8126290000000154
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -8.56013999999999,
+            "faster": 5,
+            "interval_ms": [
+              -20.603819999999985,
+              0.718227000000013
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -14.479134000000158,
+            "faster": 6,
+            "interval_ms": [
+              -25.919216000000006,
+              -9.361583999999993
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 0.483228000000004,
+            "faster": 3,
+            "interval_ms": [
+              -4.5284130000000005,
+              2.9690420000000017
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror-choices": {
+      "rounds": 7,
+      "median": {
+        "wall_ms": 1632.482861,
+        "pure_check_ms": 270.101146,
+        "lifetime_ms": 1235.99854,
+        "backend_ms": 42.644768,
+        "ready_ms": 0.897045,
+        "join_ms": 12.028979,
+        "seam_ms": 1.562311,
+        "ownership_ms": 2.039558,
+        "packet_mapping_ms": 0.03959,
+        "node_projection_ms": 3.265141,
+        "packet_close_ms": 1.130053
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 6.658869999999979,
+            "faster": 3,
+            "interval_ms": [
+              -48.02956700000004,
+              50.583122
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -2.7488930000000096,
+            "faster": 6,
+            "interval_ms": [
+              -21.780542999999966,
+              -0.595564999999965
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 5.709235000000035,
+            "faster": 3,
+            "interval_ms": [
+              -26.467132999999876,
+              33.31723299999999
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -2.1584980000000016,
+            "faster": 5,
+            "interval_ms": [
+              -3.1123820000000038,
+              7.291057000000002
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 19.883102999999892,
+            "faster": 3,
+            "interval_ms": [
+              -11.266724999999951,
+              48.77049299999999
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -1.1767229999999813,
+            "faster": 4,
+            "interval_ms": [
+              -2.1144479999999817,
+              3.307850999999971
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 17.49805800000013,
+            "faster": 3,
+            "interval_ms": [
+              -11.210575000000063,
+              46.52989600000001
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -0.3710880000000003,
+            "faster": 4,
+            "interval_ms": [
+              -1.259681999999998,
+              3.9726460000000046
+            ]
+          },
+          "ready_ms": {
+            "median_ms": 1.202013,
+            "faster": 3,
+            "interval_ms": [
+              -1.253682,
+              3.2332810000000003
+            ]
+          },
+          "join_ms": {
+            "median_ms": -1.284312,
+            "faster": 5,
+            "interval_ms": [
+              -5.304709000000001,
+              3.060652000000001
+            ]
+          },
+          "seam_ms": {
+            "median_ms": -0.7235760000000002,
+            "faster": 5,
+            "interval_ms": [
+              -1.2142929999999998,
+              1.6296110000000001
+            ]
+          },
+          "ownership_ms": {
+            "median_ms": -0.8265950000000002,
+            "faster": 7,
+            "interval_ms": [
+              -0.967873,
+              -0.7787550000000003
+            ]
+          },
+          "packet_mapping_ms": {
+            "median_ms": 0.0019600000000000034,
+            "faster": 3,
+            "interval_ms": [
+              -0.003238999999999999,
+              0.01854
+            ]
+          },
+          "node_projection_ms": {
+            "median_ms": 0.3020879999999999,
+            "faster": 2,
+            "interval_ms": [
+              -0.9658639999999998,
+              0.5853860000000002
+            ]
+          },
+          "packet_close_ms": {
+            "median_ms": 0.021120000000000028,
+            "faster": 3,
+            "interval_ms": [
+              -0.0732790000000001,
+              0.26087800000000005
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 7,
+      "disposals": 0
+    },
+    "install-cli-mirror-combined": {
+      "rounds": 7,
+      "median": {
+        "wall_ms": 1618.150506,
+        "pure_check_ms": 269.437761,
+        "lifetime_ms": 1220.189901,
+        "backend_ms": 42.31396,
+        "ready_ms": -2.778733,
+        "join_ms": 11.332313,
+        "seam_ms": 3.888946,
+        "cleanup_ms": 2.924262,
+        "seam_wait_ms": 0.964684,
+        "ownership_ms": 2.080828,
+        "packet_mapping_ms": 0.04195,
+        "node_projection_ms": 3.008272,
+        "packet_close_ms": 1.393322
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": -11.908951000000116,
+            "faster": 5,
+            "interval_ms": [
+              -32.47074900000007,
+              19.68025499999999
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -3.3352919999999813,
+            "faster": 7,
+            "interval_ms": [
+              -16.905791999999963,
+              -2.31791800000002
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -13.639089000000013,
+            "faster": 5,
+            "interval_ms": [
+              -21.517082000000073,
+              14.186156999999866
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 1.2547919999999948,
+            "faster": 3,
+            "interval_ms": [
+              -6.303612999999999,
+              2.863121999999997
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 7.705695999999989,
+            "faster": 3,
+            "interval_ms": [
+              -9.153874999999971,
+              35.441920999999866
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": 1.5207809999999995,
+            "faster": 3,
+            "interval_ms": [
+              -10.082749999999976,
+              5.224848000000009
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 12.796074999999973,
+            "faster": 2,
+            "interval_ms": [
+              -18.815088999999944,
+              30.32610199999999
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 0.2942480000000032,
+            "faster": 3,
+            "interval_ms": [
+              -1.890817999999996,
+              4.390674000000004
+            ]
+          },
+          "ready_ms": {
+            "median_ms": -1.395351,
+            "faster": 4,
+            "interval_ms": [
+              -5.19351,
+              3.493559
+            ]
+          },
+          "join_ms": {
+            "median_ms": -1.6588709999999995,
+            "faster": 6,
+            "interval_ms": [
+              -5.134670000000002,
+              -0.12582000000000093
+            ]
+          },
+          "seam_ms": {
+            "median_ms": 1.164504,
+            "faster": 1,
+            "interval_ms": [
+              0.8839649999999999,
+              2.172296
+            ]
+          },
+          "ownership_ms": {
+            "median_ms": -0.5550670000000002,
+            "faster": 6,
+            "interval_ms": [
+              -1.1455739999999999,
+              -0.5154670000000001
+            ]
+          },
+          "packet_mapping_ms": {
+            "median_ms": 0.004790000000000003,
+            "faster": 2,
+            "interval_ms": [
+              -0.00204,
+              0.012540000000000003
+            ]
+          },
+          "node_projection_ms": {
+            "median_ms": -0.3008090000000001,
+            "faster": 5,
+            "interval_ms": [
+              -0.7845550000000001,
+              0.10467899999999997
+            ]
+          },
+          "packet_close_ms": {
+            "median_ms": 0.4184779999999999,
+            "faster": 2,
+            "interval_ms": [
+              -0.10884000000000005,
+              0.6048169999999999
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 6,
+      "disposals": 0
+    }
+  },
+  "terminal-maintenance-cold": {
+    "ordinary": {
+      "rounds": 17,
+      "median": {
+        "wall_ms": 1607.441517
+      },
+      "paired": {
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": -23.87006899999983,
+            "faster": 15,
+            "interval_ms": [
+              -47.97610600000007,
+              -9.161687000000029
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": -5.735196999999971,
+            "faster": 10,
+            "interval_ms": [
+              -53.259724000000006,
+              21.129993999999897
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "ordinary-reference": {
+      "rounds": 17,
+      "median": {
+        "wall_ms": 1640.026469
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 23.87006899999983,
+            "faster": 2,
+            "interval_ms": [
+              9.161687000000029,
+              47.97610600000007
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 11.266183000000183,
+            "faster": 6,
+            "interval_ms": [
+              -8.751968000000033,
+              32.533379000000195
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror": {
+      "rounds": 17,
+      "median": {
+        "wall_ms": 1618.004127,
+        "ready_ms": -1.070494,
+        "join_ms": 13.32954,
+        "seam_ms": 1.850729
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 5.735196999999971,
+            "faster": 7,
+            "interval_ms": [
+              -21.129993999999897,
+              53.259724000000006
+            ]
+          }
+        },
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": -11.266183000000183,
+            "faster": 11,
+            "interval_ms": [
+              -32.533379000000195,
+              8.751968000000033
+            ]
+          }
+        }
+      },
+      "rejected_seams": 1,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror-combined": {
+      "rounds": 17,
+      "median": {
+        "wall_ms": 1634.568288,
+        "ready_ms": -0.854355,
+        "join_ms": 11.834209,
+        "seam_ms": 3.614869,
+        "cleanup_ms": 2.675874,
+        "seam_wait_ms": 0.885584
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 34.518256000000065,
+            "faster": 3,
+            "interval_ms": [
+              12.076957999999877,
+              50.33628199999998
+            ]
+          }
+        },
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": 7.382446000000073,
+            "faster": 8,
+            "interval_ms": [
+              -19.020748999999796,
+              31.41087299999981
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 2.292246999999861,
+            "faster": 6,
+            "interval_ms": [
+              -13.38777899999991,
+              59.34203600000001
+            ]
+          },
+          "ready_ms": {
+            "median_ms": 1.1983229999999994,
+            "faster": 5,
+            "interval_ms": [
+              -1.1071529999999998,
+              4.0379760000000005
+            ]
+          },
+          "join_ms": {
+            "median_ms": -1.4954009999999993,
+            "faster": 14,
+            "interval_ms": [
+              -2.5427040000000005,
+              -0.6523950000000003
+            ]
+          },
+          "seam_ms": {
+            "median_ms": 1.745689,
+            "faster": 4,
+            "interval_ms": [
+              1.1137839999999999,
+              2.0429580000000005
+            ]
+          }
+        }
+      },
+      "rejected_seams": 1,
+      "early_choice_plans": 15,
+      "disposals": 0
+    }
+  },
+  "terminal-maintenance-phase": {
+    "ordinary": {
+      "rounds": 5,
+      "median": {
+        "wall_ms": 1686.097867,
+        "pure_check_ms": 287.240514,
+        "lifetime_ms": 1266.107618,
+        "backend_ms": 49.017028
+      },
+      "paired": {
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": 15.684447000000091,
+            "faster": 2,
+            "interval_ms": [
+              -178.8211560000002,
+              48.575819999999794
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": 1.4851620000000025,
+            "faster": 2,
+            "interval_ms": [
+              -32.680935000000034,
+              14.791592000000037
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 23.833290999999917,
+            "faster": 2,
+            "interval_ms": [
+              -193.213571,
+              45.377189000000044
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 0.3512180000000029,
+            "faster": 2,
+            "interval_ms": [
+              -3.9117080000000044,
+              2.409185000000001
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": -27.749094999999897,
+            "faster": 4,
+            "interval_ms": [
+              -39.35129800000004,
+              93.19064800000001
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": 10.12644899999998,
+            "faster": 0,
+            "interval_ms": [
+              6.735131000000024,
+              21.606052000000034
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -33.64744100000007,
+            "faster": 4,
+            "interval_ms": [
+              -45.9442140000001,
+              88.85642400000006
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -3.5397389999999973,
+            "faster": 4,
+            "interval_ms": [
+              -9.813103000000005,
+              2.780943999999998
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "ordinary-reference": {
+      "rounds": 5,
+      "median": {
+        "wall_ms": 1685.714484,
+        "pure_check_ms": 285.755352,
+        "lifetime_ms": 1270.809001,
+        "backend_ms": 50.601009
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": -15.684447000000091,
+            "faster": 3,
+            "interval_ms": [
+              -48.575819999999794,
+              178.8211560000002
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -1.4851620000000025,
+            "faster": 3,
+            "interval_ms": [
+              -14.791592000000037,
+              32.680935000000034
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -23.833290999999917,
+            "faster": 3,
+            "interval_ms": [
+              -45.377189000000044,
+              193.213571
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -0.3512180000000029,
+            "faster": 3,
+            "interval_ms": [
+              -2.409185000000001,
+              3.9117080000000044
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 12.05540800000017,
+            "faster": 2,
+            "interval_ms": [
+              -87.92711799999984,
+              145.93478500000015
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": 10.065849000000014,
+            "faster": 0,
+            "interval_ms": [
+              4.091345999999987,
+              42.80738400000001
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -20.336638999999877,
+            "faster": 3,
+            "interval_ms": [
+              -90.31503399999997,
+              147.2693569999999
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -4.819530999999998,
+            "faster": 4,
+            "interval_ms": [
+              -5.901395000000001,
+              1.9098000000000042
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror": {
+      "rounds": 5,
+      "median": {
+        "wall_ms": 1694.479265,
+        "pure_check_ms": 279.028511,
+        "lifetime_ms": 1282.033848,
+        "backend_ms": 55.406111,
+        "ready_ms": -0.787225,
+        "join_ms": 12.390866,
+        "seam_ms": 1.6691,
+        "ownership_ms": 2.959432,
+        "packet_mapping_ms": 0.04087,
+        "node_projection_ms": 3.056332,
+        "packet_close_ms": 1.155114
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 27.749094999999897,
+            "faster": 1,
+            "interval_ms": [
+              -93.19064800000001,
+              39.35129800000004
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -10.12644899999998,
+            "faster": 5,
+            "interval_ms": [
+              -21.606052000000034,
+              -6.735131000000024
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 33.64744100000007,
+            "faster": 1,
+            "interval_ms": [
+              -88.85642400000006,
+              45.9442140000001
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 3.5397389999999973,
+            "faster": 1,
+            "interval_ms": [
+              -2.780943999999998,
+              9.813103000000005
+            ]
+          }
+        },
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": -12.05540800000017,
+            "faster": 3,
+            "interval_ms": [
+              -145.93478500000015,
+              87.92711799999984
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -10.065849000000014,
+            "faster": 5,
+            "interval_ms": [
+              -42.80738400000001,
+              -4.091345999999987
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 20.336638999999877,
+            "faster": 2,
+            "interval_ms": [
+              -147.2693569999999,
+              90.31503399999997
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 4.819530999999998,
+            "faster": 1,
+            "interval_ms": [
+              -1.9098000000000042,
+              5.901395000000001
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror-no-seam": {
+      "rounds": 5,
+      "median": {
+        "wall_ms": 1706.868669,
+        "pure_check_ms": 279.773383,
+        "lifetime_ms": 1277.098351,
+        "backend_ms": 53.461542,
+        "ready_ms": -1.155493,
+        "join_ms": 12.396056,
+        "ownership_ms": 3.292171,
+        "packet_mapping_ms": 0.04244,
+        "node_projection_ms": 3.066342,
+        "packet_close_ms": 1.320852
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 32.7207370000001,
+            "faster": 1,
+            "interval_ms": [
+              -30.153113000000076,
+              62.13369700000021
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -6.299392999999952,
+            "faster": 3,
+            "interval_ms": [
+              -21.789320000000032,
+              10.597867000000008
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 23.96711500000015,
+            "faster": 1,
+            "interval_ms": [
+              -46.07087799999999,
+              80.7155180000002
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 5.383658999999994,
+            "faster": 1,
+            "interval_ms": [
+              -3.3985699999999994,
+              7.868534000000004
+            ]
+          }
+        },
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": 3.749448999999913,
+            "faster": 2,
+            "interval_ms": [
+              -116.68745899999999,
+              76.66559499999994
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -6.997727999999995,
+            "faster": 4,
+            "interval_ms": [
+              -38.980327999999986,
+              21.50859200000002
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 32.70265699999982,
+            "faster": 2,
+            "interval_ms": [
+              -112.4980529999998,
+              62.506108999999924
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 3.9568259999999995,
+            "faster": 1,
+            "interval_ms": [
+              -3.0473519999999965,
+              7.792843999999995
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 12.389404000000013,
+            "faster": 1,
+            "interval_ms": [
+              -11.261522999999897,
+              63.037534999999934
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": 3.8270560000000273,
+            "faster": 2,
+            "interval_ms": [
+              -3.628817999999967,
+              31.574441000000036
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 12.36601799999994,
+            "faster": 2,
+            "interval_ms": [
+              -27.808925000000045,
+              42.78554600000007
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -1.9445690000000013,
+            "faster": 3,
+            "interval_ms": [
+              -6.938308999999997,
+              8.297891
+            ]
+          },
+          "ready_ms": {
+            "median_ms": -2.5835940000000006,
+            "faster": 4,
+            "interval_ms": [
+              -5.572067,
+              9.023697
+            ]
+          },
+          "join_ms": {
+            "median_ms": -1.0068930000000016,
+            "faster": 3,
+            "interval_ms": [
+              -3.5056700000000003,
+              1.341952000000001
+            ]
+          },
+          "ownership_ms": {
+            "median_ms": 0.5642070000000001,
+            "faster": 2,
+            "interval_ms": [
+              -0.317628,
+              2.3605259999999997
+            ]
+          },
+          "packet_mapping_ms": {
+            "median_ms": 0.00358,
+            "faster": 2,
+            "interval_ms": [
+              -0.301249,
+              0.0065800000000000025
+            ]
+          },
+          "node_projection_ms": {
+            "median_ms": -0.004410000000000025,
+            "faster": 3,
+            "interval_ms": [
+              -0.6324969999999999,
+              1.3756410000000003
+            ]
+          },
+          "packet_close_ms": {
+            "median_ms": 0.159748,
+            "faster": 2,
+            "interval_ms": [
+              -1.445662,
+              0.5494870000000001
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror-one-lane": {
+      "rounds": 5,
+      "median": {
+        "wall_ms": 1692.969271,
+        "pure_check_ms": 274.25187,
+        "lifetime_ms": 1294.450979,
+        "backend_ms": 51.159706,
+        "ready_ms": 0.05929,
+        "join_ms": 12.527406,
+        "seam_ms": 3.853367,
+        "cleanup_ms": 3.026192,
+        "seam_wait_ms": 0.842765,
+        "ownership_ms": 2.859023,
+        "packet_mapping_ms": 0.04114,
+        "node_projection_ms": 2.917342,
+        "packet_close_ms": 1.213803
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 26.23910099999989,
+            "faster": 2,
+            "interval_ms": [
+              -22.775735999999824,
+              149.37754300000006
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -12.988644000000022,
+            "faster": 4,
+            "interval_ms": [
+              -36.017987000000005,
+              3.86359699999997
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 15.273198000000093,
+            "faster": 1,
+            "interval_ms": [
+              -13.424421000000166,
+              158.25688999999988
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 2.1426779999999965,
+            "faster": 1,
+            "interval_ms": [
+              -5.964963999999995,
+              7.156967999999999
+            ]
+          }
+        },
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": 32.8481569999999,
+            "faster": 1,
+            "interval_ms": [
+              -116.79326800000013,
+              113.18572799999993
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -13.301461000000018,
+            "faster": 4,
+            "interval_ms": [
+              -49.34850499999999,
+              2.1315480000000093
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 31.952767999999878,
+            "faster": 1,
+            "interval_ms": [
+              -95.14542499999993,
+              153.5555069999998
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 1.1646240000000034,
+            "faster": 1,
+            "interval_ms": [
+              -5.093820000000001,
+              4.551862999999997
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 29.14151700000002,
+            "faster": 2,
+            "interval_ms": [
+              -62.12703399999987,
+              125.2411360000001
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -6.253512999999998,
+            "faster": 3,
+            "interval_ms": [
+              -17.13504899999998,
+              12.197397000000024
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 52.12393199999997,
+            "faster": 2,
+            "interval_ms": [
+              -58.36226600000009,
+              133.21886799999993
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -2.726332999999997,
+            "faster": 5,
+            "interval_ms": [
+              -5.4372570000000024,
+              -0.26766800000000046
+            ]
+          },
+          "ready_ms": {
+            "median_ms": 4.292605,
+            "faster": 2,
+            "interval_ms": [
+              -6.9185,
+              8.016073
+            ]
+          },
+          "join_ms": {
+            "median_ms": -0.3397780000000008,
+            "faster": 3,
+            "interval_ms": [
+              -4.401284,
+              1.6919899999999988
+            ]
+          },
+          "seam_ms": {
+            "median_ms": 2.184267,
+            "faster": 0,
+            "interval_ms": [
+              0.5372680000000001,
+              3.149672
+            ]
+          },
+          "ownership_ms": {
+            "median_ms": -0.054389999999999716,
+            "faster": 3,
+            "interval_ms": [
+              -0.7042450000000002,
+              0.3606769999999999
+            ]
+          },
+          "packet_mapping_ms": {
+            "median_ms": 0.0016600000000000018,
+            "faster": 1,
+            "interval_ms": [
+              -0.300408,
+              1.350881
+            ]
+          },
+          "node_projection_ms": {
+            "median_ms": -0.06858999999999993,
+            "faster": 3,
+            "interval_ms": [
+              -0.7495760000000002,
+              0.6122670000000001
+            ]
+          },
+          "packet_close_ms": {
+            "median_ms": 0.06142000000000003,
+            "faster": 1,
+            "interval_ms": [
+              -1.936609,
+              2.232197
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror-three-lanes": {
+      "rounds": 5,
+      "median": {
+        "wall_ms": 1681.460693,
+        "pure_check_ms": 277.909168,
+        "lifetime_ms": 1263.01774,
+        "backend_ms": 52.04314,
+        "ready_ms": 0.00086,
+        "join_ms": 13.297611,
+        "seam_ms": 4.702922,
+        "cleanup_ms": 4.702582,
+        "seam_wait_ms": 0.00034,
+        "ownership_ms": 2.910073,
+        "packet_mapping_ms": 0.050159,
+        "node_projection_ms": 3.153042,
+        "packet_close_ms": 2.394446
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 12.901407000000063,
+            "faster": 2,
+            "interval_ms": [
+              -50.54472099999998,
+              46.23584299999993
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -9.331345999999996,
+            "faster": 4,
+            "interval_ms": [
+              -33.81043,
+              7.5130660000000375
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -3.089877999999999,
+            "faster": 3,
+            "interval_ms": [
+              -42.38742900000011,
+              65.01160300000015
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 3.905037,
+            "faster": 2,
+            "interval_ms": [
+              -4.615572999999998,
+              10.879385999999997
+            ]
+          }
+        },
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": -4.253791000000092,
+            "faster": 4,
+            "interval_ms": [
+              -140.85219400000005,
+              61.92029000000002
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -19.01883799999996,
+            "faster": 5,
+            "interval_ms": [
+              -25.167868999999996,
+              -3.7721769999999992
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -7.78665100000012,
+            "faster": 3,
+            "interval_ms": [
+              -128.20196799999985,
+              52.03804000000014
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 0.9706840000000057,
+            "faster": 2,
+            "interval_ms": [
+              -3.744429000000004,
+              13.288570999999997
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": 5.082591000000093,
+            "faster": 2,
+            "interval_ms": [
+              -89.89601900000002,
+              55.03429499999993
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": 0.8329340000000229,
+            "faster": 2,
+            "interval_ms": [
+              -14.927491999999972,
+              17.639515000000017
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -8.941217999999935,
+            "faster": 3,
+            "interval_ms": [
+              -87.32527400000004,
+              57.236482000000024
+            ]
+          },
+          "backend_ms": {
+            "median_ms": -1.8346289999999996,
+            "faster": 4,
+            "interval_ms": [
+              -4.677321999999997,
+              8.46904
+            ]
+          },
+          "ready_ms": {
+            "median_ms": 4.064785,
+            "faster": 0,
+            "interval_ms": [
+              0.147019,
+              5.721717
+            ]
+          },
+          "join_ms": {
+            "median_ms": 0.17114999999999903,
+            "faster": 2,
+            "interval_ms": [
+              -3.223611,
+              2.4107150000000015
+            ]
+          },
+          "seam_ms": {
+            "median_ms": 1.9528990000000002,
+            "faster": 0,
+            "interval_ms": [
+              0.7024360000000003,
+              4.087256
+            ]
+          },
+          "ownership_ms": {
+            "median_ms": -0.04935899999999993,
+            "faster": 3,
+            "interval_ms": [
+              -0.510046,
+              0.1769590000000001
+            ]
+          },
+          "packet_mapping_ms": {
+            "median_ms": 0.009289000000000006,
+            "faster": 1,
+            "interval_ms": [
+              -0.0007699999999999999,
+              0.41656699999999997
+            ]
+          },
+          "node_projection_ms": {
+            "median_ms": -0.009869999999999823,
+            "faster": 3,
+            "interval_ms": [
+              -0.3634780000000002,
+              0.0967100000000003
+            ]
+          },
+          "packet_close_ms": {
+            "median_ms": 1.089734,
+            "faster": 1,
+            "interval_ms": [
+              -0.7305960000000002,
+              4.539923
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror-combined": {
+      "rounds": 5,
+      "median": {
+        "wall_ms": 1684.913211,
+        "pure_check_ms": 271.830993,
+        "lifetime_ms": 1263.03163,
+        "backend_ms": 57.390739,
+        "ready_ms": 3.707548,
+        "join_ms": 12.510595,
+        "seam_ms": 3.586309,
+        "cleanup_ms": 2.706144,
+        "seam_wait_ms": 0.798656,
+        "ownership_ms": 1.991398,
+        "packet_mapping_ms": 1.295933,
+        "node_projection_ms": 3.3311,
+        "packet_close_ms": 1.298002
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": -14.07598199999984,
+            "faster": 3,
+            "interval_ms": [
+              -44.52321599999982,
+              124.2262290000001
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -14.928682000000038,
+            "faster": 5,
+            "interval_ms": [
+              -28.70595800000001,
+              -7.3373659999999745
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -7.5776160000000345,
+            "faster": 3,
+            "interval_ms": [
+              -34.8222330000001,
+              135.4992430000002
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 9.724083,
+            "faster": 2,
+            "interval_ms": [
+              -2.734893999999997,
+              23.803740000000005
+            ]
+          }
+        },
+        "ordinary-reference": {
+          "wall_ms": {
+            "median_ms": 4.052603999999974,
+            "faster": 2,
+            "interval_ms": [
+              -54.5949270000001,
+              33.867488000000094
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -13.914365999999973,
+            "faster": 5,
+            "interval_ms": [
+              -40.01830100000001,
+              -8.928555000000017
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": 10.554955999999947,
+            "faster": 2,
+            "interval_ms": [
+              -57.714327999999796,
+              41.97703999999999
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 6.789730000000006,
+            "faster": 2,
+            "interval_ms": [
+              -2.3693949999999973,
+              19.892032
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": -9.566053999999895,
+            "faster": 3,
+            "interval_ms": [
+              -83.87451399999986,
+              91.33985800000005
+            ]
+          },
+          "pure_check_ms": {
+            "median_ms": -5.300008999999989,
+            "faster": 3,
+            "interval_ms": [
+              -9.823019999999985,
+              2.789083000000005
+            ]
+          },
+          "lifetime_ms": {
+            "median_ms": -19.002218000000084,
+            "faster": 3,
+            "interval_ms": [
+              -79.76007800000002,
+              89.5550290000001
+            ]
+          },
+          "backend_ms": {
+            "median_ms": 1.1417240000000035,
+            "faster": 1,
+            "interval_ms": [
+              -6.2603519999999975,
+              13.990637
+            ]
+          },
+          "ready_ms": {
+            "median_ms": 4.323244,
+            "faster": 0,
+            "interval_ms": [
+              0.376007,
+              11.935348999999999
+            ]
+          },
+          "join_ms": {
+            "median_ms": -1.5559200000000004,
+            "faster": 3,
+            "interval_ms": [
+              -2.8650339999999996,
+              0.6034969999999991
+            ]
+          },
+          "seam_ms": {
+            "median_ms": 1.917209,
+            "faster": 1,
+            "interval_ms": [
+              -0.3262480000000001,
+              2.0499479999999997
+            ]
+          },
+          "ownership_ms": {
+            "median_ms": -0.7476260000000001,
+            "faster": 5,
+            "interval_ms": [
+              -0.968283,
+              -0.5758369999999999
+            ]
+          },
+          "packet_mapping_ms": {
+            "median_ms": 1.255063,
+            "faster": 0,
+            "interval_ms": [
+              0.0029889999999999986,
+              2.000238
+            ]
+          },
+          "node_projection_ms": {
+            "median_ms": -0.021361000000000185,
+            "faster": 3,
+            "interval_ms": [
+              -0.1137100000000002,
+              1.3385520000000004
+            ]
+          },
+          "packet_close_ms": {
+            "median_ms": 0.0623800000000001,
+            "faster": 2,
+            "interval_ms": [
+              -1.815469,
+              0.19935900000000006
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 4,
+      "disposals": 0
+    }
+  },
+  "terminal-maintenance-proof": {
+    "ordinary": {
+      "rounds": 6,
+      "median": {
+        "wall_ms": 2563.596709
+      },
+      "paired": {
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": -91.66697450000004,
+            "faster": 5,
+            "interval_ms": [
+              -148.7833424999999,
+              5.770625000000109
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror": {
+      "rounds": 6,
+      "median": {
+        "wall_ms": 2596.8358335000003,
+        "ready_ms": -3.043062,
+        "join_ms": 15.821162000000001,
+        "seam_ms": 1.982773
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 91.66697450000004,
+            "faster": 1,
+            "interval_ms": [
+              -5.770625000000109,
+              148.7833424999999
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 0,
+      "disposals": 0
+    },
+    "install-cli-mirror-combined": {
+      "rounds": 6,
+      "median": {
+        "wall_ms": 2639.8995,
+        "ready_ms": -3.2158615,
+        "join_ms": 13.1054625,
+        "seam_ms": 3.4999395,
+        "cleanup_ms": 2.875573,
+        "seam_wait_ms": 0.832935
+      },
+      "paired": {
+        "ordinary": {
+          "wall_ms": {
+            "median_ms": 14.65902149999988,
+            "faster": 2,
+            "interval_ms": [
+              -22.147561499999938,
+              92.56970349999995
+            ]
+          }
+        },
+        "install-cli-mirror": {
+          "wall_ms": {
+            "median_ms": -62.5434254999999,
+            "faster": 4,
+            "interval_ms": [
+              -130.11876949999987,
+              43.06366649999984
+            ]
+          },
+          "ready_ms": {
+            "median_ms": -2.8026085000000003,
+            "faster": 4,
+            "interval_ms": [
+              -5.7320065,
+              4.447989
+            ]
+          },
+          "join_ms": {
+            "median_ms": -0.4767020000000004,
+            "faster": 3,
+            "interval_ms": [
+              -4.956870500000001,
+              1.2580570000000009
+            ]
+          },
+          "seam_ms": {
+            "median_ms": 1.1028890000000002,
+            "faster": 1,
+            "interval_ms": [
+              -0.10010350000000001,
+              2.262537
+            ]
+          }
+        }
+      },
+      "rejected_seams": 0,
+      "early_choice_plans": 4,
+      "disposals": 0
+    }
+  }
+}

@@ -1,0 +1,1400 @@
+{
+  "compiler": "77d1602a8df98150a942c5a7575ab899f4b6372d8fe0c6313a3c16bc0be67980",
+  "options": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/goose-dispatch-slice.QoaVnw/goosew-dispatch-maintenance",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0"
+  ],
+  "launch": 635492,
+  "worker_mirror": null,
+  "reference_compiler": null,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "copied": false,
+  "freeze": true,
+  "plain_output": true,
+  "expected": {
+    "wasm": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "ir": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd"
+  },
+  "rows": [
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1838064717,
+      "cpu_pressure_us": 10031,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1939711377,
+      "cpu_pressure_us": 30041,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          22526507,
+          1199752,
+          74055493,
+          20919786,
+          -31538664
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          7825324,
+          1305852,
+          49137180,
+          10915575,
+          -5997615
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          6588311,
+          1352192,
+          73149368,
+          13082933,
+          1116084
+        ],
+        [
+          6777443,
+          2160,
+          553,
+          55617,
+          7222828,
+          1371671,
+          84081264,
+          9835561,
+          -10490668
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror-combined",
+      "jobs": 1,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1979293313,
+      "cpu_pressure_us": 35769,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          25878308,
+          971634,
+          71472057,
+          21742932,
+          -39024679
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8964587,
+          1184213,
+          52953247,
+          11293034,
+          -7251067
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7112748,
+          1516661,
+          72806570,
+          13148382,
+          -4995071
+        ],
+        [
+          7577538,
+          2370,
+          607,
+          64120,
+          8136082,
+          1224203,
+          85545314,
+          10577848,
+          -14004847
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10183082,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3414807632,
+      "cpu_pressure_us": 51783,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3496494921,
+      "cpu_pressure_us": 56184,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          69,
+          30,
+          247270,
+          22521667,
+          807005,
+          66238389,
+          20916106,
+          -35627190
+        ],
+        [
+          6567087,
+          2668,
+          680,
+          67116,
+          8703228,
+          1378362,
+          51988323,
+          11261583,
+          -1791080
+        ],
+        [
+          8394716,
+          2483,
+          636,
+          80356,
+          6868999,
+          1439861,
+          76186310,
+          13227602,
+          4375594
+        ],
+        [
+          7404035,
+          2356,
+          602,
+          63544,
+          7863643,
+          1394922,
+          88959964,
+          10644087,
+          -5577337
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9931550,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror-combined",
+      "jobs": 1,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3399076669,
+      "cpu_pressure_us": 30054,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          69,
+          30,
+          247270,
+          24103738,
+          847365,
+          71402998,
+          21437013,
+          -30229542
+        ],
+        [
+          6567087,
+          2668,
+          680,
+          67116,
+          8103912,
+          1498962,
+          59199100,
+          11664251,
+          7577965
+        ],
+        [
+          8394716,
+          2483,
+          636,
+          80356,
+          6782330,
+          1138213,
+          77260894,
+          13197272,
+          2596365
+        ],
+        [
+          7579626,
+          2374,
+          608,
+          64120,
+          7433566,
+          1111774,
+          89814399,
+          10628227,
+          -7668375
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10183082,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1637619506,
+      "cpu_pressure_us": 9056,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1661246667,
+      "cpu_pressure_us": 12461,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          10631637,
+          1039724,
+          65531773,
+          15096460,
+          -55639142
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9675873,
+          1264692,
+          58930082,
+          7851074,
+          -5605367
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7772294,
+          1365072,
+          84214553,
+          5824345,
+          427367
+        ],
+        [
+          7401947,
+          2352,
+          601,
+          63544,
+          8631749,
+          1372132,
+          99005185,
+          6677911,
+          562187
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9931550,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror-combined",
+      "jobs": 4,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1609055346,
+      "cpu_pressure_us": 9031,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          63,
+          28,
+          247270,
+          10041000,
+          1102624,
+          69349810,
+          17371048,
+          -36482714
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9654323,
+          1260982,
+          55146715,
+          6650350,
+          3603718
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          8031562,
+          1559401,
+          72762951,
+          5451357,
+          3964076
+        ],
+        [
+          6777443,
+          2244,
+          574,
+          55617,
+          8870268,
+          1438941,
+          88089060,
+          6144803,
+          3167171
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3298155650,
+      "cpu_pressure_us": 16664,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3478915994,
+      "cpu_pressure_us": 30273,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          69,
+          30,
+          247270,
+          11247043,
+          1083514,
+          70137785,
+          16389953,
+          -46851154
+        ],
+        [
+          6567087,
+          2668,
+          680,
+          67116,
+          9988991,
+          1305422,
+          53248016,
+          6455332,
+          -4677272
+        ],
+        [
+          8394716,
+          2483,
+          636,
+          80356,
+          7445946,
+          1712990,
+          74397521,
+          5894765,
+          -54029
+        ],
+        [
+          6810540,
+          2164,
+          554,
+          55618,
+          8898187,
+          1274623,
+          81669348,
+          6942358,
+          -6768751
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9463420,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror-combined",
+      "jobs": 4,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3316096707,
+      "cpu_pressure_us": 19422,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          69,
+          30,
+          247270,
+          11530222,
+          1032034,
+          73257327,
+          15082881,
+          -43896591
+        ],
+        [
+          6567087,
+          2668,
+          680,
+          67116,
+          9138416,
+          1531141,
+          51329977,
+          6556391,
+          -6514542
+        ],
+        [
+          8394716,
+          2483,
+          636,
+          80356,
+          7383516,
+          1458942,
+          76158590,
+          5460048,
+          2646565
+        ],
+        [
+          7579626,
+          2374,
+          608,
+          64120,
+          8306021,
+          1682360,
+          87155825,
+          6459422,
+          -477757
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10183082,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1557665882,
+      "cpu_pressure_us": 8428,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1674472223,
+      "cpu_pressure_us": 15702,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9298055,
+          1047984,
+          67854339,
+          15529029,
+          -40873818
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          8692478,
+          1849869,
+          51336917,
+          6727691,
+          -4318524
+        ],
+        [
+          8392660,
+          2479,
+          635,
+          80356,
+          7037468,
+          1600551,
+          76928145,
+          6126704,
+          5550227
+        ],
+        [
+          7577538,
+          2370,
+          607,
+          64120,
+          7841183,
+          1394392,
+          93510178,
+          6412782,
+          5541077
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          10183082,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror-combined",
+      "jobs": 8,
+      "kind": "wasm",
+      "round": -1,
+      "wall_ns": 1601576693,
+      "cpu_pressure_us": 12571,
+      "returncode": 0,
+      "success": true,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13080414,
+          67,
+          29,
+          247270,
+          9374685,
+          1112923,
+          66428438,
+          16096985,
+          -43844201
+        ],
+        [
+          6564263,
+          2664,
+          679,
+          67116,
+          9026557,
+          1298422,
+          56223308,
+          6185553,
+          3642348
+        ],
+        [
+          8392660,
+          2679,
+          685,
+          80356,
+          7374656,
+          1510871,
+          75124747,
+          5050230,
+          5677766
+        ],
+        [
+          6808452,
+          2244,
+          574,
+          55618,
+          8178522,
+          1407271,
+          83641546,
+          6650211,
+          -1068414
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9463420,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "ordinary",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3289128701,
+      "cpu_pressure_us": 20266,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [],
+      "audits": [],
+      "packets": [],
+      "frozen": [],
+      "shared": [],
+      "compile_installed": false,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3253960290,
+      "cpu_pressure_us": 19906,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          65,
+          29,
+          247270,
+          10768817,
+          907264,
+          66732316,
+          15934446,
+          -45766840
+        ],
+        [
+          6567087,
+          2668,
+          680,
+          67116,
+          9429815,
+          1219472,
+          52574220,
+          7160458,
+          -732855
+        ],
+        [
+          8394716,
+          2483,
+          636,
+          80356,
+          7780294,
+          1202523,
+          73438067,
+          5286098,
+          3759947
+        ],
+        [
+          6779531,
+          2164,
+          554,
+          55617,
+          8622409,
+          1264063,
+          83089979,
+          6011875,
+          -508787
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9431090,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    },
+    {
+      "arm": "install-cli-mirror-combined",
+      "jobs": 8,
+      "kind": "ir",
+      "round": -1,
+      "wall_ns": 3300505687,
+      "cpu_pressure_us": 19603,
+      "returncode": 0,
+      "success": true,
+      "output": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "checkpoints": [
+        [
+          0,
+          1028193,
+          1
+        ],
+        [
+          1,
+          1037136,
+          1
+        ],
+        [
+          2,
+          1028544,
+          1
+        ]
+      ],
+      "audits": [],
+      "packets": [
+        [
+          13086086,
+          65,
+          29,
+          247270,
+          10253000,
+          937154,
+          62509691,
+          12620686,
+          -55566412
+        ],
+        [
+          6567087,
+          2668,
+          680,
+          67116,
+          9391434,
+          1306962,
+          56106919,
+          7237177,
+          2355096
+        ],
+        [
+          8394716,
+          2483,
+          636,
+          80356,
+          7296106,
+          1506382,
+          77713691,
+          6014594,
+          4688502
+        ],
+        [
+          6898292,
+          2168,
+          555,
+          56131,
+          8366190,
+          1770800,
+          83385497,
+          7447186,
+          -5363309
+        ]
+      ],
+      "frozen": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "shared": [
+        [
+          4647082,
+          10272
+        ],
+        [
+          11519848,
+          11638
+        ],
+        [
+          11702572,
+          12406
+        ],
+        [
+          9547056,
+          11638
+        ]
+      ],
+      "compile_installed": true,
+      "compile_audit": null
+    }
+  ],
+  "summary": {
+    "install-cli-mirror": {
+      "paired": 0
+    },
+    "install-cli-mirror-combined": {
+      "paired": 0
+    }
+  }
+}
