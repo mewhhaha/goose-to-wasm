@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Verify and time a single retained worker at Blot2's lower-body boundaries."""
+import argparse
+from collections import defaultdict
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+
+NAMES = {
+    546908: "lower", 548125: "lowerOwned", 539876: "allBindings",
+    542932: "allBodies", 545113: "finish", 549756: "check",
+}
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def trace_rows(log):
+    bodies = {"P": {}, "W": {}}
+    keys, frames = defaultdict(list), defaultdict(list)
+    fork, work, reaped = None, None, None
+    transfers = []
+    names = ("start", "end", "frames", "specs", "types", "effects", "nodes", "symbols", "warnings", "errors")
+    for line in log.decode().splitlines():
+        event, *values = line.split()
+        if event == "LOWER_BODY":
+            side, fn, *data = values
+            name = NAMES[int(fn)]
+            assert name not in bodies[side]
+            row = dict(zip(names, map(int, data), strict=True))
+            row["ms"] = (row["end"] - row["start"]) / 1e6
+            bodies[side][name] = row
+        elif event in ("LOWER_KEY", "LOWER_FRAME"):
+            side, fn, position, *fields = values
+            rows = keys if event == "LOWER_KEY" else frames
+            key = side, NAMES[int(fn)]
+            assert int(position) == len(rows[key])
+            rows[key].append(fields if event == "LOWER_KEY" else fields[1:])
+        elif event == "LOWER_FORK":
+            fn, start, end, started = map(int, values)
+            fork = dict(function=fn, start=start, end=end, success=bool(started))
+        elif event == "LOWER_WORK":
+            start, end, errors, warnings = map(int, values)
+            work = dict(start=start, end=end, ms=(end-start) / 1e6, errors=errors, warnings=warnings)
+        elif event == "LOWER_REAP":
+            [reaped] = map(int, values)
+        elif event == "LOWER_TRANSFER":
+            state, side, item, ns = values
+            transfers.append(dict(state=state, side=int(side), item=int(item), ns=int(ns)))
+        elif event not in ("LOWER_UNAVAILABLE", "LIVE_REVERSE_WRITE_TABLE", "LIVE_REVERSE_WRITES"):
+            raise ValueError(line)
+    equality = {}
+    for name in sorted(bodies["P"].keys() & bodies["W"].keys()):
+        ordered, worker = bodies["P"][name], bodies["W"][name]
+        row = dict(ready_ms=(worker["end"] - ordered["start"]) / 1e6,
+                   added_specs=worker["specs"] - ordered["specs"],
+                   extra_frames=worker["frames"] - ordered["frames"])
+        if frames:
+            for label, grouped in (("keys", keys), ("frames", frames)):
+                a, b = grouped[("P", name)], grouped[("W", name)]
+                row[f"{label}_equal"] = a == b
+                first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+                if a != b:
+                    row[f"{label}_difference"] = [first, a[first:first+1], b[first:first+1]]
+        equality[name] = row
+    return dict(bodies=bodies, comparisons=equality, fork=fork, work=work, reaped=reaped, transfers=transfers)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    for arg in ("compiler", "entry", "stdlib", "reference", "report"):
+        p.add_argument(arg, type=Path)
+    p.add_argument("modes", nargs="+")
+    p.add_argument("--rounds", default=1, type=int)
+    p.add_argument("--jobs", default=8, type=int)
+    p.add_argument("--ir", action="store_true")
+    p.add_argument("--trace", action="store_true")
+    p.add_argument("--plan", type=Path)
+    p.add_argument("--require", type=int, default=0, help="Number of installed bodies to require in the install arm")
+    p.add_argument("--state", action="store_true", help="Compare ordered specialization tables with the first build")
+    p.add_argument("--stats", action="store_true", help="Record a separate phase timing series")
+    p.add_argument("--install-at", default="headers")
+    p.add_argument("--wait-us", type=int, default=3_000)
+    args = p.parse_args()
+    expected = json.loads(args.reference.read_bytes())["expected"]
+    mode_names, rows = args.modes, []
+    env = dict(os.environ)
+    for key in ("GOOSE_LOWER_BATCH_AT", "GOOSE_LOWER_BATCH", "GOOSE_LOWER_BATCH_TRACE",
+                "GOOSE_LOWER_TRANSFER_DIR", "GOOSE_LOWER_INSTALL", "GOOSE_LOWER_STATE", "GOOSE_LOWER_PARALLEL_PACK",
+                "GOOSE_LOWER_WAIT_US"):
+        env.pop(key, None)
+    flags = [args.entry.resolve(), "--stdlib", args.stdlib.resolve(), "--target", "wasm-direct",
+             "--wasm-memory64", "--wasm-max-pages", "65536", "--library", "--reachable-program",
+             "--expansion-node-limit", "1000000", "-O0", "--jobs", str(args.jobs)]
+    with tempfile.TemporaryDirectory(prefix="goose-lower-batch-") as tmp:
+        mode = "ir" if args.ir else "wasm"
+        out = Path(tmp) / mode
+        state = Path(tmp) / "specializations"
+        stats = Path(tmp) / "stats.json"
+        expected_state = None
+        command = [args.compiler.resolve(), *flags, *(["--dump-ir"] if args.ir else ["-o", out])]
+        if args.stats:
+            assert not args.ir
+            command.extend(("--wasm-stats", stats))
+        for r in range(args.rounds):
+            offset = r % len(mode_names)
+            order = mode_names[offset:] + mode_names[:offset]
+            for name in reversed(order) if r % 2 else order:
+                options = env.copy()
+                if args.state:
+                    state.unlink(missing_ok=True)
+                    options["GOOSE_LOWER_STATE"] = str(state)
+                if name != "ordinary":
+                    cut, _, batch = name.partition(":")
+                    options["GOOSE_LOWER_BATCH_AT"] = args.install_at if cut == "install" else cut
+                    if cut == "install":
+                        assert args.plan
+                        options["GOOSE_LOWER_TRANSFER_DIR"] = str(args.plan.resolve())
+                        options["GOOSE_LOWER_INSTALL"] = "1"
+                        if batch in ("parallel", "wait"):
+                            options["GOOSE_LOWER_PARALLEL_PACK"] = "1"
+                            if batch == "wait":
+                                options["GOOSE_LOWER_WAIT_US"] = str(args.wait_us)
+                    elif batch:
+                        options["GOOSE_LOWER_BATCH"] = batch
+                    if args.trace:
+                        options["GOOSE_LOWER_BATCH_TRACE"] = "1"
+                if not args.ir:
+                    out.unlink(missing_ok=True)
+                if args.stats:
+                    stats.unlink(missing_ok=True)
+                began = time.perf_counter_ns()
+                with out.open("wb") if args.ir else open(os.devnull, "wb") as stream:
+                    run = subprocess.run(command, env=options, cwd=tmp, stdout=stream, stderr=subprocess.PIPE,
+                                         timeout=180, check=True)
+                ms = (time.perf_counter_ns() - began) / 1e6
+                logs = run.stderr.splitlines(keepends=True)
+                prefixes = (b"LOWER_", b"LIVE_REVERSE_WRITE_TABLE ", b"LIVE_REVERSE_WRITES ")
+                trace = b"".join(row for row in logs if row.startswith(prefixes))
+                warnings = hashlib.sha256(b"".join(row for row in logs if not row.startswith(prefixes))).hexdigest()
+                output = sha(out)
+                assert (output, warnings) == (expected[mode], expected["warnings"]), (name, output, warnings, run.stderr[-1200:])
+                state_output = sha(state) if args.state else None
+                if expected_state is None:
+                    expected_state = state_output
+                assert expected_state == state_output, (name, expected_state, state_output)
+                trials = trace_rows(trace)
+                if name not in ("ordinary", "observe"):
+                    assert trials["fork"] and trials["fork"]["success"] and trials["reaped"] == 0, (name, trace[-1500:])
+                installs = sum(item["state"] == "installed" for item in trials["transfers"])
+                if name.startswith("install"):
+                    assert installs >= args.require, (installs, trials["transfers"])
+                if args.trace:
+                    path = args.report.with_name(f"{args.report.stem}-{r+1}-{name.replace(':', '-')}.log.gz")
+                    path.write_bytes(gzip.compress(trace, mtime=0))
+                row = dict(mode=name, round=r+1, ms=ms, output=output, warnings=warnings, **trials)
+                if args.state:
+                    row["ordered_state"] = state_output
+                if args.stats:
+                    phases = json.loads(stats.read_bytes())
+                    row.update(parse_ms=phases["parse_ns"] / 1e6,
+                               check_ms=(phases["typecheck_ns"] - phases["lifetime_ns"]) / 1e6,
+                               lifetime_ms=phases["lifetime_ns"] / 1e6,
+                               backend_ms=phases["backend_ns"] / 1e6)
+                rows.append(row)
+                print(name, round(ms, 1),
+                      {k: (round(v["ready_ms"], 2), v["added_specs"], v.get("keys_equal"))
+                       for k, v in trials["comparisons"].items()}, flush=True)
+    args.report.write_text(json.dumps(dict(compiler_sha256=sha(args.compiler), kind=mode, jobs=args.jobs,
+                                          flags=list(map(str, flags)), processors=sorted(os.sched_getaffinity(0)),
+                                          rows=rows), indent=2) + "\n")
+
+if __name__ == "__main__":
+    main()

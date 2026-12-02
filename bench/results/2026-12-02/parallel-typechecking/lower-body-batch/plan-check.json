@@ -1,0 +1,238 @@
+{
+  "input_runs": 8901,
+  "output_runs": 9419,
+  "transferred_bytes": 3537903,
+  "ordered_bytes": 4736131,
+  "tables": {
+    "0": {
+      "worker": 1525,
+      "identity": 1297,
+      "fixed": 0
+    },
+    "3": {
+      "worker": 2080,
+      "identity": 1385,
+      "fixed": 0
+    },
+    "4": {
+      "worker": 2073088,
+      "identity": 1990594,
+      "fixed": 15232
+    },
+    "5": {
+      "worker": 33216,
+      "identity": 32800,
+      "fixed": 0
+    },
+    "6": {
+      "worker": 4,
+      "identity": 2,
+      "fixed": 148
+    },
+    "7": {
+      "worker": 3632,
+      "identity": 1816,
+      "fixed": 200
+    },
+    "8": {
+      "worker": 31872,
+      "identity": 31640,
+      "fixed": 0
+    },
+    "10": {
+      "worker": 192752,
+      "identity": 187236,
+      "fixed": 0
+    },
+    "13": {
+      "worker": 1422,
+      "identity": 1422,
+      "fixed": 0
+    },
+    "15": {
+      "worker": 1200,
+      "identity": 1118,
+      "fixed": 1472
+    },
+    "16": {
+      "worker": 3344,
+      "identity": 2618,
+      "fixed": 784
+    },
+    "17": {
+      "worker": 2168,
+      "identity": 1878,
+      "fixed": 0
+    },
+    "21": {
+      "worker": 80,
+      "identity": 74,
+      "fixed": 0
+    },
+    "23": {
+      "worker": 8,
+      "identity": 4,
+      "fixed": 252
+    },
+    "26": {
+      "worker": 21,
+      "identity": 21,
+      "fixed": 0
+    },
+    "30": {
+      "worker": 307662,
+      "identity": 296267,
+      "fixed": 0
+    },
+    "31": {
+      "worker": 118692,
+      "identity": 110658,
+      "fixed": 0
+    },
+    "32": {
+      "worker": 13768,
+      "identity": 10968,
+      "fixed": 0
+    },
+    "33": {
+      "worker": 6272,
+      "identity": 5700,
+      "fixed": 0
+    },
+    "34": {
+      "worker": 53700,
+      "identity": 52028,
+      "fixed": 0
+    },
+    "35": {
+      "worker": 6844,
+      "identity": 6672,
+      "fixed": 0
+    },
+    "36": {
+      "worker": 6592,
+      "identity": 6342,
+      "fixed": 0
+    },
+    "37": {
+      "worker": 165120,
+      "identity": 164660,
+      "fixed": 0
+    },
+    "39": {
+      "worker": 0,
+      "identity": 0,
+      "fixed": 20
+    },
+    "40": {
+      "worker": 7020,
+      "identity": 7020,
+      "fixed": 0
+    },
+    "41": {
+      "worker": 7020,
+      "identity": 7010,
+      "fixed": 0
+    },
+    "42": {
+      "worker": 20,
+      "identity": 10,
+      "fixed": 0
+    },
+    "46": {
+      "worker": 103232,
+      "identity": 99130,
+      "fixed": 0
+    },
+    "47": {
+      "worker": 32808,
+      "identity": 27969,
+      "fixed": 0
+    },
+    "49": {
+      "worker": 412,
+      "identity": 412,
+      "fixed": 0
+    },
+    "55": {
+      "worker": 73960,
+      "identity": 73586,
+      "fixed": 0
+    },
+    "56": {
+      "worker": 2120,
+      "identity": 2044,
+      "fixed": 0
+    },
+    "57": {
+      "worker": 45240,
+      "identity": 45148,
+      "fixed": 0
+    },
+    "58": {
+      "worker": 2912,
+      "identity": 2365,
+      "fixed": 896
+    },
+    "59": {
+      "worker": 368,
+      "identity": 334,
+      "fixed": 1178608
+    },
+    "60": {
+      "worker": 72,
+      "identity": 47,
+      "fixed": 112
+    },
+    "61": {
+      "worker": 2150,
+      "identity": 1980,
+      "fixed": 0
+    },
+    "64": {
+      "worker": 3632,
+      "identity": 3076,
+      "fixed": 0
+    },
+    "65": {
+      "worker": 39072,
+      "identity": 34954,
+      "fixed": 0
+    },
+    "68": {
+      "worker": 56,
+      "identity": 49,
+      "fixed": 504
+    },
+    "69": {
+      "worker": 570,
+      "identity": 521,
+      "fixed": 0
+    },
+    "70": {
+      "worker": 181312,
+      "identity": 167063,
+      "fixed": 0
+    },
+    "71": {
+      "worker": 9825,
+      "identity": 9297,
+      "fixed": 0
+    },
+    "75": {
+      "worker": 16,
+      "identity": 12,
+      "fixed": 0
+    },
+    "78": {
+      "worker": 40,
+      "identity": 30,
+      "fixed": 0
+    },
+    "81": {
+      "worker": 984,
+      "identity": 973,
+      "fixed": 0
+    }
+  }
+}

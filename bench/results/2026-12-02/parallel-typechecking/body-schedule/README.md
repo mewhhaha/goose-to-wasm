@@ -89,6 +89,10 @@ gains. This replay explains why adding a synchronous call round trip
 inside each body is unlikely to improve that result.
 [Four live bodies and cold series](../post-check-handoff/README.md).
 
+The [lower-body follow-up](../lower-body-batch/README.md) installs
+four results from one worker and measures the cost of moving their
+full checker rows at ordered demand.
+
 ## Reproduce
 
 Copy the top-level `selfhost` sources at `3092c7c` into scratch storage,

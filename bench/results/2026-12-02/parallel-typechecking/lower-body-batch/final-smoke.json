@@ -1,0 +1,1212 @@
+{
+  "compiler_sha256": "b3413f1457cb1a8edf897655252c96cf627e9a77604b1f154d1fe4a9902953f3",
+  "kind": "wasm",
+  "jobs": 8,
+  "flags": [
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/blot/compiler-goose/src/main.goose",
+    "--stdlib",
+    "/home/mewhhaha/src/goose-to-wasm/build/parallel-types/stdlib",
+    "--target",
+    "wasm-direct",
+    "--wasm-memory64",
+    "--wasm-max-pages",
+    "65536",
+    "--library",
+    "--reachable-program",
+    "--expansion-node-limit",
+    "1000000",
+    "-O0",
+    "--jobs",
+    "8"
+  ],
+  "processors": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "rows": [
+    {
+      "mode": "ordinary",
+      "round": 1,
+      "ms": 1545.203415,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bodies": {
+        "P": {},
+        "W": {}
+      },
+      "comparisons": {},
+      "fork": null,
+      "work": null,
+      "reaped": null,
+      "transfers": [],
+      "ordered_state": "c333a7635d64c65740dff03d585a45a8065ef3348ccfad43925484a591408b95",
+      "parse_ms": 44.767214,
+      "check_ms": 267.147807,
+      "lifetime_ms": 1166.221711,
+      "backend_ms": 38.203881
+    },
+    {
+      "mode": "effects",
+      "round": 1,
+      "ms": 1588.868425,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bodies": {
+        "P": {
+          "allBindings": {
+            "start": 187775155580619,
+            "end": 187775156553164,
+            "frames": 34,
+            "specs": 7,
+            "types": 156,
+            "effects": 130,
+            "nodes": 2554,
+            "symbols": 387,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 0.972545
+          },
+          "allBodies": {
+            "start": 187775157035851,
+            "end": 187775161270908,
+            "frames": 120,
+            "specs": 21,
+            "types": 506,
+            "effects": 644,
+            "nodes": 8861,
+            "symbols": 1557,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 4.235057
+          },
+          "finish": {
+            "start": 187775161501957,
+            "end": 187775164805539,
+            "frames": 156,
+            "specs": 104,
+            "types": 524,
+            "effects": 664,
+            "nodes": 22876,
+            "symbols": 792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 3.303582
+          },
+          "check": {
+            "start": 187775165071577,
+            "end": 187775171206974,
+            "frames": 227,
+            "specs": 46,
+            "types": 163,
+            "effects": 206,
+            "nodes": 7543,
+            "symbols": 1721,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 6.135397
+          },
+          "lowerOwned": {
+            "start": 187775155353250,
+            "end": 187775172160208,
+            "frames": 581,
+            "specs": 187,
+            "types": 1419,
+            "effects": 1889,
+            "nodes": 47594,
+            "symbols": 4792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 16.806958
+          },
+          "lower": {
+            "start": 187775155199271,
+            "end": 187775172778325,
+            "frames": 589,
+            "specs": 189,
+            "types": 1426,
+            "effects": 2480,
+            "nodes": 48741,
+            "symbols": 4976,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 17.579054
+          }
+        },
+        "W": {
+          "allBindings": {
+            "start": 187775099490376,
+            "end": 187775101364116,
+            "frames": 41,
+            "specs": 13,
+            "types": 168,
+            "effects": 140,
+            "nodes": 3201,
+            "symbols": 470,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 1.87374
+          },
+          "allBodies": {
+            "start": 187775102046313,
+            "end": 187775108397388,
+            "frames": 149,
+            "specs": 30,
+            "types": 520,
+            "effects": 644,
+            "nodes": 9558,
+            "symbols": 1638,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 6.351075
+          },
+          "finish": {
+            "start": 187775108687406,
+            "end": 187775113075702,
+            "frames": 157,
+            "specs": 104,
+            "types": 526,
+            "effects": 664,
+            "nodes": 22921,
+            "symbols": 795,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 4.388296
+          },
+          "check": {
+            "start": 187775113250631,
+            "end": 187775121488066,
+            "frames": 237,
+            "specs": 54,
+            "types": 217,
+            "effects": 212,
+            "nodes": 9326,
+            "symbols": 1896,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 8.237435
+          },
+          "lowerOwned": {
+            "start": 187775099041129,
+            "end": 187775122716149,
+            "frames": 633,
+            "specs": 214,
+            "types": 1509,
+            "effects": 1917,
+            "nodes": 51067,
+            "symbols": 5169,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 23.67502
+          },
+          "lower": {
+            "start": 187775098453472,
+            "end": 187775123606644,
+            "frames": 643,
+            "specs": 218,
+            "types": 1518,
+            "effects": 2513,
+            "nodes": 52340,
+            "symbols": 5394,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 25.153172
+          }
+        }
+      },
+      "comparisons": {
+        "allBindings": {
+          "ready_ms": -54.216503,
+          "added_specs": 6,
+          "extra_frames": 7,
+          "keys_equal": false,
+          "keys_difference": [
+            3,
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "3490b7a5b92c01da"
+              ]
+            ],
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "8a35c70454b938b8"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            1,
+            [
+              [
+                "884894",
+                "0"
+              ]
+            ],
+            [
+              [
+                "1763372",
+                "0"
+              ]
+            ]
+          ]
+        },
+        "allBodies": {
+          "ready_ms": -48.638463,
+          "added_specs": 9,
+          "extra_frames": 29,
+          "keys_equal": false,
+          "keys_difference": [
+            3,
+            [
+              [
+                "3",
+                "24558",
+                "1",
+                "e67ecc6e6f1600f6"
+              ]
+            ],
+            [
+              [
+                "3",
+                "24607",
+                "1",
+                "b0ad0d8abea00a00"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            5,
+            [
+              [
+                "1765913",
+                "4"
+              ]
+            ],
+            [
+              [
+                "1763383",
+                "4"
+              ]
+            ]
+          ]
+        },
+        "check": {
+          "ready_ms": -43.583511,
+          "added_specs": 8,
+          "extra_frames": 10,
+          "keys_equal": false,
+          "keys_difference": [
+            0,
+            [
+              [
+                "3",
+                "112650",
+                "2",
+                "531a12c518d4d2ab"
+              ]
+            ],
+            [
+              [
+                "3",
+                "112703",
+                "2",
+                "4b1df4f3a5f655cb"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            2,
+            [
+              [
+                "201095",
+                "1"
+              ]
+            ],
+            [
+              [
+                "112703",
+                "1"
+              ]
+            ]
+          ]
+        },
+        "finish": {
+          "ready_ms": -48.426255,
+          "added_specs": 0,
+          "extra_frames": 1,
+          "keys_equal": true,
+          "frames_equal": false,
+          "frames_difference": [
+            11,
+            [
+              [
+                "728593",
+                "1"
+              ]
+            ],
+            [
+              [
+                "1763682",
+                "1"
+              ]
+            ]
+          ]
+        },
+        "lower": {
+          "ready_ms": -31.592627,
+          "added_specs": 29,
+          "extra_frames": 54,
+          "keys_equal": false,
+          "keys_difference": [
+            3,
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "3490b7a5b92c01da"
+              ]
+            ],
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "8a35c70454b938b8"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            10,
+            [
+              [
+                "884894",
+                "9"
+              ]
+            ],
+            [
+              [
+                "1763372",
+                "9"
+              ]
+            ]
+          ]
+        },
+        "lowerOwned": {
+          "ready_ms": -32.637101,
+          "added_specs": 27,
+          "extra_frames": 52,
+          "keys_equal": false,
+          "keys_difference": [
+            3,
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "3490b7a5b92c01da"
+              ]
+            ],
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "8a35c70454b938b8"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            7,
+            [
+              [
+                "884894",
+                "6"
+              ]
+            ],
+            [
+              [
+                "1763372",
+                "6"
+              ]
+            ]
+          ]
+        }
+      },
+      "fork": {
+        "function": 229338,
+        "start": 187775096370744,
+        "end": 187775098304783,
+        "success": true
+      },
+      "work": {
+        "start": 187775098451642,
+        "end": 187775124050452,
+        "ms": 25.59881,
+        "errors": 0,
+        "warnings": 0
+      },
+      "reaped": 0,
+      "transfers": [],
+      "ordered_state": "c333a7635d64c65740dff03d585a45a8065ef3348ccfad43925484a591408b95",
+      "parse_ms": 44.581875,
+      "check_ms": 292.413898,
+      "lifetime_ms": 1178.038176,
+      "backend_ms": 41.060715
+    },
+    {
+      "mode": "effects:siblings",
+      "round": 1,
+      "ms": 1558.419992,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bodies": {
+        "P": {
+          "allBindings": {
+            "start": 187776780449207,
+            "end": 187776781489821,
+            "frames": 34,
+            "specs": 7,
+            "types": 156,
+            "effects": 130,
+            "nodes": 2554,
+            "symbols": 387,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 1.040614
+          },
+          "allBodies": {
+            "start": 187776781996519,
+            "end": 187776786577723,
+            "frames": 120,
+            "specs": 21,
+            "types": 506,
+            "effects": 644,
+            "nodes": 8861,
+            "symbols": 1557,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 4.581204
+          },
+          "finish": {
+            "start": 187776786809322,
+            "end": 187776790071744,
+            "frames": 156,
+            "specs": 104,
+            "types": 524,
+            "effects": 664,
+            "nodes": 22876,
+            "symbols": 792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 3.262422
+          },
+          "check": {
+            "start": 187776790337643,
+            "end": 187776795794283,
+            "frames": 227,
+            "specs": 46,
+            "types": 163,
+            "effects": 206,
+            "nodes": 7543,
+            "symbols": 1721,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 5.45664
+          },
+          "lowerOwned": {
+            "start": 187776780235618,
+            "end": 187776796702558,
+            "frames": 581,
+            "specs": 187,
+            "types": 1419,
+            "effects": 1889,
+            "nodes": 47594,
+            "symbols": 4792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 16.46694
+          },
+          "lower": {
+            "start": 187776780076689,
+            "end": 187776797317625,
+            "frames": 589,
+            "specs": 189,
+            "types": 1426,
+            "effects": 2480,
+            "nodes": 48741,
+            "symbols": 4976,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 17.240936
+          }
+        },
+        "W": {
+          "allBindings": {
+            "start": 187776727163129,
+            "end": 187776729538196,
+            "frames": 42,
+            "specs": 13,
+            "types": 168,
+            "effects": 140,
+            "nodes": 3206,
+            "symbols": 472,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 2.375067
+          },
+          "allBodies": {
+            "start": 187776729588576,
+            "end": 187776735660152,
+            "frames": 155,
+            "specs": 30,
+            "types": 530,
+            "effects": 660,
+            "nodes": 9704,
+            "symbols": 1656,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 6.071576
+          },
+          "finish": {
+            "start": 187776735757922,
+            "end": 187776740387906,
+            "frames": 157,
+            "specs": 104,
+            "types": 526,
+            "effects": 664,
+            "nodes": 22921,
+            "symbols": 795,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 4.629984
+          },
+          "check": {
+            "start": 187776740527836,
+            "end": 187776748449212,
+            "frames": 237,
+            "specs": 54,
+            "types": 217,
+            "effects": 212,
+            "nodes": 9326,
+            "symbols": 1896,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 7.921376
+          }
+        }
+      },
+      "comparisons": {
+        "allBindings": {
+          "ready_ms": -50.911011,
+          "added_specs": 6,
+          "extra_frames": 8,
+          "keys_equal": false,
+          "keys_difference": [
+            3,
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "3490b7a5b92c01da"
+              ]
+            ],
+            [
+              [
+                "3",
+                "128624",
+                "2",
+                "8a35c70454b938b8"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            1,
+            [
+              [
+                "884894",
+                "0"
+              ]
+            ],
+            [
+              [
+                "1763372",
+                "0"
+              ]
+            ]
+          ]
+        },
+        "allBodies": {
+          "ready_ms": -46.336367,
+          "added_specs": 9,
+          "extra_frames": 35,
+          "keys_equal": false,
+          "keys_difference": [
+            3,
+            [
+              [
+                "3",
+                "24558",
+                "1",
+                "e67ecc6e6f1600f6"
+              ]
+            ],
+            [
+              [
+                "3",
+                "24607",
+                "1",
+                "b0ad0d8abea00a00"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            5,
+            [
+              [
+                "1765913",
+                "4"
+              ]
+            ],
+            [
+              [
+                "892405",
+                "4"
+              ]
+            ]
+          ]
+        },
+        "check": {
+          "ready_ms": -41.888431,
+          "added_specs": 8,
+          "extra_frames": 10,
+          "keys_equal": false,
+          "keys_difference": [
+            0,
+            [
+              [
+                "3",
+                "112650",
+                "2",
+                "531a12c518d4d2ab"
+              ]
+            ],
+            [
+              [
+                "3",
+                "112703",
+                "2",
+                "4b1df4f3a5f655cb"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            2,
+            [
+              [
+                "201095",
+                "1"
+              ]
+            ],
+            [
+              [
+                "112703",
+                "1"
+              ]
+            ]
+          ]
+        },
+        "finish": {
+          "ready_ms": -46.421416,
+          "added_specs": 0,
+          "extra_frames": 1,
+          "keys_equal": true,
+          "frames_equal": false,
+          "frames_difference": [
+            11,
+            [
+              [
+                "728593",
+                "1"
+              ]
+            ],
+            [
+              [
+                "1763682",
+                "1"
+              ]
+            ]
+          ]
+        }
+      },
+      "fork": {
+        "function": 229338,
+        "start": 187776725252539,
+        "end": 187776726980330,
+        "success": true
+      },
+      "work": {
+        "start": 187776727153769,
+        "end": 187776748607601,
+        "ms": 21.453832,
+        "errors": 0,
+        "warnings": 0
+      },
+      "reaped": 0,
+      "transfers": [],
+      "ordered_state": "c333a7635d64c65740dff03d585a45a8065ef3348ccfad43925484a591408b95",
+      "parse_ms": 46.613184,
+      "check_ms": 283.955754,
+      "lifetime_ms": 1157.1559,
+      "backend_ms": 39.402574
+    },
+    {
+      "mode": "install:wait",
+      "round": 1,
+      "ms": 1604.21993,
+      "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+      "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+      "bodies": {
+        "P": {
+          "allBindings": {
+            "start": 187778367166943,
+            "end": 187778367594871,
+            "frames": 34,
+            "specs": 7,
+            "types": 156,
+            "effects": 130,
+            "nodes": 2554,
+            "symbols": 387,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 0.427928
+          },
+          "allBodies": {
+            "start": 187778368130448,
+            "end": 187778370060597,
+            "frames": 120,
+            "specs": 21,
+            "types": 506,
+            "effects": 644,
+            "nodes": 8861,
+            "symbols": 1557,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 1.930149
+          },
+          "finish": {
+            "start": 187778370305036,
+            "end": 187778371820128,
+            "frames": 156,
+            "specs": 104,
+            "types": 524,
+            "effects": 664,
+            "nodes": 22876,
+            "symbols": 792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 1.515092
+          },
+          "check": {
+            "start": 187778372090287,
+            "end": 187778377121719,
+            "frames": 227,
+            "specs": 46,
+            "types": 163,
+            "effects": 206,
+            "nodes": 7543,
+            "symbols": 1721,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 5.031432
+          },
+          "lowerOwned": {
+            "start": 187778366908365,
+            "end": 187778377985544,
+            "frames": 581,
+            "specs": 187,
+            "types": 1419,
+            "effects": 1889,
+            "nodes": 47594,
+            "symbols": 4792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 11.077179
+          },
+          "lower": {
+            "start": 187778366700376,
+            "end": 187778378648700,
+            "frames": 589,
+            "specs": 189,
+            "types": 1426,
+            "effects": 2480,
+            "nodes": 48741,
+            "symbols": 4976,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 11.948324
+          }
+        },
+        "W": {
+          "allBindings": {
+            "start": 187778350712793,
+            "end": 187778352582363,
+            "frames": 34,
+            "specs": 7,
+            "types": 156,
+            "effects": 130,
+            "nodes": 2554,
+            "symbols": 387,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 1.86957
+          },
+          "allBodies": {
+            "start": 187778353513248,
+            "end": 187778359896603,
+            "frames": 120,
+            "specs": 21,
+            "types": 506,
+            "effects": 644,
+            "nodes": 8861,
+            "symbols": 1557,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 6.383355
+          },
+          "finish": {
+            "start": 187778361384615,
+            "end": 187778365349503,
+            "frames": 156,
+            "specs": 104,
+            "types": 524,
+            "effects": 664,
+            "nodes": 22876,
+            "symbols": 792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 3.964888
+          },
+          "check": {
+            "start": 187778366745356,
+            "end": 187778373918736,
+            "frames": 227,
+            "specs": 46,
+            "types": 163,
+            "effects": 206,
+            "nodes": 7543,
+            "symbols": 1721,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 7.17338
+          },
+          "lowerOwned": {
+            "start": 187778350302526,
+            "end": 187778376024345,
+            "frames": 581,
+            "specs": 187,
+            "types": 1419,
+            "effects": 1889,
+            "nodes": 47594,
+            "symbols": 4792,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 25.721819
+          },
+          "lower": {
+            "start": 187778349802508,
+            "end": 187778376727541,
+            "frames": 589,
+            "specs": 189,
+            "types": 1426,
+            "effects": 2480,
+            "nodes": 48741,
+            "symbols": 4976,
+            "warnings": 0,
+            "errors": 0,
+            "ms": 26.925033
+          }
+        }
+      },
+      "comparisons": {
+        "allBindings": {
+          "ready_ms": -14.58458,
+          "added_specs": 0,
+          "extra_frames": 0,
+          "keys_equal": true,
+          "frames_equal": true
+        },
+        "allBodies": {
+          "ready_ms": -8.233845,
+          "added_specs": 0,
+          "extra_frames": 0,
+          "keys_equal": true,
+          "frames_equal": false,
+          "frames_difference": [
+            5,
+            [
+              [
+                "1765913",
+                "4"
+              ]
+            ],
+            [
+              [
+                "1765459",
+                "4"
+              ]
+            ]
+          ]
+        },
+        "check": {
+          "ready_ms": 1.828449,
+          "added_specs": 0,
+          "extra_frames": 0,
+          "keys_equal": false,
+          "keys_difference": [
+            15,
+            [
+              [
+                "3",
+                "7257",
+                "2",
+                "3b42bd5833776126"
+              ]
+            ],
+            [
+              [
+                "3",
+                "7257",
+                "2",
+                "4c4a5e7e4a39a2c5"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            32,
+            [
+              [
+                "1766136",
+                "30"
+              ]
+            ],
+            [
+              [
+                "1765682",
+                "30"
+              ]
+            ]
+          ]
+        },
+        "finish": {
+          "ready_ms": -4.955533,
+          "added_specs": 0,
+          "extra_frames": 0,
+          "keys_equal": true,
+          "frames_equal": true
+        },
+        "lower": {
+          "ready_ms": 10.027165,
+          "added_specs": 0,
+          "extra_frames": 0,
+          "keys_equal": false,
+          "keys_difference": [
+            147,
+            [
+              [
+                "3",
+                "7257",
+                "2",
+                "3b42bd5833776126"
+              ]
+            ],
+            [
+              [
+                "3",
+                "7257",
+                "2",
+                "4c4a5e7e4a39a2c5"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            58,
+            [
+              [
+                "1765913",
+                "57"
+              ]
+            ],
+            [
+              [
+                "1765459",
+                "57"
+              ]
+            ]
+          ]
+        },
+        "lowerOwned": {
+          "ready_ms": 9.11598,
+          "added_specs": 0,
+          "extra_frames": 0,
+          "keys_equal": false,
+          "keys_difference": [
+            147,
+            [
+              [
+                "3",
+                "7257",
+                "2",
+                "3b42bd5833776126"
+              ]
+            ],
+            [
+              [
+                "3",
+                "7257",
+                "2",
+                "4c4a5e7e4a39a2c5"
+              ]
+            ]
+          ],
+          "frames_equal": false,
+          "frames_difference": [
+            55,
+            [
+              [
+                "1765913",
+                "54"
+              ]
+            ],
+            [
+              [
+                "1765459",
+                "54"
+              ]
+            ]
+          ]
+        }
+      },
+      "fork": {
+        "function": 188378,
+        "start": 187778347904139,
+        "end": 187778349751829,
+        "success": true
+      },
+      "work": {
+        "start": 187778349802228,
+        "end": 187778377165759,
+        "ms": 27.363531,
+        "errors": 0,
+        "warnings": 0
+      },
+      "reaped": 0,
+      "transfers": [
+        {
+          "state": "publish",
+          "side": 1,
+          "item": 539876,
+          "ns": 389808
+        },
+        {
+          "state": "publish",
+          "side": 1,
+          "item": 542932,
+          "ns": 1206883
+        },
+        {
+          "state": "publish",
+          "side": 1,
+          "item": 545113,
+          "ns": 1196264
+        },
+        {
+          "state": "ready",
+          "side": 0,
+          "item": 539876,
+          "ns": 14196962
+        },
+        {
+          "state": "installed",
+          "side": 0,
+          "item": 539876,
+          "ns": 424198
+        },
+        {
+          "state": "ready",
+          "side": 0,
+          "item": 542932,
+          "ns": 7027322
+        },
+        {
+          "state": "installed",
+          "side": 0,
+          "item": 542932,
+          "ns": 1928339
+        },
+        {
+          "state": "ready",
+          "side": 0,
+          "item": 545113,
+          "ns": 3759539
+        },
+        {
+          "state": "installed",
+          "side": 0,
+          "item": 545113,
+          "ns": 1513372
+        },
+        {
+          "state": "publish",
+          "side": 1,
+          "item": 549756,
+          "ns": 1026425
+        },
+        {
+          "state": "wait",
+          "side": 0,
+          "item": 549756,
+          "ns": 2859594
+        },
+        {
+          "state": "ready",
+          "side": 0,
+          "item": 549756,
+          "ns": 0
+        },
+        {
+          "state": "installed",
+          "side": 0,
+          "item": 549756,
+          "ns": 5029892
+        }
+      ],
+      "ordered_state": "c333a7635d64c65740dff03d585a45a8065ef3348ccfad43925484a591408b95",
+      "parse_ms": 47.39403,
+      "check_ms": 289.502834,
+      "lifetime_ms": 1196.060147,
+      "backend_ms": 39.639683
+    }
+  ]
+}
