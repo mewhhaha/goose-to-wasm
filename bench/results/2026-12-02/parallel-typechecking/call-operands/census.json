@@ -1,0 +1,52 @@
+{
+  "ir_sha256": "31529c73966db8db36a1c957900357d39bcf517ca6472c85f29b9b4586376d5e",
+  "trace_sha256": "70b3a0c00dcb90b25785e22b85a2c4e768b0ca0ba2054817cccb3bc915feeb39",
+  "groups": {
+    "all": {
+      "calls": 87950,
+      "argument_ms": 35.604862
+    },
+    "stable_owner": {
+      "calls": 50222,
+      "argument_ms": 27.538902
+    },
+    "any_parameter_path": {
+      "calls": 33397,
+      "argument_ms": 19.807297
+    },
+    "every_operand": {
+      "calls": 8773,
+      "argument_ms": 3.8862
+    },
+    "every_operand_including_parameter": {
+      "calls": 8717,
+      "argument_ms": 3.88272
+    },
+    "any_member_path": {
+      "calls": 6384,
+      "argument_ms": 5.286383
+    }
+  },
+  "selection_groups": {
+    "all": {
+      "calls": 83977,
+      "selection_ms": 70.843056
+    },
+    "ordinary": {
+      "calls": 47607,
+      "selection_ms": 20.893632
+    },
+    "repeat_ordinary": {
+      "calls": 39406,
+      "selection_ms": 13.530023
+    },
+    "specialized": {
+      "calls": 10090,
+      "selection_ms": 35.751551
+    },
+    "repeat_specialized": {
+      "calls": 6381,
+      "selection_ms": 14.158895
+    }
+  }
+}

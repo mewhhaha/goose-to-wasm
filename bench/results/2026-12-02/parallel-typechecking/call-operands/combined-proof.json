@@ -1,0 +1,29 @@
+[
+  {
+    "mode": "prefix",
+    "jobs": 8,
+    "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+    "stats": [
+      "call operand plans=51890 preparation-ns=3306842",
+      "widened body candidates=3632",
+      "body prefixes candidates=3632 captured=115 nodes=352",
+      "body precheck jobs=8 prechecked=0 fallback=3632 committed=0 resumed=0 resumed-committed=0 prefixes=107 prefix-nodes=327 field-site-hits=0",
+      "body prefixes prepare-ns=1927000 publish-ns=233850 audited=0 original-ns=0",
+      "call operand hits=46290"
+    ]
+  },
+  {
+    "mode": "continuation",
+    "jobs": 8,
+    "output": "07cec808766d873b747e9e01d15ced1e1575a1115494400f53d1b14b92cf92fa",
+    "warnings": "5bc327d52343e1b1eb7772a3888bf7a156da8b4eadc9f4aa687cee0b924140fd",
+    "stats": [
+      "call operand plans=51890 preparation-ns=3399082",
+      "widened body candidates=110",
+      "body continuations suspended=19 resolved=17 unavailable-callee=2 captured-nodes=28 retained-nodes=28",
+      "body precheck jobs=8 prechecked=12 fallback=98 committed=7 resumed=7 resumed-committed=3 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=46286"
+    ]
+  }
+]

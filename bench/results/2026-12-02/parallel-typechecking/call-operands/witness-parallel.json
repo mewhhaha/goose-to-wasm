@@ -1,0 +1,254 @@
+[
+  {
+    "case": "parameter",
+    "kind": "wasm",
+    "mode": "ordinary",
+    "result": [
+      0,
+      "ef05b9f4829c520899f1c2ec8b21ca318f7839dff61b8b80509232312a9d3065",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "parameter",
+    "kind": "wasm",
+    "mode": "parallel",
+    "result": [
+      0,
+      "ef05b9f4829c520899f1c2ec8b21ca318f7839dff61b8b80509232312a9d3065",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=488787",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=4"
+    ]
+  },
+  {
+    "case": "parameter",
+    "kind": "ir",
+    "mode": "ordinary",
+    "result": [
+      0,
+      "a22296c25f5da723a5e71236455788f9be0efb0a9b67a4ad641a05d8ccea3717",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "parameter",
+    "kind": "ir",
+    "mode": "parallel",
+    "result": [
+      0,
+      "a22296c25f5da723a5e71236455788f9be0efb0a9b67a4ad641a05d8ccea3717",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=968824",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=4"
+    ]
+  },
+  {
+    "case": "parameter",
+    "kind": "native",
+    "mode": "ordinary",
+    "result": [
+      0,
+      "9175b185699229c66b9d5f0528d339854b9a2193a119e9a43b43869c18997db6",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "parameter",
+    "kind": "native",
+    "mode": "parallel",
+    "result": [
+      0,
+      "9175b185699229c66b9d5f0528d339854b9a2193a119e9a43b43869c18997db6",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=422778",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=4"
+    ]
+  },
+  {
+    "case": "shadowed",
+    "kind": "wasm",
+    "mode": "ordinary",
+    "result": [
+      0,
+      "7dfef2f2d38fc505e290e86e8e7af634149035dc8f94160f514c67aa031cd956",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "shadowed",
+    "kind": "wasm",
+    "mode": "parallel",
+    "result": [
+      0,
+      "7dfef2f2d38fc505e290e86e8e7af634149035dc8f94160f514c67aa031cd956",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=272589",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=3"
+    ]
+  },
+  {
+    "case": "shadowed",
+    "kind": "ir",
+    "mode": "ordinary",
+    "result": [
+      0,
+      "77970676a48c65d054128c4a2be12e8af0ac2c938949e58bc6a3a43700980f3c",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "shadowed",
+    "kind": "ir",
+    "mode": "parallel",
+    "result": [
+      0,
+      "77970676a48c65d054128c4a2be12e8af0ac2c938949e58bc6a3a43700980f3c",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=750996",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=3"
+    ]
+  },
+  {
+    "case": "shadowed",
+    "kind": "native",
+    "mode": "ordinary",
+    "result": [
+      0,
+      "fb1d27aaa4a493f60710a487d69248f328c80198c2de7e574d3a283a1ff3e92d",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "shadowed",
+    "kind": "native",
+    "mode": "parallel",
+    "result": [
+      0,
+      "fb1d27aaa4a493f60710a487d69248f328c80198c2de7e574d3a283a1ff3e92d",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=292149",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=3"
+    ]
+  },
+  {
+    "case": "invalid-shadow",
+    "kind": "wasm",
+    "mode": "ordinary",
+    "result": [
+      1,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "efa9baea6d945dace2f168c18bf0406ae965a34f8e23443dffc8e1bf7ca88882"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "invalid-shadow",
+    "kind": "wasm",
+    "mode": "parallel",
+    "result": [
+      1,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "efa9baea6d945dace2f168c18bf0406ae965a34f8e23443dffc8e1bf7ca88882"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=291588",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=3"
+    ]
+  },
+  {
+    "case": "invalid-shadow",
+    "kind": "ir",
+    "mode": "ordinary",
+    "result": [
+      1,
+      "9384eba1c161da9797da3b22acfc9a0026ec4ee1997f6356df30ad8bfa4c01c7",
+      "efa9baea6d945dace2f168c18bf0406ae965a34f8e23443dffc8e1bf7ca88882"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "invalid-shadow",
+    "kind": "ir",
+    "mode": "parallel",
+    "result": [
+      1,
+      "9384eba1c161da9797da3b22acfc9a0026ec4ee1997f6356df30ad8bfa4c01c7",
+      "efa9baea6d945dace2f168c18bf0406ae965a34f8e23443dffc8e1bf7ca88882"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=262898",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=3"
+    ]
+  },
+  {
+    "case": "invalid-shadow",
+    "kind": "native",
+    "mode": "ordinary",
+    "result": [
+      1,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "efa9baea6d945dace2f168c18bf0406ae965a34f8e23443dffc8e1bf7ca88882"
+    ],
+    "stats": [
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0"
+    ]
+  },
+  {
+    "case": "invalid-shadow",
+    "kind": "native",
+    "mode": "parallel",
+    "result": [
+      1,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "efa9baea6d945dace2f168c18bf0406ae965a34f8e23443dffc8e1bf7ca88882"
+    ],
+    "stats": [
+      "call operand plans=4 preparation-ns=296639",
+      "body precheck jobs=8 prechecked=1201 fallback=0 committed=0 resumed=0 resumed-committed=0 prefixes=0 prefix-nodes=0 field-site-hits=0",
+      "call operand hits=3"
+    ]
+  }
+]

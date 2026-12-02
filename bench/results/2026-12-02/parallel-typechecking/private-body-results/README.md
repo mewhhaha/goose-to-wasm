@@ -132,6 +132,9 @@ Neither cost reduction has been measured.
 [First rejection groups](rejections.json) · [Raw trace](rejections.log.gz) ·
 [Earlier serial intervals](../../../2026-11-30/parallel-typechecking/continuations/trace-round-2.tsv.gz).
 
+The [call operand follow-up](../call-operands/README.md) validated worker
+plans on 46,290 actual operands and found no repeatable speedup.
+
 ## Reproduce
 
 Use the frozen `blot` tree and stdlib from the
