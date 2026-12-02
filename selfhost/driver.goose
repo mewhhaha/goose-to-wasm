@@ -876,6 +876,8 @@ fn driver_main() -> i64 {
             watch_modules.clear(); watch_tokens.clear(); watch_nodes.clear(); watch_text.clear();
             watch_spellings.clear(); watch_spelling_index.clear(); watch_next_ident.clear();
             watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
+            watch_chk_clear();
+            cg_watch_wasm_clear();
         }
     }
 }

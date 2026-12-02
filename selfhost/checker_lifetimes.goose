@@ -12976,8 +12976,9 @@ fn life_prep_scan_chunk(ctx: const LifeBatchCtx&, out: LifePrepOut&, events: i64
                 life_prep_ev(out, events, 11, symbols[n.symbol].owner);
             }
             if n.scope >= 0 && n.scope < parents.len {
-                let ps = parents[n.scope];
-                if ps >= 0 && ps < functions.len && functions[ps] >= 0 && functions[ps] < node_count {
+                var ps = parents[n.scope];
+                while ps >= 0 && ps < parents.len && ps < functions.len && functions[ps] == id { ps = parents[ps]; }
+                if ps >= 0 && ps < functions.len && functions[ps] >= 0 && functions[ps] < node_count && functions[ps] != id {
                     life_prep_ev(out, events, 11, functions[ps]);
                 }
             }
@@ -15495,8 +15496,9 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, full: bool, all_fns: i64[>..]&
                 fn_has_nested_out[p.symbols[n.symbol].owner] |= 1;
             }
             if n.scope >= 0 && n.scope < l.parents.len {
-                let ps = l.parents[n.scope];
-                if ps >= 0 && ps < l.functions.len && l.functions[ps] >= 0 && l.functions[ps] < node_count {
+                var ps = l.parents[n.scope];
+                while ps >= 0 && ps < l.parents.len && ps < l.functions.len && l.functions[ps] == id { ps = l.parents[ps]; }
+                if ps >= 0 && ps < l.functions.len && l.functions[ps] >= 0 && l.functions[ps] < node_count && l.functions[ps] != id {
                     fn_has_nested_out[l.functions[ps]] |= 1;
                 }
             }
@@ -16304,7 +16306,17 @@ recursive fn life_fp_hash_type(p: Program&, l: Lifetimes&, fp: LifeFp&, tid: i64
     life_fp_hash_type(p, l, fp, t.prefix);
     life_fp_hash_type(p, l, fp, t.tail);
     life_fp_hash_type(p, l, fp, t.element);
-    if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE || t.kind == TY_FN {
+    if t.kind == TY_TUPLE {
+        var f = t.first;
+        var ord: i64 = 0;
+        while f >= 0 {
+            if f < fp.canon_node.len && fp.canon_node[f] < 0 { fp.canon_node[f] = ord as i32; }
+            life_fp_hash_type(p, l, fp, p.nodes[f].type_id as i64);
+            ord += 1;
+            f = p.nodes[f].next as i64;
+        }
+        cache_sp_i64(fp.sha, ord);
+    } else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_FN {
         var f = t.first;
         var ord: i64 = 0;
         while f >= 0 {
@@ -17024,7 +17036,18 @@ recursive fn life_fp_prehash_type(p: Program&, l: Lifetimes&, canon_node: const 
         cache_sp_i64(sp, a as! i64); cache_sp_i64(sp, b as! i64);
         if cyc { saw_cycle = true; }
     } else { cache_sp_i64(sp, 0); }
-    if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE || t.kind == TY_FN {
+    if t.kind == TY_TUPLE {
+        var f = t.first;
+        var ord: i64 = 0;
+        while f >= 0 {
+            let a, b, cyc = life_fp_prehash_type(p, l, canon_node, sym_to_canon, ty_state, ty_gen, ty_local, ty_h0, ty_h1, gen, next_local, p.nodes[f].type_id as i64);
+            cache_sp_i64(sp, a as! i64); cache_sp_i64(sp, b as! i64);
+            if cyc { saw_cycle = true; }
+            ord += 1;
+            f = p.nodes[f].next as i64;
+        }
+        cache_sp_i64(sp, ord);
+    } else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_FN {
         var f = t.first;
         var ord: i64 = 0;
         while f >= 0 {
@@ -17508,7 +17531,18 @@ recursive fn life_isl_prehash_type(p: Program&, l: Lifetimes&, glob_ord: const i
         cache_sp_i64(sp, a as! i64); cache_sp_i64(sp, b as! i64);
         if cyc { saw_cycle = true; }
     } else { cache_sp_i64(sp, 0); }
-    if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE || t.kind == TY_FN {
+    if t.kind == TY_TUPLE {
+        var f = t.first;
+        var ord: i64 = 0;
+        while f >= 0 {
+            let a, b, cyc = life_isl_prehash_type(p, l, glob_ord, field_ord, ty_state, ty_gen, ty_local, ty_h0, ty_h1, gen, next_local, p.nodes[f].type_id as i64);
+            cache_sp_i64(sp, a as! i64); cache_sp_i64(sp, b as! i64);
+            if cyc { saw_cycle = true; }
+            ord += 1;
+            f = p.nodes[f].next as i64;
+        }
+        cache_sp_i64(sp, ord);
+    } else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_FN {
         var f = t.first;
         var ord: i64 = 0;
         while f >= 0 {

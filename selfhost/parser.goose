@@ -1041,8 +1041,14 @@ fn parse_deferred_body(p: Program&, function_node: i64) {
 // when specialization needs pristine syntax for an already-checked function.
 fn parse_reparse_function_body(p: Program&, open: i64, namespace_token: i64) -> i64 {
     let source = p.tokens[open].source;
-    let start = open + 1;
-    let end = p.sources[source].token_end;
+    var start = open + 1;
+    var end = p.sources[source].token_end;
+    if p.tokens[open].kind == T_LAZY_BODY {
+        let brace = p.tokens[open];
+        p.tokens[open].kind = T_LCURLY as u8; p.tokens[open].integer = 0;
+        var l = LexCursor { source: source, at: brace.end, end: brace.integer + 1, line: brace.line };
+        start = p.tokens.len; lex_tokens(p, l); end = p.tokens.len;
+    }
     let body = parse_node(p, N_BLOCK, open);
     var c = ParseCursor { source: source, at: start, end: end, tokens: p.tokens[..end],
                           namespace_token: namespace_token, function: -1 };

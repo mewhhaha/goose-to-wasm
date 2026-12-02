@@ -54,3 +54,43 @@ Paired 5-round results vs Batch 1 (`batch2-lifetimes.json`, load `5.79 → 4.32`
 ### Preserved rejected experiment (Batch 2)
 
 - **Prototype A (eager in-place `local_iter` retries inside `life_class_eval`):** Retrying `self_dirty` / `!sver_ok` frames immediately during Pass 1 re-evaluated 2,578 frames up front (`+55 ms`) while avoiding only 1,443 Pass-2 evaluations because callers of recursive/unsealed callees still re-ran in Pass 2 (net `-24 ms` on Blot2, `+3.9 ms` regression on selfhost). Rejected in favor of cross-pass root-stamped skipping and active-ancestor cleanliness.
+
+## Batch 3: Generic `fn_has_nested` fix, resident `--watch` checked-body replay & O(1) Wasm body cache
+
+Changes (`selfhost/checker_lifetimes.goose`, `selfhost/checker.goose`, `selfhost/parser.goose`, `selfhost/codegen.goose`, `selfhost/driver.goose`, `tests/test_incremental_cache.py`):
+
+- **Layer 1 — Generic `fn_has_nested` & `TY_TUPLE` lifetime hashing (`selfhost/checker_lifetimes.goose`):** Fixed `fn_has_nested` false positive on generic specializations (`functions[ps] != id`) that had blocked lifetime-cache eligibility on 2,925 specializations, and fixed `life_fp_hash_type`, `life_fp_prehash_type`, and `life_isl_prehash_type` to hash `TY_TUPLE` by element types and count rather than syntax node tokens/flags.
+- **Layer 3 — Resident `--watch` checked-body replay (`selfhost/checker.goose`, `selfhost/parser.goose`, `selfhost/driver.goose`):** Added whole-session checked-body replay across unchanged source files (`watch_source_modules[sid] == entry.mod_id`) covering top-level non-recursive and direct self-recursive source functions (`watch_chk_fns`), synthesized aggregate operation helpers (`c.operation_functions`), and pre-order generic specializations (`watch_chk_specs`). Skips `parse_deferred_body` on hits by materializing recorded dynamic tokens (`WatchChkDynTok` + `watch_chk_str_pool`), preserves pristine `T_LAZY_BODY` reparsing for `const T[:]` specializations, and validates every callee summary (`F_DIVERGES`, `F_RETURN_MOVE`, `F_UNWINDS`, `effects`, `return_roots`, return type), active recursion cycles, deferred generic bodies (`F_DEFERRED`), and prime-build diagnostics.
+- **Layer 2-slim — O(1) parallel `--watch` Wasm body cache (`selfhost/codegen.goose`, `selfhost/checker.goose`, `selfhost/driver.goose`):** Added an O(1) pre-patch Wasm body cache inside `cg_emit_parallel` (`-O0` watch builds, `m.functions.len >= 64`) keyed on a module contract hash (`cg_watch_module_hash` covering helpers, imports, signatures, globals, and stable per-function contracts/identities) plus per-function `watch_fn_replay_key` and normalized provenance/binding hash (`cg_watch_fn_prov_hash`), copying pre-patch `WasmBatchOut` slices (rebasing `RegionCall.node`) across worker threads and sizing buckets from exact cached byte/request lengths.
+- **Hostile `--watch` invalidation tests (`tests/test_incremental_cache.py`):** Added 3 multi-step `--watch` tests verifying byte-identical Wasm and stderr across callee divergence flips, `return_roots` flips, newly introduced mutual recursion cycles, struct/enum/const/deferred-generic edits, parallel Wasm cache data/global/specialization-swap invalidations, and prime-build error recovery with warnings.
+
+Qualification (`batch3-qualify.json`): `fixed_point: true`, conformance `10,790/10,801` (0 unexpected), memory64 `4,771/4,779` (0 unexpected), 54 native checks ok, all unit tests passed (including `tests.test_incremental_cache` 19/19), and **`0 / 10,061` equivalence diffs** vs Batch 2 (`90.59 s → 86.02 s`, **−5.0%**).
+
+### Paired 5-round `--watch` results on frozen Blot2 (`batch3-watch.json`)
+
+Matched unprofiled Clang 23 `-O2` binaries (`v2026.4-12` vs Batch 2 vs Batch 3), pinned with `taskset -c 0-7`, host load `13.53 → 11.52`, 100% bit-exact Wasm and stderr across all 30 runs:
+
+| Edit kind | `v2026.4-12` | Batch 2 | Batch 3 | Paired Batch 3 vs `v2026.4-12` | Paired Batch 3 vs Batch 2 | Breakdown (Batch 3) |
+|---|---:|---:|---:|---:|---:|---|
+| Blot2 `--watch` scalar (`-O0`, 8 jobs) | 407.8 ms | 428.1 ms | **327.4 ms** | **−103.1 ms (−25.3%)** · CPU −130 ms | **−123.8 ms (−28.9%)** · CPU −170 ms | `pchk` 253.0 → 177.8 ms · `life` 53.5 → 46.4 ms · `be` 47.2 → 38.2 ms · 5,905 bodies replayed · 5/5 `.life` hits |
+| Blot2 `--watch` structural (`-O0`, 8 jobs) | 457.7 ms | 494.1 ms | **355.7 ms** | **−115.0 ms (−25.1%)** · CPU −150 ms | **−115.7 ms (−23.4%)** · CPU −170 ms | `pchk` 253.3 → 168.7 ms · `life` 115.0 → 100.6 ms · `be` 46.5 → 37.8 ms · 5,905 bodies replayed · 85/108 `.isl` hits |
+
+### Paired 5-round cumulative one-shot results vs `v2026.4-12` (`batch3-cumulative.json`)
+
+Matched unprofiled Clang 23 `-O2` binaries (`v2026.4-12` vs Batch 3 = Batches 1+2+3 cumulative), pinned with `taskset -c 0-7`, 100% bit-exact outputs and stderr on every round. Note: shared-host load rose sharply mid-run (`6.88 → 17.55`, heavy concurrent background builds), inflating variance on shorter and cached runs:
+
+| Workload | `v2026.4-12` wall | Batch 3 wall | Paired wall diff | Paired CPU diff | Phase notes |
+|---|---:|---:|---:|---:|---|
+| Blot2 `-O0`, 8 jobs | 1,958.4 ms | **1,887.5 ms** | **−83.2 ms (−4.2%)** | −98.6 ms (−4.5%) | `life` 1,508.2 → 1,429.3 ms |
+| Blot2 `-O0`, 1 job | 3,001.5 ms | **2,371.6 ms** | **−629.9 ms (−21.0%)** | −275.1 ms (−11.0%) | `life` 1,922.2 → 1,583.3 ms |
+| Blot2 `-O2`, 8 jobs | 2,021.6 ms | **1,846.9 ms** | **−236.7 ms (−11.7%)** | −148.3 ms (−6.2%) | `life` 1,454.6 → 1,313.2 ms · `opt` 122.3 → 81.6 ms (−33.3%) |
+| Selfhost `-O0` Wasm64, 8 jobs | 549.6 ms | 506.9 ms | +18.1 ms (+3.3%) | +25.4 ms (+3.5%) | noisy under load 14–17 (`life` 337.1 → 307.8 ms) |
+| Selfhost `-O2` Wasm64, 8 jobs | 586.6 ms | 603.0 ms | −4.1 ms (−0.7%) | +2.3 ms (+0.3%) | `opt` 70.2 → 50.0 ms (−28.8%) |
+| Selfhost `-O2` C, 8 jobs | 687.7 ms | 697.0 ms | −12.4 ms (−1.8%) | −19.8 ms (−2.2%) | `opt` 66.2 → 55.9 ms · `life` 326.6 → 313.7 ms |
+| Blot2 unchanged `--cache-dir`, 8 jobs | 19.4 ms | 20.8 ms | +1.5 ms (+7.7%) | +1.1 ms (+5.6%) | whole-build cache hit preserved |
+| Blot2 warm scalar `--cache-dir`, 8 jobs | 517.4 ms | 515.8 ms | −16.4 ms (−3.2%) | +4.6 ms (+0.6%) | `life` 72.0 → 59.8 ms |
+| Blot2 warm structural `--cache-dir`, 8 jobs | 845.2 ms | 1,244.1 ms | +20.1 ms (+2.4%) | +22.2 ms (+1.9%) | heavy host spike on rounds 1–4 (`r0`: 759.0 → 671.1 ms; `isl` 82/104 → 85/108) |
+
+### Preserved rejected experiment (Batch 3)
+
+- **Layer 2 v1 (content-hashed `--watch` Wasm body cache):** Pre-hashing AST subtrees and types serially across all 7,876 functions cost `13.7 ms` on main against `~20 ms` of 8-thread parallel Wasm emission, resulting in a `+20 ms` net wall-time regression. Reverted and replaced by Layer 2-slim (`cg_watch_module_hash` + O(1) `watch_fn_replay_key` lookup), which cut backend wall time by `−8.4 ms` scalar / `−7.2 ms` structural with zero AST pre-hashing.

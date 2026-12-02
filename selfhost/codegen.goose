@@ -9390,8 +9390,230 @@ struct WasmBatchOut {
     payload: u8[:], fixups: CgFixup[:],
 }
 struct CgPackBatch { destination: u8[:], offsets: const i64[:] }
+struct CgWatchWasmFn {
+    replay_key: i32 = -1,
+    prov_h: u64 = 0,
+    fn_node: i32 = -1,
+    body_node: i32 = -1,
+    result: WasmBodyResult = WasmBodyResult {},
+    body_off: i64 = 0, calls_off: i64 = 0, reqs_off: i64 = 0, payload_off: i64 = 0, fixups_off: i64 = 0,
+}
+struct CgWatchWasmView {
+    active: bool = false,
+    replay_keys: const i32[:],
+    fns: const CgWatchWasmFn[:],
+    body: const u8[:],
+    calls: const RegionCall[:],
+    reqs: const CgDeferredReq[:],
+    payload: const u8[:],
+    fixups: const CgFixup[:],
+}
+var watch_wasm_valid: bool = false;
+var watch_wasm_mod_h0: u64 = 0;
+var watch_wasm_mod_h1: u64 = 0;
+var watch_wasm_fns: CgWatchWasmFn[>..] = [];
+var watch_wasm_body: u8[>..] = [];
+var watch_wasm_calls: RegionCall[>..] = [];
+var watch_wasm_reqs: CgDeferredReq[>..] = [];
+var watch_wasm_payload: u8[>..] = [];
+var watch_wasm_fixups: CgFixup[>..] = [];
+
+fn cg_watch_wasm_clear() {
+    watch_wasm_valid = false;
+    watch_wasm_mod_h0 = 0; watch_wasm_mod_h1 = 0;
+    watch_wasm_fns.clear();
+    watch_wasm_body.clear();
+    watch_wasm_calls.clear();
+    watch_wasm_reqs.clear();
+    watch_wasm_payload.clear();
+    watch_wasm_fixups.clear();
+}
+
+inline fn cg_watch_hash_prov(p: Program&, base_sym: i64, prov: i64) -> u64 {
+    if prov < 0 { return (prov as! u64) * 11400714819323198485; }
+    var h: u64 = 0x50524f5600000001;
+    var proof = prov;
+    var steps = 0;
+    while proof >= 0 && proof < p.nodes.len && steps < 64 {
+        let ow = p.nodes[proof].symbol as i64;
+        let norm = if ow < watch_chk_decls { ow } else { 0x40000000 + (ow - base_sym) };
+        h = (h ^ ((norm as! u64) * 14029467366897019727)) * 1099511628211;
+        proof = p.nodes[proof].next as i64;
+        steps += 1;
+    }
+    return h ^ ((steps as! u64) * 2654435761);
+}
+
+inline fn cg_watch_fn_prov_hash(p: Program&, m: const CgModule&, item: const CgFunction&) -> u64 {
+    var h: u64 = 1469598103934665603 ^ ((item.binding_count as! u64) * 11400714819323198485);
+    var sym: i64 = item.first_binding;
+    var base_sym: i64 = if item.last_binding >= 0 { item.last_binding } else { item.symbol };
+    if item.elements && item.symbol >= 0 && item.symbol < m.functions_by_symbol.len {
+        let base_fn = m.functions_by_symbol[item.symbol].first as i64;
+        if base_fn >= 0 && base_fn < m.functions.len {
+            sym = m.functions[base_fn].first_binding;
+            base_sym = if m.functions[base_fn].last_binding >= 0 { m.functions[base_fn].last_binding } else { item.symbol };
+        }
+    }
+    var cnt: i64 = 0;
+    while sym >= 0 {
+        let s: const Symbol& = p.symbols[sym];
+        h = (h ^ cg_watch_hash_prov(p, base_sym, s.provenance) ^ ((s.flags as! u64) * 14029467366897019727) ^
+                 ((s.slot as! u64) * 2654435761) ^ ((s.offset as! u64) * 2246822519)) * 1099511628211;
+        cnt += 1;
+        sym = m.symbol_next[sym];
+    }
+    if item.node >= 0 && item.node < p.nodes.len {
+        let fn_tok = p.nodes[item.node].token as i64;
+        if fn_tok >= 0 && fn_tok < p.tokens.len {
+            h = (h ^ ((p.tokens[fn_tok].line as! u64) * 2654435761)) * 1099511628211;
+        }
+    }
+    var pm = p.nodes[item.node].first as i64;
+    while pm >= 0 {
+        let ps = p.nodes[pm].symbol as i64;
+        if ps >= 0 && ps < p.symbols.len {
+            let s: const Symbol& = p.symbols[ps];
+            h = (h ^ cg_watch_hash_prov(p, base_sym, s.provenance) ^ ((s.flags as! u64) * 11400714819323198485)) * 1099511628211;
+        }
+        pm = p.nodes[pm].next as i64;
+    }
+    return h ^ ((cnt as! u64) * 0x9e3779b97f4a7c15);
+}
+
+recursive fn cg_watch_hash_type(p: Program&, sp: CacheSponge256&, tid: i64, depth: i64) {
+    if tid < 0 || tid >= p.types.len || depth > 8 { cache_sp_i64(sp, -1); return; }
+    let ok, h0, h1 = wchk_type_key(p, tid);
+    if ok { cache_sp_i64(sp, h0 as! i64); cache_sp_i64(sp, h1 as! i64); return; }
+    let t: const Type& = p.types[tid];
+    cache_sp_i64(sp, 0x57545900 ^ t.kind ^ ((t.array_kind as i64) << 8) ^ ((t.storage as i64) << 16));
+    cache_sp_i64(sp, t.count);
+    cache_sp_i64(sp, t.flags);
+    if t.declaration >= 0 && t.declaration < p.nodes.len {
+        let dsym = p.nodes[t.declaration].symbol as i64;
+        if dsym >= 0 && dsym < watch_chk_decls { cache_sp_i64(sp, dsym); }
+        else {
+            let dtok = p.nodes[t.declaration].token as i64;
+            if dtok >= 0 && dtok < p.tokens.len { cache_sp_bytes(sp, token_text(p, dtok)); }
+            let dorig = node_origin(p, t.declaration);
+            if dorig >= 0 && dorig < p.nodes.len { cache_sp_i64(sp, p.nodes[dorig].symbol); }
+        }
+    }
+    if t.element >= 0 { cg_watch_hash_type(p, sp, t.element, depth + 1); }
+    if t.kind == TY_TUPLE || t.kind == TY_FN {
+        var part = t.first as i64;
+        while part >= 0 && part < p.nodes.len {
+            cg_watch_hash_type(p, sp, p.nodes[part].type_id as i64, depth + 1);
+            part = p.nodes[part].next as i64;
+        }
+    }
+}
+
+fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
+    var sp = CacheSponge256 {};
+    cache_sp_bytes(sp, "GOOSEW_WWASM_SLIM_V1");
+    cache_sp_i64(sp, watch_chk_env_h0 as! i64);
+    cache_sp_i64(sp, watch_chk_env_h1 as! i64);
+    cache_sp_i64(sp, (if cg_wide { 1 } else { 0 }) | (if p.library { 2 } else { 0 }) |
+                     (if p.reachable_program { 4 } else { 0 }) | (if m.regions_enabled { 8 } else { 0 }) |
+                     (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
+                     (if m.safe_refs { 64 } else { 0 }) | (if m.scalar { 128 } else { 0 }) |
+                     (if p.region_stats { 256 } else { 0 }));
+    cache_sp_i64(sp, p.initial_pages);
+    cache_sp_i64(sp, p.maximum_pages);
+    cache_sp_i64(sp, m.stack_limit); cache_sp_i64(sp, m.thunk_count); cache_sp_i64(sp, m.abort_base);
+    cache_sp_i64(sp, m.region_count); cache_sp_i64(sp, m.global_region_count);
+    cache_sp_i64(sp, m.region_table_address); cache_sp_i64(sp, m.host_reserve); cache_sp_i64(sp, m.host_reserve_type);
+    cache_sp_i64(sp, m.start); cache_sp_i64(sp, m.allocator); cache_sp_i64(sp, m.float_wrap);
+    cache_sp_i64(sp, m.resolver); cache_sp_i64(sp, m.forward_helper);
+    cache_sp_i64(sp, m.copy_both_helper); cache_sp_i64(sp, m.copy_src_helper); cache_sp_i64(sp, m.copy_dst_helper);
+    cache_sp_i64(sp, m.resolve_slice_helper); cache_sp_i64(sp, m.header_helper); cache_sp_i64(sp, m.prefix_helper);
+    cache_sp_i64(sp, m.pool_global); cache_sp_i64(sp, m.span_scratch); cache_sp_i64(sp, m.pool_state_fn);
+    cache_sp_i64(sp, m.spans_newnode); cache_sp_i64(sp, m.spans_fix); cache_sp_i64(sp, m.spans_delete);
+    cache_sp_i64(sp, m.spans_insert); cache_sp_i64(sp, m.spans_near); cache_sp_i64(sp, m.spans_release);
+    cache_sp_i64(sp, m.spans_alloc); cache_sp_i64(sp, m.spans_free); cache_sp_i64(sp, m.spans_regrow);
+    cache_sp_i64(sp, m.spc_nodes_type); cache_sp_i64(sp, m.spc_push); cache_sp_i64(sp, m.spc_newnode);
+    cache_sp_i64(sp, m.spc_fix); cache_sp_i64(sp, m.spc_delete); cache_sp_i64(sp, m.spc_insert);
+    cache_sp_i64(sp, m.spc_near); cache_sp_i64(sp, m.spc_release); cache_sp_i64(sp, m.spc_place);
+    cache_sp_i64(sp, m.spc_free); cache_sp_i64(sp, m.spc_regrow); cache_sp_i64(sp, m.spc_trim);
+    cache_sp_i64(sp, m.owner_view); cache_sp_i64(sp, m.update_length);
+    cache_sp_i64(sp, m.format_f32); cache_sp_i64(sp, m.format_f64);
+    cache_sp_i64(sp, m.raw_append); cache_sp_i64(sp, m.raw_append_type);
+    cache_sp_i64(sp, m.imports.len);
+    for imp in m.imports {
+        cache_sp_i64(sp, imp.symbol); cache_sp_i64(sp, imp.signature); cache_sp_i64(sp, imp.host);
+    }
+    cache_sp_i64(sp, m.signatures.len);
+    cache_sp_i64(sp, m.signature_bytes.len);
+    cache_sp_bytes(sp, m.signature_bytes);
+    cache_sp_i64(sp, m.global_symbols.len);
+    for g in m.global_symbols {
+        cache_sp_i64(sp, g);
+        cache_sp_i64(sp, if g < m.globals.len { m.globals[g] } else { -1 });
+        cache_sp_i64(sp, if g < m.global_regions.len { m.global_regions[g] } else { -1 });
+        let gs: const Symbol& = p.symbols[g];
+        cache_sp_i64(sp, cg_watch_hash_prov(p, 0, gs.provenance) as! i64); cache_sp_i64(sp, gs.flags);
+    }
+    cache_sp_i64(sp, m.functions.len);
+    for f in m.functions {
+        cache_sp_i64(sp, f.index); cache_sp_i64(sp, f.signature);
+        cache_sp_i64(sp, f.closure_signature); cache_sp_i64(sp, f.thunk);
+        cache_sp_i64(sp, f.table_index); cache_sp_i64(sp, f.capture_count);
+        cache_sp_i64(sp, (if f.arena_local { 1 } else { 0 }) | (if f.elements { 2 } else { 0 }) |
+                         (if f.header_pure { 4 } else { 0 }) | ((f.sroa_return as i64) << 8));
+        if f.node >= 0 && f.node < p.nodes.len {
+            cache_sp_i64(sp, p.nodes[f.node].flags & ~F_DEFERRED);
+            if f.symbol >= 0 && f.symbol < watch_chk_decls {
+                cache_sp_i64(sp, f.symbol);
+            } else {
+                cache_sp_i64(sp, -2);
+                let orig = node_origin(p, f.node);
+                if orig >= 0 && orig < p.nodes.len {
+                    let osym = p.nodes[orig].symbol as i64;
+                    if osym >= 0 && osym < watch_chk_decls {
+                        cache_sp_i64(sp, osym);
+                    } else {
+                        cache_sp_i64(sp, -4);
+                        let otok = p.nodes[orig].token as i64;
+                        if otok >= 0 && otok < p.tokens.len {
+                            let sid = p.tokens[otok].source as i64;
+                            cache_sp_i64(sp, sid);
+                            if sid >= 0 && sid < p.sources.len {
+                                cache_sp_i64(sp, (p.tokens[otok].start as i64) - p.sources[sid].text_start);
+                            }
+                        }
+                    }
+                } else {
+                    cache_sp_i64(sp, -3);
+                }
+                if f.symbol >= 0 && f.symbol < p.symbols.len {
+                    let fs: const Symbol& = p.symbols[f.symbol];
+                    if (p.nodes[f.node].flags & F_SYNTHETIC) != 0 {
+                        cache_sp_i64(sp, p.nodes[f.node].aux);
+                    } else if fs.name_token >= 0 && fs.name_token < p.tokens.len {
+                        cache_sp_bytes(sp, token_text(p, fs.name_token));
+                    }
+                    var pm = p.nodes[f.node].first as i64;
+                    var pcnt = 0;
+                    while pm >= 0 {
+                        cg_watch_hash_type(p, sp, p.nodes[pm].type_id as i64, 0);
+                        pcnt += 1; pm = p.nodes[pm].next as i64;
+                    }
+                    cache_sp_i64(sp, pcnt);
+                    let fty = fs.type_id as i64;
+                    if fty >= 0 && fty < p.types.len {
+                        cg_watch_hash_type(p, sp, p.types[fty].element as i64, 0);
+                    }
+                }
+            }
+        } else { cache_sp_i64(sp, -1); }
+    }
+    return wchk_sp_finish(sp);
+}
+
 struct WasmBatchCtx {
     program: Program&, module: CgModule&, scan: CgScanBatch&? = null, pack: CgPackBatch&? = null,
+    watch_cache: CgWatchWasmView&? = null,
 }
 
 fn gp_wasm_dispatch(jobs: i64, ctx: const WasmBatchCtx&, out: WasmBatchOut[:]) -> bool {
@@ -9410,7 +9632,7 @@ fn gp_wasm_range(ctx: const WasmBatchCtx&, out: WasmBatchOut[:], begin: i64, end
     var fixups: CgFixup[>..] = []; var calls: RegionCall[>..] = [];
     m.batch = CgBatchScratch { active: true, parameter_uses: parameter_uses, reqs: reqs, payload: payload, fixups: fixups, calls: calls };
     var unused: u8[>..] = [];
-    cg_emit_user_bodies(ctx.program, m, unused, out, begin, end);
+    cg_emit_user_bodies(ctx.program, m, unused, out, begin, end, false, ctx.watch_cache);
 }
 struct WasmBatchCursor { body: i64 = 0, calls: i64 = 0, reqs: i64 = 0, payload: i64 = 0, fixups: i64 = 0 }
 
@@ -9542,7 +9764,7 @@ fn cg_append_parallel_bodies(p: Program&, m: CgModule&, offsets: const i64[:], b
     gp_wasm_dispatch(p.jobs, ctx, buckets);
 }
 
-fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: WasmBatchOut[:], begin: i64, end: i64, packed: bool = false) {
+fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: WasmBatchOut[:], begin: i64, end: i64, packed: bool = false, watch_cache: CgWatchWasmView&? = null) {
     var slots: CgSlot[>..] = [];
     var sc_events: WbEvent[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
     var sc_addresses: CgFrameAddress[>..] = []; var sc_labels: i64[>..] = []; var sc_exits: CgExit[>..] = [];
@@ -9568,12 +9790,49 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
     };
     let body: u8[>..]& = emit_scratch.body;
     if m.batch.active {
+        let wc = watch_cache;
         for b in begin..end {
             let bucket: WasmBatchOut& = buckets[b];
             var cursor = WasmBatchCursor {};
             for i in 0..bucket.results.len {
                 let index = bucket.first + i;
                 let item = m.functions[index];
+                if wc != null && wc.active && item.capture_count == 0 && item.node >= 0 && item.node < wc.replay_keys.len {
+                    let rk = wc.replay_keys[item.node];
+                    let ent: const CgWatchWasmFn& = wc.fns[index];
+                    if rk >= 0 && ent.replay_key == rk && cg_watch_fn_prov_hash(p, m, item) == ent.prov_h {
+                        let r = ent.result;
+                        if r.body_len <= bucket.body.len - cursor.body &&
+                           r.calls_len <= bucket.region_calls.len - cursor.calls &&
+                           r.reqs_len <= bucket.reqs.len - cursor.reqs &&
+                           r.payload_len <= bucket.payload.len - cursor.payload &&
+                           r.fixups_len <= bucket.fixups.len - cursor.fixups {
+                            if r.body_len > 0 { copy_from(bucket.body[cursor.body..cursor.body + r.body_len], wc.body[ent.body_off..ent.body_off + r.body_len]); }
+                            if r.calls_len > 0 {
+                                copy_from(bucket.region_calls[cursor.calls..cursor.calls + r.calls_len], wc.calls[ent.calls_off..ent.calls_off + r.calls_len]);
+                                let new_body = p.nodes[item.node].right as i64;
+                                let old_body = ent.body_node as i64;
+                                let old_fn = ent.fn_node as i64;
+                                if new_body != old_body || item.node != old_fn {
+                                    for ci in 0..r.calls_len {
+                                        let cn = bucket.region_calls[cursor.calls + ci].node;
+                                        if cn == old_fn { bucket.region_calls[cursor.calls + ci].node = item.node; }
+                                        else if cn >= old_body && old_body >= 0 && new_body >= 0 {
+                                            bucket.region_calls[cursor.calls + ci].node = new_body + (cn - old_body);
+                                        }
+                                    }
+                                }
+                            }
+                            if r.reqs_len > 0 { copy_from(bucket.reqs[cursor.reqs..cursor.reqs + r.reqs_len], wc.reqs[ent.reqs_off..ent.reqs_off + r.reqs_len]); }
+                            if r.payload_len > 0 { copy_from(bucket.payload[cursor.payload..cursor.payload + r.payload_len], wc.payload[ent.payload_off..ent.payload_off + r.payload_len]); }
+                            if r.fixups_len > 0 { copy_from(bucket.fixups[cursor.fixups..cursor.fixups + r.fixups_len], wc.fixups[ent.fixups_off..ent.fixups_off + r.fixups_len]); }
+                            bucket.results[i] = r;
+                            cursor.body += r.body_len; cursor.calls += r.calls_len;
+                            cursor.reqs += r.reqs_len; cursor.payload += r.payload_len; cursor.fixups += r.fixups_len;
+                            continue;
+                        }
+                    }
+                }
                 m.batch.reqs_len = 0; m.batch.payload_len = 0; m.batch.fixups_len = 0; m.batch.calls_len = 0;
                 cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
                 cg_save_wasm_body(m.batch, bucket, i, cursor, body);
@@ -9618,13 +9877,20 @@ fn cg_warm_wasm_memos(p: Program&) {
 
 struct WasmBatchPlan { first: i64, end: i64, body: i64, calls: i64, reqs: i64, payload: i64 }
 
-fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, total: WasmBatchCursor&) {
+fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, total: WasmBatchCursor&, use_watch_cache: bool = false) {
     let functions = m.functions.len;
     // Region-heavy bodies benefit from a second bucket per participant.
     var count = p.jobs; if m.regions_enabled { count *= 2; }
     count = min(functions, count);
     var weights: i64[>..] = [0];
-    for item in m.functions { weights.push(weights[weights.len - 1] + max(16, item.emit_nodes)); }
+    for item, idx in m.functions {
+        var w = max(16, item.emit_nodes);
+        if use_watch_cache && item.capture_count == 0 && item.node >= 0 && item.node < watch_fn_replay_key.len {
+            let rk = watch_fn_replay_key[item.node];
+            if rk >= 0 && idx < watch_wasm_fns.len && watch_wasm_fns[idx].replay_key == rk { w = 16; }
+        }
+        weights.push(weights[weights.len - 1] + w);
+    }
     let weight = weights[functions];
     let complex = cg_wide || m.regions_enabled || m.resolver >= 0 || m.pool_global >= 0 || m.nonlocal_returns;
     var first = 0;
@@ -9633,21 +9899,58 @@ fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, to
         let limit = functions - (count - b - 1);
         let target = weight * (b + 1) / count;
         while end < limit && weights[end] < target { end++; }
-        let nodes = weights[end] - weights[first];
-        let length = end - first;
-        var body_cap = 8192 + nodes * 5 + length * 128;
-        var call_cap = 64 + nodes / 24 + length;
-        var req_cap = 64 + nodes / 32 + length * 2;
-        var payload_cap = 2048 + nodes / 2 + length * 48;
-        if complex {
-            var body_per_node = 24;
-            if m.pool_global >= 0 { body_per_node = 34; }
-            if p.optimization >= 2 { body_per_node += 10; }
-            body_cap = 65536 + nodes * body_per_node + length * 256;
-            call_cap = 512 + nodes / 8 + length * 2;
-            req_cap = 512 + nodes / 4 + length * 5;
-            payload_cap = 16384 + nodes * 6 + length * 96;
-            if m.pool_global >= 0 { req_cap = 512 + nodes / 6 + length * 5; }
+        var body_cap: i64 = 0; var call_cap: i64 = 0; var req_cap: i64 = 0; var payload_cap: i64 = 0;
+        if use_watch_cache {
+            var hit_body: i64 = 0; var hit_calls: i64 = 0; var hit_reqs: i64 = 0; var hit_payload: i64 = 0;
+            var miss_nodes: i64 = 0; var miss_len: i64 = 0;
+            for idx in first..end {
+                let item = m.functions[idx];
+                var hit = false;
+                if item.capture_count == 0 && item.node >= 0 && item.node < watch_fn_replay_key.len {
+                    let rk = watch_fn_replay_key[item.node];
+                    if rk >= 0 && idx < watch_wasm_fns.len && watch_wasm_fns[idx].replay_key == rk {
+                        let r = watch_wasm_fns[idx].result;
+                        hit_body += r.body_len;
+                        hit_calls += r.calls_len;
+                        hit_reqs += max(r.reqs_len, r.fixups_len);
+                        hit_payload += r.payload_len;
+                        hit = true;
+                    }
+                }
+                if !hit { miss_nodes += max(16, item.emit_nodes); miss_len += 1; }
+            }
+            if complex {
+                var body_per_node = 24;
+                if m.pool_global >= 0 { body_per_node = 34; }
+                if p.optimization >= 2 { body_per_node += 10; }
+                body_cap = hit_body + 65536 + miss_nodes * body_per_node + miss_len * 256;
+                call_cap = hit_calls + 512 + miss_nodes / 8 + miss_len * 2;
+                req_cap = hit_reqs + 512 + miss_nodes / 4 + miss_len * 5;
+                payload_cap = hit_payload + 16384 + miss_nodes * 6 + miss_len * 96;
+                if m.pool_global >= 0 { req_cap = hit_reqs + 512 + miss_nodes / 6 + miss_len * 5; }
+            } else {
+                body_cap = hit_body + 8192 + miss_nodes * 5 + miss_len * 128;
+                call_cap = hit_calls + 64 + miss_nodes / 24 + miss_len;
+                req_cap = hit_reqs + 64 + miss_nodes / 32 + miss_len * 2;
+                payload_cap = hit_payload + 2048 + miss_nodes / 2 + miss_len * 48;
+            }
+        } else {
+            let nodes = weights[end] - weights[first];
+            let length = end - first;
+            body_cap = 8192 + nodes * 5 + length * 128;
+            call_cap = 64 + nodes / 24 + length;
+            req_cap = 64 + nodes / 32 + length * 2;
+            payload_cap = 2048 + nodes / 2 + length * 48;
+            if complex {
+                var body_per_node = 24;
+                if m.pool_global >= 0 { body_per_node = 34; }
+                if p.optimization >= 2 { body_per_node += 10; }
+                body_cap = 65536 + nodes * body_per_node + length * 256;
+                call_cap = 512 + nodes / 8 + length * 2;
+                req_cap = 512 + nodes / 4 + length * 5;
+                payload_cap = 16384 + nodes * 6 + length * 96;
+                if m.pool_global >= 0 { req_cap = 512 + nodes / 6 + length * 5; }
+            }
         }
         if !m.regions_enabled { call_cap = 0; }
         plan.push(WasmBatchPlan { first: first, end: end, body: body_cap, calls: call_cap, reqs: req_cap, payload: payload_cap });
@@ -9669,8 +9972,19 @@ fn gp_grow_cg_fixups(arr: CgFixup[>..]&, new_len: i64) {
 }
 fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64) {
     var bodies: u8[>..] = []; var offsets: i64[>..] = [];
+    let watch_eligible = watch_active && p.optimization == 0 && p.diagnostics.len == 0 && watch_chk_env_valid && m.functions.len > 0;
+    var mod_h0: u64 = 0; var mod_h1: u64 = 0;
+    var use_watch_cache = false;
+    if watch_eligible {
+        let h0, h1 = cg_watch_module_hash(p, m);
+        mod_h0 = h0; mod_h1 = h1;
+        if watch_wasm_valid && watch_chk_was_replaying && watch_wasm_mod_h0 == mod_h0 && watch_wasm_mod_h1 == mod_h1 &&
+           watch_wasm_fns.len == m.functions.len {
+            use_watch_cache = true;
+        }
+    }
     var plan: WasmBatchPlan[>..] = []; var total = WasmBatchCursor {};
-    cg_plan_wasm_batches(p, m, plan, total);
+    cg_plan_wasm_batches(p, m, plan, total, use_watch_cache);
     // Reserve on main, including page commitment on fault-based runtimes.
     // Workers write every result and each exported prefix before replay.
     var records: WasmBodyResult[>..] = []; gp_grow_cg_body_results(records, m.functions.len);
@@ -9688,16 +10002,65 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64) {
             fixups: fixups[cursor.reqs..cursor.reqs + part.reqs] });
         cursor.body += part.body; cursor.calls += part.calls; cursor.reqs += part.reqs; cursor.payload += part.payload;
     }
-    let ctx = WasmBatchCtx { program: p, module: m };
-    cg_warm_wasm_memos(p);
-    cg_type_memos_frozen = true;
-    let dispatched = gp_wasm_dispatch(p.jobs, ctx, buckets);
-    cg_type_memos_frozen = false;
+    var dispatched = false;
+    {
+        var wc = CgWatchWasmView {
+            active: use_watch_cache,
+            replay_keys: watch_fn_replay_key[..],
+            fns: watch_wasm_fns[..],
+            body: watch_wasm_body[..],
+            calls: watch_wasm_calls[..],
+            reqs: watch_wasm_reqs[..],
+            payload: watch_wasm_payload[..],
+            fixups: watch_wasm_fixups[..],
+        };
+        let ctx = WasmBatchCtx { program: p, module: m, watch_cache: if use_watch_cache { wc } else { null } };
+        cg_warm_wasm_memos(p);
+        cg_type_memos_frozen = true;
+        dispatched = gp_wasm_dispatch(p.jobs, ctx, buckets);
+        cg_type_memos_frozen = false;
+    }
     if dispatched {
         var packed = true;
         for bucket in buckets {
             for result in bucket.results { if result.status != WASM_OK { packed = false; break; } }
             if !packed { break; }
+        }
+        // Snapshot pre-patch function bodies on prime build or after module contract change!
+        if watch_eligible && packed && !use_watch_cache && p.diagnostics.len == 0 {
+            cg_watch_wasm_clear();
+            watch_wasm_fns.resize(m.functions.len, CgWatchWasmFn {});
+            for bucket in buckets {
+                var sc = WasmBatchCursor {};
+                for r, i in bucket.results {
+                    let index = bucket.first + i;
+                    let item = m.functions[index];
+                    if item.capture_count == 0 && item.node >= 0 && item.node < watch_fn_replay_key.len {
+                        let rk = watch_fn_replay_key[item.node];
+                        if rk >= 0 {
+                            let bo = watch_wasm_body.len;
+                            if r.body_len > 0 { watch_wasm_body.append(bucket.body[sc.body..sc.body + r.body_len]); }
+                            let co = watch_wasm_calls.len;
+                            if r.calls_len > 0 { watch_wasm_calls.append(bucket.region_calls[sc.calls..sc.calls + r.calls_len]); }
+                            let ro = watch_wasm_reqs.len;
+                            if r.reqs_len > 0 { watch_wasm_reqs.append(bucket.reqs[sc.reqs..sc.reqs + r.reqs_len]); }
+                            let po = watch_wasm_payload.len;
+                            if r.payload_len > 0 { watch_wasm_payload.append(bucket.payload[sc.payload..sc.payload + r.payload_len]); }
+                            let fo = watch_wasm_fixups.len;
+                            if r.fixups_len > 0 { watch_wasm_fixups.append(bucket.fixups[sc.fixups..sc.fixups + r.fixups_len]); }
+                            watch_wasm_fns[index] = CgWatchWasmFn {
+                                replay_key: rk, prov_h: cg_watch_fn_prov_hash(p, m, item),
+                                fn_node: item.node as i32, body_node: p.nodes[item.node].right as i32,
+                                result: r, body_off: bo, calls_off: co, reqs_off: ro, payload_off: po, fixups_off: fo,
+                            };
+                        }
+                    }
+                    sc.body += r.body_len; sc.calls += r.calls_len;
+                    sc.reqs += r.reqs_len; sc.payload += r.payload_len; sc.fixups += r.fixups_len;
+                }
+            }
+            watch_wasm_mod_h0 = mod_h0; watch_wasm_mod_h1 = mod_h1;
+            watch_wasm_valid = true;
         }
         if packed { cg_prepare_packed_wasm(m, buckets, offsets); }
         cg_emit_user_bodies(p, m, bodies, buckets, 0, 0, packed);

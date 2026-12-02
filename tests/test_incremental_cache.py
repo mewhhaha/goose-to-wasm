@@ -1004,6 +1004,300 @@ class IncrementalCache(unittest.TestCase):
         self.assertNotEqual(r_bad_cached.returncode, 0)
         self.assertEqual(r_bad_cached.stderr, r_bad_plain.stderr)
 
+    def _run_watch_sequence(self, entry, command, steps):
+        """Drive a live --watch session through a list of (name, mutator, check_fn) steps,
+        comparing stderr and Wasm output byte-for-byte against a fresh build on every step."""
+        stats = self.work / "watch_stats.json"
+        output = self.work / "watch_out.wasm"
+        plain = self.work / "plain_out.wasm"
+        with subprocess.Popen([*command, "--watch", "-o", output, "--wasm-stats", stats],
+                              cwd=self.work, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE) as watcher:
+            messages = queue.Queue()
+
+            def read_stderr():
+                for line in watcher.stderr:
+                    messages.put(line)
+                messages.put(None)
+
+            reader = threading.Thread(target=read_stderr, daemon=True)
+            reader.start()
+            try:
+                for step_name, mutator, check_fn in steps:
+                    if mutator is not None:
+                        mutator()
+                    diagnostics = bytearray()
+                    while True:
+                        line = messages.get(timeout=30)
+                        self.assertIsNotNone(line, f"{step_name}: watcher exited: {diagnostics.decode()}")
+                        if line == b"goosew: watching for changes\n":
+                            break
+                        diagnostics.extend(line)
+                    if plain.exists():
+                        plain.unlink()
+                    one = subprocess.run([*command, "-o", plain], cwd=self.work, capture_output=True)
+                    self.assertEqual(bytes(diagnostics), one.stderr, f"{step_name}: stderr mismatch")
+                    if one.returncode == 0:
+                        self.assertTrue(output.is_file(), f"{step_name}: missing watch wasm")
+                        self.assertEqual(output.read_bytes(), plain.read_bytes(), f"{step_name}: wasm mismatch")
+                    data = json.loads(stats.read_bytes()) if stats.is_file() and one.returncode == 0 else None
+                    if check_fn is not None:
+                        check_fn(one, data)
+            finally:
+                watcher.terminate()
+                watcher.wait(timeout=10)
+                reader.join(timeout=5)
+                watcher.stderr.close()
+
+    def test_watch_replay_hostile_callee_and_cycle_invalidation(self):
+        """Hostile edits across callee divergence, return roots, newly introduced mutual
+        recursion cycles, overloads, struct/enum/const decls, and deferred generic bodies."""
+        entry = self.work / "main.goose"
+        lib = self.work / "lib.goose"
+        leaf = self.work / "leaf.goose"
+
+        def write_atom(path, text):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            tmp.replace(path)
+
+        leaf.write_text(
+            "namespace leaf;\n"
+            "let BIAS: i64 = 10;\n"
+            "struct Pair { a: i64 = 1, b: i64 = 2 }\n"
+            "enum Mode { Fast, Slow }\n"
+            "fn step(x: i64) -> i64 { return x + BIAS; }\n"
+            "fn pick(a: i64&, b: i64&) -> i64& { return a; }\n"
+            "fn ov(x: i64) -> i64 { return x + 1; }\n"
+            "fn wrap<T>(x: T) -> T { return x; }\n"
+        )
+        lib.write_text(
+            "import leaf;\n"
+            "namespace lib;\n"
+            "fn caller(x: i64) -> i64 {\n"
+            "    let y = leaf::step(x);\n"
+            "    let p = leaf::Pair { a: y };\n"
+            "    let q = leaf::Pair { a: y };\n"
+            "    let eq: i64 = if p == q { 1 } else { 0 };\n"
+            "    let m = leaf::Mode.Fast;\n"
+            "    let mv: i64 = match m { Fast => 3, Slow => 5 };\n"
+            "    return leaf::wrap(y) + leaf::ov(eq) + mv;\n"
+            "}\n"
+            "fn use_pick(a: i64&, b: i64&) -> i64& {\n"
+            "    return leaf::pick(a, b);\n"
+            "}\n"
+        )
+        entry.write_text(
+            "import lib;\n"
+            "fn main() {\n"
+            "    var x: i64 = 3; var y: i64 = 4;\n"
+            "    let r = lib::use_pick(x, y);\n"
+            "    print(lib::caller(r));\n"
+            "}\n"
+        )
+        command = [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "2", "-O0"]
+
+        steps = [
+            ("prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 1. Scalar edit in main -> lib functions must replay and match bit-for-bit.
+            ("scalar_replay",
+             lambda: write_atom(entry,
+                 "import lib;\n"
+                 "fn main() {\n"
+                 "    var x: i64 = 9; var y: i64 = 4;\n"
+                 "    let r = lib::use_pick(x, y);\n"
+                 "    print(lib::caller(r));\n"
+                 "}\n"),
+             lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                              self.assertGreater(st["reused_typed_bodies"], 0))),
+            # 2. Callee divergence flip (F_DIVERGES) in leaf::step.
+            ("callee_diverges",
+             lambda: write_atom(leaf,
+                 "namespace leaf;\n"
+                 "let BIAS: i64 = 10;\n"
+                 "struct Pair { a: i64 = 1, b: i64 = 2 }\n"
+                 "enum Mode { Fast, Slow }\n"
+                 "fn step(x: i64) -> i64 { abort(\"boom\"); }\n"
+                 "fn pick(a: i64&, b: i64&) -> i64& { return a; }\n"
+                 "fn ov(x: i64) -> i64 { return x + 1; }\n"
+                 "fn wrap<T>(x: T) -> T { return x; }\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 3. Callee return_roots flip: leaf::pick now returns b instead of a; main drops b early -> lifetime error!
+            ("return_roots_flip",
+             lambda: (
+                 write_atom(leaf,
+                     "namespace leaf;\n"
+                     "let BIAS: i64 = 10;\n"
+                     "struct Pair { a: i64 = 1, b: i64 = 2 }\n"
+                     "enum Mode { Fast, Slow }\n"
+                     "fn step(x: i64) -> i64 { return x + BIAS; }\n"
+                     "fn pick(a: i64&, b: i64&) -> i64& { return b; }\n"
+                     "fn ov(x: i64) -> i64 { return x + 1; }\n"
+                     "fn wrap<T>(x: T) -> T { return x; }\n"),
+             ),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 4. Newly introduced mutual recursion cycle: leaf::step calls lib::caller (which is not recursive!).
+            ("mutual_recursion_cycle",
+             lambda: write_atom(leaf,
+                 "import lib;\n"
+                 "namespace leaf;\n"
+                 "let BIAS: i64 = 10;\n"
+                 "struct Pair { a: i64 = 1, b: i64 = 2 }\n"
+                 "enum Mode { Fast, Slow }\n"
+                 "recursive fn step(x: i64) -> i64 { if x <= 0 { return BIAS; } return lib::caller(x - 1); }\n"
+                 "fn pick(a: i64&, b: i64&) -> i64& { return a; }\n"
+                 "fn ov(x: i64) -> i64 { return x + 1; }\n"
+                 "fn wrap<T>(x: T) -> T { return x; }\n"),
+             lambda one, st: (self.assertNotEqual(one.returncode, 0),
+                              self.assertIn(b"recursive cycle requires recursive declarations", one.stderr))),
+            # 5. Deferred generic body edit + struct default + const global + enum variant edit.
+            ("env_and_generic_body_edit",
+             lambda: write_atom(leaf,
+                 "namespace leaf;\n"
+                 "let BIAS: i64 = 99;\n"
+                 "struct Pair { a: i64 = 7, b: i64 = 8, c: i64 = 9 }\n"
+                 "enum Mode { Slow, Fast }\n"
+                 "fn step(x: i64) -> i64 { return x + BIAS; }\n"
+                 "fn pick(a: i64&, b: i64&) -> i64& { return a; }\n"
+                 "fn ov(x: i64) -> i64 { return x * 3; }\n"
+                 "fn wrap<T>(x: T) -> T { let k = x; return k; }\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+        ]
+        self._run_watch_sequence(entry, command, steps)
+
+    def test_watch_wasm_cache_hostile_parallel_invalidation(self):
+        """Exercise Layer 2-slim O(1) parallel Wasm body cache (>=64 fns, --jobs 4) across
+        scalar edits, added string literals, specialization call-order swaps, provenance
+        changes, and global layout shifts."""
+        entry = self.work / "main.goose"
+        lib = self.work / "lib.goose"
+        dyn = self.work / "dyn.goose"
+
+        def write_atom(path, text):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            tmp.replace(path)
+
+        dyn.write_text(
+            "namespace dyn;\n"
+            "var g_arr: i64[>..<] = [1, 2, 3];\n"
+            "var g_pad: i64 = 7;\n"
+            "fn touch(x: i64) -> i64 { return x + g_pad + g_arr[0]; }\n"
+            "fn id<T>(x: T) -> T { return x; }\n"
+        )
+        lib_lines = ["import dyn;", "namespace lib;"]
+        for i in range(72):
+            lib_lines.append(
+                f"fn work{i}(n: i64) -> i64 {{ "
+                f"var buf: i64[>..] = [n, {i}]; "
+                f"let s: i64[:] = buf[..]; "
+                f"return dyn::touch(s[0] + s[1]); }}"
+            )
+        lib_lines.append(
+            "fn call_all(n: i64) -> i64 {\n"
+            "    var acc: i64 = 0;\n" +
+            "".join(f"    acc += work{i}(n);\n" for i in range(72)) +
+            "    return acc;\n}\n"
+        )
+        lib.write_text("\n".join(lib_lines) + "\n")
+        entry.write_text(
+            "import lib;\nimport dyn;\n"
+            "fn main() {\n"
+            "    let a: i64 = dyn::id(10);\n"
+            "    let b: u64 = dyn::id(20 as u64);\n"
+            "    print(lib::call_all(a) + (b as i64));\n"
+            "}\n"
+        )
+        command = [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "4", "-O0"]
+
+        steps = [
+            ("prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 1. Scalar edit in main -> hits both Layer 3 and Layer 2-slim parallel Wasm cache!
+            ("scalar_hit",
+             lambda: write_atom(entry,
+                 "import lib;\nimport dyn;\n"
+                 "fn main() {\n"
+                 "    let a: i64 = dyn::id(11);\n"
+                 "    let b: u64 = dyn::id(22 as u64);\n"
+                 "    print(lib::call_all(a) + (b as i64));\n"
+                 "}\n"),
+             lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                              self.assertGreaterEqual(st["reused_typed_bodies"], 70))),
+            # 2. Add string literals in main -> deferred CG_REQ_DATA fixups shift data offsets.
+            ("string_literal_shift",
+             lambda: write_atom(entry,
+                 "import lib;\nimport dyn;\n"
+                 "fn main() {\n"
+                 '    print("alpha_beta_gamma_delta");\n'
+                 "    let a: i64 = dyn::id(11);\n"
+                 "    let b: u64 = dyn::id(22 as u64);\n"
+                 "    print(lib::call_all(a) + (b as i64));\n"
+                 "}\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 3. Swap specialization order of id<i64> and id<u64> (identical Wasm signature i64->i64!).
+            ("swap_spec_order",
+             lambda: write_atom(entry,
+                 "import lib;\nimport dyn;\n"
+                 "fn main() {\n"
+                 '    print("alpha_beta_gamma_delta");\n'
+                 "    let b: u64 = dyn::id(22 as u64);\n"
+                 "    let a: i64 = dyn::id(11);\n"
+                 "    print(lib::call_all(a) + (b as i64));\n"
+                 "}\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # 4. Global offset & provenance/unwind change in dyn.goose.
+            ("global_and_unwind_shift",
+             lambda: write_atom(dyn,
+                 "namespace dyn;\n"
+                 "var g_extra: i64[8] = [1, 2, 3, 4, 5, 6, 7, 8];\n"
+                 "var g_arr: i64[>..<] = [1, 2, 3];\n"
+                 "var g_pad: i64 = 9;\n"
+                 "fn touch(x: i64) -> i64 { if x < -99999 { abort(\"boom\"); } return x + g_pad + g_arr[0] + g_extra[0]; }\n"
+                 "fn id<T>(x: T) -> T { return x; }\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+        ]
+        self._run_watch_sequence(entry, command, steps)
+
+    def test_watch_replay_warnings_and_prime_error_recovery(self):
+        """A typecheck error on the initial prime build must not poison watch replay state,
+        and warnings must be preserved byte-for-byte in exact order across rebuilds."""
+        entry = self.work / "main.goose"
+        helper = self.work / "helper.goose"
+
+        def write_atom(path, text):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            tmp.replace(path)
+
+        helper.write_text(
+            "namespace helper;\n"
+            "fn pure_add(x: i64) -> i64 { return x + 1; }\n"
+            "fn warn_fn(x: i64) -> i64 { let unused: i64 = 5; return x + 2; }\n"
+        )
+        # Initial prime build has a deliberate type error!
+        entry.write_text(
+            "import helper;\n"
+            "fn main() { let bad: i64 = \"oops\"; print(helper::pure_add(bad)); }\n"
+        )
+        command = [COMPILER, entry, "--stdlib", STDLIB, "--jobs", "2", "-O0"]
+
+        steps = [
+            ("broken_prime", None, lambda one, st: self.assertNotEqual(one.returncode, 0)),
+            # Fix error -> should prime cleanly and preserve helper::warn_fn's warning.
+            ("fix_prime",
+             lambda: write_atom(entry,
+                 "import helper;\n"
+                 "fn main() { print(helper::pure_add(1) + helper::warn_fn(2)); }\n"),
+             lambda one, st: self.assertEqual(one.returncode, 0, one.stderr)),
+            # Subsequent edit -> pure_add replays while warn_fn re-emits its warning identically.
+            ("replay_with_warning",
+             lambda: write_atom(entry,
+                 "import helper;\n"
+                 "fn main() { print(helper::pure_add(7) + helper::warn_fn(8)); }\n"),
+             lambda one, st: (self.assertEqual(one.returncode, 0, one.stderr),
+                              self.assertGreater(st["reused_typed_bodies"], 0))),
+        ]
+        self._run_watch_sequence(entry, command, steps)
+
 
 if __name__ == "__main__":
     unittest.main()
