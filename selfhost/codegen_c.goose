@@ -47,7 +47,7 @@ root struct CcBodyScratch {
 struct CcPathOffset { offset: i64 }
 struct CcEmitLayout {
     packed_structs: const bool[:], field_indices: const i32[:], needs_env: const bool[:],
-    path_text: const u8[>..]&, path_offsets: const CcPathOffset[:],
+    emittable: const i32[:], path_text: const u8[>..]&, path_offsets: const CcPathOffset[:],
 }
 struct CcBody {
     out: u8[>..]&, exits: CcExit[>..]&, work: CcScratchWord[>..]&, function: i64 = -1,
@@ -2600,7 +2600,7 @@ recursive fn cc_call(p: Program&, f: CcBody&, node: i64) -> i64 {
     cc_text(f.out, ");\n"); cc_cleanup_close(f, cleanup);
     if function >= 0 { cc_region_call(f, function, node); }
     else {
-        for candidate, id in p.nodes { if cc_emittable(p, id) && candidate.type_id == callable { cc_region_call(f, id, node); } }
+        for id in f.layout.emittable { if p.nodes[id].type_id == callable { cc_region_call(f, id, node); } }
     }
     return cc_convert(p, f, result, natural_type, n.type_id, node);
 }
@@ -5105,6 +5105,7 @@ fn generate_c_runtime(out: u8[>..]&) {
     cc_text(out, cc_runtime_unit);
 }
 fn generate_c_header(p: Program&, out: u8[>..]&) {
+    cc_warm_concrete_all(p);
     cc_text(out, "#pragma once\n#include <stdint.h>\n");
     var has_slice_param = false;
     for n, node in p.nodes {
@@ -5363,6 +5364,7 @@ fn cc_collect_buckets(p: Program&, setup: CcEmitSetup, buckets: const CcEmitBuck
 fn generate_c(p: Program&, out: u8[>..]&) {
     if p.diagnostics.len > 0 { return; }
     if p.pointer_bytes != 8 { diagnose_at(p, 0, 0, 0, "c: native layouts require pointer_bytes = 8"); return; }
+    cc_warm_concrete_all(p);
     var emittable: i32[>..] = []; var exports: i32[>..] = [];
     var used: bool[>..] = []; used.resize(p.types.len, false); var type_work: i32[>..] = [];
     // Lowering introduces scalar counters, predicates, and conversion temps.
@@ -5527,7 +5529,7 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         path_offsets.push(CcPathOffset { offset: path_text.len });
     }
     let layout = CcEmitLayout { packed_structs: packed_structs, field_indices: field_indices, needs_env: needs_env,
-        path_text: path_text, path_offsets: path_offsets };
+        emittable: emittable, path_text: path_text, path_offsets: path_offsets };
     let setup = CcEmitSetup { functions: emittable, heads: binding_heads, next_symbol: binding_next,
         layout: layout, exports: exports, ranges: parallel_ranges,
         parallel_pool: parallel_pool, natural_members: natural_members, has_self_runs: has_self_runs };
@@ -5616,7 +5618,7 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     if threads { for n, node in p.nodes { if cc_thread_function(p, node) { let count = cc_thread_regions(p, node); if count > snapshots { snapshots = count; } } } }
     var tail_out: u8[>..] = [];
     cc_text(tail_out, "#if G_IN_UNIT(   )\n");
-    cc_text(tail_out, "G_FN void g_initialize(void){if(g_initialized)return;g_initialized=1;g_global_regions="); cc_number(tail_out, global_count);
+    cc_text(tail_out, "GS_COLD_INIT G_FN void g_initialize(void){if(g_initialized)return;g_initialized=1;g_global_regions="); cc_number(tail_out, global_count);
     if threads { cc_text(tail_out, ";g_worker_regions="); cc_number(tail_out, bound); }
     cc_text(tail_out, ";g_runtime_start(g_argc,g_argv,"); cc_number(tail_out, bound); cc_text(tail_out, ",");
     var worker_bound = 0; if threads { worker_bound = bound + snapshots; }

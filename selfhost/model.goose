@@ -741,11 +741,13 @@ let F_VALUE_USED: i64 = 1152921504606846976;
 fn mark_located_functions(p: Program&, mark_values: bool = false) -> bool {
     var candidates = false;
     var roots: i64[>..] = [];
+    var fns: i32[>..] = [];
     for id in 0..p.nodes.len {
         let n: const Node& = p.nodes[id];
         if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
         p.nodes[id].flags &= ~(F_LOCATED | F_VALUE_USED);
         if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED {
+            fns.push(id as i32);
             roots.push(n.right);
             if library_node(p, id) || (n.flags & F_EXTERN) != 0 && location_extern(p, id) { candidates = true; }
         }
@@ -760,34 +762,40 @@ fn mark_located_functions(p: Program&, mark_values: bool = false) -> bool {
         if root < 0 { continue; }
         work.clear(); work.push(root);
         while work.len > 0 {
-            let id = work.pop();
-            let n: const Node& = p.nodes[id];
-            if id != root && n.next >= 0 { work.push(n.next); }
-            let kind = n.kind;
-            if kind == N_FUNCTION || kind == N_IMPORT || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { continue; }
-            if kind == N_FUNCTION_VALUE { p.nodes[id].flags |= F_VALUE_USED; continue; }
-            if kind == N_NAME && n.symbol >= 0 {
-                let sym: const Symbol& = p.symbols[n.symbol];
-                if (sym.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && sym.node >= 0 {
-                    p.nodes[sym.node].flags |= F_VALUE_USED;
+            var id = work.pop();
+            let walk_next = id != root;
+            loop {
+                let n: const Node& = p.nodes[id];
+                let kind = n.kind;
+                if kind >= N_INTEGER && kind <= N_NULL || kind == N_CONTINUE || kind == N_EMPTY {
+                } else if kind == N_FUNCTION || kind == N_IMPORT || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN {
+                } else if kind == N_FUNCTION_VALUE {
+                    p.nodes[id].flags |= F_VALUE_USED;
+                } else if kind == N_CALL && n.symbol >= 0 && ((n.flags & F_DISPATCH) != 0 || (p.symbols[n.symbol].flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION) {
+                    if n.first >= 0 { work.push(n.first); }
+                } else {
+                    if kind == N_NAME && n.symbol >= 0 {
+                        let sym: const Symbol& = p.symbols[n.symbol];
+                        if (sym.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION && sym.node >= 0 {
+                            p.nodes[sym.node].flags |= F_VALUE_USED;
+                        }
+                    }
+                    if n.first >= 0 { work.push(n.first); }
+                    if n.left >= 0 { work.push(n.left); }
+                    if n.right >= 0 { work.push(n.right); }
+                    if n.third >= 0 { work.push(n.third); }
                 }
+                if !walk_next || n.next < 0 { break; }
+                id = n.next;
             }
-            if kind == N_CALL && n.symbol >= 0 && ((n.flags & F_DISPATCH) != 0 || (p.symbols[n.symbol].flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION) {
-                if n.first >= 0 { work.push(n.first); }
-                continue;
-            }
-            if n.first >= 0 { work.push(n.first); }
-            if n.left >= 0 { work.push(n.left); }
-            if n.right >= 0 { work.push(n.right); }
-            if n.third >= 0 { work.push(n.third); }
         }
     }
     if !candidates { return false; }
     var located = false;
-    for id in 0..p.nodes.len {
+    for fn_id in fns {
+        let id = fn_id as i64;
         let n: const Node& = p.nodes[id];
-        if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
-        if (n.flags & (F_CHECKED | F_GENERIC | F_VALUE_USED)) != F_CHECKED { continue; }
+        if (n.flags & F_VALUE_USED) != 0 { continue; }
         if (n.flags & (F_EXPORT | F_THREAD)) != 0 || id == p.entry { continue; }
         if (n.flags & F_EXTERN) != 0 { if !location_extern(p, id) { continue; } }
         else if !library_node(p, id) { continue; }

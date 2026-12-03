@@ -463,21 +463,80 @@ recursive fn cc_concrete_walk(p: Program&, id: i64, seen: i32[64]&, seen_len: i6
     }
     return true;
 }
+recursive fn cc_concrete_memo_walk(p: Program&, id: i64, seen: i32[64]&, seen_len: i64&, hit_cycle: bool&) -> bool {
+    if id < 0 || id >= p.types.len { return false; }
+    let key = id * 8 + 7;
+    if p.type_properties[key] != 0 { return p.type_properties[key] == 2; }
+    let kind = p.types[id].kind;
+    if kind == TY_UNKNOWN || kind == TY_GENERIC || kind == TY_NAME { p.type_properties[key] = 1; return false; }
+    if kind == TY_VOID || kind == TY_BOOL || kind == TY_INT || kind == TY_FLOAT { p.type_properties[key] = 2; return true; }
+    let t = p.types[id];
+    var local_cycle = false;
+    var ok = true;
+    if kind == TY_ARRAY || kind == TY_SLICE || kind == TY_REF {
+        ok = cc_concrete_memo_walk(p, t.element, seen, seen_len, local_cycle);
+    } else if kind == TY_FN {
+        if !cc_concrete_memo_walk(p, t.element, seen, seen_len, local_cycle) { ok = false; }
+        var param = t.first;
+        while ok && param >= 0 {
+            if !cc_concrete_memo_walk(p, p.nodes[param].type_id, seen, seen_len, local_cycle) { ok = false; break; }
+            param = p.nodes[param].next;
+        }
+    } else if kind == TY_TUPLE {
+        var part = t.first;
+        while part >= 0 {
+            if !cc_concrete_memo_walk(p, p.nodes[part].type_id, seen, seen_len, local_cycle) { ok = false; break; }
+            part = p.nodes[part].next;
+        }
+    } else if kind == TY_STRUCT || kind == TY_ENUM {
+        if t.declaration < 0 { p.type_properties[key] = 1; return false; }
+        let id32 = id as i32;
+        for i in 0..seen_len { if seen[i] == id32 { hit_cycle = true; return true; } }
+        if seen_len >= 64 { hit_cycle = true; return true; }
+        let saved_len = seen_len;
+        seen[seen_len] = id32; seen_len += 1;
+        var arg = t.arguments;
+        while arg >= 0 {
+            let at = p.nodes[arg].type_id;
+            if at >= 0 && !cc_concrete_memo_walk(p, at, seen, seen_len, local_cycle) { ok = false; break; }
+            arg = p.nodes[arg].next;
+        }
+        var field = p.nodes[t.declaration].first;
+        while ok && field >= 0 {
+            let n = p.nodes[field];
+            if n.kind == N_VARIANT && n.type_id < 0 { ok = false; break; }
+            if (n.kind == N_FIELD && (n.flags & F_PAD) == 0) || n.kind == N_VARIANT {
+                if !cc_concrete_memo_walk(p, n.type_id, seen, seen_len, local_cycle) { ok = false; break; }
+            }
+            field = n.next;
+        }
+        seen_len = saved_len;
+    }
+    if local_cycle { hit_cycle = true; }
+    if !ok { p.type_properties[key] = 1; }
+    else if !local_cycle { p.type_properties[key] = 2; }
+    return ok;
+}
 fn cc_concrete(p: Program&, id: i64) -> bool {
     if id < 0 || id >= p.types.len { return false; }
     let key = id * 8 + 7;
     if key < p.type_properties.len && p.type_properties[key] != 0 { return p.type_properties[key] == 2; }
     let root_kind = p.types[id].kind;
     if root_kind == TY_VOID || root_kind == TY_BOOL || root_kind == TY_INT || root_kind == TY_FLOAT { return true; }
+    if p.type_properties.len <= key { p.type_properties.resize(p.types.len * 8, 0); }
     var ok = false;
     if root_kind != TY_UNKNOWN && root_kind != TY_GENERIC && root_kind != TY_NAME {
         var seen: i32[64] = [0; 64];
         var seen_len: i64 = 0;
-        ok = cc_concrete_walk(p, id, seen, seen_len);
+        var hit_cycle = false;
+        ok = cc_concrete_memo_walk(p, id, seen, seen_len, hit_cycle);
     }
-    if p.type_properties.len <= key { p.type_properties.resize(p.types.len * 8, 0); }
     if ok { p.type_properties[key] = 2; } else { p.type_properties[key] = 1; }
     return ok;
+}
+fn cc_warm_concrete_all(p: Program&) {
+    if p.type_properties.len < p.types.len * 8 { p.type_properties.resize(p.types.len * 8, 0); }
+    for id in 0..p.types.len { cc_concrete(p, id); }
 }
 
 inline fn cc_indirect(p: Program&, type_id: i64) -> bool {

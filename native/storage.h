@@ -1,4 +1,11 @@
 /* Native frame adapters over the pinned plain-C Goose region runtime. */
+#if defined(__clang__)
+#define GS_COLD_INIT __attribute__((cold, optnone))
+#elif defined(__GNUC__) && !defined(__TINYC__)
+#define GS_COLD_INIT __attribute__((cold, optimize("O0")))
+#else
+#define GS_COLD_INIT
+#endif
 #ifndef _WIN32
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE 1
@@ -726,8 +733,8 @@ static GS_INLINE uint64_t g_udiv(uint64_t a,uint64_t b,const char *file,int line
 static GS_INLINE uint64_t g_umod(uint64_t a,uint64_t b,const char *file,int line) { if(__builtin_expect(!b,0)) g_panic_at("division by zero",file,line); return a%b; }
 static double g_mul_add(double x,double y,double z) { volatile double product=x*y;return product+z; }
 static float g_mul_addf(float x,float y,float z) { volatile float product=x*y;return product+z; }
-static int64_t g_find_any(GSlice s,GRef set) { const unsigned char *p=g_address(s.base),*members=g_address(set);for(int64_t i=0;i<s.len;i++) if(members[p[i]]) return i;return -1; }
-static int64_t g_find_pair(GSlice s,GRef a,int64_t d,GRef b) { if(d<0 || d>=s.len) return -1;const unsigned char *p=g_address(s.base),*first=g_address(a),*second=g_address(b);for(int64_t i=0;i<s.len-d;i++) if(first[p[i]] && second[p[i+d]]) return i;return -1; }
+static int64_t g_find_any(GSlice s,GRef set) { return s.len<=0?-1:gs_scan_any((const uint8_t*)g_address(s.base),s.len,g_address(set)); }
+static int64_t g_find_pair(GSlice s,GRef a,int64_t d,GRef b) { return (d<0 || d>=s.len)?-1:gs_scan_pair((const uint8_t*)g_address(s.base),s.len,g_address(a),d,g_address(b)); }
 static uint64_t g_float_wrap(double a) { if(a!=a)return 0;if(!isfinite(a)) g_panic("float conversion is not finite");int negative=a<0;double magnitude=fmod(trunc(fabs(a)),18446744073709551616.0);uint64_t bits;if(magnitude>=9223372036854775808.0) bits=((uint64_t)(magnitude-9223372036854775808.0))+(UINT64_C(1)<<63);else bits=(uint64_t)magnitude;if(negative) bits=0-bits;return bits; }
 static inline void g_print_bytes(GArray *out,const void *p,int64_t n) { if(out) g_bytes(out,p,n); else if(n) fwrite(p,1,(size_t)n,stdout); }
 static inline void g_print_text(GArray *out,const char *s) { g_print_bytes(out,s,(int64_t)strlen(s)); }
