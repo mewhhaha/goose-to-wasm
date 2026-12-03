@@ -4736,6 +4736,7 @@ fn cc_parallel_range_name(name: const u8[:]) -> const u8[:] {
     if same_bytes(name, "gp_opt_body_dispatch") { return "gp_opt_body_range"; }
     if same_bytes(name, "gp_check_dispatch") { return "gp_check_range"; }
     if same_bytes(name, "gp_life_dispatch") { return "gp_life_range"; }
+    if same_bytes(name, "gp_life_val_dispatch") { return "gp_life_val_range"; }
     if same_bytes(name, "gp_cgen_dispatch") { return "gp_cgen_range"; }
     return "";
 }

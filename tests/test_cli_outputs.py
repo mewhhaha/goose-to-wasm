@@ -2308,6 +2308,131 @@ fn main() {
             for blob in outputs[1:]:
                 self.assertEqual(blob, outputs[0], f"{target} output differed across --jobs")
 
+    def test_parallel_lifetime_validation_determinism_and_diagnostics(self):
+        # Cross LIFE_CONCRETE_FRAMES (256) and life_par_validate's class_list >= 128 threshold,
+        # exercising multi-height call chains, 2-function SCCs, slice/grow-shrink queries across
+        # multiple ancestor levels, global struct field kills, and exact serial-fallback diagnostics.
+        def build_program(error_kind: str = "") -> str:
+            lines = [
+                "struct RefHolder { r: const i64[:] }",
+                "root struct Box { arr: i64[>..], gs: i64[>..<] }",
+                "var g_empty: i64[0] = [];",
+                "var g_anchor: i64[1] = [11];",
+                "var g_holder: RefHolder = RefHolder { r: g_empty[..] };",
+                "fn touch_global_kill(x: i64) -> i64 {",
+                "    if (x & 1) == 0 { g_holder.r = g_anchor[..]; } else { g_holder.r = g_empty[..]; }",
+                "    return x + 1;",
+                "}",
+            ]
+            # 260 distinct functions to exceed LIFE_CONCRETE_FRAMES (256).
+            for i in range(260):
+                lines.append(f"fn warm_{i}(a: i64[>..]&, x: i64) -> i64 {{ a.push(x + {i}); return a.len; }}")
+            # 40 leaf class functions (height 0), some touching global field kill.
+            for i in range(40):
+                lines.append(
+                    f"fn leaf_{i}(a: i64[>..]&, s: const i64[:], x: i64) -> i64 {{\n"
+                    f"    a.push(x + s.len);\n"
+                    f"    return touch_global_kill(a.len + {i});\n"
+                    f"}}"
+                )
+            # 40 height-1 callers forwarding slices + mutable arrays.
+            for i in range(40):
+                lines.append(
+                    f"fn mid1_{i}(b: Box&, s: const i64[:], x: i64) -> i64 {{\n"
+                    f"    let r = leaf_{i}(b.arr, s, x);\n"
+                    f"    b.gs.push(r);\n"
+                    f"    return r + leaf_{(i + 1) % 40}(b.arr, b.arr[..], x + 1);\n"
+                    f"}}"
+                )
+            # 40 height-2 callers + 20 2-function recursive SCC pairs (total >= 160 class frames).
+            for i in range(40):
+                lines.append(
+                    f"fn mid2_{i}(b: Box&, s: const i64[:], x: i64) -> i64 {{\n"
+                    f"    var h = RefHolder {{ r: s }};\n"
+                    f"    let r = mid1_{i}(b, s, x);\n"
+                    f"    return r + h.r.len;\n"
+                    f"}}"
+                )
+            for i in range(20):
+                lines.append(
+                    f"recursive fn scc_a_{i}(b: Box&, s: const i64[:], n: i64) -> i64 {{\n"
+                    f"    if n <= 0 {{ return mid2_{i}(b, s, n); }}\n"
+                    f"    return scc_b_{i}(b, s, n - 1) + 1;\n"
+                    f"}}"
+                )
+                lines.append(
+                    f"recursive fn scc_b_{i}(b: Box&, s: const i64[:], n: i64) -> i64 {{\n"
+                    f"    if n <= 0 {{ return mid2_{i + 20}(b, s, n); }}\n"
+                    f"    return scc_a_{i}(b, s, n - 1) + 2;\n"
+                    f"}}"
+                )
+            if error_kind == "shrink":
+                lines.append(
+                    "fn bad_shrink(b: Box&) -> i64 {\n"
+                    "    let elem: const i64& = b.gs[0];\n"
+                    "    b.gs.clear();\n"
+                    "    return elem;\n"
+                    "}"
+                )
+            elif error_kind == "gs_store":
+                lines.append(
+                    "fn bad_gs_leaf(s: const i64[:]) -> i64 {\n"
+                    "    var h = RefHolder { r: s };\n"
+                    "    return h.r.len;\n"
+                    "}\n"
+                    "fn bad_gs_mid(s: const i64[:]) -> i64 { return bad_gs_leaf(s); }\n"
+                    "fn bad_gs_top(b: Box&) -> i64 { return bad_gs_mid(b.gs[..]); }"
+                )
+            lines.append("fn main() {")
+            lines.append("    var b = Box { arr: [1, 2, 3], gs: [4, 5, 6] };")
+            lines.append("    var acc: i64 = 0;")
+            for i in range(260):
+                lines.append(f"    acc += warm_{i}(b.arr, acc);")
+            lines.append("    let s = b.arr[..];")
+            for i in range(20):
+                lines.append(f"    acc += scc_a_{i}(b, s, 1);")
+                lines.append(f"    acc += scc_b_{i}(b, s, 1);")
+            if error_kind == "shrink":
+                lines.append("    acc += bad_shrink(b);")
+            elif error_kind == "gs_store":
+                lines.append("    acc += bad_gs_top(b);")
+            lines.append("    print(acc);")
+            lines.append("}")
+            return "\n".join(lines) + "\n"
+
+        pv_dir = self.work / "par_life_val"
+        pv_dir.mkdir()
+        valid_src = pv_dir / "valid.goose"
+        valid_src.write_text(build_program())
+        for target, ext in (("wasm-direct", "wasm"), ("native", "c")):
+            outputs = []
+            for j in ("1", "4", "8"):
+                out = pv_dir / f"valid_{target}_{j}.{ext}"
+                r = subprocess.run(
+                    list(map(str, [COMPILER, valid_src, "--stdlib", STDLIB, "--target", target, "-O0", "--jobs", j, "-o", out])),
+                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+                )
+                self.assertEqual(r.returncode, 0, f"{target} j={j}: {r.stderr}")
+                outputs.append(out.read_bytes())
+            for blob in outputs[1:]:
+                self.assertEqual(blob, outputs[0], f"parallel lifetime {target} output differed across --jobs")
+
+        for err_kind in ("shrink", "gs_store"):
+            bad_src = pv_dir / f"bad_{err_kind}.goose"
+            bad_src.write_text(build_program(err_kind))
+            results = []
+            for j in ("1", "4", "8"):
+                out = pv_dir / f"bad_{err_kind}_{j}.c"
+                r = subprocess.run(
+                    list(map(str, [COMPILER, bad_src, "--stdlib", STDLIB, "--target", "native", "-O0", "--jobs", j, "-o", out])),
+                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+                )
+                self.assertNotEqual(r.returncode, 0, f"{err_kind} j={j} unexpectedly succeeded")
+                self.assertTrue(r.stderr.strip(), f"{err_kind} j={j} produced empty stderr")
+                results.append((r.returncode, r.stderr))
+            for rc, err in results[1:]:
+                self.assertEqual((rc, err), results[0], f"{err_kind} diagnostic differed across --jobs")
+
 
 @unittest.skipUnless(COMPILER.is_file(), "bootstrap the compiler first")
 class GuideCommand(unittest.TestCase):

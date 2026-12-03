@@ -569,10 +569,15 @@ inline fn token_text(p: Program&, token: i64) -> u8[:] {
     let t: const Token& = p.tokens[token];
     return p.text[t.start..t.end];
 }
-inline fn same_name(p: Program&, a: i64, b: i64) -> bool {
+inline fn token_text_ro(p: const Program&, token: i64) -> const u8[:] {
+    if token < 0 || token >= p.tokens.len { return ""; }
+    let t: const Token& = p.tokens[token];
+    return p.text[t.start..t.end];
+}
+inline fn same_name(p: const Program&, a: i64, b: i64) -> bool {
     if a == b { return true; }
     if a < 0 || a >= p.tokens.len || b < 0 || b >= p.tokens.len {
-        return same_bytes(token_text(p, a), token_text(p, b));
+        return same_bytes(token_text_ro(p, a), token_text_ro(p, b));
     }
     let left: const Token& = p.tokens[a]; let right: const Token& = p.tokens[b];
     if left.kind == T_IDENT && right.kind == T_IDENT && left.text_start > 0 && right.text_start > 0 {
@@ -580,12 +585,12 @@ inline fn same_name(p: Program&, a: i64, b: i64) -> bool {
     }
     return same_bytes(p.text[left.start..left.end], p.text[right.start..right.end]);
 }
-inline fn token_is(p: Program&, token: i64, text: u8[:]) -> bool {
+inline fn token_is(p: const Program&, token: i64, text: const u8[:]) -> bool {
     if token < 0 || token >= p.tokens.len { return same_bytes("", text); }
     let value: const Token& = p.tokens[token];
     return same_bytes(p.text[value.start..value.end], text);
 }
-fn format_token_location(p: Program&, token: i64, out: u8[>..]&) {
+fn format_token_location(p: const Program&, token: i64, out: u8[>..]&) {
     if token < 0 || token >= p.tokens.len { out.append("<unknown>"); return; }
     let t: const Token& = p.tokens[token];
     if t.source < p.sources.len {
@@ -860,7 +865,7 @@ fn mark_unwinding_functions(p: Program&, without_defers: bool = false) -> bool {
 }
 // A root struct: independently stored fields under one owner, never a
 // fixed-size value (upstream docs/design/root_structs.md, SC_ROOT).
-fn root_struct_type(p: Program&, ty: i64) -> bool {
+fn root_struct_type(p: const Program&, ty: i64) -> bool {
     if ty < 0 { return false; }
     let t: const Type& = p.types[ty];
     return t.kind == TY_STRUCT && t.declaration >= 0 && p.nodes[t.declaration].kind == N_STRUCT && (p.nodes[t.declaration].flags & F_ROOT) != 0;

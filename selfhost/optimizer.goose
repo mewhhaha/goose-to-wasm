@@ -1352,7 +1352,8 @@ fn opt_is_parallel_hook(p: Program&, symbol: i64) -> bool {
            same_bytes(name, "gp_parse_dispatch") || same_bytes(name, "gp_parse_spmd_dispatch") ||
            same_bytes(name, "gp_wasm_dispatch") || same_bytes(name, "gp_cgen_dispatch") ||
            same_bytes(name, "gp_opt_collect_dispatch") || same_bytes(name, "gp_opt_body_dispatch") ||
-           same_bytes(name, "gp_check_dispatch") || same_bytes(name, "gp_life_dispatch");
+           same_bytes(name, "gp_check_dispatch") || same_bytes(name, "gp_life_dispatch") ||
+           same_bytes(name, "gp_life_val_dispatch");
 }
 recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     if o.current_function < 0 { return false; }
