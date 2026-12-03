@@ -2,22 +2,22 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Goose-written compiler through C-only bootstrap",
-  "c_sha256": "8e756dc0faddfd6904be2017497a3cbe6ef52bb839b5813a6bb6674374a0367a",
-  "compressed_sha256": "783c36d2e1edbaafdaa7614112c5931a576be8caa9b648f669722e9291a377d5",
-  "source_bundle_sha256": "502db381bcaba84ed3ada0484649feb53a3c330ec970e0126137f7f58495805a",
+  "c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57",
+  "compressed_sha256": "185a8ff5e03f3f1053c251294eeec4e5252032720861dd3ddafac67df4a43c35",
+  "source_bundle_sha256": "f4b9081637eb9f75f9cf091d0e4db65ddd6ef9a87c750c259372cf5085610367",
   "source_sha256": {
-    "cache.goose": "6e1c01a67dfaed34c6bed064bdec8d515cd4736304699a31ba691693f4d5aee3",
-    "checker.goose": "28e73e95aecd9cb8e4884440af5a1058ee8046f72881ef7ddcf77cfc2de5b246",
-    "checker_lifetimes.goose": "69808a984388791509b5564ba534e9798d39d27d3aaf12dc2bf2bfdc9f2b5f62",
+    "cache.goose": "5da1f50f9ac7b5e2777d91a0565039e5b07a302754c095d379620c52c629725a",
+    "checker.goose": "becfb5fe2836d788482be45335800aa6a7b711c38d115bc3afc08aff4edbd8a7",
+    "checker_lifetimes.goose": "5a6082065c12acff6423023502f63a26563c19d9c1e298026e8fbdc72e245e93",
     "checker_operations.goose": "24e0ab4dda400f9d46bcfa23d9ca09d118934c82a8f55b1e6330198017403f37",
     "checker_rendering.goose": "9302c1bafcb47c431961158800754d823a5f5e8547983f484d1c2126dde0120a",
     "checker_validation.goose": "4964351dc08e0c4813f096377dd1ce41a0e2c0ae887d32ff5141a3fb2594de12",
-    "codegen.goose": "ddf773d5b82b283bc2ce00d23936307ce58552cb2d189814037ae5834e8a453c",
+    "codegen.goose": "2e90e6699c76d92cfdd447d56a02e2b62edd902500a48ec35ba2f30741937add",
     "codegen_c.goose": "8d52988ffa2297d03b8f13d549216444bac56bafc09dd163afbd3a01ea91325b",
     "codegen_c_images.goose": "dac4842710a22858b5559bbbd582399b71554422d84a46cd93db205fc314ee3e",
     "codegen_c_storage.goose": "586996021f95c0193262d8bb148b24decf6612e6e4f71d3c5e078896c3334e28",
     "codegen_c_threads.goose": "a408738f2d84fe480f5cb2c22bdda6aea54d845e1696054ed10a6d123cacb01e",
-    "driver.goose": "c53daf60faeff691ad3203da0060c42725774a021016bf704cf21c489d944015",
+    "driver.goose": "6153c8b0919363ea9bab5eb96e32b1843ee25a6b0a38b5810c8d39faaff02cc8",
     "expansion_bind.goose": "e90b85468f1b32362c93b0b19e877194eb4b1c63e11363975c2c3b6894757fea",
     "guide.goose": "23f05c753b1d4d3e8b29d14eb19f8a3a378f46c543857ddfd50e4a79b8d57e82",
     "lexer.goose": "408979dd88d0afeb689c347b8d13d992556705ac90535b3dccef49224d6f4eef",
@@ -30,7 +30,7 @@
     "sources.goose": "20594af648ced06adf99a3ee3dd41f77c5d060ddd9581588dbabfad149debf0e",
     "thread_plan.goose": "73e2ed70ce4c83ae7469b0e818c7b7d2df51035286537f84959cd3272dfbe594",
     "wasm.goose": "d8dce82586e401b0d8dd1c86c0aa6f8fb36aeb78779d211ebfb4c09dff869878",
-    "watch.goose": "7f0b0e267b3365ebd28754d5dadd72291a409f0a565ad88cc34b8b4651070f04"
+    "watch.goose": "05773ce773441c5ca9271449e9f668fb13fe24b6f0e1a3e08ad137d7f93745f7"
   },
   "stdlib_sha256": {
     "base64.goose": "fa1111ce46e9534311f825880dbd2988953430aeb3f1f52d8f0eaecbbc298a61",
@@ -73,10 +73,10 @@
   "goose_optimization": 2,
   "proof": {
     "fixed_point": true,
-    "parent_seed_c_sha256": "34ec3aaa1561dc53106c09ecb446d444f5f9986a134d4c633f9676f4489e9779",
-    "stage1_c_sha256": "8e756dc0faddfd6904be2017497a3cbe6ef52bb839b5813a6bb6674374a0367a",
-    "stage2_c_sha256": "8e756dc0faddfd6904be2017497a3cbe6ef52bb839b5813a6bb6674374a0367a",
-    "stage3_c_sha256": "8e756dc0faddfd6904be2017497a3cbe6ef52bb839b5813a6bb6674374a0367a"
+    "parent_seed_c_sha256": "8e756dc0faddfd6904be2017497a3cbe6ef52bb839b5813a6bb6674374a0367a",
+    "stage1_c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57",
+    "stage2_c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57",
+    "stage3_c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57"
   },
   "note": "Final two C generations match. This seed is generated without a C++ compiler."
 }

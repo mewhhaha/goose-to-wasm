@@ -4,18 +4,18 @@
 
 Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler in your dev loop — and compile the exact same code to **native binaries or C libraries** when you ship.
 
-**[Latest release: `v2026.4-13`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-13)** (tracks upstream Goose `v2026.4`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
+**[Latest release: `v2026.4-14`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-14)** (tracks upstream Goose `v2026.4`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
 
 ![Median build time across eight Goose examples at -O2 was 3.4 ms with goosew Direct Wasm and 79.3 ms with upstream native builds.](bench/results/2026-11-28/wtime-aot-and-codegen/readme_overview.svg)
 
 <details><summary>Summary numbers (text table)</summary>
 
-| Metric | `goosew` (`v2026.4-13`; base rows on `v2026.4-7`) | Upstream C++ Goose |
+| Metric | `goosew` (`v2026.4-14`; base rows on `v2026.4-7`) | Upstream C++ Goose |
 |---|---|---|
 | **Everyday `-O2` dev builds** | **`2–7 ms`** (Direct Wasm) | `51–177 ms` (**23×–26× slower**) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
 | **Self-compilation (`selfhost/`, 47.4k–60k LOC)** | **`0.26–0.28 s`** (`0.23–0.26 s` PGO) · **`0.45 s`** `v2026.4-10` PGO `-O2` Wasm64 | `4.38–4.71 s` (**17×–19× slower**) |
-| **`squid-lang` (formerly Blot2) Wasm64 (79.0k LOC, `main` / `891f726`, matched unprofiled Clang-23 `-O2`)** | **224.7 ms** `--watch` scalar (`−14.6%` vs `v2026.4-13`) · **289.4 ms** `--watch` structural (`−14.4%`) · **229.4 ms** rotating edit (`−25.4%`, `6,977` replayed bodies) · **0** wipes over 25 edits of 932 KiB `check.goose` (`309.8 ms` at edit 19, `−39.9%`) · **1.50 s** cold `-O0` · **1.62 s** cold `-O2` | — |
+| **`squid-lang` (formerly Blot2) Wasm64 (79.0k LOC, `v2026.4-14` / `891f726`, matched unprofiled Clang-23 `-O2`)** | **224.7 ms** `--watch` scalar (`−14.6%` vs `v2026.4-13`) · **289.4 ms** `--watch` structural (`−14.4%`) · **229.4 ms** rotating edit (`−25.4%`, `6,977` replayed bodies) · **0** wipes over 25 edits of 932 KiB `check.goose` (`309.8 ms` at edit 19, `−39.9%`) · **1.50 s** cold `-O0` · **1.62 s** cold `-O2` | — |
 | **`squid-lang` (formerly Blot2) Wasm64 (79.0k LOC, `v2026.4-13` / `7416534` PGO ref)** | **1.89 s** cold `-O0` · **1.85 s** cold `-O2` · **22.5 ms** unchanged · **328.3 ms** `--watch` scalar · **398.3 ms** `--watch` structural (matched unprofiled `--watch`: **327.4 ms** scalar `−25.3%`, **355.7 ms** structural `−25.1%` vs `v2026.4-12`) | — |
 | **`squid-lang` (formerly Blot2) Wasm64 (79.0k LOC, `v2026.4-12` PGO)** | **2.70 s** cold `-O0` · **2.07 s** cold `-O2` · **25.1 ms** unchanged · **700 ms** / **728 ms** `--watch` scalar · **805 ms** / **812 ms** `--watch` structural | — |
 | **`squid-lang` (formerly Blot2) turnaround (edit → Fibonacci on O2 x64)** | **0.81 s** scalar edit · **0.92 s** structural edit (`v2026.4-12` PGO) | Earlier reference: 30.6 s Clang `-O0` · 98.8 s `-O2` |
@@ -28,36 +28,36 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 
 ## Quick Start
 
-### Option 1: Download a prebuilt release (`v2026.4-13`)
+### Option 1: Download a prebuilt release (`v2026.4-14`)
 
-Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-13) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
+Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-14) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
 
 | Platform | Archive |
 |---|---|
-| Linux x64 | `goose-to-wasm-v2026.4-13-linux-x64.tar.gz` |
-| macOS Apple Silicon | `goose-to-wasm-v2026.4-13-macos-arm64.tar.gz` |
-| macOS Intel | `goose-to-wasm-v2026.4-13-macos-x64.tar.gz` |
-| Windows x64 | `goose-to-wasm-v2026.4-13-windows-x64.zip` |
-| Portable Wasm64 | `goose-to-wasm-v2026.4-13-wasm.tar.gz` · `goosew-v2026.4-13-wasm64.wasm` |
+| Linux x64 | `goose-to-wasm-v2026.4-14-linux-x64.tar.gz` |
+| macOS Apple Silicon | `goose-to-wasm-v2026.4-14-macos-arm64.tar.gz` |
+| macOS Intel | `goose-to-wasm-v2026.4-14-macos-x64.tar.gz` |
+| Windows x64 | `goose-to-wasm-v2026.4-14-windows-x64.zip` |
+| Portable Wasm64 | `goose-to-wasm-v2026.4-14-wasm.tar.gz` · `goosew-v2026.4-14-wasm64.wasm` |
 
 ```sh
 # Linux / macOS
-tar -xzf goose-to-wasm-v2026.4-13-linux-x64.tar.gz
-export PATH="$PWD/goose-to-wasm-v2026.4-13-linux-x64/bin:$PATH"
+tar -xzf goose-to-wasm-v2026.4-14-linux-x64.tar.gz
+export PATH="$PWD/goose-to-wasm-v2026.4-14-linux-x64/bin:$PATH"
 goosew --version
-# goose-to-wasm v2026.4-13 (Goose v2026.4)
+# goose-to-wasm v2026.4-14 (Goose v2026.4)
 ```
 
 ```powershell
 # Windows (PowerShell)
-Expand-Archive goose-to-wasm-v2026.4-13-windows-x64.zip -DestinationPath .
-$env:PATH = "$PWD\goose-to-wasm-v2026.4-13-windows-x64\bin;$env:PATH"
+Expand-Archive goose-to-wasm-v2026.4-14-windows-x64.zip -DestinationPath .
+$env:PATH = "$PWD\goose-to-wasm-v2026.4-14-windows-x64\bin;$env:PATH"
 goosew --version
 ```
 
 ```sh
 # Portable Wasm64 compiler (runs anywhere Wasmtime runs)
-python3 scripts/run_wasmtime.py goosew-v2026.4-13-wasm64.wasm -- --version
+python3 scripts/run_wasmtime.py goosew-v2026.4-14-wasm64.wasm -- --version
 ```
 
 > **Binary name (`goosew`):** Named `goosew` so it does not collide with upstream C++ `goose` on your `PATH`. Symlink or rename it if you prefer `goose`.
@@ -124,7 +124,7 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 ### 2. Large real-world codebases
 
-Following `v2026.4-13`, three qualified batches on `main` (`4fcd5aa`, `182deee`, `891f726`, all `0 / 10,061` equivalence diffs, fixed-point verified, 31/31 incremental tests) expanded resident `--watch` checked-body replay to mutually recursive SCCs, named constants, and replay-build admission (`4,856 → 6,977` replayed bodies across rotating edits), switched `watch_wasm` and resident `.isl` columns to zero-copy with per-function watch lifetime FP caching, replaced the whole-cache watch wipe with per-path superseded-version compaction across all 10 checker backing arenas, and enabled `--cache-dir` intermediate-Wasm reuse for direct `--target aot-x64` / `--target aot-aarch64` builds. In 5-round matched unprofiled Clang-23 `-O2` paired runs versus `v2026.4-13` (`taskset -c 0-7`, 100% bit-exact), resident `--watch` rebuilds dropped to **`224.7 ms`** (`−14.6%`, `1.17×`) scalar, **`289.4 ms`** (`−14.4%`, `1.17×`) structural, **`240.6 ms`** (`−17.7%`, `1.22×`) on 235 KiB `core`, and **`229.4 ms`** (`−25.4%`, `1.34×`) on rotating edits on frozen 79.0k-line `squid-lang` (formerly Blot2), and to **`105.1 ms`** (`−26.4%`, `1.36×`) scalar / **`168.0 ms`** (`−15.0%`, `1.18×`) structural on `selfhost/`. Across 25 consecutive edits to 932 KiB `check/check.goose`, full-cache wipes dropped from 1 to **0** (`309.8 ms` vs `515.8 ms` at edit 19, `−39.9%`, RSS plateau `1,484–1,515 MiB`), and warm direct `--target aot-x64 --cache-dir` rebuilds dropped **`−48.1%`** on `selfhost/` (`853.8 → 443.1 ms`, `5/5` hits) and **`−35.7%`** on `examples/sorting.goose` (`30.2 → 19.4 ms`). Five cold lifetime solver prototypes were also measured and preserved as rejected experiments rather than shipping regressions. [2026-12-02 roadmap batches report, paired tables, and rejected Batch D experiments](bench/results/2026-12-02/roadmap-batches/README.md)
+In `v2026.4-14` (Snapshot 83, `2026-12-03`), three qualified batches (`4fcd5aa`, `182deee`, `891f726`, all `0 / 10,061` equivalence diffs, fixed-point verified, 31/31 incremental tests) expanded resident `--watch` checked-body replay to mutually recursive SCCs, named constants, and replay-build admission (`4,856 → 6,977` replayed bodies across rotating edits), switched `watch_wasm` and resident `.isl` columns to zero-copy with per-function watch lifetime FP caching, replaced the whole-cache watch wipe with per-path superseded-version compaction across all 10 checker backing arenas, and enabled `--cache-dir` intermediate-Wasm reuse for direct `--target aot-x64` / `--target aot-aarch64` builds. In 5-round matched unprofiled Clang-23 `-O2` paired runs versus `v2026.4-13` (`taskset -c 0-7`, 100% bit-exact), resident `--watch` rebuilds dropped to **`224.7 ms`** (`−14.6%`, `1.17×`) scalar, **`289.4 ms`** (`−14.4%`, `1.17×`) structural, **`240.6 ms`** (`−17.7%`, `1.22×`) on 235 KiB `core`, and **`229.4 ms`** (`−25.4%`, `1.34×`) on rotating edits on frozen 79.0k-line `squid-lang` (formerly Blot2), and to **`105.1 ms`** (`−26.4%`, `1.36×`) scalar / **`168.0 ms`** (`−15.0%`, `1.18×`) structural on `selfhost/`. Across 25 consecutive edits to 932 KiB `check/check.goose`, full-cache wipes dropped from 1 to **0** (`309.8 ms` vs `515.8 ms` at edit 19, `−39.9%`, RSS plateau `1,484–1,515 MiB`), and warm direct `--target aot-x64 --cache-dir` rebuilds dropped **`−48.1%`** on `selfhost/` (`853.8 → 443.1 ms`, `5/5` hits) and **`−35.7%`** on `examples/sorting.goose` (`30.2 → 19.4 ms`). Five cold lifetime solver prototypes were also measured and preserved as rejected experiments rather than shipping regressions. [2026-12-02 roadmap batches report, paired tables, and rejected Batch D experiments](bench/results/2026-12-02/roadmap-batches/README.md) · [Snapshot 83 release evidence](selfhost/results/2026-12-03/snapshot-83/README.md)
 
 ![Resident --watch, 25-edit long-session, and direct-AOT cache results vs v2026.4-13](bench/results/2026-12-02/roadmap-batches/watch-and-aot-speedup.svg)
 
@@ -286,7 +286,7 @@ app.goose:3:19: error: no overload matches this call's argument types and count:
 
 ## Compatibility & Documentation
 
-Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-13`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) as the sole language reference (`10,790 / 10,801` conformance rows passing, `0` unexpected failures — all `6` post-pin upstream language/stdlib deltas documented in `tests/conformance/known-gaps.json`).
+Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-14`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) as the sole language reference (`10,790 / 10,801` conformance rows passing, `0` unexpected failures — all `6` post-pin upstream language/stdlib deltas documented in `tests/conformance/known-gaps.json`).
 
 | Topic | Documentation |
 |---|---|
@@ -296,7 +296,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-13`**) a
 | Safe-Rust `wtime` host (`#![forbid(unsafe_code)]`, Wasm32/Wasm64) | [host/wtime/README.md](host/wtime/README.md) |
 | Browser runtime & drop-in `stdlib-web` (WebGL2, Audio, JSPI) | [host/web/README.md](host/web/README.md) · [stdlib-web/README.md](stdlib-web/README.md) |
 | Upstream Goose & `squid-lang` (Blot2) compatibility tracker | [docs/FEATURES.md](docs/FEATURES.md) |
-| Self-hosted compiler, Snapshot 82 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
+| Self-hosted compiler, Snapshot 83 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
 | Conformance, qualification & runnable examples | [tests/README.md](tests/README.md) · [examples/README.md](examples/README.md) |
 | Contributing, Code of Conduct & Security | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |
 
