@@ -1505,7 +1505,7 @@ recursive fn cc_emit_typedef_dfs(p: Program&, out: u8[>..]&, used: const bool[:]
     }
     visiting[id] = false; emitted[id] = true;
 }
-fn cc_emit_types(p: Program&, out: u8[>..]&, used: const bool[:], packed: const bool[:]) {
+fn cc_emit_typedefs(p: Program&, out: u8[>..]&, used: const bool[:], packed: const bool[:]) {
     var emitted: bool[>..] = []; emitted.resize(p.types.len, false);
     var visiting: bool[>..] = []; visiting.resize(p.types.len, false);
     for t, id in p.types {
@@ -1532,124 +1532,371 @@ fn cc_emit_types(p: Program&, out: u8[>..]&, used: const bool[:], packed: const 
             cc_emit_typedef_dfs(p, out, used, packed, emitted, visiting, id);
         }
     }
-    for t, id in p.types {
-        if !used[id] || !cc_concrete(p, id) || t.kind == TY_VOID { continue; }
-        if cc_self_relative_image(p, id) { out.format("static const uint8_t *g_self_skip_", id, "(const uint8_t*,const uint8_t*);\n"); }
-        cc_id(out, "static const uint8_t *g_image_skip_", id); cc_text(out, "(const uint8_t*);\n");
-        if cc_size_class(p, id) == 0 { out.format("#define g_physical_skip_", id, "(image) ((image)+", t.size, ")\n"); }
-        else if cc_packed_pool_ref(p, id) { out.format("#define g_physical_skip_", id, "(image) ((image)+gs_uleb_size(image))\n"); }
-        else { out.format("#define g_physical_skip_", id, " g_image_skip_", id, "\n"); }
-        let regions = cc_region_width(p, id);
-        if regions > 0 {
-            cc_id(out, "static void g_init_", id); cc_text(out, "(GRef p,int64_t slot);\n");
-            cc_id(out, "static void g_map_", id); cc_text(out, "(GRef source,GRef target,GPublication *links);\n");
-        }
+}
+
+let CC_H_LOAD: i64 = 0;
+let CC_H_STORE: i64 = 1;
+let CC_H_INIT: i64 = 2;
+let CC_H_MAP: i64 = 3;
+let CC_H_CLONE: i64 = 4;
+let CC_H_EQUAL: i64 = 5;
+let CC_H_PRINT: i64 = 6;
+let CC_H_NESTED: i64 = 7;
+let CC_H_PUBLISH: i64 = 8;
+let CC_H_PUB_CHAN: i64 = 9;
+let CC_H_PHYS_SKIP: i64 = 10;
+let CC_H_PHYS_LOAD: i64 = 11;
+let CC_H_SELF_SKIP: i64 = 12;
+let CC_H_IMG_CODEC: i64 = 13;
+let CC_H_IMG_CHECK: i64 = 14;
+
+inline fn cc_match_bytes(buf: const u8[:], at: i64, to: i64, pat: const u8[:]) -> bool {
+    if at + pat.len > to { return false; }
+    for i in 0..pat.len { if buf[at + i] != pat[i] { return false; } }
+    return true;
+}
+inline fn cc_parse_helper_id(buf: const u8[:], at: i64, to: i64, limit: i64) -> i64 {
+    if at >= to || buf[at] < '0' || buf[at] > '9' { return -1; }
+    var id = 0; var i = at;
+    while i < to && buf[i] >= '0' && buf[i] <= '9' {
+        if id < limit { id = id * 10 + (buf[i] - '0') as i64; }
+        i++;
+    }
+    if id >= limit || (i < to && cc_word_byte(buf[i])) { return -1; }
+    return id;
+}
+fn cc_mark_helper(p: Program&, used: const bool[:], need: u16[>..]&, id: i64, kind: i64, images: bool, physical: const bool[:]) -> bool {
+    if id < 0 || id >= used.len || !used[id] || !cc_concrete(p, id) || p.types[id].kind == TY_VOID { return false; }
+    if kind == CC_H_IMG_CODEC && !images { return false; }
+    if kind == CC_H_IMG_CHECK && (!images || !ci_verifiable(p, id)) { return false; }
+    if kind == CC_H_INIT && cc_region_width(p, id) == 0 { return false; }
+    if kind == CC_H_MAP && cc_region_width(p, id) == 0 && !cc_self_run(p, id) { return false; }
+    if kind == CC_H_PUB_CHAN && p.types[id].kind != TY_TUPLE { return false; }
+    if kind == CC_H_PHYS_LOAD && (!images || id >= physical.len || !physical[id]) { return false; }
+    if kind == CC_H_SELF_SKIP && !cc_self_relative_image(p, id) { return false; }
+    let bit = (1 << kind) as u16;
+    if (need[id] & bit) != 0 { return false; }
+    need[id] |= bit;
+    return true;
+}
+fn cc_queue_helper(p: Program&, used: const bool[:], need: u16[>..]&, work: i64[>..]&, id: i64, kind: i64, images: bool, physical: const bool[:]) {
+    if cc_mark_helper(p, used, need, id, kind, images, physical) {
+        work.push((id << 4) | kind);
+    }
+}
+inline fn cc_match_helper_at(buf: const u8[:], at: i64, to: i64, limit: i64, next_at: i64&) -> i64 {
+    if buf[at + 1] != '_' || (at > 0 && cc_word_byte(buf[at - 1])) { next_at = at + 1; return -1; }
+    let p2 = at + 2;
+    let c2 = buf[p2];
+    var kind: i64 = -1;
+    var plen: i64 = 0;
+    if c2 == 'l' {
+        if cc_match_bytes(buf, p2, to, "load_nn_") { kind = CC_H_LOAD; plen = 8; }
+        else if cc_match_bytes(buf, p2, to, "load_") { kind = CC_H_LOAD; plen = 5; }
+    } else if c2 == 's' {
+        if cc_match_bytes(buf, p2, to, "store_nn_") { kind = CC_H_STORE; plen = 9; }
+        else if cc_match_bytes(buf, p2, to, "store_value_") { kind = CC_H_STORE; plen = 12; }
+        else if cc_match_bytes(buf, p2, to, "store_") { kind = CC_H_STORE; plen = 6; }
+        else if cc_match_bytes(buf, p2, to, "self_skip_") { kind = CC_H_SELF_SKIP; plen = 10; }
+        else if cc_match_bytes(buf, p2, to, "self_end_") { kind = CC_H_SELF_SKIP; plen = 9; }
+    } else if c2 == 'i' {
+        if cc_match_bytes(buf, p2, to, "init_") { kind = CC_H_INIT; plen = 5; }
+        else if cc_match_bytes(buf, p2, to, "image_check_") { kind = CC_H_IMG_CHECK; plen = 12; }
+        else if cc_match_bytes(buf, p2, to, "image_size_") { kind = CC_H_IMG_CODEC; plen = 11; }
+        else if cc_match_bytes(buf, p2, to, "image_skip_") { kind = CC_H_IMG_CODEC; plen = 11; }
+        else if cc_match_bytes(buf, p2, to, "image_write_") { kind = CC_H_IMG_CODEC; plen = 12; }
+        else if cc_match_bytes(buf, p2, to, "image_unpack_") { kind = CC_H_IMG_CODEC; plen = 13; }
+        else if cc_match_bytes(buf, p2, to, "image_read_") { kind = CC_H_IMG_CODEC; plen = 11; }
+    } else if c2 == 'n' {
+        if cc_match_bytes(buf, p2, to, "native_load_") { kind = CC_H_LOAD; plen = 12; }
+        else if cc_match_bytes(buf, p2, to, "nested_value_") { kind = CC_H_NESTED; plen = 13; }
+        else if cc_match_bytes(buf, p2, to, "nested_") { kind = CC_H_NESTED; plen = 7; }
+    } else if c2 == 'p' {
+        if cc_match_bytes(buf, p2, to, "print_value_") { kind = CC_H_PRINT; plen = 12; }
+        else if cc_match_bytes(buf, p2, to, "print_") { kind = CC_H_PRINT; plen = 6; }
+        else if cc_match_bytes(buf, p2, to, "publish_channels_") { kind = CC_H_PUB_CHAN; plen = 17; }
+        else if cc_match_bytes(buf, p2, to, "publish_") { kind = CC_H_PUBLISH; plen = 8; }
+        else if cc_match_bytes(buf, p2, to, "physical_skip_") { kind = CC_H_PHYS_SKIP; plen = 14; }
+        else if cc_match_bytes(buf, p2, to, "physical_load_") { kind = CC_H_PHYS_LOAD; plen = 14; }
+        else if cc_match_bytes(buf, p2, to, "packed_load_") { kind = CC_H_LOAD; plen = 12; }
+    } else if c2 == 'm' {
+        if cc_match_bytes(buf, p2, to, "map_") { kind = CC_H_MAP; plen = 4; }
+    } else if c2 == 'c' {
+        if cc_match_bytes(buf, p2, to, "clone_value_") { kind = CC_H_CLONE; plen = 12; }
+        else if cc_match_bytes(buf, p2, to, "clone_") { kind = CC_H_CLONE; plen = 6; }
+    } else if c2 == 'e' {
+        if cc_match_bytes(buf, p2, to, "equal_value_") { kind = CC_H_EQUAL; plen = 12; }
+        else if cc_match_bytes(buf, p2, to, "equal_") { kind = CC_H_EQUAL; plen = 6; }
+    }
+    if kind >= 0 {
+        next_at = p2 + plen;
+        let id = cc_parse_helper_id(buf, next_at, to, limit);
+        if id >= 0 { return (id << 4) | kind; }
+        return -1;
+    }
+    next_at = at + 1;
+    return -1;
+}
+fn cc_scan_worker_helpers(buf: const u8[:], to: i64, limit: i64, w_need: u16[>..]&,
+                          out_helpers: i32[:], helper_at: i64&, set_g: const ByteSet&, set_c5: const ByteSet&) -> bool {
+    var at = 0;
+    while at + 6 < to {
+        let found = byte_set_pair(buf[at..to], set_g, 5, set_c5);
+        if found < 0 { return true; }
+        at += found;
+        if at + 6 >= to { return true; }
+        var next_at = at + 1;
+        let item = cc_match_helper_at(buf, at, to, limit, next_at);
+        at = next_at;
+        if item < 0 { continue; }
+        let id = item >> 4;
+        let bit = (1 << (item & 15)) as u16;
+        if (w_need[id] & bit) != 0 { continue; }
+        if helper_at >= out_helpers.len { return false; }
+        w_need[id] |= bit;
+        out_helpers[helper_at] = item as i32;
+        helper_at++;
+    }
+    return true;
+}
+fn cc_scan_helper_need(p: Program&, buf: const u8[:], from: i64, to: i64, used: const bool[:], need: u16[>..]&,
+                       images: bool, physical: const bool[:], set_g: const ByteSet&, set_c5: const ByteSet&) {
+    let limit = used.len;
+    var at = from;
+    while at + 6 < to {
+        let found = byte_set_pair(buf[at..to], set_g, 5, set_c5);
+        if found < 0 { return; }
+        at += found;
+        if at + 6 >= to { return; }
+        var next_at = at + 1;
+        let item = cc_match_helper_at(buf, at, to, limit, next_at);
+        at = next_at;
+        if item >= 0 { cc_mark_helper(p, used, need, item >> 4, item & 15, images, physical); }
+    }
+}
+fn cc_scan_helper_refs(p: Program&, buf: const u8[:], from: i64, to: i64, used: const bool[:], need: u16[>..]&, work: i64[>..]&,
+                       images: bool, physical: const bool[:], set_g: const ByteSet&, set_c5: const ByteSet&) {
+    let limit = used.len;
+    var at = from;
+    while at + 6 < to {
+        let found = byte_set_pair(buf[at..to], set_g, 5, set_c5);
+        if found < 0 { return; }
+        at += found;
+        if at + 6 >= to { return; }
+        var next_at = at + 1;
+        let item = cc_match_helper_at(buf, at, to, limit, next_at);
+        at = next_at;
+        if item >= 0 { cc_queue_helper(p, used, need, work, item >> 4, item & 15, images, physical); }
+    }
+}
+fn cc_emit_helper_item(p: Program&, decls: u8[>..]&, defs: u8[>..]&, id: i64, kind: i64) {
+    let t: const Type& = p.types[id];
+    if kind == CC_H_LOAD {
         if cc_helper_indirect(p, id) {
-            cc_text(out, "#define "); cc_id(out, "g_load_", id); cc_text(out, "(p) (*(const "); cc_type(out, id); cc_text(out, "*)g_address(p))\n");
-            cc_text(out, "#define "); cc_id(out, "g_load_nn_", id); cc_text(out, "(p) (*(const "); cc_type(out, id); cc_text(out, "*)g_ptr(p))\n");
-            cc_text(out, "#define "); cc_id(out, "g_store_", id); cc_text(out, "(p,v) "); cc_id(out, "g_store_value_", id); cc_text(out, "((p),&(v))\n");
-            cc_text(out, "#define "); cc_id(out, "g_store_nn_", id); cc_text(out, " "); cc_id(out, "g_store_", id); cc_text(out, "\n");
-            cc_text(out, "#define "); cc_id(out, "g_equal_", id); cc_text(out, "(a,b) "); cc_id(out, "g_equal_value_", id); cc_text(out, "(&(a),&(b))\n");
-            cc_text(out, "#define "); cc_id(out, "g_print_", id); cc_text(out, "(out,v) "); cc_id(out, "g_print_value_", id); cc_text(out, "((out),&(v))\n");
-            cc_text(out, "#define "); cc_id(out, "g_nested_", id); cc_text(out, "(out,v) "); cc_id(out, "g_nested_value_", id); cc_text(out, "((out),&(v))\n");
-            cc_text(out, "#define "); cc_id(out, "g_clone_", id); cc_text(out, "(v"); if regions > 0 { cc_text(out, ",slot"); }
-            cc_text(out, ") (*"); cc_id(out, "g_clone_value_", id); cc_text(out, "(&(v)"); if regions > 0 { cc_text(out, ",(slot)"); } cc_text(out, "))\n");
+            cc_text(decls, "#define "); cc_id(decls, "g_load_", id); cc_text(decls, "(p) (*(const "); cc_type(decls, id); cc_text(decls, "*)g_address(p))\n");
+            cc_text(decls, "#define "); cc_id(decls, "g_load_nn_", id); cc_text(decls, "(p) (*(const "); cc_type(decls, id); cc_text(decls, "*)g_ptr(p))\n");
         }
-        if !cc_needs_clone(p, id, 0) && regions == 0 {
-            cc_text(out, "#define "); cc_helper_name(p, out, "g_clone_", id); cc_text(out, "(v) (v)\n");
-        } else {
-            cc_text(out, "static "); if cc_helper_indirect(p, id) { cc_text(out, "const "); } cc_type(out, id);
-            if cc_helper_indirect(p, id) { cc_text(out, " *"); } else { cc_text(out, " "); } cc_helper_name(p, out, "g_clone_", id); cc_text(out, "("); cc_helper_value(p, out, id, "v");
-            if regions > 0 { cc_text(out, ",int64_t slot"); } cc_text(out, ");\n");
-        }
-        cc_text(out, "static int "); cc_helper_name(p, out, "g_equal_", id); cc_text(out, "("); cc_helper_value(p, out, id, "a"); cc_text(out, ","); cc_helper_value(p, out, id, "b"); cc_text(out, ");\n");
-        for prefix in ["g_print_", "g_nested_"] {
-            cc_text(out, "static void "); cc_helper_name(p, out, prefix, id); cc_text(out, "(GArray *out,"); cc_helper_value(p, out, id, "v"); cc_text(out, ");\n");
-        }
-        if cc_image_type(p, id) { out.format("static GS_INLINE g_t", id, " g_native_load_", id, "(GRef p){g_t", id, " value;memcpy(&value,g_address(p),sizeof value);return value;}\n"); }
-        else { out.format("#define g_native_load_", id, " g_load_", id, "\n"); }
+        if cc_image_type(p, id) { decls.format("static GS_INLINE g_t", id, " g_native_load_", id, "(GRef p){g_t", id, " value;memcpy(&value,g_address(p),sizeof value);return value;}\n"); }
+        else { decls.format("#define g_native_load_", id, " g_load_", id, "\n"); }
         if !cc_helper_indirect(p, id) {
             let small = cc_frame_size(p, id) <= 64;
             if cc_image_type(p, id) {
-                cc_text(out, "static "); cc_type(out, id); cc_id(out, " g_load_", id); cc_text(out, "(GRef p) {");
-                cc_text(out, "const uint8_t *start=g_address(p);return (GImage){(uint8_t*)start,(uint8_t*)"); cc_id(out, "g_image_skip_", id); cc_text(out, "(start),NULL};}\n");
-                out.format("#define g_load_nn_", id, " g_load_", id, "\n");
+                cc_text(decls, "static "); cc_type(decls, id); cc_id(decls, " g_load_", id); cc_text(decls, "(GRef p);\n");
+                decls.format("#define g_load_nn_", id, " g_load_", id, "\n");
+                cc_text(defs, "static "); cc_type(defs, id); cc_id(defs, " g_load_", id); cc_text(defs, "(GRef p) {");
+                cc_text(defs, "const uint8_t *start=g_address(p);return (GImage){(uint8_t*)start,(uint8_t*)"); cc_id(defs, "g_image_skip_", id); cc_text(defs, "(start),NULL};}\n");
             } else if t.kind == TY_INT && t.storage != 0 {
-                cc_text(out, "static GS_INLINE "); cc_type(out, id); cc_id(out, " g_load_", id); cc_text(out, "(GRef p) {return gs_zig_read(g_address(p));}\n");
-                out.format("#define g_load_nn_", id, " g_load_", id, "\n");
+                cc_text(decls, "static GS_INLINE "); cc_type(decls, id); cc_id(decls, " g_load_", id); cc_text(decls, "(GRef p) {return gs_zig_read(g_address(p));}\n");
+                decls.format("#define g_load_nn_", id, " g_load_", id, "\n");
             } else if cc_relative_cell(p, id) {
-                cc_text(out, "static "); cc_type(out, id); cc_id(out, " g_load_", id); cc_text(out, "(GRef p) {return g_relative_load(p,"); cc_number(out, t.length_storage); cc_text(out, ",");
-                if (t.flags & TF_OPTIONAL) != 0 { cc_text(out, "1"); } else { cc_text(out, "0"); }
-                cc_text(out, ","); cc_relative_origin(p, out, id); cc_text(out, ");}\n");
-                out.format("#define g_load_nn_", id, " g_load_", id, "\n");
+                cc_text(decls, "static "); cc_type(decls, id); cc_id(decls, " g_load_", id); cc_text(decls, "(GRef p) {return g_relative_load(p,"); cc_number(decls, t.length_storage); cc_text(decls, ",");
+                if (t.flags & TF_OPTIONAL) != 0 { cc_text(decls, "1"); } else { cc_text(decls, "0"); }
+                cc_text(decls, ","); cc_relative_origin(p, decls, id); cc_text(decls, ");}\n");
+                decls.format("#define g_load_nn_", id, " g_load_", id, "\n");
                 if t.length_storage == 0 {
-                    out.format("static GRef g_packed_load_", id, "(GRef p){const uint8_t *cell=g_address(p);return g_relative_var_load(p,cell+gs_uleb_size(cell),");
-                    if (t.flags & TF_OPTIONAL) != 0 { out.append("1,"); } else { out.append("0,"); }
-                    cc_relative_origin(p, out, id); out.append(",NULL);}\n");
+                    decls.format("static GRef g_packed_load_", id, "(GRef p){const uint8_t *cell=g_address(p);return g_relative_var_load(p,cell+gs_uleb_size(cell),");
+                    if (t.flags & TF_OPTIONAL) != 0 { decls.append("1,"); } else { decls.append("0,"); }
+                    cc_relative_origin(p, decls, id); decls.append(",NULL);}\n");
                 }
             } else {
-                if small { cc_text(out, "static GS_INLINE "); } else { cc_text(out, "static inline "); }
-                cc_type(out, id); cc_id(out, " g_load_", id); cc_text(out, "(GRef p) {"); cc_type(out, id); cc_text(out, " v; memcpy(&v,g_address(p),sizeof v); return v;}\n");
-                if small { cc_text(out, "static GS_INLINE "); } else { cc_text(out, "static inline "); }
-                cc_type(out, id); cc_id(out, " g_load_nn_", id); cc_text(out, "(GRef p) {"); cc_type(out, id); cc_text(out, " v; memcpy(&v,g_ptr(p),sizeof v); return v;}\n");
+                if small { cc_text(decls, "static GS_INLINE "); } else { cc_text(decls, "static inline "); }
+                cc_type(decls, id); cc_id(decls, " g_load_", id); cc_text(decls, "(GRef p) {"); cc_type(decls, id); cc_text(decls, " v; memcpy(&v,g_address(p),sizeof v); return v;}\n");
+                if small { cc_text(decls, "static GS_INLINE "); } else { cc_text(decls, "static inline "); }
+                cc_type(decls, id); cc_id(decls, " g_load_nn_", id); cc_text(decls, "(GRef p) {"); cc_type(decls, id); cc_text(decls, " v; memcpy(&v,g_ptr(p),sizeof v); return v;}\n");
             }
+        }
+    } else if kind == CC_H_STORE {
+        if cc_helper_indirect(p, id) {
+            cc_text(decls, "#define "); cc_id(decls, "g_store_", id); cc_text(decls, "(p,v) "); cc_id(decls, "g_store_value_", id); cc_text(decls, "((p),&(v))\n");
+            cc_text(decls, "#define "); cc_id(decls, "g_store_nn_", id); cc_text(decls, " "); cc_id(decls, "g_store_", id); cc_text(decls, "\n");
         }
         if cc_simple_store(p, id) {
             let small = cc_frame_size(p, id) <= 64;
-            if small { cc_text(out, "static GS_INLINE void "); } else { cc_text(out, "static inline void "); }
-            cc_id(out, "g_store_", id); cc_text(out, "(GRef p,"); cc_type(out, id); cc_text(out, " v){memcpy(g_address(p),&v,sizeof v);}\n");
-            if small { cc_text(out, "static GS_INLINE void "); } else { cc_text(out, "static inline void "); }
-            cc_id(out, "g_store_nn_", id); cc_text(out, "(GRef p,"); cc_type(out, id); cc_text(out, " v){memcpy(g_ptr(p),&v,sizeof v);}\n");
+            if small { cc_text(decls, "static GS_INLINE void "); } else { cc_text(decls, "static inline void "); }
+            cc_id(decls, "g_store_", id); cc_text(decls, "(GRef p,"); cc_type(decls, id); cc_text(decls, " v){memcpy(g_address(p),&v,sizeof v);}\n");
+            if small { cc_text(decls, "static GS_INLINE void "); } else { cc_text(decls, "static inline void "); }
+            cc_id(decls, "g_store_nn_", id); cc_text(decls, "(GRef p,"); cc_type(decls, id); cc_text(decls, " v){memcpy(g_ptr(p),&v,sizeof v);}\n");
         } else {
-            cc_text(out, "static void "); cc_helper_name(p, out, "g_store_", id); cc_text(out, "(GRef p,"); cc_helper_value(p, out, id, "v"); cc_text(out, ");\n");
-            if !cc_helper_indirect(p, id) { out.format("#define g_store_nn_", id, " g_store_", id, "\n"); }
+            cc_text(decls, "static void "); cc_helper_name(p, decls, "g_store_", id); cc_text(decls, "(GRef p,"); cc_helper_value(p, decls, id, "v"); cc_text(decls, ");\n");
+            if !cc_helper_indirect(p, id) { decls.format("#define g_store_nn_", id, " g_store_", id, "\n"); }
+            cc_emit_store(p, defs, id);
         }
-        cc_id(out, "static void g_publish_", id); cc_text(out, "(void *p,const void *source){");
-        if cc_self_run(p, id) { out.format("g_run_land((GRunRoot*)p,(const GRunRoot*)source,g_self_skip_", t.element, ");}\n"); }
-        else if cc_image_type(p, id) { cc_text(out, "GImage value;memcpy(&value,source,sizeof value);g_image_copy_into(g_ref(p),value); }\n"); }
-        else if cc_relative_cell(p, id) || t.kind == TY_INT && t.storage != 0 { cc_text(out, "memmove(p,source,sizeof(g_t"); cc_number(out, id); cc_text(out, "));}\n"); }
-        else { cc_id(out, "g_store_", id); cc_text(out, "(g_ref(p),"); cc_id(out, "g_load_", id); cc_text(out, "(g_ref(source)));}\n"); }
-    }
-    var physical: bool[>..] = []; physical.resize(p.types.len, false);
-    for t, id in p.types {
-        if !used[id] || !cc_bounded_relative_image(p, id) { continue; }
-        var field = p.nodes[t.declaration].first;
-        while field >= 0 { let n: const Node& = p.nodes[field]; if (n.flags & F_PAD) == 0 { physical[n.type_id] = true; } field = n.next; }
-    }
-    for t, id in p.types {
-        if !used[id] || !cc_self_relative_image(p, id) { continue; }
-        out.format("static const uint8_t *g_self_skip_", id, "(const uint8_t *start,const uint8_t *end){const uint8_t *cell=start;\n");
+    } else if kind == CC_H_INIT {
+        cc_id(decls, "static void g_init_", id); cc_text(decls, "(GRef p,int64_t slot);\n");
+        cc_emit_init(p, defs, id);
+    } else if kind == CC_H_MAP {
+        cc_id(decls, "static void g_map_", id); cc_text(decls, "(GRef source,GRef target,GPublication *links);\n");
+        cc_emit_map(p, defs, id);
+    } else if kind == CC_H_CLONE {
+        let regions = cc_region_width(p, id);
+        if cc_helper_indirect(p, id) {
+            cc_text(decls, "#define "); cc_id(decls, "g_clone_", id); cc_text(decls, "(v"); if regions > 0 { cc_text(decls, ",slot"); }
+            cc_text(decls, ") (*"); cc_id(decls, "g_clone_value_", id); cc_text(decls, "(&(v)"); if regions > 0 { cc_text(decls, ",(slot)"); } cc_text(decls, "))\n");
+        }
+        if !cc_needs_clone(p, id, 0) && regions == 0 {
+            cc_text(decls, "#define "); cc_helper_name(p, decls, "g_clone_", id); cc_text(decls, "(v) (v)\n");
+        } else {
+            cc_text(decls, "static "); if cc_helper_indirect(p, id) { cc_text(decls, "const "); } cc_type(decls, id);
+            if cc_helper_indirect(p, id) { cc_text(decls, " *"); } else { cc_text(decls, " "); } cc_helper_name(p, decls, "g_clone_", id); cc_text(decls, "("); cc_helper_value(p, decls, id, "v");
+            if regions > 0 { cc_text(decls, ",int64_t slot"); } cc_text(decls, ");\n");
+            cc_emit_clone(p, defs, id);
+        }
+    } else if kind == CC_H_EQUAL {
+        if cc_helper_indirect(p, id) {
+            cc_text(decls, "#define "); cc_id(decls, "g_equal_", id); cc_text(decls, "(a,b) "); cc_id(decls, "g_equal_value_", id); cc_text(decls, "(&(a),&(b))\n");
+        }
+        cc_text(decls, "static int "); cc_helper_name(p, decls, "g_equal_", id); cc_text(decls, "("); cc_helper_value(p, decls, id, "a"); cc_text(decls, ","); cc_helper_value(p, decls, id, "b"); cc_text(decls, ");\n");
+        cc_emit_equal(p, defs, id);
+    } else if kind == CC_H_PRINT {
+        if cc_helper_indirect(p, id) {
+            cc_text(decls, "#define "); cc_id(decls, "g_print_", id); cc_text(decls, "(out,v) "); cc_id(decls, "g_print_value_", id); cc_text(decls, "((out),&(v))\n");
+        }
+        cc_text(decls, "static void "); cc_helper_name(p, decls, "g_print_", id); cc_text(decls, "(GArray *out,"); cc_helper_value(p, decls, id, "v"); cc_text(decls, ");\n");
+        cc_emit_print(p, defs, id);
+    } else if kind == CC_H_NESTED {
+        if cc_helper_indirect(p, id) {
+            cc_text(decls, "#define "); cc_id(decls, "g_nested_", id); cc_text(decls, "(out,v) "); cc_id(decls, "g_nested_value_", id); cc_text(decls, "((out),&(v))\n");
+        }
+        cc_text(decls, "static void "); cc_helper_name(p, decls, "g_nested_", id); cc_text(decls, "(GArray *out,"); cc_helper_value(p, decls, id, "v"); cc_text(decls, ");\n");
+        cc_emit_nested(p, defs, id);
+    } else if kind == CC_H_PUBLISH {
+        cc_id(decls, "static void g_publish_", id); cc_text(decls, "(void *p,const void *source);\n");
+        cc_id(defs, "static void g_publish_", id); cc_text(defs, "(void *p,const void *source){");
+        if cc_self_run(p, id) { defs.format("g_run_land((GRunRoot*)p,(const GRunRoot*)source,g_self_skip_", t.element, ");}\n"); }
+        else if cc_image_type(p, id) { cc_text(defs, "GImage value;memcpy(&value,source,sizeof value);g_image_copy_into(g_ref(p),value); }\n"); }
+        else if cc_relative_cell(p, id) || t.kind == TY_INT && t.storage != 0 { cc_text(defs, "memmove(p,source,sizeof(g_t"); cc_number(defs, id); cc_text(defs, "));}\n"); }
+        else { cc_id(defs, "g_store_", id); cc_text(defs, "(g_ref(p),"); cc_id(defs, "g_load_", id); cc_text(defs, "(g_ref(source)));}\n"); }
+    } else if kind == CC_H_PUB_CHAN {
+        cc_id(decls, "static void g_publish_channels_", id); cc_text(decls, "(void *p,const void *source);\n");
+        cc_id(defs, "static void g_publish_channels_", id); cc_text(defs, "(void *p,const void *source){GRef *a=p;const GRef *b=source;\n");
+        var field = t.first; var ordinal = 0;
+        while field >= 0 {
+            cc_text(defs, "if(a["); cc_number(defs, ordinal); cc_text(defs, "]!=b["); cc_number(defs, ordinal); cc_text(defs, "])");
+            cc_id(defs, "g_publish_", p.nodes[field].type_id); cc_text(defs, "(g_address(a["); cc_number(defs, ordinal); cc_text(defs, "]),g_address(b["); cc_number(defs, ordinal); cc_text(defs, "]));\n");
+            field = p.nodes[field].next; ordinal++;
+        }
+        cc_text(defs, "}\n");
+    } else if kind == CC_H_PHYS_SKIP {
+        if cc_size_class(p, id) == 0 { decls.format("#define g_physical_skip_", id, "(image) ((image)+", t.size, ")\n"); }
+        else if cc_packed_pool_ref(p, id) { decls.format("#define g_physical_skip_", id, "(image) ((image)+gs_uleb_size(image))\n"); }
+        else { decls.format("#define g_physical_skip_", id, " g_image_skip_", id, "\n"); }
+    } else if kind == CC_H_PHYS_LOAD {
+        decls.format("static g_t", id, " g_physical_load_", id, "(const uint8_t *cell,const uint8_t *end);\n");
+        if t.kind == TY_ARRAY && t.array_kind == A_VAR && t.element == TYPE_U8 {
+            defs.format("static g_t", id, " g_physical_load_", id, "(const uint8_t *cell,const uint8_t *end){int64_t count;const uint8_t *data=g_image_count_check(cell,end,", t.length_storage, ",&count);if(!data || (uint64_t)count>(uintptr_t)end-(uintptr_t)data)g_panic(\"invalid bounded byte image\");return (GImage){(uint8_t*)cell,(uint8_t*)data+count,NULL};}\n");
+        } else {
+            defs.format("static g_t", id, " g_physical_load_", id, "(const uint8_t *cell,const uint8_t *end){(void)g_relative_cell_skip(cell,end,", cc_physical_cell_width(p, id), ");\n");
+            if cc_relative_cell(p, id) {
+                if t.length_storage == 0 { defs.append("return g_relative_var_load(g_ref(cell),end,"); }
+                else { defs.format("return g_relative_load(g_ref(cell),", t.length_storage, ","); }
+                if (t.flags & TF_OPTIONAL) != 0 { defs.append("1,"); } else { defs.append("0,"); }
+                cc_relative_origin(p, defs, id);
+                if t.length_storage == 0 { defs.append(",NULL);}"); } else { defs.append(");}"); }
+            } else { defs.format("return g_load_", id, "(g_ref(cell));}"); }
+            defs.push(10);
+        }
+    } else if kind == CC_H_SELF_SKIP {
+        decls.format("static const uint8_t *g_self_skip_", id, "(const uint8_t*,const uint8_t*);\n",
+            "static const uint8_t *g_self_end_", id, "(const uint8_t*,const uint8_t*);\n");
+        defs.format("static const uint8_t *g_self_skip_", id, "(const uint8_t *start,const uint8_t *end){const uint8_t *cell=start;\n");
         var field = p.nodes[t.declaration].first;
         while field >= 0 {
             let n: const Node& = p.nodes[field]; field = n.next;
-            if (n.flags & F_PAD) != 0 { let padding = node_layout_aux(p, field, n.aux); if padding > 0 { out.format("cell=g_relative_cell_skip(cell,end,", padding, ");\n"); } }
+            if (n.flags & F_PAD) != 0 { let padding = node_layout_aux(p, field, n.aux); if padding > 0 { defs.format("cell=g_relative_cell_skip(cell,end,", padding, ");\n"); } }
             else {
                 let ft: const Type& = p.types[n.type_id];
-                if ft.kind == TY_ARRAY { out.format("int64_t count;const uint8_t *data=g_image_count_check(cell,end,", ft.length_storage, ",&count);if(!data || (uint64_t)count>(uintptr_t)end-(uintptr_t)data)g_panic(\"invalid bounded self image text\");cell=data+count;\n"); }
+                if ft.kind == TY_ARRAY { defs.format("int64_t count;const uint8_t *data=g_image_count_check(cell,end,", ft.length_storage, ",&count);if(!data || (uint64_t)count>(uintptr_t)end-(uintptr_t)data)g_panic(\"invalid bounded self image text\");cell=data+count;\n"); }
                 else {
-                    out.format("(void)g_relative_cell_skip(cell,end,", cc_physical_cell_width(p, n.type_id), ");\n");
-                    if ft.kind == TY_REF { out.format("if(g_relative_load(g_ref(cell),", ft.length_storage, ",0,0)!=g_ref(start))g_panic(\"pure-self image target mismatch\");\n"); }
-                    out.format("cell=g_relative_cell_skip(cell,end,", cc_physical_cell_width(p, n.type_id), ");\n");
+                    defs.format("(void)g_relative_cell_skip(cell,end,", cc_physical_cell_width(p, n.type_id), ");\n");
+                    if ft.kind == TY_REF { defs.format("if(g_relative_load(g_ref(cell),", ft.length_storage, ",0,0)!=g_ref(start))g_panic(\"pure-self image target mismatch\");\n"); }
+                    defs.format("cell=g_relative_cell_skip(cell,end,", cc_physical_cell_width(p, n.type_id), ");\n");
                 }
             }
         }
-        out.format("return cell;}\nstatic const uint8_t *g_self_end_", id, "(const uint8_t *start,const uint8_t *end){const uint8_t *next=g_self_skip_", id, "(start,end);if(next!=end)g_panic(\"pure-self image trailing bytes\");return next;}\n");
+        defs.format("return cell;}\nstatic const uint8_t *g_self_end_", id, "(const uint8_t *start,const uint8_t *end){const uint8_t *next=g_self_skip_", id, "(start,end);if(next!=end)g_panic(\"pure-self image trailing bytes\");return next;}\n");
+    } else if kind == CC_H_IMG_CODEC {
+        ci_emit_type_decls(decls, id);
+        ci_emit_type(p, defs, id);
+    } else if kind == CC_H_IMG_CHECK {
+        ci_verify_type_decl(p, decls, id);
+        ci_verify_type(p, defs, id);
     }
-    for t, id in p.types {
-        if !physical[id] { continue; }
-        if t.kind == TY_ARRAY && t.array_kind == A_VAR && t.element == TYPE_U8 {
-            out.format("static g_t", id, " g_physical_load_", id, "(const uint8_t *cell,const uint8_t *end){int64_t count;const uint8_t *data=g_image_count_check(cell,end,", t.length_storage, ",&count);if(!data || (uint64_t)count>(uintptr_t)end-(uintptr_t)data)g_panic(\"invalid bounded byte image\");return (GImage){(uint8_t*)cell,(uint8_t*)data+count,NULL};}\n"); continue;
+}
+fn cc_emit_demanded_helpers(p: Program&, out: u8[>..]&, used: const bool[:], mid_out: const u8[:], tail_out: const u8[:],
+                            global_images: const u8[:], dispatched: bool, buckets: const CcEmitBucket[:],
+                            serial_or_retry: const u8[:], images: bool) {
+    var physical: bool[>..] = [];
+    if images {
+        physical.resize(p.types.len, false);
+        for t, id in p.types {
+            if !used[id] || !cc_bounded_relative_image(p, id) { continue; }
+            var field = p.nodes[t.declaration].first;
+            while field >= 0 { let n: const Node& = p.nodes[field]; if (n.flags & F_PAD) == 0 { physical[n.type_id] = true; } field = n.next; }
         }
-        out.format("static g_t", id, " g_physical_load_", id, "(const uint8_t *cell,const uint8_t *end){(void)g_relative_cell_skip(cell,end,", cc_physical_cell_width(p, id), ");\n");
-        if cc_relative_cell(p, id) {
-            if t.length_storage == 0 { out.append("return g_relative_var_load(g_ref(cell),end,"); }
-            else { out.format("return g_relative_load(g_ref(cell),", t.length_storage, ","); }
-            if (t.flags & TF_OPTIONAL) != 0 { out.append("1,"); } else { out.append("0,"); }
-            cc_relative_origin(p, out, id);
-            if t.length_storage == 0 { out.append(",NULL);}"); } else { out.append(");}"); }
-        } else { out.format("return g_load_", id, "(g_ref(cell));}"); }
-        out.push(10);
     }
+    var need: u16[>..] = []; need.resize(p.types.len, 0);
+    let set_g = byte_set("g"); let set_c5 = byte_set("_tdrfgnalski");
+    cc_scan_helper_need(p, mid_out, 0, mid_out.len, used, need, images, physical, set_g, set_c5);
+    if global_images.len > 0 {
+        cc_scan_helper_need(p, global_images, 0, global_images.len, used, need, images, physical, set_g, set_c5);
+    }
+    if dispatched {
+        for bucket in buckets {
+            for hi in 0..bucket.helper_count {
+                let item = bucket.helpers[hi] as i64;
+                cc_mark_helper(p, used, need, item >> 4, item & 15, images, physical);
+            }
+            if bucket.helpers_overflow {
+                cc_scan_helper_need(p, bucket.bytes, 0, bucket.byte_total, used, need, images, physical, set_g, set_c5);
+            }
+        }
+        if serial_or_retry.len > 0 {
+            cc_scan_helper_need(p, serial_or_retry, 0, serial_or_retry.len, used, need, images, physical, set_g, set_c5);
+        }
+    } else {
+        cc_scan_helper_need(p, serial_or_retry, 0, serial_or_retry.len, used, need, images, physical, set_g, set_c5);
+    }
+    cc_scan_helper_need(p, tail_out, 0, tail_out.len, used, need, images, physical, set_g, set_c5);
+    var work: i64[>..] = [];
+    for id in 0..p.types.len {
+        let mask = need[id];
+        if mask == 0 { continue; }
+        for kind in 0..15 {
+            if (mask & ((1 << kind) as u16)) != 0 { work.push((id << 4) | kind); }
+        }
+    }
+    var decls: u8[>..] = []; var defs: u8[>..] = [];
+    var cursor = 0;
+    while cursor < work.len {
+        let item = work[cursor]; cursor++;
+        let id = item >> 4; let kind = item & 15;
+        let decl_start = decls.len; let def_start = defs.len;
+        cc_emit_helper_item(p, decls, defs, id, kind);
+        if decls.len > decl_start { cc_scan_helper_refs(p, decls, decl_start, decls.len, used, need, work, images, physical, set_g, set_c5); }
+        if defs.len > def_start { cc_scan_helper_refs(p, defs, def_start, defs.len, used, need, work, images, physical, set_g, set_c5); }
+    }
+    out.append(decls);
+    out.append(defs);
 }
 fn cc_emit_init(p: Program&, out: u8[>..]&, id: i64) {
     let width = cc_region_width(p, id); if width == 0 { return; }
@@ -4967,20 +5214,18 @@ struct CcEmitSetup {
 struct CcEmitResult { bytes: i64 = 0, edges: i64 = 0, names: i64 = 0, peak: i64 = 0, self_images: bool = false }
 root struct CcEmitCtx {
     program: Program&, setup: const CcEmitSetup&? = null,
-    image_types: const i32[>..]&? = null, image_declarations: bool = false,
 }
-struct CcEmitBucket { first: i64, results: CcEmitResult[:], bytes: u8[:], edges: RegionCall[:], names: i32[:] }
+struct CcEmitBucket {
+    first: i64, results: CcEmitResult[:], bytes: u8[:], edges: RegionCall[:], names: i32[:],
+    helpers: i32[:], helper_count: i64 = 0, byte_total: i64 = 0, helpers_overflow: bool = false,
+}
+struct CcRetrySlice { start: i64, len: i64 }
 
 fn gp_cgen_dispatch(jobs: i64, ctx: const CcEmitCtx&, out: CcEmitBucket[:]) -> bool {
     gp_cgen_range(ctx, out, 0, out.len);
     return true;
 }
 fn gp_cgen_range(ctx: const CcEmitCtx&, out: CcEmitBucket[:], begin: i64, end: i64) {
-    let image_types = ctx.image_types;
-    if image_types != null {
-        cc_emit_image_range(ctx.program, image_types, ctx.image_declarations, out, begin, end);
-        return;
-    }
     let program: Program = ctx.program;
     let setup = ctx.setup;
     if setup == null { return; }
@@ -4989,10 +5234,11 @@ fn gp_cgen_range(ctx: const CcEmitCtx&, out: CcEmitBucket[:], begin: i64, end: i
     let exports = setup.exports; let ranges = setup.ranges;
     let parallel_pool = setup.parallel_pool; let natural_members = setup.natural_members; let has_self_runs = setup.has_self_runs;
     var bytes: u8[>..] = []; var edges: RegionCall[>..] = [];
-    let g = byte_set("g"); let n = byte_set("n");
+    var w_need: u16[>..] = []; w_need.resize(program.types.len, 0);
+    let g = byte_set("g"); let n = byte_set("n"); let set_c5 = byte_set("_tdrfgnalski");
     for b in begin..end {
         let bucket: CcEmitBucket& = out[b];
-        var byte_at = 0; var edge_at = 0; var name_at = 0;
+        var byte_at = 0; var edge_at = 0; var name_at = 0; var helper_at = 0;
         for i in 0..bucket.results.len {
             bytes.clear(); edges.clear();
             var self_images = false;
@@ -5011,81 +5257,19 @@ fn gp_cgen_range(ctx: const CcEmitCtx&, out: CcEmitBucket[:], begin: i64, end: i
             if name_end == bucket.names.len && cc_next_unit_name(bytes, at, bytes.len, program.nodes.len, g, n) >= 0 {
                 bucket.results[i] = CcEmitResult {}; continue;
             }
+            if !bucket.helpers_overflow {
+                if !cc_scan_worker_helpers(bytes, bytes.len, program.types.len, w_need, bucket.helpers, helper_at, g, set_c5) {
+                    bucket.helpers_overflow = true;
+                }
+            }
             bucket.bytes[byte_at..byte_at + bytes.len].move_from(bytes[..]);
             bucket.edges[edge_at..edge_at + edges.len].move_from(edges[..]);
             bucket.results[i] = CcEmitResult { bytes: bytes.len, edges: edges.len, names: name_end - name_at, peak: peak, self_images: self_images };
             byte_at += bytes.len; edge_at += edges.len; name_at = name_end;
         }
+        bucket.helper_count = helper_at;
+        bucket.byte_total = byte_at;
     }
-}
-fn cc_emit_image_part(p: Program&, out: u8[>..]&, id: i64, declarations: bool) {
-    if declarations {
-        if ci_verifiable(p, id) { out.format("static const uint8_t *g_image_check_", id, "(const uint8_t*,const uint8_t*,const GImageCheck*);\n"); }
-        out.format("static int64_t g_image_size_", id, "(GRef);\n",
-            "static const uint8_t *g_image_skip_", id, "(const uint8_t*);\n",
-            "static uint8_t *g_image_write_", id, "(uint8_t*,GRef);\n",
-            "static const uint8_t *g_image_unpack_", id, "(GRef,const uint8_t*);\n",
-            "static const uint8_t *g_image_read_", id, "(GRef,const uint8_t*,int64_t);\n");
-    } else {
-        ci_emit_type(p, out, id);
-        ci_verify_type(p, out, id);
-    }
-}
-fn cc_emit_image_range(p: Program&, types: const i32[>..]&, declarations: bool, out: CcEmitBucket[:], begin: i64, end: i64) {
-    var bytes: u8[>..] = [];
-    for b in begin..end {
-        let bucket: CcEmitBucket& = out[b];
-        var at = 0;
-        for i in 0..bucket.results.len {
-            bytes.clear();
-            cc_emit_image_part(p, bytes, types[bucket.first + i], declarations);
-            if bytes.len > bucket.bytes.len - at {
-                bucket.results[i] = CcEmitResult {};
-            } else {
-                bucket.bytes[at..at + bytes.len].move_from(bytes[..]);
-                bucket.results[i] = CcEmitResult { bytes: bytes.len };
-                at += bytes.len;
-            }
-        }
-    }
-}
-fn cc_emit_image_batches(p: Program&, out: u8[>..]&, types: const i32[>..]&, declarations: bool) {
-    let count = min(p.jobs * 4, types.len);
-    let per_type = if declarations { 512 } else { 4096 };
-    let capacity = 4096 + (types.len + count - 1) / count * per_type;
-    var records: CcEmitResult[>..] = []; gp_grow_cc_results(records, types.len);
-    var bytes: u8[>..] = []; gp_grow_u8(bytes, count * capacity);
-    var edges: RegionCall[0] = []; var names: i32[0] = [];
-    var buckets: CcEmitBucket[>..] = [];
-    for b in 0..count {
-        let first = b * types.len / count; let end = (b + 1) * types.len / count;
-        buckets.push(CcEmitBucket { first: first, results: records[first..end], bytes: bytes[b * capacity..(b + 1) * capacity],
-            edges: edges[..], names: names[..] });
-    }
-    let ctx = CcEmitCtx { program: p, image_types: types, image_declarations: declarations };
-    let dispatched = gp_cgen_dispatch(p.jobs, ctx, buckets);
-    if !dispatched {
-        for id in types { cc_emit_image_part(p, out, id, declarations); }
-        return;
-    }
-    for bucket in buckets {
-        var at = 0;
-        for result, i in bucket.results {
-            if result.bytes == 0 { cc_emit_image_part(p, out, types[bucket.first + i], declarations); }
-            else { out.append(bucket.bytes[at..at + result.bytes]); at += result.bytes; }
-        }
-    }
-}
-fn cc_emit_parallel_images(p: Program&, out: u8[>..]&, used: const bool[:]) {
-    var types: i32[>..] = [];
-    for id in 0..used.len { if used[id] && cc_concrete(p, id) { types.push(id as i32); } }
-    if types.len < 32 { cc_image_emit(p, out, used); return; }
-    // Emit the shared prelude once. The declaration and definition passes
-    // keep their separate type order, as in cc_image_emit.
-    var prelude: bool[>..] = []; prelude.resize(used.len, false);
-    cc_image_emit(p, out, prelude);
-    cc_emit_image_batches(p, out, types, true);
-    cc_emit_image_batches(p, out, types, false);
 }
 fn gp_grow_cc_results(arr: CcEmitResult[>..]&, new_len: i64) {
     while arr.len < new_len { arr.push(CcEmitResult {}); }
@@ -5145,30 +5329,29 @@ fn cc_warm_emit_types(p: Program&, used: const bool[:]) {
         life_holds(p, id); life_relative_storage(p, id);
     }
 }
-fn cc_merge_buckets(p: Program&, setup: CcEmitSetup, buckets: const CcEmitBucket[:], out: u8[>..]&, plans: RegionFunction[>..]&, calls: RegionCall[>..]&, self_images: bool&,
-                    guards: CcGuard[>..]&, names: i32[>..]&) {
+fn cc_collect_buckets(p: Program&, setup: CcEmitSetup, buckets: const CcEmitBucket[:], retry_out: u8[>..]&, retries: CcRetrySlice[>..]&,
+                      plans: RegionFunction[>..]&, calls: RegionCall[>..]&, self_images: bool&, names: i32[>..]&) {
     let functions = setup.functions; let heads = setup.heads; let next_symbol = setup.next_symbol;
     let layout: CcEmitLayout = setup.layout;
     let exports = setup.exports; let ranges = setup.ranges; let parallel_pool = setup.parallel_pool;
     let natural_members = setup.natural_members; let has_self_runs = setup.has_self_runs;
-    // All published slices are disjoint in the workers. Replay the output
-    // and the region graph in function order, retrying only failed functions.
+    // Collect worker metadata in function order and emit only failed functions
+    // into retry_out; bucket bytes are copied directly into the final C buffer once.
     var sink = CcDiagnosticSink { messages: p.messages, diagnostics: p.diagnostics };
     for bucket in buckets {
-        var byte_at = 0; var edge_at = 0; var name_at = 0;
+        var edge_at = 0; var name_at = 0;
         for result, i in bucket.results {
             let index = bucket.first + i;
             if result.bytes == 0 {
-                guards.push(CcGuard { start: out.len });
+                let start = retry_out.len;
                 let node = functions[index]; var range = -1;
                 if parallel_pool { range = ranges[node]; }
-                let peak = cc_emit_function(p, out, node, index, calls, self_images, natural_members, has_self_runs,
+                let peak = cc_emit_function(p, retry_out, node, index, calls, self_images, natural_members, has_self_runs,
                     heads, next_symbol, layout, exports, parallel_pool, range, sink);
+                retries.push(CcRetrySlice { start: start, len: retry_out.len - start });
                 plans[index].own = peak;
                 continue;
             }
-            guards.push(CcGuard { start: out.len, name_count: result.names });
-            out.append(bucket.bytes[byte_at..byte_at + result.bytes]); byte_at += result.bytes;
             if result.edges > 0 { calls.append(bucket.edges[edge_at..edge_at + result.edges]); edge_at += result.edges; }
             if result.names > 0 { names.append(bucket.names[name_at..name_at + result.names]); name_at += result.names; }
             plans[index].own = result.peak;
@@ -5284,51 +5467,29 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     }
     if need_threads { cc_text(out, cc_runtime_workers); }
     if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); cc_text(out, cc_runtime_compiler_watch); }
-    cc_text(out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n"); cc_pool_origins(p, out); cc_emit_types(p, out, used, packed_structs);
+    cc_text(out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n"); cc_pool_origins(p, out); cc_emit_typedefs(p, out, used, packed_structs);
     cc_text(out, "/* GOOSE_C_HEADERS */\n");
-    for id in 0..p.types.len {
-        if !used[id] { continue; }
-        if p.types[id].kind != TY_VOID && cc_concrete(p, id) { cc_emit_init(p, out, id); cc_emit_map(p, out, id); cc_emit_store(p, out, id); }
-        cc_emit_clone(p, out, id); cc_emit_equal(p, out, id); cc_emit_print(p, out, id); cc_emit_nested(p, out, id);
-    }
-    let parallel_images = images && p.jobs > 1 && p.types.len >= 32768;
-    if images {
-        if parallel_images {
-            cc_warm_emit_types(p, used);
-            cc_emit_parallel_images(p, out, used);
-        } else { cc_image_emit(p, out, used); }
-        if threads { var static_types: bool[>..] = []; cc_thread_static_types(p, static_types); cc_global_image_emit(p, out, static_types); }
-    }
-    for type_id in 0..p.types.len {
-        if !used[type_id] || p.types[type_id].kind != TY_TUPLE { continue; }
-        cc_id(out, "static void g_publish_channels_", type_id); cc_text(out, "(void *p,const void *source){GRef *a=p;const GRef *b=source;\n");
-        var field = p.types[type_id].first; var ordinal = 0;
-        while field >= 0 {
-            cc_text(out, "if(a["); cc_number(out, ordinal); cc_text(out, "]!=b["); cc_number(out, ordinal); cc_text(out, "])");
-            cc_id(out, "g_publish_", p.nodes[field].type_id); cc_text(out, "(g_address(a["); cc_number(out, ordinal); cc_text(out, "]),g_address(b["); cc_number(out, ordinal); cc_text(out, "]));\n");
-            field = p.nodes[field].next; ordinal++;
-        }
-        cc_text(out, "}\n");
-    }
+    if images { cc_image_prelude(p, out); }
+    var mid_out: u8[>..] = [];
     var links: CcLink[>..] = [];
     for node in emittable {
-        links.push(CcLink { offset: out.len }); cc_text(out, "#if G_LOCAL(   ,   ,   )\n"); cc_id(out, "#define G_L", node); cc_text(out, " static\n#else\n");
-        cc_id(out, "#define G_L", node); cc_text(out, " G_FN\n#endif\n"); cc_emit_signature(p, out, node, needs_env); cc_text(out, ";\n");
+        links.push(CcLink { offset: mid_out.len }); cc_text(mid_out, "#if G_LOCAL(   ,   ,   )\n"); cc_id(mid_out, "#define G_L", node); cc_text(mid_out, " static\n#else\n");
+        cc_id(mid_out, "#define G_L", node); cc_text(mid_out, " G_FN\n#endif\n"); cc_emit_signature(p, mid_out, node, needs_env); cc_text(mid_out, ";\n");
     }
-    let shared = out.len;
+    let mid_shared = mid_out.len;
     if threads {
-        cc_thread_emit_globals(p, out); cc_thread_emit_queues(p, out); cc_thread_emit_workers(p, out);
+        cc_thread_emit_globals(p, mid_out); cc_thread_emit_queues(p, mid_out); cc_thread_emit_workers(p, mid_out);
     } else {
     for symbol in 0..p.symbols.len {
         let s: const Symbol& = p.symbols[symbol];
         if (s.flags & S_GLOBAL) == 0 || s.component_owner >= 0 { continue; }
         if s.type_id < 0 || !cc_concrete(p, s.type_id) { cc_fail(p, s.node, "c: global lacks a concrete type"); continue; }
-        cc_text(out, "G_SHARED "); cc_storage_type(p, out, s.type_id); cc_text(out, " "); cc_id(out, "g_s", symbol); cc_text(out, ";\n");
+        cc_text(mid_out, "G_SHARED "); cc_storage_type(p, mid_out, s.type_id); cc_text(mid_out, " "); cc_id(mid_out, "g_s", symbol); cc_text(mid_out, ";\n");
     }
     }
-    cc_component_aliases(p, out);
-    cc_pool_origins(p, out, true);
-    if images { cc_index_lengths(p, out, true); }
+    cc_component_aliases(p, mid_out);
+    cc_pool_origins(p, mid_out, true);
+    if images { cc_index_lengths(p, mid_out, true); }
     var binding_heads: i32[>..] = []; binding_heads.resize(p.nodes.len + 1, -1);
     var binding_next: i32[>..] = []; binding_next.resize(p.symbols.len, -1);
     var symbol_index = p.symbols.len;
@@ -5350,16 +5511,15 @@ fn generate_c(p: Program&, out: u8[>..]&) {
             for seen in emitted_thunks { if seen == target { dup = true; break; } }
             if !dup {
                 emitted_thunks.push(target);
-                cc_text(out, "static void g_cpool_thunk_"); cc_number(out, target);
-                cc_text(out, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
-                cc_number(out, target); cc_text(out, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
+                cc_text(mid_out, "static void g_cpool_thunk_"); cc_number(mid_out, target);
+                cc_text(mid_out, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
+                cc_number(mid_out, target); cc_text(mid_out, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
             }
         }
     }
-    let functions = out.len;
     var guards: CcGuard[>..] = []; var names: i32[>..] = [];
     let parallel_emit = p.jobs > 1 && emittable.len >= 32;
-    if parallel_emit && !parallel_images { cc_warm_emit_types(p, used); }
+    if parallel_emit { cc_warm_emit_types(p, used); }
     // Source locations repeat the same C literal for each checked operation.
     var path_text: u8[>..] = []; var path_offsets: CcPathOffset[>..] = [CcPathOffset { offset: 0 }];
     for source in p.sources {
@@ -5371,6 +5531,10 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     let setup = CcEmitSetup { functions: emittable, heads: binding_heads, next_symbol: binding_next,
         layout: layout, exports: exports, ranges: parallel_ranges,
         parallel_pool: parallel_pool, natural_members: natural_members, has_self_runs: has_self_runs };
+    var records: CcEmitResult[>..] = []; var bytes: u8[>..] = [];
+    var edges: RegionCall[>..] = []; var refs: i32[>..] = []; var helper_buf: i32[>..] = [];
+    var buckets: CcEmitBucket[>..] = [];
+    var serial_or_retry: u8[>..] = []; var retries: CcRetrySlice[>..] = [];
     var dispatched = false;
     if parallel_emit {
         let count = min(p.jobs * 4, emittable.len);
@@ -5378,30 +5542,33 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         let byte_cap = 65536 + p.nodes.len * 96 / count;
         let edge_cap = 256 + p.nodes.len / (8 * count);
         let name_cap = edge_cap * 2;
-        var records: CcEmitResult[>..] = []; gp_grow_cc_results(records, emittable.len);
-        var bytes: u8[>..] = []; gp_grow_u8(bytes, byte_cap * count);
-        var edges: RegionCall[>..] = []; gp_grow_cc_edges(edges, edge_cap * count);
-        var refs: i32[>..] = []; gp_grow_cc_names(refs, name_cap * count);
-        var buckets: CcEmitBucket[>..] = [];
+        let helper_cap = 2048 + p.types.len / count;
+        gp_grow_cc_results(records, emittable.len);
+        gp_grow_u8(bytes, byte_cap * count);
+        gp_grow_cc_edges(edges, edge_cap * count);
+        gp_grow_cc_names(refs, name_cap * count);
+        gp_grow_cc_names(helper_buf, helper_cap * count);
         var first = 0;
         while first < emittable.len {
             let end = min(first + per_bucket, emittable.len);
             let b = buckets.len;
             buckets.push(CcEmitBucket { first: first, results: records[first..end], bytes: bytes[b * byte_cap..(b + 1) * byte_cap],
-                edges: edges[b * edge_cap..(b + 1) * edge_cap], names: refs[b * name_cap..(b + 1) * name_cap] });
+                edges: edges[b * edge_cap..(b + 1) * edge_cap], names: refs[b * name_cap..(b + 1) * name_cap],
+                helpers: helper_buf[b * helper_cap..(b + 1) * helper_cap] });
             first = end;
         }
         let ctx = CcEmitCtx { program: p, setup: setup };
         dispatched = gp_cgen_dispatch(p.jobs, ctx, buckets);
-        if dispatched { cc_merge_buckets(p, setup, buckets, out, plans, calls, self_images, guards, names); }
     }
-    if !dispatched {
+    if dispatched {
+        cc_collect_buckets(p, setup, buckets, serial_or_retry, retries, plans, calls, self_images, names);
+    } else {
         var sink = CcDiagnosticSink { messages: p.messages, diagnostics: p.diagnostics };
         for index in 0..emittable.len {
-            guards.push(CcGuard { start: out.len });
+            guards.push(CcGuard { start: serial_or_retry.len });
             let node = emittable[index]; var range = -1;
             if parallel_pool { range = parallel_ranges[node]; }
-            let peak = cc_emit_function(p, out, node, index, calls, self_images, natural_members, has_self_runs,
+            let peak = cc_emit_function(p, serial_or_retry, node, index, calls, self_images, natural_members, has_self_runs,
                 binding_heads, binding_next, layout, exports, parallel_pool, range, sink);
             plans[index].own = peak;
         }
@@ -5447,55 +5614,96 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     var graph = RegionGraph { functions: plans, calls: calls, stack: stack, members: members };
     let bound = region_bound(p, graph, global_count); var snapshots = 0;
     if threads { for n, node in p.nodes { if cc_thread_function(p, node) { let count = cc_thread_regions(p, node); if count > snapshots { snapshots = count; } } } }
-    guards.push(CcGuard { start: out.len }); cc_text(out, "#if G_IN_UNIT(   )\n");
-    cc_text(out, "G_FN void g_initialize(void){if(g_initialized)return;g_initialized=1;g_global_regions="); cc_number(out, global_count);
-    if threads { cc_text(out, ";g_worker_regions="); cc_number(out, bound); }
-    cc_text(out, ";g_runtime_start(g_argc,g_argv,"); cc_number(out, bound); cc_text(out, ",");
+    var tail_out: u8[>..] = [];
+    cc_text(tail_out, "#if G_IN_UNIT(   )\n");
+    cc_text(tail_out, "G_FN void g_initialize(void){if(g_initialized)return;g_initialized=1;g_global_regions="); cc_number(tail_out, global_count);
+    if threads { cc_text(tail_out, ";g_worker_regions="); cc_number(tail_out, bound); }
+    cc_text(tail_out, ";g_runtime_start(g_argc,g_argv,"); cc_number(tail_out, bound); cc_text(tail_out, ",");
     var worker_bound = 0; if threads { worker_bound = bound + snapshots; }
     if parallel_pool && bound > worker_bound { worker_bound = bound; }
-    cc_number(out, worker_bound);
-    cc_text(out, ");int64_t g_base=g_global_regions;\n");
-    if parallel_pool { cc_text(out, "g_cpool_init("); cc_number(out, worker_bound); cc_text(out, ");\n"); }
-    if threads { cc_text(out, "gs_gl=&g_main_globals;\n"); cc_thread_emit_queues(p, out, true); }
-    cc_text(out, "GWatermark g_watermarks["); cc_number(out, f.region_peak + 1); cc_text(out, "];GActivation g_activation;\n");
-    cc_text(out, "g_activation_enter(&g_activation,g_base,"); cc_number(out, f.region_peak); cc_text(out, ",g_watermarks);\n");
-    cc_sites(p, out, f.sites, layout); cc_text(out, initialization); cc_text(out, "g_activation_leave(&g_activation);}\n");
-    for id in indirect { cc_undef(out, "g_v", id); }
+    cc_number(tail_out, worker_bound);
+    cc_text(tail_out, ");int64_t g_base=g_global_regions;\n");
+    if parallel_pool { cc_text(tail_out, "g_cpool_init("); cc_number(tail_out, worker_bound); cc_text(tail_out, ");\n"); }
+    if threads { cc_text(tail_out, "gs_gl=&g_main_globals;\n"); cc_thread_emit_queues(p, tail_out, true); }
+    cc_text(tail_out, "GWatermark g_watermarks["); cc_number(tail_out, f.region_peak + 1); cc_text(tail_out, "];GActivation g_activation;\n");
+    cc_text(tail_out, "g_activation_enter(&g_activation,g_base,"); cc_number(tail_out, f.region_peak); cc_text(tail_out, ",g_watermarks);\n");
+    cc_sites(p, tail_out, f.sites, layout); cc_text(tail_out, initialization); cc_text(tail_out, "g_activation_leave(&g_activation);}\n");
+    for id in indirect { cc_undef(tail_out, "g_v", id); }
     for s, symbol in p.symbols {
-        if s.owner < 0 && (s.flags & (S_GLOBAL | S_PARAMETER | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 && cc_storage_binding(p, symbol) && cc_indirect(p, s.type_id) { cc_undef(out, "g_s", symbol); }
+        if s.owner < 0 && (s.flags & (S_GLOBAL | S_PARAMETER | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 && cc_storage_binding(p, symbol) && cc_indirect(p, s.type_id) { cc_undef(tail_out, "g_s", symbol); }
     }
     if p.library || p.c_host {
-        if p.shared { cc_text(out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
-        cc_text(out, "void goose_init(int argc,char **argv){if(g_initialized)return;g_argc=argc;g_argv=argv;g_initialize();");
+        if p.shared { cc_text(tail_out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
+        cc_text(tail_out, "void goose_init(int argc,char **argv){if(g_initialized)return;g_argc=argc;g_argv=argv;g_initialize();");
         if p.entry >= 0 && cc_emittable(p, p.entry) {
-            cc_id(out, "g_fn", p.entry);
-            if needs_env[p.entry] { cc_text(out, "(NULL,g_global_regions);"); }
-            else { cc_text(out, "(g_global_regions);"); }
+            cc_id(tail_out, "g_fn", p.entry);
+            if needs_env[p.entry] { cc_text(tail_out, "(NULL,g_global_regions);"); }
+            else { cc_text(tail_out, "(g_global_regions);"); }
         }
-        cc_text(out, "}\n");
-        if p.shared { cc_text(out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
-        cc_text(out, "void goose_exit(void){if(!g_initialized)return;");
-        if parallel_pool { cc_text(out, "g_cpool_shutdown();"); }
-        cc_text(out, "g_runtime_stop();g_initialized=0;}\n");
+        cc_text(tail_out, "}\n");
+        if p.shared { cc_text(tail_out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
+        cc_text(tail_out, "void goose_exit(void){if(!g_initialized)return;");
+        if parallel_pool { cc_text(tail_out, "g_cpool_shutdown();"); }
+        cc_text(tail_out, "g_runtime_stop();g_initialized=0;}\n");
     } else {
         if p.entry < 0 || !cc_emittable(p, p.entry) { diagnose_at(p, 0, 0, 0, "c: program has no checked concrete entry function"); }
         else {
-            cc_text(out, "int main(int argc,char **argv){g_raise_main_stack();g_argc=argc;g_argv=argv;g_initialize();");
+            cc_text(tail_out, "int main(int argc,char **argv){g_raise_main_stack();g_argc=argc;g_argv=argv;g_initialize();");
             let result = cc_function_result(p, p.entry);
-            if cc_kind(p, result) == TY_INT { cc_text(out, "return (int)"); }
-            cc_id(out, "g_fn", p.entry);
-            if needs_env[p.entry] { cc_text(out, "(NULL,g_global_regions);"); }
-            else { cc_text(out, "(g_global_regions);"); }
-            if cc_kind(p, result) != TY_INT { cc_text(out, "return 0;"); } cc_text(out, "}\n");
+            if cc_kind(p, result) == TY_INT { cc_text(tail_out, "return (int)"); }
+            cc_id(tail_out, "g_fn", p.entry);
+            if needs_env[p.entry] { cc_text(tail_out, "(NULL,g_global_regions);"); }
+            else { cc_text(tail_out, "(g_global_regions);"); }
+            if cc_kind(p, result) != TY_INT { cc_text(tail_out, "return 0;"); } cc_text(tail_out, "}\n");
         }
     }
-    cc_text(out, "#endif\n"); cc_number_units(out, guards, links, shared, functions, indices, names); cc_text(out, "#endif\n");
+    cc_text(tail_out, "#endif\n");
     if self_images {
         for node in emittable {
             if (p.nodes[node].flags & F_NONLOCAL) != 0 { cc_fail(p, node, "c: self-image construction with nonlocal exits requires partial-destination handling"); }
         }
     }
-    if p.diagnostics.len > 0 { out.resize(begin); }
+    if p.diagnostics.len > 0 { out.resize(begin); return; }
+    var global_images_out: u8[>..] = [];
+    if images && threads {
+        var static_types: bool[>..] = []; cc_thread_static_types(p, static_types);
+        cc_global_image_emit(p, global_images_out, static_types);
+    }
+    cc_emit_demanded_helpers(p, out, used, mid_out, tail_out, global_images_out, dispatched, buckets, serial_or_retry, images);
+    if global_images_out.len > 0 { out.append(global_images_out); }
+    let mid_base = out.len;
+    for k in 0..links.len { links[k].offset += mid_base; }
+    let shared = mid_base + mid_shared;
+    out.append(mid_out);
+    let functions = out.len;
+    if dispatched {
+        var retry_cursor = 0;
+        for bucket in buckets {
+            var run_start = 0; var run_end = 0;
+            for result in bucket.results {
+                if result.bytes == 0 {
+                    if run_end > run_start {
+                        out.append(bucket.bytes[run_start..run_end]);
+                        run_start = run_end;
+                    }
+                    let r: const CcRetrySlice& = retries[retry_cursor]; retry_cursor++;
+                    guards.push(CcGuard { start: out.len });
+                    out.append(serial_or_retry[r.start..r.start + r.len]);
+                } else {
+                    guards.push(CcGuard { start: out.len + (run_end - run_start), name_count: result.names });
+                    run_end += result.bytes;
+                }
+            }
+            if run_end > run_start { out.append(bucket.bytes[run_start..run_end]); }
+        }
+    } else {
+        for k in 0..guards.len { guards[k].start += functions; }
+        out.append(serial_or_retry);
+    }
+    guards.push(CcGuard { start: out.len });
+    out.append(tail_out);
+    cc_number_units(out, guards, links, shared, functions, indices, names);
+    cc_text(out, "#endif\n");
 }
 let cc_runtime_extra = """
 static GS_NORETURN GS_NOINLINE __attribute__((cold)) void g_debug_fail(const char *file,int line,const char *format,...) {

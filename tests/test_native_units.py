@@ -115,6 +115,118 @@ class NativeUnits(unittest.TestCase):
         self.assertEqual(result, expected)
         self.assertEqual(len(list((self.work / "cache").glob("*.o"))), 1)
 
+    def test_dead_preamble_helpers_are_pruned(self):
+        src = self.work / "pruned.goose"
+        src.write_text("""
+struct Big { a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64, h: i64, i: i64 }
+struct Small { x: i64, y: i64 }
+enum Kind { A { v: i64 }, B { s: Small } }
+
+fn sum_big(v: const Big&) -> i64 {
+    return v.a + v.b + v.c + v.d + v.e + v.f + v.g + v.h + v.i;
+}
+
+fn main() {
+    let b = Big { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9 };
+    let k: Kind = Kind.B { s: Small { x: 10, y: 20 } };
+    let extra = match k { A a => a.v, B b => b.s.x + b.s.y };
+    // Adversarial literals naming nonexistent/unused helpers must not break C compilation.
+    let marker = "g_image_size_0 g_self_skip_1 g_publish_channels_2 g_physical_load_3 g_load_999999";
+    print(sum_big(b) + extra + marker.len);
+}
+""")
+        c1 = self.work / "pruned-j1.c"
+        c4 = self.work / "pruned-j4.c"
+        stdlib = STDLIB if STDLIB is not None else ROOT / "stdlib"
+        for out_c, jobs in ((c1, "1"), (c4, "4")):
+            cmd = [str(GOOSE), str(src), "--stdlib", str(stdlib), "--target", "native", "-O2", "--jobs", jobs, "-o", str(out_c)]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            self.assertEqual(res.returncode, 0, res.stderr)
+        text = c1.read_text()
+        self.assertEqual(text, c4.read_text(), "emitted C must be bit-identical across --jobs")
+        for forbidden in ("g_image_size_", "g_image_skip_", "g_image_write_", "g_image_unpack_",
+                          "g_image_read_", "g_equal_", "g_nested_", "g_publish_", "g_publish_channels_"):
+            self.assertNotIn(forbidden, text, f"unused helper {forbidden} leaked into C preamble")
+        _, whole = self.build(src, "pruned-whole", "--jobs", "1")
+        _, split = self.build(src, "pruned-split", "--jobs", "3")
+        self.assertEqual(whole, (0, "156\n"))
+        self.assertEqual(split, whole)
+
+    def test_demanded_preamble_helpers_transitive_and_threads(self):
+        src = self.work / "demanded.goose"
+        src.write_text("""
+struct Leaf { n: i64, tag: u8[>..] }
+struct Big { a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64, h: i64, i: i64, leaf: Leaf }
+enum Boxed { Empty, Full { leaf: Leaf } }
+struct Pack { x: i32, y: i32 }
+
+fn make_pair(n: i64) -> u8[>..], i64[>..] {
+    var s: u8[>..] = []; s.append("ok");
+    var a: i64[>..] = []; a.push(n); a.push(n + 1);
+    return s, a;
+}
+
+fn main() {
+    var l1 = Leaf { n: 7, tag: [] }; l1.tag.append("hi");
+    var l2 = Leaf { n: 7, tag: [] }; l2.tag.append("hi");
+    let b1 = Big { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, leaf: copy(l1) };
+    let b2 = Big { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, leaf: copy(l2) };
+    let eq_big = b1 == b2;
+    var bx = Boxed.Full { leaf: copy(l1) };
+    let s, arr = make_pair(4);
+    let packs: Pack[2] = [Pack { x: 3, y: 5 }, Pack { x: 8, y: 13 }];
+    let raw = packs.to_bytes();
+    let decoded, ok = from_bytes<Pack[>..]>(raw);
+    print(eq_big, "|", b1.leaf, "|", bx, "|", s, "|", arr, "|", ok, "|", decoded.len, "|", decoded[1].y);
+}
+""")
+        _, whole = self.build(src, "demanded-whole", "--jobs", "1")
+        _, split = self.build(src, "demanded-split", "--jobs", "3")
+        self.assertEqual(whole, (0, 'true|Leaf { 7, "hi" }|Full { Leaf { 7, "hi" } }|ok|[4, 5]|true|2|13\n'))
+        self.assertEqual(split, whole)
+
+    def test_dead_preamble_parallel_emit_determinism(self):
+        # >= 32 reachable functions engages parallel_emit (gp_cgen_dispatch +
+        # worker-side helper scanning + zero-copy bucket assembly).
+        src = self.work / "parallel_pruned.goose"
+        fns = []
+        calls = []
+        for i in range(40):
+            fns.append(
+                f"fn work_{i}(s: const Small&, n: i64) -> i64 {{\n"
+                f"    let k: Kind = if (n + {i}) % 2 == 0 {{ Kind.A {{ v: s.x + {i} }} }} else {{ Kind.B {{ s: Small {{ x: s.x, y: s.y + {i} }} }} }};\n"
+                f"    return match k {{ A a => a.v, B b => b.s.x + b.s.y }};\n"
+                f"}}\n"
+            )
+            calls.append(f"    total += work_{i}(s, total);")
+        src.write_text(
+            "struct Small { x: i64, y: i64 }\n"
+            "struct UnusedBig { a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64, h: i64, i: i64 }\n"
+            "enum Kind { A { v: i64 }, B { s: Small } }\n\n"
+            + "\n".join(fns)
+            + "\nfn main() {\n"
+            + "    let s = Small { x: 2, y: 5 };\n"
+            + "    var total = 0;\n"
+            + "\n".join(calls)
+            + "\n    print(total);\n"
+            + "}\n"
+        )
+        c1 = self.work / "par-j1.c"
+        c4 = self.work / "par-j4.c"
+        stdlib = STDLIB if STDLIB is not None else ROOT / "stdlib"
+        for out_c, jobs in ((c1, "1"), (c4, "4")):
+            cmd = [str(GOOSE), str(src), "--stdlib", str(stdlib), "--target", "c", "-O0", "--jobs", jobs, "-o", str(out_c)]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            self.assertEqual(res.returncode, 0, res.stderr)
+        text = c1.read_text()
+        self.assertEqual(text, c4.read_text(), "parallel_emit C output must be bit-identical across --jobs 1 and --jobs 4")
+        for forbidden in ("g_image_size_", "g_equal_", "g_nested_", "g_publish_", "g_publish_channels_"):
+            self.assertNotIn(forbidden, text, f"unused helper {forbidden} leaked under parallel_emit")
+        _, whole = self.build(src, "par-whole", "--jobs", "1")
+        _, split = self.build(src, "par-split", "--jobs", "4")
+        self.assertEqual(whole[0], 0)
+        self.assertEqual(split, whole)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

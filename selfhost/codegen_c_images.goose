@@ -253,7 +253,7 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
         "const uint8_t *end=g_image_skip_", id, "(image);int64_t bytes=end-image;\n",
         "const uint8_t *copy=g_image_copy(image,bytes,region_base);g_image_unpack_", id, "(dest,copy);return end;}\n");
 }
-fn cc_image_emit(p: Program&, out: u8[>..]&, used: const bool[:]) {
+fn cc_image_prelude(p: Program&, out: u8[>..]&) {
     cc_index_lengths(p, out);
     out.append("""
 typedef struct {
@@ -273,14 +273,24 @@ static int g_image_link(const GImageCheck *run,const uint8_t *cell,int64_t offse
     return g_read_length(run->base+target,tag_width)==(uint64_t)tag;
 }
 """);
+    out.push(10);
+}
+fn ci_emit_type_decls(out: u8[>..]&, id: i64) {
+    out.format("static int64_t g_image_size_", id, "(GRef);\n",
+        "static const uint8_t *g_image_skip_", id, "(const uint8_t*);\n",
+        "static uint8_t *g_image_write_", id, "(uint8_t*,GRef);\n",
+        "static const uint8_t *g_image_unpack_", id, "(GRef,const uint8_t*);\n",
+        "static const uint8_t *g_image_read_", id, "(GRef,const uint8_t*,int64_t);\n");
+}
+fn ci_verify_type_decl(p: Program&, out: u8[>..]&, id: i64) {
+    if ci_verifiable(p, id) { out.format("static const uint8_t *g_image_check_", id, "(const uint8_t*,const uint8_t*,const GImageCheck*);\n"); }
+}
+fn cc_image_emit(p: Program&, out: u8[>..]&, used: const bool[:]) {
+    cc_image_prelude(p, out);
     for t, id in p.types {
         if !used[id] || !cc_concrete(p, id) { continue; }
-        if ci_verifiable(p, id) { out.format("static const uint8_t *g_image_check_", id, "(const uint8_t*,const uint8_t*,const GImageCheck*);\n"); }
-        out.format("static int64_t g_image_size_", id, "(GRef);\n",
-            "static const uint8_t *g_image_skip_", id, "(const uint8_t*);\n",
-            "static uint8_t *g_image_write_", id, "(uint8_t*,GRef);\n",
-            "static const uint8_t *g_image_unpack_", id, "(GRef,const uint8_t*);\n",
-            "static const uint8_t *g_image_read_", id, "(GRef,const uint8_t*,int64_t);\n");
+        ci_verify_type_decl(p, out, id);
+        ci_emit_type_decls(out, id);
     }
     for t, id in p.types { if used[id] && cc_concrete(p, id) { ci_emit_type(p, out, id); ci_verify_type(p, out, id); } }
 }
