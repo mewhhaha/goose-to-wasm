@@ -2,9 +2,9 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Goose-written compiler through C-only bootstrap",
-  "c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57",
-  "compressed_sha256": "185a8ff5e03f3f1053c251294eeec4e5252032720861dd3ddafac67df4a43c35",
-  "source_bundle_sha256": "f4b9081637eb9f75f9cf091d0e4db65ddd6ef9a87c750c259372cf5085610367",
+  "c_sha256": "54d7da5a079ded37157b443bcacada4fd2c740068a75ce4c0fb963bd887425ea",
+  "compressed_sha256": "43211f49855ac9d9ff2fef365c240e950ab47c4aa4bd41b61898b3c755021e09",
+  "source_bundle_sha256": "afd5cfa9d47e74977a48ffc3329a6371b65fe053ac89c6cc20502bc5b1753bfe",
   "source_sha256": {
     "cache.goose": "5da1f50f9ac7b5e2777d91a0565039e5b07a302754c095d379620c52c629725a",
     "checker.goose": "becfb5fe2836d788482be45335800aa6a7b711c38d115bc3afc08aff4edbd8a7",
@@ -13,11 +13,11 @@
     "checker_rendering.goose": "9302c1bafcb47c431961158800754d823a5f5e8547983f484d1c2126dde0120a",
     "checker_validation.goose": "4964351dc08e0c4813f096377dd1ce41a0e2c0ae887d32ff5141a3fb2594de12",
     "codegen.goose": "2e90e6699c76d92cfdd447d56a02e2b62edd902500a48ec35ba2f30741937add",
-    "codegen_c.goose": "8d52988ffa2297d03b8f13d549216444bac56bafc09dd163afbd3a01ea91325b",
-    "codegen_c_images.goose": "dac4842710a22858b5559bbbd582399b71554422d84a46cd93db205fc314ee3e",
+    "codegen_c.goose": "b7b6a3770967fdc0b931e0b88ba0b5146fd23c89fd48f000a0e99a3774bf33d2",
+    "codegen_c_images.goose": "b9f860d48a898d2835ecd5f698877de03a59cc19de8b40e761c09d80aeb0423d",
     "codegen_c_storage.goose": "586996021f95c0193262d8bb148b24decf6612e6e4f71d3c5e078896c3334e28",
     "codegen_c_threads.goose": "a408738f2d84fe480f5cb2c22bdda6aea54d845e1696054ed10a6d123cacb01e",
-    "driver.goose": "6153c8b0919363ea9bab5eb96e32b1843ee25a6b0a38b5810c8d39faaff02cc8",
+    "driver.goose": "3bf180867871a3c220d1c2ed11b615002290d1a282b9455681aacc2a32cbc6fd",
     "expansion_bind.goose": "e90b85468f1b32362c93b0b19e877194eb4b1c63e11363975c2c3b6894757fea",
     "guide.goose": "23f05c753b1d4d3e8b29d14eb19f8a3a378f46c543857ddfd50e4a79b8d57e82",
     "lexer.goose": "408979dd88d0afeb689c347b8d13d992556705ac90535b3dccef49224d6f4eef",
@@ -73,10 +73,10 @@
   "goose_optimization": 2,
   "proof": {
     "fixed_point": true,
-    "parent_seed_c_sha256": "8e756dc0faddfd6904be2017497a3cbe6ef52bb839b5813a6bb6674374a0367a",
-    "stage1_c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57",
-    "stage2_c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57",
-    "stage3_c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57"
+    "parent_seed_c_sha256": "b7db5c787792680f0f30c8f33bb74a2458b9275ba75e48fd6724c3319a2b3f57",
+    "stage1_c_sha256": "9196cbda3de23de8f367d808e99e1c6fa4aa8f7138a19962a07f97d8fe00314d",
+    "stage2_c_sha256": "54d7da5a079ded37157b443bcacada4fd2c740068a75ce4c0fb963bd887425ea",
+    "stage3_c_sha256": "54d7da5a079ded37157b443bcacada4fd2c740068a75ce4c0fb963bd887425ea"
   },
   "note": "Final two C generations match. This seed is generated without a C++ compiler."
 }
