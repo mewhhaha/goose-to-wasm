@@ -1,0 +1,52 @@
+{
+  "baseline": "/home/mewhhaha/src/goose-to-wasm/build/baselines/v2026.4-13/goosew",
+  "baseline_sha256": "a41f7a25e2811d2e30dc96198e40fe4ab223bdbb231def52c10c6565951109cd",
+  "candidate": "/tmp/goosew-891f726",
+  "candidate_sha256": "c4b297454c77f957d8ea0ee343cb76bc69f99971504b087dc11c04be8924a5a5",
+  "rounds": 5,
+  "taskset": "0-7",
+  "workloads": {
+    "selfhost_aot_x64_o0": {
+      "bit_exact": true,
+      "baseline_median_ms": 853.76,
+      "candidate_median_ms": 443.09,
+      "baseline_cache_hits": 0,
+      "candidate_cache_hits": 5,
+      "baseline_runs_ms": [
+        841.05,
+        853.76,
+        836.41,
+        1083.37,
+        928.52
+      ],
+      "candidate_runs_ms": [
+        396.72,
+        375.54,
+        443.09,
+        446.06,
+        450.07
+      ]
+    },
+    "examples_sorting_aot_x64_o2": {
+      "bit_exact": true,
+      "baseline_median_ms": 30.2,
+      "candidate_median_ms": 19.42,
+      "baseline_cache_hits": 0,
+      "candidate_cache_hits": 5,
+      "baseline_runs_ms": [
+        27.18,
+        28.43,
+        30.2,
+        31.53,
+        31.96
+      ],
+      "candidate_runs_ms": [
+        17.75,
+        16.01,
+        19.42,
+        21.24,
+        21.05
+      ]
+    }
+  }
+}

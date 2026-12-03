@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "891f726",
+  "base_binary_sha256": "c4b297454c77f957d8ea0ee343cb76bc69f99971504b087dc11c04be8924a5a5",
+  "disposition": "all 5 cold lifetime prototypes rejected and reverted; main kept at 891f726",
+  "sigprof_squid_o0_4runs": {
+    "total_samples": 6698,
+    "checker_lifetimes_samples": 4442,
+    "checker_lifetimes_pct": 66.3,
+    "top_lifetime_functions_pct_of_total": [
+      [
+        "life_class_call",
+        5.66
+      ],
+      [
+        "life_intern_list",
+        3.81
+      ],
+      [
+        "life_call",
+        2.84
+      ],
+      [
+        "life_map_set",
+        2.81
+      ],
+      [
+        "life_eval",
+        2.63
+      ],
+      [
+        "life_replay",
+        2.57
+      ],
+      [
+        "life_eval_void",
+        2.24
+      ],
+      [
+        "life_effect_merge",
+        2.15
+      ],
+      [
+        "life_single",
+        1.93
+      ],
+      [
+        "life_typed_set",
+        1.93
+      ],
+      [
+        "life_join_slow",
+        1.82
+      ],
+      [
+        "life_assume_slot",
+        1.69
+      ],
+      [
+        "life_effect",
+        1.46
+      ],
+      [
+        "gp_life_range",
+        1.36
+      ],
+      [
+        "life_class_any_set",
+        1.36
+      ],
+      [
+        "life_shrink_array",
+        1.19
+      ],
+      [
+        "life_eval_aggregate",
+        1.12
+      ],
+      [
+        "life_overlay_folded",
+        1.07
+      ]
+    ]
+  },
+  "phase_breakdown_squid_o0": {
+    "prep_ms": 39,
+    "discovery_passes_ms": [
+      322,
+      242,
+      155,
+      65,
+      9
+    ],
+    "discovery_re_evals": [
+      86,
+      5826,
+      2506,
+      924,
+      90
+    ],
+    "validation_ms": 313,
+    "total_frames": 12103,
+    "total_sets": 513148,
+    "total_alts": 1307763
+  },
+  "phase_breakdown_selfhost_o0": {
+    "prep_ms": 18,
+    "discovery_passes_ms": [
+      61,
+      35,
+      15,
+      4,
+      0
+    ],
+    "validation_ms": 131,
+    "total_frames": 3534,
+    "total_sets": 81972,
+    "total_alts": 120198
+  },
+  "experiments": {
+    "D-A_bounded_D1_D4": {
+      "description": "Lazy O(K) block future tracking, side-table LifeCallSigValSh, inline concrete-set flags&1 replay skip + lazy live_contents_memo, lazy 4x map_entries allocation",
+      "paired_vs_891f726_3r": {
+        "squid_o0": {
+          "base_life_ms": 1012.64,
+          "cand_life_ms": 1057.87,
+          "base_wall_ms": 1396.38,
+          "cand_wall_ms": 1436.47,
+          "exact": true
+        },
+        "squid_o2": {
+          "base_life_ms": 1026.13,
+          "cand_life_ms": 1157.03,
+          "base_wall_ms": 1490.87,
+          "cand_wall_ms": 1639.94,
+          "exact": true
+        },
+        "selfhost_wasm64_o0": {
+          "base_life_ms": 253.31,
+          "cand_life_ms": 259.29,
+          "base_wall_ms": 457.52,
+          "cand_wall_ms": 443.07,
+          "exact": true
+        },
+        "selfhost_c_o0": {
+          "base_life_ms": 255.05,
+          "cand_life_ms": 264.65,
+          "base_wall_ms": 490.87,
+          "cand_wall_ms": 483.55,
+          "exact": true
+        }
+      },
+      "jobs1_user_cpu_delta_pct": {
+        "squid_o0": 3.6,
+        "selfhost_o0": -2.0
+      },
+      "reason_rejected": "Regressed life_ms by +2.4% to +12.8% across all 4 cold workloads vs 891f726 (+3.6% user CPU on squid_o0)."
+    },
+    "D-B_local_settle_plus_ext_stamp": {
+      "description": "Immediate bottom-up local settle (up to 2 in-place re-evals inside life_class_call for non-recursive dirty frames) plus caller-observable dep_change_stamp",
+      "paired_vs_891f726_3r": {
+        "squid_o0": {
+          "base_life_ms": 1038.53,
+          "cand_life_ms": 1228.65,
+          "base_wall_ms": 1407.42,
+          "cand_wall_ms": 1641.05,
+          "exact": true
+        },
+        "squid_o2": {
+          "base_life_ms": 1016.93,
+          "cand_life_ms": 1037.59,
+          "base_wall_ms": 1454.35,
+          "cand_wall_ms": 1491.16,
+          "exact": true
+        },
+        "selfhost_wasm64_o0": {
+          "base_life_ms": 233.17,
+          "cand_life_ms": 226.74,
+          "base_wall_ms": 406.05,
+          "cand_wall_ms": 414.52,
+          "exact": true
+        },
+        "selfhost_c_o0": {
+          "base_life_ms": 222.26,
+          "cand_life_ms": 227.76,
+          "base_wall_ms": 432.49,
+          "cand_wall_ms": 442.01,
+          "exact": true
+        }
+      },
+      "jobs1_user_cpu_delta_pct": {
+        "squid_o0": 3.6,
+        "selfhost_o0": 4.5
+      },
+      "reason_rejected": "Eagerly re-evaluates callees during Pass 1 before later callers weaken their assumptions via life_class_check, wasting evaluations (+3.6% squid_o0 / +4.5% selfhost_o0 user CPU)."
+    },
+    "D-C_ext_dep_change_stamp_only": {
+      "description": "Caller-observable dep_change_stamp alone without eager local_settle",
+      "deterministic_counts_squid": {
+        "base_ce_re": 9432,
+        "cand_ce_re": 9740,
+        "base_intern": 545358,
+        "cand_intern": 549199,
+        "base_effect_merge": 847663,
+        "cand_effect_merge": 861213
+      },
+      "reason_rejected": "Increased squid-lang discovery re-evaluations by +308 (9,432 -> 9,740) and intern/effect-merge counts; no change on selfhost."
+    },
+    "D-D_pack1_k4_replay_fast_paths": {
+      "description": "Direct life_replay fast paths for field==-2 own-stores (346k), concrete/globals_root stores (304k), and 1-alt typed class-root stores (259k), plus allowing field==-2 in disc/val_stores_shallow",
+      "deterministic_counts_squid": {
+        "base_effect_merge": 847663,
+        "cand_effect_merge": 746058,
+        "base_map_builds": 392063,
+        "cand_map_builds": 368744,
+        "base_effects": 214672,
+        "cand_effects": 202818,
+        "base_ce_re": 9432,
+        "cand_ce_re": 9582
+      },
+      "jobs1_user_cpu_delta_pct": {
+        "squid_o0": 0.4,
+        "selfhost_o0": 2.5
+      },
+      "reason_rejected": "Cut life_effect_merge by -12.0% and map_builds by -6.0% on squid-lang, but increased ce_re (+150) and bloated life_replay code size, causing +0.4% squid_o0 / +2.5% selfhost_o0 user CPU."
+    },
+    "D-E_pack2c_body_locals_and_held_into_reval": {
+      "description": "Unified non-scalar local symbol sets inside LifeBody (eliminating redundant local AST walks in life_reads_miss) plus root-stamp revalidation for in_class life_held_into memo",
+      "deterministic_counts": {
+        "selfhost_held_into_work": [
+          45001,
+          23191
+        ],
+        "selfhost_local_read_nodes": [
+          1629576,
+          1065620
+        ],
+        "squid_local_read_nodes": [
+          553849,
+          286320
+        ]
+      },
+      "paired_vs_891f726_5r": {
+        "squid_o0": {
+          "base_life_ms": 1038.57,
+          "cand_life_ms": 1056.55,
+          "base_wall_ms": 1430.44,
+          "cand_wall_ms": 1438.38,
+          "exact": true
+        },
+        "squid_o2": {
+          "base_life_ms": 1015.55,
+          "cand_life_ms": 1005.19,
+          "base_wall_ms": 1470.02,
+          "cand_wall_ms": 1456.45,
+          "exact": true
+        },
+        "selfhost_wasm64_o0": {
+          "base_life_ms": 229.86,
+          "cand_life_ms": 217.96,
+          "base_wall_ms": 413.81,
+          "cand_wall_ms": 394.4,
+          "exact": true
+        },
+        "selfhost_c_o0": {
+          "base_life_ms": 227.8,
+          "cand_life_ms": 232.61,
+          "base_wall_ms": 442.57,
+          "cand_wall_ms": 443.26,
+          "exact": true
+        }
+      },
+      "reason_rejected": "Won 8/10 paired selfhost runs (-5.2% wasm64_o0 life_ms), cutting held_into BFS work by -48.5%, but regressed squid_o0 life_ms on 4/5 runs (+1.7% median) from extra LifeBody local sorting/dedup overhead."
+    }
+  }
+}
