@@ -65,7 +65,9 @@ struct WatchModule {
     tokens: i64, token_count: i64, old_token: i64, source: i64,
     spellings: i64, spelling_count: i64,
     nodes: i64, node_count: i64, old_node: i64, root: i64,
+    last_build: i64 = 0,
 }
+var watch_build_seq: i64 = 0;
 var watch_modules: WatchModule[>..] = [];
 var watch_text: u8[>..] = [];
 var watch_tokens: Token[>..] = [];
@@ -152,6 +154,7 @@ fn watch_parse(p: Program&, sid: i64) -> i64, bool {
         p.sources[sid].token_start = tb; p.sources[sid].token_end = p.tokens.len; p.sources[sid].root = root;
         if m.checkfree { p.saw_inline_checkfree = true; }
         if m.expansion { bind_expansion_names(p, root); }
+        watch_modules[index].last_build = watch_build_seq;
         watch_source_modules[sid] = index as i32;
         watch_reused++;
         return root, m.expansion;
@@ -172,10 +175,53 @@ fn watch_parse(p: Program&, sid: i64) -> i64, bool {
             tokens: watch_tokens.len, token_count: p.tokens.len - tb, old_token: tb, source: sid,
             spellings: spellings, spelling_count: watch_spellings.len - spellings,
             nodes: watch_nodes.len, node_count: p.nodes.len - nb, old_node: nb, root: root - nb,
+            last_build: watch_build_seq,
         });
         watch_text.append(p.text[s.text_start..]); watch_tokens.append(p.tokens[tb..]); watch_nodes.append(p.nodes[nb..]);
     }
     p.saw_inline_checkfree = p.saw_inline_checkfree || had_checkfree;
     if expansion { bind_expansion_names(p, root); }
     return root, expansion;
+}
+
+fn watch_compact_modules(old_to_new_mod: i32[>..]&, old_to_new_node_off: i64[>..]&) -> bool {
+    var dead_count: i64 = 0;
+    for m in watch_modules {
+        if m.last_build != watch_build_seq { dead_count += 1; }
+    }
+    if dead_count == 0 { return false; }
+    old_to_new_mod.clear(); old_to_new_mod.resize(watch_modules.len, -1);
+    old_to_new_node_off.clear(); old_to_new_node_off.resize(watch_modules.len, 0);
+    var n_mods: WatchModule[>..] = [];
+    var n_text: u8[>..] = [];
+    var n_tokens: Token[>..] = [];
+    var n_nodes: Node[>..] = [];
+    var n_spellings: WatchSpelling[>..] = [];
+    var n_next_ident: i32[>..] = [];
+    for m, idx in watch_modules {
+        if m.last_build != watch_build_seq { continue; }
+        let new_idx = n_mods.len as i32;
+        let nt = n_text.len;
+        let nk = n_tokens.len;
+        let nn = n_nodes.len;
+        let ns = n_spellings.len;
+        n_text.append(watch_text[m.text..m.text + m.size]);
+        n_tokens.append(watch_tokens[m.tokens..m.tokens + m.token_count]);
+        n_next_ident.append(watch_next_ident[m.tokens..m.tokens + m.token_count]);
+        n_nodes.append(watch_nodes[m.nodes..m.nodes + m.node_count]);
+        n_spellings.append(watch_spellings[m.spellings..m.spellings + m.spelling_count]);
+        var nm = m;
+        nm.text = nt; nm.tokens = nk; nm.nodes = nn; nm.spellings = ns;
+        old_to_new_mod[idx] = new_idx;
+        old_to_new_node_off[idx] = nn - m.nodes;
+        n_mods.push(nm);
+    }
+    watch_modules.clear(); watch_modules.append(n_mods);
+    watch_text.clear(); watch_text.append(n_text);
+    watch_tokens.clear(); watch_tokens.append(n_tokens);
+    watch_nodes.clear(); watch_nodes.append(n_nodes);
+    watch_spellings.clear(); watch_spellings.append(n_spellings);
+    watch_next_ident.clear(); watch_next_ident.append(n_next_ident);
+    watch_spelling_index.clear();
+    return true;
 }

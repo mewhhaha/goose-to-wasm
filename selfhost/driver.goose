@@ -843,6 +843,33 @@ fn driver_run_wasm(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: co
     }
     return driver_exec(command, win);
 }
+fn driver_aot_build(o: const DriverOptions&, aot_wasm_path: const u8[:], output_path: const u8[:], win: bool) -> i64 {
+    var aot_bin: u8[>..] = [];
+    if !driver_find_tool(aot_bin, "WTIME_AOT_BIN", "wtime-aot", "../wtime/tools/wtime-aot/target/release/wtime-aot", win) {
+        delete_file(aot_wasm_path);
+        driver_error("wtime-aot not found; install wtime-aot, set WTIME_AOT_BIN, or place it beside goosew");
+        return 1;
+    }
+    var aot_cmd: u8[>..] = [];
+    driver_quote(aot_cmd, aot_bin, win);
+    if o.target == 3 { aot_cmd.append(" --backend aarch64 "); } else { aot_cmd.append(" --backend x64 "); }
+    driver_quote(aot_cmd, aot_wasm_path, win);
+    aot_cmd.append(" -o ");
+    driver_quote(aot_cmd, output_path, win);
+    let code = driver_exec(aot_cmd, win);
+    delete_file(aot_wasm_path);
+    return code;
+}
+fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) -> i64 {
+    var command: u8[>..] = [];
+    driver_quote_exec(command, output_path, win);
+    command.append(" --allow-files .");
+    if o.memory64 && o.maximum_pages > 65536 {
+        command.append(" --memory-limit-pages ");
+        driver_integer(command, o.maximum_pages);
+    }
+    return driver_exec(command, win);
+}
 let GOOSE_TO_WASM_VERSION = "v2026.4-13";
 fn driver_help() {
     write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
@@ -868,14 +895,23 @@ fn driver_main() -> i64 {
     if o.source_arg < 0 { driver_help(); return 2; }
     watch_active = o.watch;
     loop {
+        watch_build_seq += 1;
         watch_probes.clear(); watch_probe_bytes.clear(); watch_source_modules.clear();
         watch_reused = 0; watch_reused_bodies = 0; watch_reused_chk_bodies = 0; watch_reused_batch_bodies = 0; watch_reused_wasm_bodies = 0;
         let code = driver_build(arguments, o);
         if !o.watch || watch_probes.len == 0 { return code; }
         write_stderr("goosew: watching for changes\n");
         watch_wait();
-        // Bound retention of superseded versions by the current project's size.
-        if watch_text.len > watch_probe_bytes.len * 3 + 1048576 {
+        // Compact superseded module versions in-place without wiping live checker/Wasm/ISL caches.
+        if code == 0 && (watch_text.len > watch_probe_bytes.len * 3 / 2 + 524288 || watch_modules.len > watch_source_modules.len + 4) {
+            var old_to_new_mod: i32[>..] = [];
+            var old_to_new_node_off: i64[>..] = [];
+            if watch_compact_modules(old_to_new_mod, old_to_new_node_off) {
+                watch_chk_remap_modules(old_to_new_mod[..], old_to_new_node_off[..]);
+            }
+        }
+        // Hard safety ceiling only if repeated failed builds or long sessions outgrow resident bounds.
+        if watch_text.len > watch_probe_bytes.len * 6 + 4194304 || watch_chk_nodes.len > 30000000 {
             watch_modules.clear(); watch_tokens.clear(); watch_nodes.clear(); watch_text.clear();
             watch_spellings.clear(); watch_spelling_index.clear(); watch_next_ident.clear();
             watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
@@ -953,27 +989,41 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
             region_profile[index] = number; index = -1;
         }
     }
+    let is_aot = o.target == 2 || o.target == 3;
+    var aot_wasm_path: u8[>..] = [];
+    if is_aot {
+        aot_wasm_path.append(paths[output_start..output_end]); aot_wasm_path.append(".goose.wasm");
+    }
     var cache_active = false;
-    var cache_mode: i64 = if o.check { 2 } else { o.target };
+    var cache_mode: i64 = if o.check { 2 } else if is_aot { 0 } else { o.target };
+    let cache_target: i64 = if is_aot { 0 } else { o.target };
     var cache_key: u8[>..] = [];
     var compiler_hex: u8[>..] = [];
-    if cache_end > cache_start && o.target <= 1 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
-       (!o.run || o.target == 0) &&
+    if cache_end > cache_start && o.target <= 3 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
+       (!o.run || o.target == 0 || is_aot) &&
        !o.shared && o.header_arg < 0 && o.emit_runtime_arg < 0 && dependency_end == dependency_start {
         let argv0: const u8[:] = if arguments.len > 0 { arguments[0] } else { "" };
         if cache_compiler_identity(argv0, win, compiler_hex) {
             let prof_slice: const u8[:] = if profile_hex.len > 0 { profile_hex } else { "NONE" };
-            cache_build_key(compiler_hex, cache_mode, o.target, o.optimization, o.debug, o.library, o.memory64,
+            cache_build_key(compiler_hex, cache_mode, cache_target, o.optimization, o.debug, o.library, o.memory64,
                             o.bundled_host, o.region_stats, o.reachable_program,
                             o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                             paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
                             o.error_format, driver_use_color(o), cache_key);
             cache_active = true;
-            let hit_out: const u8[:] = if cache_mode == 2 { "" } else { paths[output_start..output_end] };
+            let hit_out: const u8[:] = if cache_mode == 2 { "" } else if is_aot { aot_wasm_path[..] } else { paths[output_start..output_end] };
             var hit: i64 = 0;
-            if !o.watch { hit = cache_try_hit(paths[cache_start..cache_end], cache_key, cache_mode,
-                                    hit_out, paths[stats_start..stats_end]); }
+            if !o.watch && (!is_aot || !same_bytes(aot_wasm_path, paths[stats_start..stats_end])) {
+                hit = cache_try_hit(paths[cache_start..cache_end], cache_key, cache_mode,
+                                    hit_out, paths[stats_start..stats_end]);
+            }
             if hit == 1 {
+                if is_aot {
+                    let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], win);
+                    if code != 0 { return code; }
+                    if o.run { return driver_run_aot(o, paths[output_start..output_end], win); }
+                    return 0;
+                }
                 if o.run && o.target == 0 {
                     return driver_run_wasm(o, paths[output_start..output_end], paths[cache_start..cache_end], win);
                 }
@@ -1070,10 +1120,6 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if p.diagnostics.len > 0 { driver_diagnostics(p, o); return 1; }
     var c_path: u8[>..] = [];
     if link_shared { c_path.append(paths[output_start..output_end]); c_path.append(".goose.c"); }
-    var aot_wasm_path: u8[>..] = [];
-    if o.target == 2 || o.target == 3 {
-        aot_wasm_path.append(paths[output_start..output_end]); aot_wasm_path.append(".goose.wasm");
-    }
     var run_binary: u8[>..] = [];
     if o.run && !link_shared && o.target == 1 {
         run_binary.append(paths[output_start..output_end]);
@@ -1105,22 +1151,9 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
         let code = driver_exec(shared_cmd, win);
         delete_file(c_path);
         if code != 0 { return code; }
-    } else if o.target == 2 || o.target == 3 {
+    } else if is_aot {
         if !write_file(aot_wasm_path, output) { driver_error("cannot write temporary Wasm output"); return 1; }
-        var aot_bin: u8[>..] = [];
-        if !driver_find_tool(aot_bin, "WTIME_AOT_BIN", "wtime-aot", "../wtime/tools/wtime-aot/target/release/wtime-aot", win) {
-            delete_file(aot_wasm_path);
-            driver_error("wtime-aot not found; install wtime-aot, set WTIME_AOT_BIN, or place it beside goosew");
-            return 1;
-        }
-        var aot_cmd: u8[>..] = [];
-        driver_quote(aot_cmd, aot_bin, win);
-        if o.target == 3 { aot_cmd.append(" --backend aarch64 "); } else { aot_cmd.append(" --backend x64 "); }
-        driver_quote(aot_cmd, aot_wasm_path, win);
-        aot_cmd.append(" -o ");
-        driver_quote(aot_cmd, paths[output_start..output_end], win);
-        let code = driver_exec(aot_cmd, win);
-        delete_file(aot_wasm_path);
+        let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], win);
         if code != 0 { return code; }
     } else {
         if !write_file(paths[output_start..output_end], output) { driver_error("cannot write output"); return 1; }
@@ -1169,13 +1202,8 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
         let code = driver_exec(command, win); if code != 0 { return code; }
         command.clear();
         driver_quote_exec(command, run_binary, win);
-    } else if o.target == 2 || o.target == 3 {
-        driver_quote_exec(command, paths[output_start..output_end], win);
-        command.append(" --allow-files .");
-        if o.memory64 && o.maximum_pages > 65536 {
-            command.append(" --memory-limit-pages ");
-            driver_integer(command, o.maximum_pages);
-        }
+    } else if is_aot {
+        return driver_run_aot(o, paths[output_start..output_end], win);
     } else {
         return driver_run_wasm(o, paths[output_start..output_end], paths[cache_start..cache_end], win);
     }

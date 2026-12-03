@@ -2271,6 +2271,153 @@ class IncrementalCache(unittest.TestCase):
             ],
         )
 
+    def test_watch_batchC_per_path_compaction_never_wipes_long_session(self):
+        """Batch C: 25 consecutive edits to one large module trigger watch_compact_modules +
+        watch_chk_remap_modules without ever wiping unchanged modules, SCCs, specs, or Wasm cache."""
+        def write_atom(path: Path, text: str):
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(text)
+            os.replace(tmp, path)
+
+        keep = self.work / "lc_keep.goose"
+        big = self.work / "lc_big.goose"
+        main = self.work / "lc_main.goose"
+
+        keep_lines = [
+            "namespace lc_keep;\n",
+            "struct Pair<T> { a: T, b: T }\n",
+            "fn make_pair<T>(x: T, y: T) -> Pair<T> { return Pair<T> { a: x, b: y }; }\n",
+            "recursive fn ev(n: i64) -> i64 { if n <= 0 { return 1; } return od(n - 1); }\n",
+            "recursive fn od(n: i64) -> i64 { if n <= 0 { return 0; } return ev(n - 1); }\n",
+        ]
+        for i in range(62):
+            keep_lines.append(
+                f'fn k_{i}(x: i64) -> i64 {{ let t = "keep_{i}"; return x + {i} + t.len; }}\n'
+            )
+        keep_lines.append("fn sum_keep(x: i64) -> i64 {\n    let p = make_pair<i64>(x, x + 1);\n    var acc = p.a + p.b + ev(4);\n")
+        for i in range(62):
+            keep_lines.append(f"    acc += k_{i}(x + {i});\n")
+        keep_lines.append("    return acc;\n}\n")
+        keep.write_text("".join(keep_lines))
+
+        pad_comment = "// " + ("x" * 90) + "\n"
+        pad_block = pad_comment * 600  # ~56 KiB per edit; 25 edits > 1.4 MiB + > 22 modules
+
+        def render_big(k: int) -> str:
+            return (
+                "namespace lc_big;\n"
+                + pad_block
+                + f'fn big_val(x: i64) -> i64 {{ let s = "iter_{k}"; return x + {k} + s.len; }}\n'
+            )
+
+        big.write_text(render_big(0))
+        main.write_text(
+            "import lc_keep;\nimport lc_big;\n"
+            "fn main() { print(lc_keep::sum_keep(3) + lc_big::big_val(5)); }\n"
+        )
+
+        steps = [("lc_prime", None, lambda one, st: self.assertEqual(one.returncode, 0, one.stderr))]
+        for i in range(1, 26):
+            steps.append((
+                f"lc_edit_{i}",
+                (lambda k=i: write_atom(big, render_big(k))),
+                lambda one, st: (
+                    self.assertEqual(one.returncode, 0, one.stderr),
+                    self.assertGreaterEqual(st["reused_parse_modules"], 2),
+                    self.assertGreaterEqual(st["reused_typed_bodies"], 65),
+                    self.assertGreaterEqual(st["reused_wasm_bodies"], 65),
+                ),
+            ))
+        self._run_watch_sequence(
+            main,
+            [COMPILER, main, "--stdlib", STDLIB, "--jobs", "2", "-O0"],
+            steps,
+        )
+
+    def test_aot_target_reuses_cache_dir_intermediate_wasm(self):
+        """Batch C: --target aot-x64 with --cache-dir stores and reuses intermediate Wasm
+        (sharing the cache key with --target wasm-direct) and cleans up temporary .goose.wasm."""
+        src = self.work / "aot_prog.goose"
+        src.write_text("fn main() { print(40 + 2); }\n")
+        cdir = self.work / "aot_cache"
+        out1 = self.work / "prog1.bin"
+        out2 = self.work / "prog2.bin"
+        out_wasm = self.work / "prog.wasm"
+        out3 = self.work / "prog3.bin"
+        s1 = self.work / "s1.json"
+        s2 = self.work / "s2.json"
+        s3 = self.work / "s3.json"
+        s4 = self.work / "s4.json"
+        log_file = self.work / "mock_aot.log"
+
+        mock_aot = self.work / "mock_wtime_aot.sh"
+        mock_aot.write_text(
+            "#!/bin/sh\n"
+            "set -e\n"
+            f'echo "$@" >> "{log_file}"\n'
+            'backend=""\n'
+            'in_file=""\n'
+            'out_file=""\n'
+            'while [ $# -gt 0 ]; do\n'
+            '  case "$1" in\n'
+            '    --backend) backend="$2"; shift 2 ;;\n'
+            '    -o) out_file="$2"; shift 2 ;;\n'
+            '    *) in_file="$1"; shift 1 ;;\n'
+            '  esac\n'
+            'done\n'
+            'test "$backend" = "x64"\n'
+            'cp "$in_file" "$out_file"\n'
+        )
+        os.chmod(mock_aot, 0o755)
+        env = dict(os.environ)
+        env["WTIME_AOT_BIN"] = str(mock_aot)
+
+        r1 = subprocess.run(
+            [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64",
+             "--cache-dir", str(cdir), "--wasm-stats", str(s1), "-o", str(out1)],
+            capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(r1.returncode, 0, r1.stderr)
+        st1 = json.loads(s1.read_text())
+        self.assertFalse(st1["cache_hit"])
+        self.assertTrue(st1["cache_complete"])
+        self.assertFalse(Path(str(out1) + ".goose.wasm").exists())
+
+        r2 = subprocess.run(
+            [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64",
+             "--cache-dir", str(cdir), "--wasm-stats", str(s2), "-o", str(out2)],
+            capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        st2 = json.loads(s2.read_text())
+        self.assertTrue(st2["cache_hit"])
+        self.assertEqual(out1.read_bytes(), out2.read_bytes())
+        self.assertFalse(Path(str(out2) + ".goose.wasm").exists())
+
+        # Cross-target share: --target wasm-direct hits the exact Wasm cached by --target aot-x64!
+        r3 = subprocess.run(
+            [COMPILER, str(src), "--stdlib", STDLIB, "--target", "wasm-direct",
+             "--cache-dir", str(cdir), "--wasm-stats", str(s3), "-o", str(out_wasm)],
+            capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(r3.returncode, 0, r3.stderr)
+        st3 = json.loads(s3.read_text())
+        self.assertTrue(st3["cache_hit"])
+        self.assertEqual(out1.read_bytes(), out_wasm.read_bytes())
+
+        # Source edit invalidates cleanly.
+        src.write_text("fn main() { print(99); }\n")
+        r4 = subprocess.run(
+            [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64",
+             "--cache-dir", str(cdir), "--wasm-stats", str(s4), "-o", str(out3)],
+            capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(r4.returncode, 0, r4.stderr)
+        st4 = json.loads(s4.read_text())
+        self.assertFalse(st4["cache_hit"])
+        self.assertNotEqual(out1.read_bytes(), out3.read_bytes())
+        self.assertEqual(len(log_file.read_text().strip().splitlines()), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

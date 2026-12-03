@@ -10153,6 +10153,7 @@ struct WatchChkScc {
     has_eff_or_rr: u8 = 0,
 }
 struct WatchChkCg {
+    fn_slot: i64 = -1,
     src_id: i32 = -1, mod_id: i32 = -1,
     edge_first: i32 = 0, edge_count: i32 = 0,
     closed: u8 = 0, refused: u8 = 0,
@@ -10330,6 +10331,205 @@ var watch_chk_mark_req_tys: i64 = 0;
 
 fn watch_chk_clear_syn_cache() {
     watch_syn_h_valid.clear(); watch_syn_h0.clear(); watch_syn_h1.clear();
+}
+
+fn watch_chk_remap_modules(old_to_new_mod: const i32[:], old_to_new_node_off: const i64[:]) {
+    watch_chk_clear_syn_cache();
+    watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
+    if !watch_chk_env_valid { return; }
+    let nm = old_to_new_mod.len;
+    var in_fn_slots: u8[>..] = [];
+    in_fn_slots.resize(watch_chk_fns.len, 0);
+    for eidx in watch_chk_fn_slots {
+        if eidx >= 0 && (eidx as i64) < in_fn_slots.len { in_fn_slots[eidx] = 1; }
+    }
+    for fi in 0..watch_chk_fns.len {
+        let entry: WatchChkFn& = watch_chk_fns[fi];
+        let om = entry.mod_id as i64;
+        var ok = om >= 0 && om < nm && old_to_new_mod[om] >= 0 && entry.fn_slot >= 0;
+        if ok {
+            for mdi in entry.mdep_first..entry.mdep_first + entry.mdep_count {
+                let dmod = watch_chk_mod_deps[mdi].mod_id as i64;
+                if dmod < 0 || dmod >= nm || old_to_new_mod[dmod] < 0 { ok = false; break; }
+            }
+        }
+        if ok {
+            for exi in entry.extra_first..entry.extra_first + entry.extra_count {
+                if watch_chk_extras[exi].origin_kind == 2 {
+                    let omod = watch_chk_extras[exi].origin_mod as i64;
+                    if omod < 0 || omod >= nm || old_to_new_mod[omod] < 0 { ok = false; break; }
+                }
+            }
+        }
+        if ok {
+            let shift = old_to_new_node_off[om];
+            entry.mod_id = old_to_new_mod[om];
+            entry.fn_slot += shift;
+            if entry.body_slot >= 0 { entry.body_slot += shift; }
+            for mdi in entry.mdep_first..entry.mdep_first + entry.mdep_count {
+                let dmod = watch_chk_mod_deps[mdi].mod_id as i64;
+                watch_chk_mod_deps[mdi].mod_id = old_to_new_mod[dmod];
+            }
+            for exi in entry.extra_first..entry.extra_first + entry.extra_count {
+                if watch_chk_extras[exi].origin_kind == 2 {
+                    let omod = watch_chk_extras[exi].origin_mod as i64;
+                    watch_chk_extras[exi].origin_mod = old_to_new_mod[omod];
+                }
+            }
+        } else {
+            entry.mod_id = -1;
+            entry.fn_slot = -1;
+            entry.body_slot = -1;
+        }
+    }
+    watch_chk_fn_slots.clear();
+    for fi in 0..watch_chk_fns.len {
+        if in_fn_slots[fi] == 0 { continue; }
+        let fs = watch_chk_fns[fi].fn_slot;
+        if fs < 0 || watch_chk_fns[fi].mod_id < 0 { continue; }
+        if watch_chk_fn_slots.len <= fs { watch_chk_fn_slots.resize(fs + 1, -1); }
+        watch_chk_fn_slots[fs] = fi as i32;
+    }
+    for si in 0..watch_chk_specs.len {
+        let sp: WatchChkSpec& = watch_chk_specs[si];
+        let om = sp.mod_id as i64;
+        var ok = om >= 0 && om < nm && old_to_new_mod[om] >= 0;
+        if ok {
+            for mdi in sp.mdep_first..sp.mdep_first + sp.mdep_count {
+                let dmod = watch_chk_mod_deps[mdi].mod_id as i64;
+                if dmod < 0 || dmod >= nm || old_to_new_mod[dmod] < 0 { ok = false; break; }
+            }
+        }
+        if ok {
+            for exi in sp.extra_first..sp.extra_first + sp.extra_count {
+                if watch_chk_extras[exi].origin_kind == 2 {
+                    let omod = watch_chk_extras[exi].origin_mod as i64;
+                    if omod < 0 || omod >= nm || old_to_new_mod[omod] < 0 { ok = false; break; }
+                }
+            }
+        }
+        if ok {
+            sp.mod_id = old_to_new_mod[om];
+            for mdi in sp.mdep_first..sp.mdep_first + sp.mdep_count {
+                let dmod = watch_chk_mod_deps[mdi].mod_id as i64;
+                watch_chk_mod_deps[mdi].mod_id = old_to_new_mod[dmod];
+            }
+            for exi in sp.extra_first..sp.extra_first + sp.extra_count {
+                if watch_chk_extras[exi].origin_kind == 2 {
+                    let omod = watch_chk_extras[exi].origin_mod as i64;
+                    watch_chk_extras[exi].origin_mod = old_to_new_mod[omod];
+                }
+            }
+        } else {
+            sp.mod_id = -1;
+        }
+    }
+    watch_chk_scc_root_slots.clear();
+    for scci in 0..watch_chk_sccs.len {
+        let scc: WatchChkScc& = watch_chk_sccs[scci];
+        var ok = scc.root_slot >= 0 && scc.mem_count > 0;
+        if ok {
+            for k in 0..(scc.mem_count as i64) {
+                let mi = watch_chk_scc_members[(scc.mem_first as i64) + k] as i64;
+                if mi < 0 || mi >= watch_chk_fns.len || watch_chk_fns[mi].mod_id < 0 || watch_chk_fns[mi].fn_slot < 0 {
+                    ok = false; break;
+                }
+            }
+        }
+        if ok {
+            let root_mi = watch_chk_scc_members[scc.mem_first] as i64;
+            let rs = watch_chk_fns[root_mi].fn_slot;
+            scc.root_slot = rs;
+            if watch_chk_scc_root_slots.len <= rs { watch_chk_scc_root_slots.resize(rs + 1, -1); }
+            watch_chk_scc_root_slots[rs] = scci as i32;
+        } else {
+            scc.root_slot = -1;
+        }
+    }
+    watch_chk_cg_slots.clear();
+    for cgi in 0..watch_chk_cgs.len {
+        let cg: WatchChkCg& = watch_chk_cgs[cgi];
+        let om = cg.mod_id as i64;
+        if om >= 0 && om < nm && old_to_new_mod[om] >= 0 && cg.fn_slot >= 0 {
+            cg.mod_id = old_to_new_mod[om];
+            cg.fn_slot += old_to_new_node_off[om];
+            let fs = cg.fn_slot;
+            if watch_chk_cg_slots.len <= fs { watch_chk_cg_slots.resize(fs + 1, -1); }
+            watch_chk_cg_slots[fs] = cgi as i32;
+        } else {
+            cg.mod_id = -1;
+            cg.fn_slot = -1;
+        }
+    }
+    // Compact dead superseded slices out of the disjoint checker replay arenas
+    // without changing WatchChkFn / WatchChkSpec indices (preserving replay_key!).
+    var live_nodes: i64 = 0;
+    for fi in 0..watch_chk_fns.len {
+        if watch_chk_fns[fi].mod_id >= 0 { live_nodes += watch_chk_fns[fi].node_count as i64; }
+    }
+    for si in 0..watch_chk_specs.len {
+        if watch_chk_specs[si].mod_id >= 0 { live_nodes += watch_chk_specs[si].node_count as i64; }
+    }
+    if watch_chk_nodes.len > live_nodes + 65536 {
+        var n_scopes: WatchChkScope[>..] = [];
+        var n_syms: WatchChkSym[>..] = [];
+        var n_nodes: WatchChkNode[>..] = [];
+        var n_extras: WatchChkExtra[>..] = [];
+        var n_calls: WatchChkCall[>..] = [];
+        var n_effs: WatchChkEff[>..] = [];
+        var n_rrs: WatchChkRR[>..] = [];
+        var n_mdeps: WatchChkModDep[>..] = [];
+        var n_guses: WatchChkGlobUse[>..] = [];
+        var n_rtys: i32[>..] = [];
+        for fi in 0..watch_chk_fns.len {
+            let e: WatchChkFn& = watch_chk_fns[fi];
+            if e.mod_id < 0 {
+                e.scope_count = 0; e.sym_count = 0; e.node_count = 0; e.extra_count = 0;
+                e.call_count = 0; e.eff_count = 0; e.rr_count = 0; e.mdep_count = 0;
+                e.guse_count = 0; e.req_ty_count = 0;
+                continue;
+            }
+            let sc0 = n_scopes.len as i32; if e.scope_count > 0 { n_scopes.append(watch_chk_scopes[e.scope_first..e.scope_first + e.scope_count]); } e.scope_first = sc0;
+            let sy0 = n_syms.len as i32; if e.sym_count > 0 { n_syms.append(watch_chk_syms[e.sym_first..e.sym_first + e.sym_count]); } e.sym_first = sy0;
+            let nd0 = n_nodes.len as i32; if e.node_count > 0 { n_nodes.append(watch_chk_nodes[e.node_first..e.node_first + e.node_count]); } e.node_first = nd0;
+            let ex0 = n_extras.len as i32; if e.extra_count > 0 { n_extras.append(watch_chk_extras[e.extra_first..e.extra_first + e.extra_count]); } e.extra_first = ex0;
+            let cl0 = n_calls.len as i32; if e.call_count > 0 { n_calls.append(watch_chk_calls[e.call_first..e.call_first + e.call_count]); } e.call_first = cl0;
+            let ef0 = n_effs.len as i32; if e.eff_count > 0 { n_effs.append(watch_chk_effs[e.eff_first..e.eff_first + e.eff_count]); } e.eff_first = ef0;
+            let rr0 = n_rrs.len as i32; if e.rr_count > 0 { n_rrs.append(watch_chk_rrs[e.rr_first..e.rr_first + e.rr_count]); } e.rr_first = rr0;
+            let md0 = n_mdeps.len as i32; if e.mdep_count > 0 { n_mdeps.append(watch_chk_mod_deps[e.mdep_first..e.mdep_first + e.mdep_count]); } e.mdep_first = md0;
+            let gu0 = n_guses.len as i32; if e.guse_count > 0 { n_guses.append(watch_chk_guses[e.guse_first..e.guse_first + e.guse_count]); } e.guse_first = gu0;
+            let rt0 = n_rtys.len as i32; if e.req_ty_count > 0 { n_rtys.append(watch_chk_req_tys[e.req_ty_first..e.req_ty_first + e.req_ty_count]); } e.req_ty_first = rt0;
+        }
+        for si in 0..watch_chk_specs.len {
+            let e: WatchChkSpec& = watch_chk_specs[si];
+            if e.mod_id < 0 {
+                e.scope_count = 0; e.sym_count = 0; e.node_count = 0; e.extra_count = 0;
+                e.call_count = 0; e.eff_count = 0; e.rr_count = 0; e.mdep_count = 0;
+                e.guse_count = 0; e.req_ty_count = 0;
+                continue;
+            }
+            let sc0 = n_scopes.len as i32; if e.scope_count > 0 { n_scopes.append(watch_chk_scopes[e.scope_first..e.scope_first + e.scope_count]); } e.scope_first = sc0;
+            let sy0 = n_syms.len as i32; if e.sym_count > 0 { n_syms.append(watch_chk_syms[e.sym_first..e.sym_first + e.sym_count]); } e.sym_first = sy0;
+            let nd0 = n_nodes.len as i32; if e.node_count > 0 { n_nodes.append(watch_chk_nodes[e.node_first..e.node_first + e.node_count]); } e.node_first = nd0;
+            let ex0 = n_extras.len as i32; if e.extra_count > 0 { n_extras.append(watch_chk_extras[e.extra_first..e.extra_first + e.extra_count]); } e.extra_first = ex0;
+            let cl0 = n_calls.len as i32; if e.call_count > 0 { n_calls.append(watch_chk_calls[e.call_first..e.call_first + e.call_count]); } e.call_first = cl0;
+            let ef0 = n_effs.len as i32; if e.eff_count > 0 { n_effs.append(watch_chk_effs[e.eff_first..e.eff_first + e.eff_count]); } e.eff_first = ef0;
+            let rr0 = n_rrs.len as i32; if e.rr_count > 0 { n_rrs.append(watch_chk_rrs[e.rr_first..e.rr_first + e.rr_count]); } e.rr_first = rr0;
+            let md0 = n_mdeps.len as i32; if e.mdep_count > 0 { n_mdeps.append(watch_chk_mod_deps[e.mdep_first..e.mdep_first + e.mdep_count]); } e.mdep_first = md0;
+            let gu0 = n_guses.len as i32; if e.guse_count > 0 { n_guses.append(watch_chk_guses[e.guse_first..e.guse_first + e.guse_count]); } e.guse_first = gu0;
+            let rt0 = n_rtys.len as i32; if e.req_ty_count > 0 { n_rtys.append(watch_chk_req_tys[e.req_ty_first..e.req_ty_first + e.req_ty_count]); } e.req_ty_first = rt0;
+        }
+        watch_chk_scopes.clear(); watch_chk_scopes.append(n_scopes);
+        watch_chk_syms.clear(); watch_chk_syms.append(n_syms);
+        watch_chk_nodes.clear(); watch_chk_nodes.append(n_nodes);
+        watch_chk_extras.clear(); watch_chk_extras.append(n_extras);
+        watch_chk_calls.clear(); watch_chk_calls.append(n_calls);
+        watch_chk_effs.clear(); watch_chk_effs.append(n_effs);
+        watch_chk_rrs.clear(); watch_chk_rrs.append(n_rrs);
+        watch_chk_mod_deps.clear(); watch_chk_mod_deps.append(n_mdeps);
+        watch_chk_guses.clear(); watch_chk_guses.append(n_guses);
+        watch_chk_req_tys.clear(); watch_chk_req_tys.append(n_rtys);
+    }
 }
 
 fn watch_chk_clear() {
@@ -10811,11 +11011,7 @@ fn watch_chk_begin_build(p: Program&, c: Checker&, declarations: i64) {
                     pcnt += 1; pm = pn.next as i64;
                 }
                 cache_sp_i64(sp, pcnt);
-                if library_node(p, s.node) {
-                    let sl = watch_syntax_slot(p, s.node);
-                    if sl >= 0 { cache_sp_i64(sp, sl); }
-                    else { wchk_hash_syntax_cached(p, sp, s.node, true); }
-                } else if (n.flags & (F_GENERIC | F_DEFAULT | F_PROPERTY | F_EXTERN | F_FORMAT_RAW)) != 0 {
+                if library_node(p, s.node) || (n.flags & (F_GENERIC | F_DEFAULT | F_PROPERTY | F_EXTERN | F_FORMAT_RAW)) != 0 {
                     wchk_hash_syntax_cached(p, sp, s.node, true);
                 }
             } else if n.kind == N_VARIABLE && (s.flags & S_GLOBAL) != 0 {
@@ -13119,7 +13315,7 @@ fn wchk_record_cg(p: Program&, c: Checker&, fn_node: i64, frame: const WatchChkR
     let ef = watch_chk_cg_edges.len as i32;
     watch_chk_cg_edges.append(edges);
     let cg_id = watch_chk_cgs.len as i32;
-    watch_chk_cgs.push(WatchChkCg { src_id: sid as i32, mod_id: mod_id, edge_first: ef, edge_count: edges.len as i32, closed: closed, refused: refused });
+    watch_chk_cgs.push(WatchChkCg { fn_slot: fn_slot, src_id: sid as i32, mod_id: mod_id, edge_first: ef, edge_count: edges.len as i32, closed: closed, refused: refused });
     if watch_chk_cg_slots.len <= fn_slot { watch_chk_cg_slots.resize(fn_slot + 1, -1); }
     if watch_chk_was_replaying {
         watch_chk_added_cg_slots.push(WatchChkFnSlotUndo { slot: fn_slot, prev: watch_chk_cg_slots[fn_slot] });
@@ -13135,7 +13331,7 @@ recursive fn wchk_cg_is_clean(p: Program&, cg_id: i64) -> bool {
     if st == 2 { return false; }
     watch_chk_cg_clean[cg_id] = 3;
     let cg = watch_chk_cgs[cg_id];
-    var ok = cg.closed != 0 && cg.src_id >= 0 && cg.src_id < watch_source_modules.len && watch_source_modules[cg.src_id] == cg.mod_id;
+    var ok = cg.closed != 0 && cg.mod_id >= 0 && cg.src_id >= 0 && cg.src_id < watch_source_modules.len && watch_source_modules[cg.src_id] == cg.mod_id;
     if ok {
         for ei in cg.edge_first..cg.edge_first + cg.edge_count {
             let ev = watch_chk_cg_edges[ei];
@@ -13706,7 +13902,7 @@ recursive fn watch_chk_try_replay_spec(p: Program&, c: Checker&, original: i64, 
     }
     let entry = watch_chk_specs[entry_idx];
     let sid = entry.src_id as i64;
-    if sid < 0 || sid >= watch_source_modules.len || watch_source_modules[sid] != entry.mod_id { return -1; }
+    if entry.mod_id < 0 || sid < 0 || sid >= watch_source_modules.len || watch_source_modules[sid] != entry.mod_id { return -1; }
 
     // 0. Validate all cross-module token/origin/dtok/guse dependencies in O(|mdeps|) BEFORE touching any state.
     for mdi in entry.mdep_first..entry.mdep_first + entry.mdep_count {
