@@ -307,6 +307,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-15`**) a
 
 <details><summary>All dated compiler, runtime, and Blot2 studies under <code>bench/results/</code></summary>
 
+- [Lazy `g_pool_init` virtual region mapping (`native/pools.h`): `squidc --help` `7.58 → 1.20 ms` (`6.34×`, `1,167 → 5` mapped regions / `−99.6%` VM syscalls), `−6.1%` to `−15.4%` faster across 7 `squidc` projects with 100% bit-exact `.wasm` output (2026-12-03)](bench/results/2026-12-03/lazy-pool-regions/README.md)
 - [Native C backend hotspots & cold `g_initialize`: SIMD `g_find_pair`/`g_find_any`, memoized `cc_concrete`, `GS_COLD_INIT` (`−13.8%` to `−31.0%` `backend_ns`, `−19.8%` / `−2.50 s` on `squid-lang` `u15` Clang tail, `−13.7%` `blot2-O2-8u`) (2026-12-03)](bench/results/2026-12-03/c-backend-and-cold-init/README.md)
 - [Demand-driven native C preamble pruning: `−92.6%` to `−95.2%` smaller preambles, `−2.8%` to `−13.5%` `--jobs 8` `backend_ns`, `−13.0%` to `−35.0%` faster split Clang-23 builds (`146.7k`-LOC `squid-lang` 16u `-O2` `23.38 → 15.19 s`, `−38.7%` CPU), 100% `.text` bit-identical (2026-12-03)](bench/results/2026-12-03/dead-preamble-pruning/README.md)
 - [Roadmap batches (`v2026.4-14`): expanded `--watch` checked-body replay (`6,977` bodies), zero-copy watch Wasm/`.isl`, per-path arena compaction (`0` wipes over 25 edits), `--cache-dir` direct-AOT reuse (`−48.1%`), and rejected Batch D experiments (2026-12-02)](bench/results/2026-12-02/roadmap-batches/README.md)

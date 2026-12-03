@@ -51,11 +51,20 @@ int main(int argc,char **argv) {
     GArray late=g_array(3);push(&late,11);
     assert(late.data==result.data+8 && gs_nregions==3 && at(&result,0)==9);
 
-    /* A pool sizes slices against its owner's reservation. */
+    /* A pool maps neither its owner nor its freelist until bytes are needed. */
     GArray pool=g_array(4);g_pool_init(g_ref(&pool),5,2);
-    assert(pool.data==g_regions[4].base && gs_nregions==5);
+    assert(pool.data==&g_empty_byte && !g_regions[4].base && !g_regions[5].base && gs_nregions==3);
+    GSlice zero_slice=g_pool_slice_resize(g_ref(&pool),(GSlice){0},0,8,"lazy test",1);
+    assert(zero_slice.len==0 && !g_regions[4].base && !g_regions[5].base && gs_nregions==3);
     GSlice slice=g_pool_slice_resize(g_ref(&pool),(GSlice){0},3,8,"lazy test",1);
-    assert(slice.len==3 && slice.base==g_ref(pool.data));
+    assert(slice.len==3 && slice.base==g_ref(pool.data) && g_regions[4].base && !g_regions[5].base && gs_nregions==4);
+    GWatermark pmarks[2];g_mark_regions(4,2,pmarks);
+    g_pool_slice_free(g_ref(&pool),slice,8,"lazy test",1);
+    assert(g_regions[5].base && gs_nregions==5);
+    g_restore_regions(4,2,pmarks);
+    GSlice reused=g_pool_slice_resize(g_ref(&pool),(GSlice){0},2,8,"lazy test",1);
+    g_pool_slice_free(g_ref(&pool),reused,8,"lazy test",1);
+    assert(g_regions[5].entry==g_regions[5].base);
 
     /* Trimming skips slots nothing has reserved. */
     GArray idle=g_array(1);(void)idle;
