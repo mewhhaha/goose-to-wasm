@@ -1,6 +1,6 @@
 {
   "schema": "goose-bootstrap-profile-v1",
-  "c_sha256": "f51c99750556ec768547543718c317f958035855f4eb2d8491db07633d1d3826",
+  "c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
   "clang_major": 23,
   "target": "x86_64-pc-linux-gnu",
   "base_flags": [
@@ -11,5 +11,5 @@
     "-pthread"
   ],
   "c_basename": "seed.c",
-  "data_sha256": "f7cd404a9d21cd4a6154f7640cacdf6321fb60cf5e77cf986ff9c80fb137d7d3"
+  "data_sha256": "1a2864cc49d887767e77cd2f5a44acf1d8d8c552192cc6324e00d4c45287701f"
 }

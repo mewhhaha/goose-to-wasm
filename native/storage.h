@@ -218,6 +218,17 @@ static void g_runtime_stop(void) {
     gs_release_regions();g_region_pool_release();
     g_argc=0;g_argv=NULL;
 }
+static void g_host_stop(void) {
+    if(!g_runtime_active)return;
+    g_region_stats();
+#if GS_NEED_THREADS
+    g_transfer_drop();
+#endif
+    gs_rt_stop();
+    g_region_pool_release();
+    g_runtime_active=0;
+    g_argc=0;g_argv=NULL;
+}
 static void g_cleanup(void) { g_runtime_stop(); }
 static void g_runtime_start(int argc,char **argv,int64_t regions,int64_t worker_regions) {
     // glibc reads the main stack's bounds from /proc/self/maps; read them before
@@ -315,6 +326,7 @@ static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWaterm
 typedef struct GPublication { struct GPublication *parent;uintptr_t source,target; } GPublication;
 G_SHARED GS_TLS GPublication *g_publication_top;
 G_SHARED GS_TLS uint64_t g_keep_gen, g_keep_seq;
+G_SHARED GS_TLS int g_in_goose;
 static GS_NOINLINE __attribute__((cold)) void g_header_changed_slow(uintptr_t address) {
     for(;;) {
         GPublication *link=g_publication_top;

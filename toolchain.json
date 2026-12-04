@@ -7,7 +7,7 @@
   "implementation": "goose",
   "upstream_contract": {
     "repository": "https://github.com/aardappel/goose.git",
-    "revision": "2e2bedef5b980bf013cac5aaa0095bfea64e5569"
+    "revision": "3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22"
   },
   "bootstrap": {
     "seed": "bootstrap/seed.json",

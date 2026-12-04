@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN_DEFAULT = '2e2bedef5b980bf013cac5aaa0095bfea64e5569'
+PIN_DEFAULT = '3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22'
 
 # Set by configure() after argument parsing; the job code below reads them as globals.
 UP = OUT = GOOSE = PIN = JOBS = LIMIT = ONLY = STD = work = cp = logs = None

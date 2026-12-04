@@ -1,6 +1,6 @@
 {
   "schema": "goose-upstream-vocabulary-v1",
-  "upstream_revision": "2e2bedef5b980bf013cac5aaa0095bfea64e5569",
+  "upstream_revision": "3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22",
   "header_sha256": {
     "src/ast.h": "634070939bac352a7afa374d43cdcf0f55da403ea86f12fdc4a1b4886423fe4c",
     "src/builtins.h": "a73c69ee76956661b0a8d6ac80b6a44f48a74e27b7add904b7c1d4531a9bf5ff"

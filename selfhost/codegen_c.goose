@@ -5238,10 +5238,13 @@ fn cc_emit_export(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
     if p.shared { cc_text(out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
     cc_emit_export_sig(p, out, function, false);
     cc_text(out, "{\n");
+    cc_text(out, "if(g_in_goose)g_panic(\"exported function called while Goose code is running on this thread (§7.11)\");\n");
     if p.c_host { cc_text(out, "if(!g_initialized)gs_panic(\"goose_init must be called before exported functions\");\n"); }
-    else { cc_text(out, "g_initialize();\n"); }
+    cc_text(out, "g_in_goose=1;\n");
+    if !p.c_host { cc_text(out, "g_initialize();\n"); }
+    let direct_return = !return_slice && !cc_result_indirect(p, result) && cc_kind(p, result) != TY_VOID;
     if return_slice {
-        cc_text(out, "if(!gs_export_len)gs_panic(\"exported slice length pointer is null\");\n");
+        cc_text(out, "if(!gs_export_len){g_in_goose=0;gs_panic(\"exported slice length pointer is null\");}\n");
         cc_text(out, "GSlice g_export_slice=");
     } else {
         if cc_result_indirect(p, result) { cc_fixed(out, result, "g_export_result", function); }
@@ -5252,7 +5255,7 @@ fn cc_emit_export(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
                 field = p.nodes[field].next; ordinal++;
             }
             cc_text(out, "};\n");
-        } else if !cc_result_indirect(p, result) && cc_kind(p, result) != TY_VOID { cc_text(out, "return "); }
+        } else if direct_return { cc_export_c_type(p, out, result, true, false); cc_text(out, " g_export_ret="); }
         if cc_region_width(p, result) > 0 { cc_fail(p, function, "c: exported owning results need a caller destination"); }
     }
     cc_id(out, "g_fn", function);
@@ -5270,11 +5273,13 @@ fn cc_emit_export(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
         else { if cc_indirect(p, pty) { cc_text(out, "&"); } cc_id(out, "g_s", p.nodes[param].symbol); }
         param = p.nodes[param].next;
     }
-    cc_text(out, ");");
+    cc_text(out, ");g_in_goose=0;");
     if return_slice {
         cc_text(out, "*gs_export_len=g_export_slice.len;return (const uint8_t*)g_address(g_export_slice.base);");
     } else if cc_result_indirect(p, result) {
         cc_text(out, "return "); cc_id(out, "g_export_result", function); cc_text(out, ";");
+    } else if direct_return {
+        cc_text(out, "return g_export_ret;");
     }
     cc_text(out, "}\n");
     if !return_slice && cc_result_indirect(p, result) { cc_undef(out, "g_export_result", function); }
@@ -5794,6 +5799,17 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         if cc_indirect(p, s.type_id) { cc_fixed(initialization, s.type_id, "g_s", symbol); }
         else { cc_storage_type(p, initialization, s.type_id); cc_text(initialization, " "); cc_id(initialization, "g_s", symbol); cc_text(initialization, "="); cc_zero_initializer(p, initialization, s.type_id); cc_text(initialization, ";\n"); }
     }
+    if p.library || p.c_host {
+        if threads {
+            cc_text(initialization, "memset(&g_main_globals,0,sizeof(g_main_globals));\n");
+        } else {
+            for s, symbol in p.symbols {
+                if (s.flags & S_GLOBAL) == 0 || s.component_owner >= 0 { continue; }
+                cc_text(initialization, "memset(&"); cc_id(initialization, "g_s", symbol);
+                cc_text(initialization, ",0,sizeof("); cc_id(initialization, "g_s", symbol); cc_text(initialization, "));\n");
+            }
+        }
+    }
     var slot = 0;
     for s, symbol in p.symbols {
         if (s.flags & S_GLOBAL) == 0 || s.component_owner >= 0 { continue; }
@@ -5842,27 +5858,30 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     }
     if p.library || p.c_host {
         if p.shared { cc_text(tail_out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
-        cc_text(tail_out, "void goose_init(int argc,char **argv){if(g_initialized)return;g_argc=argc;g_argv=argv;g_initialize();");
+        cc_text(tail_out, "void goose_init(int argc,char **argv){if(g_initialized)return;g_argc=argc;g_argv=argv;g_in_goose=1;g_initialize();");
         if p.entry >= 0 && cc_emittable(p, p.entry) {
             cc_id(tail_out, "g_fn", p.entry);
             if needs_env[p.entry] { cc_text(tail_out, "(NULL,g_global_regions);"); }
             else { cc_text(tail_out, "(g_global_regions);"); }
         }
-        cc_text(tail_out, "}\n");
+        cc_text(tail_out, "g_in_goose=0;}\n");
         if p.shared { cc_text(tail_out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
-        cc_text(tail_out, "void goose_exit(void){if(!g_initialized)return;");
+        cc_text(tail_out, "void goose_exit(void){if(!g_initialized)return;g_in_goose=0;");
         if parallel_pool { cc_text(tail_out, "g_cpool_shutdown();"); }
-        cc_text(tail_out, "g_runtime_stop();g_initialized=0;}\n");
+        cc_text(tail_out, "g_host_stop();");
+        if threads { cc_thread_free_queues(p, tail_out); }
+        cc_text(tail_out, "g_initialized=0;}\n");
     } else {
         if p.entry < 0 || !cc_emittable(p, p.entry) { diagnose_at(p, 0, 0, 0, "c: program has no checked concrete entry function"); }
         else {
-            cc_text(tail_out, "int main(int argc,char **argv){g_raise_main_stack();g_argc=argc;g_argv=argv;g_initialize();");
+            cc_text(tail_out, "int main(int argc,char **argv){g_raise_main_stack();g_argc=argc;g_argv=argv;g_in_goose=1;g_initialize();");
             let result = cc_function_result(p, p.entry);
-            if cc_kind(p, result) == TY_INT { cc_text(tail_out, "return (int)"); }
+            if cc_kind(p, result) == TY_INT { cc_text(tail_out, "int g_rc=(int)"); }
             cc_id(tail_out, "g_fn", p.entry);
             if needs_env[p.entry] { cc_text(tail_out, "(NULL,g_global_regions);"); }
             else { cc_text(tail_out, "(g_global_regions);"); }
-            if cc_kind(p, result) != TY_INT { cc_text(tail_out, "return 0;"); } cc_text(tail_out, "}\n");
+            if cc_kind(p, result) == TY_INT { cc_text(tail_out, "g_in_goose=0;return g_rc;"); }
+            else { cc_text(tail_out, "g_in_goose=0;return 0;"); } cc_text(tail_out, "}\n");
         }
     }
     cc_text(tail_out, "#endif\n");

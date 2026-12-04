@@ -104,6 +104,16 @@ fn cc_thread_emit_queues(p: Program&, out: u8[>..]&, initialize: bool = false) {
     }
 }
 
+fn cc_thread_free_queues(p: Program&, out: u8[>..]&) {
+    var seen: bool[>..] = []; seen.resize(p.types.len, false);
+    for n, node in p.nodes {
+        let key = cc_queue_key(p, cc_queue_type(p, node));
+        if key < 0 || seen[key] { continue; }
+        seen[key] = true;
+        out.format("gs_qfree(&g_queue_", key, ");\n");
+    }
+}
+
 // The extra region holds the received variable image after a queue node dies.
 fn cc_transfer_width(p: Program&, type_id: i64) -> i64 {
     return cc_region_width(p, type_id) + 1;
@@ -218,7 +228,7 @@ fn cc_thread_emit_workers(p: Program&, out: u8[>..]&) {
                 slot++;
             }
         }
-        out.format("g_fn", function, "(NULL,", regions);
+        out.format("g_in_goose=1;g_fn", function, "(NULL,", regions);
         formal = n.first; ordinal = 0;
         while formal >= 0 {
             out.append(",");
@@ -228,7 +238,7 @@ fn cc_thread_emit_workers(p: Program&, out: u8[>..]&) {
             } else { out.format("g_argument", ordinal); }
             ordinal++; formal = p.nodes[formal].next;
         }
-        out.append(");\n}\n");
+        out.append(");g_in_goose=0;\n}\n");
         formal = n.first; ordinal = 0;
         while formal >= 0 {
             if cc_indirect(p, p.nodes[formal].type_id) { out.format("#undef g_argument", ordinal, "\n"); }

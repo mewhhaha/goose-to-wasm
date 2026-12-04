@@ -4,13 +4,13 @@
 
 Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler in your dev loop — and compile the exact same code to **native binaries or C libraries** when you ship.
 
-**[Latest release: `v2026.4-16`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-16)** (tracks upstream Goose `v2026.4`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
+**[Latest release: `v2026.5-1`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-1)** (tracks upstream Goose `v2026.5`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
 
 ![Median build time across eight Goose examples at -O2 was 3.4 ms with goosew Direct Wasm and 79.3 ms with upstream native builds.](bench/results/2026-11-28/wtime-aot-and-codegen/readme_overview.svg)
 
 <details><summary>Summary numbers (text table)</summary>
 
-| Metric | `goosew` (`v2026.4-16`; base rows on `v2026.4-7`) | Upstream C++ Goose |
+| Metric | `goosew` (`v2026.5-1`; perf rows on `v2026.4-16` / `v2026.4-7`) | Upstream C++ Goose |
 |---|---|---|
 | **Everyday `-O2` dev builds** | **`2–7 ms`** (Direct Wasm) | `51–177 ms` (**23×–26× slower**) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
@@ -22,7 +22,7 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 | **`squid-lang` (formerly Blot2) Wasm64 (79.0k LOC, `v2026.4-12` PGO)** | **2.70 s** cold `-O0` · **2.07 s** cold `-O2` · **25.1 ms** unchanged · **700 ms** / **728 ms** `--watch` scalar · **805 ms** / **812 ms** `--watch` structural | — |
 | **`squid-lang` (formerly Blot2) turnaround (edit → Fibonacci on O2 x64)** | **0.81 s** scalar edit · **0.92 s** structural edit (`v2026.4-12` PGO) | Earlier reference: 30.6 s Clang `-O0` · 98.8 s `-O2` |
 | **Zero-Clang AOT (`wtime-aot x64`)** | **`5.7–19.3 ms`** builds · beats Clang `-O2` on **4/6** kernels (`sorting` `-24%`, `mandelbrot` `-19%`) · `--cache-dir` warm `--target aot-x64` hits cut rebuilds **`−35.7%` to `−48.1%`** (`selfhost` `853.8 → 443.1 ms`) | Requires Clang + linker |
-| **Upstream conformance** | **`10,790 / 10,801`** (`0` unexpected · `6` post-pin upstream deltas) | Sole language reference (no dialect fork) |
+| **Upstream conformance** | **`11,489 / 11,491`** (`0` unexpected · `6,712 / 6,712` **100%** split-native across Goose `v2026.5`) | Sole language reference (no dialect fork) |
 
 </details>
 
@@ -30,36 +30,36 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 
 ## Quick Start
 
-### Option 1: Download a prebuilt release (`v2026.4-16`)
+### Option 1: Download a prebuilt release (`v2026.5-1`)
 
-Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.4-16) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
+Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-1) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
 
 | Platform | Archive |
 |---|---|
-| Linux x64 | `goose-to-wasm-v2026.4-16-linux-x64.tar.gz` |
-| macOS Apple Silicon | `goose-to-wasm-v2026.4-16-macos-arm64.tar.gz` |
-| macOS Intel | `goose-to-wasm-v2026.4-16-macos-x64.tar.gz` |
-| Windows x64 | `goose-to-wasm-v2026.4-16-windows-x64.zip` |
-| Portable Wasm64 | `goose-to-wasm-v2026.4-16-wasm.tar.gz` · `goosew-v2026.4-16-wasm64.wasm` |
+| Linux x64 | `goose-to-wasm-v2026.5-1-linux-x64.tar.gz` |
+| macOS Apple Silicon | `goose-to-wasm-v2026.5-1-macos-arm64.tar.gz` |
+| macOS Intel | `goose-to-wasm-v2026.5-1-macos-x64.tar.gz` |
+| Windows x64 | `goose-to-wasm-v2026.5-1-windows-x64.zip` |
+| Portable Wasm64 | `goose-to-wasm-v2026.5-1-wasm.tar.gz` · `goosew-v2026.5-1-wasm64.wasm` |
 
 ```sh
 # Linux / macOS
-tar -xzf goose-to-wasm-v2026.4-16-linux-x64.tar.gz
-export PATH="$PWD/goose-to-wasm-v2026.4-16-linux-x64/bin:$PATH"
+tar -xzf goose-to-wasm-v2026.5-1-linux-x64.tar.gz
+export PATH="$PWD/goose-to-wasm-v2026.5-1-linux-x64/bin:$PATH"
 goosew --version
-# goose-to-wasm v2026.4-16 (Goose v2026.4)
+# goose-to-wasm v2026.5-1 (Goose v2026.5)
 ```
 
 ```powershell
 # Windows (PowerShell)
-Expand-Archive goose-to-wasm-v2026.4-16-windows-x64.zip -DestinationPath .
-$env:PATH = "$PWD\goose-to-wasm-v2026.4-16-windows-x64\bin;$env:PATH"
+Expand-Archive goose-to-wasm-v2026.5-1-windows-x64.zip -DestinationPath .
+$env:PATH = "$PWD\goose-to-wasm-v2026.5-1-windows-x64\bin;$env:PATH"
 goosew --version
 ```
 
 ```sh
 # Portable Wasm64 compiler (runs anywhere Wasmtime runs)
-python3 scripts/run_wasmtime.py goosew-v2026.4-16-wasm64.wasm -- --version
+python3 scripts/run_wasmtime.py goosew-v2026.5-1-wasm64.wasm -- --version
 ```
 
 > **Binary name (`goosew`):** Named `goosew` so it does not collide with upstream C++ `goose` on your `PATH`. Symlink or rename it if you prefer `goose`.
@@ -292,7 +292,7 @@ app.goose:3:19: error: no overload matches this call's argument types and count:
 
 ## Compatibility & Documentation
 
-Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-16`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) as the sole language reference (`10,790 / 10,801` conformance rows passing, `0` unexpected failures — all `6` post-pin upstream language/stdlib deltas documented in `tests/conformance/known-gaps.json`).
+Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-1`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) **`v2026.5`** as the sole language reference (`11,489 / 11,491` conformance rows passing, `6,712 / 6,712` **100%** split-native passing, `0` unexpected failures — only the 2 documented wasm32 rows remain in `tests/conformance/known-gaps.json`).
 
 | Topic | Documentation |
 |---|---|
@@ -302,7 +302,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.4-16`**) a
 | Safe-Rust `wtime` host (`#![forbid(unsafe_code)]`, Wasm32/Wasm64) | [host/wtime/README.md](host/wtime/README.md) |
 | Browser runtime & drop-in `stdlib-web` (WebGL2, Audio, JSPI) | [host/web/README.md](host/web/README.md) · [stdlib-web/README.md](stdlib-web/README.md) |
 | Upstream Goose & `squid-lang` (Blot2) compatibility tracker | [docs/FEATURES.md](docs/FEATURES.md) |
-| Self-hosted compiler, Snapshot 85 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
+| Self-hosted compiler, Snapshot 86 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
 | Conformance, qualification & runnable examples | [tests/README.md](tests/README.md) · [examples/README.md](examples/README.md) |
 | Contributing, Code of Conduct & Security | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |
 

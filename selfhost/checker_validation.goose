@@ -751,6 +751,37 @@ fn check_validate_program(p: Program&) {
         }
     }
     validation_index_owners(p);
+    var exported: i64[>..] = [];
+    for n, id in p.nodes {
+        if n.kind == N_FUNCTION && (n.flags & (F_CHECKED | F_EXPORT)) == (F_CHECKED | F_EXPORT) {
+            exported.push(id);
+        }
+    }
+    if exported.len > 0 {
+        for n, id in p.nodes {
+            if n.kind != N_FUNCTION || (n.flags & (F_CHECKED | F_EXTERN)) != (F_CHECKED | F_EXTERN) { continue; }
+            var ext_c = token_text(p, n.token);
+            if n.integer >= 0 && n.integer < p.tokens.len && p.tokens[n.integer].kind == T_STRLIT {
+                let tok = p.tokens[n.integer]; ext_c = p.text[tok.text_start..tok.text_start + tok.text_len];
+            }
+            for exp_id in exported {
+                let en = p.nodes[exp_id];
+                var exp_c = token_text(p, en.token);
+                if en.integer >= 0 && en.integer < p.tokens.len && p.tokens[en.integer].kind == T_STRLIT {
+                    let tok = p.tokens[en.integer]; exp_c = p.text[tok.text_start..tok.text_start + tok.text_len];
+                }
+                if same_bytes(ext_c, exp_c) {
+                    var msg: u8[>..] = [];
+                    msg.append("extern fn "); msg.append(token_text(p, n.token));
+                    msg.append(" is the C symbol of export fn "); msg.append(token_text(p, en.token));
+                    msg.append(": call "); msg.append(token_text(p, en.token));
+                    msg.append(" directly; only a C host may call an export (§7.11)");
+                    diagnose(p, n.token, msg);
+                    break;
+                }
+            }
+        }
+    }
     for tid in 0..p.types.len {
         let t: const Type& = p.types[tid];
         if t.kind != TY_STRUCT { continue; }

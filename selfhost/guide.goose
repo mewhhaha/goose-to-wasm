@@ -1,12 +1,12 @@
 // Built-in Goose language and goosew CLI guide for humans and coding agents.
-// Kept version-matched with driver.goose and plain upstream Goose (v2026.4).
+// Kept version-matched with driver.goose and plain upstream Goose (v2026.5).
 
 import os;
 
 fn guide_header(version: const u8[:]) {
     write_stdout("# Goose & goosew Cheatsheet — ");
     write_stdout(version);
-    write_stdout(" (Goose v2026.4)\n\n");
+    write_stdout(" (Goose v2026.5)\n\n");
     write_stdout("Quick, version-matched reference for humans and coding agents.\n");
     write_stdout("Run `goosew guide --list` for topics, `goosew guide <topic>` for one section, or `goosew guide idioms` for idiomatic Goose patterns.\n");
 }
@@ -67,7 +67,7 @@ fn guide_section_types() {
     write_stdout("  - `T[>..]` — **grow-only resizable** (default workhorse: builders, arenas, pools; refs survive growth).\n");
     write_stdout("  - `T[>..<]` — **grow-shrink resizable** (stacks, queues; refs live only in locals).\n");
     write_stdout("- **Array members:** `.len`, `.cap`, `.push(v) -> T&`, `.append(slice_or_lit)`, `.pop() -> T`, `.pop_n(n)`, `.resize(n, v)`, `.clear()`, `.index_of(ref)`, `.range_index(slice)`, `dst.move_from(src)`.\n");
-    write_stdout("- **Slices (`T[:]`, `const T[:]`):** Non-owning view `a[lo..hi]`, `a[..hi]`, `a[lo..]`, `a[..]` (full view). `==` / `!=` compare elements structurally across array kinds and slices.\n");
+    write_stdout("- **Slices (`T[:]`, `const T[:]`):** Non-owning view `a[lo..hi]`, `a[..hi]`, `a[lo..]`, `a[..]` (full view); variable-size sequential arrays also slice with `seq[..n]` or `seq[i..]` inside `for e, i in seq`. `==` / `!=` compare elements structurally across array kinds and slices.\n");
     write_stdout("- **Strings & chars:** Byte arrays/slices (`u8`). Literals are `const u8[:]`, byte chars are `'a'`, `'%'`, `'\\n'` (prefer char literals over magic numbers). Borrow `const u8[:]` views instead of copying into `u8[>..]`; hoist loop scratch `var tmp: u8[>..] = [];` outside loops and reuse with `tmp.clear()`. Build text via `s.append(...)` / `format(s, ...)` or print with `print(...)` / `write_stdout(s)`.\n");
 }
 
@@ -93,7 +93,7 @@ fn guide_section_structs() {
     write_stdout("- Construct with `Point { x: 1.0, y: 2.0 }`, `Point {}` (when all fields have defaults), or `Point { x: 1.0, .. }`.\n");
     write_stdout("- `root struct` owners live only as locals or globals; they cannot be copied, returned by value, or nested in structs/arrays. Pass them as `Store&` or `const Store&`.\n");
     write_stdout("- **Indexable arrays need fixed-size elements:** An array of variable-size structs (holding `u8[]`, `u8[..]`, or `E..`) can only be iterated (`for x in items`), not indexed (`items[i]`). For indexable records with text, use inline `u8[..N]` or store `start, end: i64` spans beside a flat `u8[>..]` buffer in a `root struct`.\n");
-    write_stdout("- Enum literals: `Shape.Circle { r: 2.0 }`, `Shape.Dot` (generic: `Opt<i64>.Some { v: 1 }`).\n");
+    write_stdout("- Enum literals: `Shape.Circle { r: 2.0 }`, `Shape.Dot` (generic: `Opt<i64>.Some { v: 1 }`). Variants compare directly against enums with `==` / `!=` (`s == Shape.Dot`).\n");
     write_stdout("- **Fixed mode (`Shape`)** is indexable and allows replacing variants in place (`a[i] = Shape.Dot;`). **Variable mode (`Shape..`)** packs each variant to its exact size and permits mutable payload references (`Rect &r => { r.w += 1.0; }`).\n");
     write_stdout("- Integer `match` supports literals, constants, half-open ranges `1..4`, lists `7, 10..12`, and requires `_`.\n");
 }
@@ -128,7 +128,7 @@ fn guide_section_control() {
     write_stdout("- **UFCS & trailing blocks:** `a.foo(b)` resolves to `foo(a, b)`. Pass callbacks as trailing blocks (`sort(xs) { a, b => a < b };`, `xs.filter() { it > 0 }`).\n");
     write_stdout("- **Loops & non-local returns:** `while cond { ... }`, `loop { ... break; }`, `for x in xs` (copy for fixed elements), `for &x in xs` (mutate in place), `for x, i in xs`, `for i in lo..hi`, `for i in n`. Mark recursive cycles `recursive fn`. Use `return val from fn_name;` for long-distance returns.\n");
     write_stdout("- **Generics & `const for`:** `fn swap<T>(a: T&, b: T&)`, `struct Pair<T> { a: T, b: T }`, compile-time `const for` over fields/variants/types.\n");
-    write_stdout("- **Modules & namespaces:** `import foo;` only loads `foo.goose` — it creates no namespace and never opens one. If a file declares `namespace foo;`, other files must qualify both types and functions as `foo::Name` (only UFCS `x.f()` on a `foo::T` finds `foo::f`). Files without `namespace` (like `std`, `os`, `math`, `vec`, `dictionary`) declare into the global namespace and are used unqualified (never `os::...`). Use `::name` (e.g. `fn ::main()`) for global scope. Avoid circular imports.\n");
+    write_stdout("- **Modules & namespaces:** `import foo;` only loads `foo.goose` — it creates no namespace and never opens one. If a file declares `namespace foo;`, other files must qualify both types and functions as `foo::Name` (only UFCS `x.f()` on a `foo::T` finds `foo::f`), or shorten the prefix with a file-local alias `namespace f = foo;`. Files without `namespace` (like `std`, `os`, `math`, `vec`, `dictionary`) declare into the global namespace and are used unqualified (never `os::...`). Use `::name` (e.g. `fn ::main()`) for global scope. Avoid circular imports.\n");
 }
 
 fn guide_section_stdlib() {

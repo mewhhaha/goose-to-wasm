@@ -3559,14 +3559,6 @@ recursive fn check_expect(p: Program&, c: Checker&, expression: i64, source: i64
                 msg.append(" as "); diag_append_type(p, expected, msg);
                 msg.append(" keeps only its live elements, while an element may hold a self-relative link to a slot past its length (§5.3); receive it as a limited array");
                 diagnose(p, p.nodes[expression].token, msg);
-            } else if p.types[expected].array_kind == A_GROWSHRINK && p.types[from].array_kind != A_GROWSHRINK &&
-                      p.nodes[expression].kind != N_ARRAY && p.nodes[expression].kind != N_FILL &&
-                      model_links_into(p, elem, elem) {
-                var msg: u8[>..] = [];
-                msg.append("receiving a value of type "); diag_append_type(p, from, msg);
-                msg.append(" as "); diag_append_type(p, expected, msg);
-                msg.append(" cannot hold self-relative links: a grow-shrink array may move or free elements they still name (§5.2)");
-                diagnose(p, p.nodes[expression].token, msg);
             }
         }
     }
