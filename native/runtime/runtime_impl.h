@@ -23,6 +23,9 @@ static const char *gs_errmsgs[] = {
     "non-null relative reference encodes as null",
     "pop_n count negative or beyond the array's length",
     "queue limit of zero or less",
+    "invalid array length",
+    "slice not within this array",
+    "slice pool span tree is corrupt",
 };
 
 /* Ends the process with `code`, its streams flushed: exit() and every
@@ -64,22 +67,25 @@ static GS_TLS gs_contained *gs_contain;
    bytes at `msg` and the location after it. A contained worker's keeps the
    message, without the "goose runtime error: " every printed one starts
    with, and ends that worker; anything else's prints it and ends the
-   process. */
+   process. A NULL file is a check the runtime makes on its own, which has
+   no Goose location to print. */
 static GS_NORETURN void gs_fail(const void *msg, int64_t len, const char *file, int line) {
     static const char lead[] = "goose runtime error: ";
     int64_t pre = sizeof lead - 1;
-    int64_t loc = snprintf(NULL, 0, " (%s:%d)\n", file, line);
+    int64_t loc = file ? snprintf(NULL, 0, " (%s:%d)\n", file, line) : 1;
     uint8_t *text = (uint8_t *)malloc((size_t)(pre + len + loc + 1));
     if (!text) {
         if (gs_contain) gs_panic("out of memory recording an aborted thread");
         fputs(lead, stderr);
         fwrite(msg, 1, (size_t)len, stderr);
-        fprintf(stderr, " (%s:%d)\n", file, line);
+        if (file) fprintf(stderr, " (%s:%d)\n", file, line);
+        else fputc('\n', stderr);
         gs_end(1);
     }
     memcpy(text, lead, (size_t)pre);
     if (len) memcpy(text + pre, msg, (size_t)len);
-    snprintf((char *)text + pre + len, (size_t)loc + 1, " (%s:%d)\n", file, line);
+    if (file) snprintf((char *)text + pre + len, (size_t)loc + 1, " (%s:%d)\n", file, line);
+    else memcpy(text + pre + len, "\n", 2);
     if (gs_contain) {
         memmove(text, text + pre, (size_t)(len + loc - 1));
         gs_contain->msg = text;
@@ -87,6 +93,7 @@ static GS_NORETURN void gs_fail(const void *msg, int64_t len, const char *file, 
         gs_longjmp(gs_contain->jump, 1);
     }
     fwrite(text, 1, (size_t)(pre + len + loc), stderr);
+    free(text);
     gs_end(1);
 }
 
@@ -196,15 +203,12 @@ typedef struct {
     uint8_t *base;
     size_t usable, size;    /* size: with the guard gap */
     gs_stack *stack;       /* Stable descriptor of the owning data stack. */
-    /* Windows and macOS: one past the highest page the fault handler has
+    /* Windows: one past the highest page the fault handler has
        committed, so gs_trim_memory releases only what was ever committed
-       rather than walking the whole reservation. Unused on Linux, which
-       commits on touch with no fault to note it. */
+       rather than walking the whole reservation. Pages below it can still
+       be uncommitted: skipped by growth or decommitted by slice_pool's
+       trim. Unused on POSIX, where the kernel supplies pages on touch. */
     uint8_t *committed;
-    /* macOS: pages gs_trim_memory marked reusable that growth has not
-       committed again yet, or both NULL. The fault handler declares them
-       reused (MADV_FREE_REUSE) as it reopens them. */
-    uint8_t *reuse_lo, *reuse_hi;
 } gs_region;
 static GS_TLS gs_region *gs_regions;
 static GS_TLS volatile long gs_nregions;
@@ -267,6 +271,18 @@ static size_t gs_overflow_text(char *buf, const gs_region *r) {
     return (size_t)(p - buf);
 }
 
+GS_API GS_NORETURN void gs_stack_overflow(const void *at) {
+    for (long i = 0; i < gs_nregions; i++) {
+        const gs_region *r = &gs_regions[i];
+        if ((uintptr_t)at - (uintptr_t)r->base < r->size) {
+            char msg[GS_OVERFLOW_TEXT];
+            fwrite(msg, 1, gs_overflow_text(msg, r), stderr);
+            gs_end(1);
+        }
+    }
+    gs_panic("data stack overflow");
+}
+
 /* The calling thread program's registry, empty, as it starts. */
 static void gs_regions_begin(int64_t capacity) {
     gs_regions_cap = (long)capacity;
@@ -301,6 +317,8 @@ GS_API void gs_release_regions(void) {
 #include <fcntl.h>
 
 static size_t gs_page_size = 0;
+/* The vectored handler gs_regions_init registered, for gs_fault_uninstall. */
+static void *gs_fault_handle;
 #define GS_COMMIT_CHUNK (1u << 20)
 /* What each thread program keeps of its native stack for reporting that
    stack's overflow (gs_native_stack_init). */
@@ -324,10 +342,15 @@ static LONG WINAPI gs_fault_filter(EXCEPTION_POINTERS *ep) {
         if ((uintptr_t)hit - (uintptr_t)r->base < r->size) {
             /* Within the usable part: commit another chunk (clamped to the
                region) and resume, or where the system has no more memory to
-               commit, say so. Within the gap: a data stack overran. */
+               commit, say so. A read below the commit mark (a page that was
+               skipped or decommitted by slice_pool's trim) commits only its
+               page, so a stale view does not take back the pages around it;
+               a write there still takes a chunk, as reuse writes on. Within
+               the gap: a data stack overran. */
             if (hit < r->base + r->usable) {
                 uint8_t *page = (uint8_t *)((size_t)hit & ~(gs_page_size - 1));
-                size_t n = GS_COMMIT_CHUNK;
+                size_t n = page < r->committed && ep->ExceptionRecord->ExceptionInformation[0] == 0
+                               ? gs_page_size : GS_COMMIT_CHUNK;
                 if (page + n > r->base + r->usable)
                     n = (size_t)(r->base + r->usable - page);
                 if (VirtualAlloc(page, n, MEM_COMMIT, PAGE_READWRITE)) {
@@ -358,10 +381,11 @@ static size_t gs_os_page_size(void) {
     return si.dwPageSize;
 }
 
-/* Installed once by main, before any worker can start. */
+/* Installed by main as the runtime starts, before any worker can. */
 static void gs_regions_init(void) {
     gs_page_size = gs_os_page_size();
-    if (!AddVectoredExceptionHandler(1, gs_fault_filter))
+    gs_fault_handle = AddVectoredExceptionHandler(1, gs_fault_filter);
+    if (!gs_fault_handle)
         gs_panic("cannot install data stack fault handler");
 }
 
@@ -392,6 +416,22 @@ static void gs_release_region(const gs_region *r) {
         gs_panic("cannot release data stack address space");
 }
 
+/* Faults are handled as before gs_regions_init (gs_rt_stop). TinyCC's
+   kernel32.def does not list RemoveVectoredExceptionHandler, so a program
+   it builds looks it up, as gs_native_stack_init does. */
+static void gs_fault_uninstall(void) {
+    if (gs_fault_handle) {
+        #ifdef __TINYC__
+            ULONG (WINAPI *remove)(PVOID) = (ULONG (WINAPI *)(PVOID))GetProcAddress(
+                GetModuleHandleA("kernel32.dll"), "RemoveVectoredExceptionHandler");
+            if (remove) remove(gs_fault_handle);
+        #else
+            RemoveVectoredExceptionHandler(gs_fault_handle);
+        #endif
+    }
+    gs_fault_handle = NULL;
+}
+
 /* Whether this is the first call of gs_end; and where the later ones wait. */
 static int gs_end_first(void) {
     static volatile LONG ended;
@@ -407,6 +447,9 @@ static GS_NORETURN void gs_park(void) {
 #include <unistd.h>
 #include <signal.h>
 #include <pthread.h>
+#ifdef __linux__
+#include <sys/resource.h>
+#endif
 
 /* The calling thread's native stack, from GS_NATIVE_SLOP below its lowest
    usable address up to its top: a fault in there is that stack overflowing,
@@ -418,45 +461,13 @@ static GS_TLS uintptr_t gs_native_lo, gs_native_hi;
 /* The alternate signal stack gs_native_stack_init allocated, if it did. */
 static GS_TLS void *gs_sigstack;
 #define GS_SIGSTACK_MIN (64u << 10)
-/* What the fault handler replaced, for the faults that are not its own. */
+/* What the fault handler replaced, for the faults that are not its own,
+   and which of them it did (1: SIGSEGV, 2: SIGBUS), for gs_fault_uninstall. */
 static struct sigaction gs_prev_segv, gs_prev_bus;
+static int gs_fault_installed;
 
-/* For gs_trim_memory, which discards whole pages only, and the commit. */
+/* For gs_trim_memory, which discards whole pages only. */
 static size_t gs_page_size = 0;
-
-/* macOS commits as Windows does: a region's usable part starts PROT_NONE
-   (gs_os_reserve) and the fault handler opens it a chunk at a time. XNU's
-   madvise visits every page of its range, populated or not, so without a
-   commit mark a trim would cost time in proportion to the reservation; and
-   pages trimmed as reusable have to be declared reused when growth takes
-   them back, or the footprint goes on leaving them out. Opening them
-   through the handler is what gives growth that point. Runtime C only ever
-   writes a stack from user mode (memcpy, gs_bld_append), as Windows
-   already requires, so a system call never meets an unopened page. */
-#if defined(__APPLE__) && defined(MADV_FREE_REUSABLE) && defined(MADV_FREE_REUSE)
-#define GS_POSIX_COMMIT_ON_FAULT 1
-#define GS_COMMIT_CHUNK (1u << 20)
-
-/* Opens the chunk at hit (clamped to the region), declaring any of it
-   gs_trim_memory left reusable reused; whether it could. */
-static int gs_commit_chunk(gs_region *r, uint8_t *hit) {
-    uint8_t *page = (uint8_t *)((uintptr_t)hit & ~(uintptr_t)(gs_page_size - 1));
-    size_t n = GS_COMMIT_CHUNK;
-    if (page + n > r->base + r->usable) n = (size_t)(r->base + r->usable - page);
-    /* Writable first: XNU refuses reuse advice on a page that is not. */
-    if (mprotect(page, n, PROT_READ | PROT_WRITE)) return 0;
-    if (page < r->reuse_hi && page + n > r->reuse_lo) {
-        uint8_t *lo = page > r->reuse_lo ? page : r->reuse_lo;
-        uint8_t *hi = page + n < r->reuse_hi ? page + n : r->reuse_hi;
-        /* Only the accounting depends on it: the pages are usable either way. */
-        madvise(lo, (size_t)(hi - lo), MADV_FREE_REUSE);
-        if (lo == r->reuse_lo) r->reuse_lo = hi;
-        if (r->reuse_lo >= r->reuse_hi) r->reuse_lo = r->reuse_hi = NULL;
-    }
-    if (page + n > r->committed) r->committed = page + n;
-    return 1;
-}
-#endif
 
 static void gs_fault_handler(int sig, siginfo_t *info, void *ctx) {
     (void)ctx;
@@ -464,11 +475,6 @@ static void gs_fault_handler(int sig, siginfo_t *info, void *ctx) {
     for (long i = 0; i < gs_nregions; i++) {
         gs_region *r = &gs_regions[i];
         if ((uintptr_t)hit - (uintptr_t)r->base < r->size) {
-            /* Within the usable part: open another chunk and resume. Within
-               the gap, or where it cannot be opened: a data stack overran. */
-#ifdef GS_POSIX_COMMIT_ON_FAULT
-            if (hit < r->base + r->usable && gs_commit_chunk(r, hit)) return;
-#endif
             char msg[GS_OVERFLOW_TEXT];
             ssize_t w = write(2, msg, gs_overflow_text(msg, r));
             (void)w;
@@ -501,9 +507,11 @@ static void gs_regions_init(void) {
     sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
     if (sigaction(SIGSEGV, &sa, &gs_prev_segv))
         gs_panic("cannot install data stack fault handler");
+    gs_fault_installed = 1;
     #ifdef SIGBUS
         if (sigaction(SIGBUS, &sa, &gs_prev_bus))
             gs_panic("cannot install data stack fault handler");
+        gs_fault_installed |= 2;
     #endif
 }
 
@@ -567,15 +575,8 @@ static void gs_native_stack_free(void) {
 /* Address space for one region, or NULL where the platform has none left
    to give: its address space or an address-space limit exhausted, or
    strict overcommit accounting, which counts even a MAP_NORESERVE mapping.
-   Commit-on-touch via overcommit; the gap at the end stays PROT_NONE. On
-   macOS all of it starts PROT_NONE, and the fault handler opens the usable
-   part as the stack grows (GS_POSIX_COMMIT_ON_FAULT). */
+   Commit-on-touch via overcommit; the gap at the end stays PROT_NONE. */
 static uint8_t *gs_os_reserve(size_t usable, size_t size) {
-#ifdef GS_POSIX_COMMIT_ON_FAULT
-    void *p = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    if (p == MAP_FAILED) return NULL;
-    (void)usable;
-#else
     void *p = mmap(NULL, size, PROT_READ | PROT_WRITE,
                    MAP_PRIVATE | MAP_ANONYMOUS
                    #ifdef MAP_NORESERVE
@@ -587,7 +588,6 @@ static uint8_t *gs_os_reserve(size_t usable, size_t size) {
         munmap(p, size);
         gs_panic("cannot protect data stack guard gap");
     }
-#endif
     /* Most stacks hold a few bytes, which a transparent huge page at the
        start would commit 2 MB for. */
     #ifdef MADV_NOHUGEPAGE
@@ -598,6 +598,15 @@ static uint8_t *gs_os_reserve(size_t usable, size_t size) {
 
 static void gs_release_region(const gs_region *r) {
     if (munmap(r->base, r->size)) gs_panic("cannot release data stack address space");
+}
+
+/* Faults are handled as before gs_regions_init (gs_rt_stop). */
+static void gs_fault_uninstall(void) {
+    if (gs_fault_installed & 1) sigaction(SIGSEGV, &gs_prev_segv, NULL);
+    #ifdef SIGBUS
+        if (gs_fault_installed & 2) sigaction(SIGBUS, &gs_prev_bus, NULL);
+    #endif
+    gs_fault_installed = 0;
 }
 
 /* Whether this is the first call of gs_end; and where the later ones wait.
@@ -616,12 +625,16 @@ static GS_NORETURN void gs_park(void) {
 #endif
 
 static GS_NORETURN void gs_end(int code) {
+#ifdef GS_HOSTED_JIT
+    gs_jit_exit(code);
+#else
     if (!gs_end_first()) gs_park();
     fflush(NULL);
     #ifdef __TINYC__
         if (gs_current_thread_id < 0) exit(code);
     #endif
     _Exit(code);
+#endif
 }
 
 /* The smallest a region gets before a refusal is fatal. */
@@ -654,9 +667,38 @@ GS_API uint8_t *gs_reserve_region(gs_stack *stack) {
     gs_regions[i].size = usable + gs_region_gap;
     gs_regions[i].stack = stack;
     gs_regions[i].committed = p;
-    gs_regions[i].reuse_lo = gs_regions[i].reuse_hi = NULL;
     gs_nregions = i + 1;  /* Publish only the initialized entry. */
-    return p;
+
+    /* Region bases agree in their low 16 or more address bits (Windows
+       reserves on 64 KB boundaries; mmap'd regions lie 2 GB + 1 MB apart),
+       so the same offset in two stacks does too. A loop storing to several
+       stacks in step then runs up to 2x slower (Zen 5, six f32 arrays),
+       though sharing a page offset alone costs nothing: bases 4 KB apart
+       run at full speed. A different 64-byte step per region within the
+       smallest page breaks the match. */
+    long colors = 4096 / 64;
+    size_t pad = (size_t)(i % colors) * 64;
+    return p + pad;
+}
+
+/* Returns the pages [start, start + len) of one region to the OS, which
+   reads them back as zeros; start and len are page-aligned. Windows
+   decommits, and the access-fault handler commits the pages again on the
+   next touch, anywhere in a region's usable part. Linux drops them from the
+   resident set at once. macOS replaces them with fresh anonymous memory
+   (gs_trim_memory says why). gs_trim_memory and slice_pool's trim
+   (gs_slice_pool_trim) share it. 0 means the OS refused. */
+static int gs_discard_pages(uintptr_t start, size_t len) {
+#ifdef _WIN32
+    return VirtualFree((void *)start, len, MEM_DECOMMIT) != 0;
+#elif defined(__APPLE__)
+    return mmap((void *)start, len, PROT_READ | PROT_WRITE,
+                MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) != MAP_FAILED;
+#else
+    /* Linux walks only the page tables that were ever populated, so the
+       untouched rest of a reservation costs it little. */
+    return madvise((void *)start, len, MADV_DONTNEED) == 0;
+#endif
 }
 
 /* Explicit rather than on every rewind: short-lived scratch can reuse its
@@ -669,9 +711,11 @@ GS_API uint8_t *gs_reserve_region(gs_stack *stack) {
    well as the physical pages (DiscardVirtualMemory and MEM_RESET keep the
    charge), and Linux's MADV_DONTNEED drops the pages from RSS at once,
    where MADV_FREE leaves them counted until the kernel is short of memory.
-   On macOS MADV_DONTNEED reclaims nothing reliably; MADV_FREE_REUSABLE is
-   what makes the footprint drop there, paired with MADV_FREE_REUSE when
-   the fault handler reopens the pages (gs_commit_chunk).
+   On macOS MADV_DONTNEED reclaims nothing reliably, so replace the unused
+   suffix with fresh anonymous memory. MAP_FIXED replaces it atomically,
+   without making the address range available to another thread. Trimming
+   covers the full unused reservation; ordinary growth needs no tracking
+   or signal handler, and neither does growth into the replacement mapping.
 
    Only generated code may call this, through os.trim_memory, whose callers
    publish their cached tops first (SFunction::readsalltops). C reached
@@ -689,48 +733,19 @@ GS_API uint8_t gs_trim_memory(void) {
             gs_panic("data stack top outside its region in trim_memory");
         uintptr_t start = (top + page - 1) / page * page;
         uintptr_t end = (base + r->usable) / page * page;
-#if defined(_WIN32) || defined(GS_POSIX_COMMIT_ON_FAULT)
+#ifdef _WIN32
         /* Nothing above the commit mark was ever committed (base is
            allocation-aligned and the mark page-aligned). */
         if ((uintptr_t)r->committed < end) end = (uintptr_t)r->committed;
 #endif
         if (start >= end) continue;
-        size_t len = (size_t)(end - start);
+        if (!gs_discard_pages(start, (size_t)(end - start))) {
+            ok = 0;
+            continue;
+        }
 #ifdef _WIN32
-        /* The access-fault handler commits the pages again on growth. */
-        if (VirtualFree((void *)start, len, MEM_DECOMMIT))
-            r->committed = (uint8_t *)start;
-        else
-            ok = 0;
-#elif defined(GS_POSIX_COMMIT_ON_FAULT)
-        /* Reusable while writable, which XNU requires; then closed, so that
-           growth faults and gs_commit_chunk declares them reused. A growth
-           that skipped pages can leave a closed stretch below the mark, so
-           the range is opened first (which commits nothing). */
-        if (mprotect((void *)start, len, PROT_READ | PROT_WRITE) ||
-            madvise((void *)start, len, MADV_FREE_REUSABLE)) {
-            ok = 0;
-            continue;
-        }
-        if (mprotect((void *)start, len, PROT_NONE)) {
-            /* Still open, so nothing would declare them reused: undo. */
-            madvise((void *)start, len, MADV_FREE_REUSE);
-            ok = 0;
-            continue;
-        }
+        /* Everything from start up is decommitted now. */
         r->committed = (uint8_t *)start;
-        if (!r->reuse_hi) {
-            r->reuse_lo = (uint8_t *)start;
-            r->reuse_hi = (uint8_t *)end;
-        } else {
-            /* A cover of both: declaring a page reused twice is harmless. */
-            if ((uint8_t *)start < r->reuse_lo) r->reuse_lo = (uint8_t *)start;
-            if ((uint8_t *)end > r->reuse_hi) r->reuse_hi = (uint8_t *)end;
-        }
-#else
-        /* Linux walks only the page tables that were ever populated, so the
-           untouched rest of the reservation costs it little. */
-        if (madvise((void *)start, len, MADV_DONTNEED)) ok = 0;
 #endif
     }
     return (uint8_t)ok;
@@ -1251,12 +1266,16 @@ GS_API int64_t gs_spans_regrow(uint8_t *base, int64_t *n, uint8_t **top, int64_t
    Every x86-64 CPU has SSE2, so the comparisons test blocks of 16 bytes
    without any dispatch. The tables take SSSE3's pshufb, which the CPU is
    asked for as the runtime starts, and a search where either set is of kind
-   5 tests both by their tables. Without SSSE3 such a search, and on other
-   targets, under TinyCC (which has no intrinsics), or over fewer than 16
-   positions, every search, tests one byte at a time, a single byte by
-   memchr. No load reaches past the range: its last part is tested as the
-   range's last whole block, with the positions before it, already tested,
-   shifted out of the result.
+   5 tests both by their tables. Every AArch64 CPU has NEON, whose TBL does
+   the same lookups, so there both tests run without dispatch. NEON has no
+   movemask: a block's result is narrowed to 4 bits a byte (shrn), which
+   gives one 64-bit word with a nibble for each byte, in order. Without
+   SSSE3 a search by the tables, and on other targets (and big-endian
+   AArch64, and MSVC for ARM64), under TinyCC (which has no intrinsics), or
+   over fewer than 16 positions, every search, tests one byte at a time, a
+   single byte by memchr. No load reaches past the range: its last part is
+   tested as the range's last whole block, with the positions before it,
+   already tested, shifted out of the result.
 
    The set is a ByteSet the program wrote, read here as a gs_byteset: may_alias
    keeps gcc's type-based alias analysis from taking those for two objects,
@@ -1369,40 +1388,119 @@ static GS_INLINE __m128i gs_bsm_test(const gs_bsm *m, int k, __m128i x) {
    the bit for x's bits 4 to 6, which the entry has or not. */
 static GS_SSSE3 GS_INLINE __m128i gs_bsm_tables(const gs_bsm *m, __m128i x) {
     __m128i lo = _mm_shuffle_epi8(m->a, x);
-    __m128i hi = _mm_shuffle_epi8(m->b, _mm_xor_si128(x, _mm_set1_epi8((char)0x80)));
+    __m128i hi = _mm_shuffle_epi8(m->b, _mm_xor_si128(x, _mm_set1_epi8(-128)));
     __m128i bit = _mm_shuffle_epi8(m->c, _mm_and_si128(_mm_srli_epi16(x, 4), _mm_set1_epi8(7)));
     return _mm_cmpeq_epi8(_mm_and_si128(_mm_or_si128(lo, hi), bit), bit);
 }
 
 #define GS_LOAD(q) _mm_loadu_si128((const __m128i *)(q))
+#define GS_AND(x, y) _mm_and_si128(x, y)
 
+/* A block's members as a mask, bit i for byte i; GS_BMASK_DROP removes the
+   first k positions and GS_BMASK_FIRST is the first that is left. */
+typedef unsigned gs_bmask;
+#define GS_BMASK(v) ((unsigned)_mm_movemask_epi8(v))
+#define GS_BMASK_DROP(m, k) ((m) >> (k))
+#define GS_BMASK_FIRST(m) gs_ctz32(m)
+
+#elif !defined(__TINYC__) && defined(__aarch64__) && !defined(__ARM_BIG_ENDIAN) && \
+    (defined(__GNUC__) || defined(__clang__))
+#define GS_SCAN_NEON 1
+#include <arm_neon.h>
+#define GS_SSSE3
+
+static void gs_scan_init(void) {}
+
+typedef struct { uint8x16_t a, b, c, flip; } gs_bsm;
+
+static const uint8_t gs_bsm_bits[16] = {1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128};
+
+static GS_INLINE void gs_bsm_init(gs_bsm *m, const gs_byteset *s, int tables) {
+    if (tables) {
+        m->a = vld1q_u8(s->lo);
+        m->b = vld1q_u8(s->hi);
+        m->c = vld1q_u8(gs_bsm_bits);
+        m->flip = vdupq_n_u8(0);
+    } else {
+        m->a = vdupq_n_u8(s->bytes[0]);
+        m->b = vdupq_n_u8(s->bytes[1]);
+        m->c = vdupq_n_u8(s->bytes[2]);
+        m->flip = vdupq_n_u8(s->invert ? 0xff : 0);
+    }
+}
+
+/* As the SSE2 gs_bsm_test: the members among the 16 bytes of x, as 0xff
+   bytes, for a set of kind k from 1 to 4. */
+static GS_INLINE uint8x16_t gs_bsm_test(const gs_bsm *m, int k, uint8x16_t x) {
+    uint8x16_t r;
+    if (k == 1) {
+        r = vceqq_u8(x, m->a);
+    } else if (k == 2) {
+        r = vorrq_u8(vceqq_u8(x, m->a), vceqq_u8(x, m->b));
+    } else if (k == 3) {
+        r = vorrq_u8(vorrq_u8(vceqq_u8(x, m->a), vceqq_u8(x, m->b)), vceqq_u8(x, m->c));
+    } else {
+        r = vcleq_u8(vsubq_u8(x, m->a), m->b);
+    }
+    return veorq_u8(r, m->flip);
+}
+
+/* The same by the tables. TBL gives 0 for an index of 16 or more, so
+   masking x with 0x8f looks up lo[x & 15] where x < 128 and gives 0 where
+   not, and the same of x ^ 0x80 looks up hi[x & 15] where x >= 128. */
+static GS_INLINE uint8x16_t gs_bsm_tables(const gs_bsm *m, uint8x16_t x) {
+    uint8x16_t low4 = vdupq_n_u8(0x8f);
+    uint8x16_t lo = vqtbl1q_u8(m->a, vandq_u8(x, low4));
+    uint8x16_t hi = vqtbl1q_u8(m->b, vandq_u8(veorq_u8(x, vdupq_n_u8(0x80)), low4));
+    uint8x16_t bit = vqtbl1q_u8(m->c, vshrq_n_u8(x, 4));
+    return vceqq_u8(vandq_u8(vorrq_u8(lo, hi), bit), bit);
+}
+
+#define GS_LOAD(q) vld1q_u8(q)
+#define GS_AND(x, y) vandq_u8(x, y)
+
+/* A block's members as a mask, the nibble i (4 bits) for byte i: shifting
+   each 16-bit lane right by 4 and keeping its low byte (shrn) takes the high
+   nibble of the lane's first byte and the low nibble of its second. */
+typedef uint64_t gs_bmask;
+static GS_INLINE uint64_t gs_bmask_neon(uint8x16_t v) {
+    return vget_lane_u64(vreinterpret_u64_u8(vshrn_n_u16(vreinterpretq_u16_u8(v), 4)), 0);
+}
+#define GS_BMASK(v) gs_bmask_neon(v)
+#define GS_BMASK_DROP(m, k) ((m) >> (4 * (k)))
+#define GS_BMASK_FIRST(m) (__builtin_ctzll(m) >> 2)
+
+#else
+static void gs_scan_init(void) {}
+#endif
+
+#if defined(GS_SCAN_SSE2) || defined(GS_SCAN_NEON)
 /* The block loop of a search over n >= 16 positions for the bytes TEST
    finds in a block. */
 #define GS_ANY_LOOP(TEST)                                                              \
     int64_t i = 0;                                                                     \
-    unsigned k;                                                                        \
+    gs_bmask k;                                                                        \
     for (; i + 16 <= n; i += 16) {                                                     \
-        k = (unsigned)_mm_movemask_epi8(TEST(GS_LOAD(p + i)));                         \
-        if (k) return i + gs_ctz32(k);                                                 \
+        k = GS_BMASK(TEST(GS_LOAD(p + i)));                                            \
+        if (k) return i + GS_BMASK_FIRST(k);                                           \
     }                                                                                  \
     if (i == n) return -1;                                                             \
-    k = (unsigned)_mm_movemask_epi8(TEST(GS_LOAD(p + n - 16))) >> (16 - (n - i));      \
-    return k ? i + gs_ctz32(k) : -1;
+    k = GS_BMASK_DROP(GS_BMASK(TEST(GS_LOAD(p + n - 16))), 16 - (n - i));              \
+    return k ? i + GS_BMASK_FIRST(k) : -1;
 
 /* The same over np >= 16 positions for two sets, d bytes apart. */
 #define GS_PAIR_LOOP(TESTA, TESTB)                                                     \
     int64_t i = 0;                                                                     \
-    unsigned k;                                                                        \
+    gs_bmask k;                                                                        \
     for (; i + 16 <= np; i += 16) {                                                    \
-        k = (unsigned)_mm_movemask_epi8(                                               \
-            _mm_and_si128(TESTA(GS_LOAD(p + i)), TESTB(GS_LOAD(p + i + d))));          \
-        if (k) return i + gs_ctz32(k);                                                 \
+        k = GS_BMASK(GS_AND(TESTA(GS_LOAD(p + i)), TESTB(GS_LOAD(p + i + d))));        \
+        if (k) return i + GS_BMASK_FIRST(k);                                           \
     }                                                                                  \
     if (i == np) return -1;                                                            \
-    k = (unsigned)_mm_movemask_epi8(_mm_and_si128(TESTA(GS_LOAD(p + np - 16)),         \
-                                                  TESTB(GS_LOAD(p + np - 16 + d))))    \
-        >> (16 - (np - i));                                                            \
-    return k ? i + gs_ctz32(k) : -1;
+    k = GS_BMASK_DROP(GS_BMASK(GS_AND(TESTA(GS_LOAD(p + np - 16)),                     \
+                                      TESTB(GS_LOAD(p + np - 16 + d)))),               \
+                      16 - (np - i));                                                  \
+    return k ? i + GS_BMASK_FIRST(k) : -1;
 
 #define GS_TEST_S(x) gs_bsm_test(&ms, ks, x)
 #define GS_TEST_A(x) gs_bsm_test(&ma, ka, x)
@@ -1462,9 +1560,6 @@ static int64_t gs_scan_pair_blocks(const uint8_t *p, int64_t np, const gs_bytese
         default: return gs_scan_pair_k(p, np, a, d, b, 4, 4);
     }
 }
-
-#else
-static void gs_scan_init(void) {}
 #endif
 
 GS_API int64_t gs_scan_any(const uint8_t *p, int64_t n, const void *set) {
@@ -1474,6 +1569,8 @@ GS_API int64_t gs_scan_any(const uint8_t *p, int64_t n, const void *set) {
 #ifdef GS_SCAN_SSE2
     if (n >= 16 && s->kind != 5) return gs_scan_any_blocks(p, n, s);
     if (n >= 16 && gs_cpu_ssse3) return gs_scan_any_tables(p, n, s);
+#elif defined(GS_SCAN_NEON)
+    if (n >= 16) return s->kind != 5 ? gs_scan_any_blocks(p, n, s) : gs_scan_any_tables(p, n, s);
 #endif
     return gs_scan_any_bytes(p, n, s);
 }
@@ -1489,12 +1586,45 @@ GS_API int64_t gs_scan_pair(const uint8_t *p, int64_t n, const void *a, int64_t 
 #ifdef GS_SCAN_SSE2
     if (np >= 16 && sa->kind != 5 && sb->kind != 5) return gs_scan_pair_blocks(p, np, sa, d, sb);
     if (np >= 16 && gs_cpu_ssse3) return gs_scan_pair_tables(p, np, sa, d, sb);
+#elif defined(GS_SCAN_NEON)
+    if (np >= 16) {
+        if (sa->kind != 5 && sb->kind != 5) return gs_scan_pair_blocks(p, np, sa, d, sb);
+        return gs_scan_pair_tables(p, np, sa, d, sb);
+    }
 #endif
     return gs_scan_pair_bytes(p, np, sa, d, sb);
 }
 
+/* The 64 MB of CMakeLists.txt's goose_main_stack. Linux does not reserve the
+   main thread's stack at link time: it grows until the soft RLIMIT_STACK,
+   often 8 MB where the process was started. This raises it for an executable
+   when the hard limit allows, without lowering a higher soft limit or
+   exceeding the hard limit. goose's main (main.cpp) and a built program's
+   generated main call this; a C host of a --shared library does not. */
+GS_API void gs_raise_main_stack(void) {
+#ifdef __linux__
+    struct rlimit rl;
+    const rlim_t want = (rlim_t)64 << 20;
+    if (getrlimit(RLIMIT_STACK, &rl)) return;
+    if (rl.rlim_max != RLIM_INFINITY && rl.rlim_max < want) {
+        if (rl.rlim_cur < rl.rlim_max) {
+            rl.rlim_cur = rl.rlim_max;
+            (void)setrlimit(RLIMIT_STACK, &rl);
+        }
+    } else if (rl.rlim_cur < want) {
+        rl.rlim_cur = want;
+        (void)setrlimit(RLIMIT_STACK, &rl);
+    }
+#endif
+}
+
 GS_API void gs_rt_start(int argc, char **argv, uint64_t reserve, uint64_t gap,
                         uint64_t budget, int64_t mainregions, int64_t workerregions) {
+    /* A host's goose_init of a second program (an image it reloaded, say)
+       over the regions of the first, which share this runtime: starting
+       would forget them rather than release them. */
+    if (gs_regions)
+        gs_panic("a program is already started in this process: call its goose_exit first");
     gs_argc = argc;
     gs_argv = argv;
     /* A region's usable part is whole pages: the guard gap behind it has to
@@ -1536,8 +1666,21 @@ GS_API void gs_rt_start(int argc, char **argv, uint64_t reserve, uint64_t gap,
     #endif
     gs_regions_init();
     gs_regions_begin(mainregions);
+    /* An executable's main has already raised the limit; a C host of a
+       --shared library has not. Record the bounds as they stand. */
     gs_native_stack_init();
     gs_scan_init();
+}
+
+/* The inverse, on main's thread: its regions and registry, then the fault
+   handling and the arguments. gs_rt_stop (runtime_threads.h) adds the
+   thread programs' part; the JIT host calls this directly, since a program
+   it runs may return from main with workers still running (jit_runtime.c). */
+static void gs_rt_release(void) {
+    gs_release_regions();
+    gs_fault_uninstall();
+    gs_argc = 0;
+    gs_argv = NULL;
 }
 
 /* ---------------------------------------------------------------------------

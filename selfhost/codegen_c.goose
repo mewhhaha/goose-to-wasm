@@ -258,6 +258,7 @@ fn cc_diverges(p: Program&, node: i64) -> bool {
     return (n.flags & F_DIVERGES) != 0 || n.kind == N_RETURN || n.kind == N_BREAK || n.kind == N_CONTINUE;
 }
 recursive fn cc_construct_into(p: Program&, f: CcBody&, node: i64, type_id: i64, target: i64, form: i64 = 0) -> i64 {
+    if node >= 0 && cc_diverges(p, node) { cc_expr(p, f, node); return -1; }
     let previous = f.receiver; let active = f.active_node; let destination = f.destinations.len;
     let actual = target;
     if cc_self_run(p, type_id) && cc_run_require(p, f, target, node) < 0 { return -1; }
@@ -1322,6 +1323,11 @@ recursive fn cc_array_convert(p: Program&, f: CcBody&, value: i64, from: i64, to
 }
 recursive fn cc_to(p: Program&, f: CcBody&, node: i64, to: i64, clone: bool = false) -> i64 {
     if node < 0 { cc_fail(p, node, "c: missing value"); return -1; }
+    if cc_diverges(p, node) {
+        cc_expr(p, f, node);
+        if cc_kind(p, to) == TY_VOID { return -1; }
+        return cc_temp(p, f, to, true, false);
+    }
     var frozen = f.fills.len;
     while frozen > 0 {
         frozen--; let entry = f.fills[frozen];

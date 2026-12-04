@@ -735,7 +735,7 @@ static double g_mul_add(double x,double y,double z) { volatile double product=x*
 static float g_mul_addf(float x,float y,float z) { volatile float product=x*y;return product+z; }
 static int64_t g_find_any(GSlice s,GRef set) { return s.len<=0?-1:gs_scan_any((const uint8_t*)g_address(s.base),s.len,g_address(set)); }
 static int64_t g_find_pair(GSlice s,GRef a,int64_t d,GRef b) { return (d<0 || d>=s.len)?-1:gs_scan_pair((const uint8_t*)g_address(s.base),s.len,g_address(a),d,g_address(b)); }
-static uint64_t g_float_wrap(double a) { if(a!=a)return 0;if(!isfinite(a)) g_panic("float conversion is not finite");int negative=a<0;double magnitude=fmod(trunc(fabs(a)),18446744073709551616.0);uint64_t bits;if(magnitude>=9223372036854775808.0) bits=((uint64_t)(magnitude-9223372036854775808.0))+(UINT64_C(1)<<63);else bits=(uint64_t)magnitude;if(negative) bits=0-bits;return bits; }
+static uint64_t g_float_wrap(double a) { if(a!=a || !isfinite(a))return 0;int negative=a<0;double magnitude=fmod(trunc(fabs(a)),18446744073709551616.0);uint64_t bits;if(magnitude>=9223372036854775808.0) bits=((uint64_t)(magnitude-9223372036854775808.0))+(UINT64_C(1)<<63);else bits=(uint64_t)magnitude;if(negative) bits=0-bits;return bits; }
 static inline void g_print_bytes(GArray *out,const void *p,int64_t n) { if(out) g_bytes(out,p,n); else if(n) fwrite(p,1,(size_t)n,stdout); }
 static inline void g_print_text(GArray *out,const char *s) { g_print_bytes(out,s,(int64_t)strlen(s)); }
 #ifdef _WIN32

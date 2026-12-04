@@ -12923,6 +12923,45 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
 // Persist the final root proof by Symbol ID so optimizer clones can carry it
 // without retaining the analyzer's context arenas.
 fn life_export_provenance(p: Program&, l: Lifetimes&) {
+    // A `const` global whose references lead only to static data or other
+    // static-immutable `const` globals is read-only static data after global
+    // initialization (§§1.2, 11.2), so workers may read views of it.
+    var const_static: bool[>..] = [];
+    const_static.resize(p.symbols.len, false);
+    for index in 0..p.symbols.len {
+        let symbol: const Symbol& = p.symbols[index];
+        if (symbol.flags & S_GLOBAL) == 0 || (symbol.flags & S_MUTABLE) != 0 { continue; }
+        if symbol.node >= 0 && (p.nodes[symbol.node].flags & F_CONST) != 0 && l.symbol_cells[index] >= 0 {
+            const_static[index] = true;
+        }
+    }
+    var changed = true;
+    while changed {
+        changed = false;
+        for index in 0..p.symbols.len {
+            if !const_static[index] { continue; }
+            let symbol: const Symbol& = p.symbols[index];
+            var ok = true; var ci = l.symbol_cells[index] as i64;
+            while ci >= 0 && ok {
+                let cell: const LifeCell& = l.cells[ci];
+                if !cell.initialized { ok = false; break; }
+                var roots = l.roots[cell.root].contents;
+                if life_is_ref(p, symbol.type_id) { roots = life_join(l, roots, cell.refs); }
+                var at = l.sets[roots].first;
+                while at >= 0 {
+                    let alt = l.alts[at];
+                    if !alt.exact { ok = false; break; }
+                    if alt.root != 0 {
+                        let owner = l.roots[alt.root].symbol;
+                        if owner < 0 || !const_static[owner] { ok = false; break; }
+                    }
+                    at = alt.next;
+                }
+                ci = cell.next_symbol;
+            }
+            if !ok { const_static[index] = false; changed = true; }
+        }
+    }
     for index in 0..p.symbols.len {
         let symbol: const Symbol& = p.symbols[index];
         if (symbol.flags & (S_PARAMETER | S_FUNCTION | S_BUILTIN | S_TYPE)) != 0 { continue; }
@@ -12934,7 +12973,15 @@ fn life_export_provenance(p: Program&, l: Lifetimes&) {
                 var roots = l.roots[cell.root].contents;
                 if life_is_ref(p, symbol.type_id) { roots = life_join(l, roots, cell.refs); }
                 var at = l.sets[roots].first;
-                while at >= 0 { let alt = l.alts[at]; if !alt.exact || alt.root != 0 { static = false; } at = alt.next; }
+                while at >= 0 {
+                    let alt = l.alts[at];
+                    if !alt.exact { static = false; }
+                    else if alt.root != 0 {
+                        let owner = l.roots[alt.root].symbol;
+                        if owner < 0 || !const_static[owner] { static = false; }
+                    }
+                    at = alt.next;
+                }
                 ci = cell.next_symbol;
             }
             p.symbols[index].provenance = -1; if static { p.symbols[index].provenance = -2; }

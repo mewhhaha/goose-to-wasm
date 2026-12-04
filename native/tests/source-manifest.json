@@ -1,16 +1,16 @@
 {
   "files": {
     "runtime_threads_lifecycle.c": {
-      "sha256": "2d4d9d70637bd73570ca511c7cbb95be96b19d6e73a7c38020e47a87a31cb386",
+      "sha256": "0893608bc6d794caea3d090abb85f2a623956e8967dc9dad20c6f9da60eb3aeb",
       "upstream_path": "test/threads/runtime_threads_lifecycle.c",
-      "upstream_sha256": "dd282b749ed8585ab24a8b34bfba214cf9cd47a16ee8e73cc961c7eb8477fffd"
+      "upstream_sha256": "4ea3869b1b51f83687d15067b0c19cba93bc2ca20e1c147cf75dad4a8871f7c9"
     },
     "runtime_trim_memory.c": {
-      "sha256": "ec39bbb051fb0d138a0f16504455349a210550dec69321c497bae6fc514e9d1f",
+      "sha256": "79897ff00d3d22b7064a1dc76af3311dd4155b6a5550673728758eb020ec8ea7",
       "upstream_path": "test/runtime/runtime_trim_memory.c",
-      "upstream_sha256": "2ef48dd47493450206f2fd29ae72d861ea87b128ec9e9b801af2fead36424fb6"
+      "upstream_sha256": "33fd326c12ac00c1e892c142f0a210c5cf7f4d58a0acaabd497ba44119bbf2da"
     }
   },
   "repository": "https://github.com/aardappel/goose.git",
-  "revision": "2e2bedef5b980bf013cac5aaa0095bfea64e5569"
+  "revision": "3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22"
 }

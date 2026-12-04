@@ -972,6 +972,14 @@ fn opt_watch_dependency(cache: OptDependencyCache&, node: i64, summary: i64) {
 
 // Record only the owner-sensitive operations, in traversal order. Calls are
 // resolved during replay, so a summary never depends on another body's AST.
+inline fn opt_call_default(p: Program&, n: const Node&) -> i64 {
+    if n.kind == N_CALL && n.aux >= 0 && n.symbol >= 0 && n.symbol < p.symbols.len &&
+       (p.symbols[n.symbol].flags & S_BUILTIN) != 0 &&
+       (p.symbols[n.symbol].index == 33 || p.symbols[n.symbol].index == 34) {
+        return n.aux;
+    }
+    return -1;
+}
 recursive fn opt_summarize_dependency_tree(p: Program&, cache: OptDependencyCache&, node: i64, summary: i64, function_node: i64, strict: bool) {
     if node < 0 { return; }
     opt_watch_dependency(cache, node, summary);
@@ -993,6 +1001,8 @@ recursive fn opt_summarize_dependency_tree(p: Program&, cache: OptDependencyCach
             return;
         }
         cache.events.push(OptDepEvent { kind: kind, key: n.symbol });
+        let def_node = opt_call_default(p, n);
+        if def_node >= 0 { opt_summarize_dependency_tree(p, cache, def_node, summary, function_node, strict); }
     }
     var child = n.first; if kind == N_PATTERN { child = -1; }
     while child >= 0 {
@@ -1049,6 +1059,8 @@ recursive fn opt_separate_tree_direct(p: Program&, o: Optimizer&, node: i64, fun
     if kind == N_CALL {
         if query.strict && (n.flags & F_DISPATCH) != 0 { return true; }
         if opt_separate_call(p, o, n.symbol, query) { return true; }
+        let def_node = opt_call_default(p, n);
+        if def_node >= 0 && opt_separate_tree_direct(p, o, def_node, function_node, query) { return true; }
     }
     var child = n.first; if kind == N_PATTERN { child = -1; }
     while child >= 0 {
@@ -1124,6 +1136,8 @@ recursive fn opt_inline_dependencies(p: Program&, o: Optimizer&, node: i64, quer
     if kind == N_CALL {
         if query.strict && (n.flags & F_DISPATCH) != 0 { return true; }
         if opt_separate_call(p, o, n.symbol, query) { return true; }
+        let def_node = opt_call_default(p, n);
+        if def_node >= 0 && opt_inline_dependencies(p, o, def_node, query) { return true; }
     }
     var child = n.first; if kind == N_PATTERN { child = -1; }
     while child >= 0 {
@@ -1248,6 +1262,8 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) ->
             while old >= 0 { let copy = opt_clone(p, o, old, map_start); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
         }
     }
+    let def_node = opt_call_default(p, n);
+    if def_node >= 0 { p.nodes[result].aux = opt_clone(p, o, def_node, map_start) as i32; }
     return result;
 }
 fn opt_capture(p: Program&, o: Optimizer&, function_node: i64, symbol: i64) {
@@ -1328,6 +1344,8 @@ recursive fn opt_fix_inline(p: Program&, o: Optimizer&, node: i64, callee: i64, 
         let tk = p.nodes[third].kind;
         if tk < N_INTEGER || tk > N_STRING { opt_fix_inline(p, o, third, callee, target, map_start, node_start); }
     }
+    let def_node = opt_call_default(p, p.nodes[node]);
+    if def_node >= 0 { opt_fix_inline(p, o, def_node, callee, target, map_start, node_start); }
 }
 
 fn opt_temporary(p: Program&, o: Optimizer&, owner: i64, scope: i64, token: i64, ty: i64, value: i64) -> i64 {

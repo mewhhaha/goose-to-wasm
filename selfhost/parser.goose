@@ -8,6 +8,7 @@ struct ParseCursor {
     no_record: bool = false, statement: bool = false, ended: bool = false,
     for_binding: bool = false, half_angle: bool = false,
     namespace_token: i64 = -1, file_namespace: i64 = -1,
+    root: i64 = -1, has_ns_alias: bool = false,
     declaration_seen: bool = false, function: i64 = -1,
     tentative: bool = false, failed: bool = false,
     has_expansion: bool = false, defer_bodies: bool = false,
@@ -126,13 +127,36 @@ fn parse_deprecated(p: Program&, c: ParseCursor&) -> bool {
     if kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_SIMD || kind == T_EXTERN || kind == T_EXPORT { return true; }
     return kind == T_IDENT && (token_is(p, at, "inline") || token_is(p, at, "checkfree"));
 }
+fn parse_find_ns_alias(p: Program&, c: ParseCursor&, token: i64) -> i64 {
+    if !c.has_ns_alias || c.root < 0 { return -1; }
+    var child = p.nodes[c.root].first;
+    while child >= 0 {
+        let n = p.nodes[child];
+        if n.kind == N_NAMESPACE && (n.flags & F_REFERENCE) != 0 && same_name(p, n.token, token) {
+            return n.scope;
+        }
+        child = n.next;
+    }
+    return -1;
+}
 fn parse_qualified(p: Program&, c: ParseCursor&, declaration: bool = false) -> i64 {
     let start = c.at;
     let absolute = parse_accept(c, T_COLONCOLON);
     var token = if parse_kind(c) == T_IDENT { parse_next(c) }
                 else { parse_expect(p, c, T_IDENT, "expected identifier") };
     if !absolute && parse_accept(c, T_COLONCOLON) {
-        if declaration { c.namespace_token = token; }
+        if declaration {
+            let target = parse_find_ns_alias(p, c, token);
+            if target >= 0 {
+                var msg: u8[>..] = [];
+                msg.append("a declaration names its namespace, not an alias: ");
+                msg.append(token_text(p, token));
+                msg.append(" is an alias of ");
+                msg.append(token_text(p, target));
+                parse_error(p, c, msg);
+            }
+            c.namespace_token = token;
+        }
         token = parse_expect(p, c, T_IDENT, "expected identifier after ::");
     } else if absolute && declaration { c.namespace_token = -1; }
     return parse_append_node(p, Node {
@@ -1173,9 +1197,45 @@ recursive fn parse_top(p: Program&, c: ParseCursor&) -> i64 {
     let token = c.at; let kind = parse_kind(c);
     if kind == T_NAMESPACE {
         parse_next(c);
+        if parse_kind(c) == T_IDENT && parse_ahead(c) == T_ASSIGN {
+            let name = parse_next(c);
+            parse_next(c);
+            if c.declaration_seen { parse_error(p, c, "a namespace alias must precede all declarations"); }
+            let target = parse_expect(p, c, T_IDENT, "expected namespace name after =");
+            parse_expect(p, c, T_SEMI, "expected ; after namespace alias");
+            if same_name(p, name, target) {
+                var msg: u8[>..] = []; msg.append("namespace alias "); msg.append(token_text(p, name)); msg.append(" names itself");
+                parse_error(p, c, msg);
+            } else if c.file_namespace >= 0 && same_name(p, name, c.file_namespace) {
+                var msg: u8[>..] = []; msg.append("namespace alias "); msg.append(token_text(p, name)); msg.append(" is this file's own namespace");
+                parse_error(p, c, msg);
+            } else if parse_find_ns_alias(p, c, name) >= 0 {
+                var msg: u8[>..] = []; msg.append("namespace alias "); msg.append(token_text(p, name)); msg.append(" declared twice in this file");
+                parse_error(p, c, msg);
+            } else {
+                let chained = parse_find_ns_alias(p, c, target);
+                if chained >= 0 {
+                    var msg: u8[>..] = [];
+                    msg.append("a namespace alias names a namespace, not an alias: ");
+                    msg.append(token_text(p, target));
+                    msg.append(" is an alias of ");
+                    msg.append(token_text(p, chained));
+                    parse_error(p, c, msg);
+                }
+            }
+            c.has_ns_alias = true;
+            let id = parse_node(p, N_NAMESPACE, name);
+            p.nodes[id].scope = target as i32;
+            p.nodes[id].flags |= F_REFERENCE;
+            return id;
+        }
         if c.file_namespace >= 0 { parse_error(p, c, "namespace declared twice in this file"); }
         if c.declaration_seen { parse_error(p, c, "namespace must precede all declarations"); }
         let name = parse_expect(p, c, T_IDENT, "expected namespace name");
+        if parse_find_ns_alias(p, c, name) >= 0 {
+            var msg: u8[>..] = []; msg.append("namespace "); msg.append(token_text(p, name)); msg.append(" is an alias in this file");
+            parse_error(p, c, msg);
+        }
         c.file_namespace = name; c.namespace_token = name;
         parse_expect(p, c, T_SEMI, "expected ; after namespace declaration"); return parse_node(p, N_NAMESPACE, name);
     }
@@ -1226,7 +1286,7 @@ fn parse_source(p: Program&, source_id: i64, bind_names: bool = true) -> i64, bo
     var c = ParseCursor { source: source_id, at: source.token_start, end: source.token_end,
                           tokens: p.tokens[..source.token_end], defer_bodies: source.library };
     parse_refresh(c);
-    let root = parse_node(p, N_MODULE, c.at); p.sources[source_id].root = root;
+    let root = parse_node(p, N_MODULE, c.at); p.sources[source_id].root = root; c.root = root;
     while parse_kind(c) != T_EOF {
         let at = c.at; c.failed = false;
         let declaration = parse_top(p, c); append_child(p, root, declaration);

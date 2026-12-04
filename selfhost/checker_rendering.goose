@@ -58,7 +58,7 @@ fn render_nominal_name(p: Program&, declaration: i64, out: u8[>..]&) {
             if module >= 0 {
                 var item = p.nodes[module].first;
                 while item >= 0 {
-                    if p.nodes[item].kind == N_NAMESPACE { out.append(token_text(p, p.nodes[item].token)); out.append("::"); break; }
+                    if p.nodes[item].kind == N_NAMESPACE && (p.nodes[item].flags & F_REFERENCE) == 0 { out.append(token_text(p, p.nodes[item].token)); out.append("::"); break; }
                     item = p.nodes[item].next;
                 }
             }

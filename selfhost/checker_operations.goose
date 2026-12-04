@@ -170,6 +170,31 @@ fn operation_enum_body(p: Program&, body: i64, enum_type: i64, a: i64, b: i64, t
     }
     operation_return(p, body, outer, token);
 }
+fn operation_enum_variant_body(p: Program&, body: i64, enum_type: i64, variant_type: i64, enum_param: i64, variant_param: i64, token: i64) {
+    var variant = p.types[enum_type].first;
+    while variant >= 0 {
+        let vt = p.nodes[variant].type_id;
+        if vt >= 0 && p.types[vt].declaration == p.types[variant_type].declaration { break; }
+        variant = p.nodes[variant].next;
+    }
+    if variant < 0 { operation_return(p, body, operation_bool(p, false, token), token); return; }
+    let v = p.nodes[variant];
+    let outer = new_node(p, N_MATCH, token); p.nodes[outer].left = operation_ident(p, enum_param) as i32;
+    let arm = new_node(p, N_ARM, v.token); let pattern = new_node(p, N_PATTERN, v.token);
+    p.nodes[arm].left = pattern as i32; append_child(p, pattern, operation_ident(p, v.token));
+    if v.first >= 0 {
+        let payload_name = operation_name(p, token, "__goose_variant_payload");
+        p.nodes[pattern].left = new_node(p, N_BINDING, payload_name) as i32;
+        p.nodes[arm].right = operation_binary(p, T_EQ, operation_ident(p, payload_name), operation_ident(p, variant_param), token) as i32;
+    } else {
+        p.nodes[arm].right = operation_bool(p, true, token) as i32;
+    }
+    append_child(p, outer, arm);
+    let different = new_node(p, N_ARM, token); let wildcard = new_node(p, N_PATTERN, token);
+    p.nodes[wildcard].flags = F_DEFAULT; p.nodes[different].left = wildcard as i32;
+    p.nodes[different].right = operation_bool(p, false, token) as i32; append_child(p, outer, different);
+    operation_return(p, body, outer, token);
+}
 fn operation_function(p: Program&, left_type: i64, right_type: i64, result_type: i64, op: i64, token: i64) -> i64 {
     let name = operation_name(p, token, "__goose_operation"); let a = operation_name(p, token, "__goose_a"); let b = operation_name(p, token, "__goose_b");
     let function_node = new_node(p, N_FUNCTION, name); p.nodes[function_node].flags = F_SYNTHETIC | F_RECURSIVE; p.nodes[function_node].aux = op as i32;
@@ -180,7 +205,12 @@ fn operation_function(p: Program&, left_type: i64, right_type: i64, result_type:
     let body = new_node(p, N_BLOCK, token); p.nodes[function_node].right = body as i32;
     let t = p.types[result_type];
     if t.kind == TY_ARRAY || t.kind == TY_SLICE { operation_array_body(p, body, result_type, a, b, left_type, right_type, op, token); }
-    else if t.kind == TY_ENUM { operation_enum_body(p, body, result_type, a, b, token); }
+    else if t.kind == TY_ENUM {
+        let lv = operation_value_type(p, left_type); let rv = operation_value_type(p, right_type);
+        if p.types[lv].kind == TY_STRUCT { operation_enum_variant_body(p, body, result_type, lv, b, a, token); }
+        else if p.types[rv].kind == TY_STRUCT { operation_enum_variant_body(p, body, result_type, rv, a, b, token); }
+        else { operation_enum_body(p, body, result_type, a, b, token); }
+    }
     else { operation_record_body(p, body, result_type, a, b, left_type, right_type, op, token); }
     return function_node;
 }

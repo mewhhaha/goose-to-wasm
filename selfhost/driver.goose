@@ -1142,6 +1142,16 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
         driver_quote(shared_cmd, paths[cc_start..cc_end], win);
         shared_cmd.append(" -std=gnu11 -O2 -shared ");
         if !win { shared_cmd.append("-fPIC "); }
+        if mac {
+            let out_slice = paths[output_start..output_end];
+            var base_start: i64 = 0;
+            for i in 0..out_slice.len { if out_slice[i] == '/' { base_start = i + 1; } }
+            var install_arg: u8[>..] = [];
+            install_arg.append("-Wl,-install_name,@rpath/");
+            install_arg.append(out_slice[base_start..out_slice.len]);
+            driver_quote(shared_cmd, install_arg, win);
+            shared_cmd.push(' ');
+        }
         shared_cmd.append("-x c ");
         driver_quote(shared_cmd, c_path, win);
         shared_cmd.append(" -x none");
