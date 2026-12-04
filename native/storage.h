@@ -1,4 +1,8 @@
 /* Native frame adapters over the pinned plain-C Goose region runtime. */
+#if !defined(__OPTIMIZE__) && defined(GS_INLINE)
+#undef GS_INLINE
+#define GS_INLINE inline
+#endif
 #if defined(__clang__)
 #define GS_COLD_INIT __attribute__((cold, optnone))
 #elif defined(__GNUC__) && !defined(__TINYC__)
@@ -343,8 +347,8 @@ static GS_INLINE void g_map_header(GPublication *link,uintptr_t source,uintptr_t
     if(source==target)return;
     *link=(GPublication){g_publication_top,source,target};g_publication_top=link;
 }
-static GS_INLINE GRef g_ref(const void *p) { return (GRef)(uintptr_t)p; }
-static GS_INLINE unsigned char *g_ptr(GRef ref) { return (unsigned char *)(uintptr_t)ref; }
+#define g_ref(p) ((GRef)(uintptr_t)(p))
+#define g_ptr(r) ((unsigned char *)(uintptr_t)(r))
 static GS_INLINE unsigned char *g_address(GRef ref) { if(__builtin_expect(!ref,0))g_panic("null reference");return (unsigned char *)(uintptr_t)ref; }
 static GS_INLINE GRegion *g_array_region(GRef header) {
     GRegion *reg;memcpy(&reg,g_address(header)+offsetof(GArray,region),sizeof reg);return reg;
@@ -352,14 +356,14 @@ static GS_INLINE GRegion *g_array_region(GRef header) {
 static GS_INLINE GRef g_offset(GRef ref,int64_t offset) {
     if(__builtin_expect(offset<0,0))g_panic("negative reference offset");
     if(__builtin_expect(!ref && offset,0))g_panic("null reference");
-#if (defined(__GNUC__) || defined(__clang__)) && !defined(__TINYC__)
+#if defined(__OPTIMIZE__) && (defined(__GNUC__) || defined(__clang__)) && !defined(__TINYC__)
     unsigned char *base=(unsigned char *)(uintptr_t)ref;
     size_t bytes=__builtin_object_size(base,2);
     if(ref && bytes && (uint64_t)offset<=bytes)return g_ref(base+offset);
 #endif
     return ref+(uintptr_t)offset;
 }
-static GS_INLINE GRef g_owner(GRef root) { return root; }
+#define g_owner(r) (r)
 static GS_INLINE GRef g_moving(GRef root,int64_t offset) {
     unsigned char *base;memcpy(&base,g_address(root),sizeof base);
     if(__builtin_expect(offset<0,0))g_panic("negative reference offset");if(!base && !offset)return g_ref(&g_empty_byte);return g_ref(base+offset);

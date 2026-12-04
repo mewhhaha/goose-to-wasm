@@ -3013,6 +3013,77 @@ recursive fn cc_image_run_array(p: Program&, f: CcBody&, node: i64) -> i64 {
     f.fills.resize(mark);
     cc_text(f.out, "g_image_commit("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_id(f.out, "g_run", raw); cc_text(f.out, ".region->stack.top,"); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n"); return result;
 }
+fn cc_const_int_elem(p: Program&, node: i64, out_bits: u64&) -> bool {
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_INTEGER || n.kind == N_BOOL {
+        if n.type_id >= 0 && (cc_kind(p, n.type_id) == TY_INT || cc_kind(p, n.type_id) == TY_BOOL) {
+            out_bits = n.integer as! u64; return true;
+        }
+        return false;
+    }
+    if !p.debug && n.kind == N_UNARY && n.integer == T_MINUS && n.left >= 0 && p.nodes[n.left].kind == N_INTEGER {
+        let ln: const Node& = p.nodes[n.left];
+        if ln.type_id >= 0 && cc_kind(p, ln.type_id) == TY_INT {
+            out_bits = 0 - (ln.integer as! u64); return true;
+        }
+    }
+    return false;
+}
+fn cc_const_f64_elem(p: Program&, node: i64, out_bits: u64&) -> bool {
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_FLOAT && n.type_id >= 0 && cc_kind(p, n.type_id) == TY_FLOAT && p.types[n.type_id].count == 64 {
+        let bits = n.integer as! u64;
+        if (bits & 0x7fffffffffffffff) < 0x7ff0000000000000 { out_bits = bits; return true; }
+    }
+    if n.kind == N_UNARY && n.integer == T_MINUS && n.left >= 0 && p.nodes[n.left].kind == N_FLOAT {
+        let ln: const Node& = p.nodes[n.left];
+        if ln.type_id >= 0 && cc_kind(p, ln.type_id) == TY_FLOAT && p.types[ln.type_id].count == 64 {
+            let bits = ln.integer as! u64;
+            if (bits & 0x7fffffffffffffff) < 0x7ff0000000000000 { out_bits = bits ^ 0x8000000000000000; return true; }
+        }
+    }
+    return false;
+}
+fn cc_try_const_scalar_array(p: Program&, f: CcBody&, node: i64, base: i64, elements: i64) -> bool {
+    if elements < 4 { return false; }
+    let n: const Node& = p.nodes[node]; let t: const Type& = p.types[n.type_id];
+    let elem = t.element; if elem < 0 || cc_relative_cell(p, elem) { return false; }
+    let et: const Type& = p.types[elem];
+    var mode = 0;
+    if (et.kind == TY_INT && et.storage != 1 && et.index_type < 0) || et.kind == TY_BOOL { mode = 1; }
+    else if et.kind == TY_FLOAT && et.count == 64 { mode = 2; }
+    else { return false; }
+    var child = n.first; var bits: u64 = 0;
+    while child >= 0 {
+        if mode == 1 { if !cc_const_int_elem(p, child, bits) { return false; } }
+        else { if !cc_const_f64_elem(p, child, bits) { return false; } }
+        child = p.nodes[child].next;
+    }
+    let cid = f.serial; f.serial++;
+    if mode == 1 {
+        cc_text(f.out, "{static const "); cc_type(f.out, elem); cc_id(f.out, " g_ca", cid);
+        cc_text(f.out, "["); cc_number(f.out, elements); cc_text(f.out, "]={");
+    } else {
+        cc_text(f.out, "{static const uint64_t "); cc_id(f.out, "g_ca", cid);
+        cc_text(f.out, "["); cc_number(f.out, elements); cc_text(f.out, "]={");
+    }
+    child = n.first; var idx = 0;
+    while child >= 0 {
+        if idx > 0 { cc_text(f.out, ","); if (idx & 15) == 0 { cc_text(f.out, "\n"); } }
+        if mode == 1 {
+            cc_const_int_elem(p, child, bits);
+            cc_text(f.out, "("); cc_type(f.out, elem); cc_text(f.out, ")UINT64_C("); f.out.format(bits); cc_text(f.out, ")");
+        } else {
+            cc_const_f64_elem(p, child, bits);
+            cc_text(f.out, "UINT64_C("); f.out.format(bits); cc_text(f.out, ")");
+        }
+        idx++; child = p.nodes[child].next;
+    }
+    cc_text(f.out, "};\nmemcpy(g_address(g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ",");
+    cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ",0,1)),"); cc_id(f.out, "g_ca", cid);
+    cc_text(f.out, ",sizeof("); cc_id(f.out, "g_ca", cid); cc_text(f.out, "));}\n");
+    return true;
+}
 recursive fn cc_array(p: Program&, f: CcBody&, node: i64) -> i64 {
     if cc_image_type(p, p.nodes[node].type_id) { return cc_image_array(p, f, node, p.nodes[node].type_id); }
     if cc_kind(p, p.nodes[node].type_id) == TY_ARRAY && cc_size_class(p, p.types[p.nodes[node].type_id].element) == 1 { return cc_image_run_array(p, f, node); }
@@ -3096,7 +3167,7 @@ recursive fn cc_array(p: Program&, f: CcBody&, node: i64) -> i64 {
         cc_id(f.out, "for(int64_t g_i", counter); cc_text(f.out, "=0;"); cc_id(f.out, "g_i", counter); cc_text(f.out, "<"); cc_id(f.out, "g_v", length); cc_text(f.out, ";"); cc_id(f.out, "g_i", counter); cc_text(f.out, "++){\n");
         if cc_needs_clone(p, t.element, 0) && cc_helper_indirect(p, t.element) { f.fixed_alloc_used = true; }
         cc_id(f.out, "g_store_", t.element); cc_text(f.out, "(g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_literal_array_args(p, f.out, n.type_id); cc_text(f.out, ","); cc_id(f.out, "g_i", counter); cc_text(f.out, ",0),"); cc_id(f.out, "g_clone_", t.element); cc_text(f.out, "("); cc_id(f.out, "g_v", value); cc_text(f.out, "));}\n");
-    } else {
+    } else if !cc_try_const_scalar_array(p, f, node, base, elements) {
         child = n.first; var index = 0;
         while child >= 0 {
             let value = cc_to(p, f, child, t.element, true);
@@ -5385,15 +5456,41 @@ fn cc_note_names(out: const u8[:], from: i64, to: i64, low: i64, high: i64, firs
 // wherever every unit that names it is its own. Code from shared to begin,
 // such as thread workers, is in every unit.
 struct CcLink { offset: i64 }
-struct CcGuard { start: i64, name_count: i64 = -1 }
+struct CcGuard { start: i64, name_count: i64 = -1, init_chunk: i64 = -1, init_chunks: i64 = 0 }
 fn cc_number_units(out: u8[>..]&, guards: const CcGuard[:], links: const CcLink[:], shared: i64, begin: i64, indices: const i32[:], names: const i32[:]) {
-    let total = out.len - begin;
+    var slice_of: i64[>..] = []; slice_of.resize(guards.len, 0);
+    var total_cost: i64 = 0;
+    for entry, index in guards {
+        if entry.init_chunk >= 0 { continue; }
+        var end = out.len; if index + 1 < guards.len { end = guards[index + 1].start; }
+        let sz = end - entry.start;
+        let cap = if sz > 262144 { 262144 } else { sz };
+        total_cost += sz + 512 + (sz * cap) / 524288;
+    }
+    if total_cost <= 0 { total_cost = 1; }
+    var cum_cost: i64 = 0;
+    for entry, index in guards {
+        var slice: i64 = 0;
+        if entry.init_chunk >= 0 && entry.init_chunks > 0 {
+            slice = (entry.init_chunk * CC_SLICES + CC_SLICES / 2) / entry.init_chunks;
+        } else {
+            var end = out.len; if index + 1 < guards.len { end = guards[index + 1].start; }
+            let sz = end - entry.start;
+            let cap = if sz > 262144 { 262144 } else { sz };
+            let cost = sz + 512 + (sz * cap) / 524288;
+            slice = ((cum_cost + cost / 2) * CC_SLICES) / total_cost;
+            cum_cost += cost;
+        }
+        if slice < 0 { slice = 0; }
+        if slice >= CC_SLICES { slice = CC_SLICES - 1; }
+        slice_of[index] = slice;
+    }
     var first: i64[>..] = []; var last: i64[>..] = [];
     first.resize(links.len, CC_SLICES); last.resize(links.len, -1);
     let g = byte_set("g"); let n = byte_set("n"); var name_at = 0;
     for entry, index in guards {
         let start = entry.start;
-        let slice = (start - begin) * CC_SLICES / total; cc_patch_number(out, start + 16, slice);
+        let slice = slice_of[index]; cc_patch_number(out, start + 16, slice);
         if entry.name_count >= 0 {
             let end = name_at + entry.name_count;
             for node in names[name_at..end] {
@@ -5410,7 +5507,7 @@ fn cc_number_units(out: u8[>..]&, guards: const CcGuard[:], links: const CcLink[
     cc_note_names(out, shared, begin, 0, CC_SLICES - 1, first, last, indices, g, n);
     for link, index in links {
         let at = link.offset;
-        let slice = (guards[index].start - begin) * CC_SLICES / total;
+        let slice = slice_of[index];
         var low = first[index]; if slice < low { low = slice; }
         var high = last[index]; if slice > high { high = slice; }
         cc_patch_number(out, at + 14, slice); cc_patch_number(out, at + 18, low); cc_patch_number(out, at + 22, high);
@@ -5569,6 +5666,19 @@ fn cc_collect_buckets(p: Program&, setup: CcEmitSetup, buckets: const CcEmitBuck
             if result.self_images { self_images = true; }
         }
     }
+}
+
+fn cc_empty_global_owner_init(p: Program&, symbol: i64) -> bool {
+    let s: const Symbol& = p.symbols[symbol];
+    if s.node < 0 || s.type_id < 0 { return false; }
+    let n: const Node& = p.nodes[s.node];
+    if n.kind != N_VARIABLE || n.first >= 0 || n.symbol != symbol || n.right < 0 { return false; }
+    let rhs: const Node& = p.nodes[n.right];
+    if rhs.kind != N_ARRAY || rhs.first >= 0 || rhs.right >= 0 || rhs.third >= 0 { return false; }
+    if !cc_owner(p, s.type_id) || cc_image_type(p, s.type_id) || cc_self_run(p, s.type_id) { return false; }
+    let t: const Type& = p.types[s.type_id];
+    if t.kind != TY_ARRAY || (t.array_kind != A_GROW && t.array_kind != A_GROWSHRINK) { return false; }
+    return cc_size_class(p, t.element) != 1;
 }
 
 fn generate_c(p: Program&, out: u8[>..]&) {
@@ -5793,9 +5903,11 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     let defers = scratch.defers; let sites = scratch.sites; let stages = scratch.stages; let pub_stack = scratch.pub_stack;
     var f = CcBody { out: initialization, exits: exits, work: work, natural_members: natural_members, has_self_runs: has_self_runs, function_index: initializer, calls: calls,
         temp_regions: temp_regions, destinations: destinations, receiving: receiving, fills: fills, indirect: indirect, channels: channels, cursors: cursors, slice_cursors: slice_cursors, abandons: abandons, self_images: self_images, defers: defers, sites: sites, stages: stages, pub_stack: pub_stack, layout: layout };
+    var has_init_locals = false;
     for s, symbol in p.symbols {
         if s.owner >= 0 || (s.flags & (S_GLOBAL | S_PARAMETER | S_FUNCTION | S_TYPE | S_BUILTIN)) != 0 ||
            !cc_storage_binding(p, symbol) || !cc_concrete(p, s.type_id) { continue; }
+        has_init_locals = true;
         if cc_indirect(p, s.type_id) { cc_fixed(initialization, s.type_id, "g_s", symbol); }
         else { cc_storage_type(p, initialization, s.type_id); cc_text(initialization, " "); cc_id(initialization, "g_s", symbol); cc_text(initialization, "="); cc_zero_initializer(p, initialization, s.type_id); cc_text(initialization, ";\n"); }
     }
@@ -5822,8 +5934,76 @@ fn generate_c(p: Program&, out: u8[>..]&) {
             cc_number(initialization, mode); cc_text(initialization, ");\n"); slot++;
         }
     }
-    for s in p.symbols { if (s.flags & S_GLOBAL) != 0 && s.node >= 0 && s.component_owner < 0 { cc_variable(p, f, s.node); } }
-    plans[initializer].own = f.region_peak;
+    var init_chunks_out: u8[>..] = [];
+    var init_chunk_offsets: i64[>..] = [];
+    var init_peak: i64 = 0;
+    if has_init_locals {
+        for s, symbol in p.symbols {
+            if (s.flags & S_GLOBAL) == 0 || s.node < 0 || s.component_owner >= 0 { continue; }
+            if cc_empty_global_owner_init(p, symbol) { continue; }
+            cc_variable(p, f, s.node);
+        }
+        init_peak = f.region_peak;
+    } else {
+        var chunk_scratch = CcBodyScratch {};
+        let c_body = chunk_scratch.body; let c_exits = chunk_scratch.exits; let c_work = chunk_scratch.work;
+        let c_temp_regions = chunk_scratch.temp_regions; let c_destinations = chunk_scratch.destinations;
+        let c_receiving = chunk_scratch.receiving; let c_indirect = chunk_scratch.indirect;
+        let c_fills = chunk_scratch.fills; let c_channels = chunk_scratch.channels; let c_cursors = chunk_scratch.cursors;
+        let c_slice_cursors = chunk_scratch.slice_cursors; let c_abandons = chunk_scratch.abandons;
+        let c_defers = chunk_scratch.defers; let c_sites = chunk_scratch.sites;
+        let c_stages = chunk_scratch.stages; let c_pub_stack = chunk_scratch.pub_stack;
+        var cf = CcBody { out: c_body, exits: c_exits, work: c_work, natural_members: natural_members, has_self_runs: has_self_runs, function_index: initializer, calls: calls,
+            temp_regions: c_temp_regions, destinations: c_destinations, receiving: c_receiving, fills: c_fills, indirect: c_indirect, channels: c_channels, cursors: c_cursors, slice_cursors: c_slice_cursors, abandons: c_abandons, self_images: self_images, defers: c_defers, sites: c_sites, stages: c_stages, pub_stack: c_pub_stack, layout: layout };
+        var emitted_chunks = 0;
+        for s, symbol in p.symbols {
+            if (s.flags & S_GLOBAL) == 0 || s.node < 0 || s.component_owner >= 0 { continue; }
+            if cc_empty_global_owner_init(p, symbol) { continue; }
+            cc_variable(p, cf, s.node);
+            if cf.out.len >= 24576 {
+                if cf.region_peak > init_peak { init_peak = cf.region_peak; }
+                cc_id(mid_out, "G_FN void g_init_chunk_", emitted_chunks); cc_text(mid_out, "(int64_t g_base);\n");
+                init_chunk_offsets.push(init_chunks_out.len);
+                cc_text(init_chunks_out, "#if G_IN_UNIT(   )\nGS_COLD_INIT G_FN void "); cc_id(init_chunks_out, "g_init_chunk_", emitted_chunks);
+                cc_text(init_chunks_out, "(int64_t g_base){\nGWatermark g_watermarks["); cc_number(init_chunks_out, cf.region_peak + 1);
+                cc_text(init_chunks_out, "];GActivation g_activation;\ng_activation_enter(&g_activation,g_base,"); cc_number(init_chunks_out, cf.region_peak);
+                cc_text(init_chunks_out, ",g_watermarks);\n"); cc_sites(p, init_chunks_out, cf.sites, layout);
+                init_chunks_out.append(cf.out); cc_text(init_chunks_out, "g_activation_leave(&g_activation);}\n");
+                for id in cf.indirect { cc_undef(init_chunks_out, "g_v", id); }
+                cc_text(init_chunks_out, "#endif\n");
+                emitted_chunks++;
+                cf.out.clear(); cf.sites.clear(); cf.indirect.clear(); cf.temp_regions.clear();
+                cf.destinations.clear(); cf.receiving.clear(); cf.fills.clear(); cf.channels.clear();
+                cf.cursors.clear(); cf.slice_cursors.clear(); cf.abandons.clear(); cf.defers.clear();
+                cf.stages.clear(); cf.pub_stack.clear(); cf.exits.clear(); cf.work.clear();
+                cf.region_peak = 0; cf.region_live = 0; cf.serial = 0;
+            }
+        }
+        if cf.out.len > 0 {
+            if cf.region_peak > init_peak { init_peak = cf.region_peak; }
+            if emitted_chunks > 0 {
+                cc_id(mid_out, "G_FN void g_init_chunk_", emitted_chunks); cc_text(mid_out, "(int64_t g_base);\n");
+                init_chunk_offsets.push(init_chunks_out.len);
+                cc_text(init_chunks_out, "#if G_IN_UNIT(   )\nGS_COLD_INIT G_FN void "); cc_id(init_chunks_out, "g_init_chunk_", emitted_chunks);
+                cc_text(init_chunks_out, "(int64_t g_base){\nGWatermark g_watermarks["); cc_number(init_chunks_out, cf.region_peak + 1);
+                cc_text(init_chunks_out, "];GActivation g_activation;\ng_activation_enter(&g_activation,g_base,"); cc_number(init_chunks_out, cf.region_peak);
+                cc_text(init_chunks_out, ",g_watermarks);\n"); cc_sites(p, init_chunks_out, cf.sites, layout);
+                init_chunks_out.append(cf.out); cc_text(init_chunks_out, "g_activation_leave(&g_activation);}\n");
+                for id in cf.indirect { cc_undef(init_chunks_out, "g_v", id); }
+                cc_text(init_chunks_out, "#endif\n");
+                emitted_chunks++;
+            } else {
+                for id in cf.indirect { indirect.push(id); }
+                for site in cf.sites { f.sites.push(site); }
+                f.region_peak = cf.region_peak;
+                initialization.append(cf.out);
+            }
+        }
+        for k in 0..emitted_chunks {
+            cc_id(initialization, "g_init_chunk_", k); cc_text(initialization, "(g_base);\n");
+        }
+    }
+    plans[initializer].own = init_peak;
     // Workers record callee nodes. Resolve them once the ordered graph has
     // been assembled, keeping the exact subsequence of emittable callees.
     var edge_count = 0;
@@ -5839,6 +6019,8 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     let bound = region_bound(p, graph, global_count); var snapshots = 0;
     if threads { for n, node in p.nodes { if cc_thread_function(p, node) { let count = cc_thread_regions(p, node); if count > snapshots { snapshots = count; } } } }
     var tail_out: u8[>..] = [];
+    if init_chunks_out.len > 0 { tail_out.append(init_chunks_out); }
+    let init_main_offset = tail_out.len;
     cc_text(tail_out, "#if G_IN_UNIT(   )\n");
     cc_text(tail_out, "GS_COLD_INIT G_FN void g_initialize(void){if(g_initialized)return;g_initialized=1;g_global_regions="); cc_number(tail_out, global_count);
     if threads { cc_text(tail_out, ";g_worker_regions="); cc_number(tail_out, bound); }
@@ -5927,7 +6109,12 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         for k in 0..guards.len { guards[k].start += functions; }
         out.append(serial_or_retry);
     }
-    guards.push(CcGuard { start: out.len });
+    let tail_base = out.len;
+    let init_chunk_total = init_chunk_offsets.len;
+    for off, ci in init_chunk_offsets {
+        guards.push(CcGuard { start: tail_base + off, init_chunk: ci, init_chunks: init_chunk_total });
+    }
+    guards.push(CcGuard { start: tail_base + init_main_offset });
     out.append(tail_out);
     cc_number_units(out, guards, links, shared, functions, indices, names);
     cc_text(out, "#endif\n");

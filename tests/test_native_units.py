@@ -227,6 +227,42 @@ fn main() {
         self.assertEqual(whole[0], 0)
         self.assertEqual(split, whole)
 
+    def test_const_scalar_arrays_and_chunked_init(self):
+        # Verify constant scalar arrays emit static const g_ca tables (including
+        # negative integers, u64.max, and signed -0.0 f64), empty global arrays
+        # skip redundant init, and large global tables split into g_init_chunk_*.
+        src = self.work / "const_and_chunks.goose"
+        globals_src = [
+            "var empty_g: i64[>..] = [];",
+            "let big_u64: u64[6] = [0, 1, 42, 1000000000000, 9223372036854775808, 18446744073709551615];",
+            "let neg_i32: i32[6] = [-2147483648, -1, 0, 1, 7, 2147483647];",
+            "let flts: f64[5] = [-0.0, 0.0, -1.5, 3.25, 1e100];",
+        ]
+        # Add enough non-const struct globals to cross the 24 KB g_init_chunk threshold.
+        globals_src.append("struct Pair { a: i64, b: i64 }")
+        for i in range(180):
+            globals_src.append(f"var p_{i}: Pair[4] = [Pair {{ a: {i}, b: {i + 1} }}, Pair {{ a: {i + 2}, b: {i + 3} }}, Pair {{ a: {i + 4}, b: {i + 5} }}, Pair {{ a: {i + 6}, b: {i + 7} }}];")
+        src.write_text(
+            "\n".join(globals_src)
+            + "\nfn main() {\n"
+            + "    empty_g.push(99);\n"
+            + '    print(empty_g[0], "|", big_u64[5], "|", neg_i32[0], "|", 1.0 / flts[0], "|", flts[2], "|", p_0[0].a, "|", p_179[3].b);\n'
+            + "}\n"
+        )
+        stdlib = STDLIB if STDLIB is not None else ROOT / "stdlib"
+        c_out = self.work / "const_and_chunks.c"
+        res = subprocess.run([str(GOOSE), str(src), "--stdlib", str(stdlib), "--target", "c", "-O0", "-o", str(c_out)],
+                             capture_output=True, text=True, timeout=120)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        text = c_out.read_text()
+        self.assertIn("g_ca", text, "constant scalar arrays should emit static const g_ca tables")
+        self.assertIn("g_init_chunk_0", text, "large global init should split into g_init_chunk_* functions")
+        self.assertIn("#if !defined(__OPTIMIZE__) && defined(GS_INLINE)", text)
+        _, whole = self.build(src, "chunks-whole", "--jobs", "1")
+        _, split = self.build(src, "chunks-split", "--jobs", "3")
+        self.assertEqual(whole, (0, "99|18446744073709551615|-2147483648|-inf|-1.5|0|186\n"))
+        self.assertEqual(split, whole)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
