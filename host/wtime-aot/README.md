@@ -1,6 +1,6 @@
-# `goose-wtime-aot`: Native x86-64 `wtime-aot` Host for Direct Goose & Blot2
+# `goose-wtime-aot`: Native x86-64 `wtime-aot` Host for Direct Goose & `squid-lang`
 
-`goose-wtime-aot` compiles and runs Direct Goose Wasm32/Wasm64 modules — including full 84-import `blot2` and 24-import `selfhost` — using [`mewhhaha/wtime`](https://github.com/mewhhaha/wtime)'s pure-Rust x86-64 AOT compiler (`wtime-aot-host` / `StoreCdylib`) with zero Clang, zero LLVM, and zero Wasmtime dependencies.
+`goose-wtime-aot` compiles and runs Direct Goose Wasm32/Wasm64 modules — including multi-import `squid-lang` and 24-import `selfhost` — using [`mewhhaha/wtime`](https://github.com/mewhhaha/wtime)'s pure-Rust x86-64 AOT compiler (`wtime-aot-host` / `StoreCdylib`) with zero Clang, zero LLVM, and zero Wasmtime dependencies.
 
 ## Build
 
@@ -19,10 +19,10 @@ goose-wtime-aot module.wasm [--entry NAME] [--fast] [--cache PATH] [--inc-cache 
                 [--timing-json PATH] [-- program arguments...]
 ```
 
-- `--entry NAME`: invoke exported function `NAME` after `_start` (for example `--entry blot_goose_main` for Blot2 compiled with `--library --reachable-program`).
+- `--entry NAME`: invoke exported function `NAME` after `_start` (for example `--entry squid_goose_main` for `squid-lang` compiled with `--library --reachable-program`).
 - `--fast`: disable Stage 2 AOT optimizations (`OptLevel::None`) for faster cold compilation.
 - `--cache PATH`: serialize the compiled native `StoreCdylib` ELF `.so` beside a SHA-256 stamp (`PATH.stamp`) and reuse it when the `.wasm` bytes and optimization mode match.
-- `--inc-cache DIR`: enable per-function content-addressed x86-64 incremental caching (`DIR/x64-inc`) so edited modules recompile only modified Wasm functions (`~60–81 ms` on 7,961-function Blot2) and relink unchanged functions directly into full O2 native machine code. Automatically passed as `<cache-dir>/wtime-aot-inc` when running `goosew --cache-dir DIR --runner wtime-aot --run`.
+- `--inc-cache DIR`: enable per-function content-addressed x86-64 incremental caching (`DIR/x64-inc`) so edited modules recompile only modified Wasm functions and relink unchanged functions directly into full O2 native machine code. Automatically passed as `<cache-dir>/wtime-aot-inc` when running `goosew --cache-dir DIR --runner wtime-aot --run`.
 - `--timing-json PATH`: write engine timings (`compile_ns`, `instantiate_ns`, `run_ns`, `compile_instantiate_ns`, `start_function_ns`, `engine_total_ns`).
 
 For a sequence of edited modules, pass a newline-delimited file or FIFO with
@@ -34,6 +34,6 @@ first guest failure stops the sequence and supplies the exit status.
 `--timing-json` writes one complete JSON object per invocation, in order.
 
 ```sh
-goose-wtime-aot --module-list edits.txt --inc-cache .aot --entry blot_goose_main \
-  --timing-json timings.jsonl -- build-project fibonacci.blot fibonacci.wasm
+goose-wtime-aot --module-list edits.txt --inc-cache .aot --entry squid_goose_main \
+  --timing-json timings.jsonl -- --help
 ```

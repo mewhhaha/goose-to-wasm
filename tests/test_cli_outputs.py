@@ -905,7 +905,7 @@ class CHostLibraryBuild(unittest.TestCase):
         app = self.work / "host_app"
         subprocess.run([self.cc, "-std=gnu11", "-D_GNU_SOURCE", "-O2", "-pthread", "-c", str(host_c), "-o", str(host_o)],
                        stdin=subprocess.DEVNULL, check=True, capture_output=True, text=True, timeout=60)
-        # Link without -rdynamic and without -ldl (Blot2 build.py link shape).
+        # Link without -rdynamic and without -ldl (squid-lang build.py link shape).
         subprocess.run([self.cc, "-std=gnu11", "-D_GNU_SOURCE", "-O2", "-pthread",
                         str(prog_c), str(host_o), str(rt_o), "-lm", "-o", str(app)],
                        stdin=subprocess.DEVNULL, check=True, capture_output=True, text=True, timeout=60)

@@ -1,8 +1,8 @@
-//! Direct Goose Wasm32/Wasm64 and Blot2 Wasm64 runner backed by `wtime-aot-host` (`StoreCdylib`).
+//! Direct Goose Wasm32/Wasm64 and `squid-lang` Wasm64 runner backed by `wtime-aot-host` (`StoreCdylib`).
 //!
-//! Compiles any Direct Goose `.wasm` module (including 84-import Blot2 and 24-import `selfhost`)
+//! Compiles any Direct Goose `.wasm` module (including multi-import `squid-lang` and 24-import `selfhost`)
 //! directly to native Linux x86-64 machine code using `wtime-aot --backend x64` with zero Clang,
-//! zero LLVM, and zero Wasmtime dependencies, while bridging all Goose/OS/math/Blot2 host imports
+//! zero LLVM, and zero Wasmtime dependencies, while bridging all Goose/OS/math/`squid-lang` host imports
 //! in Rust.
 
 #[path = "../../file_range.rs"]
@@ -16,7 +16,7 @@ use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, Read, Seek, SeekFrom, Write};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
-use std::os::unix::fs::FileExt;
+use std::os::unix::fs::{FileExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
@@ -708,21 +708,21 @@ fn dispatch_import(
                 .find(|&i| first[usize::from(data[i])] != 0 && second[usize::from(data[i + d])] != 0);
             Ok(Out::Int(found.map_or(-1, |i| i as i64)))
         }
-        ("env", "gs_os_clock_ns" | "bench_clock" | "blot_clock_ns" | "blot_thread_cpu_ns") => {
+        ("env", "gs_os_clock_ns" | "bench_clock" | "squid_clock_ns" | "squid_thread_cpu_ns") => {
             Ok(Out::Int(caller.data().start_instant.elapsed().as_nanos() as i64))
         }
         ("env", "gs_os_time_ns") => {
             let ns = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos() as i64;
             Ok(Out::Int(ns))
         }
-        ("env", "gs_os_sleep_ms" | "blot_sleep_ms") => {
+        ("env", "gs_os_sleep_ms" | "squid_sleep_ms") => {
             let ms = arg_i64(args, 0)?;
             if ms > 0 {
                 std::thread::sleep(Duration::from_millis(ms as u64));
             }
             Ok(Out::Void)
         }
-        ("env", "gs_os_random_u64" | "blot_random_u64") => {
+        ("env", "gs_os_random_u64" | "squid_random_u64") => {
             let mut buf = [0u8; 8];
             if let Ok(mut f) = File::open("/dev/urandom")
                 && f.read_exact(&mut buf).is_ok()
@@ -775,26 +775,26 @@ fn dispatch_import(
             Ok(Out::Int(n as i64))
         }
 
-        // --- Blot2 host imports (env.blot_*) ---
-        ("env", "blot_owner_id") => Ok(Out::Int(caller.data().next_owner.fetch_add(1, Ordering::Relaxed) as i64)),
-        ("env", "blot_f32_bits") => Ok(Out::Int(i64::from(arg_f32(args, 0)?.to_bits() as i32))),
-        ("env", "blot_f32_from_bits") => Ok(Out::F32(f32::from_bits(arg_u64(args, 0)? as u32))),
-        ("env", "blot_f64_bits") => Ok(Out::Int(arg_f64(args, 0)?.to_bits() as i64)),
-        ("env", "blot_f64_from_bits") => Ok(Out::F64(f64::from_bits(arg_u64(args, 0)?))),
-        ("env", "blot_i32_bits" | "blot_i32_from_bits") => Ok(Out::Int(arg_i64(args, 0)?)),
-        ("env", "blot_f32_mul_add") => Ok(Out::F32(arg_f32(args, 0)?.mul_add(arg_f32(args, 1)?, arg_f32(args, 2)?))),
-        ("env", "blot_copy_u32") => {
+        // --- squid-lang host imports (env.squid_*) ---
+        ("env", "squid_owner_id") => Ok(Out::Int(caller.data().next_owner.fetch_add(1, Ordering::Relaxed) as i64)),
+        ("env", "squid_f32_bits") => Ok(Out::Int(i64::from(arg_f32(args, 0)?.to_bits() as i32))),
+        ("env", "squid_f32_from_bits") => Ok(Out::F32(f32::from_bits(arg_u64(args, 0)? as u32))),
+        ("env", "squid_f64_bits") => Ok(Out::Int(arg_f64(args, 0)?.to_bits() as i64)),
+        ("env", "squid_f64_from_bits") => Ok(Out::F64(f64::from_bits(arg_u64(args, 0)?))),
+        ("env", "squid_i32_bits" | "squid_i32_from_bits") => Ok(Out::Int(arg_i64(args, 0)?)),
+        ("env", "squid_f32_mul_add") => Ok(Out::F32(arg_f32(args, 0)?.mul_add(arg_f32(args, 1)?, arg_f32(args, 2)?))),
+        ("env", "squid_copy_u32") => {
             let dst = arg_u64(args, 0)?;
             let src = arg_u64(args, 1)?;
             let count = arg_u64(args, 2)? as usize;
             if count > 0 {
-                let bytes = count.checked_mul(4).ok_or_else(|| host_err("blot_copy_u32 overflow"))?;
+                let bytes = count.checked_mul(4).ok_or_else(|| host_err("squid_copy_u32 overflow"))?;
                 let data = read_mem(caller, src, bytes)?;
                 write_mem(caller, dst, &data)?;
             }
             Ok(Out::Void)
         }
-        ("env", "blot_copy_u8") => {
+        ("env", "squid_copy_u8" | "squid_copy_flat") => {
             let dst = arg_u64(args, 0)?;
             let src = arg_u64(args, 1)?;
             let count = arg_u64(args, 2)? as usize;
@@ -804,9 +804,9 @@ fn dispatch_import(
             }
             Ok(Out::Void)
         }
-        ("env", "blot_platform_is_linux") => Ok(Out::Int(i64::from(cfg!(target_os = "linux")))),
-        ("env", "blot_process_id" | "blot_thread_id") => Ok(Out::Int(i64::from(std::process::id()))),
-        ("env", "blot_peak_rss_kib") => {
+        ("env", "squid_platform_is_linux") => Ok(Out::Int(i64::from(cfg!(target_os = "linux")))),
+        ("env", "squid_process_id" | "squid_thread_id") => Ok(Out::Int(i64::from(std::process::id()))),
+        ("env", "squid_peak_rss_kib") => {
             let kib = fs::read_to_string("/proc/self/status")
                 .ok()
                 .and_then(|s| {
@@ -818,25 +818,25 @@ fn dispatch_import(
                 .unwrap_or(0);
             Ok(Out::Int(kib))
         }
-        ("env", "blot_debug_write") => {
+        ("env", "squid_debug_write") => {
             let ptr = arg_u64(args, 0)?;
             let count = arg_u64(args, 1)? as usize;
             let data = read_mem(caller, ptr, count)?;
             let _ = io::stderr().write_all(&data);
             Ok(Out::Void)
         }
-        ("env", "blot_atomic_load") => {
+        ("env", "squid_atomic_load") => {
             let ptr = arg_u64(args, 0)?;
             let bytes = read_mem(caller, ptr, 8)?;
             Ok(Out::Int(u64::from_le_bytes(bytes.try_into().unwrap()) as i64))
         }
-        ("env", "blot_atomic_store") => {
+        ("env", "squid_atomic_store") => {
             let ptr = arg_u64(args, 0)?;
             let next = arg_u64(args, 1)?;
             write_mem(caller, ptr, &next.to_le_bytes())?;
             Ok(Out::Void)
         }
-        ("env", "blot_atomic_add") => {
+        ("env", "squid_atomic_add") => {
             let ptr = arg_u64(args, 0)?;
             let amount = arg_u64(args, 1)?;
             let bytes = read_mem(caller, ptr, 8)?;
@@ -844,7 +844,7 @@ fn dispatch_import(
             write_mem(caller, ptr, &before.wrapping_add(amount).to_le_bytes())?;
             Ok(Out::Int(before as i64))
         }
-        ("env", "blot_atomic_sub") => {
+        ("env", "squid_atomic_sub") => {
             let ptr = arg_u64(args, 0)?;
             let amount = arg_u64(args, 1)?;
             let bytes = read_mem(caller, ptr, 8)?;
@@ -852,7 +852,7 @@ fn dispatch_import(
             write_mem(caller, ptr, &before.wrapping_sub(amount).to_le_bytes())?;
             Ok(Out::Int(before as i64))
         }
-        ("env", "blot_atomic_max") => {
+        ("env", "squid_atomic_max") => {
             let ptr = arg_u64(args, 0)?;
             let candidate = arg_u64(args, 1)?;
             let bytes = read_mem(caller, ptr, 8)?;
@@ -862,15 +862,15 @@ fn dispatch_import(
             }
             Ok(Out::Int(before as i64))
         }
-        ("env", "blot_argument_count") => Ok(Out::Int(caller.data().args.len() as i64)),
-        ("env", "blot_argument_size") => {
+        ("env", "squid_argument_count") => Ok(Out::Int(caller.data().args.len() as i64)),
+        ("env", "squid_argument_size") => {
             let idx = arg_i64(args, 0)?;
             if idx < 0 || (idx as usize) >= caller.data().args.len() {
                 return Ok(Out::Int(-22));
             }
             Ok(Out::Int(caller.data().args[idx as usize].len() as i64))
         }
-        ("env", "blot_argument_copy") => {
+        ("env", "squid_argument_copy") => {
             let idx = arg_i64(args, 0)?;
             let out = arg_u64(args, 1)?;
             let cap = arg_u64(args, 2)? as usize;
@@ -884,14 +884,14 @@ fn dispatch_import(
             write_mem(caller, out, &bytes)?;
             Ok(Out::Int(bytes.len() as i64))
         }
-        ("env", "blot_environment_size") => {
+        ("env", "squid_environment_size") => {
             let key = read_cstr(caller, arg_u64(args, 0)?)?;
             match std::env::var_os(OsStr::from_bytes(&key)) {
                 Some(val) => Ok(Out::Int(val.as_bytes().len() as i64)),
                 None => Ok(Out::Int(-2)),
             }
         }
-        ("env", "blot_environment_copy") => {
+        ("env", "squid_environment_copy") => {
             let key = read_cstr(caller, arg_u64(args, 0)?)?;
             let out = arg_u64(args, 1)?;
             let cap = arg_u64(args, 2)? as usize;
@@ -907,27 +907,46 @@ fn dispatch_import(
                 None => Ok(Out::Int(-2)),
             }
         }
-        ("env", "blot_open_read") => {
+        ("env", "squid_open_read") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             match File::open(&path) {
                 Ok(f) => Ok(Out::Int(i64::from(caller.data_mut().alloc_fd(f)))),
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_open_regular") => {
+        ("env", "squid_open_regular" | "squid_open_regular_sized" | "squid_open_regular_nofollow_sized") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             let maximum = arg_u64(args, 1)?;
-            match File::open(&path) {
-                Ok(f) => match f.metadata() {
-                    Ok(meta) if meta.is_file() && meta.len() <= maximum => {
-                        Ok(Out::Int(i64::from(caller.data_mut().alloc_fd(f))))
-                    }
-                    _ => Ok(Out::Int(-22)),
-                },
-                Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
+            let nofollow = name == "squid_open_regular_nofollow_sized";
+            let size_ptr = if name == "squid_open_regular" { None } else { Some(arg_u64(args, 2)?) };
+            let mut opts = OpenOptions::new();
+            opts.read(true);
+            #[cfg(target_os = "linux")]
+            if nofollow {
+                opts.custom_flags(0o400000); // O_NOFOLLOW
             }
+            #[cfg(not(target_os = "linux"))]
+            if nofollow {
+                match fs::symlink_metadata(&path) {
+                    Ok(m) if m.file_type().is_symlink() => return Ok(Out::Int(-40)),
+                    Ok(_) => {}
+                    Err(e) => return Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
+                }
+            }
+            let opened = match opts.open(&path) {
+                Ok(f) => f,
+                Err(e) => return Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
+            };
+            let len = match opened.metadata() {
+                Ok(meta) if meta.is_file() && meta.len() <= maximum => meta.len() as i64,
+                _ => return Ok(Out::Int(-22)),
+            };
+            if let Some(ptr) = size_ptr {
+                write_mem(caller, ptr, &len.to_le_bytes())?;
+            }
+            Ok(Out::Int(i64::from(caller.data_mut().alloc_fd(opened))))
         }
-        ("env", "blot_open_write") => {
+        ("env", "squid_open_write") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             let exclusive = arg_i64(args, 1)? != 0;
             let mut opts = OpenOptions::new();
@@ -942,7 +961,7 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_read") => {
+        ("env", "squid_read") => {
             let fd = arg_i64(args, 0)? as i32;
             let out = arg_u64(args, 1)?;
             let count = arg_u64(args, 2)? as usize;
@@ -963,7 +982,7 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_write") => {
+        ("env", "squid_write") => {
             let fd = arg_i64(args, 0)? as i32;
             let ptr = arg_u64(args, 1)?;
             let count = arg_u64(args, 2)? as usize;
@@ -983,7 +1002,7 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_pwrite") => {
+        ("env", "squid_pwrite") => {
             let fd = arg_i64(args, 0)? as i32;
             let ptr = arg_u64(args, 1)?;
             let count = arg_u64(args, 2)? as usize;
@@ -997,14 +1016,14 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_close") => {
+        ("env", "squid_close") => {
             let fd = arg_i64(args, 0)? as i32;
             if fd <= 2 {
                 return Ok(Out::Int(0));
             }
             Ok(Out::Int(if caller.data_mut().files.remove(&fd).is_some() { 0 } else { -9 }))
         }
-        ("env", "blot_sync") => {
+        ("env", "squid_sync") => {
             let fd = arg_i64(args, 0)? as i32;
             let Some(f) = caller.data().files.get(&fd) else {
                 return Ok(Out::Int(-9));
@@ -1014,7 +1033,7 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_file_size") => {
+        ("env", "squid_file_size") => {
             let fd = arg_i64(args, 0)? as i32;
             let res = {
                 let Some(f) = caller.data_mut().files.get_mut(&fd) else {
@@ -1030,7 +1049,7 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_truncate") => {
+        ("env", "squid_truncate") => {
             let fd = arg_i64(args, 0)? as i32;
             let len = arg_u64(args, 1)?;
             let Some(f) = caller.data().files.get(&fd) else {
@@ -1041,7 +1060,7 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_rename") => {
+        ("env", "squid_rename") => {
             let before = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             let after = path_from_bytes(&read_cstr(caller, arg_u64(args, 1)?)?);
             match fs::rename(&before, &after) {
@@ -1049,21 +1068,21 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_remove") => {
+        ("env", "squid_remove") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             match fs::remove_file(&path) {
                 Ok(()) => Ok(Out::Int(0)),
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_mkdir") => {
+        ("env", "squid_mkdir") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             match fs::create_dir(&path) {
                 Ok(()) => Ok(Out::Int(0)),
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_real_path") => {
+        ("env", "squid_real_path") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             let out = arg_u64(args, 1)?;
             let cap = arg_u64(args, 2)? as usize;
@@ -1080,7 +1099,7 @@ fn dispatch_import(
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_path_kind") => {
+        ("env", "squid_path_kind") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             match fs::metadata(&path) {
                 Ok(m) if m.is_file() => Ok(Out::Int(1)),
@@ -1093,7 +1112,21 @@ fn dispatch_import(
                 }
             }
         }
-        ("env", "blot_directory_open") => {
+        ("env", "squid_lstat_kind") => {
+            let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
+            match fs::symlink_metadata(&path) {
+                Ok(m) if m.file_type().is_symlink() => Ok(Out::Int(3)),
+                Ok(m) if m.is_file() => Ok(Out::Int(1)),
+                Ok(m) if m.is_dir() => Ok(Out::Int(2)),
+                Ok(_) => Ok(Out::Int(3)),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Out::Int(0)),
+                Err(e) => {
+                    let _ = caller.data().set_errno(&e);
+                    Ok(Out::Int(-1))
+                }
+            }
+        }
+        ("env", "squid_directory_open") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             let read_dir = match fs::read_dir(&path) {
                 Ok(rd) => rd,
@@ -1117,7 +1150,7 @@ fn dispatch_import(
             caller.data_mut().dirs.insert(handle, DirCursor { entries, index: 0 });
             Ok(Out::Int(handle))
         }
-        ("env", "blot_directory_next") => {
+        ("env", "squid_directory_next") => {
             let handle = arg_i64(args, 0)?;
             let out = arg_u64(args, 1)?;
             let cap = arg_u64(args, 2)? as usize;
@@ -1140,69 +1173,84 @@ fn dispatch_import(
             }
             Ok(Out::Int(entry.len() as i64))
         }
-        ("env", "blot_directory_close") => {
+        ("env", "squid_directory_close") => {
             let handle = arg_i64(args, 0)?;
             Ok(Out::Int(if caller.data_mut().dirs.remove(&handle).is_some() { 0 } else { -1 }))
         }
-        ("env", "blot_last_errno") => Ok(Out::Int(i64::from(caller.data().last_errno.load(Ordering::Relaxed)))),
-        ("env", "blot_lock_open") => {
+        ("env", "squid_last_errno") => Ok(Out::Int(i64::from(caller.data().last_errno.load(Ordering::Relaxed)))),
+        ("env", "squid_lock_open") => {
             let path = path_from_bytes(&read_cstr(caller, arg_u64(args, 0)?)?);
             match OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&path) {
                 Ok(f) => Ok(Out::Int(i64::from(caller.data_mut().alloc_fd(f)))),
                 Err(e) => Ok(Out::Int(i64::from(caller.data().set_errno(&e)))),
             }
         }
-        ("env", "blot_try_lock" | "blot_unlock") => Ok(Out::Int(0)),
-        ("env", "blot_available_workers") => Ok(Out::Int(1)),
-        ("env", "blot_runtime_observation") => Ok(Out::Int(0)),
-        ("env", "blot_runtime_memory_mark") => Ok(Out::Void),
-        ("env", "blot_fork" | "blot_worker_spawn") => Ok(Out::Int(-38)),
-        ("env", "blot_persist_open" | "blot_check_reply_open") => Ok(Out::Int(0)),
+        ("env", "squid_try_lock" | "squid_unlock") => Ok(Out::Int(0)),
+        ("env", "squid_available_workers") => Ok(Out::Int(1)),
+        ("env", "squid_runtime_observation") => Ok(Out::Int(0)),
+        ("env", "squid_runtime_memory_mark") => Ok(Out::Void),
+        ("env", "squid_fork" | "squid_worker_spawn") => Ok(Out::Int(-38)),
+        ("env", "squid_persist_open" | "squid_check_reply_open" | "squid_emit_pool_open") => Ok(Out::Int(0)),
         (
             "env",
-            "blot_persist_node"
-            | "blot_persist_edge"
-            | "blot_persist_publish"
-            | "blot_persist_read"
-            | "blot_check_reply_append"
-            | "blot_wait_success",
+            "squid_persist_node"
+            | "squid_persist_edge"
+            | "squid_persist_publish"
+            | "squid_persist_read"
+            | "squid_persist_read_at"
+            | "squid_persist_consumers"
+            | "squid_emit_pool_begin_wave"
+            | "squid_emit_pool_wait_wave"
+            | "squid_emit_pool_sync_len"
+            | "squid_emit_pool_sync_read"
+            | "squid_emit_pool_read_job"
+            | "squid_check_reply_append"
+            | "squid_wait_success",
         ) => Ok(Out::Int(0)),
-        ("env", "blot_persist_claim") => Ok(Out::Int(-95)),
+        ("env", "squid_persist_claim") => Ok(Out::Int(-95)),
         (
             "env",
-            "blot_persist_size"
-            | "blot_check_reply_size"
-            | "blot_check_reply_copy"
-            | "blot_worker_descriptor"
-            | "blot_worker_stop"
-            | "blot_detach_session",
+            "squid_persist_size"
+            | "squid_persist_wait_core"
+            | "squid_emit_pool_worker_wait"
+            | "squid_emit_pool_claim_job"
+            | "squid_emit_pool_wait_job"
+            | "squid_check_reply_size"
+            | "squid_check_reply_copy"
+            | "squid_worker_descriptor"
+            | "squid_worker_stop"
+            | "squid_detach_session",
         ) => Ok(Out::Int(-1)),
         (
             "env",
-            "blot_persist_kill_child"
-            | "blot_persist_fail"
-            | "blot_persist_close"
-            | "blot_check_reply_close"
-            | "blot_worker_detach"
-            | "blot_null_standard_io"
-            | "blot_request_fail_oom"
-            | "blot_request_fail",
+            "squid_persist_kill_child"
+            | "squid_persist_fail"
+            | "squid_persist_close"
+            | "squid_emit_pool_close"
+            | "squid_emit_pool_stop"
+            | "squid_emit_pool_publish_job"
+            | "squid_emit_pool_worker_done"
+            | "squid_check_reply_close"
+            | "squid_worker_detach"
+            | "squid_null_standard_io"
+            | "squid_request_fail_oom"
+            | "squid_request_fail",
         ) => Ok(Out::Void),
-        ("env", "blot_job_exit") => {
+        ("env", "squid_job_exit") => {
             let code = arg_i64(args, 0)? as i32;
             caller.data_mut().exit_code = Some(code);
             Err(host_err(format!("exit:{code}")))
         }
         (
             "env",
-            "blot_request_start"
-            | "blot_request_begin"
-            | "blot_request_input_fd"
-            | "blot_request_transport_reply_open"
-            | "blot_request_transport_finish"
-            | "blot_request_transport_run",
+            "squid_request_start"
+            | "squid_request_begin"
+            | "squid_request_input_fd"
+            | "squid_request_transport_reply_open"
+            | "squid_request_transport_finish"
+            | "squid_request_transport_run",
         ) => Ok(Out::Int(-38)),
-        ("env", "blot_request_token") => Ok(Out::Int(0)),
+        ("env", "squid_request_token") => Ok(Out::Int(0)),
         ("env", "system") => Ok(Out::Int(-1)),
         _ => Err(host_err(format!("unsupported wtime-aot host import: {module}.{name}"))),
     }

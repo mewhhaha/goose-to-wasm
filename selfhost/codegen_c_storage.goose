@@ -125,7 +125,7 @@ fn cc_run_reference(p: Program&, id: i64) -> bool {
     return id >= 0 && p.types[id].kind == TY_REF && p.types[id].length_storage < 0 && (p.types[id].flags & TF_OPTIONAL) == 0 && cc_self_run(p, p.types[id].element);
 }
 // Compact open-addressed set for per-type graph walks so large programs
-// (e.g. 439k types in Blot2) do not allocate and zero p.types.len bytes per call.
+// (e.g. 439k types in squid-lang) do not allocate and zero p.types.len bytes per call.
 fn cc_seen_insert(slots: i32[>..]&, count: i64&, id: i64) -> bool {
     if slots.len == 0 { slots.resize(64, -1); }
     else if (count + 1) * 2 >= slots.len {

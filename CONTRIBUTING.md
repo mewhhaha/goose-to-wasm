@@ -36,4 +36,4 @@ See [tests/README.md](tests/README.md) for qualification details and [selfhost/R
 - **CI does not auto-run on pull requests.** For security and runner hygiene, GitHub Actions workflows on pull requests wait for maintainer approval before running. Once a maintainer reviews your diff and approves the run, the full qualification workflow will execute on the PR.
 - Keep pull requests focused and include regression tests (or conformance contract coverage) for compiler, runtime, or host changes.
 - Do not modify pinned benchmark results or conformance contracts without documenting the change and measurements per [AGENTS.md](AGENTS.md).
-- Keep any local sibling checkouts (such as upstream Goose or `blot2`) strictly read-only.
+- Keep any local sibling checkouts (such as upstream Goose or `squid-lang`) strictly read-only.

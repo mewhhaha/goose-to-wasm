@@ -39,7 +39,7 @@ pub struct Host {
     memory: Option<Memory>,
     /// The module's exported `goose.reserve`, once looked for.
     reserve: Option<Option<Func>>,
-    pub(crate) blot: crate::blot::BlotState,
+    pub(crate) squid: crate::squid::SquidState,
 }
 
 impl Host {
@@ -54,7 +54,7 @@ impl Host {
             resource_dir: None,
             memory: None,
             reserve: None,
-            blot: crate::blot::BlotState::new(),
+            squid: crate::squid::SquidState::new(),
         }
     }
 
@@ -248,7 +248,7 @@ fn handler_for(module: &str, name: &str) -> Option<Handler> {
         ("wasi_snapshot_preview1", "fd_seek") => {
             |_, values| Ok(Out::Integer(if (0..=2).contains(&integer(values, 0)?) { 70 } else { 8 }))
         }
-        _ => return crate::blot::handler_for(module, name),
+        _ => return crate::squid::handler_for(module, name),
     };
     Some(handler)
 }

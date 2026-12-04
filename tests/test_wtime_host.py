@@ -128,42 +128,57 @@ class WtimeHostExecutionTests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, f"memory64={memory64} policy={policy}: {run.stderr}")
                 self.assertEqual(run.stdout.strip(), "204")
 
-    def test_blot_extern_args_and_fs_roundtrip(self):
+    def test_squid_extern_args_and_fs_roundtrip(self):
         payload_file = self.work / "probe.txt"
+        link_file = self.work / "probe-link.txt"
         code = (
-            'extern fn argument_count() -> i64 = "blot_argument_count";\n'
-            'extern fn argument_size(index: i64) -> i64 = "blot_argument_size";\n'
-            'extern fn argument_copy(index: i64, out: u8&, capacity: u64) -> i64 = "blot_argument_copy";\n'
-            'extern fn copy_u8(dst: u8&, src: const u8&, count: u64) = "blot_copy_u8";\n'
-            'extern fn copy_u32(dst: u32&, src: const u8&, count: u64) = "blot_copy_u32";\n'
-            'extern fn open_write(path: const u8&, exclusive: bool) -> i32 = "blot_open_write";\n'
-            'extern fn write_fd(fd: i32, first: const u8&, count: u64) -> i64 = "blot_write";\n'
-            'extern fn close_fd(fd: i32) -> i32 = "blot_close";\n'
-            'extern fn open_read(path: const u8&) -> i32 = "blot_open_read";\n'
-            'extern fn read_fd(fd: i32, out: u8&, count: u64) -> i64 = "blot_read";\n'
+            'extern fn argument_count() -> i64 = "squid_argument_count";\n'
+            'extern fn argument_size(index: i64) -> i64 = "squid_argument_size";\n'
+            'extern fn argument_copy(index: i64, out: u8&, capacity: u64) -> i64 = "squid_argument_copy";\n'
+            'extern fn copy_u8(dst: u8&, src: const u8&, count: u64) = "squid_copy_u8";\n'
+            'extern fn copy_flat(dst: const u8&, src: const u8&, count: u64) = "squid_copy_flat";\n'
+            'extern fn copy_u32(dst: u32&, src: const u8&, count: u64) = "squid_copy_u32";\n'
+            'extern fn open_write(path: const u8&, exclusive: bool) -> i32 = "squid_open_write";\n'
+            'extern fn write_fd(fd: i32, first: const u8&, count: u64) -> i64 = "squid_write";\n'
+            'extern fn close_fd(fd: i32) -> i32 = "squid_close";\n'
+            'extern fn open_regular_sized(path: const u8&, maximum: u64, size_out: i64&) -> i32 = "squid_open_regular_sized";\n'
+            'extern fn open_regular_nofollow_sized(path: const u8&, maximum: u64, size_out: i64&) -> i32 = "squid_open_regular_nofollow_sized";\n'
+            'extern fn lstat_kind(path: const u8&) -> i32 = "squid_lstat_kind";\n'
+            'extern fn read_fd(fd: i32, out: u8&, count: u64) -> i64 = "squid_read";\n'
             '\n'
             'export "probe_main" fn probe_main() -> i32 {\n'
             '    let argc = argument_count();\n'
-            '    if argc < 2 { return 2; }\n'
+            '    if argc < 3 { return 2; }\n'
             '    let n = argument_size(1);\n'
             '    var path: u8[>..] = [];\n'
             '    path.resize(n + 1, 0);\n'
             '    let copied = argument_copy(1, path[0], n as u64);\n'
             '    if copied != n { return 3; }\n'
+            '    let ln = argument_size(2);\n'
+            '    var lpath: u8[>..] = [];\n'
+            '    lpath.resize(ln + 1, 0);\n'
+            '    if argument_copy(2, lpath[0], ln as u64) != ln { return 3; }\n'
             '    let wfd = open_write(path[0], false);\n'
             '    if wfd < 0 { return 4; }\n'
             '    let msg: u8[>..] = "hello-wtime";\n'
             '    var dup: u8[>..] = [];\n'
             '    dup.resize(msg.len, 0);\n'
             '    copy_u8(dup[0], msg[0], msg.len as u64);\n'
+            '    var dup2: u8[>..] = [];\n'
+            '    dup2.resize(msg.len, 0);\n'
+            '    copy_flat(dup2[0], dup[0], msg.len as u64);\n'
             '    var raw_u32: u8[4] = [0x78, 0x56, 0x34, 0x12];\n'
             '    var out_u32: u32[1] = [0];\n'
             '    copy_u32(out_u32[0], raw_u32[0], 1);\n'
             '    if out_u32[0] != 0x12345678 { return 9; }\n'
-            '    if write_fd(wfd, dup[0], dup.len as u64) != dup.len { return 5; }\n'
+            '    if write_fd(wfd, dup2[0], dup2.len as u64) != dup2.len { return 5; }\n'
             '    if close_fd(wfd) != 0 { return 6; }\n'
-            '    let rfd = open_read(path[0]);\n'
-            '    if rfd < 0 { return 7; }\n'
+            '    if lstat_kind(path[0]) != 1 { return 10; }\n'
+            '    if lstat_kind(lpath[0]) != 3 { return 11; }\n'
+            '    var sz: i64 = -1;\n'
+            '    if open_regular_nofollow_sized(lpath[0], 1024, sz) >= 0 { return 12; }\n'
+            '    let rfd = open_regular_sized(path[0], 1024, sz);\n'
+            '    if rfd < 0 || sz != msg.len { return 7; }\n'
             '    var buf: u8[>..] = [];\n'
             '    buf.resize(msg.len, 0);\n'
             '    let got = read_fd(rfd, buf[0], msg.len as u64);\n'
@@ -173,9 +188,10 @@ class WtimeHostExecutionTests(unittest.TestCase):
             '    return 0;\n'
             '}\n'
         )
+        link_file.symlink_to(payload_file)
         wasm = self._compile(code, memory64=True, library=True)
         run = subprocess.run(
-            [str(WTIME_HOST), str(wasm), "--entry", "probe_main", "--", str(payload_file)],
+            [str(WTIME_HOST), str(wasm), "--entry", "probe_main", "--", str(payload_file), str(link_file)],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
@@ -186,10 +202,12 @@ class WtimeHostExecutionTests(unittest.TestCase):
 
         if RUST_HOST.is_file():
             payload_wt = self.work / "probe-wasmtime.txt"
+            link_wt = self.work / "probe-wasmtime-link.txt"
+            link_wt.symlink_to(payload_wt)
             cache = self.work / "probe.cwasm"
             for attempt in range(2):
                 run_wt = subprocess.run(
-                    [str(RUST_HOST), str(wasm), "--entry", "probe_main", "--cache", str(cache), "--", str(payload_wt)],
+                    [str(RUST_HOST), str(wasm), "--entry", "probe_main", "--cache", str(cache), "--", str(payload_wt), str(link_wt)],
                     stdin=subprocess.DEVNULL,
                     capture_output=True,
                     text=True,
@@ -253,10 +271,10 @@ class WtimeHostExecutionTests(unittest.TestCase):
             "import math;\n"
             "import json;\n"
             "import os;\n"
-            'extern fn bsleep(ms: i64) = "blot_sleep_ms";\n'
+            'extern fn ssleep(ms: i64) = "squid_sleep_ms";\n'
             'export "run64" fn run64() -> i64 {\n'
             "    sleep_ms(-1);\n"
-            "    bsleep(-1);\n"
+            "    ssleep(-1);\n"
             "    let _ = trim_memory();\n"
             "    let r = round(0.5) + round(-0.5) + mul_add(2.0, 3.0, 4.0) + (sin(0.5 as f32) as f64);\n"
             '    var rdr = json::reader("12.5");\n'
@@ -404,15 +422,17 @@ class WtimeAotHostExecutionTests(unittest.TestCase):
                 self.assertGreater(meta["run_ns"], 0)
             self.assertTrue(cache.is_file())
 
-    def test_entry_and_blot_externs_wasm64(self):
+    def test_entry_and_squid_externs_wasm64(self):
         payload = self.work / "aot-probe.txt"
         code = (
-            'extern fn argument_count() -> i64 = "blot_argument_count";\n'
-            'extern fn argument_size(index: i64) -> i64 = "blot_argument_size";\n'
-            'extern fn argument_copy(index: i64, out: u8&, capacity: u64) -> i64 = "blot_argument_copy";\n'
-            'extern fn open_write(path: const u8&, exclusive: bool) -> i32 = "blot_open_write";\n'
-            'extern fn write_fd(fd: i32, first: const u8&, count: u64) -> i64 = "blot_write";\n'
-            'extern fn close_fd(fd: i32) -> i32 = "blot_close";\n'
+            'extern fn argument_count() -> i64 = "squid_argument_count";\n'
+            'extern fn argument_size(index: i64) -> i64 = "squid_argument_size";\n'
+            'extern fn argument_copy(index: i64, out: u8&, capacity: u64) -> i64 = "squid_argument_copy";\n'
+            'extern fn open_write(path: const u8&, exclusive: bool) -> i32 = "squid_open_write";\n'
+            'extern fn write_fd(fd: i32, first: const u8&, count: u64) -> i64 = "squid_write";\n'
+            'extern fn close_fd(fd: i32) -> i32 = "squid_close";\n'
+            'extern fn open_regular_sized(path: const u8&, maximum: u64, size_out: i64&) -> i32 = "squid_open_regular_sized";\n'
+            'extern fn lstat_kind(path: const u8&) -> i32 = "squid_lstat_kind";\n'
             'export "probe_main" fn probe_main() -> i32 {\n'
             "    if argument_count() < 2 { return 2; }\n"
             "    let n = argument_size(1);\n"
@@ -423,6 +443,11 @@ class WtimeAotHostExecutionTests(unittest.TestCase):
             '    let msg: u8[>..] = "hello-wtime-aot";\n'
             "    let _ = write_fd(fd, msg[0], msg.len as u64);\n"
             "    let _ = close_fd(fd);\n"
+            "    if lstat_kind(path[0]) != 1 { return 4; }\n"
+            "    var sz: i64 = -1;\n"
+            "    let rfd = open_regular_sized(path[0], 1024, sz);\n"
+            "    if rfd < 0 || sz != msg.len { return 5; }\n"
+            "    let _ = close_fd(rfd);\n"
             "    print(msg);\n"
             "    return 0;\n"
             "}\n"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the 4 crisp, blot2-free README SVG charts for goosew v2026.5-2 vs upstream Goose v2026.5.
+"""Generate the 4 crisp README SVG charts for goosew v2026.5-2 vs upstream Goose v2026.5.
 
 All values are read directly from pinned 2026-12-04 JSON files:
   - ./dev_and_runtime.json
