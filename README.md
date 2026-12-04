@@ -4,18 +4,18 @@
 
 Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler in your dev loop — and compile the exact same code to **native binaries or C libraries** when you ship.
 
-**[Latest release: `v2026.5-1`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-1)** (tracks upstream Goose `v2026.5`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
+**[Latest release: `v2026.5-2`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-2)** (tracks upstream Goose `v2026.5`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
 
 ![Median build time across eight Goose examples at -O2 was 3.4 ms with goosew Direct Wasm and 79.3 ms with upstream native builds.](bench/results/2026-11-28/wtime-aot-and-codegen/readme_overview.svg)
 
 <details><summary>Summary numbers (text table)</summary>
 
-| Metric | `goosew` (`v2026.5-1`; perf rows on `v2026.4-16` / `v2026.4-7`) | Upstream C++ Goose |
+| Metric | `goosew` (`v2026.5-2`; earlier perf rows labeled) | Upstream C++ Goose |
 |---|---|---|
 | **Everyday `-O2` dev builds** | **`2–7 ms`** (Direct Wasm) | `51–177 ms` (**23×–26× slower**) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
-| **Self-compilation (`selfhost/`, 47.4k–60k LOC)** | **`0.26–0.28 s`** (`0.23–0.26 s` PGO) · **`0.45 s`** `v2026.4-10` PGO `-O2` Wasm64 | `4.38–4.71 s` (**17×–19× slower**) |
-| **Native Clang C compile speed (`main` post-`v2026.5-1`, matched unprofiled Clang-23 `-O2`)** | **`−65.9%` to `−73.3%`** (`2.94×–3.74×`) faster Clang `-O0` builds (`squid-lang` 16u **`11.27 → 3.01 s`**, 8u **`13.72 → 4.24 s`**, `blot2` 8u **`7.64 → 2.60 s`**, `selfhost` 8u **`5.56 → 1.53 s`**) · **`−8.3%` to `−12.2%`** faster Clang `-O2` builds (`squid` 8u `19.25 → 16.90 s`, 16u `16.05 → 14.72 s`, `blot2` 8u `13.94 → 12.35 s`) · **0** `-O2` runtime regression (`sorting` `−0.2%`) | Monolithic `g_initialize` & `-O0` `always_inline` |
+| **Self-compilation (`selfhost/`, 47.4k–60k LOC)** | **`0.26–0.28 s`** (`0.23–0.26 s` PGO) · **`0.47 s`** `v2026.5-2` PGO `-O0` Wasm64 | `4.38–4.71 s` (**17×–19× slower**) |
+| **Native Clang C & `goosew` compile speed (`v2026.5-2`, matched unprofiled Clang-23 `-O2` + labeled PGO ref)** | **`−65.9%` to `−73.3%`** (`2.94×–3.74×`) faster Clang `-O0` (`squid-lang` 16u **`11.27 → 3.01 s`**, `selfhost` 8u **`5.56 → 1.53 s`**) · **`−8.3%` to `−12.2%`** faster Clang `-O2` (`squid` 8u `19.25 → 16.90 s`, `blot2` 8u `13.94 → 12.35 s`) · **0** `-O2` runtime regression · **`goosew`** `−2.0%` to `−16.2%` wall / `−4.4%` to `−16.7%` CPU (`−13.5%` to `−45.0%` C backend, up to `−8.2%` peak RSS; PGO ref: **`2.05 s`** cold `146.7k`-LOC `squid-lang`, **`1.50 s`** cold `79.0k`-LOC `blot2`, **`0.47 s`** cold `selfhost` Wasm64) | Monolithic `g_initialize` & `-O0` `always_inline` |
 | **C backend, lazy pool regions & parallel cold lifetimes (`v2026.4-16`, matched unprofiled Clang-23 `-O2`)** | **`−13.8%` to `−31.0%`** `backend_ns` & **`−19.8%` (`−2.50 s`)** `squid-lang` `u15` Clang `-O2` tail · **`6.34×`** faster `squidc --help` (`7.58 → 1.20 ms`, `1,167 → 5` mapped regions) & **`−6.1%` to `−15.4%`** across 7 `squidc` projects · **`−13.0%` to `−15.6%`** `selfhost` cold `lifetime_ns` (`−6.3%` to `−6.8%` wall), **`−5.4%`** `blot2` / **`−2.1%`** `squid` cold `lifetime_ns` (`--jobs 1 == 8` bit-exact) | Single-threaded lifetime checker & eager pool startup |
 | **Native C preamble pruning (`v2026.4-15` / `6d0c6b0`, matched unprofiled Clang-23 `-O2`)** | **`−92.6%` to `−95.2%`** smaller C preambles (`42.42 → 2.04 MB` on `146.7k`-LOC `squid-lang`) · **`−2.8%` to `−13.5%`** `--jobs 8` `backend_ns` · **`−13.0%` to `−35.0%`** faster split Clang-23 builds (`16u -O2` `23.38 → 15.19 s`, `−38.7%` CPU) · **100% `.text` bit-identical** | Eager per-type C preamble |
 | **`squid-lang` (formerly Blot2) Wasm64 (79.0k LOC, `v2026.4-14` / `891f726`, matched unprofiled Clang-23 `-O2`)** | **224.7 ms** `--watch` scalar (`−14.6%` vs `v2026.4-13`) · **289.4 ms** `--watch` structural (`−14.4%`) · **229.4 ms** rotating edit (`−25.4%`, `6,977` replayed bodies) · **0** wipes over 25 edits of 932 KiB `check.goose` (`309.8 ms` at edit 19, `−39.9%`) · **1.50 s** cold `-O0` · **1.62 s** cold `-O2` | — |
@@ -31,36 +31,36 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 
 ## Quick Start
 
-### Option 1: Download a prebuilt release (`v2026.5-1`)
+### Option 1: Download a prebuilt release (`v2026.5-2`)
 
-Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-1) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
+Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-2) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
 
 | Platform | Archive |
 |---|---|
-| Linux x64 | `goose-to-wasm-v2026.5-1-linux-x64.tar.gz` |
-| macOS Apple Silicon | `goose-to-wasm-v2026.5-1-macos-arm64.tar.gz` |
-| macOS Intel | `goose-to-wasm-v2026.5-1-macos-x64.tar.gz` |
-| Windows x64 | `goose-to-wasm-v2026.5-1-windows-x64.zip` |
-| Portable Wasm64 | `goose-to-wasm-v2026.5-1-wasm.tar.gz` · `goosew-v2026.5-1-wasm64.wasm` |
+| Linux x64 | `goose-to-wasm-v2026.5-2-linux-x64.tar.gz` |
+| macOS Apple Silicon | `goose-to-wasm-v2026.5-2-macos-arm64.tar.gz` |
+| macOS Intel | `goose-to-wasm-v2026.5-2-macos-x64.tar.gz` |
+| Windows x64 | `goose-to-wasm-v2026.5-2-windows-x64.zip` |
+| Portable Wasm64 | `goose-to-wasm-v2026.5-2-wasm.tar.gz` · `goosew-v2026.5-2-wasm64.wasm` |
 
 ```sh
 # Linux / macOS
-tar -xzf goose-to-wasm-v2026.5-1-linux-x64.tar.gz
-export PATH="$PWD/goose-to-wasm-v2026.5-1-linux-x64/bin:$PATH"
+tar -xzf goose-to-wasm-v2026.5-2-linux-x64.tar.gz
+export PATH="$PWD/goose-to-wasm-v2026.5-2-linux-x64/bin:$PATH"
 goosew --version
-# goose-to-wasm v2026.5-1 (Goose v2026.5)
+# goose-to-wasm v2026.5-2 (Goose v2026.5)
 ```
 
 ```powershell
 # Windows (PowerShell)
-Expand-Archive goose-to-wasm-v2026.5-1-windows-x64.zip -DestinationPath .
-$env:PATH = "$PWD\goose-to-wasm-v2026.5-1-windows-x64\bin;$env:PATH"
+Expand-Archive goose-to-wasm-v2026.5-2-windows-x64.zip -DestinationPath .
+$env:PATH = "$PWD\goose-to-wasm-v2026.5-2-windows-x64\bin;$env:PATH"
 goosew --version
 ```
 
 ```sh
 # Portable Wasm64 compiler (runs anywhere Wasmtime runs)
-python3 scripts/run_wasmtime.py goosew-v2026.5-1-wasm64.wasm -- --version
+python3 scripts/run_wasmtime.py goosew-v2026.5-2-wasm64.wasm -- --version
 ```
 
 > **Binary name (`goosew`):** Named `goosew` so it does not collide with upstream C++ `goose` on your `PATH`. Symlink or rename it if you prefer `goose`.
@@ -127,7 +127,7 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 ### 2. Large real-world codebases
 
-In `2026-12-04` (post-`v2026.5-1`, two qualified batches — `f099476` and Batch 6 — both fixed-point verified with `0` non-native equivalence diffs and `222/222` unit tests), two orthogonal compile-time campaigns accelerated both downstream C compilation and `goosew` itself: (1) **Native C compile-time breakthrough (`f099476`):** redefining `GS_INLINE → inline` only under `!defined(__OPTIMIZE__)`, converting `g_ref`/`g_ptr`/`g_owner` to zero-call C macros, emitting constant scalar array literals as `static const` + `memcpy`, skipping empty `[]` global initializers + chunking `g_initialize()` across `G_UNITS`, and capped compile-cost unit weighting cut downstream split `clang-23` `-O0` builds by **`−65.9%` to `−73.3%`** (**`2.94×–3.74×`**, `146.7k`-LOC `squid-lang` 16u `11.27 → 3.01 s`, `selfhost` 8u `5.56 → 1.53 s`), cut `-O2` builds by **`−8.3%` to `−12.2%`** (`squid-lang` 8u `19.25 → 16.90 s`, `blot2` 8u `13.94 → 12.35 s`), sped up cold GCC split-unit qualification by **`4.29×`** (`1,898 → 442 s`), and preserved `0` `-O2` runtime regression (`34.64 → 34.56 ms`); and (2) **`goosew` compile-time breakthrough (Batch 6, `0 / 10,526` equivalence diffs vs `f099476`):** fusing C capture/location/env AST walks + pre-sizing final C assembly, guarding lifetime post-scans, sharing 8 frozen lifetime arrays zero-copy via `const [>..]&` across parallel validation workers, and adding bounded in-place local + closed-SCC fixpoint settlement in `life_class_eval` cut matched unprofiled Clang-23 `-O2` `goosew` times across all 10 measured workloads (`squid-c-O0-j1` **`−16.2%`** wall / **`−16.7%`** CPU, `squid-c-O2-j8` **`−11.8%`** wall / **`−17.3%`** lifetimes, `squid-c-O0-j8` **`−37.1%`** C backend / **`−8.2%`** peak RSS, `blot2-c-O0-j8` **`−7.9%`** wall / **`−45.0%`** C backend, `blot2-c-O2-j8` **`−9.3%`** wall, `selfhost-c-O2-j8` **`−14.7%`** wall, `selfhost-wasm64-O0-j8` **`−15.0%`** wall / **`−17.4%`** vs `v2026.5-1`), 100% SHA-256 bit-identical (`--jobs 1 == --jobs 8`). [Native C compile-speed report](bench/results/2026-12-04/clang-compile-speed/README.md) · [`goosew` compile-speed report](bench/results/2026-12-04/goosew-compile-speed/README.md)
+In `v2026.5-2` (Snapshot 87, `2026-12-04`, two qualified batches — `f099476` and `caa263b` — both fixed-point verified with `0` non-native equivalence diffs and `222/222` unit tests), two orthogonal compile-time campaigns accelerated both downstream C compilation and `goosew` itself: (1) **Native C compile-time breakthrough (`f099476`):** redefining `GS_INLINE → inline` only under `!defined(__OPTIMIZE__)`, converting `g_ref`/`g_ptr`/`g_owner` to zero-call C macros, emitting constant scalar array literals as `static const` + `memcpy`, skipping empty `[]` global initializers + chunking `g_initialize()` across `G_UNITS`, and capped compile-cost unit weighting cut downstream split `clang-23` `-O0` builds by **`−65.9%` to `−73.3%`** (**`2.94×–3.74×`**, `146.7k`-LOC `squid-lang` 16u `11.27 → 3.01 s`, `selfhost` 8u `5.56 → 1.53 s`), cut `-O2` builds by **`−8.3%` to `−12.2%`** (`squid-lang` 8u `19.25 → 16.90 s`, `blot2` 8u `13.94 → 12.35 s`), sped up cold GCC split-unit qualification by **`4.29×`** (`1,898 → 442 s`), and preserved `0` `-O2` runtime regression (`34.64 → 34.56 ms`); and (2) **`goosew` compile-time breakthrough (`caa263b`, `0 / 10,526` equivalence diffs vs `f099476`):** fusing C capture/location/env AST walks + pre-sizing final C assembly, guarding lifetime post-scans, sharing 8 frozen lifetime arrays zero-copy via `const [>..]&` across parallel validation workers, and adding bounded in-place local + closed-SCC fixpoint settlement in `life_class_eval` cut matched unprofiled Clang-23 `-O2` `goosew` times across all 10 measured workloads (`squid-c-O0-j1` **`−16.2%`** wall / **`−16.7%`** CPU, `squid-c-O2-j8` **`−11.8%`** wall / **`−17.3%`** lifetimes, `squid-c-O0-j8` **`−37.1%`** C backend / **`−8.2%`** peak RSS, `blot2-c-O0-j8` **`−7.9%`** wall / **`−45.0%`** C backend, `blot2-c-O2-j8` **`−9.3%`** wall, `selfhost-c-O2-j8` **`−14.7%`** wall, `selfhost-wasm64-O0-j8` **`−15.0%`** wall / **`−17.4%`** vs `v2026.5-1`), 100% SHA-256 bit-identical (`--jobs 1 == --jobs 8`). In a separate 3-round PGO release-to-release reference (`v2026.5-1` → `v2026.5-2` PGO, `loadavg 6.3–7.5`), cold `--jobs 8` compiles dropped to **`2.05 s`** (`−12.7%`, C backend `−46.0%`) on `146.7k`-LOC `squid-lang`, **`1.50 s`** (`−8.2%`, `-O2` `−11.3%`) on `79.0k`-LOC `blot2`, and **`0.47 s`** (`−6.3%`, lifetimes `−12.6%`) on `selfhost` Wasm64. [Native C compile-speed report](bench/results/2026-12-04/clang-compile-speed/README.md) · [`goosew` compile-speed report](bench/results/2026-12-04/goosew-compile-speed/README.md) · [Snapshot 87 release evidence](selfhost/results/2026-12-04/snapshot-87/README.md)
 
 In `v2026.4-16` (Snapshot 85, `2026-12-03`), three qualified compiler and native-runtime batches (`9bf69fe`, `fad69e2`, `4759685`, all `0` non-native equivalence diffs and fixed-point verified) accelerated every layer of large Goose builds: (1) SIMD `g_find_any`/`g_find_pair`, cycle-aware memoized `cc_concrete`, `O(emittable)` indirect-call scanning, and `GS_COLD_INIT` on `g_initialize` cut native C `backend_ns` by **`−13.8%` to `−31.0%`** and shaved **`−19.8%` (`−2.50 s`)** off the `squid-lang` `u15` Clang `-O2` tail (`−13.7%` on `blot2-O2-8u`); (2) lazy `g_pool_init` virtual region mapping in `native/pools.h` cut `squidc --help` from **`7.58 → 1.20 ms`** (**`6.34×`** faster, `1,167 → 5` mapped regions / `−99.6%` VM syscalls) and sped up 7 `squidc` projects by **`−6.1%` to `−15.4%`** with 100% bit-exact `.wasm`; and (3) 6-wave bottom-up multi-core parallel cold lifetime validation (`life_par_validate`, with giant-SCC peel-off, lazy LIFO ancestor mapping, and exact-diagnostic serial fallback) cut cold `--jobs 8` `lifetime_ns` by **`−15.6%`** native / **`−13.0%`** Wasm64 on `selfhost` (`−6.3%` / `−6.8%` wall), **`−5.4%`** on frozen `blot2` (`−3.5%` wall; `--watch` `−3.4%`/`−3.7%`), and **`−2.1%`** on `squid-lang` (`−1.1%` wall), 100% bit-exact `--jobs 1 == --jobs 8`. [C backend & cold init](bench/results/2026-12-03/c-backend-and-cold-init/README.md) · [Lazy pool regions](bench/results/2026-12-03/lazy-pool-regions/README.md) · [Parallel lifetime validation](bench/results/2026-12-03/parallel-lifetime-validation/README.md) · [Snapshot 85 release evidence](selfhost/results/2026-12-03/snapshot-85/README.md)
 
@@ -295,7 +295,7 @@ app.goose:3:19: error: no overload matches this call's argument types and count:
 
 ## Compatibility & Documentation
 
-Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-1`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) **`v2026.5`** as the sole language reference (`11,489 / 11,491` conformance rows passing, `6,712 / 6,712` **100%** split-native passing, `0` unexpected failures — only the 2 documented wasm32 rows remain in `tests/conformance/known-gaps.json`).
+Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-2`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) **`v2026.5`** as the sole language reference (`11,489 / 11,491` conformance rows passing, `6,712 / 6,712` **100%** split-native passing, `0` unexpected failures — only the 2 documented wasm32 rows remain in `tests/conformance/known-gaps.json`).
 
 | Topic | Documentation |
 |---|---|
@@ -305,7 +305,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-1`**) an
 | Safe-Rust `wtime` host (`#![forbid(unsafe_code)]`, Wasm32/Wasm64) | [host/wtime/README.md](host/wtime/README.md) |
 | Browser runtime & drop-in `stdlib-web` (WebGL2, Audio, JSPI) | [host/web/README.md](host/web/README.md) · [stdlib-web/README.md](stdlib-web/README.md) |
 | Upstream Goose & `squid-lang` (Blot2) compatibility tracker | [docs/FEATURES.md](docs/FEATURES.md) |
-| Self-hosted compiler, Snapshot 86 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
+| Self-hosted compiler, Snapshot 87 seed & bootstrap | [selfhost/README.md](selfhost/README.md) |
 | Conformance, qualification & runnable examples | [tests/README.md](tests/README.md) · [examples/README.md](examples/README.md) |
 | Contributing, Code of Conduct & Security | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) |
 

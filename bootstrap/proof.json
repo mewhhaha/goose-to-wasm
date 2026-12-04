@@ -8,9 +8,9 @@
         "/usr/bin/clang-23",
         "--version"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86",
       "exit_code": 0,
-      "seconds": 0.013280600018333644,
+      "seconds": 0.01541155599988997,
       "stdout_sha256": "443315ff8f756f0e82092cde683b296d9c3270decb7cdc477a5fcc1cc1a5e770",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -20,28 +20,39 @@
         "/usr/bin/clang-23",
         "-dumpmachine"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86",
       "exit_code": 0,
-      "seconds": 0.010035626997705549,
+      "seconds": 0.014308012032415718,
       "stdout_sha256": "1c7da408e283702561a445e700b61c0f55a082230a3cfe323208841221274a6a",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "name": "seed-help",
+      "name": "build-seed-profile",
       "command": [
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/seed",
-        "--help"
+        "/usr/bin/clang-23",
+        "-std=gnu11",
+        "-O2",
+        "seed.c",
+        "-lm",
+        "-ldl",
+        "-pthread",
+        "-o",
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/seed",
+        "-fprofile-instr-use=/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.profdata",
+        "-Werror=profile-instr-out-of-date",
+        "-Werror=profile-instr-missing",
+        "-Werror=profile-instr-unprofiled"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/cc-build-seed",
       "exit_code": 0,
-      "seconds": 0.0009044650360010564,
-      "stdout_sha256": "fdd2d4a4a72a220363972b62e55ce3def45c3d79773be6581d4ef0f07d64845d",
+      "seconds": 69.54015937802615,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "compile-goose",
       "command": [
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/seed",
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/seed",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -49,13 +60,11 @@
         "native",
         "-O2",
         "-o",
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/compiler.c",
-        "--wasm-deps",
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/seed-dependencies.json"
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/compiler.c"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86",
       "exit_code": 0,
-      "seconds": 0.5500730389612727,
+      "seconds": 2.189615862967912,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -70,18 +79,18 @@
         "-ldl",
         "-pthread",
         "-o",
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/goosew"
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/goosew"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/cc-build-goose",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/cc-build-goose",
       "exit_code": 0,
-      "seconds": 51.84319356299238,
+      "seconds": 66.79040749400156,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "verify-selfhost",
       "command": [
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/goosew",
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/goosew",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -89,11 +98,11 @@
         "native",
         "-O2",
         "-o",
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/next-generation.c"
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/next-generation.c"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86",
       "exit_code": 0,
-      "seconds": 0.6192554280278273,
+      "seconds": 0.6754361840430647,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -108,18 +117,18 @@
         "-ldl",
         "-pthread",
         "-o",
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/next-generation"
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/next-generation"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/cc-build-next-generation",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/cc-build-next-generation",
       "exit_code": 0,
-      "seconds": 51.94888301502215,
+      "seconds": 66.7105126339593,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "verify-next-generation",
       "command": [
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/next-generation",
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/next-generation",
         "sources/main.goose",
         "--stdlib",
         "stdlib",
@@ -127,41 +136,41 @@
         "native",
         "-O2",
         "-o",
-        "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/third-generation.c"
+        "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/third-generation.c"
       ],
-      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85",
+      "cwd": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86",
       "exit_code": 0,
-      "seconds": 0.5834887059754692,
+      "seconds": 0.6026552069815807,
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ],
   "goose_optimization": 2,
   "requested_goose_optimization": 2,
-  "seed_c_sha256": "f51c99750556ec768547543718c317f958035855f4eb2d8491db07633d1d3826",
+  "seed_c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
   "cc": "/usr/bin/clang-23",
   "cc_sha256": "366a962a13c952377adc2eabd9fdad82ba5b88890424b0022ae38cca8031bf79",
   "bootstrap_source_sha256": {
     "cache.goose": "5da1f50f9ac7b5e2777d91a0565039e5b07a302754c095d379620c52c629725a",
-    "checker.goose": "becfb5fe2836d788482be45335800aa6a7b711c38d115bc3afc08aff4edbd8a7",
-    "checker_lifetimes.goose": "57f98041f696a07a16d1bbe21e345923f2a147198f4a25a9b8b351813ccadc72",
-    "checker_operations.goose": "24e0ab4dda400f9d46bcfa23d9ca09d118934c82a8f55b1e6330198017403f37",
-    "checker_rendering.goose": "9302c1bafcb47c431961158800754d823a5f5e8547983f484d1c2126dde0120a",
-    "checker_validation.goose": "4964351dc08e0c4813f096377dd1ce41a0e2c0ae887d32ff5141a3fb2594de12",
-    "codegen.goose": "2e90e6699c76d92cfdd447d56a02e2b62edd902500a48ec35ba2f30741937add",
-    "codegen_c.goose": "e107908459ed4a10851aa917fa6698d5de9eaea165624bcc4c2038343d35b4f3",
+    "checker.goose": "c1435193e281d89ae6c73d5abfccb9c390480d7f3216760c0b5f346146af6396",
+    "checker_lifetimes.goose": "41e74e03a0bce7ec88d350373115c3a91e28f76ec2d69468eed6eeaff0b97748",
+    "checker_operations.goose": "25ddf8faf585801b147c06869b7b52160fc1af050556a6f345111bacbf43a5fb",
+    "checker_rendering.goose": "dabf2c5e7a470aa048c1b6813534e3b847624b651c860a681b6e7c3c165a9368",
+    "checker_validation.goose": "ee768ed967501af165b9377407e06139379dab1b3afa2f964bc06875a36f2425",
+    "codegen.goose": "cfe545f6ed3c8a9a5dc95e1f04b7b1cf02bd730a0dbdc74449c4b1943a59a550",
+    "codegen_c.goose": "701801b7c014e907a31ebf789e763b8861fee68dad2cbfa4608a7f674e92cd1b",
     "codegen_c_images.goose": "b9f860d48a898d2835ecd5f698877de03a59cc19de8b40e761c09d80aeb0423d",
-    "codegen_c_storage.goose": "6cf9ca72ec52b2710134ccd7ef1b25c13bb7e6335b1efe0164a7570d63badeea",
-    "codegen_c_threads.goose": "a408738f2d84fe480f5cb2c22bdda6aea54d845e1696054ed10a6d123cacb01e",
-    "driver.goose": "826075bcbb8d00300cc4b7e92d5b6eadc72ce39b16f6ab8fd2247eead51bb244",
-    "expansion_bind.goose": "e90b85468f1b32362c93b0b19e877194eb4b1c63e11363975c2c3b6894757fea",
-    "guide.goose": "23f05c753b1d4d3e8b29d14eb19f8a3a378f46c543857ddfd50e4a79b8d57e82",
+    "codegen_c_storage.goose": "0236467694b9edc5b9bad2ed861d44aea29cabfb74526daf1df1ab45bd0a21fa",
+    "codegen_c_threads.goose": "5dbfd5738732309419f099525ff49b7cb7a0ce1c087f7000ef6ec92a79e6cdaf",
+    "driver.goose": "39455133dd62b2d053ada5fd5a67f2e87a5c10797b30fc8dc177b4d29bad059f",
+    "expansion_bind.goose": "1a4c2ca4952a986c29c11b072020fc537c097b2cd0e1ddf7cabaf2c81e646be7",
+    "guide.goose": "e5a92e0614435596c62187b6ea1e763cc25e3d251d99ee4f4f1a5c0e2429c2dc",
     "lexer.goose": "408979dd88d0afeb689c347b8d13d992556705ac90535b3dccef49224d6f4eef",
     "main.goose": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
-    "model.goose": "ff4ef592dfd3fcb7bbce32a91d132d8dd4e86d58534bcdab8b22c8a9356f8188",
-    "optimizer.goose": "e7a99b45967cf9889dd20ea181abd58c574e58b4bdfac6498889a92ec7897741",
+    "model.goose": "0a1ecaa74f1aef737fd4e968c5aea7be667d53281e0adcdcabfe9c1d1088dd53",
+    "optimizer.goose": "9584de73b416b4d57372203cbcb59b1c6bed34bdd22bc7a8b877da310072493d",
     "parallel.goose": "b62a2b330a96e29ff954562246ff55cd2bd619c9630fcb7ca0cd2a7eb644f218",
-    "parser.goose": "3c10197583e5693a3024c332ab4d501d42a7361b94faed4fa15a45ae07b705ab",
+    "parser.goose": "a9db874c93fbad794d90204399c6a0c27875a594ddff2f559b5310da78bbf375",
     "region_plan.goose": "0ae8d2ada8ecff6ca17b10185897ef31828a0f9e54a3a05210435e8be0816a75",
     "sources.goose": "20594af648ced06adf99a3ee3dd41f77c5d060ddd9581588dbabfad149debf0e",
     "thread_plan.goose": "73e2ed70ce4c83ae7469b0e818c7b7d2df51035286537f84959cd3272dfbe594",
@@ -170,16 +179,16 @@
   },
   "input_sha256": {
     "/home/mewhhaha/src/goose-to-wasm/selfhost/bootstrap.py": "d1b092fff2b09af490c6eeaa56cf37145d1f6ca01f7f2fb74768221766b71306",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.json": "0aece18522a6a2f84c21e8b96e3ce5e6767efe8f7579c59f3324d618f7af7d88",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.c.gz": "cbcb7f5c8273bd0fc772f9822aed3d5256452f6da0174b7d3e7a62c019257625",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/sources.tar.gz": "4fafe40d58fc7e620a2a56af768ff481a9d10385ec298ec9e8559c0322a596f8",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.json": "30f72f221cd13949296d5697ba3bef1e9ff286860b95d95f0b30af958970cf36",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.c.gz": "60c2ace98c8c028818a945d357ef2f0a99f7dbed5e0f16749d57a2d8bbb0bc3a",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/sources.tar.gz": "7cbec736757aef2ca05dc6c128e4a5f8e53e836d52cd12441c63daf8b4d987b2",
     "/usr/bin/clang-23": "366a962a13c952377adc2eabd9fdad82ba5b88890424b0022ae38cca8031bf79",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.json": "ea316c2ef3e620b084f31182a8babb9645a269e4e34c0c7547d09043517a251c",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.profdata": "f7cd404a9d21cd4a6154f7640cacdf6321fb60cf5e77cf986ff9c80fb137d7d3",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.json": "35474f4517f0f3e2d7678fdef5ca37adf0f2f52904bac4ab8d390cdfbe923bc5",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.profdata": "1a2864cc49d887767e77cd2f5a44acf1d8d8c552192cc6324e00d4c45287701f",
     "/home/mewhhaha/src/goose-to-wasm/native/runtime/runtime.h": "663750a76e04db7ed64163769d821ca24bf3c5963ee45ed59680c1efb567c09c",
     "/home/mewhhaha/src/goose-to-wasm/native/runtime/runtime_impl.h": "f6a4ab013c895171db62ddd43a5bcbb644b2174cbd25a122afcd01521bb184df",
     "/home/mewhhaha/src/goose-to-wasm/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
-    "/home/mewhhaha/src/goose-to-wasm/native/storage.h": "05704e0d3ce149b0762e9f3d2025df5098193ec4402d15f827b7f4b6fb9b2812",
+    "/home/mewhhaha/src/goose-to-wasm/native/storage.h": "d32ce4c6983bdedf145e8d61a370d1ebe11147f8cd5501df69511371d9231567",
     "/home/mewhhaha/src/goose-to-wasm/native/relative.h": "4b3c41b7b929e3706412aaebb62b84640578f8963e473312fe66f0c597c296ba",
     "/home/mewhhaha/src/goose-to-wasm/native/pools.h": "7a5d523402b11863e4a5d066ea70fc79fa13c56e16150e98d6ef7578ee548525",
     "/home/mewhhaha/src/goose-to-wasm/native/slice_pool.h": "957eacb8733bc6a07eb8130cc3711e1b60ba3a5bf271391e44ba0418f8cfa0f3",
@@ -210,51 +219,39 @@
   },
   "builds": {
     "build-seed": {
-      "c_sha256": "f51c99750556ec768547543718c317f958035855f4eb2d8491db07633d1d3826",
+      "c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
       "goose_optimization": 2,
       "profile_used": true,
       "profile_reason": "exact profile identity matched",
-      "cache": {
-        "hit": true,
-        "key": "d0a1951353948751f6f9ef49afb586477267a5e624545295ef628e2c57cec466"
-      },
-      "profile_sha256": "f7cd404a9d21cd4a6154f7640cacdf6321fb60cf5e77cf986ff9c80fb137d7d3"
+      "profile_sha256": "1a2864cc49d887767e77cd2f5a44acf1d8d8c552192cc6324e00d4c45287701f"
     },
     "build-goose": {
-      "c_sha256": "33e493f02c456f69304ca2bc13e329fd8e21d6347f443345232f1e7f892b9e66",
+      "c_sha256": "6b3d41ad09a4b8ad358faeae95e6b33e4b6df3b6fcd32897403476115354957f",
       "goose_optimization": 2,
       "profile_used": false,
-      "profile_reason": "profile identity differs: c_sha256",
-      "cache": {
-        "hit": false,
-        "key": "ca9dded8ec1e2368a8a6a816c2e2b438d478ce4c0880c05626348237cd7024e0"
-      }
+      "profile_reason": "profile identity differs: c_sha256"
     },
     "build-next-generation": {
-      "c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
+      "c_sha256": "e6d29dab02ca08475108c68889741f3398c78159e563edd774b3b34732ee9e28",
       "goose_optimization": 2,
       "profile_used": false,
-      "profile_reason": "profile identity differs: c_sha256",
-      "cache": {
-        "hit": false,
-        "key": "d2317dfc8db679b178507da3d062e3d953e38abf3f108d915a6ca01dac1ac637"
-      }
+      "profile_reason": "profile identity differs: c_sha256"
     }
   },
   "source_kind": "current-goose-sources",
   "source_sha256": {
     "cache.goose": "5da1f50f9ac7b5e2777d91a0565039e5b07a302754c095d379620c52c629725a",
     "checker.goose": "c1435193e281d89ae6c73d5abfccb9c390480d7f3216760c0b5f346146af6396",
-    "checker_lifetimes.goose": "41e74e03a0bce7ec88d350373115c3a91e28f76ec2d69468eed6eeaff0b97748",
+    "checker_lifetimes.goose": "e456e72c22144f59bcda717d65d63767f760e3b7275694b1b5cd6e7fd8664990",
     "checker_operations.goose": "25ddf8faf585801b147c06869b7b52160fc1af050556a6f345111bacbf43a5fb",
     "checker_rendering.goose": "dabf2c5e7a470aa048c1b6813534e3b847624b651c860a681b6e7c3c165a9368",
     "checker_validation.goose": "ee768ed967501af165b9377407e06139379dab1b3afa2f964bc06875a36f2425",
     "codegen.goose": "cfe545f6ed3c8a9a5dc95e1f04b7b1cf02bd730a0dbdc74449c4b1943a59a550",
-    "codegen_c.goose": "701801b7c014e907a31ebf789e763b8861fee68dad2cbfa4608a7f674e92cd1b",
+    "codegen_c.goose": "a55c539aa0227df53aff849f2c28d7755aefb652833d9ae5e9dab76018f56a4c",
     "codegen_c_images.goose": "b9f860d48a898d2835ecd5f698877de03a59cc19de8b40e761c09d80aeb0423d",
     "codegen_c_storage.goose": "0236467694b9edc5b9bad2ed861d44aea29cabfb74526daf1df1ab45bd0a21fa",
     "codegen_c_threads.goose": "5dbfd5738732309419f099525ff49b7cb7a0ce1c087f7000ef6ec92a79e6cdaf",
-    "driver.goose": "39455133dd62b2d053ada5fd5a67f2e87a5c10797b30fc8dc177b4d29bad059f",
+    "driver.goose": "11bbcfee5b914c276a119aa4126be98442016c1eca7dc1271e622380c97c6aed",
     "expansion_bind.goose": "1a4c2ca4952a986c29c11b072020fc537c097b2cd0e1ddf7cabaf2c81e646be7",
     "guide.goose": "e5a92e0614435596c62187b6ea1e763cc25e3d251d99ee4f4f1a5c0e2429c2dc",
     "lexer.goose": "408979dd88d0afeb689c347b8d13d992556705ac90535b3dccef49224d6f4eef",
@@ -273,7 +270,7 @@
     "native/runtime/runtime.h": "663750a76e04db7ed64163769d821ca24bf3c5963ee45ed59680c1efb567c09c",
     "native/runtime/runtime_impl.h": "f6a4ab013c895171db62ddd43a5bcbb644b2174cbd25a122afcd01521bb184df",
     "native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
-    "native/storage.h": "05704e0d3ce149b0762e9f3d2025df5098193ec4402d15f827b7f4b6fb9b2812",
+    "native/storage.h": "d32ce4c6983bdedf145e8d61a370d1ebe11147f8cd5501df69511371d9231567",
     "native/relative.h": "4b3c41b7b929e3706412aaebb62b84640578f8963e473312fe66f0c597c296ba",
     "native/pools.h": "7a5d523402b11863e4a5d066ea70fc79fa13c56e16150e98d6ef7578ee548525",
     "native/slice_pool.h": "957eacb8733bc6a07eb8130cc3711e1b60ba3a5bf271391e44ba0418f8cfa0f3",
@@ -307,38 +304,30 @@
     "mat.goose": "25223d15e91b4171316ef372b5914ba99617de363d4ca47223d462c35b36e25a",
     "quat.goose": "8f9bd5dfcc4490590f5a649140c48d44a42d3bf4241f77844fd9298787634f95"
   },
-  "seed_emission_cache": {
-    "hit": false,
-    "key": "500c02485ab650877f64d316daf1bda633a02f5cbff67c0aa9b577fc7fb9fe0e"
-  },
-  "generated_c_sha256": "33e493f02c456f69304ca2bc13e329fd8e21d6347f443345232f1e7f892b9e66",
-  "executable_c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
-  "next_generation_c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
-  "third_generation_c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
+  "generated_c_sha256": "6b3d41ad09a4b8ad358faeae95e6b33e4b6df3b6fcd32897403476115354957f",
+  "executable_c_sha256": "e6d29dab02ca08475108c68889741f3398c78159e563edd774b3b34732ee9e28",
+  "next_generation_c_sha256": "e6d29dab02ca08475108c68889741f3398c78159e563edd774b3b34732ee9e28",
+  "third_generation_c_sha256": "e6d29dab02ca08475108c68889741f3398c78159e563edd774b3b34732ee9e28",
   "fixed_point": true,
   "executable_build": {
-    "c_sha256": "6f67e0f335db5f128df5849d095af5bed79b0acac9677ce937775d227b81d0b6",
+    "c_sha256": "e6d29dab02ca08475108c68889741f3398c78159e563edd774b3b34732ee9e28",
     "goose_optimization": 2,
     "profile_used": false,
-    "profile_reason": "profile identity differs: c_sha256",
-    "cache": {
-      "hit": false,
-      "key": "d2317dfc8db679b178507da3d062e3d953e38abf3f108d915a6ca01dac1ac637"
-    }
+    "profile_reason": "profile identity differs: c_sha256"
   },
   "profile_used": false,
   "input_sha256_after": {
     "/home/mewhhaha/src/goose-to-wasm/selfhost/bootstrap.py": "d1b092fff2b09af490c6eeaa56cf37145d1f6ca01f7f2fb74768221766b71306",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.json": "0aece18522a6a2f84c21e8b96e3ce5e6767efe8f7579c59f3324d618f7af7d88",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.c.gz": "cbcb7f5c8273bd0fc772f9822aed3d5256452f6da0174b7d3e7a62c019257625",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/sources.tar.gz": "4fafe40d58fc7e620a2a56af768ff481a9d10385ec298ec9e8559c0322a596f8",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.json": "30f72f221cd13949296d5697ba3bef1e9ff286860b95d95f0b30af958970cf36",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/seed.c.gz": "60c2ace98c8c028818a945d357ef2f0a99f7dbed5e0f16749d57a2d8bbb0bc3a",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/sources.tar.gz": "7cbec736757aef2ca05dc6c128e4a5f8e53e836d52cd12441c63daf8b4d987b2",
     "/usr/bin/clang-23": "366a962a13c952377adc2eabd9fdad82ba5b88890424b0022ae38cca8031bf79",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.json": "ea316c2ef3e620b084f31182a8babb9645a269e4e34c0c7547d09043517a251c",
-    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.profdata": "f7cd404a9d21cd4a6154f7640cacdf6321fb60cf5e77cf986ff9c80fb137d7d3",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.json": "35474f4517f0f3e2d7678fdef5ca37adf0f2f52904bac4ab8d390cdfbe923bc5",
+    "/home/mewhhaha/src/goose-to-wasm/bootstrap/profile.profdata": "1a2864cc49d887767e77cd2f5a44acf1d8d8c552192cc6324e00d4c45287701f",
     "/home/mewhhaha/src/goose-to-wasm/native/runtime/runtime.h": "663750a76e04db7ed64163769d821ca24bf3c5963ee45ed59680c1efb567c09c",
     "/home/mewhhaha/src/goose-to-wasm/native/runtime/runtime_impl.h": "f6a4ab013c895171db62ddd43a5bcbb644b2174cbd25a122afcd01521bb184df",
     "/home/mewhhaha/src/goose-to-wasm/native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
-    "/home/mewhhaha/src/goose-to-wasm/native/storage.h": "05704e0d3ce149b0762e9f3d2025df5098193ec4402d15f827b7f4b6fb9b2812",
+    "/home/mewhhaha/src/goose-to-wasm/native/storage.h": "d32ce4c6983bdedf145e8d61a370d1ebe11147f8cd5501df69511371d9231567",
     "/home/mewhhaha/src/goose-to-wasm/native/relative.h": "4b3c41b7b929e3706412aaebb62b84640578f8963e473312fe66f0c597c296ba",
     "/home/mewhhaha/src/goose-to-wasm/native/pools.h": "7a5d523402b11863e4a5d066ea70fc79fa13c56e16150e98d6ef7578ee548525",
     "/home/mewhhaha/src/goose-to-wasm/native/slice_pool.h": "957eacb8733bc6a07eb8130cc3711e1b60ba3a5bf271391e44ba0418f8cfa0f3",
@@ -353,6 +342,6 @@
     "/home/mewhhaha/src/goose-to-wasm/native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560",
     "/home/mewhhaha/src/goose-to-wasm/native/runtime_unit.h": "e11a0d180a048b95a8dd827d7e2664526a3ad3e368dc602a78d363f34bc13a58"
   },
-  "executable": "/home/mewhhaha/src/goose-to-wasm/build/snapshot86/from-85/goosew",
-  "executable_sha256": "6e660748b5ce6dbdf93a68bd0e1aeb1e42a57ab4b9f5a299b6ad4948fe9b2c95"
+  "executable": "/home/mewhhaha/src/goose-to-wasm/build/snapshot87/from-86/goosew",
+  "executable_sha256": "bdbec82735fa2f71304ddb88317f1683fab93834f19ea759141926e91d4e97dc"
 }
