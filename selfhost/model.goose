@@ -1146,3 +1146,121 @@ fn initialize_types(p: Program&) {
     add_type(p, Type { kind: TY_SLICE, element: TYPE_U8, count: -1, flags: TF_CONST,
                        size: p.pointer_bytes * 2, align: p.pointer_bytes });
 }
+
+recursive fn model_top_const_eq(p: const Program&, a: i64, b: i64, depth: i64 = 0) -> bool {
+    if a == b { return true; }
+    if a < 0 || b < 0 || depth > 64 { return false; }
+    let x: const Type& = p.types[a]; let y: const Type& = p.types[b];
+    if x.kind != y.kind { return false; }
+    if x.kind == TY_INT {
+        return x.count == y.count && x.storage == y.storage && x.pool == y.pool &&
+            (x.index_type >= 0) == (y.index_type >= 0) &&
+            (x.flags & (TF_UNSIGNED | F_BOUND_TYPE)) == (y.flags & (TF_UNSIGNED | F_BOUND_TYPE));
+    }
+    if x.kind == TY_FLOAT { return x.count == y.count; }
+    if x.kind == TY_BOOL || x.kind == TY_VOID { return true; }
+    if x.kind == TY_ARRAY {
+        if x.array_kind != y.array_kind || x.count != y.count || x.length_storage != y.length_storage { return false; }
+        return model_top_const_eq(p, x.element, y.element, depth + 1);
+    }
+    if x.kind == TY_REF {
+        if x.length_storage != y.length_storage || x.pool != y.pool ||
+           (x.flags & TF_OPTIONAL) != (y.flags & TF_OPTIONAL) { return false; }
+        return model_top_const_eq(p, x.element, y.element, depth + 1);
+    }
+    if x.kind == TY_SLICE { return model_top_const_eq(p, x.element, y.element, depth + 1); }
+    if x.kind == TY_STRUCT || x.kind == TY_ENUM { return x.declaration == y.declaration && x.pool == y.pool; }
+    return false;
+}
+
+recursive fn model_may_same_type(p: const Program&, a: i64, b: i64, depth: i64 = 0) -> bool {
+    if a == b { return true; }
+    if a < 0 || b < 0 || depth > 64 { return false; }
+    let x: const Type& = p.types[a]; let y: const Type& = p.types[b];
+    let x_adt = x.kind == TY_ENUM || x.kind == TY_STRUCT && x.pool >= 0 && p.types[x.pool].kind == TY_ENUM;
+    let y_adt = y.kind == TY_ENUM || y.kind == TY_STRUCT && y.pool >= 0 && p.types[y.pool].kind == TY_ENUM;
+    if x_adt || y_adt {
+        if !x_adt || !y_adt { return false; }
+        if x.kind == TY_ENUM && y.kind == TY_ENUM { return x.declaration == y.declaration; }
+        return true;
+    }
+    if x.kind != y.kind { return false; }
+    if x.kind == TY_STRUCT { return x.declaration == y.declaration; }
+    if x.kind == TY_INT {
+        if x.storage != 0 || y.storage != 0 { return true; }
+        return x.count == y.count && (x.flags & TF_UNSIGNED) == (y.flags & TF_UNSIGNED);
+    }
+    if x.kind == TY_FLOAT { return x.count == y.count; }
+    if x.kind == TY_ARRAY {
+        return x.array_kind == y.array_kind && model_may_same_type(p, x.element, y.element, depth + 1);
+    }
+    return true;
+}
+
+recursive fn model_may_hold_value_of(p: const Program&, ty: i64, of: i64, depth: i64 = 0) -> bool {
+    if ty < 0 || of < 0 || depth > 64 { return false; }
+    if model_may_same_type(p, ty, of) { return true; }
+    let t: const Type& = p.types[ty];
+    if t.kind == TY_ARRAY { return model_may_hold_value_of(p, t.element, of, depth + 1); }
+    var field = -1;
+    if (t.kind == TY_STRUCT || t.kind == TY_ENUM) && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
+    else if t.kind == TY_TUPLE { field = t.first; }
+    while field >= 0 {
+        let n: const Node& = p.nodes[field];
+        if (n.flags & F_PAD) == 0 && model_may_hold_value_of(p, n.type_id, of, depth + 1) { return true; }
+        field = n.next;
+    }
+    return false;
+}
+
+// Whether a value of type ty holds a self-relative link by value whose pointee
+// may lie in a value of type `in_ty` (skipping any part equal to `skip`).
+recursive fn model_links_into(p: const Program&, ty: i64, in_ty: i64, skip: i64 = -1, depth: i64 = 0) -> bool {
+    if ty < 0 || in_ty < 0 || depth > 64 { return false; }
+    if skip >= 0 && model_top_const_eq(p, ty, skip) { return false; }
+    let t: const Type& = p.types[ty];
+    if t.kind == TY_REF {
+        return t.length_storage >= 0 && t.pool < 0 &&
+            (t.element == TYPE_U8 || model_may_hold_value_of(p, in_ty, t.element, 0));
+    }
+    if t.kind == TY_ARRAY { return model_links_into(p, t.element, in_ty, skip, depth + 1); }
+    var field = -1;
+    if (t.kind == TY_STRUCT || t.kind == TY_ENUM) && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
+    else if t.kind == TY_TUPLE { field = t.first; }
+    while field >= 0 {
+        let n: const Node& = p.nodes[field];
+        if (n.flags & F_PAD) == 0 && model_links_into(p, n.type_id, in_ty, skip, depth + 1) { return true; }
+        field = n.next;
+    }
+    return false;
+}
+
+// Whether all-zero bytes are a valid value of type ty (no non-optional ref or index type).
+recursive fn model_zero_is_value(p: const Program&, ty: i64, depth: i64 = 0) -> bool {
+    if ty < 0 || depth > 64 { return true; }
+    let t: const Type& = p.types[ty];
+    if t.kind == TY_REF { return (t.flags & TF_OPTIONAL) != 0; }
+    if t.kind == TY_INT { return t.index_type < 0; }
+    if t.kind == TY_FLOAT || t.kind == TY_BOOL || t.kind == TY_SLICE || t.kind == TY_VOID || t.kind == TY_FN { return true; }
+    if t.kind == TY_ARRAY { return t.array_kind != A_FIXED || model_zero_is_value(p, t.element, depth + 1); }
+    var field = -1;
+    if (t.kind == TY_STRUCT || t.kind == TY_ENUM) && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
+    else if t.kind == TY_TUPLE { field = t.first; }
+    while field >= 0 {
+        let n: const Node& = p.nodes[field];
+        if (n.flags & F_PAD) == 0 && !model_zero_is_value(p, n.type_id, depth + 1) { return false; }
+        field = n.next;
+    }
+    return true;
+}
+
+recursive fn model_resizable_array_in(p: const Program&, ty: i64, depth: i64 = 0) -> i64 {
+    if ty < 0 || depth > 64 { return -1; }
+    let t: const Type& = p.types[ty];
+    if t.kind == TY_ARRAY {
+        if t.array_kind == A_GROW || t.array_kind == A_GROWSHRINK { return ty; }
+        return -1;
+    }
+    if t.kind == TY_STRUCT && t.tail >= 0 { return model_resizable_array_in(p, p.nodes[t.tail].type_id, depth + 1); }
+    return -1;
+}

@@ -3548,6 +3548,28 @@ recursive fn check_expect(p: Program&, c: Checker&, expression: i64, source: i64
         diagnose(p, p.nodes[expression].token, msg); return source;
     }
     if source < 0 { return expected; }
+    if c.reachable && expected_kind == TY_ARRAY {
+        var from = source;
+        while from >= 0 && p.types[from].kind == TY_REF { from = p.types[from].element; }
+        if from >= 0 && p.types[from].kind == TY_ARRAY {
+            let elem = p.types[from].element;
+            if p.types[from].array_kind == A_LIMITED && !model_top_const_eq(p, from, expected) && model_links_into(p, elem, elem) {
+                var msg: u8[>..] = [];
+                msg.append("receiving a value of type "); diag_append_type(p, from, msg);
+                msg.append(" as "); diag_append_type(p, expected, msg);
+                msg.append(" keeps only its live elements, while an element may hold a self-relative link to a slot past its length (§5.3); receive it as a limited array");
+                diagnose(p, p.nodes[expression].token, msg);
+            } else if p.types[expected].array_kind == A_GROWSHRINK && p.types[from].array_kind != A_GROWSHRINK &&
+                      p.nodes[expression].kind != N_ARRAY && p.nodes[expression].kind != N_FILL &&
+                      model_links_into(p, elem, elem) {
+                var msg: u8[>..] = [];
+                msg.append("receiving a value of type "); diag_append_type(p, from, msg);
+                msg.append(" as "); diag_append_type(p, expected, msg);
+                msg.append(" cannot hold self-relative links: a grow-shrink array may move or free elements they still name (§5.2)");
+                diagnose(p, p.nodes[expression].token, msg);
+            }
+        }
+    }
     if expected_kind == TY_SLICE { p.nodes[expression].flags &= ~F_ARRAY_JOIN; }
     if check_literal_parameter(p, expression) {
         let from = check_numeric_value_type(p, source); let to = check_numeric_value_type(p, expected);
@@ -7982,7 +8004,7 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
     let n_first = p.nodes[node].first; let n_tok = p.nodes[node].token;
     let saved = check_enter(c, c.function_node); let exit_start = c.exit_work.len;
     p.nodes[node].scope = c.scope as i32;
-    let mark = check_flow_mark(c);
+    var mark = check_flow_mark(c);
     let li = c.loop_count;
     if n_kind == N_WHILE { check_push_loop(c, CheckLoop { node: node, scope: c.scope, function_node: c.function_node, expected: expected, returning: c.returning, mark: mark }); }
     if n_kind == N_WHILE { check_condition(p, c, n_left); }
@@ -8054,6 +8076,7 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
             }
             index += 1; binding = p.nodes[binding].next;
         }
+        mark = check_flow_mark(c);
     }
     if n_kind != N_WHILE { check_push_loop(c, CheckLoop { node: node, scope: c.scope, function_node: c.function_node, expected: expected, returning: c.returning, mark: mark }); }
     var entry = check_flow_mark(c);

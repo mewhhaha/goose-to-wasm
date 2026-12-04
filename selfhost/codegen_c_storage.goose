@@ -29,6 +29,8 @@ let CC_CHANNELS: i64 = 3;
 // 18..19: cc_needs_clone
 // 20:     cc_region_width_cache valid
 // 21:     cc_frame_size_cache valid
+// 22..23: cc_frame_borrows
+// 24..25: cc_relative_tail_struct
 inline fn cc_memo_prepare(p: Program&, id: i64) {
     if p.types[id].cc_memo_id != (id as i32) {
         p.types[id].cc_memo_id = id as i32;
@@ -323,6 +325,8 @@ recursive fn cc_frame_size(p: Program&, type_id: i64) -> i64 {
         if root_struct_type(p, type_id) {
             var field = p.nodes[t.declaration].first;
             while field >= 0 { if (p.nodes[field].flags & F_PAD) == 0 { size += cc_root_component_size(p, p.nodes[field].type_id); } field = p.nodes[field].next; }
+        } else if cc_relative_tail_struct(p, type_id) {
+            size = 8 + cc_frame_size(p, p.nodes[t.tail].type_id);
         } else if t.kind == TY_STRUCT && t.declaration >= 0 {
             size = t.size; var field = p.nodes[t.declaration].first;
             while field >= 0 {
@@ -372,6 +376,10 @@ fn cc_field_offset(p: Program&, type_id: i64, field: i64) -> i64 {
             if (p.nodes[previous].flags & F_PAD) == 0 { offset += cc_root_component_size(p, p.nodes[previous].type_id); } previous = p.nodes[previous].next;
         }
         return offset;
+    }
+    if cc_relative_tail_struct(p, id) {
+        if field == p.types[id].tail { return 8; }
+        return n.integer;
     }
     var offset = n.integer; var previous = p.nodes[p.types[id].declaration].first;
     while previous >= 0 && previous != field {
@@ -663,9 +671,53 @@ fn cc_tuple_channels(p: Program&, type_id: i64) -> bool {
 }
 fn cc_result_indirect(p: Program&, type_id: i64) -> bool { return cc_tuple_channels(p, type_id) || cc_indirect(p, type_id) || cc_result_location(p, type_id); }
 fn cc_helper_indirect(p: Program&, type_id: i64) -> bool {
-    if cc_image_type(p, type_id) || cc_self_run(p, type_id) { return false; }
+    if cc_image_type(p, type_id) || cc_self_run(p, type_id) || cc_relative_tail_struct(p, type_id) { return false; }
     let kind = cc_kind(p, type_id);
     return cc_indirect(p, type_id) || (kind == TY_ARRAY || kind == TY_STRUCT || kind == TY_ENUM || kind == TY_TUPLE) && cc_relative_fields(p, type_id, true);
+}
+
+// A non-root struct whose fixed-storage prefix and resizable tail share self-
+// relative links: place the prefix bytes contiguously in the tail's GRegion
+// right ahead of tail.data, represented on the C frame as { g_prefix, g_tail }.
+recursive fn cc_relative_tail_struct(p: Program&, id: i64) -> bool {
+    if id < 0 || id >= p.types.len { return false; }
+    let cached = cc_memo_get2(p, id, 24);
+    if cached != 0 { return cached == 2; }
+    var res = false;
+    let t: const Type& = p.types[id];
+    if t.kind == TY_STRUCT && !root_struct_type(p, id) && t.declaration >= 0 && t.tail >= 0 && cc_size_class(p, id) == 2 {
+        let tail_ty = p.nodes[t.tail].type_id as i64;
+        let tail_arr = tail_ty >= 0 && p.types[tail_ty].kind == TY_ARRAY &&
+            (p.types[tail_ty].array_kind == A_GROW || p.types[tail_ty].array_kind == A_GROWSHRINK) &&
+            !cc_self_run(p, tail_ty);
+        let tail_rec = !tail_arr && cc_relative_tail_struct(p, tail_ty);
+        if tail_arr || tail_rec {
+            var prefix_ok = true;
+            var field = p.nodes[t.declaration].first;
+            while field >= 0 && field != t.tail {
+                let n: const Node& = p.nodes[field];
+                if (n.flags & F_PAD) == 0 {
+                    if !cc_fixed_storage(p, n.type_id) || cc_region_width(p, n.type_id) != 0 { prefix_ok = false; break; }
+                }
+                field = n.next;
+            }
+            if prefix_ok {
+                let tail_has_self_rel = tail_rec || (tail_arr && cc_relative_fields(p, p.types[tail_ty].element, true));
+                res = cc_relative_fields(p, id, true) || tail_has_self_rel;
+            }
+        }
+    }
+    if res { cc_memo_set2(p, id, 24, 2); } else { cc_memo_set2(p, id, 24, 1); }
+    return res;
+}
+
+fn cc_relative_tail_prefix_bytes(p: Program&, id: i64) -> i64 {
+    var total = 0; var cur = id;
+    while cc_relative_tail_struct(p, cur) {
+        total += p.types[cur].prefix;
+        cur = p.nodes[p.types[cur].tail].type_id;
+    }
+    return total;
 }
 
 struct CcFill { node: i64, type_id: i64, value: i64 }

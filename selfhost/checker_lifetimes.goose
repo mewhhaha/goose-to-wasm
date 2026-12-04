@@ -47,7 +47,7 @@ struct LifeBody { start: i64, captures: bool = false, globals: i64 = 0, global_c
 // been stored through, -1 at the last, -2 while this one has not. stores:
 // what life_class_stores last found for it, as of the frame's stored_version.
 // any_set: what life_class_any_set made of it for the call any_serial.
-struct LifeRoot { symbol: i64 = -1, frame: i64 = -1, node: i64 = -1, type_id: i64 = -1, depth: i64 = 0, temporary: bool = false, contents: i64 = 0, live_contents: i64 = 0, plain_set: i32 = -1, slotread_set: i32 = -1, next_node: i64 = -1, class_frame: i64 = -1, class_index: i64 = -1, class_one: bool = false, map_serial: i64 = 0, map_class: i64 = -1, class_parent: i64 = -1, class_type: i64 = -1, class_next: i64 = -1, class_level: i64 = 0, stored: i64 = 0, stored_next: i64 = -2, stores: i64 = 0, stores_version: i64 = -1, any_set: i64 = 0, any_serial: i64 = 0, class_pointee: i64 = -1, class_holder: i64 = -1, class_empty: bool = false, class_mask: i64 = 0, first_kill: i64 = -1, any_held: i64 = 0, any_held_serial: i64 = 0, last_atom_set: i32 = -1, param_frame: i64 = -1, gcell: i32 = -1, dirty_g: bool = false }
+struct LifeRoot { symbol: i64 = -1, frame: i64 = -1, node: i64 = -1, type_id: i64 = -1, depth: i64 = 0, temporary: bool = false, contents: i64 = 0, live_contents: i64 = 0, plain_set: i32 = -1, slotread_set: i32 = -1, next_node: i64 = -1, class_frame: i64 = -1, class_index: i64 = -1, class_one: bool = false, map_serial: i64 = 0, map_class: i64 = -1, class_parent: i64 = -1, class_type: i64 = -1, class_next: i64 = -1, class_level: i64 = 0, stored: i64 = 0, stored_next: i64 = -2, stores: i64 = 0, stores_version: i64 = -1, any_set: i64 = 0, any_serial: i64 = 0, class_pointee: i64 = -1, class_holder: i64 = -1, class_empty: bool = false, class_mask: i64 = 0, first_kill: i64 = -1, any_held: i64 = 0, any_held_serial: i64 = 0, last_atom_set: i32 = -1, param_frame: i64 = -1, gcell: i32 = -1, dirty_g: bool = false, outside_cycle: bool = false }
 // Element owner: -1 none, -2 inside elements with unknown owner, otherwise type ID.
 // reached: of a reference argument, life_reached of its expression (the
 // type of the storage it points into), for the stores a call makes through it.
@@ -3523,7 +3523,7 @@ fn life_relative_storage_walk(p: const Program&, ty: i64, include_pool: bool = f
     return answer;
 }
 
-fn life_fresh(p: const Program&, node: i64, temp_read: bool = false) -> bool {
+fn life_fresh(p: const Program&, node: i64, temp_read: bool = false, dest_ty: i64 = -1) -> bool {
     var work: i64[>..] = [node]; var at = 0;
     while at < work.len {
         let current = work[at]; at += 1; if current < 0 { continue; }
@@ -3539,9 +3539,21 @@ fn life_fresh(p: const Program&, node: i64, temp_read: bool = false) -> bool {
         if n.kind == N_MATCH { var arm = n.first; while arm >= 0 { work.push(p.nodes[arm].right); arm = p.nodes[arm].next; } continue; }
         if n.kind == N_CALL && n.symbol >= 0 {
             let symbol: const Symbol& = p.symbols[n.symbol];
-            // A decoded image can be read in its own region. Copying it can
-            // change the storage from which its relative offsets are measured.
-            if (symbol.flags & S_BUILTIN) != 0 && (symbol.index == 14 || temp_read && symbol.index == 18) { continue; }
+            // A decoded image can be read in its own region or constructed
+            // directly into a destination of its own decoded type.
+            if (symbol.flags & S_BUILTIN) != 0 {
+                if symbol.index == 14 { continue; }
+                if symbol.index == 18 {
+                    if temp_read { continue; }
+                    if dest_ty >= 0 && n.type_id >= 0 {
+                        var decoded = n.type_id as i64;
+                        if p.types[decoded].kind == TY_TUPLE && p.types[decoded].first >= 0 {
+                            decoded = p.nodes[p.types[decoded].first].type_id as i64;
+                        }
+                        if model_top_const_eq(p, decoded, dest_ty) { continue; }
+                    }
+                }
+            }
             if (symbol.flags & (S_BUILTIN | S_EXTERN)) == 0 && !life_is_ref(p, n.type_id) { continue; }
         }
         return false;
@@ -3608,7 +3620,7 @@ inline fn life_copy(p: const Program&, l: Lifetimes&, node: i64, ty: i64, target
     life_copy_slow(p, l, node, ty, target, temp_read);
 }
 fn life_copy_slow(p: const Program&, l: Lifetimes&, node: i64, ty: i64, target: i64, temp_read: bool) {
-    if life_fresh(p, node, temp_read) { return; }
+    if life_fresh(p, node, temp_read, ty) { return; }
     if target >= 0 && life_relative_named(p, l, node, ty, target) { return; }
     life_error(p, l, node, "copying a value containing self-relative references is unsupported; construct it in its destination");
 }
@@ -6713,7 +6725,24 @@ fn life_check_global_shrink(p: const Program&, l: Lifetimes&, shrink: LifeGlobal
         if ty < 0 { continue; }
         let slot_safe = array.array_kind == A_GROWSHRINK;
         var into = false;
-        if life_tf_is_ref(p, l, ty) && life_plain_ref(p, ty) {
+        if cell.symbol == symbol && alt.component >= 0 && root_struct_type(p, ty) {
+            // Only sibling components beside the shrinking component can still
+            // hold references into it; the shrinking component itself is cleared.
+            if !slot_safe && l.roots[cell.root].contents != 0 && p.types[ty].declaration >= 0 {
+                var field = p.nodes[p.types[ty].declaration].first;
+                while field >= 0 {
+                    let fn_node: const Node& = p.nodes[field];
+                    if field != alt.component && (fn_node.flags & F_PAD) == 0 && fn_node.type_id >= 0 {
+                        let ft = fn_node.type_id as i64;
+                        if (life_tf_is_ref(p, l, ft) || life_tf_holds(p, l, ft)) &&
+                           life_held_into(p, l, life_root_set(l, cell.root), ft, shrink.place, array.element, false, false, true) {
+                            into = true; break;
+                        }
+                    }
+                    field = fn_node.next;
+                }
+            }
+        } else if life_tf_is_ref(p, l, ty) && life_plain_ref(p, ty) {
             let element = p.types[ty].element;
             into = (life_has_bytes(l, cell.refs) || life_contains_memo(p, l, array.element, element)) &&
                 life_ref_overlaps_array(p, l, cell.refs, shrink.place, shrink.type_id, array.element, slot_safe);
@@ -6740,6 +6769,413 @@ fn life_check_global_shrink(p: const Program&, l: Lifetimes&, shrink: LifeGlobal
         }
     }
 }
+
+recursive fn life_has_generics(p: const Program&, ty: i64, depth: i64 = 0) -> bool {
+    if ty < 0 { return true; }
+    if depth > 16 { return false; }
+    let t: const Type& = p.types[ty];
+    if t.kind == TY_GENERIC || t.kind == TY_UNKNOWN || t.kind == TY_NAME { return true; }
+    if t.kind == TY_REF || t.kind == TY_ARRAY || t.kind == TY_SLICE { return life_has_generics(p, t.element, depth + 1); }
+    var field = -1;
+    if (t.kind == TY_STRUCT || t.kind == TY_ENUM) && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
+    else if t.kind == TY_TUPLE { field = t.first; }
+    while field >= 0 {
+        let n: const Node& = p.nodes[field];
+        if (n.flags & F_PAD) == 0 && life_has_generics(p, n.type_id, depth + 1) { return true; }
+        field = n.next;
+    }
+    return false;
+}
+
+fn life_check_link_reuse(p: const Program&, l: Lifetimes&) {
+    var pools: i64[>..] = [];
+    var invalid_pointee: i64 = -1;
+    for t in p.types {
+        if t.kind != TY_REF || t.length_storage < 0 || t.element < 0 || life_has_generics(p, t.element) { continue; }
+        if t.pool >= 0 {
+            var seen = false;
+            for old in pools { if old == t.pool { seen = true; break; } }
+            if !seen { pools.push(t.pool); }
+        }
+        if invalid_pointee < 0 && !model_zero_is_value(p, t.element) { invalid_pointee = t.element; }
+    }
+    if pools.len > 0 {
+        for shrink in l.global_shrinks {
+            if shrink.node < 0 { continue; }
+            let alt = l.alts[l.sets[shrink.place].first];
+            let sym = l.roots[alt.root].symbol;
+            if sym < 0 { continue; }
+            var matched_pool: i64 = -1;
+            for pool_sym in pools {
+                if pool_sym == sym && alt.component < 0 { matched_pool = pool_sym; break; }
+                if alt.component >= 0 && p.symbols[pool_sym].component_owner == sym && p.symbols[pool_sym].component == alt.component {
+                    matched_pool = pool_sym; break;
+                }
+            }
+            if matched_pool < 0 { continue; }
+            let arr = model_resizable_array_in(p, shrink.type_id);
+            if arr >= 0 && p.types[arr].element >= 0 && life_cached_size_class(p, l, p.types[arr].element) != 0 {
+                var msg: u8[>..] = [];
+                msg.append("cannot shrink ");
+                msg.append(token_text_ro(p, p.symbols[matched_pool].name_token));
+                msg.append(": an `in ");
+                msg.append(token_text_ro(p, p.symbols[matched_pool].name_token));
+                msg.append("` link may name a removed element, whose elements vary in size, so another would overlay it (§5.1)");
+                life_error(p, l, shrink.node, msg);
+            }
+        }
+    }
+    if invalid_pointee >= 0 {
+        var walk: i64[>..] = [];
+        for fn_n, fn_node in p.nodes {
+            if fn_n.kind != N_FUNCTION || (fn_n.flags & (F_CHECKED | F_GENERIC)) != F_CHECKED || fn_n.right < 0 { continue; }
+            walk.clear(); walk.push(fn_n.right);
+            let root_body = fn_n.right;
+            while walk.len > 0 {
+                let id = walk.pop(); if id < 0 { continue; }
+                let n: const Node& = p.nodes[id];
+                if id != root_body && n.next >= 0 { walk.push(n.next); }
+                if n.kind == N_FUNCTION || n.kind == N_IMPORT || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS { continue; }
+                if n.kind == N_CALL && n.symbol >= 0 {
+                    let sym: const Symbol& = p.symbols[n.symbol];
+                    if (sym.flags & S_EXTERN) != 0 && sym.node >= 0 {
+                        let ex_node: const Node& = p.nodes[sym.node];
+                        var link_name = token_text_ro(p, ex_node.token);
+                        if ex_node.integer >= 0 && ex_node.integer < p.tokens.len && p.tokens[ex_node.integer].kind == T_STRLIT {
+                            let tok = p.tokens[ex_node.integer];
+                            link_name = p.text[tok.text_start..tok.text_start + tok.text_len];
+                        }
+                        if same_bytes(link_name, "gs_trim_memory") {
+                            var msg: u8[>..] = [];
+                            msg.append("trim_memory hands back the pages past every stack's top zeroed, where a link may still name a slot a shrink removed (§§1.2, 5.1), and zero bytes are no value of type ");
+                            let pt: const Type& = p.types[invalid_pointee];
+                            if (pt.kind == TY_STRUCT || pt.kind == TY_ENUM) && pt.declaration >= 0 {
+                                msg.append(token_text_ro(p, p.nodes[pt.declaration].token));
+                            } else {
+                                msg.append("pointee");
+                            }
+                            msg.append(", which a link points at");
+                            life_error(p, l, id, msg);
+                        }
+                    }
+                }
+                for child in [n.first, n.left, n.right, n.third] { if child >= 0 { walk.push(child); } }
+            }
+        }
+    }
+}
+
+fn life_check_defer_named_results(p: const Program&, l: Lifetimes&) {
+    var named: i64[>..] = [];
+    var nr_syms: i64[>..] = [];
+    var nr_ords: i64[>..] = [];
+    var defers: i64[>..] = [];
+    var work: i64[>..] = [];
+    var mentioned: i64[>..] = [];
+    var callees: i64[>..] = [];
+    var seen_roots: i64[>..] = [];
+    var work_roots: i64[>..] = [];
+    for fn_n, fn_node in p.nodes {
+        if fn_n.kind != N_FUNCTION || (fn_n.flags & (F_CHECKED | F_GENERIC)) != F_CHECKED || fn_n.right < 0 || fn_n.type_id < 0 { continue; }
+        defers.clear();
+        work.clear(); work.push(fn_n.right);
+        let body_root = fn_n.right;
+        while work.len > 0 {
+            let id = work.pop(); if id < 0 { continue; }
+            let n: const Node& = p.nodes[id];
+            if id != body_root && n.next >= 0 { work.push(n.next); }
+            if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE || n.kind == N_IMPORT || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS || n.kind == N_PATTERN { continue; }
+            if n.kind == N_DEFER { defers.push(id); continue; }
+            for child in [n.first, n.left, n.right, n.third] { if child >= 0 { work.push(child); } }
+        }
+        if defers.len == 0 { continue; }
+        nr_syms.clear(); nr_ords.clear(); named.clear();
+        life_named_results_of(p, fn_node, false, nr_syms, nr_ords);
+        let ret_ty = p.types[fn_n.type_id].element;
+        for sym, idx in nr_syms {
+            let ord = nr_ords[idx];
+            var ty = ret_ty;
+            if ty >= 0 && p.types[ty].kind == TY_TUPLE {
+                ty = -1; var field = p.types[ret_ty].first;
+                for skip in 0..ord { if field >= 0 { field = p.nodes[field].next; } }
+                if field >= 0 { ty = p.nodes[field].type_id; }
+            }
+            if ty >= 0 && life_cached_size_class(p, l, ty) != 0 {
+                named.push(sym);
+            }
+        }
+        if named.len == 0 { continue; }
+        for d_id in defers {
+            let d_body = p.nodes[d_id].right;
+            if d_body < 0 { continue; }
+            mentioned.clear(); callees.clear();
+            work.clear(); work.push(d_body);
+            while work.len > 0 {
+                let id = work.pop(); if id < 0 { continue; }
+                let n: const Node& = p.nodes[id];
+                if id != d_body && n.next >= 0 { work.push(n.next); }
+                if n.kind == N_IMPORT || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS || n.kind == N_PATTERN { continue; }
+                if n.kind == N_NAME && n.symbol >= 0 {
+                    let s: const Symbol& = p.symbols[n.symbol];
+                    if (s.flags & (S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 && s.owner == fn_node {
+                        var dup = false; for old in mentioned { if old == n.symbol { dup = true; break; } }
+                        if !dup { mentioned.push(n.symbol); }
+                    } else if (s.flags & S_FUNCTION) != 0 && s.node >= 0 {
+                        var dup = false; for old in callees { if old == s.node { dup = true; break; } }
+                        if !dup { callees.push(s.node); }
+                    }
+                }
+                if n.kind == N_CALL && n.symbol >= 0 {
+                    let s: const Symbol& = p.symbols[n.symbol];
+                    if (s.flags & (S_FUNCTION | S_BUILTIN | S_EXTERN)) == S_FUNCTION && s.node >= 0 {
+                        var dup = false; for old in callees { if old == s.node { dup = true; break; } }
+                        if !dup { callees.push(s.node); }
+                    }
+                }
+                if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE {
+                    var dup = false; for old in callees { if old == id { dup = true; break; } }
+                    if !dup { callees.push(id); }
+                    continue;
+                }
+                for child in [n.first, n.left, n.right, n.third] { if child >= 0 { work.push(child); } }
+            }
+            // Transitively collect outer locals captured by callees invoked from the defer.
+            var ci = 0;
+            while ci < callees.len {
+                let cal = callees[ci]; ci += 1;
+                var cap = node_captures(p, cal);
+                while cap >= 0 {
+                    let cs = p.nodes[cap].symbol;
+                    if cs >= 0 && p.symbols[cs].owner == fn_node {
+                        var dup = false; for old in mentioned { if old == cs { dup = true; break; } }
+                        if !dup { mentioned.push(cs); }
+                    }
+                    cap = p.nodes[cap].next;
+                }
+                if p.nodes[cal].right >= 0 {
+                    work.clear(); work.push(p.nodes[cal].right);
+                    let cr = p.nodes[cal].right;
+                    while work.len > 0 {
+                        let id = work.pop(); if id < 0 { continue; }
+                        let n: const Node& = p.nodes[id];
+                        if id != cr && n.next >= 0 { work.push(n.next); }
+                        if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE || n.kind == N_IMPORT || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS { continue; }
+                        if n.kind == N_CALL && n.symbol >= 0 {
+                            let s: const Symbol& = p.symbols[n.symbol];
+                            if (s.flags & (S_FUNCTION | S_BUILTIN | S_EXTERN)) == S_FUNCTION && s.node >= 0 {
+                                var dup = false; for old in callees { if old == s.node { dup = true; break; } }
+                                if !dup { callees.push(s.node); }
+                            }
+                        }
+                        for child in [n.first, n.left, n.right, n.third] { if child >= 0 { work.push(child); } }
+                    }
+                }
+            }
+            var reported = false;
+            for sym in mentioned {
+                if reported { break; }
+                var direct = false;
+                for loc in named { if loc == sym { direct = true; break; } }
+                if direct { continue; }
+                seen_roots.clear(); work_roots.clear();
+                var hit: i64 = -1;
+                var cell_idx = l.symbol_cells[sym] as i64;
+                while cell_idx >= 0 && hit < 0 {
+                    let cell: const LifeCell& = l.cells[cell_idx];
+                    if cell.frame > 0 && l.frames[cell.frame].function_node == fn_node {
+                        if cell.root > 0 {
+                            var s_dup = false; for old in seen_roots { if old == (cell.root as i64) { s_dup = true; break; } }
+                            if !s_dup { seen_roots.push(cell.root as i64); work_roots.push(cell.root as i64); }
+                        }
+                        if cell.refs != 0 {
+                            var ai = l.sets[cell.refs].first;
+                            while ai >= 0 {
+                                let ar = l.alts[ai].root as i64;
+                                if ar > 0 {
+                                    var s_dup = false; for old in seen_roots { if old == ar { s_dup = true; break; } }
+                                    if !s_dup { seen_roots.push(ar); work_roots.push(ar); }
+                                }
+                                ai = l.alts[ai].next;
+                            }
+                        }
+                    }
+                    cell_idx = cell.next_symbol as i64;
+                }
+                var wi = 0;
+                while wi < work_roots.len && hit < 0 {
+                    let r = work_roots[wi]; wi += 1;
+                    let r_sym = l.roots[r].symbol;
+                    if r_sym >= 0 {
+                        var owner = r_sym;
+                        if p.symbols[owner].component_owner >= 0 { owner = p.symbols[owner].component_owner; }
+                        for loc in named { if loc == owner { hit = owner; break; } }
+                        if hit >= 0 { break; }
+                        var rc = l.symbol_cells[r_sym] as i64;
+                        while rc >= 0 {
+                            let c: const LifeCell& = l.cells[rc];
+                            if c.frame == l.roots[r].frame && c.refs != 0 {
+                                var ai = l.sets[c.refs].first;
+                                while ai >= 0 {
+                                    let ar = l.alts[ai].root as i64;
+                                    if ar > 0 {
+                                        var s_dup = false; for old in seen_roots { if old == ar { s_dup = true; break; } }
+                                        if !s_dup { seen_roots.push(ar); work_roots.push(ar); }
+                                    }
+                                    ai = l.alts[ai].next;
+                                }
+                            }
+                            rc = c.next_symbol as i64;
+                        }
+                    }
+                    let cont = l.roots[r].contents;
+                    if cont != 0 {
+                        var ai = l.sets[cont].first;
+                        while ai >= 0 {
+                            let ar = l.alts[ai].root as i64;
+                            if ar > 0 {
+                                var s_dup = false; for old in seen_roots { if old == ar { s_dup = true; break; } }
+                                if !s_dup { seen_roots.push(ar); work_roots.push(ar); }
+                            }
+                            ai = l.alts[ai].next;
+                        }
+                    }
+                }
+                if hit >= 0 {
+                    var msg: u8[>..] = [];
+                    msg.append("defer body names ");
+                    msg.append(token_text_ro(p, p.symbols[sym].name_token));
+                    msg.append(", which may lead to ");
+                    msg.append(token_text_ro(p, p.symbols[hit].name_token));
+                    msg.append(", which ");
+                    msg.append(token_text_ro(p, fn_n.token));
+                    msg.append(" returns by name and so builds at its destination (§7.3): a defer runs after the value is complete (§6.6)");
+                    life_error(p, l, d_id, msg);
+                    reported = true;
+                }
+            }
+        }
+    }
+}
+
+recursive fn life_whole_link_into(p: const Program&, ty: i64, target: i64, depth: i64 = 0) -> bool {
+    if ty < 0 || target < 0 || depth > 64 { return false; }
+    let t: const Type& = p.types[ty];
+    if t.kind == TY_REF {
+        return t.length_storage >= 0 && t.pool < 0 && t.element >= 0 &&
+            (model_top_const_eq(p, t.element, target) || model_may_hold_value_of(p, t.element, target, 0));
+    }
+    if t.kind == TY_ARRAY { return life_whole_link_into(p, t.element, target, depth + 1); }
+    var field = -1;
+    if (t.kind == TY_STRUCT || t.kind == TY_ENUM) && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
+    else if t.kind == TY_TUPLE { field = t.first; }
+    while field >= 0 {
+        let n: const Node& = p.nodes[field];
+        if (n.flags & F_PAD) == 0 && life_whole_link_into(p, n.type_id, target, depth + 1) { return true; }
+        field = n.next;
+    }
+    return false;
+}
+
+recursive fn life_check_named_result_expr(p: const Program&, l: Lifetimes&, expr: i64, dest_ty: i64, bad_fns: const i64[>..]&, depth: i64 = 0) {
+    if expr < 0 || dest_ty < 0 || depth > 32 { return; }
+    if p.types[dest_ty].kind != TY_ARRAY { return; }
+    let n: const Node& = p.nodes[expr];
+    if n.kind == N_RESULT { life_check_named_result_expr(p, l, n.left, dest_ty, bad_fns, depth + 1); return; }
+    if n.kind == N_BLOCK && n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 {
+        life_check_named_result_expr(p, l, n.last, dest_ty, bad_fns, depth + 1); return;
+    }
+    if n.kind == N_IF {
+        life_check_named_result_expr(p, l, n.right, dest_ty, bad_fns, depth + 1);
+        life_check_named_result_expr(p, l, n.third, dest_ty, bad_fns, depth + 1);
+        return;
+    }
+    if n.kind == N_MATCH {
+        var arm = n.first;
+        while arm >= 0 { life_check_named_result_expr(p, l, p.nodes[arm].right, dest_ty, bad_fns, depth + 1); arm = p.nodes[arm].next; }
+        return;
+    }
+    if n.kind != N_CALL || n.symbol < 0 { return; }
+    let fn_node = p.symbols[n.symbol].node;
+    var is_bad = false;
+    for bf in bad_fns { if bf == fn_node { is_bad = true; break; } }
+    if !is_bad { return; }
+    let rt = p.types[p.nodes[fn_node].type_id].element;
+    if model_top_const_eq(p, rt, dest_ty) { return; }
+    var msg: u8[>..] = [];
+    msg.append("the result of ");
+    msg.append(token_text_ro(p, p.nodes[fn_node].token));
+    msg.append(", a named ");
+    let et: const Type& = p.types[p.types[rt].element];
+    if (et.kind == TY_STRUCT || et.kind == TY_ENUM) && et.declaration >= 0 { msg.append(token_text_ro(p, p.nodes[et.declaration].token)); }
+    else { msg.append("T"); }
+    msg.append("[], is received as ");
+    if (et.kind == TY_STRUCT || et.kind == TY_ENUM) && et.declaration >= 0 { msg.append(token_text_ro(p, p.nodes[et.declaration].token)); }
+    else { msg.append("T"); }
+    if p.types[dest_ty].array_kind == A_GROW { msg.append("[>..]"); }
+    else if p.types[dest_ty].array_kind == A_GROWSHRINK { msg.append("[>..<]"); }
+    else if p.types[dest_ty].array_kind == A_LIMITED { msg.append("[..]"); }
+    else { msg.append("[]"); }
+    msg.append(", which keeps its elements without the named array around them; a self-relative reference in them may point at that array as a whole (§3.9): receive it as its return type, or return the receiver's type");
+    life_error(p, l, expr, msg);
+}
+
+fn life_check_named_result_conversions(p: const Program&, l: Lifetimes&) {
+    var bad_fns: i64[>..] = [];
+    var nr_syms: i64[>..] = [];
+    var nr_ords: i64[>..] = [];
+    for fn_n, fn_node in p.nodes {
+        if fn_n.kind != N_FUNCTION || (fn_n.flags & (F_CHECKED | F_GENERIC)) != F_CHECKED || fn_n.type_id < 0 { continue; }
+        let rt = p.types[fn_n.type_id].element;
+        if rt < 0 || p.types[rt].kind != TY_ARRAY || p.types[rt].array_kind != A_VAR ||
+           p.types[rt].element < 0 || !life_whole_link_into(p, p.types[rt].element, rt) { continue; }
+        nr_syms.clear(); nr_ords.clear();
+        life_named_results_of(p, fn_node, false, nr_syms, nr_ords);
+        var has_ord0 = false;
+        for ord in nr_ords { if ord == 0 { has_ord0 = true; break; } }
+        if has_ord0 { bad_fns.push(fn_node); }
+    }
+    if bad_fns.len == 0 { return; }
+    for n in p.nodes {
+        if (n.flags & F_CHECKED) == 0 { continue; }
+        if n.kind == N_VARIABLE && n.symbol >= 0 && n.right >= 0 {
+            let dest_ty = p.symbols[n.symbol].type_id;
+            if dest_ty >= 0 && p.types[dest_ty].kind == TY_ARRAY { life_check_named_result_expr(p, l, n.right, dest_ty, bad_fns); }
+        } else if n.kind == N_ASSIGN && n.integer == T_ASSIGN && n.left >= 0 && n.right >= 0 {
+            var dest_ty: i64 = p.nodes[n.left].type_id;
+            while dest_ty >= 0 && p.types[dest_ty].kind == TY_REF { dest_ty = p.types[dest_ty].element; }
+            if dest_ty >= 0 && p.types[dest_ty].kind == TY_ARRAY { life_check_named_result_expr(p, l, n.right, dest_ty, bad_fns); }
+        } else if n.kind == N_RETURN && n.symbol >= 0 && n.first >= 0 {
+            let fn_node = p.symbols[n.symbol].node;
+            if fn_node >= 0 && p.nodes[fn_node].type_id >= 0 {
+                let dest_ty = p.types[p.nodes[fn_node].type_id].element;
+                if dest_ty >= 0 && p.types[dest_ty].kind == TY_ARRAY { life_check_named_result_expr(p, l, n.first, dest_ty, bad_fns); }
+            }
+        } else if n.kind == N_RECORD && n.type_id >= 0 && p.types[n.type_id].kind == TY_STRUCT && p.types[n.type_id].declaration >= 0 {
+            var item = n.first; var field = p.nodes[p.types[n.type_id].declaration].first;
+            while item >= 0 && field >= 0 {
+                while field >= 0 && (p.nodes[field].flags & F_PAD) != 0 { field = p.nodes[field].next; }
+                if field < 0 { break; }
+                let ft = p.nodes[field].type_id as i64;
+                let val = if p.nodes[item].kind == N_FIELD { p.nodes[item].right as i64 } else { item };
+                if ft >= 0 && p.types[ft].kind == TY_ARRAY { life_check_named_result_expr(p, l, val, ft, bad_fns); }
+                item = p.nodes[item].next; field = p.nodes[field].next;
+            }
+        } else if n.kind == N_ARRAY && n.type_id >= 0 && p.types[n.type_id].kind == TY_ARRAY {
+            let et = p.types[n.type_id].element;
+            if et >= 0 && p.types[et].kind == TY_ARRAY {
+                var item = n.first;
+                while item >= 0 { life_check_named_result_expr(p, l, item, et, bad_fns); item = p.nodes[item].next; }
+            }
+        } else if n.kind == N_CALL && n.symbol >= 0 && (p.symbols[n.symbol].flags & (S_BUILTIN | S_EXTERN)) == 0 && p.symbols[n.symbol].node >= 0 {
+            var arg = n.first; var param = p.nodes[p.symbols[n.symbol].node].first;
+            while arg >= 0 && param >= 0 {
+                let pt = p.nodes[param].type_id as i64;
+                if pt >= 0 && p.types[pt].kind == TY_ARRAY { life_check_named_result_expr(p, l, arg, pt, bad_fns); }
+                arg = p.nodes[arg].next; param = p.nodes[param].next;
+            }
+        }
+    }
+}
 fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver: const LifeValue&, balanced: bool = false) {
     if given_receiver.type_id < 0 { return; }
     let array: const Type& = p.types[given_receiver.type_id];
@@ -6751,14 +7187,37 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     if !balanced { let eff = LifeEffect { kind: 1, node: node as i32, value: LifeValue { type_id: receiver.type_id, place: receiver.place }, places: receiver.place }; life_effect(p, l, eff); }
     if l.discovery { return; }
     var pool = l.sets[receiver.place].first;
-    while array.array_kind == A_GROW && pool >= 0 {
+    let whole_owner_assign = node >= 0 && p.nodes[node].kind == N_ASSIGN && p.nodes[node].left >= 0 &&
+        p.nodes[p.nodes[node].left].type_id >= 0 && !model_top_const_eq(p, p.nodes[p.nodes[node].left].type_id, receiver.type_id);
+    let var_elem = !balanced && array.element >= 0 && life_cached_size_class(p, l, array.element) != 0;
+    while pool >= 0 {
         let pa = l.alts[pool];
         let root: const LifeRoot& = l.roots[pa.root];
-        if root.symbol >= 0 {
+        if array.array_kind == A_GROW && root.symbol >= 0 {
             let symbol: const Symbol& = p.symbols[root.symbol];
             if symbol.node >= 0 && (p.nodes[symbol.node].flags & F_REUSABLE) != 0 &&
                (pa.byteview || life_same(p, symbol.type_id, receiver.type_id)) {
                 life_error(p, l, node, "reusable pool storage cannot shrink: freed slots remain part of its freelist");
+            }
+        }
+        // A sequential array's elements vary in size: a self-relative link from
+        // the holder's storage beside the tail to a removed element would point
+        // into the middle of the next element laid over those bytes (§5.1).
+        if var_elem && !whole_owner_assign && pa.exact && pa.root > 0 {
+            var owner_ty: i64 = -1;
+            if root.symbol >= 0 { owner_ty = p.symbols[root.symbol].type_id; }
+            else if root.class_pointee >= 0 { owner_ty = root.class_pointee; }
+            else { owner_ty = root.type_id; }
+            while owner_ty >= 0 && p.types[owner_ty].kind == TY_REF { owner_ty = p.types[owner_ty].element; }
+            if owner_ty >= 0 && !root_struct_type(p, owner_ty) &&
+               !model_top_const_eq(p, owner_ty, receiver.type_id) &&
+               model_links_into(p, owner_ty, array.element, receiver.type_id) {
+                var msg: u8[>..] = [];
+                msg.append("cannot shrink ");
+                if root.symbol >= 0 { msg.append(token_text_ro(p, p.symbols[root.symbol].name_token)); }
+                else { msg.append("value"); }
+                msg.append(": holder may hold a self-relative link beside the array to a removed element, whose elements vary in size, so another would overlay it (§5.1)");
+                life_error(p, l, node, msg);
             }
         }
         pool = l.alts[pool].next;
@@ -8122,7 +8581,7 @@ fn life_store(p: const Program&, l: Lifetimes&, node: i64, given: i64, value: co
             let source = l.alts[at];
             if !l.discovery {
                 let source_frame = l.roots[source.root].frame;
-                if life_cyclic(p, l, l.frame) && !((binding || owner.temporary) && owner.frame == l.frame) && source.root != 0 && source_frame > 0 &&
+                if life_cyclic(p, l, l.frame) && !((binding || owner.temporary) && owner.frame == l.frame) && source.root != 0 && source_frame > 0 && !l.roots[source.root].outside_cycle &&
                    (source_frame == l.frame || life_cyclic(p, l, source_frame)) {
                     life_error(p, l, node, "reference stored by a recursive cycle must be rooted outside every recursive activation");
                 }
@@ -10959,24 +11418,28 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
                     let held_exact = !is_rec && l.sets[val_roots].count == 1 && first_alt.exact &&
                         (l.roots[first_alt.root].class_frame < 0 || l.roots[first_alt.root].class_one);
                     if !held_exact {
-                        var has_nonstatic = false; var max_depth: i64 = 0; var any_bytes = false;
+                        var has_nonstatic = false; var max_depth: i64 = 0; var any_bytes = false; var any_cyclic = false;
+                        let existing_pr = l.cells[cell].param_bound_root as i64;
                         var vi = l.sets[val_roots].first;
                         while vi >= 0 {
                             let va = l.alts[vi]; vi = va.next;
                             if va.root != 0 && (l.roots[va.root].param_frame < 0 || l.frames[l.roots[va.root].param_frame].active) {
                                 has_nonstatic = true;
                                 if l.roots[va.root].depth > max_depth { max_depth = l.roots[va.root].depth; }
+                                let vf = l.roots[va.root].frame;
+                                if va.root != existing_pr && !l.roots[va.root].outside_cycle && vf > 0 && (vf == target || life_cyclic(p, l, vf)) { any_cyclic = true; }
                             }
                             if va.byteview { any_bytes = true; }
                         }
                         if has_nonstatic {
-                            var pr = l.cells[cell].param_bound_root as i64;
+                            var pr = existing_pr;
                             if pr < 0 {
                                 pr = l.roots.len;
-                                l.roots.push(LifeRoot { frame: target, depth: max_depth, param_frame: target });
+                                l.roots.push(LifeRoot { frame: target, depth: max_depth, param_frame: target, outside_cycle: !any_cyclic });
                                 l.cells[cell].param_bound_root = pr as i32;
-                            } else if max_depth > l.roots[pr].depth {
-                                l.roots[pr].depth = max_depth;
+                            } else {
+                                if max_depth > l.roots[pr].depth { l.roots[pr].depth = max_depth; }
+                                if any_cyclic { l.roots[pr].outside_cycle = false; }
                             }
                             roots = life_join(l, roots, life_single(l, pr, true, -1, false, any_bytes));
                         }
@@ -24052,6 +24515,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         life_check_global_shrink(p, l, shrink);
     }
     l.frame = 0;
+    life_check_link_reuse(p, l);
+    life_check_defer_named_results(p, l);
+    life_check_named_result_conversions(p, l);
     if par_val_merged > 0 && l.val_errors.len > 0 {
         l.types_frozen = false;
         return 3;

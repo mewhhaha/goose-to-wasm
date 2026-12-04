@@ -660,7 +660,7 @@ fn cc_temp(p: Program&, f: CcBody&, type_id: i64, zero: bool = true, seed: bool 
         }
     }
     // Pool-relative fields can be copied along with their frame members.
-    if cc_aggregate(p, type_id) && cc_relative_fields(p, type_id, true) && !cc_result_location(p, type_id) {
+    if cc_aggregate(p, type_id) && cc_relative_fields(p, type_id, true) && !cc_result_location(p, type_id) && !cc_relative_tail_struct(p, type_id) {
         cc_fail(p, f.function, "c: variable relative images require physical cursor lowering");
     }
     if cc_relative_cell(p, type_id) && !cc_fixed_storage(p, p.types[type_id].element) && !cc_self_relative_image(p, p.types[type_id].element) &&
@@ -727,7 +727,7 @@ fn cc_compute_packed_structs(p: Program&, used: const bool[:], packed: bool[>..]
     field_indices.resize(p.nodes.len, -1);
     for t, id in p.types {
         if !used[id] || t.kind != TY_STRUCT || t.declaration < 0 || !cc_concrete(p, id) { continue; }
-        if cc_image_type(p, id) || cc_self_run(p, id) || root_struct_type(p, id) { continue; }
+        if cc_image_type(p, id) || cc_self_run(p, id) || root_struct_type(p, id) || cc_relative_tail_struct(p, id) { continue; }
         let total = cc_frame_size(p, id);
         if total <= 0 { continue; }
         var cur = 0; var delta = 0; var count = 0; var ok = true;
@@ -1108,6 +1108,15 @@ recursive fn cc_place_location(p: Program&, f: CcBody&, node: i64) -> CcPlace {
             }
             if base.image_end >= 0 { cc_text(f.out, "(void)g_relative_cell_skip(g_address("); cc_id(f.out, "g_v", ref); cc_text(f.out, "),g_address("); cc_id(f.out, "g_v", base.image_end); cc_text(f.out, "),"); cc_number(f.out, cc_physical_cell_width(p, type_id)); cc_text(f.out, ");\n"); }
             return CcPlace { type_id: type_id, address: ref, form: CC_IMAGE, stack: base.stack, owner_header: base.owner_header, image_base: base.image_base, image_end: base.image_end };
+        }
+        if cc_relative_tail_struct(p, base.type_id) {
+            let ref = cc_ref_start(f);
+            if n.symbol == p.types[base.type_id].tail {
+                cc_text(f.out, "g_offset("); cc_id(f.out, "g_v", base.address); cc_text(f.out, ",8);\n");
+            } else {
+                cc_text(f.out, "g_moving("); cc_id(f.out, "g_v", base.address); cc_text(f.out, ","); cc_number(f.out, p.nodes[n.symbol].integer); cc_text(f.out, ");\n");
+            }
+            return CcPlace { type_id: type_id, address: ref };
         }
         let offset = cc_field_offset(p, p.nodes[n.left].type_id, n.symbol);
         if f.natural_members && base.form == CC_NATIVE && cc_kind(p, base.type_id) == TY_STRUCT && cc_emit_concrete(p, base.type_id) && !cc_image_type(p, base.type_id) &&
@@ -1535,7 +1544,12 @@ recursive fn cc_emit_typedef_dfs(p: Program&, out: u8[>..]&, used: const bool[:]
     if id < 0 || id >= used.len || !used[id] || !cc_concrete(p, id) || emitted[id] || visiting[id] { return; }
     visiting[id] = true;
     let t: const Type& = p.types[id];
-    if packed[id] {
+    if cc_relative_tail_struct(p, id) {
+        let tail_ty = p.nodes[t.tail].type_id;
+        cc_emit_typedef_dfs(p, out, used, packed, emitted, visiting, tail_ty);
+        cc_text(out, "#pragma pack(push,1)\ntypedef struct {unsigned char *g_prefix;");
+        cc_type(out, tail_ty); cc_text(out, " g_tail;} "); cc_type(out, id); cc_text(out, ";\n#pragma pack(pop)\n");
+    } else if packed[id] {
         var field = p.nodes[t.declaration].first;
         while field >= 0 {
             let n: const Node& = p.nodes[field];
@@ -1987,6 +2001,17 @@ fn cc_emit_init(p: Program&, out: u8[>..]&, id: i64) {
         // reserving, so only fixed-size elements leave the region unmapped.
         if cc_size_class(p, t.element) == 1 { cc_text(out, "GArray value=g_mapped_array(slot);memcpy(g_address(p),&value,sizeof value);\n"); }
         else { cc_text(out, "GArray value=g_array(slot);memcpy(g_address(p),&value,sizeof value);\n"); }
+    } else if cc_relative_tail_struct(p, id) {
+        let total_prefix = cc_relative_tail_prefix_bytes(p, id);
+        cc_text(out, "unsigned char *g_hdr=g_tail_prefix_begin(slot,"); cc_number(out, total_prefix); cc_text(out, ");\n");
+        var cur = id; var struct_off = 0; var pref_off = 0;
+        while cc_relative_tail_struct(p, cur) {
+            cc_text(out, "{unsigned char *g_p=g_hdr+"); cc_number(out, pref_off);
+            cc_text(out, ";memcpy(g_address(p)+"); cc_number(out, struct_off); cc_text(out, ",&g_p,sizeof g_p);}\n");
+            struct_off += 8; pref_off += p.types[cur].prefix;
+            cur = p.nodes[p.types[cur].tail].type_id;
+        }
+        cc_id(out, "g_init_", cur); cc_text(out, "(g_offset(p,"); cc_number(out, struct_off); cc_text(out, "),slot);\n");
     } else if t.kind == TY_STRUCT && t.declaration >= 0 {
         var field = p.nodes[t.declaration].first; var offset = 0;
         while field >= 0 {
@@ -2058,6 +2083,14 @@ fn cc_emit_store(p: Program&, out: u8[>..]&, id: i64) {
             cc_text(out, "if(source.len)memmove(target.data,source.data,(size_t)source.len*"); cc_number(out, cc_frame_size(p, t.element)); cc_text(out, ");\n");
         }
         cc_text(out, "g_set_len(p,"); cc_array_args(p, out, id, false); cc_text(out, ",source.len);\n");
+    } else if cc_relative_tail_struct(p, id) {
+        let tail_ty = p.nodes[t.tail].type_id;
+        let pref = t.prefix;
+        cc_text(out, "unsigned char *g_dst_pref=g_address(g_moving(p,0));\n");
+        if pref > 0 {
+            cc_text(out, "if(v.g_prefix && v.g_prefix!=g_dst_pref)memmove(g_dst_pref,v.g_prefix,"); cc_number(out, pref); cc_text(out, ");\n");
+        }
+        cc_id(out, "g_store_", tail_ty); cc_text(out, "(g_offset(p,8),v.g_tail);\n");
     } else if t.kind == TY_STRUCT && t.declaration >= 0 {
         var field = p.nodes[t.declaration].first;
         while field >= 0 {
@@ -2141,6 +2174,10 @@ fn cc_print_field(p: Program&, out: u8[>..]&, type_id: i64, field: i64, separato
     }
     if (n.flags & F_PAD) != 0 { return; }
     if separator { cc_text(out, "g_print_text(out,\", \");\n"); }
+    if cc_relative_tail_struct(p, type_id) && field != p.types[type_id].tail {
+        cc_id(out, "g_nested_", n.type_id); cc_text(out, "(out,"); cc_id(out, "g_native_load_", n.type_id); cc_text(out, "(g_moving(g_ref(&v),"); cc_number(out, n.integer); cc_text(out, ")));\n");
+        return;
+    }
     cc_id(out, "g_nested_", n.type_id); cc_text(out, "(out,"); cc_id(out, "g_native_load_", n.type_id); cc_text(out, "(g_offset(g_ref(&v),"); cc_number(out, cc_field_offset(p, type_id, field)); cc_text(out, ")));\n");
 }
 fn cc_emit_print(p: Program&, out: u8[>..]&, id: i64) {
@@ -2250,6 +2287,8 @@ recursive fn cc_default(p: Program&, f: CcBody&, type_id: i64) -> i64 {
                     let ref = cc_ref_start(f);
                     if local && width > 0 && offset >= 0 && offset <= size - width {
                         cc_text(f.out, "g_ref((unsigned char*)&"); cc_id(f.out, "g_v", result); cc_text(f.out, "+"); cc_number(f.out, offset); cc_text(f.out, ");\n");
+                    } else if cc_relative_tail_struct(p, type_id) && field != t.tail {
+                        cc_text(f.out, "g_moving(g_ref(&"); cc_id(f.out, "g_v", result); cc_text(f.out, "),"); cc_number(f.out, n.integer); cc_text(f.out, ");\n");
                     } else {
                         cc_text(f.out, "g_offset(g_ref(&"); cc_id(f.out, "g_v", result); cc_text(f.out, "),"); cc_number(f.out, offset); cc_text(f.out, ");\n");
                     }
@@ -3294,6 +3333,10 @@ recursive fn cc_record(p: Program&, f: CcBody&, node: i64) -> i64 {
     }
     var record_type = n.type_id;
     if cc_kind(p, record_type) == TY_ENUM && n.symbol >= 0 { record_type = p.nodes[n.symbol].type_id; }
+    let rel_tail = cc_relative_tail_struct(p, record_type);
+    if rel_tail && p.types[record_type].prefix > 0 {
+        cc_text(f.out, "memset(g_address(g_moving("); cc_id(f.out, "g_v", base); cc_text(f.out, ",0)),0,"); cc_number(f.out, p.types[record_type].prefix); cc_text(f.out, ");\n");
+    }
     let size = cc_frame_size(p, record_type);
     let packed = local && cc_is_packed(f, record_type);
     var binding = n.first;
@@ -3330,6 +3373,8 @@ recursive fn cc_record(p: Program&, f: CcBody&, node: i64) -> i64 {
         let ref = cc_ref_start(f);
         if direct_local {
             cc_text(f.out, "g_ref((unsigned char*)&"); cc_id(f.out, "g_v", result); cc_text(f.out, "+"); cc_number(f.out, offset); cc_text(f.out, ");\n");
+        } else if rel_tail && field != p.types[record_type].tail {
+            cc_text(f.out, "g_moving("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_number(f.out, p.nodes[field].integer); cc_text(f.out, ");\n");
         } else {
             cc_text(f.out, "g_offset("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_number(f.out, offset); cc_text(f.out, ");\n");
         }
@@ -3340,7 +3385,7 @@ recursive fn cc_record(p: Program&, f: CcBody&, node: i64) -> i64 {
         } else if initializer >= 0 && cc_result_location(p, type_id) { cc_construct_into(p, f, initializer, type_id, ref); }
         // A root owner's component is built in its own region, where its
         // elements stay (pool-relative `self` names that storage).
-        else if initializer >= 0 && root_struct_type(p, record_type) && cc_region_width(p, type_id) > 0 { cc_construct_into(p, f, initializer, type_id, ref); }
+        else if initializer >= 0 && (root_struct_type(p, record_type) || rel_tail) && cc_region_width(p, type_id) > 0 { cc_construct_into(p, f, initializer, type_id, ref); }
         else {
             var value = -1; if initializer >= 0 { value = cc_to(p, f, initializer, type_id, true); } else { value = cc_default(p, f, type_id); }
             if value < 0 { return -1; } cc_store(p, f, ref, value, type_id, binding, true);
@@ -3383,6 +3428,24 @@ recursive fn cc_variable(p: Program&, f: CcBody&, node: i64) {
     let keep = f.region_live; var borrowed = false;
     let values_start = f.work.len; var values_count = 0; var current = n.right;
     while current >= 0 { f.work.push(CcScratchWord { value: -1 }); f.work.push(CcScratchWord { value: -1 }); values_count++; current = p.nodes[current].next; }
+    if values_count > 1 || (values_count == 1 && cc_kind(p, p.nodes[n.right].type_id) != TY_TUPLE) {
+        var binding = n.first; current = n.right;
+        while binding >= 0 {
+            let bn: const Node& = p.nodes[binding]; let destination = cc_symbol_ref(p, f, bn.symbol, binding); let type_id = p.symbols[bn.symbol].type_id;
+            if current >= 0 {
+                if cc_region_width(p, type_id) > 0 || cc_result_location(p, type_id) { cc_construct_into(p, f, current, type_id, destination); }
+                else { let value = cc_to(p, f, current, type_id, true); cc_store(p, f, destination, value, type_id, binding, true); }
+                current = p.nodes[current].next;
+            } else {
+                let value = cc_default(p, f, type_id); cc_store(p, f, destination, value, type_id);
+            }
+            if cc_frame_borrows(p, type_id) { borrowed = true; }
+            binding = bn.next;
+        }
+        f.work.resize(values_start);
+        if !borrowed { cc_restore(f, keep); f.region_live = keep; }
+        return;
+    }
     let receiving_mark = f.receiving.len;
     if values_count == 1 && cc_kind(p, p.nodes[n.right].type_id) == TY_TUPLE {
         var binding = n.first; var field = p.types[p.nodes[n.right].type_id].first; var index = 0;
@@ -3480,7 +3543,7 @@ recursive fn cc_assignment(p: Program&, f: CcBody&, node: i64) {
             if cc_kind(p, ftype) != TY_REF && cc_simple_store(p, ftype) && cc_kind(p, ftype) != TY_TUPLE {
                 if p.nodes[mnode.left].kind == N_NAME && cc_direct_symbol(p, f, p.nodes[mnode.left].symbol) {
                     let sym = p.nodes[mnode.left].symbol; let btype = p.symbols[sym].type_id;
-                    if cc_kind(p, btype) == TY_STRUCT && cc_emit_concrete(p, btype) && !cc_image_type(p, btype) {
+                    if cc_kind(p, btype) == TY_STRUCT && cc_emit_concrete(p, btype) && !cc_image_type(p, btype) && !cc_relative_tail_struct(p, btype) {
                         if cc_is_packed(f, btype) {
                             let fidx = cc_field_index(f, mnode.symbol);
                             if fidx >= 0 {
@@ -3562,6 +3625,11 @@ recursive fn cc_zero_receive(p: Program&, f: CcBody&, type_id: i64, target: i64)
         f.out.format("memset(g_address(g_v", target, "),0,", cc_frame_size(p, type_id), ");\n"); return;
     }
     if cc_owner(p, type_id) { f.out.format("g_begin_builder(g_v", target, ");\n"); return; }
+    if cc_relative_tail_struct(p, type_id) {
+        if t.prefix > 0 { f.out.format("memset(g_address(g_moving(g_v", target, ",0)),0,", t.prefix, ");\n"); }
+        let tail_ref = cc_ref_temp(f); cc_set(f, tail_ref); f.out.format("g_offset(g_v", target, ",8);\n");
+        cc_zero_receive(p, f, p.nodes[t.tail].type_id, tail_ref); return;
+    }
     if t.kind == TY_ENUM {
         let raw = f.serial; f.serial++;
         f.out.format("GRegion *g_zero_region", raw, "=((g_t", type_id, "*)g_address(g_v", target, "))->region;\n",
@@ -4268,7 +4336,7 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
            !(cc_kind(p, ftype) == TY_INT && p.types[ftype].storage != 0) {
             if p.nodes[n.left].kind == N_NAME && cc_direct_symbol(p, f, p.nodes[n.left].symbol) {
                 let sym = p.nodes[n.left].symbol; let btype = p.symbols[sym].type_id;
-                if cc_kind(p, btype) == TY_STRUCT && cc_emit_concrete(p, btype) && !cc_image_type(p, btype) {
+                if cc_kind(p, btype) == TY_STRUCT && cc_emit_concrete(p, btype) && !cc_image_type(p, btype) && !cc_relative_tail_struct(p, btype) {
                     if cc_is_packed(f, btype) {
                         let fidx = cc_field_index(f, n.symbol);
                         if fidx >= 0 {
@@ -6020,15 +6088,18 @@ fn cc_equal_fields(p: Program&, out: u8[>..]&, type_id: i64, first: i64) {
     while field >= 0 {
         let n = p.nodes[field];
         if (n.flags & F_PAD) == 0 {
+            let rel_pref = cc_relative_tail_struct(p, type_id) && field != p.types[type_id].tail;
+            let fn_off = if rel_pref { "g_moving(" } else { "g_offset(" };
+            let off_val = if rel_pref { n.integer } else { cc_field_offset(p, type_id, field) };
             if cc_relative_cell(p, n.type_id) {
-                cc_text(out, "if(memcmp(g_address(g_offset(g_ref(&a),"); cc_number(out, cc_field_offset(p, type_id, field));
-                cc_text(out, ")),g_address(g_offset(g_ref(&b),"); cc_number(out, cc_field_offset(p, type_id, field));
+                cc_text(out, "if(memcmp(g_address("); cc_text(out, fn_off); cc_text(out, "g_ref(&a),"); cc_number(out, off_val);
+                cc_text(out, ")),g_address("); cc_text(out, fn_off); cc_text(out, "g_ref(&b),"); cc_number(out, off_val);
                 cc_text(out, ")),"); cc_number(out, p.types[n.type_id].length_storage); cc_text(out, "))return 0;\n");
                 field = n.next; continue;
             }
             cc_text(out, "if(!"); cc_id(out, "g_equal_", n.type_id); cc_text(out, "(");
-            cc_id(out, "g_native_load_", n.type_id); cc_text(out, "(g_offset(g_ref(&a),"); cc_number(out, cc_field_offset(p, type_id, field)); cc_text(out, ")),");
-            cc_id(out, "g_native_load_", n.type_id); cc_text(out, "(g_offset(g_ref(&b),"); cc_number(out, cc_field_offset(p, type_id, field)); cc_text(out, "))))return 0;\n");
+            cc_id(out, "g_native_load_", n.type_id); cc_text(out, "("); cc_text(out, fn_off); cc_text(out, "g_ref(&a),"); cc_number(out, off_val); cc_text(out, ")),");
+            cc_id(out, "g_native_load_", n.type_id); cc_text(out, "("); cc_text(out, fn_off); cc_text(out, "g_ref(&b),"); cc_number(out, off_val); cc_text(out, "))))return 0;\n");
         }
         field = n.next;
     }

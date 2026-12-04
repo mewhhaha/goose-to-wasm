@@ -580,7 +580,7 @@ fn main() {
                 result = subprocess.run([COMPILER, fixture, "--stdlib", STDLIB, "--check"],
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 1, result.stderr)
-                self.assertRegex(result.stderr, "copying a value|array shrink invalidates")
+                self.assertRegex(result.stderr, "copying a value|array shrink invalidates|cannot hold self-relative links")
 
     def check_hosts(self, src, expected_out):
         # 1. Native C single-unit (-O0 and -O2) and split-unit (--jobs 3).

@@ -286,6 +286,18 @@ static GArray g_array(int64_t slot) {
 static GArray g_mapped_array(int64_t slot) {
     g_region(slot);return g_array(slot);
 }
+static unsigned char *g_tail_prefix_begin(int64_t slot,int64_t prefix_bytes) {
+    GRegion *region=g_region(slot);
+    if(prefix_bytes<0)g_panic("invalid prefix size");
+    size_t offset=(size_t)(region->stack.top-region->base);
+    if((uint64_t)prefix_bytes>region->usable || offset>region->usable-(size_t)prefix_bytes)g_panic("data stack overflow");
+    unsigned char *hdr=region->stack.top;
+    if(prefix_bytes)memset(hdr,0,(size_t)prefix_bytes);
+    region->stack.top=hdr+(size_t)prefix_bytes;
+    uint64_t used=(uint64_t)(region->stack.top-region->base);
+    if(used>region->high_water)region->high_water=used;
+    return hdr;
+}
 static GS_INLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *marks) {
     if(__builtin_expect(base<0 || count<0 || base>g_region_count-count,0))g_panic("invalid native region watermark");
     for(int64_t i=0;i<count;i++) {

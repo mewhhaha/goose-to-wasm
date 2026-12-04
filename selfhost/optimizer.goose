@@ -2653,7 +2653,7 @@ fn opt_invalidate_call(p: Program&, bs: OptBoundState&, node: i64) {
 }
 
 recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, node: i64) {
-    if node < 0 || bs.glen == 0 && bs.nlen == 0 && bs.alen == 0 && bs.mlen == 0 && bs.elen == 0 { return; }
+    if node < 0 || bs.snap_depth == 0 && bs.glen == 0 && bs.nlen == 0 && bs.alen == 0 && bs.mlen == 0 && bs.elen == 0 { return; }
     if bs.scan_budget <= 0 { opt_kill_mutable_all(o, bs); return; }
     bs.scan_budget--;
     let kind = p.nodes[node].kind;

@@ -3209,7 +3209,38 @@ recursive fn cg_divergent_declaration(p: Program&, m: CgModule&, f: CgBody&, nod
 }
 inline fn cg_binding_result_type(first: i64) -> i64 { return -2 - first; }
 recursive fn cg_region_multi_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i64) -> i64 {
-    let n: const Node& = p.nodes[node]; let result_type = cg_binding_result_type(n.first); var binding = n.first; var first_slot = -1; var ordinal = 0;
+    let n: const Node& = p.nodes[node];
+    if n.right >= 0 && p.nodes[n.right].next >= 0 {
+        // Multiple independent initializers evaluate and store left-to-right so
+        // later initializers observe earlier bindings (e.g. `let a, b = 1, a;`).
+        var binding = n.first; var init = n.right;
+        while binding >= 0 {
+            let sym = p.nodes[binding].symbol; let id = p.nodes[binding].type_id;
+            if init >= 0 {
+                if cg_region_value(p, id) {
+                    cg_symbol_address(p, m, f, sym, binding); let owner = cg_save(f, wa());
+                    let header = cg_region_acquire(p, m, f, id, owner, -1, binding);
+                    let entry = cg_region_cursor(f, header);
+                    let receiving = cg_destination(f, id, owner, CG_BLOCK_OWNER, false, false, false, entry, -1);
+                    let live = f.region_live; let acq = f.acquisitions; let mark = cg_mark_regions(f);
+                    cg_construct_region(p, m, f, init, receiving);
+                    if f.acquisitions != acq { cg_restore_regions(f, mark); }
+                    f.region_live = live;
+                } else if sym >= 0 && f.slots[cg_slot_at(f, sym)].value {
+                    cg_to(p, m, f, init, id); cg_scalar_slot_store(p, f, sym);
+                } else if sym >= 0 && f.slots[cg_slot_at(f, sym)].sroa_count > 0 {
+                    cg_emit_into_sroa(p, m, f, init, id, f.slots[cg_slot_at(f, sym)].local, f.slots[cg_slot_at(f, sym)].sroa_count, true);
+                } else {
+                    cg_symbol_address(p, m, f, sym, binding); let address = cg_save(f, wa());
+                    cg_to(p, m, f, init, id); cg_write_value_ex(p, m, f, id, address, binding, false);
+                }
+                init = p.nodes[init].next;
+            }
+            binding = p.nodes[binding].next;
+        }
+        return 0;
+    }
+    let result_type = cg_binding_result_type(n.first); var binding = n.first; var first_slot = -1; var ordinal = 0;
     while binding >= 0 { let slot = cg_local(f, cg_wasm_type(p, p.nodes[binding].type_id)); if first_slot < 0 { first_slot = slot; } binding = p.nodes[binding].next; }
     binding = n.first;
     while binding >= 0 {
@@ -3303,12 +3334,30 @@ recursive fn cg_plain_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i
         if n.right >= 0 && cg_type_kind(p, p.nodes[n.right].type_id) == TY_TUPLE {
             cg_set_values(p, m, f, n.right, cg_binding_result_type(n.first), first_slot, node);
         } else {
-            var initializer = n.right; binding = n.first; var ordinal = 0;
+            var initializer = n.right; binding = n.first;
             while binding >= 0 {
-                if initializer >= 0 { cg_to(p, m, f, initializer, p.nodes[binding].type_id); initializer = p.nodes[initializer].next; }
-                else { cg_zero(f.code, cg_wasm_type(p, p.nodes[binding].type_id)); }
-                cg_set(f, first_slot + ordinal); ordinal++; binding = p.nodes[binding].next;
+                let sym = p.nodes[binding].symbol; let tid = p.nodes[binding].type_id;
+                if initializer >= 0 {
+                    if sym >= 0 && f.slots[cg_slot_at(f, sym)].value {
+                        cg_to(p, m, f, initializer, tid); cg_scalar_slot_store(p, f, sym);
+                    } else if sym >= 0 && f.slots[cg_slot_at(f, sym)].sroa_count > 0 {
+                        cg_emit_into_sroa(p, m, f, initializer, tid, f.slots[cg_slot_at(f, sym)].local, f.slots[cg_slot_at(f, sym)].sroa_count, true);
+                    } else {
+                        cg_symbol_address(p, m, f, sym, binding); let address = cg_save(f, wa());
+                        cg_to(p, m, f, initializer, tid); cg_write_value_ex(p, m, f, tid, address, binding, false);
+                    }
+                    initializer = p.nodes[initializer].next;
+                } else {
+                    if sym >= 0 && f.slots[cg_slot_at(f, sym)].value {
+                        cg_zero(f.code, cg_wasm_type(p, tid)); cg_scalar_slot_store(p, f, sym);
+                    } else {
+                        cg_symbol_address(p, m, f, sym, binding); let address = cg_save(f, wa());
+                        cg_zero(f.code, cg_wasm_type(p, tid)); cg_write_value_ex(p, m, f, tid, address, binding, false);
+                    }
+                }
+                binding = p.nodes[binding].next;
             }
+            return;
         }
         binding = n.first; var ordinal = 0;
         while binding >= 0 {
@@ -5454,7 +5503,8 @@ recursive fn cg_from_bytes(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     cg_get(f, payload_bytes); wa_wrap(f.code); let copy_len = cg_save(f, wa());
     var output = -1; var dst = -1;
     if m.regions_enabled {
-        let receiving = cg_temporary_destination(p, m, f, array_type, node);
+        var receiving = cg_receiving(f, -2 - node, 0);
+        if receiving < 0 { receiving = cg_temporary_destination(p, m, f, array_type, node); }
         output = f.construction_destinations[receiving].header;
         dst = cg_region_owner_image(p, m, f, array_type, output, count, count, node);
         cg_get(f, copy_len); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
