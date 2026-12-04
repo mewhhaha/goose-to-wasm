@@ -797,21 +797,7 @@ recursive fn cc_mark_env_tree(p: Program&, node: i64, needs_env: bool[>..]&) {
     var child = n.first;
     while child >= 0 { cc_mark_env_tree(p, child, needs_env); child = p.nodes[child].next; }
 }
-fn cc_compute_needs_env(p: Program&, used: const bool[:], emittable: const i32[:], needs_env: bool[>..]&) {
-    needs_env.resize(p.nodes.len, false);
-    for id in emittable {
-        let n: const Node& = p.nodes[id];
-        if n.kind == N_FUNCTION_VALUE || node_captures(p, id) >= 0 || (n.flags & (F_EXPORT | F_THREAD)) != 0 {
-            needs_env[id] = true;
-        }
-        if n.right >= 0 { cc_mark_env_tree(p, n.right, needs_env); }
-    }
-    for s_id in 0..p.symbols.len {
-        let s: const Symbol& = p.symbols[s_id];
-        if (s.flags & S_GLOBAL) != 0 && s.node >= 0 && s.component_owner < 0 {
-            cc_mark_env_tree(p, s.node, needs_env);
-        }
-    }
+fn cc_mark_env_struct_defaults(p: Program&, used: const bool[:], needs_env: bool[>..]&) {
     for id in 0..p.types.len {
         if !used[id] { continue; }
         let t: const Type& = p.types[id];
@@ -823,6 +809,163 @@ fn cc_compute_needs_env(p: Program&, used: const bool[:], emittable: const i32[:
             field = fn_node.next;
         }
     }
+}
+recursive fn cc_analyze_tree(p: Program&, function: i64, node: i64, do_cap: bool, do_env: bool, do_loc: bool,
+                             needs_env: bool[>..]&, edge_caller: i32[>..]&, edge_callee: i32[>..]&, any_capture: bool&) {
+    if node < 0 || node >= p.nodes.len { return; }
+    let n: const Node& = p.nodes[node];
+    let kind = n.kind;
+    if kind >= N_INTEGER && kind <= N_NULL || kind == N_CONTINUE || kind == N_EMPTY { return; }
+    if kind == N_FUNCTION || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_IMPORT || kind == N_PATTERN { return; }
+    if kind == N_FUNCTION_VALUE {
+        if do_loc { p.nodes[node].flags |= F_VALUE_USED; }
+        if do_env { needs_env[node] = true; }
+        if do_cap { edge_caller.push(function as i32); edge_callee.push(node as i32); }
+        return;
+    }
+    if kind == N_NAME {
+        if n.symbol >= 0 && n.symbol < p.symbols.len {
+            let s: const Symbol& = p.symbols[n.symbol];
+            if (s.flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION {
+                if s.node >= 0 {
+                    if do_cap { edge_caller.push(function as i32); edge_callee.push(s.node as i32); }
+                    if do_loc { p.nodes[s.node].flags |= F_VALUE_USED; }
+                    if do_env && s.node < needs_env.len { needs_env[s.node] = true; }
+                }
+            } else if do_cap && cc_add_capture(p, function, n.symbol) {
+                any_capture = true;
+            }
+        }
+        return;
+    }
+    if kind == N_RETURN && do_cap && n.symbol >= 0 && n.symbol < p.symbols.len {
+        let target = p.symbols[n.symbol].node;
+        if target >= 0 && target != function { p.nodes[target].flags |= F_NONLOCAL; }
+    }
+    if kind == N_CALL {
+        var walk_left = true;
+        var walk_loc_left = true;
+        var skip_first_env = false;
+        var is_dispatch = false;
+        if (n.flags & F_DISPATCH) != 0 {
+            walk_left = false; walk_loc_left = false; is_dispatch = true;
+            if do_cap {
+                var arm = n.third;
+                while arm >= 0 {
+                    let symbol = p.nodes[arm].symbol;
+                    if symbol >= 0 && p.symbols[symbol].node >= 0 {
+                        edge_caller.push(function as i32); edge_callee.push(p.symbols[symbol].node as i32);
+                    }
+                    arm = p.nodes[arm].next;
+                }
+            }
+        } else if n.symbol >= 0 && n.symbol < p.symbols.len {
+            let flags = p.symbols[n.symbol].flags;
+            if (flags & S_BUILTIN) != 0 {
+                walk_left = false;
+                let b = p.symbols[n.symbol].index;
+                if b == 7 || b == 8 { skip_first_env = true; }
+                if do_env && n.aux >= 0 && n.aux < p.nodes.len && (b == 33 || b == 34) {
+                    cc_analyze_tree(p, function, n.aux, false, true, false, needs_env, edge_caller, edge_callee, any_capture);
+                }
+            } else if (flags & S_FUNCTION) != 0 {
+                walk_left = false; walk_loc_left = false;
+                if do_cap && p.symbols[n.symbol].node >= 0 {
+                    edge_caller.push(function as i32); edge_callee.push(p.symbols[n.symbol].node as i32);
+                }
+            }
+        }
+        if n.left >= 0 && (walk_left || (walk_loc_left && do_loc) || do_cap) {
+            let skip_same_fn = !walk_left && !(walk_loc_left && do_loc) && p.nodes[n.left].kind == N_NAME && p.nodes[n.left].symbol == n.symbol;
+            if !skip_same_fn {
+                cc_analyze_tree(p, function, n.left, do_cap, do_env && walk_left, do_loc && walk_loc_left, needs_env, edge_caller, edge_callee, any_capture);
+            }
+        }
+        if n.right >= 0 && ((walk_loc_left && do_loc) || do_cap) {
+            cc_analyze_tree(p, function, n.right, do_cap, false, do_loc && walk_loc_left, needs_env, edge_caller, edge_callee, any_capture);
+        }
+        if !is_dispatch && n.third >= 0 && ((walk_loc_left && do_loc) || do_cap) {
+            cc_analyze_tree(p, function, n.third, do_cap, false, do_loc && walk_loc_left, needs_env, edge_caller, edge_callee, any_capture);
+        }
+        var arg = n.first;
+        if skip_first_env && arg >= 0 {
+            if do_cap || do_loc {
+                cc_analyze_tree(p, function, arg, do_cap, false, do_loc, needs_env, edge_caller, edge_callee, any_capture);
+            }
+            arg = p.nodes[arg].next;
+        }
+        while arg >= 0 {
+            cc_analyze_tree(p, function, arg, do_cap, do_env, do_loc, needs_env, edge_caller, edge_callee, any_capture);
+            arg = p.nodes[arg].next;
+        }
+        return;
+    }
+    if kind != N_ARM && n.left >= 0 { cc_analyze_tree(p, function, n.left, do_cap, do_env, do_loc, needs_env, edge_caller, edge_callee, any_capture); }
+    if n.right >= 0 { cc_analyze_tree(p, function, n.right, do_cap, do_env, do_loc, needs_env, edge_caller, edge_callee, any_capture); }
+    if n.third >= 0 { cc_analyze_tree(p, function, n.third, do_cap, do_env, do_loc, needs_env, edge_caller, edge_callee, any_capture); }
+    var child = n.first;
+    while child >= 0 { cc_analyze_tree(p, function, child, do_cap, do_env, do_loc, needs_env, edge_caller, edge_callee, any_capture); child = p.nodes[child].next; }
+}
+fn cc_analyze_functions(p: Program&, emittable: const i32[:], checked_fns: const i32[:],
+                        collect_caps: bool, located_candidates: bool, needs_env: bool[>..]&) -> bool {
+    needs_env.resize(p.nodes.len, false);
+    var any_capture = false;
+    if collect_caps {
+        for id in emittable {
+            if node_captures(p, id) >= 0 { any_capture = true; break; }
+        }
+    }
+    var edge_caller: i32[>..] = [];
+    var edge_callee: i32[>..] = [];
+    var emit_cursor = 0;
+    for fn_id in checked_fns {
+        let id = fn_id as i64;
+        let is_emit = emit_cursor < emittable.len && emittable[emit_cursor] == fn_id;
+        if is_emit { emit_cursor++; }
+        let body = p.nodes[id].right;
+        if body >= 0 && (is_emit || located_candidates) {
+            cc_analyze_tree(p, id, body, collect_caps && is_emit, is_emit, located_candidates, needs_env, edge_caller, edge_callee, any_capture);
+        }
+    }
+    for s_id in 0..p.symbols.len {
+        let s: const Symbol& = p.symbols[s_id];
+        if (s.flags & S_GLOBAL) != 0 && s.node >= 0 {
+            let do_env_g = s.component_owner < 0;
+            if do_env_g || located_candidates {
+                cc_analyze_tree(p, -1, s.node, false, do_env_g, located_candidates, needs_env, edge_caller, edge_callee, any_capture);
+            }
+        }
+    }
+    if collect_caps && any_capture {
+        var changed = true;
+        while changed {
+            changed = false;
+            for ei in 0..edge_caller.len {
+                let callee = edge_callee[ei] as i64;
+                if node_captures(p, callee) >= 0 {
+                    if cc_capture_call(p, edge_caller[ei] as i64, callee) { changed = true; }
+                }
+            }
+        }
+    }
+    for id in emittable {
+        let n: const Node& = p.nodes[id];
+        if n.kind == N_FUNCTION_VALUE || node_captures(p, id) >= 0 || (n.flags & (F_EXPORT | F_THREAD)) != 0 {
+            needs_env[id] = true;
+        }
+    }
+    if !located_candidates { return false; }
+    var located = false;
+    for fn_id in checked_fns {
+        let id = fn_id as i64;
+        let n: const Node& = p.nodes[id];
+        if (n.flags & F_VALUE_USED) != 0 { continue; }
+        if (n.flags & (F_EXPORT | F_THREAD)) != 0 || id == p.entry { continue; }
+        if (n.flags & F_EXTERN) != 0 { if !location_extern(p, id) { continue; } }
+        else if !library_node(p, id) { continue; }
+        p.nodes[id].flags |= F_LOCATED; located = true;
+    }
+    return located;
 }
 inline fn cc_set(f: CcBody&, id: i64) { cc_id(f.out, "g_v", id); cc_text(f.out, "="); }
 fn cc_physical_load_name(p: Program&, type_id: i64) -> const u8[:] {
@@ -5685,16 +5828,22 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     if p.diagnostics.len > 0 { return; }
     if p.pointer_bytes != 8 { diagnose_at(p, 0, 0, 0, "c: native layouts require pointer_bytes = 8"); return; }
     cc_warm_concrete_all(p);
-    var emittable: i32[>..] = []; var exports: i32[>..] = [];
+    var emittable: i32[>..] = []; var exports: i32[>..] = []; var checked_fns: i32[>..] = [];
     var used: bool[>..] = []; used.resize(p.types.len, false); var type_work: i32[>..] = [];
     // Lowering introduces scalar counters, predicates, and conversion temps.
     for type_id in 0..TYPE_STRING + 1 { cc_use_type(p, used, type_work, type_id); }
     var natural_members = !p.library && !p.c_host;
     var nonlocal_returns = false; var defers_used = false; var captures_used = false; var threads = false;
+    var located_candidates = false;
     for id in 0..p.nodes.len {
         let n: const Node& = p.nodes[id]; let kind = n.kind;
         if kind == N_FUNCTION || kind == N_FUNCTION_VALUE {
+            p.nodes[id].flags &= ~(F_LOCATED | F_VALUE_USED);
             if (n.flags & F_EXPORT) != 0 { natural_members = false; }
+            if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED {
+                checked_fns.push(id as i32);
+                if library_node(p, id) || (n.flags & F_EXTERN) != 0 && location_extern(p, id) { located_candidates = true; }
+            }
             if cc_emittable(p, id) {
                 emittable.push(id as i32);
                 if (n.flags & F_EXPORT) != 0 { exports.push(id as i32); }
@@ -5725,13 +5874,13 @@ fn generate_c(p: Program&, out: u8[>..]&) {
                cc_storage_binding(p, id) { captures_used = true; break; }
         }
     }
-    if captures_used || nonlocal_returns { cc_collect_captures(p, emittable); }
+    var needs_env: bool[>..] = [];
+    let located = cc_analyze_functions(p, emittable, checked_fns, captures_used || nonlocal_returns, located_candidates, needs_env);
     // Nonlocal return and defer flags are assigned to the checked IR. Without
     // both, no cleanup frame is needed on a call's propagation path.
     if p.unwinding || p.leaving_marked || defers_used && nonlocal_returns { p.unwinding = mark_unwinding_functions(p); }
     if !p.unwinding && nonlocal_returns { mark_unwinding_functions(p, true); }
     p.leaving_marked = true;
-    let located = mark_located_functions(p);
     if natural_members {
         for t in p.types {
             if t.kind == TY_REF && t.length_storage >= 0 { natural_members = false; break; }
@@ -5747,8 +5896,7 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     cc_used_types(p, used, type_work, emittable, indices);
     var packed_structs: bool[>..] = []; var field_indices: i32[>..] = [];
     cc_compute_packed_structs(p, used, packed_structs, field_indices);
-    var needs_env: bool[>..] = [];
-    cc_compute_needs_env(p, used, emittable, needs_env);
+    cc_mark_env_struct_defaults(p, used, needs_env);
     var global_count = 0;
     for s in 0..p.symbols.len {
         let symbol: const Symbol& = p.symbols[s];
@@ -6079,12 +6227,33 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         cc_global_image_emit(p, global_images_out, static_types);
     }
     cc_emit_demanded_helpers(p, out, used, mid_out, tail_out, global_images_out, dispatched, buckets, serial_or_retry, images);
-    if global_images_out.len > 0 { out.append(global_images_out); }
-    let mid_base = out.len;
+    var fn_bytes_total: i64 = 0;
+    if dispatched {
+        var rc_sz = 0;
+        for bucket in buckets {
+            for result in bucket.results {
+                if result.bytes == 0 { fn_bytes_total += retries[rc_sz].len; rc_sz++; }
+                else { fn_bytes_total += result.bytes; }
+            }
+        }
+    } else {
+        fn_bytes_total = serial_or_retry.len;
+    }
+    var cur_out = out.len;
+    let final_out_len = cur_out + global_images_out.len + mid_out.len + fn_bytes_total + tail_out.len;
+    gp_grow_u8(out, final_out_len);
+    if global_images_out.len > 0 {
+        copy_from(out[cur_out..cur_out + global_images_out.len], global_images_out[..]);
+        cur_out += global_images_out.len;
+    }
+    let mid_base = cur_out;
     for k in 0..links.len { links[k].offset += mid_base; }
     let shared = mid_base + mid_shared;
-    out.append(mid_out);
-    let functions = out.len;
+    if mid_out.len > 0 {
+        copy_from(out[cur_out..cur_out + mid_out.len], mid_out[..]);
+        cur_out += mid_out.len;
+    }
+    let functions = cur_out;
     if dispatched {
         var retry_cursor = 0;
         for bucket in buckets {
@@ -6092,30 +6261,45 @@ fn generate_c(p: Program&, out: u8[>..]&) {
             for result in bucket.results {
                 if result.bytes == 0 {
                     if run_end > run_start {
-                        out.append(bucket.bytes[run_start..run_end]);
+                        let span = run_end - run_start;
+                        copy_from(out[cur_out..cur_out + span], bucket.bytes[run_start..run_end]);
+                        cur_out += span;
                         run_start = run_end;
                     }
                     let r: const CcRetrySlice& = retries[retry_cursor]; retry_cursor++;
-                    guards.push(CcGuard { start: out.len });
-                    out.append(serial_or_retry[r.start..r.start + r.len]);
+                    guards.push(CcGuard { start: cur_out });
+                    if r.len > 0 {
+                        copy_from(out[cur_out..cur_out + r.len], serial_or_retry[r.start..r.start + r.len]);
+                        cur_out += r.len;
+                    }
                 } else {
-                    guards.push(CcGuard { start: out.len + (run_end - run_start), name_count: result.names });
+                    guards.push(CcGuard { start: cur_out + (run_end - run_start), name_count: result.names });
                     run_end += result.bytes;
                 }
             }
-            if run_end > run_start { out.append(bucket.bytes[run_start..run_end]); }
+            if run_end > run_start {
+                let span = run_end - run_start;
+                copy_from(out[cur_out..cur_out + span], bucket.bytes[run_start..run_end]);
+                cur_out += span;
+            }
         }
     } else {
         for k in 0..guards.len { guards[k].start += functions; }
-        out.append(serial_or_retry);
+        if serial_or_retry.len > 0 {
+            copy_from(out[cur_out..cur_out + serial_or_retry.len], serial_or_retry[..]);
+            cur_out += serial_or_retry.len;
+        }
     }
-    let tail_base = out.len;
+    let tail_base = cur_out;
     let init_chunk_total = init_chunk_offsets.len;
     for off, ci in init_chunk_offsets {
         guards.push(CcGuard { start: tail_base + off, init_chunk: ci, init_chunks: init_chunk_total });
     }
     guards.push(CcGuard { start: tail_base + init_main_offset });
-    out.append(tail_out);
+    if tail_out.len > 0 {
+        copy_from(out[cur_out..cur_out + tail_out.len], tail_out[..]);
+        cur_out += tail_out.len;
+    }
     cc_number_units(out, guards, links, shared, functions, indices, names);
     cc_text(out, "#endif\n");
 }
