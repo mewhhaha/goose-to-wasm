@@ -35,7 +35,7 @@
     "diagnostic": ""
   },
   "assignment_cancel": {
-    "stdout": "7\n3 [1, -1, -65]\n4 [1, 9, -65, 0]\n",
+    "stdout": "7\n0 []\n1 [9]\n",
     "exit_code": 0,
     "diagnostic": ""
   },

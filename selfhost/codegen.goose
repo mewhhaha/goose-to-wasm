@@ -79,8 +79,9 @@ struct CgModule {
     owner_view: i64 = -1, update_length: i64 = -1,
     format_f32: i64 = -1, format_f64: i64 = -1, raw_append: i64 = -1, raw_append_type: i64 = -1,
 }
-// defers: the height of the defer stack the exit runs back down to (§6.6).
-struct CgExit { label: i64, again: i64 = -1, node: i64 = -1, result: i64 = -1, type_id: i64 = 0, scratch: i64 = -1, regions: i64 = -1, publication: i64 = -1, defers: i64 = 0 }
+// defers/abandons: stack heights the exit runs back down to (§§4.4, 6.6).
+struct CgExit { label: i64, again: i64 = -1, node: i64 = -1, result: i64 = -1, type_id: i64 = 0, scratch: i64 = -1, regions: i64 = -1, publication: i64 = -1, defers: i64 = 0, abandons: i64 = 0 }
+struct CgAbandon { header: i64, base: i64, node: i64, type_id: i64 = -1 }
 let CG_TEMPORARY: i64 = 0;
 let CG_BLOCK_OWNER: i64 = 1;
 let CG_EXISTING: i64 = 2;
@@ -127,8 +128,10 @@ struct CgBody {
     // The `defer` statements of the blocks being emitted, in registration
     // order (§6.6): an exit emits the bodies above its height, latest first.
     defers: i64[>..]&, running_defers: i64 = 0,
+    // Whole assignments in flight whose resizable tails are abandoned on exit (§4.4).
+    abandons: CgAbandon[>..]&,
     // Where a call's effect check sends a nonlocal return in flight while
-    // defer bodies are registered: the landing that runs them (cg_block_into).
+    // defer bodies or whole assignments are active (cg_block_into, cg_assign).
     effect_landing: i64 = -1,
 }
 struct CgEmitScratch {
@@ -137,7 +140,7 @@ struct CgEmitScratch {
     labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&,
     work: i64[>..]&, raw_slots: i64[>..]&, sequences: CgSequence[>..]&,
     constructions: CgConstruction[>..]&, construction_destinations: CgDestination[>..]&,
-    receiving: CgReceiving[>..]&, defers: i64[>..]&, hoists: CgHoist[>..]&,
+    receiving: CgReceiving[>..]&, defers: i64[>..]&, abandons: CgAbandon[>..]&, hoists: CgHoist[>..]&,
     reuse: WbReuseScratch,
 }
 struct CgReserved { cursor: i64, limit: i64, top: i64 }
@@ -1506,6 +1509,97 @@ recursive fn cg_unwinding_tree(p: Program&, node: i64) -> bool {
     }
     return false;
 }
+recursive fn cg_has_growable(p: Program&, id: i64) -> bool {
+    if id < 0 { return false; }
+    if cg_owner(p, id) {
+        let ak = p.types[id].array_kind;
+        return ak == A_GROW || ak == A_GROWSHRINK;
+    }
+    let kind = cg_type_kind(p, id);
+    if kind == TY_STRUCT && p.types[id].declaration >= 0 {
+        var field = p.nodes[p.types[id].declaration].first;
+        while field >= 0 {
+            if (p.nodes[field].flags & F_PAD) == 0 && cg_has_growable(p, p.nodes[field].type_id) { return true; }
+            field = p.nodes[field].next;
+        }
+    } else if kind == TY_ARRAY && p.types[id].array_kind == A_FIXED && p.types[id].count > 0 {
+        return cg_has_growable(p, p.types[id].element);
+    }
+    return false;
+}
+recursive fn cg_abandon_legacy(p: Program&, m: CgModule&, f: CgBody&, addr: i64, id: i64, node: i64) {
+    if id < 0 || !cg_has_growable(p, id) { return; }
+    if cg_owner(p, id) {
+        wa_const(f.code, 0); let zero = cg_save(f, wa());
+        cg_owner_set_length(p, m, f, addr, zero, node);
+        return;
+    }
+    let kind = cg_type_kind(p, id);
+    if kind == TY_STRUCT && p.types[id].declaration >= 0 {
+        var field = p.nodes[p.types[id].declaration].first;
+        while field >= 0 {
+            let fn_node: const Node& = p.nodes[field];
+            if (fn_node.flags & F_PAD) == 0 && cg_has_growable(p, fn_node.type_id) {
+                cg_get(f, addr); wa_add(f.code, fn_node.integer); let sub = cg_save(f, wa());
+                cg_abandon_legacy(p, m, f, sub, fn_node.type_id, node);
+            }
+            field = fn_node.next;
+        }
+    } else if kind == TY_ARRAY && p.types[id].array_kind == A_FIXED && p.types[id].count > 0 {
+        let count = p.types[id].count; let stride = cg_size(p, p.types[id].element);
+        wa_const(f.code, 0); let idx = cg_save(f, wa());
+        let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
+        cg_get(f, idx); wa_const(f.code, count); wa_op(f.code, 0x4d); cg_branch(p, f, done, true);
+        cg_get(f, addr); cg_get(f, idx); wa_const(f.code, stride); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); let sub = cg_save(f, wa());
+        cg_abandon_legacy(p, m, f, sub, p.types[id].element, node);
+        cg_get(f, idx); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, idx);
+        cg_branch(p, f, again, false); cg_end(f); cg_end(f);
+    }
+}
+fn cg_run_abandons(p: Program&, m: CgModule&, f: CgBody&, mark: i64, effect_local: i64 = -1, skip_local_results: bool = false, keep_result_header: i64 = -1) {
+    if f.abandons.len <= mark { return; }
+    var kept_limits: i64[>..] = [];
+    if m.regions_enabled {
+        if keep_result_header >= 0 {
+            kept_limits.push(cg_region_cursor_slot(f, keep_result_header));
+        }
+        if skip_local_results && f.function >= 0 {
+            var res_types: i64[>..] = []; cg_body_function_results(p, f, f.function, res_types);
+            for res_id, i in res_types {
+                if i < f.destinations.len && f.destinations[i] >= 0 && cg_region_value(p, res_id) {
+                    let d_header = cg_region_header(p, f, res_id, f.destinations[i]);
+                    kept_limits.push(cg_region_cursor_slot(f, d_header));
+                }
+            }
+        }
+    }
+    var index = f.abandons.len;
+    while index > mark {
+        index -= 1;
+        let item = f.abandons[index];
+        if item.base < 0 {
+            cg_abandon_legacy(p, m, f, item.header, item.type_id, item.node);
+            continue;
+        }
+        var guarded = false;
+        let lim = cg_region_cursor_slot(f, item.header);
+        if effect_local >= 0 {
+            cg_get(f, lim); wa_load(f.code, ww(1)); cg_get(f, effect_local); wa_op(f.code, 0x47);
+            guarded = true;
+        }
+        for kl in kept_limits {
+            cg_get(f, lim); cg_get(f, kl); wa_op(f.code, 0x47);
+            if guarded { wb_byte(f.code, 0x71); }
+            guarded = true;
+        }
+        if guarded { cg_begin(f, 0x04, 0x40); }
+        cg_get(f, item.header); cg_get(f, item.base); wc_store(f.code, 0); cg_publish_header(m, f, item.header, 0);
+        wa_const(f.code, 0); let zero = cg_save(f, wa());
+        cg_owner_set_length(p, m, f, item.header, zero, item.node);
+        cg_region_publish(f, item.header, item.base);
+        if guarded { cg_end(f); }
+    }
+}
 // One run of each `defer` body registered above mark, latest first (§6.6),
 // at an exit of its block. The body cannot leave, so the exit goes on after.
 recursive fn cg_run_defers(p: Program&, m: CgModule&, f: CgBody&, mark: i64) {
@@ -2629,7 +2723,9 @@ recursive fn cg_emit_return(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if target == f.function {
         var first_slot = -1; if f.results.len > 0 { first_slot = f.results[0]; }
         cg_set_values(p, m, f, n.first, cg_result_type(p, f.function), first_slot, node);
-        // The value is built at its destination, then the defers run.
+        // The value is built at its destination, then abandoned whole
+        // assignments are emptied and defers run (§§4.4, 6.6).
+        cg_run_abandons(p, m, f, 0, -1, true);
         cg_run_defers(p, m, f, 0);
         cg_branch(p, f, f.done, false); return;
     }
@@ -2666,11 +2762,18 @@ recursive fn cg_emit_return(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
         offset += cg_size(p, id);
     }
     for ordinal in 0..count {
-        if f.work[attempt_mark + ordinal * 2 + 1] >= 0 { cg_get(f, frame); cg_get(f, f.work[attempt_mark + ordinal * 2 + 1]); wa_store(f.code, cg_owned_effect_metadata(p, target_type) + ordinal * ww(3) + ww(1)); }
+        if f.work[attempt_mark + ordinal * 2 + 1] >= 0 {
+            let id = cg_result_at(p, target_type, ordinal);
+            let metadata = cg_owned_effect_metadata(p, target_type) + ordinal * ww(3);
+            cg_get(f, frame); cg_get(f, f.work[attempt_mark + ordinal * 2 + 1]); wa_store(f.code, metadata + ww(1));
+            cg_get(f, frame); wa_load(f.code, metadata); let original = cg_save(f, wa());
+            let original_tail = cg_region_header(p, f, id, original);
+            cg_get(f, original_tail); wc_load(f.code, 2); cg_get(f, frame); wa_store(f.code, ww(1));
+        }
     }
-    // The values are in the target's channels; this frame's defers run before
-    // the return is set in flight.
-    f.work.resize(attempt_mark); cg_run_defers(p, m, f, 0); cg_get(f, frame); wb_op(f.code, 0x24, 2); cg_branch(p, f, f.done, false);
+    // The values are in the target's channels; abandoned whole assignments are
+    // emptied and this frame's defers run before the return is set in flight.
+    f.work.resize(attempt_mark); cg_run_abandons(p, m, f, 0, frame, false); cg_run_defers(p, m, f, 0); cg_get(f, frame); wb_op(f.code, 0x24, 2); cg_branch(p, f, f.done, false);
 }
 fn cg_assignment_operator(op: i64) -> i64 {
     if op == T_PLUSEQ || op == T_INC { return T_PLUS; } if op == T_MINUSEQ || op == T_DEC { return T_MINUS; }
@@ -2748,10 +2851,29 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if m.regions_enabled && (n.integer == T_ASSIGN || n.integer == T_DOTASSIGN) && cg_region_value(p, id) {
         if cg_owner(p, id) && p.types[id].array_kind == A_LIMITED { cg_region_limited_assignment(p, m, f, node, id, address); return; }
         let header = cg_region_header(p, f, id, address);
-        if cg_frame_owner(p, id) || p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK {
-            cg_owner_read_base(p, m, f, header, node); let base = cg_save(f, wa()); cg_region_publish(f, header, base);
+        let abandonable = n.integer == T_ASSIGN && (cg_frame_owner(p, id) || cg_owner(p, id) && (p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK));
+        var base = -1;
+        if abandonable {
+            cg_owner_read_base(p, m, f, header, node); base = cg_save(f, wa()); cg_region_publish(f, header, base);
         }
         let entry = cg_region_cursor(f, header); let receiving = cg_destination(f, id, address, CG_EXISTING, false, false, false, entry, -1);
+        if abandonable {
+            let outer_landing = f.effect_landing; var after = -1;
+            if p.unwinding && f.running_defers == 0 && cg_unwinding_tree(p, n.right) {
+                after = cg_begin(f, 0x02, 0x40); f.effect_landing = cg_begin(f, 0x02, 0x40);
+            }
+            f.abandons.push(CgAbandon { header: header, base: base, node: node });
+            cg_construct_region(p, m, f, n.right, receiving);
+            if after >= 0 {
+                f.effect_landing = outer_landing; cg_branch(p, f, after, false); cg_end(f);
+                wb_op(f.code, 0x23, 2); let effect = cg_save(f, wa()); wa_const(f.code, 0); wb_op(f.code, 0x24, 2);
+                cg_run_abandons(p, m, f, 0, effect, false);
+                cg_run_defers(p, m, f, 0);
+                cg_get(f, effect); wb_op(f.code, 0x24, 2); cg_branch(p, f, f.done, false); cg_end(f);
+            }
+            f.abandons.pop();
+            return;
+        }
         cg_construct_region(p, m, f, n.right, receiving); return;
     }
     if (n.integer == T_ASSIGN || n.integer == T_DOTASSIGN) && cg_owner(p, id) && p.types[id].array_kind == A_LIMITED {
@@ -2792,9 +2914,43 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 let w = cg_wasm_type(p, id);
                 if w == 0x7d { wb_f32(f.code, 1.0); } else if w == 0x7c { wb_f64(f.code, 1.0); }
                 else if w == 0x7e { wb_i64(f.code, 1); } else { wb_i32(f.code, 1); }
-            } else { cg_to(p, m, f, n.right, id); }
+            } else if !value && !m.regions_enabled && n.integer == T_ASSIGN && cg_has_growable(p, id) {
+        var target_addr = address;
+        if member_offset > 0 { cg_get(f, address); wa_add(f.code, member_offset); target_addr = cg_save(f, wa()); }
+        let outer_landing = f.effect_landing; var after = -1;
+        if p.unwinding && f.running_defers == 0 && cg_unwinding_tree(p, n.right) {
+            after = cg_begin(f, 0x02, 0x40); f.effect_landing = cg_begin(f, 0x02, 0x40);
+        }
+        f.abandons.push(CgAbandon { header: target_addr, base: -1, node: node, type_id: id });
+        cg_to(p, m, f, n.right, id);
+        if after >= 0 {
+            f.effect_landing = outer_landing; cg_branch(p, f, after, false); cg_end(f);
+            wb_op(f.code, 0x23, 2); let effect = cg_save(f, wa()); wa_const(f.code, 0); wb_op(f.code, 0x24, 2);
+            cg_run_abandons(p, m, f, 0, effect, false);
+            cg_run_defers(p, m, f, 0);
+            cg_get(f, effect); wb_op(f.code, 0x24, 2); cg_branch(p, f, f.done, false); cg_end(f);
+        }
+        f.abandons.pop();
+    } else { cg_to(p, m, f, n.right, id); }
             cg_numeric(p, m, f, assign_op, id, node);
         }
+    } else if !value && !m.regions_enabled && n.integer == T_ASSIGN && cg_has_growable(p, id) {
+        var target_addr = address;
+        if member_offset > 0 { cg_get(f, address); wa_add(f.code, member_offset); target_addr = cg_save(f, wa()); }
+        let outer_landing = f.effect_landing; var after = -1;
+        if p.unwinding && f.running_defers == 0 && cg_unwinding_tree(p, n.right) {
+            after = cg_begin(f, 0x02, 0x40); f.effect_landing = cg_begin(f, 0x02, 0x40);
+        }
+        f.abandons.push(CgAbandon { header: target_addr, base: -1, node: node, type_id: id });
+        cg_to(p, m, f, n.right, id);
+        if after >= 0 {
+            f.effect_landing = outer_landing; cg_branch(p, f, after, false); cg_end(f);
+            wb_op(f.code, 0x23, 2); let effect = cg_save(f, wa()); wa_const(f.code, 0); wb_op(f.code, 0x24, 2);
+            cg_run_abandons(p, m, f, 0, effect, false);
+            cg_run_defers(p, m, f, 0);
+            cg_get(f, effect); wb_op(f.code, 0x24, 2); cg_branch(p, f, f.done, false); cg_end(f);
+        }
+        f.abandons.pop();
     } else { cg_to(p, m, f, n.right, id); }
     if p.types[id].storage == 1 { cg_body_fail(p, f, node, "wasm: encoded element replacement requires a size-preserving image edit"); return; }
     if value { cg_sroa_field_store(p, f, id, value_local); }
@@ -3212,7 +3368,7 @@ fn cg_clean_branch_target(p: Program&, m: CgModule&, f: CgBody&, node: i64) -> i
         at--; let exit = f.exits[at];
         if n.symbol >= 0 && exit.node != n.symbol { continue; }
         if continuing && exit.again < 0 { continue; }
-        if exit.defers != f.defers.len || exit.scratch >= 0 || exit.regions >= 0 || exit.publication >= 0 { return -1; }
+        if exit.defers != f.defers.len || exit.abandons != f.abandons.len || exit.scratch >= 0 || exit.regions >= 0 || exit.publication >= 0 { return -1; }
         if continuing { return exit.again; }
         return exit.label;
     }
@@ -3225,12 +3381,18 @@ recursive fn cg_break(p: Program&, m: CgModule&, f: CgBody&, node: i64, continui
         if n.symbol >= 0 && exit.node != n.symbol { continue; }
         if continuing {
             if exit.again < 0 { continue; }
+            cg_run_abandons(p, m, f, exit.abandons, -1, false);
             cg_run_defers(p, m, f, exit.defers);
             if exit.scratch >= 0 { cg_get(f, exit.scratch); wb_op(f.code, 0x24, 0); }
             cg_restore_regions(f, exit.regions); cg_restore_publications(f, exit.publication);
             cg_branch(p, f, exit.again, false); return;
         }
         if n.left >= 0 { cg_set_values(p, m, f, n.left, exit.type_id, exit.result, node); }
+        var keep_header = -1;
+        if n.left >= 0 && exit.result >= 0 && m.regions_enabled && cg_region_value(p, exit.type_id) {
+            keep_header = cg_region_header(p, f, exit.type_id, exit.result);
+        }
+        cg_run_abandons(p, m, f, exit.abandons, -1, false, keep_header);
         cg_run_defers(p, m, f, exit.defers);
         if exit.scratch >= 0 { cg_get(f, exit.scratch); wb_op(f.code, 0x24, 0); }
         cg_restore_regions(f, exit.regions); cg_restore_publications(f, exit.publication);
@@ -3285,6 +3447,7 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
         if after >= 0 {
             f.effect_landing = outer_landing; cg_branch(p, f, after, false); cg_end(f);
             wb_op(f.code, 0x23, 2); let effect = cg_save(f, wa()); wa_const(f.code, 0); wb_op(f.code, 0x24, 2);
+            cg_run_abandons(p, m, f, 0, effect, false);
             cg_run_defers(p, m, f, 0);
             cg_get(f, effect); wb_op(f.code, 0x24, 2); cg_branch(p, f, f.done, false); cg_end(f);
         }
@@ -3843,7 +4006,7 @@ recursive fn cg_loop(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if m.regions_enabled && cg_may_region(p, m, node) { regions = cg_mark_regions(f); publication = cg_mark_publications(m, f); }
     let hoist_mark = cg_hoist_enter_loop(p, m, f, node);
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
-    f.exits.push(CgExit { label: done, again: again, node: node, result: result, type_id: type_id, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len });
+    f.exits.push(CgExit { label: done, again: again, node: node, result: result, type_id: type_id, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len, abandons: f.abandons.len });
     if n.kind == N_WHILE {
         cg_branch_cond(p, m, f, n.left, done, false);
         if cg_diverges(p, n.left) { f.exits.pop(); cg_end(f); cg_end(f); f.hoists.resize(hoist_mark); return; }
@@ -4103,7 +4266,7 @@ recursive fn cg_for(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_get(f, ordinal); cg_convert(p, m, f, TYPE_U64, ord_type, node); cg_write_value(p, m, f, ord_type, destination, node);
         }
     }
-    let step = cg_begin(f, 0x02, 0x40); f.exits.push(CgExit { label: done, again: step, node: node, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len });
+    let step = cg_begin(f, 0x02, 0x40); f.exits.push(CgExit { label: done, again: step, node: node, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len, abandons: f.abandons.len });
     cg_block_into(p, m, f, n.right, TYPE_VOID, -1); f.exits.pop(); cg_end(f);
     if iterable.kind == N_RANGE && (iterable.flags & F_INCLUSIVE) != 0 {
         cg_get(f, counter); cg_get(f, limit); wb_byte(f.code, cg_numeric_opcode(T_EQ, cg_wasm_type(p, counter_type), false)); cg_branch(p, f, done, true);
@@ -5775,7 +5938,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
             if cg_may_print(p, m, node) { cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
             var regions = -1; var publication = -1;
             if m.regions_enabled && cg_may_region(p, m, node) { regions = cg_mark_regions(f); publication = cg_mark_publications(m, f); }
-            let done = cg_begin(f, 0x02, 0x40); f.exits.push(CgExit { label: done, node: node, result: result, type_id: type_id, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len });
+            let done = cg_begin(f, 0x02, 0x40); f.exits.push(CgExit { label: done, node: node, result: result, type_id: type_id, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len, abandons: f.abandons.len });
             cg_block_into(p, m, f, node, type_id, result); f.exits.pop(); cg_end(f);
         } else { cg_block_into(p, m, f, node, type_id, result); }
         f.receiving.resize(result_mark); cg_control_get(p, f, type_id, result);
@@ -6118,6 +6281,8 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3)); wa_load(f.code, 0); cg_set(f, f.results[i]);
             } else if f.effect_metadata >= 0 && cg_region_value(p, id) {
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3)); wa_load(f.code, 0); let original = cg_save(f, wa());
+                let original_tail = cg_region_header(p, f, id, original);
+                cg_get(f, original_tail); wc_load(f.code, 2); wa_const(f.code, 0); wa_store(f.code, ww(1));
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3) + ww(1)); wa_load(f.code, 0); let start = cg_save(f, wa());
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3) + ww(2)); wa_load(f.code, 0); let entry = cg_save(f, wa());
                 cg_frame_address(f, f.effect + offset); let stage = cg_save(f, wa());
@@ -6213,8 +6378,8 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     scratch.events.clear(); scratch.code.clear(); scratch.locals.clear(); scratch.addresses.clear();
     scratch.labels.clear(); scratch.exits.clear(); scratch.results.clear(); scratch.destinations.clear();
     scratch.work.clear(); scratch.raw_slots.clear(); scratch.sequences.clear();
-    scratch.constructions.clear(); scratch.construction_destinations.clear(); scratch.receiving.clear(); scratch.defers.clear(); scratch.hoists.clear();
-    var f = CgBody { events: scratch.events, code: scratch.code, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, record_events: !m.scalar, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers };
+    scratch.constructions.clear(); scratch.construction_destinations.clear(); scratch.receiving.clear(); scratch.defers.clear(); scratch.abandons.clear(); scratch.hoists.clear();
+    var f = CgBody { events: scratch.events, code: scratch.code, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, record_events: !m.scalar, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons };
     cg_prepare_function(p, m, f, function);
     if m.scalar && function >= 0 { f.frame_free = !cg_scalar_prints(p, p.nodes[function].right); }
     f.done = cg_begin(f, 0x02, 0x40);
@@ -6305,8 +6470,8 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
 fn cg_emit_array_helper(p: Program&, m: CgModule&, out: u8[>..]&, helper: i64) {
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 4, diagnostic_line: 3, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 4, diagnostic_line: 3, defers: defers, abandons: abandons };
     if helper == m.update_length {
         f.params = 3; f.diagnostic_line = 2;
         cg_update_image_length(p, m, f, 0, 1, -1);
@@ -6324,8 +6489,8 @@ fn cg_emit_array_helper(p: Program&, m: CgModule&, out: u8[>..]&, helper: i64) {
 fn cg_emit_host_reserve(p: Program&, m: CgModule&, out: u8[>..]&) {
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 2, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 2, defers: defers, abandons: abandons };
     let id = m.host_reserve_type;
     cg_array_length(p, m, f, id, 0); let old = cg_save(f, wa());
     cg_get(f, old); wa_extend(f.code); cg_get(f, 1); wa_extend(f.code); wb_byte(f.code, 0x7c); let wide = cg_save(f, 0x7e);
@@ -6420,8 +6585,8 @@ fn cg_sp_emit_newroot(p: Program&, m: CgModule&, f: CgBody&, state_loc: i64, a_l
 fn cg_emit_pool_state_fn(p: Program&, m: CgModule&, out: u8[>..]&) {
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 1, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 1, defers: defers, abandons: abandons };
     var eshift = 3; if cg_wide { eshift = 4; }
     wb_op(code, 0x23, m.pool_global); let map = cg_save(f, wa());
     cg_get(f, map); wa_op(code, 0x45); cg_begin(f, 0x04, 0x40);
@@ -6487,8 +6652,8 @@ fn cg_emit_pool_state_fn(p: Program&, m: CgModule&, out: u8[>..]&) {
 fn cg_emit_spans_newnode(p: Program&, m: CgModule&, out: u8[>..]&) {
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 1, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 1, defers: defers, abandons: abandons };
     cg_get(f, 0); wa_load(code, ww(2)); let base = cg_save(f, wa());
     cg_get(f, 0); wa_load(code, ww(3)); let n = cg_save(f, wa());
     cg_get(f, 0); wa_load(code, ww(4)); let cap = cg_save(f, wa());
@@ -6518,8 +6683,8 @@ fn cg_emit_spans_fix(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: path (wa), 2: h (i64), 3: l (i64), 4: was (i64), 5: now (i64)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 6, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 6, defers: defers, abandons: abandons };
     cg_get(f, 0); wa_load(code, ww(2)); let base = cg_save(f, wa());
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
     cg_get(f, 3); wb_i64(code, 0); wb_byte(code, 0x57); cg_branch(p, f, done, true);
@@ -6557,8 +6722,8 @@ fn cg_emit_spans_delete(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: path (wa), 2: h (i64), 3: k (i64)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 4, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 4, defers: defers, abandons: abandons };
     cg_get(f, 0); wa_load(code, ww(2)); let base = cg_save(f, wa());
     cg_sp_load64(f, 1, 2, 0); let lf_id = cg_save(f, 0x7e);
     cg_sp_node_ptr(f, base, lf_id); let lf = cg_save(f, wa());
@@ -6597,8 +6762,8 @@ fn cg_emit_spans_insert(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: path (wa), 2: h (i64), 3: k (i64), 4: idx (i64), 5: cnt (i64)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 6, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 6, defers: defers, abandons: abandons };
     cg_get(f, 0); wa_load(code, ww(2)); let base = cg_save(f, wa());
     cg_sp_load64(f, 1, 2, 0); let lf_id = cg_save(f, 0x7e);
     cg_sp_node_ptr(f, base, lf_id); let lf = cg_save(f, wa());
@@ -6691,8 +6856,8 @@ fn cg_emit_spans_near(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: idx (i64), 2: end (i64)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers, abandons: abandons };
     let sc = m.span_scratch;
     wa_const(code, sc); let pnode = cg_save(f, wa());
     wa_const(code, sc + 384); let qnode = cg_save(f, wa());
@@ -6771,8 +6936,8 @@ fn cg_emit_spans_release(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: idx (i64), 2: cnt (i64)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers, abandons: abandons };
     let sc = m.span_scratch;
     wa_const(code, sc); let pnode = cg_save(f, wa());
     wa_const(code, sc + 384); let qnode = cg_save(f, wa());
@@ -6824,8 +6989,8 @@ fn cg_emit_spans_alloc(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: len (i64), 2: cnt (i64) -> i64
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers, abandons: abandons };
     cg_get(f, 2); wb_byte(code, 0x50);
     cg_get(f, 0); wa_load(code, ww(3)); wa_op(code, 0x45); wb_byte(code, 0x72);
     cg_begin(f, 0x04, 0x40); cg_get(f, 1); wb_byte(code, 0x0f); cg_end(f);
@@ -6967,8 +7132,8 @@ fn cg_emit_spans_free(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: idx (i64), 2: cnt (i64)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, defers: defers, abandons: abandons };
     cg_get(f, 2); wb_i64(code, 0); wb_byte(code, 0x57); cg_begin(f, 0x04, 0x40); wb_byte(code, 0x0f); cg_end(f);
     cg_get(f, 0); wa_load(code, ww(3)); wa_op(code, 0x45); cg_begin(f, 0x04, 0x40);
     cg_get(f, 0); wb_op(code, 0x10, m.spans_newnode); wb_byte(code, 0x1a);
@@ -6983,8 +7148,8 @@ fn cg_emit_spans_regrow(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: state (wa), 1: len (i64), 2: idx (i64), 3: ol (i64), 4: cnt (i64) -> i64
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, defers: defers, abandons: abandons };
     cg_get(f, 0); wa_load(code, ww(3)); wa_op(code, 0x45); cg_begin(f, 0x04, 0x40);
     cg_get(f, 0); cg_get(f, 2); cg_get(f, 3); wb_op(code, 0x10, m.spans_free);
     cg_get(f, 0); cg_get(f, 1); cg_get(f, 4); wb_op(code, 0x10, m.spans_alloc); wb_byte(code, 0x0f);
@@ -7129,8 +7294,8 @@ fn cg_emit_spc_push(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: at (i32) -> i64
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 2, diagnostic_line: 1, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 2, diagnostic_line: 1, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     cg_array_length(p, m, f, id, 0); let old = cg_save(f, wa());
     cg_get(f, old); wa_extend(code); wb_i64(code, 1); wb_byte(code, 0x7c); let wide = cg_save(f, 0x7e);
@@ -7155,8 +7320,8 @@ fn cg_emit_spc_newnode(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: at (i32) -> i64
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, diagnostic_line: 2, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, diagnostic_line: 2, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     cg_get(f, 1); wb_mem(code, 0x29, 3, 16); let chain = cg_save(f, 0x7e);
     cg_get(f, chain); wb_i64(code, 0); wb_byte(code, 0x52); cg_begin(f, 0x04, 0x40);
@@ -7172,8 +7337,8 @@ fn cg_emit_spc_fix(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: path (wa), 2: h (i64), 3: l (i64), 4: was (i64), 5: now (i64), 6: at (i32)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 7, diagnostic_line: 6, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 7, diagnostic_line: 6, defers: defers, abandons: abandons };
     cg_array_pointer(p, m, f, m.spc_nodes_type, 0); let base = cg_save(f, wa());
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
     cg_get(f, 3); wb_i64(code, 0); wb_byte(code, 0x57); cg_branch(p, f, done, true);
@@ -7211,8 +7376,8 @@ fn cg_emit_spc_delete(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: path (wa), 3: h (i64), 4: k (i64), 5: at (i32)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 6, diagnostic_line: 5, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 6, diagnostic_line: 5, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     cg_array_pointer(p, m, f, id, 0); let base = cg_save(f, wa());
     cg_sp_load64(f, 2, 3, 0); let lf_id = cg_save(f, 0x7e);
@@ -7263,8 +7428,8 @@ fn cg_emit_spc_insert(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: path (wa), 3: h (i64), 4: k (i64), 5: idx (i64), 6: cnt (i64), 7: at (i32)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 8, diagnostic_line: 7, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 8, diagnostic_line: 7, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     cg_array_pointer(p, m, f, id, 0); let base = cg_save(f, wa());
     cg_sp_load64(f, 2, 3, 0); let lf_id = cg_save(f, 0x7e);
@@ -7352,8 +7517,8 @@ fn cg_emit_spc_near(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: idx (i64), 3: end (i64), 4: at (i32)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     let sc = m.span_scratch;
     wa_const(code, sc); let pnode = cg_save(f, wa());
@@ -7440,8 +7605,8 @@ fn cg_emit_spc_release(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: idx (i64), 3: cnt (i64), 4: at (i32)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers, abandons: abandons };
     let sc = m.span_scratch;
     wa_const(code, sc); let pnode = cg_save(f, wa());
     wa_const(code, sc + 384); let qnode = cg_save(f, wa());
@@ -7493,8 +7658,8 @@ fn cg_emit_spc_place(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: len (i64), 3: cnt (i64), 4: at (i32) -> i64
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     if m.resolver >= 0 {
         cg_get(f, 0); cg_resolve_pointer(m, f); cg_set(f, 0);
@@ -7648,8 +7813,8 @@ fn cg_emit_spc_free(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: idx (i64), 3: cnt (i64), 4: at (i32)
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     cg_get(f, 3); wb_i64(code, 0); wb_byte(code, 0x57); cg_begin(f, 0x04, 0x40); wb_byte(code, 0x0f); cg_end(f);
     if m.resolver >= 0 {
@@ -7671,8 +7836,8 @@ fn cg_emit_spc_regrow(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: len (i64), 3: idx (i64), 4: ol (i64), 5: cnt (i64), 6: at (i32) -> i64
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 7, diagnostic_line: 6, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 7, diagnostic_line: 6, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     if m.resolver >= 0 {
         cg_get(f, 0); cg_resolve_pointer(m, f); cg_set(f, 0);
@@ -7719,8 +7884,8 @@ fn cg_emit_spc_trim(p: Program&, m: CgModule&, out: u8[>..]&) {
     // Params: 0: nodes (wa), 1: tree (wa), 2: items (ws), 3: elem (i64), 4: at (i32) -> i32
     var events: WbEvent[>..] = [];
     var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = []; var addresses: CgFrameAddress[>..] = [];
-    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers };
+    var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = []; var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = []; var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = []; var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
+    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 5, diagnostic_line: 4, defers: defers, abandons: abandons };
     let id = m.spc_nodes_type;
     if m.resolver >= 0 {
         cg_get(f, 0); cg_resolve_pointer(m, f); cg_set(f, 0);
@@ -9054,7 +9219,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
     let stack_base = cg_align(table + ww(m.region_count + 1), 16); let bytes = p.maximum_pages * 65536;
     if stack_base >= bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
     let share = ((bytes - stack_base) / (m.region_count + 1)) & -8;
-    if m.region_count > 0 && share < ww(3) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
+    if m.region_count > 0 && share < ww(4) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
     m.stack_limit = bytes - m.region_count * share;
     var profiled: i64 = 0; var known = p.region_profile.len; if known > m.region_count { known = m.region_count; }
     for index in 0..known { profiled += p.region_profile[index]; }
@@ -9074,7 +9239,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         var weight = floor; if index < known { weight += p.region_profile[index]; }
         weight >>= scale; if weight < 1 { weight = 1; }
         let size = (unit * weight) & -8;
-        if size < ww(3) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
+        if size < ww(4) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
         base += size;
     }
     for part in 0..wa_bytes() { wb_byte(encoded, bytes >> (part * 8)); }
@@ -9906,7 +10071,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
     var sc_addresses: CgFrameAddress[>..] = []; var sc_labels: i64[>..] = []; var sc_exits: CgExit[>..] = [];
     var sc_results: i64[>..] = []; var sc_destinations: i64[>..] = []; var sc_work: i64[>..] = []; var sc_raw_slots: i64[>..] = [];
     var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
-    var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_hoists: CgHoist[>..] = [];
+    var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
     var rw_first: i32[>..] = []; var rw_last: i32[>..] = [];
     var rw_written: i32[>..] = []; var rw_arm: i32[>..] = []; var rw_stamp: i32[>..] = []; var rw_loop_end: i32[>..] = [];
     var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
@@ -9917,7 +10082,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
         labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
         work: sc_work, raw_slots: sc_raw_slots, sequences: sc_sequences,
         constructions: sc_constructions, construction_destinations: sc_construction_destinations,
-        receiving: sc_receiving, defers: sc_defers, hoists: sc_hoists,
+        receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
         reuse: WbReuseScratch {
             first: rw_first, last: rw_last, written: rw_written, arm: rw_arm, stamp: rw_stamp,
             loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
@@ -11459,10 +11624,9 @@ fn cg_region_header(p: Program&, f: CgBody&, id: i64, owner: i64) -> i64 {
     }
     cg_get(f, owner); wa_add(f.code, offset); return cg_save(f, wa());
 }
-// A region ends in three address-sized words: its cursor, its start and its
-// high-water mark (kept with --wasm-region-stats). A control's limit, word 2,
-// is their address, so the cursor is found without knowing the region's
-// size: regions need not be equal (cg_layout_regions).
+// A region ends in four address-sized words: its cursor, its in-flight
+// nonlocal return guard, its start and its high-water mark (kept with
+// --wasm-region-stats, staying at end-2w and end-1w for hosts).
 fn cg_region_cursor_slot(f: CgBody&, header: i64) -> i64 {
     cg_get(f, header); wc_load(f.code, 2); return cg_save(f, wa());
 }
@@ -11472,8 +11636,8 @@ fn cg_region_cursor(f: CgBody&, header: i64) -> i64 {
 fn cg_region_publish_at(f: CgBody&, slot: i64, top: i64) {
     cg_get(f, slot); cg_get(f, top); wa_store(f.code, 0);
     if cg_region_stats {
-        cg_get(f, top); cg_get(f, slot); wa_load(f.code, ww(2)); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
-        cg_get(f, slot); cg_get(f, top); wa_store(f.code, ww(2)); cg_end(f);
+        cg_get(f, top); cg_get(f, slot); wa_load(f.code, ww(3)); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
+        cg_get(f, slot); cg_get(f, top); wa_store(f.code, ww(3)); cg_end(f);
     }
 }
 fn cg_region_publish(f: CgBody&, header: i64, top: i64) {
@@ -11485,7 +11649,7 @@ fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, byte
     cg_get(f, limit); wa_load(f.code, 0); let cursor = cg_save(f, wa());
     // One combined bounds check: cursor < base || cursor > limit || bytes > (limit - cursor).
     // When this does not trap, base <= cursor <= limit and cursor + bytes <= limit without wrapping.
-    cg_get(f, cursor); cg_get(f, limit); wa_load(f.code, ww(1)); wa_op(f.code, 0x49);
+    cg_get(f, cursor); cg_get(f, limit); wa_load(f.code, ww(2)); wa_op(f.code, 0x49);
     cg_get(f, cursor); cg_get(f, limit); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
     cg_get(f, bytes); cg_get(f, limit); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
     cg_trap_if(p, m, f, node, "data region exhausted");
@@ -11509,11 +11673,12 @@ fn cg_region_acquire(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64,
     wb_op(f.code, 0x23, 9); cg_get(f, region); wa_from_i32(f.code); wa_const(f.code, wa_bytes()); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); let entry = cg_save(f, wa());
     cg_get(f, entry); wa_load(f.code, 0); let base = cg_save(f, wa());
     cg_get(f, entry); wa_load(f.code, ww(1)); let end = cg_save(f, wa()); cg_ensure_memory(p, m, f, end, node);
-    cg_get(f, end); wa_const(f.code, ww(3)); wa_op(f.code, 0x6b); let limit = cg_save(f, wa());
+    cg_get(f, end); wa_const(f.code, ww(4)); wa_op(f.code, 0x6b); let limit = cg_save(f, wa());
     cg_get(f, header); cg_clear_bytes(p, f, wc_bytes());
     cg_get(f, header); cg_get(f, base); wc_store(f.code, 0);
     cg_get(f, header); cg_get(f, limit); wc_store(f.code, 2);
-    cg_get(f, limit); cg_get(f, base); wa_store(f.code, ww(1));
+    cg_get(f, limit); wa_const(f.code, 0); wa_store(f.code, ww(1));
+    cg_get(f, limit); cg_get(f, base); wa_store(f.code, ww(2));
     cg_region_publish(f, header, base);
     if cg_enum_image(p, id) { cg_set_enum_anchor(f, owner, base); }
     else if cg_image_owner(p, id) { cg_set_record_anchor(p, m, f, id, owner, base, node); }

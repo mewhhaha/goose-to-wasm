@@ -6,4 +6,4 @@ var g=Outer{9,Inner{8,[7]}};
 fn inner<C>()->Inner{return Inner{1,[C();16]};}
 fn outer<C>()->Outer{return Outer{2,inner(){C()}};}
 fn find(flag:bool)->i64{g=outer(){if flag{return 7;}4};0}
-fn main(){print(enabled());print(find(true)," ",g.tag," ",g.child.id," ",g.child.values.len," ",g.child.values[0]);}
+fn main(){print(enabled());print(find(true)," ",g.tag," ",g.child.id," ",g.child.values.len);g.child.values.push(11);print(g.child.values.len," ",g.child.values[0]);}

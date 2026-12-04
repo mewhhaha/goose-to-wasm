@@ -6,4 +6,4 @@ recursive fn quit(n: i64) -> i64 { if n > 0 { return quit(n - 1); } return 7 fro
 fn build(flag: bool) -> i64[>..] { if flag { print(canceled()); } return [quit(1); 16]; }
 fn make(flag: bool) -> F { return F { 7, build(flag) }; }
 fn find(flag: bool) -> i64 { g = make(flag); 0 }
-fn main() { print(find(true), " ", g.id, " ", g.values.len, " ", g.values[0]); }
+fn main() { print(find(true), " ", g.id, " ", g.values.len); g.values.push(11); print(g.values.len, " ", g.values[0]); }

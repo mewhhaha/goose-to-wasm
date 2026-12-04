@@ -7727,6 +7727,9 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
             } else {
                 var sflags = arr_flags & TF_CONST; if check_readonly(p, c, left) { sflags |= TF_CONST; }
                 result = check_type(p, TY_SLICE, arr_elem, -1, -1, sflags);
+                if arr_elem >= 0 && check_size_class(p, arr_elem, 0) == 1 && (right >= 0 || (flags & F_FROM_END) != 0) {
+                    check_cursor_bound(p, c, node, ty);
+                }
                 if (flags & (F_FROM_END | F_TO_END)) == 0 && start.valid && end.valid && start.value > end.value { diagnose(p, tok, "slice start exceeds its end"); }
                 if end.valid && end.value < 0 || end.valid && arr_kind == A_FIXED && arr_count >= 0 && end.value > arr_count {
                     diagnose(p, tok, "slice bound is outside the fixed array");
@@ -7815,6 +7818,62 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
     return result;
 }
 
+// Whether two checked paths name the same storage whenever both run under one
+// binding of the variable they start from (§3.10, upstream TypeCheck::SamePath).
+recursive fn check_same_path(p: Program&, a: i64, b: i64) -> bool {
+    var x = a; var y = b;
+    while x >= 0 && p.nodes[x].kind == N_UNARY && p.nodes[x].integer == T_MUL { x = p.nodes[x].left; }
+    while y >= 0 && p.nodes[y].kind == N_UNARY && p.nodes[y].integer == T_MUL { y = p.nodes[y].left; }
+    if x < 0 || y < 0 { return false; }
+    let nx: const Node& = p.nodes[x]; let ny: const Node& = p.nodes[y];
+    if nx.kind == N_MEMBER || ny.kind == N_MEMBER {
+        if nx.kind != N_MEMBER || ny.kind != N_MEMBER { return false; }
+        if nx.symbol < 0 || nx.symbol != ny.symbol { return false; }
+        let ft = p.nodes[nx.symbol].type_id;
+        if ft < 0 || p.types[ft].kind == TY_REF || p.types[ft].kind == TY_SLICE { return false; }
+        return check_same_path(p, nx.left, ny.left);
+    }
+    if nx.kind != N_NAME || ny.kind != N_NAME { return false; }
+    if nx.symbol < 0 || nx.symbol != ny.symbol { return false; }
+    let s: const Symbol& = p.symbols[nx.symbol];
+    if s.type_id < 0 { return false; }
+    let sk = p.types[s.type_id].kind;
+    return !((s.flags & S_MUTABLE) != 0 && (sk == TY_REF || sk == TY_SLICE));
+}
+// Lower bound on a sequential array or slice (§3.10, upstream CheckCursorBound).
+fn check_cursor_bound(p: Program&, c: Checker&, node: i64, seq_type: i64) {
+    let n: const Node& = p.nodes[node];
+    let left = n.left; let right = n.right; let flags = n.flags; let tok = n.token;
+    let what = if p.types[seq_type].kind == TY_SLICE { "a slice" } else { "an array" };
+    if right >= 0 && (flags & F_FROM_END) == 0 && p.nodes[right].kind == N_INTEGER && p.nodes[right].integer == 0 { return; }
+    if right >= 0 && (flags & F_FROM_END) == 0 && p.nodes[right].kind == N_NAME && p.nodes[right].symbol >= 0 {
+        let idx_sym = p.nodes[right].symbol;
+        var li = c.loop_count - 1;
+        while li >= 0 {
+            let entry = c.loop_stack[li]; li -= 1;
+            if entry.function_node != c.function_node { break; }
+            if p.nodes[entry.node].kind != N_FOR { continue; }
+            let fl: const Node& = p.nodes[entry.node];
+            let first_bind = fl.first;
+            let idx_bind = if first_bind >= 0 { p.nodes[first_bind].next } else { -1 };
+            if idx_bind < 0 || p.nodes[idx_bind].symbol != idx_sym { continue; }
+            var iter_ty: i64 = if fl.left >= 0 { p.nodes[fl.left].type_id } else { -1 };
+            while iter_ty >= 0 && p.types[iter_ty].kind == TY_REF { iter_ty = p.types[iter_ty].element; }
+            if iter_ty < 0 || (p.types[iter_ty].kind != TY_ARRAY && p.types[iter_ty].kind != TY_SLICE) { break; }
+            if check_same_path(p, fl.left, left) { return; }
+            var msg: u8[>..] = [];
+            msg.append(token_text(p, p.nodes[right].token));
+            msg.append(" is the index of a loop over another sequence, or over one named through a `var` slice or reference, a slice or reference field or an element, which the loop's body could re-point: ");
+            msg.append(what);
+            msg.append(" of variable-size elements is sliced from an index only by its own loop, through a path of variables and fields that stay put (§3.10)");
+            diagnose(p, tok, msg); return;
+        }
+    }
+    var msg: u8[>..] = [];
+    msg.append(what);
+    msg.append(" of variable-size elements is sliced from an index other than 0 only at the index of a `for` over it, in that loop's own body, where the loop's cursor is the element; any other lower bound walks every element before it (§3.10)");
+    diagnose(p, tok, msg);
+}
 // edge is a delta since the loop's mark: its old state is the loop entry's.
 fn check_loop_backedge(p: Program&, c: Checker&, node: i64, edge: CheckSpan, weakened: CheckList&) {
     for at in edge.first..edge.first + edge.count {

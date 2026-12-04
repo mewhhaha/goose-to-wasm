@@ -35,7 +35,7 @@ fn main() {
     let chosen: Outer = if n > 0 { make(40) } else { make(50) };
     let looped: Outer = loop { var p = make(60); break copy(p); };
     print(chosen.middle.id, " ", looped.middle.id, " ", forward(20).middle.id, " ", kept.id);
-    let exit = interrupted(n); print(exit, " ", global.tag, " ", global.middle.id, " ", global.middle.inner.code, " ", global.middle.inner.values[0].x);
+    let exit = interrupted(n); print(exit, " ", global.tag, " ", global.middle.id, " ", global.middle.inner.code, " ", global.middle.inner.values.len);
     let va, vm, vb = variable(n); print(va.tag, " ", va.leaf.id, " ", va.leaf.values, " ", vm, " ", vb.tag, " ", vb.leaf.id, " ", vb.leaf.values);
     var limit = Limited { 1, LimitedLeaf { n, [..4] } }; limit.leaf.values.push(n);
     let independent = copy(limit); limit.leaf.values = limit.leaf.values[..]; limit.leaf.values.push(99);

@@ -36,13 +36,13 @@ fn main() {
     values = blank[..]; blank[0] = 35; print(values, " ", blank);
     var a: i64[>..] = [10]; var b: i64[>..] = [20];
     replace(a, b, 1); print(a, " ", b);
-    print(reset(n), " ", shared.len, " ", shared[0]);
+    print(reset(n), " ", shared.len, " ", shared);
     shared = [10, 11, 12, 13];
-    print(argument_exit(n), " ", shared.len, " ", shared[0]);
+    print(argument_exit(n), " ", shared.len, " ", shared);
     let result = owned([1]); print(result);
     let named = abandoned_named(1);
     print(dying(1), " ", dying_parameter([1], 1), " ", named);
     var surviving: i64[>..] = [];
     for i in 10000 { surviving = [1, if i >= 0 { continue; } else { 2 }, 3]; }
-    print(surviving.len, " ", surviving[0]);
+    print(surviving.len, " ", surviving);
 }

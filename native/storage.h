@@ -96,7 +96,7 @@ GS_API uint8_t gs_trim_memory(void);
 #define G_SPAN_DEPTH GS_SPAN_DEPTH
 #endif
 typedef uintptr_t GRef;
-typedef struct GRegion { gs_stack stack; unsigned char *base; int64_t capacity, width; size_t usable; unsigned char *entry; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; } GRegion;
+typedef struct GRegion { gs_stack stack; unsigned char *base; int64_t capacity, width; size_t usable; unsigned char *entry; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; uint64_t keep_gen; } GRegion;
 typedef struct { unsigned char *top; int64_t capacity, width; unsigned char *entry; GRegion *freelist; int64_t free_count,free_mode; } GWatermark;
 G_SHARED GS_TLS GRegion *g_regions;
 G_SHARED GS_TLS int64_t g_region_count, g_region_peak;
@@ -302,6 +302,7 @@ static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWaterm
 }
 typedef struct GPublication { struct GPublication *parent;uintptr_t source,target; } GPublication;
 G_SHARED GS_TLS GPublication *g_publication_top;
+G_SHARED GS_TLS uint64_t g_keep_gen, g_keep_seq;
 static GS_NOINLINE __attribute__((cold)) void g_header_changed_slow(uintptr_t address) {
     for(;;) {
         GPublication *link=g_publication_top;
@@ -508,6 +509,17 @@ static GS_INLINE void g_begin_builder(GRef ref) {
     unsigned char *hp=g_address(ref); GArray value;memcpy(&value,hp,sizeof value);value.len=0;
     if(value.region && value.data!=&g_empty_byte)value.region->stack.top=value.data;
     memcpy(hp,&value,sizeof value);
+}
+static GS_INLINE void g_keep_array(GRef r) {
+    GRegion *reg=g_array_region(r);
+    if(reg)reg->keep_gen=g_keep_gen;
+}
+static GS_INLINE void g_array_abandon(GRef r) {
+    unsigned char *hp=g_address(r); GArray a; memcpy(&a,hp,sizeof a);
+    if(a.region && g_keep_gen && a.region->keep_gen==g_keep_gen) return;
+    a.len=0;
+    if(a.region && a.data && a.data!=&g_empty_byte) a.region->stack.top=a.data;
+    memcpy(hp,&a,sizeof a); g_header_changed(r);
 }
 static GS_NOINLINE __attribute__((cold)) GRef g_push_slot_slow(GRef r,int kind,int64_t fixed,int prefix,int64_t width) {
     int64_t n=g_len(r,kind,fixed,prefix);if(n==INT64_MAX)g_panic("array length overflow");g_reserve(r,kind,fixed,prefix,width,n+1);

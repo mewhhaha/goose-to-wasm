@@ -280,7 +280,7 @@ struct LifeExit { node: i32, next: i32, value: LifeValue, destination: i32 = 0, 
 struct LifeFuture { node: i64, frame: i64, scope: i64, loop_scope: i64 = -1, last: i64 = -1, seq_id: i64 = 0, step: i32 = 0 }
 struct LifeFutureExit { frame: i64 = -1, scope: i64 = -1, before: i64 = 0 }
 struct LifeDefer { node: i32, scope: i32, frame: i32 }
-struct LifeDeferTarget { node: i32, defer_mark: i32 }
+struct LifeDeferTarget { node: i32, defer_mark: i32, hold_mark: i32 = 0 }
 struct LifeSpanSlot { start: i32 = -1, last: i32 = -1, body: i32 = -1 }
 // A question a shrink check has asked of a live cell, and its answer
 // (life_shrink_array): a reference's pointee type and what it refers to, or
@@ -11530,7 +11530,7 @@ recursive fn life_eval_void(p: const Program&, l: Lifetimes&, node: i64) {
     if kind == N_CONTINUE {
         if n.symbol >= 0 && l.defers.len > l.defer_floor {
             let target_mark = life_defer_target_mark(l, n.symbol);
-            if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol); }
+            if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol, life_defer_target_hold_mark(l, n.symbol)); }
         }
         return;
     }
@@ -11650,7 +11650,7 @@ recursive fn life_eval(p: const Program&, l: Lifetimes&, node: i64, destination:
     if kind == N_CONTINUE {
         if n.symbol >= 0 && l.defers.len > l.defer_floor {
             let target_mark = life_defer_target_mark(l, n.symbol);
-            if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol); }
+            if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, n.symbol, life_defer_target_hold_mark(l, n.symbol)); }
         }
         return out;
     }
@@ -12016,7 +12016,7 @@ recursive fn life_eval_return(p: const Program&, l: Lifetimes&, n: const Node&) 
     l.frames[target_frame].result = joined;
     if l.defers.len > l.defer_floor {
         let mark = l.frames[target_frame].defer_base as i64;
-        life_run_defers(p, l, mark, false, target_frame, -1);
+        life_run_defers(p, l, mark, false, target_frame, -1, -1, l.hold_floor);
     }
     life_pop_holds(l, held);
 }
@@ -12083,7 +12083,16 @@ fn life_defer_target_mark(l: Lifetimes&, target_node: i64) -> i64 {
     return -1;
 }
 
-recursive fn life_run_defers(p: const Program&, l: Lifetimes&, mark: i64, pop: bool, exit_frame: i64, exit_scope: i64, continue_loop: i64 = -1) {
+fn life_defer_target_hold_mark(l: Lifetimes&, target_node: i64) -> i64 {
+    var i = l.defer_targets.len - 1;
+    while i >= 0 {
+        if (l.defer_targets[i].node as i64) == target_node { return l.defer_targets[i].hold_mark as i64; }
+        i -= 1;
+    }
+    return -1;
+}
+
+recursive fn life_run_defers(p: const Program&, l: Lifetimes&, mark: i64, pop: bool, exit_frame: i64, exit_scope: i64, continue_loop: i64 = -1, hold_limit: i64 = -1) {
     var from = mark;
     if from < l.defer_floor { from = l.defer_floor; }
     let top = l.defers.len;
@@ -12098,6 +12107,21 @@ recursive fn life_run_defers(p: const Program&, l: Lifetimes&, mark: i64, pop: b
     let saved_frame = l.frame;
     let saved_scope = l.scope;
     let saved_temp = l.temp_count;
+    // An exit out of a whole assignment abandons its new contents before the
+    // defer runs (§§4.4, 6.6), so release kind==2 holds opened inside the exit.
+    let saved_hold_count = l.hold_count;
+    var released_limit = hold_limit;
+    if released_limit >= 0 && released_limit < l.hold_floor { released_limit = l.hold_floor; }
+    var released_builds: i64 = 0;
+    if !l.discovery && released_limit >= 0 {
+        for hi in released_limit..saved_hold_count {
+            if l.holds[hi].kind == 2 {
+                l.holds[hi].kind = -2;
+                released_builds += 1;
+            }
+        }
+        l.build_holds -= released_builds;
+    }
     if exit_frame >= 0 {
         l.future_exit = LifeFutureExit { frame: exit_frame, scope: exit_scope, before: saved_futures };
     }
@@ -12133,6 +12157,12 @@ recursive fn life_run_defers(p: const Program&, l: Lifetimes&, mark: i64, pop: b
         l.scope = saved_scope;
         l.temp_count = saved_temp;
         k -= 1;
+    }
+    if !l.discovery && released_builds > 0 {
+        for hi in released_limit..saved_hold_count {
+            if l.holds[hi].kind == -2 { l.holds[hi].kind = 2; }
+        }
+        l.build_holds += released_builds;
     }
     l.future_exit = saved_exit;
     if !pop {
@@ -12190,7 +12220,7 @@ recursive fn life_eval_block(p: const Program&, l: Lifetimes&, node: i64, n: con
     let defer_mark = l.defers.len;
     let target_mark = l.defer_targets.len;
     if (n.flags & F_EARLY) != 0 {
-        l.defer_targets.push(LifeDeferTarget { node: node as i32, defer_mark: defer_mark as i32 });
+        l.defer_targets.push(LifeDeferTarget { node: node as i32, defer_mark: defer_mark as i32, hold_mark: l.hold_count as i32 });
     }
     while child >= 0 {
         if p.nodes[child].kind == N_DEFER {
@@ -12470,7 +12500,7 @@ recursive fn life_eval_loop(p: const Program&, l: Lifetimes&, node: i64, n: cons
         life_push_future(l, n.right, n.scope); life_push_future(l, n.left, n.scope);
     }
     let target_mark = l.defer_targets.len;
-    l.defer_targets.push(LifeDeferTarget { node: node as i32, defer_mark: l.defers.len as i32 });
+    l.defer_targets.push(LifeDeferTarget { node: node as i32, defer_mark: l.defers.len as i32, hold_mark: l.hold_count as i32 });
     life_eval_void(p, l, n.right); l.future_count = futures;
     l.defer_targets.resize(target_mark);
     if (l.node_flags[node] & NF_HAS_EXIT) != 0 {
@@ -12501,7 +12531,7 @@ recursive fn life_eval_break(p: const Program&, l: Lifetimes&, n: const Node&, d
     }
     if n.symbol >= 0 && l.defers.len > l.defer_floor {
         let target_mark = life_defer_target_mark(l, n.symbol);
-        if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope); }
+        if target_mark >= 0 { life_run_defers(p, l, target_mark, false, l.frame, p.nodes[n.symbol].scope, -1, life_defer_target_hold_mark(l, n.symbol)); }
     }
     if !l.discovery { life_pop_holds(l, held); }
 }

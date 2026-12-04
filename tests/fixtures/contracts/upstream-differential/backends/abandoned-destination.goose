@@ -1,8 +1,8 @@
 // An exit taken while a destination already holds part of a value abandons
 // that part (§7.3 Exits). A `return ... from` built behind a named result
 // that a further exit cancels leaves the named result as it was; a cancelled
-// whole assignment keeps what it built in place (§4.4); a cancelled append
-// adds nothing. Each destination prints right after the exit.
+// whole assignment abandons its new contents and leaves the array empty (§4.4);
+// a cancelled append adds nothing. Each destination prints right after the exit.
 struct R { tag: u8, word: u16, values: u8[u8] }
 
 recursive fn stop() -> i64 { return 9 from literal; }

@@ -822,7 +822,7 @@ fn mark_unwinding_functions(p: Program&, without_defers: bool = false) -> bool {
     var functions: i64[>..] = []; var defers = false; var sites = false;
     for id in 0..p.nodes.len {
         let n: const Node& = p.nodes[id];
-        if n.kind == N_DEFER && (n.flags & F_CHECKED) != 0 { defers = true; }
+        if (n.flags & F_CHECKED) != 0 && (n.kind == N_DEFER || n.kind == N_ASSIGN && n.integer == T_ASSIGN) { defers = true; }
         if n.kind != N_FUNCTION && n.kind != N_FUNCTION_VALUE { continue; }
         p.nodes[id].flags &= ~F_UNWINDS;
         if (n.flags & (F_CHECKED | F_GENERIC)) == F_CHECKED && n.right >= 0 { functions.push(id); }

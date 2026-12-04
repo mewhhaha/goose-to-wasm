@@ -18,6 +18,5 @@ fn main() {
     let mode = bench_input();
     enabled();
     print(find(true, mode), " ", g.id, " ", g.values.len);
-    if mode == 0 { print(g.values[0]); }
-    else { g.values.push(10); print(g.values.len, " ", g.values[0]); }
+    g.values.push(10); print(g.values.len, " ", g.values[0]);
 }
