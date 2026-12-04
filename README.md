@@ -133,6 +133,10 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 
 `goosew` parallelizes lexing, parsing, typechecking, lifetime analysis, optimization, and Wasm/C emission (`--jobs auto` default) with **100% SHA-256 bit-identical output** across thread counts (`--jobs 1..16`), and combines resident `--watch`, on-disk `--cache-dir` (whole-program + per-island lifetime caches), and incremental `goose-wtime-aot --inc-cache` for sub-second edit-run loops on large compilers:
 
+![Large real-world Goose codebases: goosew compile times and downstream split Clang-23 C build times (v2026.5-2)](bench/results/2026-12-04/goosew-compile-speed/large-codebases.svg)
+
+<details><summary>Numbers &amp; source links</summary>
+
 | Workload (`--jobs 8`, Ryzen 7 7800X3D) | Unprofiled Clang-23 `-O2` | PGO Reference\* | Source |
 |---|---:|---:|---|
 | Procedural multi-file → Direct Wasm `-O0` (`98.7k` / `246.8k` LOC) | **`49.2 / 106.1 ms`** (`2.01–2.32M LOC/s`) | — | [Throughput](bench/results/2026-11-26/compiler-throughput/README.md) |
@@ -142,6 +146,8 @@ Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs
 | `blot2` (`79.0k` LOC) — resident `--watch` scalar / structural edit | **`224.7 ms`** / **`289.4 ms`** (`v2026.4-14`) | — | [Watch & AOT cache](bench/results/2026-12-02/roadmap-batches/README.md) |
 | Split `clang-23` C build (`146.7k`-LOC `squid-lang`, 16 units, `v2026.5-2`) | **`3.01 s`** `-O0` (`3.74×`) · **`14.72 s`** `-O2` | — | [Native C build speed](bench/results/2026-12-04/clang-compile-speed/README.md) |
 | Split `clang-23` C build (`79.0k`-LOC `blot2` / `selfhost`, 8 units, `v2026.5-2`) | **`2.60 s`** / **`1.53 s`** `-O0` · **`12.35 s`** / **`9.06 s`** `-O2` | — | [Native C build speed](bench/results/2026-12-04/clang-compile-speed/README.md) |
+
+</details>
 
 ![Compiler throughput: multi-core LOC/s scaling and real large codebases](bench/results/2026-11-26/compiler-throughput/compiler_throughput.svg)
 
