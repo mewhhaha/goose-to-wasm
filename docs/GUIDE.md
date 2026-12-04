@@ -65,11 +65,11 @@ host/rust/target/release/goose-wasmtime --fast-jit build/app.wasm \
 
 - **`--fast-jit`** enables Wasmtime 50.0.1's **Winch** baseline compiler (`Strategy::Winch`, ~2× faster cold JIT than Cranelift `OptLevel::None` and ~4–5× faster than `OptLevel::Speed` on large `-O0` modules), automatically falling back to Cranelift `OptLevel::None + SinglePass` for modules that use proposals Winch does not yet support (`wasm_exceptions`, `wasm_tail_call`, `wasm_gc`, etc.).
 - **`--cache PATH`** persists the compiled `.cwasm` beside a mode-specific `.sha256` stamp (`winch-fast-jit:`, `cranelift-fast-jit:`, or bare digest for `OptLevel::Speed`).
-- **`--entry NAME`** invokes an exported function after `_start` (for `--library` modules such as Blot2's `blot_goose_main`).
+- **`--entry NAME`** invokes an exported function after `_start` (for `--library` modules such as `squid-lang`'s `squid_goose_main`).
 
 ### Zero-Clang native compilation & `wtime-aot` host (`--target aot-x64|aot-aarch64`, `--runner`)
 
-Goose's direct Wasm pipeline pairs directly with `wtime-aot` to produce static zero-`libc`, zero-Clang Linux executables (including Wasm64 programs and the self-hosted `goosew` compiler itself) or to run arbitrary multi-import Wasm64 modules (including 84-import Blot2) via [`host/wtime-aot`](../host/wtime-aot/README.md):
+Goose's direct Wasm pipeline pairs directly with `wtime-aot` to produce static zero-`libc`, zero-Clang Linux executables (including Wasm64 programs and the self-hosted `goosew` compiler itself) or to run arbitrary multi-import Wasm64 modules (such as `squid-lang`) via [`host/wtime-aot`](../host/wtime-aot/README.md):
 
 ```sh
 # Emit a standalone Linux x86-64 or AArch64 static ELF directly from Goose (zero Clang/LLVM)
@@ -81,7 +81,7 @@ goosew examples/life.goose -O2 --run --runner winch
 goosew examples/life.goose -O2 --run --runner wtime-aot-fast
 goosew examples/life.goose -O2 --run --runner wtime
 
-# Build and run the wtime-aot-host runner (supports 84-import Blot2 & Wasm64)
+# Build and run the wtime-aot-host runner (supports multi-import squid-lang & Wasm64)
 cargo build --release --manifest-path host/wtime-aot/Cargo.toml
 host/wtime-aot/target/release/goose-wtime-aot --fast --cache build/app.wtaot build/app.wasm -- arg1 arg2
 ```

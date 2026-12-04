@@ -1,0 +1,363 @@
+{
+  "date": "2026-12-04",
+  "host": "Linux-7.3.5-2-cachyos-x86_64-with-glibc2.44",
+  "loadavg_start": [
+    22.57,
+    25.18,
+    20.86
+  ],
+  "loadavg_end": [
+    32.85,
+    27.84,
+    23.03
+  ],
+  "workloads": {
+    "selfhost_loc": 76068,
+    "squid_commit": "85cd9607addddad37e6ca4f86b1c8141aa6167d9",
+    "squid_loc": 148188
+  },
+  "versions": {
+    "upstream_goose": "goose v2026.5 (runtime e5a0f153665a)",
+    "upstream_goose_sha256": "5b70aa8b6304ce4625af89f3038a5b1e85007dd284de13238ae2bae6d1d48b59",
+    "goosew": "goose-to-wasm v2026.5-2 (Goose v2026.5)",
+    "goosew_unprof_sha256": "bdbec82735fa2f71304ddb88317f1683fab93834f19ea759141926e91d4e97dc",
+    "goosew_pgo_sha256": "403c39e6a275aba2f3e3752df81bbd56a50e550fda3d880f21670a997ae2c4b9",
+    "clang": "clang version 23.1.5"
+  },
+  "suite3a_watch": {
+    "selfhost_unprof": {
+      "scalar": {
+        "median_wall_ms": 318.74,
+        "min_wall_ms": 242.87,
+        "samples_wall_ms": [
+          456.04,
+          242.87,
+          318.74,
+          251.86,
+          353.2
+        ],
+        "last_stats": {
+          "phase_ms": 395.17,
+          "parse_ms": 59.3,
+          "typecheck_ms": 189.38,
+          "lifetime_ms": 70.13,
+          "backend_ms": 43.34,
+          "reused_parse": 26,
+          "reused_typed": 2385,
+          "reused_wasm": 2385,
+          "life_cache_hit": true
+        }
+      },
+      "structural": {
+        "median_wall_ms": 312.55,
+        "min_wall_ms": 291.66,
+        "samples_wall_ms": [
+          291.66,
+          316.38,
+          298.75,
+          312.55,
+          323.98
+        ],
+        "last_stats": {
+          "phase_ms": 295.95,
+          "parse_ms": 50.13,
+          "typecheck_ms": 141.7,
+          "lifetime_ms": 35.97,
+          "backend_ms": 42.52,
+          "reused_parse": 26,
+          "reused_typed": 2385,
+          "reused_wasm": 2322,
+          "life_cache_hit": true
+        }
+      }
+    },
+    "squid_unprof": {
+      "scalar": {
+        "median_wall_ms": 596.36,
+        "min_wall_ms": 460.56,
+        "samples_wall_ms": [
+          581.04,
+          596.36,
+          640.17,
+          845.87,
+          460.56
+        ],
+        "last_stats": {
+          "phase_ms": 503.48,
+          "parse_ms": 51.44,
+          "typecheck_ms": 283.43,
+          "lifetime_ms": 70.93,
+          "backend_ms": 71.36,
+          "reused_parse": 172,
+          "reused_typed": 8303,
+          "reused_wasm": 8227,
+          "life_cache_hit": true
+        }
+      },
+      "structural": {
+        "median_wall_ms": 512.82,
+        "min_wall_ms": 494.53,
+        "samples_wall_ms": [
+          505.3,
+          571.43,
+          512.82,
+          494.53,
+          677.85
+        ],
+        "last_stats": {
+          "phase_ms": 702.16,
+          "parse_ms": 63.41,
+          "typecheck_ms": 369.6,
+          "lifetime_ms": 114.39,
+          "backend_ms": 105.97,
+          "reused_parse": 172,
+          "reused_typed": 8303,
+          "reused_wasm": 8227,
+          "life_cache_hit": true
+        }
+      }
+    },
+    "selfhost_pgo": {
+      "scalar": {
+        "median_wall_ms": 191.78,
+        "min_wall_ms": 150.8,
+        "samples_wall_ms": [
+          191.78,
+          227.38,
+          289.91,
+          150.8,
+          160.66
+        ],
+        "last_stats": {
+          "phase_ms": 170.88,
+          "parse_ms": 34.46,
+          "typecheck_ms": 78.3,
+          "lifetime_ms": 21.89,
+          "backend_ms": 23.24,
+          "reused_parse": 26,
+          "reused_typed": 2385,
+          "reused_wasm": 2385,
+          "life_cache_hit": true
+        }
+      },
+      "structural": {
+        "median_wall_ms": 201.36,
+        "min_wall_ms": 171.56,
+        "samples_wall_ms": [
+          372.49,
+          201.36,
+          176.65,
+          171.56,
+          228.01
+        ],
+        "last_stats": {
+          "phase_ms": 215.92,
+          "parse_ms": 31.75,
+          "typecheck_ms": 94.53,
+          "lifetime_ms": 34.2,
+          "backend_ms": 32.04,
+          "reused_parse": 26,
+          "reused_typed": 2385,
+          "reused_wasm": 2322,
+          "life_cache_hit": true
+        }
+      }
+    },
+    "squid_pgo": {
+      "scalar": {
+        "median_wall_ms": 617.66,
+        "min_wall_ms": 445.66,
+        "samples_wall_ms": [
+          1174.98,
+          665.46,
+          593.47,
+          445.66,
+          617.66
+        ],
+        "last_stats": {
+          "phase_ms": 694.34,
+          "parse_ms": 62.11,
+          "typecheck_ms": 345.75,
+          "lifetime_ms": 101.81,
+          "backend_ms": 140.15,
+          "reused_parse": 172,
+          "reused_typed": 8303,
+          "reused_wasm": 8227,
+          "life_cache_hit": true
+        }
+      },
+      "structural": {
+        "median_wall_ms": 602.04,
+        "min_wall_ms": 469.05,
+        "samples_wall_ms": [
+          625.18,
+          602.04,
+          613.76,
+          469.05,
+          513.44
+        ],
+        "last_stats": {
+          "phase_ms": 524.72,
+          "parse_ms": 54.59,
+          "typecheck_ms": 299.55,
+          "lifetime_ms": 71.45,
+          "backend_ms": 68.85,
+          "reused_parse": 172,
+          "reused_typed": 8303,
+          "reused_wasm": 8227,
+          "life_cache_hit": true
+        }
+      }
+    }
+  },
+  "suite3b_checks": {
+    "selfhost_goosew_unprof_j8": {
+      "rc": 0,
+      "median_wall_s": 0.639,
+      "median_cpu_s": 0.961,
+      "min_wall_s": 0.62,
+      "min_cpu_s": 0.914,
+      "maxrss_mb": 417.0,
+      "samples_wall_s": [
+        0.639,
+        0.757,
+        0.62
+      ],
+      "samples_cpu_s": [
+        0.961,
+        1.001,
+        0.914
+      ],
+      "stderr_head": ""
+    },
+    "selfhost_goosew_pgo_j8": {
+      "rc": 0,
+      "median_wall_s": 0.577,
+      "median_cpu_s": 0.855,
+      "min_wall_s": 0.575,
+      "min_cpu_s": 0.833,
+      "maxrss_mb": 412.9,
+      "samples_wall_s": [
+        0.575,
+        0.732,
+        0.577
+      ],
+      "samples_cpu_s": [
+        0.855,
+        0.982,
+        0.833
+      ],
+      "stderr_head": ""
+    },
+    "selfhost_goosew_unprof_j1": {
+      "rc": 0,
+      "median_wall_s": 0.647,
+      "median_cpu_s": 0.628,
+      "min_wall_s": 0.601,
+      "min_cpu_s": 0.582,
+      "maxrss_mb": 301.5,
+      "samples_wall_s": [
+        0.601,
+        0.775,
+        0.647
+      ],
+      "samples_cpu_s": [
+        0.582,
+        0.717,
+        0.628
+      ],
+      "stderr_head": ""
+    },
+    "selfhost_upstream_v2026_5": {
+      "rc": 1,
+      "median_wall_s": 17.347,
+      "median_cpu_s": 15.712,
+      "min_wall_s": 15.718,
+      "min_cpu_s": 14.919,
+      "maxrss_mb": 849.1,
+      "samples_wall_s": [
+        18.975,
+        15.718
+      ],
+      "samples_cpu_s": [
+        16.504,
+        14.919
+      ],
+      "stderr_head": "/home/mewhhaha/src/goose-to-wasm/selfhost/sources.goose:940: error: cannot call gp_parse_spmd_dispatch: it shrinks watch_next_ident while ctx is still used, and ctx may refer into watch_next_ident (\u00a75.1)\n    gp_parse_spmd_dispatch(p.jobs, ctx, worker_slots[..]);\n    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n  in fn source_parse_wave_spmd(Program&, SourceRequest[>..]&, SourceRequest[>..]&, const u8[:], const u8[:], i64&) instantiated from /home/mewhhaha/src/goose-to-wasm/selfhost/sour"
+    },
+    "squid_goosew_unprof_j8": {
+      "rc": 0,
+      "median_wall_s": 3.647,
+      "median_cpu_s": 4.002,
+      "min_wall_s": 2.626,
+      "min_cpu_s": 3.312,
+      "maxrss_mb": 1353.3,
+      "samples_wall_s": [
+        3.647,
+        3.797,
+        2.626
+      ],
+      "samples_cpu_s": [
+        4.002,
+        4.057,
+        3.312
+      ],
+      "stderr_head": ""
+    },
+    "squid_goosew_pgo_j8": {
+      "rc": 0,
+      "median_wall_s": 4.206,
+      "median_cpu_s": 3.66,
+      "min_wall_s": 3.313,
+      "min_cpu_s": 3.534,
+      "maxrss_mb": 1360.4,
+      "samples_wall_s": [
+        3.313,
+        5.166,
+        4.206
+      ],
+      "samples_cpu_s": [
+        3.534,
+        3.893,
+        3.66
+      ],
+      "stderr_head": ""
+    },
+    "squid_goosew_unprof_j1": {
+      "rc": 0,
+      "median_wall_s": 3.242,
+      "median_cpu_s": 3.049,
+      "min_wall_s": 3.157,
+      "min_cpu_s": 2.875,
+      "maxrss_mb": 992.4,
+      "samples_wall_s": [
+        3.409,
+        3.157,
+        3.242
+      ],
+      "samples_cpu_s": [
+        3.152,
+        2.875,
+        3.049
+      ],
+      "stderr_head": ""
+    },
+    "squid_upstream_v2026_5": {
+      "rc": 1,
+      "median_wall_s": 104.073,
+      "median_cpu_s": 74.885,
+      "min_wall_s": 67.902,
+      "min_cpu_s": 63.339,
+      "maxrss_mb": 1953.0,
+      "samples_wall_s": [
+        67.902,
+        140.245
+      ],
+      "samples_cpu_s": [
+        63.339,
+        86.43
+      ],
+      "stderr_head": "/home/mewhhaha/src/goose-to-wasm/build/bench-v2026.5-watch-up/squid/compiler-goose/src/parse/symbols.goose:172: error: storing a reference rooted at dest, which does not outlive the destination: it is reached through a reference that may point into states (\u00a79.2)\n  dest.entries.items = dest.entries.storage[..end];\n                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~\n  in fn squid_parse_symbols::appendUniqueSlice(squid_parse_symbols::Pool&, const squid_parse_symbols::Pool&, i64, i64) instantiated fr"
+    }
+  }
+}

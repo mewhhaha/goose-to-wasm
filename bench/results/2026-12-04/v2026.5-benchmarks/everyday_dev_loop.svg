@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="412" viewBox="0 0 980 412" role="img" aria-label="Everyday dev loop: goosew v2026.5-2 Direct Wasm vs upstream Goose v2026.5 build -O2 across 8 Goose examples.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+  .sublbl { font-size: 9px; fill: #64748b; }
+  .val { font-size: 9.8px; fill: #475569; }
+  .valb { font-size: 9.8px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.8px; font-weight: 700; fill: #0f766e; }
+  .badge { font-size: 9.5px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 9.5px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+  .foot { font-size: 9px; fill: #64748b; }
+  .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
+  .callout-body { font-size: 9.6px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="980" height="412" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="28" class="title">Everyday dev loop: compile to a runnable artifact (ms, lower is faster)</text>
+<text x="24" y="46" class="subtitle">8 Goose examples at -O2 &#xB7; Direct Wasm skips Clang &amp; linker &#xB7; paired CPU 7, 5 alternating rounds (2026-12-04)</text>
+<rect x="24" y="58" width="11" height="10" rx="2" fill="#b4533c"/>
+<text x="40" y="67" class="leg">Upstream Goose v2026.5 (build -O2 via Clang 23, warm runtime)</text>
+<rect x="408" y="58" width="11" height="10" rx="2" fill="#0f766e"/>
+<text x="424" y="67" class="leg">goosew v2026.5-2 (Direct Wasm -O2, unprofiled)</text>
+<line x1="68" y1="342.0" x2="950" y2="342.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="60" y="345.5" text-anchor="end" class="tick">0</text>
+<line x1="68" y1="299.0" x2="950" y2="299.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="60" y="302.5" text-anchor="end" class="tick">50</text>
+<line x1="68" y1="256.0" x2="950" y2="256.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="60" y="259.5" text-anchor="end" class="tick">100</text>
+<line x1="68" y1="213.0" x2="950" y2="213.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="60" y="216.5" text-anchor="end" class="tick">150</text>
+<line x1="68" y1="170.0" x2="950" y2="170.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="60" y="173.5" text-anchor="end" class="tick">200</text>
+<line x1="68" y1="127.0" x2="950" y2="127.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="60" y="130.5" text-anchor="end" class="tick">250</text>
+<line x1="68" y1="84.0" x2="950" y2="84.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="60" y="87.5" text-anchor="end" class="tick">300</text>
+<text x="22" y="213.0" text-anchor="middle" transform="rotate(-90 22 213.0)" class="sublbl" style="font-size:10px">Milliseconds</text>
+<rect x="87.1" y="281.2" width="34.0" height="60.8" rx="2.5" fill="#b4533c"/>
+<text x="104.1" y="276.2" text-anchor="middle" class="val" style="font-size:9.2px">71 ms</text>
+<rect x="125.1" y="339.2" width="34.0" height="2.8" rx="2.5" fill="#0f766e"/>
+<text x="142.1" y="334.2" text-anchor="middle" class="valt" style="font-size:9.2px">3.2 ms</text>
+<rect x="91.1" y="247.2" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="123.1" y="259.2" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">22&#xD7; faster</text>
+<text x="123.1" y="361" text-anchor="middle" class="lbl" style="font-size:11px">squares</text>
+<rect x="197.4" y="244.3" width="34.0" height="97.7" rx="2.5" fill="#b4533c"/>
+<text x="214.4" y="239.3" text-anchor="middle" class="val" style="font-size:9.2px">114 ms</text>
+<rect x="235.4" y="336.2" width="34.0" height="5.8" rx="2.5" fill="#0f766e"/>
+<text x="252.4" y="331.2" text-anchor="middle" class="valt" style="font-size:9.2px">6.7 ms</text>
+<rect x="201.4" y="210.3" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="233.4" y="222.3" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">17&#xD7; faster</text>
+<text x="233.4" y="361" text-anchor="middle" class="lbl" style="font-size:11px">sieve</text>
+<rect x="307.6" y="250.8" width="34.0" height="91.2" rx="2.5" fill="#b4533c"/>
+<text x="324.6" y="245.8" text-anchor="middle" class="val" style="font-size:9.2px">106 ms</text>
+<rect x="345.6" y="336.3" width="34.0" height="5.7" rx="2.5" fill="#0f766e"/>
+<text x="362.6" y="331.3" text-anchor="middle" class="valt" style="font-size:9.2px">6.6 ms</text>
+<rect x="311.6" y="216.8" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="343.6" y="228.8" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">16&#xD7; faster</text>
+<text x="343.6" y="361" text-anchor="middle" class="lbl" style="font-size:11px">sudoku</text>
+<rect x="417.9" y="247.2" width="34.0" height="94.8" rx="2.5" fill="#b4533c"/>
+<text x="434.9" y="242.2" text-anchor="middle" class="val" style="font-size:9.2px">110 ms</text>
+<rect x="455.9" y="336.9" width="34.0" height="5.1" rx="2.5" fill="#0f766e"/>
+<text x="472.9" y="331.9" text-anchor="middle" class="valt" style="font-size:9.2px">5.9 ms</text>
+<rect x="421.9" y="213.2" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="453.9" y="225.2" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">19&#xD7; faster</text>
+<text x="453.9" y="361" text-anchor="middle" class="lbl" style="font-size:11px">vm</text>
+<rect x="528.1" y="233.5" width="34.0" height="108.5" rx="2.5" fill="#b4533c"/>
+<text x="545.1" y="228.5" text-anchor="middle" class="val" style="font-size:9.2px">126 ms</text>
+<rect x="566.1" y="337.3" width="34.0" height="4.7" rx="2.5" fill="#0f766e"/>
+<text x="583.1" y="332.3" text-anchor="middle" class="valt" style="font-size:9.2px">5.5 ms</text>
+<rect x="532.1" y="199.5" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="564.1" y="211.5" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">23&#xD7; faster</text>
+<text x="564.1" y="361" text-anchor="middle" class="lbl" style="font-size:11px">life</text>
+<rect x="638.4" y="254.7" width="34.0" height="87.3" rx="2.5" fill="#b4533c"/>
+<text x="655.4" y="249.7" text-anchor="middle" class="val" style="font-size:9.2px">102 ms</text>
+<rect x="676.4" y="337.4" width="34.0" height="4.6" rx="2.5" fill="#0f766e"/>
+<text x="693.4" y="332.4" text-anchor="middle" class="valt" style="font-size:9.2px">5.3 ms</text>
+<rect x="642.4" y="220.7" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="674.4" y="232.7" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">19&#xD7; faster</text>
+<text x="674.4" y="361" text-anchor="middle" class="lbl" style="font-size:11px">tour</text>
+<rect x="748.6" y="224.3" width="34.0" height="117.7" rx="2.5" fill="#b4533c"/>
+<text x="765.6" y="219.3" text-anchor="middle" class="val" style="font-size:9.2px">137 ms</text>
+<rect x="786.6" y="336.7" width="34.0" height="5.3" rx="2.5" fill="#0f766e"/>
+<text x="803.6" y="331.7" text-anchor="middle" class="valt" style="font-size:9.2px">6.2 ms</text>
+<rect x="752.6" y="190.3" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="784.6" y="202.3" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">22&#xD7; faster</text>
+<text x="784.6" y="361" text-anchor="middle" class="lbl" style="font-size:11px">maze</text>
+<rect x="858.9" y="124.9" width="34.0" height="217.1" rx="2.5" fill="#b4533c"/>
+<text x="875.9" y="119.9" text-anchor="middle" class="val" style="font-size:9.2px">252 ms</text>
+<rect x="896.9" y="329.9" width="34.0" height="12.1" rx="2.5" fill="#0f766e"/>
+<text x="913.9" y="324.9" text-anchor="middle" class="valt" style="font-size:9.2px">14.0 ms</text>
+<rect x="862.9" y="90.9" width="64" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="894.9" y="102.9" text-anchor="middle" class="valb" style="font-size:9px; fill:#1e3a5f">18&#xD7; faster</text>
+<text x="894.9" y="361" text-anchor="middle" class="lbl" style="font-size:11px">sorting</text>
+<text x="24" y="396" class="foot">Source: bench/results/2026-12-04/v2026.5-benchmarks/dev_and_runtime.json &#xB7; All 8 binaries &amp; Wasm outputs verified bit-exact</text>
+</svg>
