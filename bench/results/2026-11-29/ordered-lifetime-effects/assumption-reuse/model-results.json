@@ -1,0 +1,16 @@
+{
+  "scope": "source-transcribed finite model; no Goose compiler execution",
+  "q4_comparisons": 3960,
+  "q6_comparisons": 432,
+  "q4_noncautious_comparisons": 3888,
+  "q6_noncautious_comparisons": 72,
+  "unsupported_mapping_checks": 36,
+  "unsupported_query_checks": 6,
+  "guard_rejection_checks": 18,
+  "parameter_activation_counterexample": [
+    false,
+    true
+  ],
+  "component_and_generation_assertions": "pass",
+  "mismatches": 0
+}

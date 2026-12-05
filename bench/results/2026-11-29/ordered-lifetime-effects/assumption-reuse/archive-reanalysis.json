@@ -1,0 +1,23 @@
+{
+  "scope": "Independent recalculation from the archived PR #13 schedule-samples.json.gz, not a new compiler run",
+  "source": "https://github.com/mewhhaha/goose-to-wasm/blob/a6b0f154772d6f5bb9a9fd6561afc33006569140/bench/results/2026-11-29/ordered-lifetime-effects/schedule-samples.json.gz",
+  "gzip_crc_and_size_verified": true,
+  "uncompressed_bytes": 2012711,
+  "rounds": [1, 2, 3, 4, 5],
+  "full_median": {"validation_ms": 348.82465, "checks": 2667, "bodies": 11432, "replays": 20864},
+  "paired_median_changes": {
+    "full-repeat": {"discovery_ms": -15.060335, "validation_ms": 0.718966, "wall_ms": 3.6961, "cpu_ms": -5.493, "lifetime_ms": -6.633822, "checks": 0, "bodies": 0, "replays": 0},
+    "stop-4": {"discovery_ms": -55.379913, "validation_ms": 57.63002, "wall_ms": 10.465398, "cpu_ms": -4.592, "lifetime_ms": -3.6894, "checks": 298, "bodies": 358, "replays": 2406},
+    "advance": {"discovery_ms": -50.840051, "validation_ms": 65.582413, "wall_ms": 10.080983, "cpu_ms": 18.987, "lifetime_ms": 19.545497, "checks": 298, "bodies": 358, "replays": 2406},
+    "forget-assumptions": {"discovery_ms": 19.071721, "validation_ms": 25.190106, "wall_ms": 61.576449, "cpu_ms": 65.297, "lifetime_ms": 44.904663, "checks": 6041, "bodies": 0, "replays": 0}
+  },
+  "validation_ms_per_pair": {
+    "full-repeat": [-35.442177, -5.669557, 7.680696, 0.718966, 4.532224],
+    "stop-4": [26.404218, 72.781574, 50.774289, 73.690917, 57.63002],
+    "advance": [190.919766, 83.451552, 52.43364, 65.582413, 62.288465],
+    "forget-assumptions": [71.837948, 24.50726, 25.190106, 23.587275, 30.673988]
+  },
+  "forget_assumptions_extra_checks_per_pair": [6041, 6041, 6041, 6041, 6041],
+  "transferred_entries": {"entries": 358, "distinct_frames": 358, "distinct_functions": 340},
+  "note": "The reset penalty is not the marginal benefit of additional reuse. No new fast-mode performance result."
+}
