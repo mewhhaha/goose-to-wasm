@@ -27,14 +27,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT_DIR = Path(__file__).resolve().parent
-WORK = ROOT / "build" / "bench-2026-12-06-large"
-UP_DIR = ROOT / "build" / "upstream-v2026.5" / "goose-v2026.5-linux-x64"
+MAIN_ROOT = Path(os.environ.get("GOOSE_MAIN_ROOT", str(ROOT)))
+WORK = MAIN_ROOT / "build" / "bench-2026-12-06-large"
+UP_DIR = MAIN_ROOT / "build" / "upstream-v2026.5" / "goose-v2026.5-linux-x64"
 UP_GOOSE = UP_DIR / "goose"
 UP_STDLIB = UP_DIR / "stdlib"
-GW_UNPROF = Path(os.environ.get("GOOSEW_UNPROF", str(ROOT / "build" / "tmp-v2026.5-2-unprof" / "goosew")))
-GW_PGO = ROOT / "build" / "baselines" / "v2026.5-2" / "goosew"
-WTIME_AOT = ROOT.parent / "wtime" / "tools" / "wtime-aot" / "target" / "release" / "wtime-aot"
-SQUID_REPO = ROOT.parent / "squid-lang"
+GW_UNPROF = Path(os.environ.get("GOOSEW_UNPROF", str(MAIN_ROOT / "build" / "tmp-v2026.5-2-unprof" / "goosew")))
+GW_PGO = Path(os.environ.get("GOOSEW_PGO", str(MAIN_ROOT / "build" / "baselines" / "v2026.5-2" / "goosew")))
+WTIME_AOT = Path(os.environ.get("WTIME_AOT_BIN", str(MAIN_ROOT.parent / "wtime" / "tools" / "wtime-aot" / "target" / "release" / "wtime-aot")))
+SQUID_REPO = Path(os.environ.get("SQUID_REPO", str(MAIN_ROOT.parent / "squid-lang")))
 SQUID_COMMIT = "85cd9607addddad37e6ca4f86b1c8141aa6167d9"
 
 CORES_8 = set(range(8))
@@ -53,9 +54,14 @@ def run_wait4(
     cmd: list[str | Path],
     *,
     cores: set[int] | None = CORES_8,
+    env: dict[str, str] | None = None,
 ) -> dict:
     cmd_s = [str(x) for x in cmd]
     stderr_path = WORK / f"stderr_{os.getpid()}_{time.monotonic_ns()}.txt"
+    full_env = None
+    if env is not None:
+        full_env = os.environ.copy()
+        full_env.update(env)
 
     def preexec() -> None:
         if cores is not None:
@@ -65,8 +71,10 @@ def run_wait4(
         t0 = time.perf_counter()
         proc = subprocess.Popen(
             cmd_s,
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=err_f,
+            env=full_env,
             preexec_fn=preexec,
         )
         _, status, rusage = os.wait4(proc.pid, 0)
@@ -116,7 +124,12 @@ def measure_watch(
         "-o", str(cold_wasm),
     ]
 
-    edit_file.write_text(orig_text)
+    def atomic_write(text: str) -> None:
+        tmp = edit_file.with_suffix(edit_file.suffix + ".tmp")
+        tmp.write_text(text)
+        tmp.replace(edit_file)
+
+    atomic_write(orig_text)
     scalar_walls: list[float] = []
     struct_walls: list[float] = []
     scalar_stats: list[dict] = []
@@ -153,13 +166,13 @@ def measure_watch(
 
         try:
             wait_ready(90.0)
-            edit_file.write_text(orig_text.replace(scalar_needle, scalar_repl_tpl.replace("__I__", "999"), 1))
+            atomic_write(orig_text.replace(scalar_needle, scalar_repl_tpl.replace("__I__", "999"), 1))
             wait_ready(90.0)
 
             for r in range(rounds):
                 txt_sc = orig_text.replace(scalar_needle, scalar_repl_tpl.replace("__I__", str(r + 1)), 1)
                 t0 = time.perf_counter()
-                edit_file.write_text(txt_sc)
+                atomic_write(txt_sc)
                 t1 = wait_ready(90.0)
                 scalar_walls.append(t1 - t0)
                 st = json.loads(stats_json.read_text())
@@ -183,7 +196,7 @@ def measure_watch(
 
                 txt_st = orig_text.replace(struct_needle, struct_repl_tpl.replace("__I__", str(r + 1)), 1)
                 t0 = time.perf_counter()
-                edit_file.write_text(txt_st)
+                atomic_write(txt_st)
                 t1 = wait_ready(90.0)
                 struct_walls.append(t1 - t0)
                 st = json.loads(stats_json.read_text())
@@ -208,7 +221,7 @@ def measure_watch(
             proc.terminate()
             proc.wait(timeout=10)
             t.join(timeout=5)
-            edit_file.write_text(orig_text)
+            atomic_write(orig_text)
 
     return {
         "scalar": {
@@ -426,8 +439,8 @@ def main() -> None:
     cold_dir = WORK / "cold"
     cold_dir.mkdir()
     cold_specs = [
-        ("selfhost_wasm64_O0", sh_entry, ["--target", "wasm-direct", "--wasm-memory64", "--jobs", "8", "-O0"], "sh_w64_o0.wasm"),
-        ("selfhost_wasm64_O2", sh_entry, ["--target", "wasm-direct", "--wasm-memory64", "--jobs", "8", "-O2"], "sh_w64_o2.wasm"),
+        ("selfhost_wasm64_O0", sh_entry, ["--target", "wasm-direct", "--wasm-memory64", "--wasm-max-pages", "262144", "--jobs", "8", "-O0"], "sh_w64_o0.wasm"),
+        ("selfhost_wasm64_O2", sh_entry, ["--target", "wasm-direct", "--wasm-memory64", "--wasm-max-pages", "262144", "--jobs", "8", "-O2"], "sh_w64_o2.wasm"),
         ("selfhost_c_O0", sh_entry, ["--target", "c", "--jobs", "8", "-O0"], "sh_o0.c"),
         ("selfhost_c_O2", sh_entry, ["--target", "c", "--jobs", "8", "-O2"], "sh_o2.c"),
         ("squid_c_O0", squid_entry, ["--target", "c", "--header", str(cold_dir / "sq_o0.h"), "--jobs", "8", "-O0"], "sq_o0.c"),
@@ -490,8 +503,22 @@ def main() -> None:
             aot_walls.append(res["wall_s"])
             aot_cpus.append(res["cpu_s"])
         if arch == "x64":
-            ver_out = subprocess.check_output([str(elf_out), "--version"], text=True).strip()
+            ver_out = subprocess.check_output([str(elf_out), "--version"], stdin=subprocess.DEVNULL, text=True).strip()
             assert "v2026.5-2" in ver_out, f"unexpected x64 --version: {ver_out}"
+            if opt == "-O2":
+                # Verify standalone wtime-aot selfhost ELF compiles a Goose program identically to goosew!
+                aot_ex_src = aot_dir / "sorting.goose"
+                shutil.copy2(ROOT / "examples" / "sorting.goose", aot_ex_src)
+                aot_ex_w = aot_dir / "aot_ex_sort.wasm"
+                gw_ex_w = aot_dir / "gw_ex_sort.wasm"
+                ar1 = run_wait4([elf_out, "--memory-limit-pages", "262144", "--allow-files", str(WORK), "--", aot_ex_src, "--stdlib", head_stdlib, "-O2", "-o", aot_ex_w], cores=CORES_8)
+                ar2 = run_wait4([GW_UNPROF, aot_ex_src, "--stdlib", head_stdlib, "-O2", "-o", gw_ex_w], cores=CORES_8)
+                assert ar1["rc"] == 0, f"aot selfhost compile sorting failed: {ar1['stderr'][:400]}"
+                assert ar2["rc"] == 0, ar2["stderr"][:400]
+                assert sha256_file(aot_ex_w) == sha256_file(gw_ex_w), "aot selfhost sorting.wasm != goosew sorting.wasm"
+                aot_ex_src.unlink(missing_ok=True)
+                aot_ex_w.unlink(missing_ok=True)
+                gw_ex_w.unlink(missing_ok=True)
         aot_med = round(statistics.median(aot_walls), 3)
         unprof_tot = round(cold_res[wasm_key]["unprof_median_wall_s"] + aot_med, 3)
         pgo_tot = round(cold_res[wasm_key]["pgo_median_wall_s"] + aot_med, 3)
@@ -539,15 +566,113 @@ def main() -> None:
     for key, c_path, opt, units, rto, link_out in clang_configs:
         res = bench_clang_split(c_path, opt, units, cc_dir / key, runtime_o=rto, link_out=link_out, rounds=3)
         if link_out is not None:
-            ver_out = subprocess.check_output([str(link_out), "--version"], text=True).strip()
+            ver_out = subprocess.check_output([str(link_out), "--version"], stdin=subprocess.DEVNULL, text=True).strip()
             assert "v2026.5-2" in ver_out, f"bad version for {key}: {ver_out}"
+            if key == "selfhost_clang_O2_8u":
+                # Verify end-to-end bit-exact parity of the 8u-built selfhost compiler against goosew
+                verify_w = cc_dir / "verify_sh_8u.wasm"
+                vr = run_wait4([link_out, sh_entry, "--stdlib", head_stdlib, "--wasm-memory64", "--wasm-max-pages", "262144", "-O2", "--jobs", "1", "-o", verify_w], cores=CORES_8)
+                assert vr["rc"] == 0, vr["stderr"][:400]
+                assert sha256_file(verify_w) == cold_res["selfhost_wasm64_O2"]["sha256"], "8u clang selfhost Wasm64 mismatch"
+                verify_w.unlink(missing_ok=True)
             link_out.unlink(missing_ok=True)
+        if key == "selfhost_clang_O0_8u":
+            res["end_to_end_unprof_s"] = round(cold_res["selfhost_c_O0"]["unprof_median_wall_s"] + res["median_total_wall_s"], 3)
+            res["end_to_end_pgo_s"] = round(cold_res["selfhost_c_O0"]["pgo_median_wall_s"] + res["median_total_wall_s"], 3)
+        elif key == "selfhost_clang_O0_1u":
+            res["end_to_end_unprof_s"] = round(cold_res["selfhost_c_O0"]["unprof_median_wall_s"] + res["median_total_wall_s"], 3)
+            res["end_to_end_pgo_s"] = round(cold_res["selfhost_c_O0"]["pgo_median_wall_s"] + res["median_total_wall_s"], 3)
+        elif key == "selfhost_clang_O2_8u":
+            res["end_to_end_unprof_s"] = round(cold_res["selfhost_c_O2"]["unprof_median_wall_s"] + res["median_total_wall_s"], 3)
+            res["end_to_end_pgo_s"] = round(cold_res["selfhost_c_O2"]["pgo_median_wall_s"] + res["median_total_wall_s"], 3)
         native_res[key] = res
         print(
             f"  {key:24s} compile={res['median_compile_wall_s']:6.3f}s  link={res['median_link_wall_s']:5.3f}s  "
             f"total={res['median_total_wall_s']:6.3f}s  cpu={res['median_cpu_s']:6.2f}s",
             flush=True,
         )
+
+    # 3C-3: Upstream Goose v2026.5 full native self-compilation of selfhost/main.goose (-O2, warm runtime)
+    up_home = WORK / "up_goose_home"
+    up_home.mkdir()
+    up_env = {"GOOSE_HOME": str(up_home), "GOOSE_CC": "clang"}
+    # Pre-warm upstream's cached clang runtime object (mirrors goosew's cached goose_rt_o2.o)
+    warm_bin = WORK / "up_warm_sq"
+    warm_res = run_wait4(
+        [UP_GOOSE, "build", ROOT / "examples" / "squares.goose", "--cc", "clang", "-O2",
+         "--stdlib", UP_STDLIB, "-o", warm_bin],
+        cores=None,
+        env=up_env,
+    )
+    assert warm_res["rc"] == 0, f"upstream runtime warm failed: {warm_res['stderr'][:400]}"
+    warm_bin.unlink(missing_ok=True)
+
+    # Breakdown: upstream C emit only (`goose -o out.c -O2`)
+    up_c_out = WORK / "up_selfhost_o2.c"
+    up_c_walls, up_c_cpus, up_c_rsss = [], [], []
+    for _ in range(2):
+        up_c_out.unlink(missing_ok=True)
+        r = run_wait4([UP_GOOSE, "-o", up_c_out, sh_entry, "-O2", "--stdlib", UP_STDLIB], cores={7}, env=up_env)
+        assert r["rc"] == 0, f"upstream C emit failed: {r['stderr'][:400]}"
+        up_c_walls.append(r["wall_s"])
+        up_c_cpus.append(r["cpu_s"])
+        up_c_rsss.append(r["maxrss_kb"])
+    up_c_bytes = up_c_out.stat().st_size
+    up_c_out.unlink(missing_ok=True)
+    native_res["selfhost_upstream_v2026_5_c_emit_O2"] = {
+        "rc": 0,
+        "c_bytes": up_c_bytes,
+        "median_wall_s": round(statistics.median(up_c_walls), 3),
+        "median_cpu_s": round(statistics.median(up_c_cpus), 3),
+        "maxrss_mb": round(statistics.median(up_c_rsss) / 1024.0, 1),
+        "samples_wall_s": [round(v, 3) for v in up_c_walls],
+    }
+    print(
+        f"  {'selfhost_up_c_emit_O2':24s} wall={native_res['selfhost_upstream_v2026_5_c_emit_O2']['median_wall_s']:6.3f}s  "
+        f"cpu={native_res['selfhost_upstream_v2026_5_c_emit_O2']['median_cpu_s']:6.3f}s  {up_c_bytes/1e6:.2f} MB C",
+        flush=True,
+    )
+
+    # Full upstream end-to-end native build (`goose build --cc clang -O2`, warm runtime, 3 rounds)
+    up_elf = WORK / "up_selfhost_o2"
+    up_b_walls, up_b_cpus, up_b_rsss = [], [], []
+    for _ in range(3):
+        shutil.rmtree(up_home / "build" / "prog", ignore_errors=True)
+        up_elf.unlink(missing_ok=True)
+        r = run_wait4(
+            [UP_GOOSE, "build", sh_entry, "--cc", "clang", "-O2", "--stdlib", UP_STDLIB, "-o", up_elf],
+            cores=None,
+            env=up_env,
+        )
+        assert r["rc"] == 0, f"upstream selfhost build -O2 failed: {r['stderr'][:400]}"
+        up_b_walls.append(r["wall_s"])
+        up_b_cpus.append(r["cpu_s"])
+        up_b_rsss.append(r["maxrss_kb"])
+    # Verify upstream-built selfhost binary is bit-exact against goosew v2026.5-2!
+    up_ver_out = subprocess.check_output([str(up_elf), "--version"], stdin=subprocess.DEVNULL, text=True).strip()
+    assert "v2026.5-2" in up_ver_out, f"bad upstream-built version: {up_ver_out}"
+    up_verify_w = WORK / "up_verify_sh_o2.wasm"
+    uvr = run_wait4([up_elf, sh_entry, "--stdlib", head_stdlib, "--wasm-memory64", "--wasm-max-pages", "262144", "-O2", "--jobs", "1", "-o", up_verify_w], cores=CORES_8)
+    assert uvr["rc"] == 0, uvr["stderr"][:400]
+    assert sha256_file(up_verify_w) == cold_res["selfhost_wasm64_O2"]["sha256"], "upstream-built selfhost Wasm64 mismatch"
+    up_elf_bytes = up_elf.stat().st_size
+    up_verify_w.unlink(missing_ok=True)
+    up_elf.unlink(missing_ok=True)
+    native_res["selfhost_upstream_v2026_5_build_O2"] = {
+        "rc": 0,
+        "elf_bytes": up_elf_bytes,
+        "bit_exact_selfcompile_sha256": cold_res["selfhost_wasm64_O2"]["sha256"],
+        "median_wall_s": round(statistics.median(up_b_walls), 3),
+        "median_cpu_s": round(statistics.median(up_b_cpus), 3),
+        "maxrss_mb": round(statistics.median(up_b_rsss) / 1024.0, 1),
+        "samples_wall_s": [round(v, 3) for v in up_b_walls],
+        "samples_cpu_s": [round(v, 3) for v in up_b_cpus],
+    }
+    print(
+        f"  {'selfhost_up_build_O2':24s} wall={native_res['selfhost_upstream_v2026_5_build_O2']['median_wall_s']:6.3f}s  "
+        f"cpu={native_res['selfhost_upstream_v2026_5_build_O2']['median_cpu_s']:6.3f}s  {up_elf_bytes/1e6:.2f} MB ELF  (bit-exact!)",
+        flush=True,
+    )
 
     # =========================================================================
     # Suite 3D: Paired --check comparison vs upstream Goose v2026.5

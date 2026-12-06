@@ -24,54 +24,56 @@
 <text x="24" y="72" class="panel">goosew v2026.5-2 compile time (incremental &amp; cold)</text>
 <line x1="172.0" y1="84" x2="172.0" y2="372" stroke="#94a3b8" stroke-width="1"/>
 <text x="172.0" y="386" text-anchor="middle" class="tick">0</text>
-<line x1="235.2" y1="84" x2="235.2" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
-<text x="235.2" y="386" text-anchor="middle" class="tick">0.5s</text>
-<line x1="298.4" y1="84" x2="298.4" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
-<text x="298.4" y="386" text-anchor="middle" class="tick">1s</text>
-<line x1="361.6" y1="84" x2="361.6" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
-<text x="361.6" y="386" text-anchor="middle" class="tick">1.5s</text>
-<line x1="424.8" y1="84" x2="424.8" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
-<text x="424.8" y="386" text-anchor="middle" class="tick">2s</text>
+<line x1="224.7" y1="84" x2="224.7" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="224.7" y="386" text-anchor="middle" class="tick">0.5s</text>
+<line x1="277.3" y1="84" x2="277.3" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="277.3" y="386" text-anchor="middle" class="tick">1s</text>
+<line x1="330.0" y1="84" x2="330.0" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="330.0" y="386" text-anchor="middle" class="tick">1.5s</text>
+<line x1="382.7" y1="84" x2="382.7" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="382.7" y="386" text-anchor="middle" class="tick">2s</text>
+<line x1="435.3" y1="84" x2="435.3" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="435.3" y="386" text-anchor="middle" class="tick">2.5s</text>
 <line x1="488.0" y1="84" x2="488.0" y2="372" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
-<text x="488.0" y="386" text-anchor="middle" class="tick">2.5s</text>
+<text x="488.0" y="386" text-anchor="middle" class="tick">3s</text>
 <text x="330.0" y="400" text-anchor="middle" class="sublbl">Median wall time (seconds)</text>
 <line x1="24" y1="178" x2="538" y2="178" stroke="#f1f5f9" stroke-width="1"/>
 <text x="164.0" y="104" text-anchor="end" class="lbl">selfhost --watch</text>
 <text x="164.0" y="116" text-anchor="end" class="sublbl">76k LOC · scalar / struct</text>
-<rect x="172.0" y="93.0" width="14.5" height="13.5" rx="2" fill="#10b981"/>
-<text x="192.5" y="103.5" class="valb">114 ms (scalar)</text>
-<rect x="172.0" y="108.5" width="15.2" height="13.5" rx="2" fill="#34d399"/>
-<text x="193.2" y="119.0" class="val">120 ms (struct)</text>
+<rect x="172.0" y="93.0" width="13.5" height="13.5" rx="2" fill="#10b981"/>
+<text x="191.5" y="103.5" class="valb">128 ms (scalar)</text>
+<rect x="172.0" y="108.5" width="13.9" height="13.5" rx="2" fill="#34d399"/>
+<text x="191.9" y="119.0" class="val">132 ms (struct)</text>
 <text x="164.0" y="150" text-anchor="end" class="lbl">squid-lang --watch</text>
 <text x="164.0" y="162" text-anchor="end" class="sublbl">148k LOC · 8,303 reused</text>
-<rect x="172.0" y="139.0" width="47.5" height="13.5" rx="2" fill="#10b981"/>
-<text x="225.5" y="149.5" class="valb">375 ms* (struct)</text>
-<rect x="172.0" y="154.5" width="47.5" height="13.5" rx="2" fill="#34d399"/>
-<text x="225.5" y="165.0" class="val">376 ms* (scalar)</text>
+<rect x="172.0" y="139.0" width="40.1" height="13.5" rx="2" fill="#10b981"/>
+<text x="218.1" y="149.5" class="valb">381 ms* (struct)</text>
+<rect x="172.0" y="154.5" width="40.7" height="13.5" rx="2" fill="#34d399"/>
+<text x="218.7" y="165.0" class="val">386 ms* (scalar)</text>
 <text x="164.0" y="200" text-anchor="end" class="lbl">selfhost Wasm64</text>
 <text x="164.0" y="212" text-anchor="end" class="sublbl">76k LOC · cold -O0</text>
-<rect x="172.0" y="189.0" width="58.1" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
-<text x="236.1" y="199.5" class="val">460 ms</text>
+<rect x="172.0" y="189.0" width="59.0" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
+<text x="237.0" y="199.5" class="val">560 ms</text>
 <rect x="172.0" y="204.5" width="56.6" height="13.5" rx="2" fill="#0d9488"/>
-<text x="234.6" y="215.0" class="valb">448 ms*</text>
+<text x="234.6" y="215.0" class="valb">537 ms*</text>
 <text x="164.0" y="246" text-anchor="end" class="lbl">selfhost C emit</text>
 <text x="164.0" y="258" text-anchor="end" class="sublbl">76k LOC · cold -O0</text>
-<rect x="172.0" y="235.0" width="65.7" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
-<text x="243.7" y="245.5" class="val">520 ms</text>
-<rect x="172.0" y="250.5" width="61.6" height="13.5" rx="2" fill="#0d9488"/>
-<text x="239.6" y="261.0" class="valb">487 ms*</text>
+<rect x="172.0" y="235.0" width="60.9" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
+<text x="238.9" y="245.5" class="val">578 ms</text>
+<rect x="172.0" y="250.5" width="57.2" height="13.5" rx="2" fill="#0d9488"/>
+<text x="235.2" y="261.0" class="valb">543 ms*</text>
 <text x="164.0" y="292" text-anchor="end" class="lbl">squid-lang C emit</text>
 <text x="164.0" y="304" text-anchor="end" class="sublbl">148k LOC · cold -O0</text>
-<rect x="172.0" y="281.0" width="242.6" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
-<text x="420.6" y="291.5" class="val">1.92 s</text>
-<rect x="172.0" y="296.5" width="244.1" height="13.5" rx="2" fill="#0d9488"/>
-<text x="422.1" y="307.0" class="valb">1.93 s*</text>
+<rect x="172.0" y="281.0" width="269.7" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
+<text x="447.7" y="291.5" class="val">2.56 s</text>
+<rect x="172.0" y="296.5" width="259.9" height="13.5" rx="2" fill="#0d9488"/>
+<text x="437.9" y="307.0" class="valb">2.47 s*</text>
 <text x="164.0" y="338" text-anchor="end" class="lbl">squid-lang C emit</text>
 <text x="164.0" y="350" text-anchor="end" class="sublbl">148k LOC · cold -O2</text>
-<rect x="172.0" y="327.0" width="274.2" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
-<text x="452.2" y="337.5" class="val">2.17 s</text>
-<rect x="172.0" y="342.5" width="259.5" height="13.5" rx="2" fill="#0d9488"/>
-<text x="437.5" y="353.0" class="valb">2.05 s*</text>
+<rect x="172.0" y="327.0" width="248.7" height="13.5" rx="2" fill="#2563eb" opacity="0.88"/>
+<text x="426.7" y="337.5" class="val">2.36 s</text>
+<rect x="172.0" y="342.5" width="237.8" height="13.5" rx="2" fill="#0d9488"/>
+<text x="415.8" y="353.0" class="valb">2.26 s*</text>
 <rect x="24" y="408" width="10" height="9" rx="2" fill="#10b981"/>
 <text x="38" y="416" class="leg">--watch incremental</text>
 <rect x="164" y="408" width="10" height="9" rx="2" fill="#2563eb" opacity="0.88"/>
@@ -80,8 +82,8 @@
 <text x="330" y="416" class="leg">PGO reference* (v2026.5-2)</text>
 <rect x="24" y="428" width="514" height="62" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
 <text x="36" y="445" class="callout-title">Paired single-core check vs upstream Goose v2026.5 (wait4 CPU time):</text>
-<text x="36" y="463" class="callout-body">&#x2022; selfhost (76k LOC): <tspan font-weight="700" fill="#0f766e">0.50 s</tspan> vs <tspan font-weight="700" fill="#b4533c">12.13 s</tspan> upstream (<tspan font-weight="700" fill="#047857">24.2&#xD7; faster</tspan> &#xB7; 302 vs 850 MB RSS)</text>
-<text x="36" y="480" class="callout-body">&#x2022; squid-lang (148k LOC): <tspan font-weight="700" fill="#0f766e">1.85 s</tspan> vs <tspan font-weight="700" fill="#b4533c">56.28 s</tspan> upstream (<tspan font-weight="700" fill="#047857">30.4&#xD7; faster</tspan> &#xB7; 993 vs 2,094 MB RSS)</text>
+<text x="36" y="463" class="callout-body">&#x2022; selfhost (76k LOC): <tspan font-weight="700" fill="#0f766e">0.61 s</tspan> vs <tspan font-weight="700" fill="#b4533c">37.23 s</tspan> upstream (<tspan font-weight="700" fill="#047857">61.4&#xD7; faster</tspan> &#xB7; 267 vs 609 MB RSS)</text>
+<text x="36" y="480" class="callout-body">&#x2022; squid-lang (148k LOC): <tspan font-weight="700" fill="#0f766e">2.34 s</tspan> vs <tspan font-weight="700" fill="#b4533c">48.82 s</tspan> upstream (<tspan font-weight="700" fill="#047857">20.8&#xD7; faster</tspan> &#xB7; 949 vs 2,085 MB RSS)</text>
 <text x="574" y="72" class="panel">Native binary builds: zero-Clang wtime-aot &amp; split Clang 23</text>
 <line x1="710.0" y1="84" x2="710.0" y2="372" stroke="#94a3b8" stroke-width="1"/>
 <text x="710.0" y="386" text-anchor="middle" class="tick">0</text>
@@ -98,30 +100,30 @@
 <line x1="574" y1="248" x2="1086" y2="248" stroke="#f1f5f9" stroke-width="1"/>
 <text x="702.0" y="104" text-anchor="end" class="lbl">selfhost wtime-aot</text>
 <text x="702.0" y="116" text-anchor="end" class="sublbl">76k LOC · zero Clang, e2e</text>
-<rect x="710.0" y="93.0" width="14.5" height="13.5" rx="2" fill="#0f766e"/>
-<text x="730.5" y="103.5" class="valb">0.82 s (-O0 x64 · 0.77 s arm64)</text>
-<rect x="710.0" y="108.5" width="19.1" height="13.5" rx="2" fill="#14b8a6"/>
-<text x="735.1" y="119.0" class="valb">1.07 s (-O2 x64 ELF)</text>
+<rect x="710.0" y="93.0" width="15.9" height="13.5" rx="2" fill="#0f766e"/>
+<text x="731.9" y="103.5" class="valb">0.90 s (-O0 x64 · 0.86 s arm64)</text>
+<rect x="710.0" y="108.5" width="20.5" height="13.5" rx="2" fill="#14b8a6"/>
+<text x="736.5" y="119.0" class="valb">1.16 s (-O2 x64 ELF)</text>
 <text x="702.0" y="160" text-anchor="end" class="lbl">selfhost Clang -O0</text>
 <text x="702.0" y="172" text-anchor="end" class="sublbl">76k LOC · 8u split vs 1u</text>
-<rect x="710.0" y="149.0" width="99.4" height="13.5" rx="2" fill="#94a3b8"/>
-<text x="815.4" y="159.5" class="val">5.60 s (monolithic 1 unit)</text>
-<rect x="710.0" y="164.5" width="25.2" height="13.5" rx="2" fill="#2563eb"/>
-<text x="741.2" y="175.0" class="valb">1.42 s (8 split units) <tspan class="badge">(3.9&#xD7;)</tspan></text>
+<rect x="710.0" y="149.0" width="112.3" height="13.5" rx="2" fill="#94a3b8"/>
+<text x="828.3" y="159.5" class="val">6.33 s (monolithic 1 unit)</text>
+<rect x="710.0" y="164.5" width="22.6" height="13.5" rx="2" fill="#2563eb"/>
+<text x="738.6" y="175.0" class="valb">1.27 s (8 split units) <tspan class="badge">(5.0&#xD7;)</tspan></text>
 <text x="702.0" y="212" text-anchor="end" class="lbl">selfhost Clang -O2</text>
 <text x="702.0" y="224" text-anchor="end" class="sublbl">76k LOC · 8 split units</text>
-<rect x="710.0" y="206.5" width="146.3" height="15.5" rx="2" fill="#4f46e5"/>
-<text x="862.3" y="218.0" class="valb">8.24 s (compile + link)</text>
+<rect x="710.0" y="206.5" width="168.1" height="15.5" rx="2" fill="#4f46e5"/>
+<text x="884.1" y="218.0" class="valb">9.47 s (compile + link)</text>
 <text x="702.0" y="270" text-anchor="end" class="lbl">squid-lang Clang -O0</text>
 <text x="702.0" y="282" text-anchor="end" class="sublbl">148k LOC · split C units</text>
-<rect x="710.0" y="259.0" width="57.3" height="13.5" rx="2" fill="#2563eb"/>
-<text x="773.3" y="269.5" class="valb">3.23 s (16 units)</text>
-<rect x="710.0" y="274.5" width="58.0" height="13.5" rx="2" fill="#60a5fa"/>
-<text x="774.0" y="285.0" class="val">3.27 s (8 units)</text>
+<rect x="710.0" y="259.0" width="59.6" height="13.5" rx="2" fill="#2563eb"/>
+<text x="775.6" y="269.5" class="valb">3.36 s (16 units)</text>
+<rect x="710.0" y="274.5" width="66.7" height="13.5" rx="2" fill="#60a5fa"/>
+<text x="782.7" y="285.0" class="val">3.76 s (8 units)</text>
 <text x="702.0" y="322" text-anchor="end" class="lbl">squid-lang Clang -O2</text>
 <text x="702.0" y="334" text-anchor="end" class="sublbl">148k LOC · 16 split units</text>
-<rect x="710.0" y="316.5" width="259.3" height="15.5" rx="2" fill="#4f46e5"/>
-<text x="975.3" y="328.0" class="valb">14.61 s</text>
+<rect x="710.0" y="316.5" width="252.1" height="15.5" rx="2" fill="#4f46e5"/>
+<text x="968.1" y="328.0" class="valb">14.20 s</text>
 <rect x="574" y="408" width="10" height="9" rx="2" fill="#0f766e"/>
 <text x="588" y="416" class="leg">wtime-aot ELF (e2e)</text>
 <rect x="716" y="408" width="10" height="9" rx="2" fill="#2563eb"/>
@@ -131,8 +133,8 @@
 <rect x="946" y="408" width="10" height="9" rx="2" fill="#94a3b8"/>
 <text x="960" y="416" class="leg">Monolithic 1u</text>
 <rect x="574" y="428" width="512" height="62" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-<text x="586" y="445" class="callout-title">Fast native binaries at scale (zero-Clang AOT &amp; parallel C units):</text>
-<text x="586" y="463" class="callout-body">&#x2022; wtime-aot compiles 76k-LOC selfhost to a static x64 ELF in <tspan font-weight="700" fill="#0f766e">0.82 s</tspan> (-O0) / <tspan font-weight="700" fill="#0f766e">1.07 s</tspan> (-O2).</text>
-<text x="586" y="480" class="callout-body">&#x2022; Split G_UNITS C builds parallelize Clang across cores (<tspan font-weight="700" fill="#047857">3.9&#xD7;</tspan> vs monolithic 1u on selfhost -O0).</text>
+<text x="586" y="445" class="callout-title">End-to-end native self-compile vs upstream Goose v2026.5 (-O2):</text>
+<text x="586" y="463" class="callout-body">&#x2022; wtime-aot x64 ELF: <tspan font-weight="700" fill="#0f766e">1.16 s</tspan> vs <tspan font-weight="700" fill="#b4533c">73.75 s</tspan> upstream (<tspan font-weight="700" fill="#047857">63.8&#xD7; faster</tspan> &#xB7; 0.90 s at -O0).</text>
+<text x="586" y="480" class="callout-body">&#x2022; Split Clang 8u: <tspan font-weight="700" fill="#4f46e5">10.12 s</tspan> e2e (<tspan font-weight="700" fill="#047857">7.3&#xD7;</tspan> vs upstream; <tspan font-weight="700" fill="#047857">5.0&#xD7;</tspan> vs 1u at -O0).</text>
 <text x="24" y="514" class="foot">Source: bench/results/2026-12-06/v2026.5-benchmarks/large_codebases.json &#xB7; *Separate Clang-23 PGO reference binary</text>
 </svg>

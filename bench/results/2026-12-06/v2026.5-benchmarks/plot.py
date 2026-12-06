@@ -54,67 +54,106 @@ def write_svg(name: str, width: int, height: int, aria: str, body: list[str]) ->
 
 
 # =============================================================================
-# 1. readme_overview.svg — Hero chart (Direct Wasm + wtime-aot Native ELF vs Upstream)
+# 1. readme_overview.svg — Hero chart: Compiling the 76k-LOC compiler itself (-O2)
 # =============================================================================
 def gen_overview() -> None:
-    ov = DEV_RT["overview_medians_ms"]
-    gw_ms = ov["goosew_unprof_wasm_o2"]
-    aot_ms = ov["goosew_unprof_aot_x64_o2"]
-    up_ms = ov["upstream_v2026_5_build_o2"]
-    r_wasm = up_ms / gw_ms
-    r_aot = up_ms / aot_ms
+    cold = LARGE["suite3b_cold"]
+    nat = LARGE["suite3c_native"]
+    wu = LARGE["suite3a_watch"]
+    sh_loc = LARGE["workloads"]["selfhost_loc"]
 
-    w, h = 700, 286
-    x0, x1 = 26, 610
-    max_v = 90.0
+    gw_wasm_s = cold["selfhost_wasm64_O2"]["unprof_median_wall_s"]
+    gw_aot_s = nat["selfhost_aot_x64_O2"]["end_to_end_unprof_s"]
+    gw_c_emit_s = cold["selfhost_c_O2"]["unprof_median_wall_s"]
+    gw_cc_s = nat["selfhost_clang_O2_8u"]["median_total_wall_s"]
+    gw_clang_e2e_s = nat["selfhost_clang_O2_8u"]["end_to_end_unprof_s"]
+    up_c_emit_s = nat["selfhost_upstream_v2026_5_c_emit_O2"]["median_wall_s"]
+    up_e2e_s = nat["selfhost_upstream_v2026_5_build_O2"]["median_wall_s"]
+    up_cc_s = max(0.0, up_e2e_s - up_c_emit_s)
+    sh_watch_ms = wu["selfhost_unprof"]["scalar"]["median_wall_ms"]
+
+    r_wasm = up_e2e_s / gw_wasm_s
+    r_aot = up_e2e_s / gw_aot_s
+    r_clang = up_e2e_s / gw_clang_e2e_s
+
+    w, h = 780, 362
+    x0, x1 = 26.0, 676.0
+    max_v = 80.0
     scale = (x1 - x0) / max_v
 
     b: list[str] = []
     b.append(
-        f'<text x="26" y="30" class="title" style="font-size:16px">'
-        f'{r_wasm:.1f}&#xD7; faster Direct Wasm &#xB7; {r_aot:.1f}&#xD7; faster native ELF</text>'
+        f'<text x="26" y="30" class="title" style="font-size:14.6px">'
+        f'Self-compiling the {sh_loc//1000}k-LOC compiler (-O2): '
+        f'{r_aot:.0f}&#xD7; faster native ELF &#xB7; {r_wasm:.0f}&#xD7; faster Wasm</text>'
     )
     b.append(
-        '<text x="26" y="49" class="subtitle">'
-        'Median -O2 build time across 8 Goose examples &#xB7; CPU 7, 5 alternating rounds &#xB7; warm upstream runtime (2026-12-06)</text>'
+        f'<text x="26" y="49" class="subtitle">'
+        f'End-to-end build of selfhost/main.goose ({sh_loc:,} LOC) &#xB7; --jobs 8, warm Clang runtime &#xB7; bit-exact verified (2026-12-06)</text>'
     )
 
     # Grid lines
-    for tick in (0, 15, 30, 45, 60, 75, 90):
+    for tick in (0, 20, 40, 60, 80):
         tx = x0 + tick * scale
         stroke = "#94a3b8" if tick == 0 else "#e2e8f0"
         dash = "" if tick == 0 else ' stroke-dasharray="2,3"'
-        b.append(f'<line x1="{tx:.1f}" y1="68" x2="{tx:.1f}" y2="250" stroke="{stroke}"{dash} stroke-width="1"/>')
-        lbl = "0" if tick == 0 else f"{tick} ms"
-        b.append(f'<text x="{tx:.1f}" y="266" text-anchor="middle" class="tick">{lbl}</text>')
+        b.append(f'<line x1="{tx:.1f}" y1="68" x2="{tx:.1f}" y2="310" stroke="{stroke}"{dash} stroke-width="1"/>')
+        lbl = "0" if tick == 0 else f"{tick} s"
+        b.append(f'<text x="{tx:.1f}" y="326" text-anchor="middle" class="tick">{lbl}</text>')
 
-    # Bar 1: goosew Direct Wasm
-    bw1 = gw_ms * scale
-    b.append('<text x="26" y="90" class="lbl" style="font-size:11.8px">goosew v2026.5-2 &#xB7; Direct Wasm</text>')
-    b.append(f'<rect x="{x0}" y="98" width="{bw1:.1f}" height="22" rx="3" fill="#0f766e"/>')
+    # Bar 1: goosew Direct Wasm64
+    bw1 = max(gw_wasm_s * scale, 4.5)
+    b.append('<text x="26" y="90" class="lbl" style="font-size:11.6px">goosew v2026.5-2 &#xB7; Direct Wasm64 (--jobs 8)</text>')
+    b.append(f'<rect x="{x0:.1f}" y="98" width="{bw1:.1f}" height="22" rx="3" fill="#0f766e"/>')
     b.append(
-        f'<text x="{x0 + bw1 + 8:.1f}" y="113" class="valt" style="font-size:11.8px">'
-        f'{gw_ms:.2f} ms <tspan class="badge" style="font-size:10.8px">({r_wasm:.1f}&#xD7; faster)</tspan></text>'
+        f'<text x="{x0 + bw1 + 8:.1f}" y="113" class="valt" style="font-size:11.6px">'
+        f'{gw_wasm_s:.2f} s <tspan class="badge" style="font-size:10.6px">({r_wasm:.0f}&#xD7; faster)</tspan></text>'
     )
 
-    # Bar 2: goosew + wtime-aot x64 (standalone native ELF)
-    bw2 = aot_ms * scale
-    b.append('<text x="26" y="148" class="lbl" style="font-size:11.8px">goosew v2026.5-2 &#xB7; wtime-aot x64 (standalone native ELF, zero Clang)</text>')
-    b.append(f'<rect x="{x0}" y="156" width="{bw2:.1f}" height="22" rx="3" fill="#1e3a5f"/>')
+    # Bar 2: goosew + wtime-aot x64 (standalone native ELF, zero Clang)
+    bw2 = max(gw_aot_s * scale, 5.5)
+    b.append('<text x="26" y="148" class="lbl" style="font-size:11.6px">goosew v2026.5-2 &#xB7; wtime-aot x64 (standalone native ELF, zero Clang)</text>')
+    b.append(f'<rect x="{x0:.1f}" y="156" width="{bw2:.1f}" height="22" rx="3" fill="#1e3a5f"/>')
     b.append(
-        f'<text x="{x0 + bw2 + 8:.1f}" y="171" class="valn" style="font-size:11.8px">'
-        f'{aot_ms:.1f} ms <tspan class="badge" style="font-size:10.8px">({r_aot:.1f}&#xD7; faster native-to-native)</tspan></text>'
+        f'<text x="{x0 + bw2 + 8:.1f}" y="171" class="valn" style="font-size:11.6px">'
+        f'{gw_aot_s:.2f} s <tspan class="badge" style="font-size:10.6px">({r_aot:.1f}&#xD7; faster native-to-native)</tspan></text>'
     )
 
-    # Bar 3: upstream v2026.5 native Clang
-    bw3 = up_ms * scale
-    b.append('<text x="26" y="206" class="lbl" style="font-size:11.8px">Upstream Goose v2026.5 &#xB7; native (Clang 23, warm runtime)</text>')
-    b.append(f'<rect x="{x0}" y="214" width="{bw3:.1f}" height="22" rx="3" fill="#b4533c"/>')
-    b.append(f'<text x="{x0 + bw3 + 8:.1f}" y="229" class="valb" style="font-size:11.8px; fill:#7c2d12">{up_ms:.1f} ms</text>')
+    # Bar 3: goosew + split Clang 23 (8 units, native ELF)
+    bw3_c = gw_c_emit_s * scale
+    bw3 = gw_clang_e2e_s * scale
+    b.append('<text x="26" y="206" class="lbl" style="font-size:11.6px">goosew v2026.5-2 &#xB7; Split Clang 23 (8 units, native ELF, cached runtime)</text>')
+    b.append(f'<rect x="{x0:.1f}" y="214" width="{bw3:.1f}" height="22" rx="3" fill="#4f46e5"/>')
+    b.append(f'<rect x="{x0:.1f}" y="214" width="{max(bw3_c, 3.0):.1f}" height="22" rx="2" fill="#312e81"/>')
+    b.append(
+        f'<text x="{x0 + bw3 + 8:.1f}" y="229" class="valb" style="font-size:11.6px; fill:#3730a3">'
+        f'{gw_clang_e2e_s:.2f} s <tspan class="badge" style="font-size:10.6px">({r_clang:.1f}&#xD7; faster Clang-to-Clang)</tspan>'
+        f'<tspan dx="5" class="sublbl" style="font-size:9.6px">&#xB7; {gw_c_emit_s:.2f} s C + {gw_cc_s:.2f} s Clang</tspan></text>'
+    )
+
+    # Bar 4: Upstream Goose v2026.5 native Clang 23 (warm runtime)
+    bw4_c = up_c_emit_s * scale
+    bw4_cc = up_cc_s * scale
+    bw4 = up_e2e_s * scale
+    b.append('<text x="26" y="264" class="lbl" style="font-size:11.6px">Upstream Goose v2026.5 &#xB7; native (Clang 23, warm runtime)</text>')
+    b.append(f'<rect x="{x0:.1f}" y="272" width="{bw4:.1f}" height="22" rx="3" fill="#d97757"/>')
+    b.append(f'<rect x="{x0:.1f}" y="272" width="{bw4_c:.1f}" height="22" rx="3" fill="#b4533c"/>')
+    b.append(f'<line x1="{x0 + bw4_c:.1f}" y1="272" x2="{x0 + bw4_c:.1f}" y2="294" stroke="#ffffff" stroke-width="1.2"/>')
+    b.append(f'<text x="{x0 + bw4_c / 2:.1f}" y="286.5" text-anchor="middle" style="font-size:9.6px; font-weight:600; fill:#ffffff">{up_c_emit_s:.1f} s C emit</text>')
+    b.append(f'<text x="{x0 + bw4_c + bw4_cc / 2:.1f}" y="286.5" text-anchor="middle" style="font-size:9.6px; font-weight:600; fill:#ffffff">{up_cc_s:.1f} s Clang -O2</text>')
+    b.append(f'<text x="{x0 + bw4 + 8:.1f}" y="287" class="valb" style="font-size:11.6px; fill:#7c2d12">{up_e2e_s:.2f} s</text>')
+
+    b.append(
+        f'<text x="26" y="348" class="foot">'
+        f'Source: bench/results/2026-12-06/v2026.5-benchmarks/large_codebases.json &#xB7; '
+        f'Resident --watch incremental rebuild (-O0 Wasm64): {sh_watch_ms:.0f} ms</text>'
+    )
 
     write_svg(
         "readme_overview.svg", w, h,
-        f"Median -O2 build time across eight Goose examples: {gw_ms:.2f} ms with goosew v2026.5-2 Direct Wasm ({r_wasm:.1f}x faster) and {aot_ms:.1f} ms with goosew + wtime-aot x64 native ELF ({r_aot:.1f}x faster) vs {up_ms:.1f} ms with upstream Goose v2026.5 native Clang.",
+        f"End-to-end -O2 self-compilation of the {sh_loc:,}-LOC Goose compiler (selfhost/main.goose): "
+        f"{gw_wasm_s:.2f} s Direct Wasm64 ({r_wasm:.0f}x faster), {gw_aot_s:.2f} s zero-Clang wtime-aot x64 native ELF ({r_aot:.1f}x faster), "
+        f"and {gw_clang_e2e_s:.2f} s split 8-unit Clang 23 ({r_clang:.1f}x faster) vs {up_e2e_s:.2f} s with upstream Goose v2026.5 native Clang.",
         b,
     )
 
@@ -243,6 +282,8 @@ def gen_large() -> None:
     sh_cc_o0_1u = nat["selfhost_clang_O0_1u"]["median_total_wall_s"]
     sh_cc_o0_8u = nat["selfhost_clang_O0_8u"]["median_total_wall_s"]
     sh_cc_o2_8u = nat["selfhost_clang_O2_8u"]["median_total_wall_s"]
+    sh_cc_o2_e2e = nat["selfhost_clang_O2_8u"]["end_to_end_unprof_s"]
+    up_sh_e2e = nat["selfhost_upstream_v2026_5_build_O2"]["median_wall_s"]
     sq_cc_o0_16u = nat["squid_clang_O0_16u"]["median_total_wall_s"]
     sq_cc_o0_8u = nat["squid_clang_O0_8u"]["median_total_wall_s"]
     sq_cc_o2_16u = nat["squid_clang_O2_16u"]["median_total_wall_s"]
@@ -255,11 +296,11 @@ def gen_large() -> None:
 
     # --- Left Panel: goosew compile times (incremental --watch & cold) ---
     lx0, lx1 = 172.0, 488.0
-    lmax = 2.5
+    lmax = 3.0
     lscale = (lx1 - lx0) / lmax
     b.append('<text x="24" y="72" class="panel">goosew v2026.5-2 compile time (incremental &amp; cold)</text>')
 
-    for tick in (0.0, 0.5, 1.0, 1.5, 2.0, 2.5):
+    for tick in (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0):
         tx = lx0 + tick * lscale
         stroke = "#94a3b8" if tick == 0 else "#e2e8f0"
         dash = "" if tick == 0 else ' stroke-dasharray="2,3"'
@@ -408,15 +449,18 @@ def gen_large() -> None:
 
     # Right panel callout box
     b.append('<rect x="574" y="428" width="512" height="62" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>')
-    b.append('<text x="586" y="445" class="callout-title">Fast native binaries at scale (zero-Clang AOT &amp; parallel C units):</text>')
+    b.append('<text x="586" y="445" class="callout-title">End-to-end native self-compile vs upstream Goose v2026.5 (-O2):</text>')
     b.append(
-        f'<text x="586" y="463" class="callout-body">&#x2022; wtime-aot compiles 76k-LOC selfhost to a static x64 ELF in '
-        f'<tspan font-weight="700" fill="#0f766e">{sh_aot_o0:.2f} s</tspan> (-O0) / '
-        f'<tspan font-weight="700" fill="#0f766e">{sh_aot_o2:.2f} s</tspan> (-O2).</text>'
+        f'<text x="586" y="463" class="callout-body">&#x2022; wtime-aot x64 ELF: '
+        f'<tspan font-weight="700" fill="#0f766e">{sh_aot_o2:.2f} s</tspan> vs '
+        f'<tspan font-weight="700" fill="#b4533c">{up_sh_e2e:.2f} s</tspan> upstream '
+        f'(<tspan font-weight="700" fill="#047857">{up_sh_e2e/sh_aot_o2:.1f}&#xD7; faster</tspan> &#xB7; {sh_aot_o0:.2f} s at -O0).</text>'
     )
     b.append(
-        f'<text x="586" y="480" class="callout-body">&#x2022; Split G_UNITS C builds parallelize Clang across cores '
-        f'(<tspan font-weight="700" fill="#047857">{split_ratio:.1f}&#xD7;</tspan> vs monolithic 1u on selfhost -O0).</text>'
+        f'<text x="586" y="480" class="callout-body">&#x2022; Split Clang 8u: '
+        f'<tspan font-weight="700" fill="#4f46e5">{sh_cc_o2_e2e:.2f} s</tspan> e2e '
+        f'(<tspan font-weight="700" fill="#047857">{up_sh_e2e/sh_cc_o2_e2e:.1f}&#xD7;</tspan> vs upstream; '
+        f'<tspan font-weight="700" fill="#047857">{split_ratio:.1f}&#xD7;</tspan> vs 1u at -O0).</text>'
     )
 
     b.append('<text x="24" y="514" class="foot">Source: bench/results/2026-12-06/v2026.5-benchmarks/large_codebases.json &#xB7; *Separate Clang-23 PGO reference binary</text>')
