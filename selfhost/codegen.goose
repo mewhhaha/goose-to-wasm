@@ -51,7 +51,14 @@ struct CgBatchScratch {
     parameter_uses: CgParameterUse[>..]&,
     reqs: CgDeferredReq[>..]&, payload: u8[>..]&, fixups: CgFixup[>..]&, calls: RegionCall[>..]&,
     active: bool = false, failed: bool = false, maps_headers: bool = false, region_own: i64 = 0,
+    parameter_uses_len: i64 = 0,
     reqs_len: i64 = 0, payload_len: i64 = 0, fixups_len: i64 = 0, calls_len: i64 = 0,
+}
+fn cg_push_parameter_use(m: CgModule&, use: CgParameterUse) {
+    let at = m.batch.parameter_uses_len;
+    if at < m.batch.parameter_uses.len { m.batch.parameter_uses[at] = use; }
+    else { m.batch.parameter_uses.push(use); }
+    m.batch.parameter_uses_len = at + 1;
 }
 struct CgModule {
     batch: CgBatchScratch,
@@ -420,7 +427,8 @@ fn cg_signature(m: CgModule&, args: const u8[:], results: const u8[:]) -> i64 {
 fn cg_intern_signature(m: CgModule&, bytes: u8[:]) -> i64 {
     if 2 * m.signatures.len >= m.signature_slots.len {
         var size = m.signature_slots.len * 2; if size == 0 { size = 32; }
-        m.signature_slots.clear(); m.signature_slots.resize(size, 0);
+        for i in 0..m.signature_slots.len { m.signature_slots[i] = 0; }
+        while m.signature_slots.len < size { m.signature_slots.push(0); }
         for sig, index in m.signatures {
             let slot = cg_signature_slot(m, m.signature_bytes[sig.start..sig.start + sig.count]);
             m.signature_slots[slot] = index + 1;
@@ -471,7 +479,8 @@ fn cg_data_slot(m: CgModule&, bytes: u8[:]) -> i64 {
 fn cg_data(m: CgModule&, bytes: u8[:]) -> i64 {
     if 2 * m.segments.len >= m.segment_slots.len {
         var size = m.segment_slots.len * 2; if size == 0 { size = 16; }
-        m.segment_slots.clear(); m.segment_slots.resize(size, 0);
+        for i in 0..m.segment_slots.len { m.segment_slots[i] = 0; }
+        while m.segment_slots.len < size { m.segment_slots.push(0); }
         for segment, index in m.segments {
             let slot = cg_data_slot(m, m.data[segment.start..segment.start + segment.count]);
             m.segment_slots[slot] = index + 1;
@@ -5780,7 +5789,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
                 if sl.incoming >= 0 {
                     let start = f.code.len;
                     cg_get(f, sl.local); cg_load_fixed(p, f.code, p.symbols[sym].type_id, 0);
-                    m.batch.parameter_uses.push(CgParameterUse { symbol: sym, start: start, end: f.code.len });
+                    cg_push_parameter_use(m, CgParameterUse { symbol: sym, start: start, end: f.code.len });
                     return;
                 }
             }
@@ -6311,7 +6320,7 @@ fn cg_parameter_copies(p: Program&, m: CgModule&, f: CgBody&) {
         else { cg_get(f, index); cg_write_value_ex(p, m, f, id, f.slots[cg_slot_at(f, symbol)].local, param, false); }
         if !f.slots[cg_slot_at(f, symbol)].value && m.prefix_helper < 0 && m.resolver < 0 && cg_type_kind(p, id) == TY_REF && !cg_relative_type(p, id) {
             f.slots[cg_slot_at(f, symbol)].incoming = index;
-            m.batch.parameter_uses.push(CgParameterUse { symbol: symbol, start: start, end: f.code.len, initial: true });
+            cg_push_parameter_use(m, CgParameterUse { symbol: symbol, start: start, end: f.code.len, initial: true });
         }
         param = p.nodes[param].next; index++;
     }
@@ -6424,7 +6433,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     }
     if slot_base < 0 { while slot_count <= binding_count * 2 { slot_count *= 2; } }
     slots.clear(); slots.resize(slot_count, CgSlot {});
-    m.batch.parameter_uses.clear();
+    m.batch.parameter_uses_len = 0;
     scratch.events.clear(); scratch.code.clear(); scratch.locals.clear(); scratch.addresses.clear();
     scratch.labels.clear(); scratch.exits.clear(); scratch.results.clear(); scratch.destinations.clear();
     scratch.work.clear(); scratch.raw_slots.clear(); scratch.sequences.clear();
@@ -6471,7 +6480,8 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
     scratch.body.clear(); var cursor = 0;
     var event_read = 0; var event_write = 0; var parameter_edits = false;
     var fixup_read = 0; var fixup_write = 0;
-    for use in m.batch.parameter_uses {
+    for pi in 0..m.batch.parameter_uses_len {
+        let use = m.batch.parameter_uses[pi];
         let slot: const CgSlot& = f.slots[cg_slot_at(f, use.symbol)];
         if slot.address_used { continue; }
         if f.record_events {
@@ -8907,7 +8917,7 @@ fn cg_sort_ids(ids: i64[>..]&) {
 // Only emitted functions and the initializer need binding lists. Build
 // their heads after indexing the bodies, and keep bindings in symbol order.
 fn gp_grow_cg_symbol_ids(arr: i64[>..]&, len: i64) {
-    if len > arr.len { arr.resize(len, 0); }
+    while arr.len < len { arr.push(0); }
 }
 fn cg_index_bindings(p: Program&, m: CgModule&) {
     gp_grow_cg_symbol_ids(m.symbol_next, p.symbols.len);
@@ -9886,8 +9896,7 @@ fn gp_wasm_range(ctx: const WasmBatchCtx&, out: WasmBatchOut[:], begin: i64, end
     var reqs: CgDeferredReq[>..] = []; var payload: u8[>..] = [];
     var fixups: CgFixup[>..] = []; var calls: RegionCall[>..] = [];
     m.batch = CgBatchScratch { active: true, parameter_uses: parameter_uses, reqs: reqs, payload: payload, fixups: fixups, calls: calls };
-    var unused: u8[>..] = [];
-    cg_emit_user_bodies(ctx.program, m, unused, out, begin, end, false, ctx.watch_cache);
+    cg_emit_batch_bodies(ctx.program, m, out, begin, end, ctx.watch_cache);
 }
 struct WasmBatchCursor { body: i64 = 0, calls: i64 = 0, reqs: i64 = 0, payload: i64 = 0, fixups: i64 = 0 }
 
@@ -10113,6 +10122,84 @@ fn cg_append_parallel_bodies(p: Program&, m: CgModule&, offsets: const i64[:], b
     };
     let ctx = WasmBatchCtx { program: p, module: m, pack: pack };
     gp_wasm_dispatch(p.jobs, ctx, buckets);
+}
+
+fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], begin: i64, end: i64, watch_cache: CgWatchWasmView&? = null) {
+    var slots: CgSlot[>..] = [];
+    var sc_events: WbEvent[>..] = []; var sc_code: u8[>..] = []; var sc_body: u8[>..] = []; var sc_locals: i64[>..] = [];
+    var sc_addresses: CgFrameAddress[>..] = []; var sc_labels: i64[>..] = []; var sc_exits: CgExit[>..] = [];
+    var sc_results: i64[>..] = []; var sc_destinations: i64[>..] = []; var sc_work: i64[>..] = []; var sc_raw_slots: i64[>..] = [];
+    var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
+    var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
+    var rw_first: i32[>..] = []; var rw_last: i32[>..] = [];
+    var rw_written: i32[>..] = []; var rw_arm: i32[>..] = []; var rw_stamp: i32[>..] = []; var rw_loop_end: i32[>..] = [];
+    var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
+    var rw_head: i32[>..] = []; var rw_next: i32[>..] = []; var rw_kinds: i64[>..] = [];
+    var rw_ends: i32[>..] = []; var rw_reads: i32[>..] = []; var rw_action: u8[>..] = [];
+    var rw_epoch: i32 = 1;
+    let wc = watch_cache;
+    for b in begin..end {
+        let bucket: WasmBatchOut& = buckets[b];
+        var cursor = WasmBatchCursor {};
+        for i in 0..bucket.results.len {
+            let index = bucket.first + i;
+            let item = m.functions[index];
+            if wc != null && wc.active && wc.predicted_hit[index] != 0 {
+                var r = wc.fns[index].result;
+                r.from_cache = true;
+                bucket.results[i] = r;
+                continue;
+            }
+            m.batch.reqs_len = 0; m.batch.payload_len = 0; m.batch.fixups_len = 0; m.batch.calls_len = 0;
+            let function = item.node;
+            let elements = item.elements;
+            var slot_base = -1; var slot_count = 1;
+            var meta_index = index;
+            if elements { meta_index = cg_function(m, p.nodes[function].symbol); }
+            let meta: const CgFunction& = m.functions[meta_index];
+            let binding_count = meta.binding_count + meta.capture_count;
+            let span = meta.last_binding - meta.first_binding + 1;
+            if meta.capture_count == 0 && meta.first_binding >= 0 && span <= meta.binding_count * 2 {
+                slot_base = meta.first_binding; slot_count = span + 1;
+            }
+            if slot_base < 0 { while slot_count <= binding_count * 2 { slot_count *= 2; } }
+            slots.clear(); slots.resize(slot_count, CgSlot {});
+            m.batch.parameter_uses_len = 0;
+            sc_events.clear(); sc_code.clear(); sc_locals.clear(); sc_addresses.clear();
+            sc_labels.clear(); sc_exits.clear(); sc_results.clear(); sc_destinations.clear();
+            sc_work.clear(); sc_raw_slots.clear(); sc_sequences.clear();
+            sc_constructions.clear(); sc_construction_destinations.clear(); sc_receiving.clear(); sc_defers.clear(); sc_abandons.clear(); sc_hoists.clear();
+            var emit_scratch = CgEmitScratch {
+                events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
+                labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
+                work: sc_work, raw_slots: sc_raw_slots, sequences: sc_sequences,
+                constructions: sc_constructions, construction_destinations: sc_construction_destinations,
+                receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
+                reuse: WbReuseScratch {
+                    first: rw_first, last: rw_last, written: rw_written, arm: rw_arm, stamp: rw_stamp,
+                    loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
+                    head: rw_head, next: rw_next, kinds: rw_kinds, ends: rw_ends, reads: rw_reads, action: rw_action,
+                    epoch: rw_epoch,
+                },
+            };
+            var f = CgBody { events: emit_scratch.events, code: emit_scratch.code, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, record_events: !m.scalar, slot_base: slot_base, parallel: true, function: function, function_index: index, elements: elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons };
+            cg_prepare_function(p, m, f, function);
+            if m.scalar { f.frame_free = !cg_scalar_prints(p, p.nodes[function].right); }
+            f.done = cg_begin(f, 0x02, 0x40);
+            if !f.failed { cg_parameter_copies(p, m, f); }
+            let id = cg_result_type(p, function); var first = -1; if f.results.len > 0 { first = f.results[0]; }
+            if !f.failed { cg_block_into(p, m, f, p.nodes[function].right, id, first); }
+            if !f.failed {
+                cg_end(f); cg_emit_epilogue(p, m, f);
+                if !f.failed { cg_finish_body(p, m, f, emit_scratch); }
+            }
+            rw_epoch = emit_scratch.reuse.epoch;
+            m.batch.failed = f.failed;
+            m.batch.region_own = f.region_peak;
+            m.batch.maps_headers = f.publishes;
+            cg_save_wasm_body(m.batch, bucket, i, cursor, sc_body);
+        }
+    }
 }
 
 fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: WasmBatchOut[:], begin: i64, end: i64, packed: bool = false, watch_cache: CgWatchWasmView&? = null) {

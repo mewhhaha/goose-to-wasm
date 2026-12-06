@@ -5970,7 +5970,7 @@ fn life_exact_same(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> 
     if fb >= 0 && l.frames[fb].active && fa < 0 { return life_class_query_roots(p, l, fb, l.roots[b.root].class_index, 6, a.root, false); }
     return false;
 }
-fn life_alias(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
+recursive fn life_alias(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
     if a.root == 0 || b.root == 0 { return false; }
     if l.roots[a.root].param_frame >= 0 {
         if !l.frames[l.roots[a.root].param_frame].active || l.roots[a.root].depth < l.roots[b.root].depth { return false; }
@@ -16971,7 +16971,7 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
 
 // Pre-build function LifeBody summaries in parallel and precompute capture_reads via reverse BFS.
 // Deferred until after an incremental lifetime certificate miss so cache hits avoid the work.
-fn life_prepare_bodies(p: const Program&, l: Lifetimes&, holder_glob_idx_mut: i32[>..]&, all_fns: const i64[:], full: bool) {
+fn life_prepare_bodies(p: const Program&, l: Lifetimes&, holder_glob_idx_mut: i32[>..]&, all_fns: const i64[>..]&, full: bool) {
     let type_count = p.types.len;
     if l.type_canon.len < type_count { life_canon_types(p, l); }
     l.outer_type_seen.clear(); l.outer_type_seen.resize(type_count, 0); l.outer_type_seen_gen = 0;
@@ -18361,13 +18361,12 @@ fn life_watch_decode_lsym(p: const Program&, sbase: i64, fn_node: i64, e: i64) -
 }
 
 fn life_compute_fingerprint(p: const Program&, l: Lifetimes&, standalone: const LifeStandalone[:],
-                            pool_references: const i64[:], omit_reads: bool, orig_type_count: i64,
+                            pool_references: const i64[>..]&, omit_reads: bool, orig_type_count: i64,
                             fn_meta: const u8[:],
                             fp_hex: u8[>..]&, canon_to_sym: i64[>..]&, sym_to_canon: i32[>..]&) {
-    fp_hex.clear();
-    canon_to_sym.clear();
-    sym_to_canon.clear();
-    sym_to_canon.resize(p.symbols.len, -1);
+    var local_sym_to_canon: i32[>..] = [];
+    local_sym_to_canon.resize(p.symbols.len, -1);
+    var local_canon_to_sym: i64[>..] = [];
 
     var sha = CacheSponge256 {};
     var canon_ty: i32[>..] = []; canon_ty.resize(p.types.len, -1);
@@ -18385,7 +18384,7 @@ fn life_compute_fingerprint(p: const Program&, l: Lifetimes&, standalone: const 
     var fp = LifeFp {
         sha: sha, canon_ty: canon_ty, decl_keys: decl_keys, decl_vals: decl_vals,
         canon_node: canon_node, node_bits: node_bits,
-        sym_to_canon: sym_to_canon, canon_to_sym: canon_to_sym,
+        sym_to_canon: local_sym_to_canon, canon_to_sym: local_canon_to_sym,
         canon_scope: canon_scope, scope_is_real: scope_is_real, eff_depth: eff_depth,
         inert_seen: inert_seen, inert_work: inert_work,
         inert_globs: inert_globs, inert_caps: inert_caps,
@@ -18823,6 +18822,8 @@ fn life_compute_fingerprint(p: const Program&, l: Lifetimes&, standalone: const 
 
     cache_sp_i64(fp.sha, fp.canon_to_sym.len);
     cache_sp_finish_hex(fp.sha, fp_hex);
+    canon_to_sym.append(local_canon_to_sym);
+    sym_to_canon.append(local_sym_to_canon);
 }
 
 // =========================================================================
@@ -19784,8 +19785,8 @@ fn life_isl_load(p: const Program&, l: Lifetimes&, body: const u8[:], base_sha: 
     return life_isl_index_loaded(p, l);
 }
 
-fn life_isl_prepare_and_load(p: const Program&, l: Lifetimes&, all_fns: const i64[:],
-                             fn_meta: const u8[:], pool_references: const i64[:],
+fn life_isl_prepare_and_load(p: const Program&, l: Lifetimes&, all_fns: const i64[>..]&,
+                             fn_meta: const u8[>..]&, pool_references: const i64[>..]&,
                              omit_reads: bool, orig_type_count: i64) {
     // 1. Build global ordinal table.
     l.isl.glob_ord.clear(); l.isl.glob_ord.resize(p.symbols.len, -1);
@@ -20252,7 +20253,8 @@ fn life_isl_prepare_and_load(p: const Program&, l: Lifetimes&, all_fns: const i6
     }
     l.isl.enabled = true;
 
-    let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
+    var cdir: u8[>..] = [];
+    cdir.append(p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len]);
     if life_isl_watch_try_restore(cdir, l) {
         if !life_isl_index_loaded(p, l) {
             l.isl.loaded = false;
@@ -22344,7 +22346,8 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
 
     // Update resident decoded .isl cache directly in --watch so next rebuild avoids binary deserialization.
     if cache_watch_active() {
-        let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
+        var cdir: u8[>..] = [];
+        cdir.append(p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len]);
         if do_delta && same_bytes(watch_isl_dec_cdir, cdir) && same_bytes(watch_isl_dec_ctx, l.isl.ctx_hex) &&
            watch_isl_dec_recs.len == (base_rc as i64) {
             if life_isl_parse_chunk(l, buf[141..buf.len - 69], true) {
@@ -24488,7 +24491,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         act_snaps: act_snaps, any_make_memo: any_make_memo, alias_q4_memo: alias_q4_memo, overlay_memo: overlay_memo, live_contents_memo: live_contents_memo,
         gcell_settled_gen: gcell_settled_gen, par_e_from: par_e_from, par_e_to: par_e_to, par_e_slots: par_e_slots, scc_members: scc_members,
         isl: isl };
-    life_validate_pools(p, l, pool_references);
+    var local_pool_refs: i64[>..] = [];
+    local_pool_refs.append(pool_references);
+    life_validate_pools(p, l, local_pool_refs[..]);
     if p.diagnostics.len > 0 { return 0; }
     let orig_type_count = p.types.len;
     var standalone: LifeStandalone[>..] = []; let node_count = p.nodes.len;
@@ -24512,7 +24517,10 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     var fn_has_nested: u8[>..] = [];
     let omit_reads = life_prepare_nodes(p, l, prep_bufs, full, all_fns, fn_has_nested);
     if !full && p.record_cache_deps && p.cache_compiler_len == 64 && p.cache_dir_len > 0 {
-        life_compute_fingerprint(p, l, standalone, pool_references, omit_reads, orig_type_count,
+        fp_hex.clear();
+        canon_to_sym.clear();
+        sym_to_canon.clear();
+        life_compute_fingerprint(p, l, standalone, local_pool_refs, omit_reads, orig_type_count,
                                  fn_has_nested[..], fp_hex, canon_to_sym, sym_to_canon);
         let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
         if cache_try_load_life(p, cdir, fp_hex, canon_to_sym) {
@@ -24534,7 +24542,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     node_body.resize(p.nodes.len, -1);
     life_prepare_bodies(p, l, holder_glob_idx, all_fns, full);
     if !full && use_isl && p.record_cache_deps && p.cache_compiler_len == 64 && p.cache_dir_len > 0 {
-        life_isl_prepare_and_load(p, l, all_fns, fn_has_nested[..], pool_references, omit_reads, orig_type_count);
+        life_isl_prepare_and_load(p, l, all_fns, fn_has_nested, local_pool_refs, omit_reads, orig_type_count);
     }
     l.effect_heads.resize(2048, -1);
     l.summary_slots.resize(2048, LifeSummarySlot {});

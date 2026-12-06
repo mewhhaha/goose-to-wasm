@@ -437,8 +437,8 @@ fn source_spmd_intern(text: const u8[:], table: i32[>..]&, reps: ParseIdentRep[>
         let size = if table.len > 0 { table.len * 2 } else { 16384 };
         var old_entries: i32[>..] = [];
         old_entries.append(table);
-        table.clear();
-        table.resize(size, 0);
+        for i in 0..table.len { table[i] = 0; }
+        while table.len < size { table.push(0); }
         for entry in old_entries {
             if entry == 0 { continue; }
             var slot = (reps[entry - 1].hash as i64) & (size - 1);

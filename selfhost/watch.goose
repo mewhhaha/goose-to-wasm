@@ -82,12 +82,13 @@ var watch_spelling_index: i32[>..] = [];
 fn watch_index_spellings(p: Program&, start: i64) {
     let begin = watch_spellings.len;
     let links = watch_next_ident.len;
-    watch_next_ident.resize(links + p.tokens.len - start, -1);
+    let target_links = links + p.tokens.len - start;
+    while watch_next_ident.len < target_links { watch_next_ident.push(-1); }
     for i in start..p.tokens.len {
         let t = p.tokens[i];
         if t.kind != T_IDENT { continue; }
         let key = t.text_start;
-        if key >= watch_spelling_index.len { watch_spelling_index.resize((key as i64) + 1, -1); }
+        while watch_spelling_index.len <= (key as i64) { watch_spelling_index.push(-1); }
         let offset = (i - start) as i32;
         if key <= 0 || watch_spelling_index[key] < begin {
             if key > 0 { watch_spelling_index[key] = watch_spellings.len as i32; }

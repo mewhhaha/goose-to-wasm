@@ -855,7 +855,7 @@ fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
         else if property == 3 { if t.length_storage >= 0 { r = 1; } }
         else if property == 5 { if t.length_storage < 0 || t.pool >= 0 { r = 1; } }
         else if property == 6 { if t.length_storage >= 0 && t.pool < 0 { r = 1; } }
-        if p.type_properties.len <= key { p.type_properties.resize(key + 1, 0); }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
         p.type_properties[key] = (r + 1) as i8;
         return r;
     }
@@ -863,14 +863,14 @@ fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
         var r = 0;
         if property == 1 || property == 5 { r = 1; }
         else if property == 2 && t.storage == 1 { r = 1; }
-        if p.type_properties.len <= key { p.type_properties.resize(key + 1, 0); }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
         p.type_properties[key] = (r + 1) as i8;
         return r;
     }
     if t.kind == TY_INT || t.kind == TY_FLOAT || t.kind == TY_BOOL || t.kind == TY_VOID {
         var r = 0;
         if property == 2 && t.storage == 1 { r = 1; }
-        if p.type_properties.len <= key { p.type_properties.resize(key + 1, 0); }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
         p.type_properties[key] = (r + 1) as i8;
         return r;
     }
@@ -878,7 +878,7 @@ fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
         var r = 0;
         if property == 5 { r = 1; }
         else if property == 2 && t.storage == 1 { r = 1; }
-        if p.type_properties.len <= key { p.type_properties.resize(key + 1, 0); }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
         p.type_properties[key] = (r + 1) as i8;
         return r;
     }
@@ -886,7 +886,7 @@ fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
     // A found reference, generic or growable array stays found; anything else
     // is final once every part's layout is.
     if complete || result != 0 && (property != 2 || result >= 2) {
-        if p.type_properties.len <= key { p.type_properties.resize(key + 1, 0); }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
         p.type_properties[key] = (result + 1) as i8;
     }
     return result;
@@ -896,7 +896,7 @@ fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
 fn check_type_property_scan(p: Program&, ty: i64, property: i64, complete: bool&) -> i64 {
     // Each type is queued once; a stamp per scan marks the queued ones.
     p.type_scan_stamp += 1; let stamp = p.type_scan_stamp;
-    if p.type_scan_marks.len < p.types.len { p.type_scan_marks.resize(p.types.len, 0); }
+    while p.type_scan_marks.len < p.types.len { p.type_scan_marks.push(0); }
     var work: i64[>..] = [ty]; p.type_scan_marks[ty] = stamp; var scanned = 0; var result = 0;
     while scanned < work.len {
         let current = work[scanned]; scanned += 1;
@@ -5213,7 +5213,6 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
 recursive fn check_range_builtin(p: Program&, c: Checker&, node: i64, builtin: i64, args: CheckList&, receiver: i64) -> i64 {
     let n = p.nodes[node]; let element = p.types[receiver].element; let array_kind = p.types[receiver].array_kind;
     let target = check_list_at(c, args, 0); let argument = check_list_at(c, args, 1);
-    var name = "range_index"; if builtin == 39 { name = "check_length"; } else if builtin == 40 { name = "move_from"; }
     let fixed = element >= 0 && check_size_class(p, element, 0) == 0;
     if builtin == 40 {
         if p.types[receiver].kind != TY_SLICE { diagnose(p, n.token, ".move_from requires a slice receiver"); }
@@ -5226,7 +5225,7 @@ recursive fn check_range_builtin(p: Program&, c: Checker&, node: i64, builtin: i
         return TYPE_VOID;
     }
     if element >= 0 && !fixed {
-        var message: u8[>..] = []; message.push('.'); message.append(name); message.append(" needs fixed-size elements: ");
+        var message: u8[>..] = []; message.push('.'); message.append(if builtin == 39 { "check_length" } else { "range_index" }); message.append(" needs fixed-size elements: ");
         render_type_name(p, receiver, message); message.append(" is sequential (§3.3)");
         diagnose(p, n.token, message);
     }
@@ -5242,7 +5241,7 @@ recursive fn check_range_builtin(p: Program&, c: Checker&, node: i64, builtin: i
     if args.count == 3 {
         let reason = check_list_at(c, args, 2); check_value(p, c, reason, TYPE_STRING);
         if p.nodes[reason].kind != N_STRING {
-            var message: u8[>..] = []; message.push('.'); message.append(name); message.append(" takes its abort message as a string literal");
+            var message: u8[>..] = []; message.push('.'); message.append(if builtin == 39 { "check_length" } else { "range_index" }); message.append(" takes its abort message as a string literal");
             diagnose(p, p.nodes[reason].token, message);
         }
     }
@@ -11811,7 +11810,7 @@ fn wchk_preresolve_req_types(p: Program&, c: Checker&, req_first: i32, req_count
                 wchk_register_nominal_members_dec(p, cur, stid as i64);
             }
         }
-        if watch_chk_ty_ready.len <= (stid as i64) { watch_chk_ty_ready.resize((stid as i64) + 1, 0); }
+        while watch_chk_ty_ready.len <= (stid as i64) { watch_chk_ty_ready.push(0); }
         if watch_chk_ty_ready[stid] < want { watch_chk_ty_ready[stid] = want; }
     }
     return true;
@@ -12086,7 +12085,8 @@ fn wchk_record_spec_bind_hash(p: Program&, c: Checker&, copy_node: i64, bindings
     for _ in 0..bindings.count {
         let b = c.binding_work[item]; item = b.next;
         let th = wchk_hash_type_any(p, b.value, 0);
-        h = (h ^ th ^ (ord * 2654435761) ^ (if b.literal { 0x9e3779b97f4a7c15 } else { 0 })) * 1099511628211;
+        let lit_mix: u64 = if b.literal { 0x9e3779b97f4a7c15 } else { 0 };
+        h = (h ^ th ^ (ord * 2654435761) ^ lit_mix) * 1099511628211;
         ord += 1;
     }
     if watch_fn_spec_bind_h.len <= copy_node { watch_fn_spec_bind_h.resize(copy_node + 1, 0); }

@@ -876,8 +876,23 @@ fn driver_help() {
 }
 fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
 fn driver_main() -> i64 {
-    // Every path lives in one byte table: each array holds its own storage region.
-    let arguments = args();
+    // Copy argv out of stdlib's global argv_text buffer so driver_build cannot invalidate it.
+    var arg_bytes: u8[>..] = [];
+    var arg_starts: i64[>..] = [];
+    var arg_ends: i64[>..] = [];
+    {
+        let raw_args = args();
+        for a in raw_args {
+            arg_starts.push(arg_bytes.len);
+            arg_bytes.append(a);
+            arg_ends.push(arg_bytes.len);
+        }
+    }
+    var arg_list: u8[:][>..] = [];
+    for i in 0..arg_starts.len {
+        arg_list.push(arg_bytes[arg_starts[i]..arg_ends[i]]);
+    }
+    let arguments: u8[:][:] = arg_list;
     if arguments.len >= 2 && (same_bytes(arguments[1], "fmt") || same_bytes(arguments[1], "format") || same_bytes(arguments[1], "lsp")) { return gp_editor_tool(); }
     if arguments.len >= 2 && same_bytes(arguments[1], "guide") {
         return driver_guide(GOOSE_TO_WASM_VERSION, arguments);

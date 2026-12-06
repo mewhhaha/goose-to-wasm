@@ -256,7 +256,7 @@ fn opt_body_break(o: OptBodyWork&, target: i64) {
     if target < 0 { o.result.state |= OPT_HAS_BREAK; }
     else { opt_body_patch(o, -2 * target - 3); }
 }
-inline fn opt_body_inline(p: Program&, o: Optimizer&, node: i64) {
+recursive fn opt_body_inline(p: Program&, o: Optimizer&, node: i64) {
     if o.inline_calls { opt_try_inline(p, o, node); }
 }
 inline fn opt_body_inline(p: Program&, o: OptBodyWork&, node: i64) {}
