@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="426" viewBox="0 0 1040 426" role="img" aria-label="Everyday dev loop: goosew v2026.5-2 wtime-aot x64 native ELF and Direct Wasm vs upstream Goose v2026.5 build -O2 across 8 Goose examples.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+  .sublbl { font-size: 9px; fill: #64748b; }
+  .val { font-size: 9.8px; fill: #475569; }
+  .valb { font-size: 9.8px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.8px; font-weight: 700; fill: #0f766e; }
+  .valn { font-size: 9.8px; font-weight: 700; fill: #1e3a5f; }
+  .badge { font-size: 9.5px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 9.5px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+  .foot { font-size: 9px; fill: #64748b; }
+  .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
+  .callout-body { font-size: 9.6px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="1040" height="426" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="28" class="title">Everyday dev loop: compile to a runnable artifact (ms, lower is faster)</text>
+<text x="24" y="46" class="subtitle">8 Goose examples at -O2 &#xB7; zero-Clang native ELF (wtime-aot x64) &amp; Direct Wasm vs upstream Clang 23 &#xB7; CPU 7, 5 alt rounds (2026-12-06)</text>
+<rect x="24" y="59" width="11" height="10" rx="2" fill="#b4533c"/>
+<text x="40" y="68" class="leg">Upstream Goose v2026.5 (native Clang 23, warm runtime)</text>
+<rect x="372" y="59" width="11" height="10" rx="2" fill="#1e3a5f"/>
+<text x="388" y="68" class="leg">goosew v2026.5-2 (wtime-aot x64, standalone ELF)</text>
+<rect x="692" y="59" width="11" height="10" rx="2" fill="#0f766e"/>
+<text x="708" y="68" class="leg">goosew v2026.5-2 (Direct Wasm, unprofiled)</text>
+<line x1="62" y1="354.0" x2="1012" y2="354.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="54" y="357.5" text-anchor="end" class="tick">0</text>
+<line x1="62" y1="294.9" x2="1012" y2="294.9" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="54" y="298.4" text-anchor="end" class="tick">50</text>
+<line x1="62" y1="235.8" x2="1012" y2="235.8" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="54" y="239.3" text-anchor="end" class="tick">100</text>
+<line x1="62" y1="176.7" x2="1012" y2="176.7" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="54" y="180.2" text-anchor="end" class="tick">150</text>
+<line x1="62" y1="117.6" x2="1012" y2="117.6" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="54" y="121.1" text-anchor="end" class="tick">200</text>
+<text x="20" y="221.0" text-anchor="middle" transform="rotate(-90 20 221.0)" class="sublbl" style="font-size:10px">Milliseconds</text>
+<rect x="81.9" y="291.2" width="24.0" height="62.8" rx="2.5" fill="#b4533c"/>
+<text x="93.9" y="287.2" text-anchor="middle" class="val" style="font-size:8.6px">53</text>
+<rect x="109.4" y="346.6" width="24.0" height="7.4" rx="2.5" fill="#1e3a5f"/>
+<text x="121.4" y="342.6" text-anchor="middle" class="valn" style="font-size:8.6px">6.2</text>
+<rect x="136.9" y="350.9" width="24.0" height="3.1" rx="2.5" fill="#0f766e"/>
+<text x="148.9" y="346.9" text-anchor="middle" class="valt" style="font-size:8.6px">2.6</text>
+<rect x="67.4" y="257.2" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="121.4" y="269.0" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">8.5&#xD7; ELF &#xB7; <tspan fill="#0f766e">20&#xD7; Wasm</tspan></text>
+<text x="121.4" y="373" text-anchor="middle" class="lbl" style="font-size:11px">squares</text>
+<rect x="200.6" y="259.0" width="24.0" height="95.0" rx="2.5" fill="#b4533c"/>
+<text x="212.6" y="255.0" text-anchor="middle" class="val" style="font-size:8.6px">80</text>
+<rect x="228.1" y="341.8" width="24.0" height="12.2" rx="2.5" fill="#1e3a5f"/>
+<text x="240.1" y="337.8" text-anchor="middle" class="valn" style="font-size:8.6px">10.3</text>
+<rect x="255.6" y="348.9" width="24.0" height="5.1" rx="2.5" fill="#0f766e"/>
+<text x="267.6" y="344.9" text-anchor="middle" class="valt" style="font-size:8.6px">4.3</text>
+<rect x="186.1" y="225.0" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="240.1" y="236.8" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">7.8&#xD7; ELF &#xB7; <tspan fill="#0f766e">18&#xD7; Wasm</tspan></text>
+<text x="240.1" y="373" text-anchor="middle" class="lbl" style="font-size:11px">sieve</text>
+<rect x="319.4" y="261.6" width="24.0" height="92.4" rx="2.5" fill="#b4533c"/>
+<text x="331.4" y="257.6" text-anchor="middle" class="val" style="font-size:8.6px">78</text>
+<rect x="346.9" y="341.5" width="24.0" height="12.5" rx="2.5" fill="#1e3a5f"/>
+<text x="358.9" y="337.5" text-anchor="middle" class="valn" style="font-size:8.6px">10.5</text>
+<rect x="374.4" y="348.7" width="24.0" height="5.3" rx="2.5" fill="#0f766e"/>
+<text x="386.4" y="344.7" text-anchor="middle" class="valt" style="font-size:8.6px">4.4</text>
+<rect x="304.9" y="227.6" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="358.9" y="239.4" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">7.4&#xD7; ELF &#xB7; <tspan fill="#0f766e">18&#xD7; Wasm</tspan></text>
+<text x="358.9" y="373" text-anchor="middle" class="lbl" style="font-size:11px">sudoku</text>
+<rect x="438.1" y="255.4" width="24.0" height="98.6" rx="2.5" fill="#b4533c"/>
+<text x="450.1" y="251.4" text-anchor="middle" class="val" style="font-size:8.6px">83</text>
+<rect x="465.6" y="337.1" width="24.0" height="16.9" rx="2.5" fill="#1e3a5f"/>
+<text x="477.6" y="333.1" text-anchor="middle" class="valn" style="font-size:8.6px">14.3</text>
+<rect x="493.1" y="348.3" width="24.0" height="5.7" rx="2.5" fill="#0f766e"/>
+<text x="505.1" y="344.3" text-anchor="middle" class="valt" style="font-size:8.6px">4.9</text>
+<rect x="423.6" y="221.4" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="477.6" y="233.2" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">5.8&#xD7; ELF &#xB7; <tspan fill="#0f766e">17&#xD7; Wasm</tspan></text>
+<text x="477.6" y="373" text-anchor="middle" class="lbl" style="font-size:11px">vm</text>
+<rect x="556.9" y="227.3" width="24.0" height="126.7" rx="2.5" fill="#b4533c"/>
+<text x="568.9" y="223.3" text-anchor="middle" class="val" style="font-size:8.6px">107</text>
+<rect x="584.4" y="337.0" width="24.0" height="17.0" rx="2.5" fill="#1e3a5f"/>
+<text x="596.4" y="333.0" text-anchor="middle" class="valn" style="font-size:8.6px">14.3</text>
+<rect x="611.9" y="348.6" width="24.0" height="5.4" rx="2.5" fill="#0f766e"/>
+<text x="623.9" y="344.6" text-anchor="middle" class="valt" style="font-size:8.6px">4.5</text>
+<rect x="542.4" y="193.3" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="596.4" y="205.1" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">7.5&#xD7; ELF &#xB7; <tspan fill="#0f766e">24&#xD7; Wasm</tspan></text>
+<text x="596.4" y="373" text-anchor="middle" class="lbl" style="font-size:11px">life</text>
+<rect x="675.6" y="255.1" width="24.0" height="98.9" rx="2.5" fill="#b4533c"/>
+<text x="687.6" y="251.1" text-anchor="middle" class="val" style="font-size:8.6px">84</text>
+<rect x="703.1" y="335.5" width="24.0" height="18.5" rx="2.5" fill="#1e3a5f"/>
+<text x="715.1" y="331.5" text-anchor="middle" class="valn" style="font-size:8.6px">15.6</text>
+<rect x="730.6" y="349.1" width="24.0" height="4.9" rx="2.5" fill="#0f766e"/>
+<text x="742.6" y="345.1" text-anchor="middle" class="valt" style="font-size:8.6px">4.2</text>
+<rect x="661.1" y="221.1" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="715.1" y="232.9" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">5.4&#xD7; ELF &#xB7; <tspan fill="#0f766e">20&#xD7; Wasm</tspan></text>
+<text x="715.1" y="373" text-anchor="middle" class="lbl" style="font-size:11px">tour</text>
+<rect x="794.4" y="223.1" width="24.0" height="130.9" rx="2.5" fill="#b4533c"/>
+<text x="806.4" y="219.1" text-anchor="middle" class="val" style="font-size:8.6px">111</text>
+<rect x="821.9" y="335.4" width="24.0" height="18.6" rx="2.5" fill="#1e3a5f"/>
+<text x="833.9" y="331.4" text-anchor="middle" class="valn" style="font-size:8.6px">15.7</text>
+<rect x="849.4" y="347.7" width="24.0" height="6.3" rx="2.5" fill="#0f766e"/>
+<text x="861.4" y="343.7" text-anchor="middle" class="valt" style="font-size:8.6px">5.3</text>
+<rect x="779.9" y="189.1" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="833.9" y="200.9" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">7.0&#xD7; ELF &#xB7; <tspan fill="#0f766e">21&#xD7; Wasm</tspan></text>
+<text x="833.9" y="373" text-anchor="middle" class="lbl" style="font-size:11px">maze</text>
+<rect x="913.1" y="136.7" width="24.0" height="217.3" rx="2.5" fill="#b4533c"/>
+<text x="925.1" y="132.7" text-anchor="middle" class="val" style="font-size:8.6px">184</text>
+<rect x="940.6" y="319.8" width="24.0" height="34.2" rx="2.5" fill="#1e3a5f"/>
+<text x="952.6" y="315.8" text-anchor="middle" class="valn" style="font-size:8.6px">29.0</text>
+<rect x="968.1" y="341.6" width="24.0" height="12.4" rx="2.5" fill="#0f766e"/>
+<text x="980.1" y="337.6" text-anchor="middle" class="valt" style="font-size:8.6px">10.5</text>
+<rect x="898.6" y="102.7" width="108.0" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+<text x="952.6" y="114.5" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">6.3&#xD7; ELF &#xB7; <tspan fill="#0f766e">18&#xD7; Wasm</tspan></text>
+<text x="952.6" y="373" text-anchor="middle" class="lbl" style="font-size:11px">sorting</text>
+<text x="24" y="410" class="foot">Source: bench/results/2026-12-06/v2026.5-benchmarks/dev_and_runtime.json &#xB7; All 8 native ELFs &amp; Wasm outputs verified bit-exact (values in ms)</text>
+</svg>

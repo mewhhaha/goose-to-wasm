@@ -6,18 +6,18 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 
 **[Latest release: `v2026.5-2`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-2)** (tracks upstream Goose `v2026.5`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
 
-![Median -O2 build time across eight Goose examples: 6.05 ms with goosew v2026.5-2 Direct Wasm vs 111.9 ms with upstream Goose v2026.5 native (18.5× faster).](bench/results/2026-12-04/v2026.5-benchmarks/readme_overview.svg)
+![Median -O2 build time across eight Goose examples: 4.49 ms Direct Wasm (18.6× faster) and 14.3 ms wtime-aot x64 native ELF (5.8× faster) vs 83.6 ms upstream Goose v2026.5 native Clang.](bench/results/2026-12-06/v2026.5-benchmarks/readme_overview.svg)
 
 <details><summary>Key metrics at a glance</summary>
 
 | Metric | `goosew` (`v2026.5-2`, Ryzen 7 7800X3D) | Upstream C++ Goose (`v2026.5`) |
 |---|---|---|
-| **Everyday `-O2` dev builds** | **`3.3–14.0 ms`** (Direct Wasm, median **`6.05 ms`**) | `70.7–252.4 ms` (median `111.9 ms`, **`16×–23×` slower**) |
+| **Everyday `-O2` dev builds** | **`2.6–10.5 ms`** Direct Wasm (median **`4.49 ms`**, **`18.6×`**) · **`6.2–29.0 ms`** native ELF (`wtime-aot x64`, median **`14.3 ms`**, **`5.8×`**) | `53.1–183.8 ms` (median `83.6 ms`, Clang 23, warm runtime) |
 | **Multi-core throughput (`--jobs`)** | **`2.01–2.32M LOC/s`** wall (bit-identical across threads) | Single-threaded |
-| **Self-compilation (`selfhost/`, `76.1k` LOC)** | **`192 ms*`** `--watch` · **`0.47 s*`** / **`0.55 s`** cold `-O0` Wasm64 · **`0.63 s`** 1-core CPU check (`302 MB` RSS) | `15.71 s` CPU check (`849 MB` RSS, **`25.0×` slower**) |
-| **Large codebase (`squid-lang`, `147k–148k` LOC)** | **`513–596 ms`** `--watch` · **`2.05 s*`** / **`2.77 s`** cold `-O0` C emit · **`3.05 s`** 1-core CPU check (`992 MB` RSS) | `74.89 s` CPU check (`1,953 MB` RSS, **`24.6×` slower**) |
-| **Native Clang C builds (`v2026.5-2`)** | **`1.53 s`** (`selfhost` 8u `-O0`) · **`3.01 s`** (`squid-lang` 16u `-O0`, **`3.74×`**) · **`14.72 s`** (`-O2`, 16u) | Monolithic single-TU C output |
-| **Zero-Clang AOT (`wtime-aot x64`)** | **`7–41 ms`** `-O2` builds · beats Clang `-O2` on **4/6** kernels | Requires Clang + linker |
+| **Self-compilation (`selfhost/`, `76.1k` LOC)** | **`115–120 ms`** `--watch` · **`0.45 s*`** / **`0.46 s`** cold `-O0` Wasm64 · **`0.50 s`** 1-core CPU check (`302 MB` RSS) | `12.13 s` CPU check (`850 MB` RSS, **`24.2×` slower**) |
+| **Large codebase (`squid-lang`, `148.2k` LOC)** | **`376 ms*`** `--watch` · **`1.92 s`** cold `-O0` C emit · **`1.85 s`** 1-core CPU check (`993 MB` RSS) | `56.28 s` CPU check (`2,094 MB` RSS, **`30.4×` slower**) |
+| **Zero-Clang native ELF (`wtime-aot`)** | **`6.2–29.0 ms`** examples (`5.8×` faster) · **`0.82 s`** (`-O0`) / **`1.07 s`** (`-O2`) `selfhost` · beats Clang `-O2` on **4/6** kernels | Requires Clang + linker |
+| **Native Clang C builds (`v2026.5-2`)** | **`1.42 s`** (`selfhost` 8u `-O0`, **`3.9×`** vs 1u) · **`3.23 s`** (`squid-lang` 16u `-O0`) · **`14.61 s`** (`-O2`, 16u) | Monolithic single-TU C output |
 | **Upstream conformance (`v2026.5`)** | **`11,489 / 11,491`** (`0` unexpected · **`6,712 / 6,712`** split-native) | Sole language reference (no dialect fork) |
 
 </details>
@@ -112,9 +112,9 @@ See [docs/GUIDE.md](docs/GUIDE.md) for `--cache-dir`, `--jobs`, `--wasm-memory64
 | | Direct Wasm (`--target wasm-direct`, default) | Native AOT (`--target aot-x64` / `aot-aarch64`) | Native C (`--target c` / `--backend native`) |
 |---|---|---|---|
 | **Best for** | Instant edit-run dev loops, large-project iteration, browsers/sandboxes | Zero-Clang static Linux `x64`/`aarch64` binaries & hosted Wasm64 AOT (`goose-wtime-aot`) | Production binaries, servers, maximum single-thread speed, C libraries |
-| **Build time (examples)** | **3–14 ms** (no C compiler needed) | **7–41 ms** (`wtime-aot`, zero LLVM/Clang) | `70–250 ms` (cached runtime + Clang/GCC) |
-| **Build time (`selfhost`)** | **`0.47 s`** PGO\* / **`0.55 s`** unprofiled (`-O0` Wasm64) | **`1.5–2.1 s`** (`aarch64` / `x64` standalone) | **`0.49 s`** PGO\* / **`0.60 s`** unprofiled C emit + `1.53 s` split Clang `-O0` |
-| **Runtime** | Near-native in Wasmtime (`host/rust`), `goose-wtime-aot`, safe-Rust `wtime`, or browsers | Zero-`libc` static ELF (beats Clang `-O2` on `sorting`, `sieve`, `maze`, `mandelbrot`) | Matches or edges out upstream Goose `v2026.5` `-O2` on `sorting`, `sieve`, `mandelbrot` |
+| **Build time (examples)** | **`2.6–10.5 ms`** (no C compiler needed) | **`6.2–29.0 ms`** (`wtime-aot`, zero LLVM/Clang) | `66–117 ms` (`-O0`) / `81–390 ms` (`-O2`, cached runtime + Clang) |
+| **Build time (`selfhost`)** | **`0.45 s`** PGO\* / **`0.46 s`** unprofiled (`-O0` Wasm64) | **`0.77–0.82 s`** (`aarch64`/`x64` `-O0`) · **`1.07 s`** (`x64` `-O2`, standalone ELF) | **`0.49 s`** PGO\* / **`0.52 s`** unprofiled C emit + `1.42 s` 8u Clang `-O0` (`8.24 s` `-O2`) |
+| **Runtime** | Near-native in Wasmtime (`host/rust`), `goose-wtime-aot`, safe-Rust `wtime`, or browsers | Zero-`libc` static ELF (beats Clang `-O2` on `sorting`, `sieve`, `maze`, `mandelbrot`) | Within 0.3%–4% of upstream Goose `v2026.5` `-O2` on `mandelbrot`, `sieve`, `maze` |
 | **Features** | Core language, root structs, `reusable[]` slice pools, `defer`, `const if`, `env.*` imports, memory32 & memory64 | Standalone Wasm32/Wasm64 + Goose OS/JSON imports (`--allow-files`), plus C-host projects via `host/wtime-aot` | Everything in Direct Wasm plus threads, stdlib `slice_pool` C externs, `--header`, `--shared` |
 
 ---
@@ -125,38 +125,37 @@ All numbers below come from dated reports on an AMD Ryzen 7 7800X3D (8C/16T) Lin
 
 ### 1. Everyday dev loop
 
-Skipping the C compiler and linker turns `-O2` builds on everyday Goose programs into milliseconds (**`3.3–14.0 ms`** Direct Wasm, median **`6.05 ms`**, vs `70.7–252.4 ms`, median `111.9 ms`, with upstream Goose **`v2026.5`** `build --cc clang -O2` and a pre-warmed runtime cache):
+Skipping Clang and the system linker turns `-O2` builds on everyday Goose programs into milliseconds — **`2.6–10.5 ms`** for Direct Wasm (median **`4.49 ms`**, **`18.6×` faster**) and **`6.2–29.0 ms`** for standalone native Linux x64 ELFs via zero-Clang [`wtime-aot`](https://github.com/mewhhaha/wtime) (median **`14.3 ms`**, **`5.8×` faster native-to-native**), vs `53.1–183.8 ms` (median `83.6 ms`) with upstream Goose **`v2026.5`** `build --cc clang -O2` and a pre-warmed runtime cache:
 
-![Everyday dev loop: goosew v2026.5-2 Direct Wasm vs upstream Goose v2026.5](bench/results/2026-12-04/v2026.5-benchmarks/everyday_dev_loop.svg)
+![Everyday dev loop: goosew v2026.5-2 wtime-aot x64 native ELF and Direct Wasm vs upstream Goose v2026.5](bench/results/2026-12-06/v2026.5-benchmarks/everyday_dev_loop.svg)
 
-### 2. Large codebases, incremental rebuilds & native C builds
+### 2. Large codebases, incremental rebuilds & native builds
 
-`goosew` parallelizes lexing, parsing, typechecking, lifetime analysis, optimization, and Wasm/C emission (`--jobs auto` default) with **100% SHA-256 bit-identical output** across thread counts (`--jobs 1..16`), and combines resident `--watch`, on-disk `--cache-dir` (whole-program + per-island lifetime caches), and split `G_UNITS` native C compilation for fast turnaround on **`selfhost` (`76.1k` LOC)** and **`squid-lang` (`146.7k–148.2k` LOC)**:
+`goosew` parallelizes lexing, parsing, typechecking, lifetime analysis, optimization, and Wasm/C emission (`--jobs auto` default) with **100% SHA-256 bit-identical output** across thread counts (`--jobs 1..16`), and pairs resident `--watch`, on-disk `--cache-dir` (whole-program + per-island lifetime caches), zero-Clang `wtime-aot` static ELF builds, and parallel split `G_UNITS` Clang builds across **`selfhost` (`76.1k` LOC)** and **`squid-lang` (`148.2k` LOC)**:
 
-![Large real-world Goose codebases: selfhost and squid-lang (goosew v2026.5-2 vs upstream Goose v2026.5)](bench/results/2026-12-04/v2026.5-benchmarks/large_codebases.svg)
+![Large real-world Goose codebases: selfhost and squid-lang (goosew v2026.5-2 vs upstream Goose v2026.5)](bench/results/2026-12-06/v2026.5-benchmarks/large_codebases.svg)
 
 <details><summary>Numbers &amp; source links</summary>
 
 | Workload (`--jobs 8` unless noted, Ryzen 7 7800X3D) | Unprofiled Clang-23 `-O2` | PGO Reference\* | Source |
 |---|---:|---:|---|
 | Procedural multi-file → Direct Wasm `-O0` (`98.7k` / `246.8k` LOC) | **`49.2 / 106.1 ms`** (`2.01–2.32M LOC/s`) | — | [Throughput](bench/results/2026-11-26/compiler-throughput/README.md) |
-| `selfhost` (`76.1k` LOC) — resident `--watch` scalar / structural edit (`-O0` Wasm64) | `318.7 ms` / `312.6 ms`† | **`191.8 ms`** / **`201.4 ms`**† | [`v2026.5` benchmarks](bench/results/2026-12-04/v2026.5-benchmarks/README.md) |
-| `squid-lang` (`148.2k` LOC) — resident `--watch` structural / scalar edit (`-O0` Wasm64) | **`512.8 ms`** / **`596.4 ms`**† | `602.0 ms` / `617.7 ms`† (`445.7 ms` min) | [`v2026.5` benchmarks](bench/results/2026-12-04/v2026.5-benchmarks/README.md) |
-| `selfhost` (`76.1k` LOC) — cold `-O0` Wasm64 / `-O0` C emit (`v2026.5-2`) | **`549.5 ms`** / **`601.2 ms`** | **`470.4 ms`** / **`491.8 ms`** | [`goosew` speed](bench/results/2026-12-04/goosew-compile-speed/README.md) · [Snapshot 87](selfhost/results/2026-12-04/snapshot-87/README.md) |
-| `squid-lang` (`146.7k` LOC) — cold `-O0` / `-O2` C emit (`v2026.5-2`) | **`2.77 s`** / **`2.83 s`** | **`2.05 s`** / **`2.15 s`** | [`goosew` speed](bench/results/2026-12-04/goosew-compile-speed/README.md) · [Snapshot 87](selfhost/results/2026-12-04/snapshot-87/README.md) |
-| Single-core `--check` CPU (`wait4`) vs upstream Goose `v2026.5` (`selfhost` / `squid-lang`) | **`0.63 s`** vs `15.71 s` (**`25.0×`**) · **`3.05 s`** vs `74.89 s` (**`24.6×`**) | — | [`v2026.5` benchmarks](bench/results/2026-12-04/v2026.5-benchmarks/README.md) |
-| Split `clang-23` C build (`146.7k`-LOC `squid-lang`, 16 units, `v2026.5-2`) | **`3.01 s`** `-O0` (`3.74×`) · **`14.72 s`** `-O2` (`−8.3%`) | — | [Native C build speed](bench/results/2026-12-04/clang-compile-speed/README.md) |
-| Split `clang-23` C build (`selfhost`, 8 units, `v2026.5-2`) | **`1.53 s`** `-O0` (`3.63×`) · **`9.06 s`** `-O2` (`−2.2%`) | — | [Native C build speed](bench/results/2026-12-04/clang-compile-speed/README.md) |
-
-*†`--watch` ran under concurrent host `loadavg 23–35` (`8,303` reused typed / `8,227` reused Wasm bodies on `squid-lang`, 100% SHA-256 bit-exact).*
+| `selfhost` (`76.1k` LOC) — resident `--watch` scalar / structural edit (`-O0` Wasm64) | **`114.5 ms`** / **`120.0 ms`** | `187.8 ms` / `190.7 ms` | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
+| `squid-lang` (`148.2k` LOC) — resident `--watch` structural / scalar edit (`-O0` Wasm64) | `557.9 ms` / `466.3 ms` (`344.1 ms` min) | **`375.5 ms`** / **`375.9 ms`** | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
+| `selfhost` (`76.1k` LOC) — cold `-O0` Wasm64 / `-O0` C emit | **`460 ms`** / **`520 ms`** | **`448 ms`** / **`487 ms`** | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
+| `squid-lang` (`148.2k` LOC) — cold `-O0` / `-O2` C emit (`--header`) | **`1.92 s`** / **`2.17 s`** | **`1.93 s`** / **`2.05 s`** | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
+| Single-core `--check` CPU (`wait4`) vs upstream Goose `v2026.5` (`selfhost` / `squid-lang`) | **`0.50 s`** vs `12.13 s` (**`24.2×`**) · **`1.85 s`** vs `56.28 s` (**`30.4×`**) | — | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
+| `selfhost` (`76.1k` LOC) — zero-Clang `wtime-aot` standalone ELF (`-O0` / `-O2` x64, e2e) | **`0.82 s`** (`0.77 s` arm64) · **`1.07 s`** (`-O2`) | **`0.81 s`** / **`1.06 s`** | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
+| `selfhost` (`76.1k` LOC) — split `clang-23` C build (8 units, compile + link) | **`1.42 s`** `-O0` (**`3.9×`** vs `5.60 s` 1u) · **`8.24 s`** `-O2` | — | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
+| `squid-lang` (`148.2k` LOC) — split `clang-23` C build (16 units, `--header`) | **`3.23 s`** `-O0` (`3.27 s` 8u) · **`14.61 s`** `-O2` | — | [`v2026.5` benchmarks](bench/results/2026-12-06/v2026.5-benchmarks/README.md) |
 
 </details>
 
 ### 3. Production runtime speed
 
-Fast dev builds do not trade away production speed. Across six `-O2` kernels on CPU 7 (100% bit-exact output; see the [2026-12-04 `v2026.5` report](bench/results/2026-12-04/v2026.5-benchmarks/README.md)), `goosew v2026.5-2` native Clang `-O2` matches or edges out upstream Goose **`v2026.5`** on `sorting`, `sieve`, and `mandelbrot`, while zero-LLVM [`wtime-aot`](https://github.com/mewhhaha/wtime) `x64` (`7–41 ms` builds) beats both native Clang `-O2` binaries on **4 of 6** kernels (`sorting`, `sieve`, `maze`, and strict IEEE-754 `mandelbrot`):
+Fast dev builds do not trade away production speed. Across six `-O2` kernels on CPU 7 (100% bit-exact output; see the [2026-12-06 `v2026.5` report](bench/results/2026-12-06/v2026.5-benchmarks/README.md)), zero-LLVM [`wtime-aot`](https://github.com/mewhhaha/wtime) `x64` (`6.2–29.0 ms` builds) beats **both** native Clang `-O2` binaries on **4 of 6** kernels (`sorting`, `sieve`, `maze`, and strict IEEE-754 `mandelbrot`), while `goosew v2026.5-2` native Clang `-O2` stays within 0.3%–4% of upstream Goose **`v2026.5`** on `mandelbrot`, `sieve`, and `maze`:
 
-![Compiled program runtime at -O2: goosew v2026.5-2 vs upstream Goose v2026.5](bench/results/2026-12-04/v2026.5-benchmarks/runtime_speed.svg)
+![Compiled program runtime at -O2: goosew v2026.5-2 vs upstream Goose v2026.5](bench/results/2026-12-06/v2026.5-benchmarks/runtime_speed.svg)
 
 ---
 
@@ -217,7 +216,8 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-2`**) an
 
 <details><summary>All dated compiler, runtime, and release studies under <code>bench/results/</code> and <code>selfhost/results/</code></summary>
 
-- [`goosew v2026.5-2` vs upstream Goose `v2026.5` benchmarks: dev loop, runtime, `selfhost` & `squid-lang` (2026-12-04)](bench/results/2026-12-04/v2026.5-benchmarks/README.md)
+- [`goosew v2026.5-2` vs upstream Goose `v2026.5` benchmarks: Direct Wasm, zero-Clang `wtime-aot` ELF, runtime, `selfhost` & `squid-lang` (2026-12-06)](bench/results/2026-12-06/v2026.5-benchmarks/README.md)
+- [`goosew v2026.5-2` vs upstream Goose `v2026.5` initial benchmark run (2026-12-04)](bench/results/2026-12-04/v2026.5-benchmarks/README.md)
 - [Snapshot 87 (`v2026.5-2`) release qualification & PGO reference (2026-12-04)](selfhost/results/2026-12-04/snapshot-87/README.md)
 - [Snapshot 86 (`v2026.5-1`) Goose `v2026.5` parity & release qualification (2026-12-04)](selfhost/results/2026-12-04/snapshot-86/README.md)
 - [`goosew` compile-time breakthrough: single-pass C analysis, zero-copy parallel validation & local/SCC settlement (2026-12-04)](bench/results/2026-12-04/goosew-compile-speed/README.md)

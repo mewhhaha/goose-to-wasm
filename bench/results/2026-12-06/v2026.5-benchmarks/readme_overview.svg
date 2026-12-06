@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="286" viewBox="0 0 700 286" role="img" aria-label="Median -O2 build time across eight Goose examples: 4.49 ms with goosew v2026.5-2 Direct Wasm (18.6x faster) and 14.3 ms with goosew + wtime-aot x64 native ELF (5.8x faster) vs 83.6 ms with upstream Goose v2026.5 native Clang.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+  .sublbl { font-size: 9px; fill: #64748b; }
+  .val { font-size: 9.8px; fill: #475569; }
+  .valb { font-size: 9.8px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.8px; font-weight: 700; fill: #0f766e; }
+  .valn { font-size: 9.8px; font-weight: 700; fill: #1e3a5f; }
+  .badge { font-size: 9.5px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 9.5px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+  .foot { font-size: 9px; fill: #64748b; }
+  .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
+  .callout-body { font-size: 9.6px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="700" height="286" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="30" class="title" style="font-size:16px">18.6&#xD7; faster Direct Wasm &#xB7; 5.8&#xD7; faster native ELF</text>
+<text x="26" y="49" class="subtitle">Median -O2 build time across 8 Goose examples &#xB7; CPU 7, 5 alternating rounds &#xB7; warm upstream runtime (2026-12-06)</text>
+<line x1="26.0" y1="68" x2="26.0" y2="250" stroke="#94a3b8" stroke-width="1"/>
+<text x="26.0" y="266" text-anchor="middle" class="tick">0</text>
+<line x1="123.3" y1="68" x2="123.3" y2="250" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="123.3" y="266" text-anchor="middle" class="tick">15 ms</text>
+<line x1="220.7" y1="68" x2="220.7" y2="250" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="220.7" y="266" text-anchor="middle" class="tick">30 ms</text>
+<line x1="318.0" y1="68" x2="318.0" y2="250" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="318.0" y="266" text-anchor="middle" class="tick">45 ms</text>
+<line x1="415.3" y1="68" x2="415.3" y2="250" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="415.3" y="266" text-anchor="middle" class="tick">60 ms</text>
+<line x1="512.7" y1="68" x2="512.7" y2="250" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="512.7" y="266" text-anchor="middle" class="tick">75 ms</text>
+<line x1="610.0" y1="68" x2="610.0" y2="250" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="610.0" y="266" text-anchor="middle" class="tick">90 ms</text>
+<text x="26" y="90" class="lbl" style="font-size:11.8px">goosew v2026.5-2 &#xB7; Direct Wasm</text>
+<rect x="26" y="98" width="29.1" height="22" rx="3" fill="#0f766e"/>
+<text x="63.1" y="113" class="valt" style="font-size:11.8px">4.49 ms <tspan class="badge" style="font-size:10.8px">(18.6&#xD7; faster)</tspan></text>
+<text x="26" y="148" class="lbl" style="font-size:11.8px">goosew v2026.5-2 &#xB7; wtime-aot x64 (standalone native ELF, zero Clang)</text>
+<rect x="26" y="156" width="93.0" height="22" rx="3" fill="#1e3a5f"/>
+<text x="127.0" y="171" class="valn" style="font-size:11.8px">14.3 ms <tspan class="badge" style="font-size:10.8px">(5.8&#xD7; faster native-to-native)</tspan></text>
+<text x="26" y="206" class="lbl" style="font-size:11.8px">Upstream Goose v2026.5 &#xB7; native (Clang 23, warm runtime)</text>
+<rect x="26" y="214" width="542.2" height="22" rx="3" fill="#b4533c"/>
+<text x="576.2" y="229" class="valb" style="font-size:11.8px; fill:#7c2d12">83.6 ms</text>
+</svg>
