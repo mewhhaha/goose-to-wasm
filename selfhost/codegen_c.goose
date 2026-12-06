@@ -2473,9 +2473,28 @@ fn cc_binary_values(p: Program&, f: CcBody&, op: i64, left: i64, right: i64, ope
         cc_text(f.out, ","); cc_number(f.out, t.count); cc_text(f.out, ","); cc_number(f.out, op); cc_text(f.out, ",");
         cc_location(p, f, node); cc_text(f.out, ")");
     } else if (op == T_DIV || op == T_MOD) && t.kind == TY_INT {
-        if (t.flags & TF_UNSIGNED) != 0 { if op == T_DIV { cc_text(f.out, "g_udiv("); } else { cc_text(f.out, "g_umod("); } }
-        else { if op == T_DIV { cc_text(f.out, "g_div("); } else { cc_text(f.out, "g_mod("); } }
-        cc_id(f.out, "g_v", left); cc_text(f.out, ","); cc_id(f.out, "g_v", right); cc_text(f.out, ","); cc_location(p, f, node); cc_text(f.out, ")");
+        var fast_done = false;
+        if !p.debug && (t.flags & TF_UNSIGNED) == 0 && node >= 0 && p.nodes[node].kind == N_BINARY && operand == p.nodes[node].type_id {
+            if (p.nodes[node].flags & F_BOUNDS_PROVEN) != 0 {
+                cc_text(f.out, "("); cc_type(f.out, result_type); cc_text(f.out, ")((uint64_t)");
+                cc_id(f.out, "g_v", left);
+                if op == T_DIV { cc_text(f.out, "/(uint64_t)"); } else { cc_text(f.out, "%(uint64_t)"); }
+                cc_id(f.out, "g_v", right); cc_text(f.out, ")");
+                fast_done = true;
+            } else if op == T_MOD && p.nodes[node].right >= 0 && p.nodes[p.nodes[node].right].kind == N_INTEGER {
+                let c = p.nodes[p.nodes[node].right].integer;
+                if c > 0 && (c & (c - 1)) == 0 && (t.count == 64 || c <= (1 << (t.count - 1)) - 1) {
+                    cc_text(f.out, "("); cc_type(f.out, result_type); cc_text(f.out, ")((uint64_t)");
+                    cc_id(f.out, "g_v", left); cc_text(f.out, "&UINT64_C("); f.out.format((c - 1) as! u64); cc_text(f.out, "))");
+                    fast_done = true;
+                }
+            }
+        }
+        if !fast_done {
+            if (t.flags & TF_UNSIGNED) != 0 { if op == T_DIV { cc_text(f.out, "g_udiv("); } else { cc_text(f.out, "g_umod("); } }
+            else { if op == T_DIV { cc_text(f.out, "g_div("); } else { cc_text(f.out, "g_mod("); } }
+            cc_id(f.out, "g_v", left); cc_text(f.out, ","); cc_id(f.out, "g_v", right); cc_text(f.out, ","); cc_location(p, f, node); cc_text(f.out, ")");
+        }
     } else if op == T_MOD && t.kind == TY_FLOAT {
         cc_text(f.out, "fmod("); cc_id(f.out, "g_v", left); cc_text(f.out, ","); cc_id(f.out, "g_v", right); cc_text(f.out, ")");
     } else {
@@ -2719,6 +2738,51 @@ recursive fn cc_committed_run_loop(p: Program&, f: CcBody&, node: i64, array: i6
     cc_id(f.out, "g_label", done); cc_text(f.out, ":;\n");
     f.cursors.resize(cursors); f.exits.pop(); return -1;
 }
+fn cc_simple_while_leaf(p: Program&, f: CcBody&, node: i64, expected: i64) -> bool {
+    if node < 0 { return false; }
+    let n: const Node& = p.nodes[node];
+    if n.type_id != expected { return false; }
+    if n.kind == N_INTEGER || n.kind == N_BOOL { return true; }
+    if n.kind == N_NAME && n.symbol >= 0 && (p.symbols[n.symbol].flags & S_FUNCTION) == 0 &&
+       cc_direct_symbol(p, f, n.symbol) && p.symbols[n.symbol].type_id == n.type_id {
+        return true;
+    }
+    return false;
+}
+fn cc_simple_while_cond(p: Program&, f: CcBody&, node: i64) -> bool {
+    if node < 0 { return false; }
+    let n: const Node& = p.nodes[node];
+    if n.type_id != TYPE_BOOL { return false; }
+    if cc_simple_while_leaf(p, f, node, TYPE_BOOL) { return true; }
+    if n.kind == N_UNARY && n.integer == T_NOT { return cc_simple_while_leaf(p, f, n.left, TYPE_BOOL); }
+    if n.kind == N_BINARY {
+        let op = n.integer;
+        if op == T_EQ || op == T_NEQ || op == T_LT || op == T_LTEQ || op == T_GT || op == T_GTEQ {
+            var operand: i64 = p.nodes[n.left].type_id;
+            if cc_kind(p, n.aux) == TY_INT || cc_kind(p, n.aux) == TY_BOOL { operand = n.aux; }
+            if operand >= 0 && (p.types[operand].kind == TY_INT && p.types[operand].storage == 0 || p.types[operand].kind == TY_BOOL) {
+                return cc_simple_while_leaf(p, f, n.left, operand) && cc_simple_while_leaf(p, f, n.right, operand);
+            }
+        }
+    }
+    return false;
+}
+fn cc_emit_simple_while_leaf(p: Program&, f: CcBody&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_NAME { cc_id(f.out, "g_s", n.symbol); return; }
+    cc_text(f.out, "("); cc_type(f.out, n.type_id); cc_text(f.out, ")UINT64_C("); f.out.format(n.integer as! u64); cc_text(f.out, ")");
+}
+fn cc_emit_simple_while_cond(p: Program&, f: CcBody&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_UNARY && n.integer == T_NOT { cc_text(f.out, "!"); cc_emit_simple_while_leaf(p, f, n.left); return; }
+    if n.kind == N_BINARY {
+        cc_emit_simple_while_leaf(p, f, n.left);
+        cc_binary_operator(f.out, n.integer);
+        cc_emit_simple_while_leaf(p, f, n.right);
+        return;
+    }
+    cc_emit_simple_while_leaf(p, f, node);
+}
 recursive fn cc_loop(p: Program&, f: CcBody&, node: i64) -> i64 {
     let current: const Node& = p.nodes[node];
     if current.kind == N_FOR {
@@ -2812,9 +2876,13 @@ recursive fn cc_loop(p: Program&, f: CcBody&, node: i64) -> i64 {
         if base >= 0 { cc_id(f.out, "g_v", counter); cc_text(f.out, "++;\n"); }
         cc_text(f.out, "}\n");
     } else {
-        cc_text(f.out, "for(;;) {\n");
-        if n.kind == N_WHILE {
-            let condition = cc_truth(p, f, n.left); cc_text(f.out, "if(!"); cc_id(f.out, "g_v", condition); cc_text(f.out, ") break;\n");
+        if n.kind == N_WHILE && cc_simple_while_cond(p, f, n.left) {
+            cc_text(f.out, "while("); cc_emit_simple_while_cond(p, f, n.left); cc_text(f.out, ") {\n");
+        } else {
+            cc_text(f.out, "for(;;) {\n");
+            if n.kind == N_WHILE {
+                let condition = cc_truth(p, f, n.left); cc_text(f.out, "if(!"); cc_id(f.out, "g_v", condition); cc_text(f.out, ") break;\n");
+            }
         }
         cc_expr(p, f, n.right); cc_id(f.out, "g_label", again); cc_text(f.out, ":;\n}\n");
     }
