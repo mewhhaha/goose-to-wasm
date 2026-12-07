@@ -253,28 +253,6 @@ fn ci_emit_type(p: Program&, out: u8[>..]&, id: i64, static_views: bool = false)
         "const uint8_t *end=g_image_skip_", id, "(image);int64_t bytes=end-image;\n",
         "const uint8_t *copy=g_image_copy(image,bytes,region_base);g_image_unpack_", id, "(dest,copy);return end;}\n");
 }
-fn cc_image_prelude(p: Program&, out: u8[>..]&) {
-    cc_index_lengths(p, out);
-    out.append("""
-typedef struct {
-    const uint8_t *base, *end;
-    const uint8_t *starts;
-    int64_t stride, element;
-    int links;
-} GImageCheck;
-static int g_image_link(const GImageCheck *run,const uint8_t *cell,int64_t offset,
-                        int tag_width,int64_t tag) {
-    int64_t origin=cell-run->base-tag_width;
-    if(origin<0 || offset < -origin || offset>=run->end-run->base-origin)return 0;
-    int64_t target=origin+offset;
-    if(run->stride ? target%run->stride : !GS_BM_GET(run->starts,target))return 0;
-    if(!tag_width)return 1;
-    if(run->end-run->base-target<tag_width)return 0;
-    return g_read_length(run->base+target,tag_width)==(uint64_t)tag;
-}
-""");
-    out.push(10);
-}
 fn ci_emit_type_decls(out: u8[>..]&, id: i64) {
     out.format("static int64_t g_image_size_", id, "(GRef);\n",
         "static const uint8_t *g_image_skip_", id, "(const uint8_t*);\n",
@@ -284,15 +262,6 @@ fn ci_emit_type_decls(out: u8[>..]&, id: i64) {
 }
 fn ci_verify_type_decl(p: Program&, out: u8[>..]&, id: i64) {
     if ci_verifiable(p, id) { out.format("static const uint8_t *g_image_check_", id, "(const uint8_t*,const uint8_t*,const GImageCheck*);\n"); }
-}
-fn cc_image_emit(p: Program&, out: u8[>..]&, used: const bool[:]) {
-    cc_image_prelude(p, out);
-    for t, id in p.types {
-        if !used[id] || !cc_concrete(p, id) { continue; }
-        ci_verify_type_decl(p, out, id);
-        ci_emit_type_decls(out, id);
-    }
-    for t, id in p.types { if used[id] && cc_concrete(p, id) { ci_emit_type(p, out, id); ci_verify_type(p, out, id); } }
 }
 
 fn ci_verifiable(p: Program&, id: i64) -> bool {
@@ -311,16 +280,13 @@ fn ci_verifiable(p: Program&, id: i64) -> bool {
             if t.array_kind != A_FIXED && t.array_kind != A_VAR && t.array_kind != A_LIMITED { return false; }
             work.push(t.element); continue;
         }
-        var field = -1;
-        if t.kind == TY_STRUCT && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
-        else if t.kind == TY_TUPLE { field = t.first; }
-        else if t.kind == TY_ENUM && t.length_storage > 0 && t.declaration >= 0 {
-            field = p.nodes[t.declaration].first;
+        if t.kind == TY_ENUM && t.length_storage > 0 && t.declaration >= 0 {
             if (t.flags & F_VARIABLE_MODE) == 0 {
-                var variant = field; while variant >= 0 { if !ci_direct(p, p.nodes[variant].type_id) { return false; } variant = p.nodes[variant].next; }
+                var variant = p.nodes[t.declaration].first;
+                while variant >= 0 { if !ci_direct(p, p.nodes[variant].type_id) { return false; } variant = p.nodes[variant].next; }
             }
-        } else { return false; }
-        while field >= 0 { let n = p.nodes[field]; if (n.flags & F_PAD) == 0 { work.push(n.type_id); } field = n.next; }
+        } else if !(t.kind == TY_STRUCT && t.declaration >= 0 || t.kind == TY_TUPLE) { return false; }
+        cc_push_type_children(p, work, current);
     }
     return true;
 }
@@ -434,10 +400,11 @@ fn ci_verify_type(p: Program&, out: u8[>..]&, id: i64) {
 fn ci_index_global(p: Program&, id: i64) -> bool {
     let t = p.types[id]; return t.index_type >= 0 && t.pool >= 0 && t.pool < p.symbols.len && (p.symbols[t.pool].flags & S_GLOBAL) != 0;
 }
-fn cc_index_lengths(p: Program&, out: u8[>..]&, definitions: bool = false) {
+fn cc_index_lengths(p: Program&, out: u8[>..]&, used_types: const i32[:], definitions: bool = false) {
     var seen: bool[>..] = []; seen.resize(p.symbols.len, false);
-    for t, id in p.types {
-        if t.kind != TY_INT || !ci_index_global(p, id) || seen[t.pool] { continue; } seen[t.pool] = true;
+    for tid in used_types {
+        let t: const Type& = p.types[tid];
+        if t.kind != TY_INT || !ci_index_global(p, tid) || seen[t.pool] { continue; } seen[t.pool] = true;
         out.format("static int64_t g_image_bound_", t.pool, "(void)");
         if !definitions { out.append(";\n"); continue; }
         out.format("{GRef base=g_ref(&g_s", t.pool, ");\n"); var array = p.symbols[t.pool].type_id; var direct = true;
@@ -450,21 +417,15 @@ fn cc_index_lengths(p: Program&, out: u8[>..]&, definitions: bool = false) {
 // The same typed codec engine, with a private worker-global view policy.
 // Scoped aliases rename only typed entry points; public verification stays separate.
 fn cc_global_image_emit(p: Program&, out: u8[>..]&, used: const bool[:]) {
+    var ids: i32[>..] = [];
+    for id in 0..used.len { if used[id] && cc_concrete(p, id) { ids.push(id as i32); } }
+    if ids.len == 0 { return; }
     for operation in ["size", "skip", "write", "unpack", "read"] {
-        for t, id in p.types {
-            if used[id] && cc_concrete(p, id) { out.format("#define g_image_", operation, "_", id, " g_global_image_", operation, "_", id, "\n"); }
-        }
+        for id in ids { out.format("#define g_image_", operation, "_", id, " g_global_image_", operation, "_", id, "\n"); }
     }
-    for t, id in p.types {
-        if !used[id] || !cc_concrete(p, id) { continue; }
-        out.format("static int64_t g_image_size_", id, "(GRef);\n",
-            "static const uint8_t *g_image_skip_", id, "(const uint8_t*);\n",
-            "static uint8_t *g_image_write_", id, "(uint8_t*,GRef);\n",
-            "static const uint8_t *g_image_unpack_", id, "(GRef,const uint8_t*);\n",
-            "static const uint8_t *g_image_read_", id, "(GRef,const uint8_t*,int64_t);\n");
-    }
-    for t, id in p.types { if used[id] && cc_concrete(p, id) { ci_emit_type(p, out, id, true); } }
+    for id in ids { ci_emit_type_decls(out, id); }
+    for id in ids { ci_emit_type(p, out, id, true); }
     for operation in ["size", "skip", "write", "unpack", "read"] {
-        for t, id in p.types { if used[id] && cc_concrete(p, id) { out.format("#undef g_image_", operation, "_", id, "\n"); } }
+        for id in ids { out.format("#undef g_image_", operation, "_", id, "\n"); }
     }
 }

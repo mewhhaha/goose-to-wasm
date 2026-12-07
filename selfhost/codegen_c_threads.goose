@@ -9,16 +9,6 @@ fn cc_thread_function(p: Program&, node: i64) -> bool {
         (n.flags & F_GENERIC) == 0 && n.type_id >= 0 && p.types[n.type_id].kind == TY_FN;
 }
 
-fn cc_threads_used(p: Program&) -> bool {
-    for id in 0..p.nodes.len {
-        let n: const Node& = p.nodes[id];
-        if n.kind != N_CALL || n.symbol < 0 { continue; }
-        let s: const Symbol& = p.symbols[n.symbol];
-        if (s.flags & S_BUILTIN) != 0 && s.index >= 7 && s.index <= 13 { return true; }
-    }
-    return false;
-}
-
 fn cc_queue_declaration(p: Program&, declaration: i64) -> i64 {
     var node = declaration;
     while node >= 0 && node_origin(p, node) >= 0 {
@@ -93,24 +83,20 @@ fn cc_queue_type(p: Program&, node: i64) -> i64 {
     return p.nodes[p.nodes[n.left].first].type_id;
 }
 
-fn cc_thread_emit_queues(p: Program&, out: u8[>..]&, initialize: bool = false) {
+fn cc_thread_queue_keys(p: Program&, keys: i32[>..]&) {
     var seen: bool[>..] = []; seen.resize(p.types.len, false);
     for n, node in p.nodes {
         let key = cc_queue_key(p, cc_queue_type(p, node));
         if key < 0 || seen[key] { continue; }
-        seen[key] = true;
-        if initialize { out.format("gs_qinit(&g_queue_", key, ");\n"); }
-        else { out.format("G_SHARED gs_queue g_queue_", key, " G_INIT(GS_QUEUE_INIT);\n"); }
+        seen[key] = true; keys.push(key as i32);
     }
 }
 
-fn cc_thread_free_queues(p: Program&, out: u8[>..]&) {
-    var seen: bool[>..] = []; seen.resize(p.types.len, false);
-    for n, node in p.nodes {
-        let key = cc_queue_key(p, cc_queue_type(p, node));
-        if key < 0 || seen[key] { continue; }
-        seen[key] = true;
-        out.format("gs_qfree(&g_queue_", key, ");\n");
+fn cc_thread_emit_queue_ops(out: u8[>..]&, keys: const i32[:], mode: i64) {
+    for key in keys {
+        if mode == 0 { out.format("G_SHARED gs_queue g_queue_", key, " G_INIT(GS_QUEUE_INIT);\n"); }
+        else if mode == 1 { out.format("gs_qinit(&g_queue_", key, ");\n"); }
+        else { out.format("gs_qfree(&g_queue_", key, ");\n"); }
     }
 }
 
@@ -119,16 +105,20 @@ fn cc_transfer_width(p: Program&, type_id: i64) -> i64 {
     return cc_region_width(p, type_id) + 1;
 }
 
-fn cc_thread_regions(p: Program&, function: i64) -> i64 {
+fn cc_thread_regions_for(p: Program&, function: i64, globals: const bool[:]) -> i64 {
     var count = 0; var formal = p.nodes[function].first;
     while formal >= 0 { count += cc_transfer_width(p, p.nodes[formal].type_id); formal = p.nodes[formal].next; }
-    var globals: bool[>..] = []; thread_globals(p, function, globals);
     for used, symbol in globals {
         if !used { continue; }
         count += cc_transfer_width(p, p.symbols[symbol].type_id);
         if cc_pool_mode(p, symbol) > 0 { count++; }
     }
     return count;
+}
+
+fn cc_thread_regions(p: Program&, function: i64) -> i64 {
+    var globals: bool[>..] = []; thread_globals(p, function, globals);
+    return cc_thread_regions_for(p, function, globals);
 }
 
 fn cc_thread_static_types(p: Program&, used: bool[>..]&) {
@@ -138,12 +128,8 @@ fn cc_thread_static_types(p: Program&, used: bool[>..]&) {
         for named, symbol in globals { if named && cc_static_global(p, symbol) { work.push(p.symbols[symbol].type_id); } }
     }
     while work.len > 0 {
-        let id = work.pop(); if id < 0 || used[id] { continue; } used[id] = true; let t = p.types[id];
-        if t.kind == TY_ARRAY { work.push(t.element); }
-        var field = -1;
-        if (t.kind == TY_STRUCT || t.kind == TY_ENUM) && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
-        else if t.kind == TY_TUPLE { field = t.first; }
-        while field >= 0 { let n = p.nodes[field]; if (n.flags & F_PAD) == 0 { work.push(n.type_id); } field = n.next; }
+        let id = work.pop(); if id < 0 || used[id] { continue; } used[id] = true;
+        cc_push_type_children(p, work, id);
     }
 }
 
@@ -194,7 +180,8 @@ fn cc_thread_emit_receive(p: Program&, out: u8[>..]&, type_id: i64, name: const 
 fn cc_thread_emit_workers(p: Program&, out: u8[>..]&) {
     for n, function in p.nodes {
         if !cc_thread_function(p, function) { continue; }
-        let regions = cc_thread_regions(p, function);
+        var globals: bool[>..] = []; thread_globals(p, function, globals);
+        let regions = cc_thread_regions_for(p, function, globals);
         out.format("static void g_worker_", function, "(uint8_t *g_packet){\n",
             "const uint8_t *g_cursor=g_packet;\n",
             "g_region_pool_begin(g_worker_regions+", regions, ");\n",
@@ -215,7 +202,6 @@ fn cc_thread_emit_workers(p: Program&, out: u8[>..]&) {
             cc_thread_emit_receive(p, out, type_id, "g_argument", ordinal, slot);
             slot += cc_transfer_width(p, type_id); ordinal++; formal = p.nodes[formal].next;
         }
-        var globals: bool[>..] = []; thread_globals(p, function, globals);
         for used, symbol in globals {
             if !used { continue; }
             let type_id = p.symbols[symbol].type_id;

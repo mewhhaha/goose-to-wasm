@@ -693,11 +693,30 @@ fn location_token(p: Program&, node: i64) -> i64 {
 let F_LOCATED: i64 = 288230376151711744;
 // The runtime entry points that report a failure where the program called
 // the library (upstream SFunction::takesloc): the slice pool's span tree.
-fn location_extern(p: Program&, function: i64) -> bool {
-    let n = p.nodes[function]; var name = token_text(p, n.token);
+fn external_name(p: Program&, function: i64) -> u8[:] {
+    let n: const Node& = p.nodes[function];
     if n.integer >= 0 && n.integer < p.tokens.len && p.tokens[n.integer].kind == T_STRLIT {
-        let t = p.tokens[n.integer]; name = p.text[t.text_start..t.text_start + t.text_len];
+        let t = p.tokens[n.integer]; return p.text[t.text_start..t.text_start + t.text_len];
     }
+    return token_text(p, n.token);
+}
+recursive fn type_has_field_defaults(p: Program&, type_id: i64) -> bool {
+    let t: const Type& = p.types[type_id];
+    if t.kind == TY_ARRAY { return t.array_kind == A_FIXED && t.count > 0 && type_has_field_defaults(p, t.element); }
+    if t.kind == TY_ENUM && t.declaration >= 0 {
+        let first = p.nodes[t.declaration].first; return first >= 0 && type_has_field_defaults(p, p.nodes[first].type_id);
+    }
+    if t.kind != TY_STRUCT || t.declaration < 0 { return false; }
+    var field = p.nodes[t.declaration].first;
+    while field >= 0 {
+        let n: const Node& = p.nodes[field];
+        if (n.flags & F_PAD) == 0 && (n.right >= 0 || type_has_field_defaults(p, n.type_id)) { return true; }
+        field = n.next;
+    }
+    return false;
+}
+fn location_extern(p: Program&, function: i64) -> bool {
+    let name = external_name(p, function);
     return same_bytes(name, "gs_slice_pool_place") || same_bytes(name, "gs_slice_pool_free") ||
         same_bytes(name, "gs_slice_pool_regrow") || same_bytes(name, "gs_slice_pool_trim");
 }

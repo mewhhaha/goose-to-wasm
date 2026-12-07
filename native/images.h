@@ -127,3 +127,19 @@ static const uint8_t *g_image_count_check(const uint8_t *image,const uint8_t *en
 static const uint8_t *g_image_slice_data(GSlice value) {
     if(!value.base && !value.len)return &g_empty_byte;return g_address(value.base);
 }
+typedef struct {
+    const uint8_t *base, *end;
+    const uint8_t *starts;
+    int64_t stride, element;
+    int links;
+} GImageCheck;
+static int g_image_link(const GImageCheck *run,const uint8_t *cell,int64_t offset,
+                        int tag_width,int64_t tag) {
+    int64_t origin=cell-run->base-tag_width;
+    if(origin<0 || offset < -origin || offset>=run->end-run->base-origin)return 0;
+    int64_t target=origin+offset;
+    if(run->stride ? target%run->stride : !GS_BM_GET(run->starts,target))return 0;
+    if(!tag_width)return 1;
+    if(run->end-run->base-target<tag_width)return 0;
+    return g_read_length(run->base+target,tag_width)==(uint64_t)tag;
+}

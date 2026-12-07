@@ -43,7 +43,9 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <dirent.h>
+#ifdef GS_NEED_DLOPEN
 #include <dlfcn.h>
+#endif
 #include <pthread.h>
 #ifdef __linux__
 #include <sys/resource.h>
@@ -797,7 +799,7 @@ static int g_wappend(GArray *a,const wchar_t *w,int n) {
     free(s); return ok;
 }
 static int g_os_read_file(GSlice path,GRef out) { wchar_t w[4096]; if(g_wpath(path,w)<0) return 0; FILE *f=_wfopen(w,L"rb"); if(!f) return 0; GArray a; memcpy(&a,g_address(out),sizeof a); unsigned char b[16384]; size_t n; while((n=fread(b,1,sizeof b,f))) g_bytes(&a,b,(int64_t)n); int ok=!ferror(f); fclose(f); memcpy(g_address(out),&a,sizeof a); return ok; }
-static int g_os_write_file(GSlice path,GSlice data,const char *mode) { wchar_t w[4096]; if(g_wpath(path,w)<0) return 0; FILE *f=_wfopen(w,(mode&&mode[0]=='a')?L"ab":L"wb"); if(!f) return 0; int ok=fwrite(g_address(data.base),1,(size_t)data.len,f)==(size_t)data.len; return fclose(f)==0 && ok; }
+static int g_os_write_mode(GSlice path,GSlice data,const char *mode) { wchar_t w[4096]; if(g_wpath(path,w)<0) return 0; FILE *f=_wfopen(w,(mode&&mode[0]=='a')?L"ab":L"wb"); if(!f) return 0; int ok=fwrite(g_address(data.base),1,(size_t)data.len,f)==(size_t)data.len; return fclose(f)==0 && ok; }
 static int g_os_write_atomic(GSlice path,GSlice data) {
     wchar_t w[4096],tmp[4160]; if(g_wpath(path,w)<=0) return 0;
     static volatile LONG64 g_tmp_seq;
@@ -888,7 +890,7 @@ static int g_os_list(GSlice path,GRef out) {
 #else
 static int g_path(GSlice p,char *buf) { if(p.len<0 || p.len>=4096) return 0; if(p.len) { const char *src=(const char*)g_address(p.base); if(memchr(src,0,(size_t)p.len)) return 0; memcpy(buf,src,(size_t)p.len); } buf[p.len]=0; return 1; }
 static int g_os_read_file(GSlice path,GRef out) { char s[4096]; if(!g_path(path,s)) return 0; FILE *f=fopen(s,"rb"); if(!f) return 0; GArray a; memcpy(&a,g_address(out),sizeof a); unsigned char b[16384]; size_t n; while((n=fread(b,1,sizeof b,f))) g_bytes(&a,b,(int64_t)n); int ok=!ferror(f); fclose(f); memcpy(g_address(out),&a,sizeof a); return ok; }
-static int g_os_write_file(GSlice path,GSlice data,const char *mode) { char s[4096]; if(!g_path(path,s)) return 0; FILE *f=fopen(s,mode); if(!f) return 0; int ok=fwrite(g_address(data.base),1,(size_t)data.len,f)==(size_t)data.len; return fclose(f)==0 && ok; }
+static int g_os_write_mode(GSlice path,GSlice data,const char *mode) { char s[4096]; if(!g_path(path,s)) return 0; FILE *f=fopen(s,mode); if(!f) return 0; int ok=fwrite(g_address(data.base),1,(size_t)data.len,f)==(size_t)data.len; return fclose(f)==0 && ok; }
 static int g_os_write_atomic(GSlice path,GSlice data) { char s[4096],tmp[4112]; if(!g_path(path,s)) return 0; size_t n=(size_t)path.len; memcpy(tmp,s,n); memcpy(tmp+n,".tmp-XXXXXX",12); int fd=mkstemp(tmp); if(fd<0) return 0; FILE *f=fdopen(fd,"wb"); if(!f) { close(fd); unlink(tmp); return 0; } int ok=fwrite(g_address(data.base),1,(size_t)data.len,f)==(size_t)data.len; if(fflush(f)||fsync(fd)) ok=0; if(fclose(f)) ok=0; if(ok && rename(tmp,s)) ok=0; if(!ok) unlink(tmp); return ok; }
 static int g_os_kind(GSlice path) { char s[4096]; struct stat st; if(!g_path(path,s) || stat(s,&st)) return 0; if(S_ISDIR(st.st_mode)) return 2; return 1; }
 static int g_os_line(GRef out) { GArray a; memcpy(&a,g_address(out),sizeof a); int64_t start=a.len; int c; int any=0; while((c=fgetc(stdin))!=EOF) { any=1; if(c==10) break; unsigned char b=(unsigned char)c; g_bytes(&a,&b,1); } if(a.len>start && a.data[a.len-1]==13) a.len--; memcpy(g_address(out),&a,sizeof a); return any; }
@@ -901,4 +903,209 @@ static uint64_t g_os_random(void) { uint64_t n=0; FILE *f=fopen("/dev/urandom","
 static int g_sort_names(const void *a,const void *b) { return strcmp(*(const char *const *)a,*(const char *const *)b); }
 static int g_os_list(GSlice path,GRef out) { char s[4096]; if(!g_path(path,s)) return 0; DIR *d=opendir(s); if(!d) return 0; char **names=NULL; size_t n=0,cap=0; struct dirent *e; while((e=readdir(d))) { if(!strcmp(e->d_name,".") || !strcmp(e->d_name,"..") || strchr(e->d_name,10)) continue; if(n==cap) { cap=cap*2+16; names=realloc(names,cap*sizeof *names); if(!names) gs_panic("out of memory"); } names[n]=strdup(e->d_name); n++; } closedir(d); qsort(names,n,sizeof *names,g_sort_names); GArray a; memcpy(&a,g_address(out),sizeof a); for(size_t i=0;i<n;i++) { g_bytes(&a,names[i],(int64_t)strlen(names[i])); g_bytes(&a,"\n",1); free(names[i]); } free(names); memcpy(g_address(out),&a,sizeof a); return 1; }
 #endif
+static GS_NORETURN GS_NOINLINE __attribute__((cold)) void g_debug_fail(const char *file,int line,const char *format,...) {
+    char buffer[512];va_list args;va_start(args,format);
+    int count=vsnprintf(buffer,sizeof buffer,format,args);va_end(args);
+    if(count<0)gs_panic("cannot format native runtime error");
+    if((size_t)count<sizeof buffer)gs_abort_msg((const uint8_t*)buffer,count,file,line);
+    char *message=g_alloc((size_t)count+1);va_start(args,format);vsnprintf(message,(size_t)count+1,format,args);va_end(args);
+    gs_abort_msg((const uint8_t*)message,count,file,line);
+}
+static GS_NORETURN GS_NOINLINE __attribute__((cold)) void g_abort_value(GArray message,const char *file,int line) {
+    gs_abort_msg(message.data,message.len,file,line);
+}
+#ifdef GS_UNWINDING
+G_SHARED GS_TLS int64_t g_throw_target;
+static void g_throw_resume(void) {
+    GReturnFrame *f=g_return_top;
+    while(f && f->function!=g_throw_target && f->function!=-1)f=f->parent;
+    if(!f)g_panic("nonlocal return target is not active");
+    while(g_activation_top && g_activation_top!=f->activation)g_activation_leave(g_activation_top);
+    g_return_top=f;longjmp(f->jump,1);
+}
+static void g_throw_through(int64_t function,const void *value,size_t size) {
+    GReturnFrame *f=g_return_top;
+    while(f && f->function!=function)f=f->parent;
+    if(!f || f->size!=size)g_panic("nonlocal return target is not active");
+    if(size)f->publish(f->result,value);
+    g_throw_target=function;g_throw_resume();
+}
+#endif
+#ifdef GS_DEBUG
+static __int128 g_signed_min(int bits) { return -((__int128)1<<(bits-1)); }
+static __int128 g_signed_max(int bits) { return ((__int128)1<<(bits-1))-1; }
+static int64_t g_checked_binary(int64_t a,int64_t b,int bits,int op,const char *file,int line) {
+    __int128 r=0;const char *text="?";
+    if(op==21){r=(__int128)a+b;text="+";}
+    else if(op==22){r=(__int128)a-b;text="-";}
+    else if(op==23){r=(__int128)a*b;text="*";}
+    else if(op==24){if(!b)g_debug_fail(file,line,"division by zero");if(a==INT64_MIN&&b==-1)g_debug_fail(file,line,"integer overflow in division");r=a/b;text="/";}
+    if(r<g_signed_min(bits)||r>g_signed_max(bits))g_debug_fail(file,line,"integer overflow (debug): %" PRId64 " %s %" PRId64 " at i%d",a,text,b,bits);
+    return (int64_t)r;
+}
+static int64_t g_checked_neg(int64_t a,int bits,const char *file,int line) {
+    __int128 r=-(__int128)a;
+    if(r<g_signed_min(bits)||r>g_signed_max(bits))g_debug_fail(file,line,"integer overflow (debug): -(%" PRId64 ") at i%d",a,bits);
+    return (int64_t)r;
+}
+static uint64_t g_unsigned_max(int bits) { if(bits==64)return UINT64_MAX;return (UINT64_C(1)<<bits)-1; }
+static uint64_t g_checked_cast_i(int64_t v,int bits,int uns,const char *file,int line) {
+    int bad=0;if(uns){if(v<0||(uint64_t)v>g_unsigned_max(bits))bad=1;}
+    else if((__int128)v<g_signed_min(bits)||(__int128)v>g_signed_max(bits))bad=1;
+    if(bad){char kind='i';if(uns)kind='u';g_debug_fail(file,line,"as conversion out of range (debug): %" PRId64 " as %c%d",v,kind,bits);}
+    return (uint64_t)v;
+}
+static uint64_t g_checked_cast_u(uint64_t v,int bits,int uns,const char *file,int line) {
+    uint64_t hi=g_unsigned_max(bits);if(!uns)hi=(uint64_t)g_signed_max(bits);
+    if(v>hi){char kind='i';if(uns)kind='u';g_debug_fail(file,line,"as conversion out of range (debug): %" PRIu64 " as %c%d",v,kind,bits);}
+    return v;
+}
+static void g_cast_float_fail(const char *why,double v,int f32,int bits,int uns,const char *file,int line) {
+    uint8_t text[64];int64_t count;char kind='i';if(uns)kind='u';
+    if(f32)count=gs_fmt_f32(text,(float)v);else count=gs_fmt_f64(text,v);text[count]=0;
+    g_debug_fail(file,line,"as conversion %s (debug): %s as %c%d",why,(char*)text,kind,bits);
+}
+static uint64_t g_checked_cast_f(double v,int f32,int bits,int uns,const char *file,int line) {
+    if(uns&&bits==64){
+        if(!(v>=0&&v<18446744073709551616.0))g_cast_float_fail("out of range",v,f32,bits,uns,file,line);
+        uint64_t value=(uint64_t)v;
+        if((double)value!=v)g_cast_float_fail("changes the value",v,f32,bits,uns,file,line);
+        return value;
+    }
+    if(!(v>=-9223372036854775808.0&&v<9223372036854775808.0))g_cast_float_fail("out of range",v,f32,bits,uns,file,line);
+    int64_t value=(int64_t)v;int bad=0;
+    if(uns){if(value<0||(uint64_t)value>g_unsigned_max(bits))bad=1;}
+    else if((__int128)value<g_signed_min(bits)||(__int128)value>g_signed_max(bits))bad=1;
+    if(bad)g_cast_float_fail("out of range",v,f32,bits,uns,file,line);
+    if((double)value!=v)g_cast_float_fail("changes the value",v,f32,bits,uns,file,line);
+    return (uint64_t)value;
+}
+#endif
+static GS_INLINE unsigned char *g_nullable_address(GRef r) { if(!r)return NULL;return g_ptr(r); }
+static GS_INLINE double g_float_literal(uint64_t bits) { double v; memcpy(&v,&bits,sizeof v); return v; }
+static GS_INLINE int64_t g_clz(uint64_t x) { if(!x) return 64; return __builtin_clzll(x); }
+static GS_INLINE int64_t g_ctz(uint64_t x) { if(!x) return 64; return __builtin_ctzll(x); }
+static GS_INLINE int64_t g_popcount(uint64_t x) { return __builtin_popcountll(x); }
+static GS_INLINE uint32_t g_rotl32(uint32_t x,int64_t n) { uint32_t k=(uint32_t)n&31; return (x<<k)|(x>>((-k)&31)); }
+static GS_INLINE uint32_t g_rotr32(uint32_t x,int64_t n) { uint32_t k=(uint32_t)n&31; return (x>>k)|(x<<((-k)&31)); }
+static GS_INLINE uint64_t g_rotl64(uint64_t x,int64_t n) { uint32_t k=(uint32_t)n&63; return (x<<k)|(x>>((-k)&63)); }
+static GS_INLINE uint64_t g_rotr64(uint64_t x,int64_t n) { uint32_t k=(uint32_t)n&63; return (x>>k)|(x<<((-k)&63)); }
+static GS_INLINE uint16_t g_byte_swap16(uint16_t x) { return __builtin_bswap16(x); }
+static GS_INLINE uint32_t g_byte_swap32(uint32_t x) { return __builtin_bswap32(x); }
+static GS_INLINE uint64_t g_byte_swap64(uint64_t x) { return __builtin_bswap64(x); }
+static GS_INLINE float g_f32_from_bits(uint32_t u) { float f; memcpy(&f,&u,4); return f; }
+static GS_INLINE double g_f64_from_bits(uint64_t u) { double f; memcpy(&f,&u,8); return f; }
+static GS_INLINE uint32_t g_f32_to_bits(float f) { uint32_t u; memcpy(&u,&f,4); return u; }
+static GS_INLINE uint64_t g_f64_to_bits(double f) { uint64_t u; memcpy(&u,&f,8); return u; }
+static int64_t g_f64_digits(double x,GSlice out,GRef point) {
+    if(x!=x||isinf(x)||x==0)return 0;
+    uint64_t b; memcpy(&b,&x,8); int e=(int)(b>>52)&0x7FF; uint64_t f=b&(((uint64_t)1<<52)-1);
+    char d[20]; int k,n=gs_float_digits(e?f|(uint64_t)1<<52:f,(e?e-1:0)-1074,53,-1074,d,&k);
+    if(n>out.len)n=(int)out.len; if(n>0)memcpy(g_address(out.base),d,(size_t)n);
+    int64_t p=k; memcpy(g_address(point),&p,8); return n;
+}
+static int g_os_read_stdin_max(GRef out,int64_t max) {
+    GArray a; memcpy(&a,g_address(out),sizeof a); unsigned char b[16384]; int64_t got=0;
+    while(got<max){size_t want=sizeof b;if(max-got<(int64_t)sizeof b)want=(size_t)(max-got);size_t n=fread(b,1,want,stdin);if(!n)break;g_bytes(&a,b,(int64_t)n);got+=(int64_t)n;}
+    memcpy(g_address(out),&a,sizeof a); return got>0;
+}
+static int g_os_random_bytes(GSlice out) {
+    unsigned char *p=(unsigned char*)g_address(out.base); int64_t n=out.len,i=0;
+    while(i<n){uint64_t r=g_os_random();int64_t k=n-i;if(k>8)k=8;memcpy(p+i,&r,(size_t)k);i+=k;} return 1;
+}
+#ifdef _WIN32
+static int g_os_path_op(GSlice path,int op) { wchar_t w[4096]; if(g_wpath(path,w)<0) return 0; if(op==0) return DeleteFileW(w)!=0; if(op==1) return RemoveDirectoryW(w)!=0; if(CreateDirectoryW(w,NULL)) return 1; return g_os_kind(path)==2; }
+static int g_os_rename(GSlice from,GSlice to) { wchar_t a[4096],b[4096]; if(g_wpath(from,a)<0 || g_wpath(to,b)<0) return 0; return MoveFileExW(a,b,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0; }
+static int64_t g_os_realpath(GSlice path,GSlice out) { (void)path; (void)out; return -1; }
+static int g_os_resource(GRef out) { wchar_t path[4096]; DWORD n=GetModuleFileNameW(NULL,path,4096); if(!n || n>=4096) return 0; while(n>0 && path[n-1]!=92 && path[n-1]!='/') n--; if(!n) return 0; GArray a; memcpy(&a,g_address(out),sizeof a); int ok=g_wappend(&a,path,(int)n); memcpy(g_address(out),&a,sizeof a); return ok; }
+#ifdef GS_NEED_DLOPEN
+static void *g_external(const char *library,const char *name) {
+    void *p=NULL;
+    if(!library || !strcmp(library,"libc.so.6")) {
+        HMODULE h=GetModuleHandleA(NULL); if(h) p=(void *)GetProcAddress(h,name);
+        if(!p) { h=GetModuleHandleA("ucrtbase.dll"); if(!h) h=LoadLibraryA("ucrtbase.dll"); if(h) p=(void *)GetProcAddress(h,name); }
+        if(!p) { h=GetModuleHandleA("msvcrt.dll"); if(!h) h=LoadLibraryA("msvcrt.dll"); if(h) p=(void *)GetProcAddress(h,name); }
+    } else {
+        HMODULE h=LoadLibraryA(library);
+        if(!h) { char msg[512]; snprintf(msg,sizeof msg,"cannot load %s: Windows error %lu",library,(unsigned long)GetLastError()); g_panic(msg); }
+        p=(void *)GetProcAddress(h,name);
+    }
+    if(!p) { char msg[512]; snprintf(msg,sizeof msg,"undefined symbol: %s",name); g_panic(msg); }
+    return p;
+}
+#endif
+#else
+static int g_os_path_op(GSlice path,int op) { char s[4096]; if(!g_path(path,s)) return 0; if(op==0) return unlink(s)==0; if(op==1) return rmdir(s)==0; if(mkdir(s,0777)==0) return 1; return errno==EEXIST && g_os_kind(path)==2; }
+static int g_os_rename(GSlice from,GSlice to) { char a[4096],b[4096]; if(!g_path(from,a) || !g_path(to,b)) return 0; return rename(a,b)==0; }
+static int64_t g_os_realpath(GSlice path,GSlice out) {
+    char buffer[4096];
+    if (!g_path(path,buffer) || out.len<=0) return -1;
+    char *canonical=realpath(buffer,NULL);
+    if (!canonical) return -1;
+    size_t n=strlen(canonical);
+    int64_t result=-1;
+    if (n<(size_t)out.len) { memcpy(g_address(out.base),canonical,n); result=(int64_t)n; }
+    free(canonical);
+    return result;
+}
+static int g_os_resource(GRef out) {
+    char path[4096]; ssize_t n=0;
+#ifdef __APPLE__
+    uint32_t cap=(uint32_t)sizeof path;
+    if(_NSGetExecutablePath(path,&cap)!=0) return 0;
+    char *resolved=realpath(path,NULL);
+    if(!resolved) return 0;
+    size_t rl=strlen(resolved);
+    if(rl>=sizeof path) { free(resolved); return 0; }
+    memcpy(path,resolved,rl+1); free(resolved); n=(ssize_t)rl;
+#else
+    n=readlink("/proc/self/exe",path,sizeof path);
+    if(n<=0 || n==(ssize_t)sizeof path) return 0;
+#endif
+    while(n>0 && path[n-1]!='/') n--; if(!n) return 0; GArray a; memcpy(&a,g_address(out),sizeof a); g_bytes(&a,path,n); memcpy(g_address(out),&a,sizeof a); return 1;
+}
+#ifdef GS_NEED_DLOPEN
+#if defined(__GLIBC__)
+#include <gnu/lib-names.h>
+#endif
+static void *g_external(const char *library,const char *name) { void *handle=RTLD_DEFAULT;
+#ifdef __APPLE__
+    if(library && strcmp(library,"libc.so.6")!=0) { handle=dlopen(library,RTLD_NOW|RTLD_LOCAL); if(!handle) g_panic(dlerror()); }
+#else
+    if(library) { handle=dlopen(library,RTLD_NOW|RTLD_LOCAL); if(!handle) g_panic(dlerror()); }
+#endif
+    void *p=dlsym(handle,name); if(p) return p;
+    char message[512]; const char *error=dlerror(); snprintf(message,sizeof message,"%s",error?error:"undefined symbol");
+#if defined(__GLIBC__) && defined(LIBM_SO)
+    /* Linkers that default to --as-needed drop -lm when no call reaches it directly. */
+    if(!library) { void *math=dlopen(LIBM_SO,RTLD_NOW|RTLD_GLOBAL); if(math) p=dlsym(math,name); }
+#endif
+    if(!p) g_panic(message); return p; }
+#endif
+#endif
+typedef struct { void *data; int64_t len; } GForeignSlice;
+static GS_INLINE GForeignSlice g_foreign_slice(GSlice s) { GForeignSlice r={g_address(s.base),s.len}; return r; }
+static GS_INLINE int g_trim_memory(void) { return gs_trim_memory(); }
+static GS_INLINE int g_os_write_file(GSlice p,GSlice d) { return g_os_write_mode(p,d,"wb"); }
+static GS_INLINE int g_os_append_file(GSlice p,GSlice d) { return g_os_write_mode(p,d,"ab"); }
+static GS_INLINE int g_os_file_exists(GSlice p) { return g_os_kind(p)==1; }
+static GS_INLINE int g_os_is_dir(GSlice p) { return g_os_kind(p)==2; }
+static GS_INLINE int g_os_remove_file(GSlice p) { return g_os_path_op(p,0); }
+static GS_INLINE int g_os_remove_dir(GSlice p) { return g_os_path_op(p,1); }
+static GS_INLINE int g_os_make_dir(GSlice p) { return g_os_path_op(p,2); }
+static GS_INLINE void g_os_write_stdout(GSlice s) { fwrite(g_address(s.base),1,(size_t)s.len,stdout); }
+static GS_INLINE void g_os_write_stderr(GSlice s) { fwrite(g_address(s.base),1,(size_t)s.len,stderr); }
+static GS_INLINE void g_os_flush_stdout(void) { fflush(stdout); }
+static GS_INLINE int64_t g_os_arg_count(void) { return g_argc; }
+static GS_INLINE int64_t g_os_time_ns(void) { return g_os_time(0); }
+static GS_INLINE int64_t g_os_clock_ns(void) { return g_os_time(1); }
+#define g_os_list_dir g_os_list
+#define g_os_getenv g_os_env
+#define g_os_write_file_atomic g_os_write_atomic
+#define g_os_rename_file g_os_rename
+#define g_os_read_line g_os_line
+#define g_os_read_stdin g_os_stdin
+#define g_os_resource_dir g_os_resource
+#define g_os_sleep_ms g_os_sleep
+#define g_os_random_u64 g_os_random
 
