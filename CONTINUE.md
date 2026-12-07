@@ -4,7 +4,7 @@ Standing rules are in [AGENTS.md](AGENTS.md).
 
 ## Where it stands (2026-12-07)
 
-- **Latest release: `v2026.5-2` (Snapshot 87, [record](selfhost/results/2026-12-04/snapshot-87/README.md)), plus post-release `main` (`0f2f1ad` + `1926dd6`):**
+- **Latest release: `v2026.5-3` (Snapshot 88, [record](selfhost/results/2026-12-07/snapshot-88/README.md)):**
   - Synced to upstream Goose **`v2026.5`** (`3fcfb2fd`): **`11,489 / 11,491`** conformance (`0` unexpected; only 2 documented frozen wasm32 rows), **`6,712 / 6,712`** (`100.00%`) 3-unit split-native conformance, **`4,773 / 4,779`** memory64 conformance (`0` unexpected), `54` native checks ok, and **`224`** unit tests ok.
   - **`-O2` runtime parity (`0f2f1ad` + `63e6900`):** Heuristic inlining now ignores AST wrapper nodes while keeping explicit `inline fn` budgets exact, cutting `life` `-O2` by `43.4%` (`4.42 → 2.50 ms` native, `12.29 → 6.50 ms` Wasmtime) and bringing all 6 `-O2` native kernels within **`0.5%–6.7%`** of upstream Goose `v2026.5` (`sorting` `+1.2%`, `life` `+3.7%`, `mandelbrot` `+0.5%`), while zero-Clang `wtime-aot x64` beats both native Clang `-O2` builds on 4 of 6 kernels.
   - **`11,491 / 11,491` (`0` failures) `forced0` class-keyed lifetime parity (`1926dd6`):** Cleared all 42 remaining `LIFE_CONCRETE_FRAMES = 0` soundness & precision disagreements (`byteview`, non-local `return`, `root struct` components, recursive `index_of` / back-edge aliasing via O(1) `first_back_sig`, class-root holder field kills, `.isl`/`par_val` assumption serialization), verified with `scripts/qualify.py` and plain upstream Goose `v2026.5 check`.
