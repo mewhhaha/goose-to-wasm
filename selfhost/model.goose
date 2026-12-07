@@ -358,7 +358,6 @@ struct Symbol {
     // node (upstream NamedArrayComponent).
     component_owner: i64 = -1, component: i64 = -1,
 }
-struct SymbolOwners { heads: i64[>..]&, next: i64[>..]& }
 struct Diagnostic {
     source: i64 = 0, start: i64 = 0, end: i64 = 0,
     line: i64 = 1, column: i64 = 1,
@@ -473,19 +472,6 @@ fn program_note_cache_probe(p: Program&, kind: i64, path: const u8[:], data: con
         data_start: dstart, data_len: data.len,
     });
 }
-fn index_symbol_owners(p: Program&, owners: SymbolOwners&) {
-    // Owner -1 names the initializer. Keep every list in symbol order
-    // for stable frame layout and emission.
-    owners.heads.resize(p.nodes.len + 1, -1);
-    owners.next.resize(p.symbols.len, -1);
-    var index = p.symbols.len;
-    while index > 0 {
-        index--;
-        let owner = p.symbols[index].owner + 1;
-        owners.next[index] = owners.heads[owner];
-        owners.heads[owner] = index;
-    }
-}
 fn bytes_hash(bytes: u8[:]) -> i64 {
     var hash: u32 = 2166136261;
     for byte in bytes { hash = (hash ^ (byte as u32)) * 16777619; }
@@ -545,12 +531,6 @@ fn intern_ident_token(p: Program&, token_id: i64) {
     var h: u32 = 2166136261;
     for i in t.start..t.end { h = (h ^ (p.text[i] as u32)) * 16777619; }
     intern_ident(p, token_id, h);
-}
-inline fn token_hash(p: Program&, token: i64) -> i64 {
-    if token < 0 || token >= p.tokens.len { return 2166136261; }
-    let t: const Token& = p.tokens[token];
-    if t.kind == T_IDENT && t.text_start > 0 { return t.integer; }
-    return bytes_hash(p.text[t.start..t.end]);
 }
 // Negative key = exact canonical interned T_IDENT id (-text_start); non-negative = fallback hash.
 inline fn token_ident_key(p: Program&, token: i64) -> i64 {
@@ -649,30 +629,10 @@ fn diagnose_at(p: Program&, source: i64, start: i64, end: i64, message: const u8
             shown += 1;
         }
     }
-    for d in p.diagnostics {
-        if d.source == source && d.start == start &&
-           same_bytes(p.messages[d.message_start..d.message_start + d.message_len], full) { return; }
-    }
-    var line = 1; var column = 1;
-    if source >= 0 && source < p.sources.len {
-        let origin = p.sources[source].text_start;
-        for i in origin..start {
-            if p.text[i] == 10 { line += 1; column = 1; } else { column += 1; }
-        }
-    }
-    let at = p.messages.len;
-    p.messages.append(full);
-    p.diagnostics.push(Diagnostic { source: source, start: start, end: end,
-        line: line, column: column, message_start: at, message_len: full.len });
+    record_diagnostic(p, p.diagnostics, source, start, end, full, 1);
 }
-fn diagnose(p: Program&, token: i64, message: const u8[:]) {
-    if token >= 0 && token < p.tokens.len {
-        let t = p.tokens[token];
-        diagnose_at(p, t.source, t.start, t.end, message);
-    } else { diagnose_at(p, 0, 0, 0, message); }
-}
-fn warn_at(p: Program&, source: i64, start: i64, end: i64, message: const u8[:]) {
-    for d in p.warnings {
+fn record_diagnostic(p: Program&, dest: Diagnostic[>..]&, source: i64, start: i64, end: i64, message: const u8[:], severity: i64) {
+    for d in dest {
         if d.source == source && d.start == start &&
            same_bytes(p.messages[d.message_start..d.message_start + d.message_len], message) { return; }
     }
@@ -685,8 +645,17 @@ fn warn_at(p: Program&, source: i64, start: i64, end: i64, message: const u8[:])
     }
     let at = p.messages.len;
     p.messages.append(message);
-    p.warnings.push(Diagnostic { source: source, start: start, end: end,
-        line: line, column: column, message_start: at, message_len: message.len, severity: 0 });
+    dest.push(Diagnostic { source: source, start: start, end: end,
+        line: line, column: column, message_start: at, message_len: message.len, severity: severity });
+}
+fn diagnose(p: Program&, token: i64, message: const u8[:]) {
+    if token >= 0 && token < p.tokens.len {
+        let t = p.tokens[token];
+        diagnose_at(p, t.source, t.start, t.end, message);
+    } else { diagnose_at(p, 0, 0, 0, message); }
+}
+fn warn_at(p: Program&, source: i64, start: i64, end: i64, message: const u8[:]) {
+    record_diagnostic(p, p.warnings, source, start, end, message, 0);
 }
 fn warn(p: Program&, token: i64, message: const u8[:]) {
     if token >= 0 && token < p.tokens.len {

@@ -124,10 +124,6 @@ struct Checker {
     // of that function each body names (pairs), for check_defers.
     defer_bodies: i64 = 0, defers: CheckList = CheckList {}, defer_mentions: CheckList = CheckList {},
     in_unreached: bool = false, unreached_marked: i64[>..]&,
-    batch_out: CheckBodyBatch[>..]&, batch_index: i32[>..]&,
-    batch_relocs: CheckBodyReloc[>..]&, batch_events: CheckBodyEvent[>..]&,
-    batch_pending_apply: i32[>..]&,
-    batch_deferred: i64 = 0, batch_committed: i64 = 0,
     eff_fn0: i64 = -1, eff_root0: i64 = -1, eff_kind0: i64 = -1,
     eff_fn1: i64 = -1, eff_root1: i64 = -1, eff_kind1: i64 = -1,
 }
@@ -270,20 +266,6 @@ fn check_enter(c: Checker&, function_node: i64) -> i64 {
         depth: c.scopes[saved].depth + 1, frame_root: frame_root });
     c.scope = id;
     return saved;
-}
-fn check_visible(c: Checker&, scope: i64, current_scope: i64) -> bool {
-    if scope < 0 || current_scope < 0 { return false; }
-    let owner = c.scopes[scope].function_node; var current = current_scope;
-    // A scope from an unrelated function cannot be an ancestor. Jump
-    // directly between lexical function frames before walking local scopes.
-    while current >= 0 && c.scopes[current].function_node != owner {
-        current = c.scopes[c.scopes[current].frame_root].parent;
-    }
-    while current >= 0 && c.scopes[current].function_node == owner {
-        if current == scope { return true; }
-        current = c.scopes[current].parent;
-    }
-    return false;
 }
 inline fn check_integer_bits(type_id: i64) -> i64 {
     if type_id == TYPE_I8 || type_id == TYPE_U8 { return 8; }
@@ -462,30 +444,31 @@ fn check_link_symbol(p: Program&, c: Checker&, symbol: i64, scope: i64) {
 inline fn check_lookup_scope(p: Program&, c: Checker&, token: i64, scope: i64, role: i64 = 0) -> i64 {
     return check_lookup_scope_hashed(p, c, token, scope, token_ident_key(p, token), role);
 }
+inline fn check_lookup_small_scope(p: Program&, sc: const CheckScope&, token: i64, h32: i32, role: i64) -> i64 {
+    var k = (sc.decl_count as i64) - 1;
+    while k >= 0 {
+        if sc.small_hashes[k] == h32 {
+            let id = sc.small_decls[k] as i64;
+            let symbol: const Symbol& = p.symbols[id];
+            if h32 < 0 || same_name(p, symbol.name_token, token) {
+                if role == 0 || (symbol.flags & role) != 0 { return id; }
+                if role == S_FUNCTION && symbol.node >= 0 {
+                    let kind = p.nodes[symbol.node].kind;
+                    if (symbol.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) == 0 && kind != N_NAMESPACE || kind == N_TYPE_PARAM { return id; }
+                }
+            }
+        }
+        k -= 1;
+    }
+    return -1;
+}
 fn check_lookup_scope_hashed(p: Program&, c: Checker&, token: i64, scope: i64, hash: i64, role: i64 = 0) -> i64 {
     if scope < 0 || scope >= c.scopes.len { return -1; }
     let sc: const CheckScope& = c.scopes[scope];
     let cnt = sc.decl_count as i64;
     if cnt == 0 { return -1; }
     let h32 = hash as! i32;
-    if cnt <= 4 {
-        var k = cnt - 1;
-        while k >= 0 {
-            if sc.small_hashes[k] == h32 {
-                let id = sc.small_decls[k] as i64;
-                let symbol: const Symbol& = p.symbols[id];
-                if h32 < 0 || same_name(p, symbol.name_token, token) {
-                    if role == 0 || (symbol.flags & role) != 0 { return id; }
-                    if role == S_FUNCTION && symbol.node >= 0 {
-                        let kind = p.nodes[symbol.node].kind;
-                        if (symbol.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) == 0 && kind != N_NAMESPACE || kind == N_TYPE_PARAM { return id; }
-                    }
-                }
-            }
-            k -= 1;
-        }
-        return -1;
-    }
+    if cnt <= 4 { return check_lookup_small_scope(p, sc, token, h32, role); }
     if c.name_table.len == 0 { return -1; }
     let bucket = check_name_bucket(c, hash, scope);
     let scope32 = scope as i32;
@@ -529,26 +512,7 @@ fn check_lookup_hashed(p: Program&, c: Checker&, token: i64, scope: i64, hash: i
             let sc: const CheckScope& = c.scopes[at];
             let cnt = sc.decl_count as i64;
             if cnt > 0 && (role != S_TYPE || sc.has_fn_or_type) {
-                var found = -1;
-                if cnt <= 4 {
-                    var k = cnt - 1;
-                    while k >= 0 {
-                        if sc.small_hashes[k] == h32 {
-                            let id = sc.small_decls[k] as i64;
-                            let symbol: const Symbol& = p.symbols[id];
-                            if h32 < 0 || same_name(p, symbol.name_token, token) {
-                                if role == 0 || (symbol.flags & role) != 0 { found = id; break; }
-                                if role == S_FUNCTION && symbol.node >= 0 {
-                                    let kind = p.nodes[symbol.node].kind;
-                                    if (symbol.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) == 0 && kind != N_NAMESPACE || kind == N_TYPE_PARAM { found = id; break; }
-                                }
-                            }
-                        }
-                        k -= 1;
-                    }
-                } else {
-                    found = check_lookup_scope_hashed(p, c, token, at, hash, role);
-                }
+                let found = if cnt <= 4 { check_lookup_small_scope(p, sc, token, h32, role) } else { check_lookup_scope_hashed(p, c, token, at, hash, role) };
                 if found >= 0 {
                     let symbol: const Symbol& = p.symbols[found];
                     if (symbol.flags & S_FUNCTION) != 0 { if function_symbol < 0 { function_symbol = found; } }
@@ -569,26 +533,7 @@ fn check_lookup_hashed(p: Program&, c: Checker&, token: i64, scope: i64, hash: i
         let sc: const CheckScope& = c.scopes[current];
         let cnt = sc.decl_count as i64;
         if cnt > 0 {
-            var found = -1;
-            if cnt <= 4 {
-                var k = cnt - 1;
-                while k >= 0 {
-                    if sc.small_hashes[k] == h32 {
-                        let id = sc.small_decls[k] as i64;
-                        let symbol: const Symbol& = p.symbols[id];
-                        if h32 < 0 || same_name(p, symbol.name_token, token) {
-                            if role == 0 || (symbol.flags & role) != 0 { found = id; break; }
-                            if role == S_FUNCTION && symbol.node >= 0 {
-                                let kind = p.nodes[symbol.node].kind;
-                                if (symbol.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) == 0 && kind != N_NAMESPACE || kind == N_TYPE_PARAM { found = id; break; }
-                            }
-                        }
-                    }
-                    k -= 1;
-                }
-            } else {
-                found = check_lookup_scope_hashed(p, c, token, current, hash, role);
-            }
+            var found = if cnt <= 4 { check_lookup_small_scope(p, sc, token, h32, role) } else { check_lookup_scope_hashed(p, c, token, current, hash, role) };
             if found >= 0 {
                 if role == 0 { found = check_global_value(p, found); }
                 if found >= 0 { return found; }
@@ -2708,6 +2653,13 @@ recursive fn check_float_constant_tree(p: Program&, node: i64, depth: i64) -> bo
     if n.kind == N_BINARY { return check_float_constant_tree(p, n.left, depth + 1) && check_float_constant_tree(p, n.right, depth + 1); }
     return false;
 }
+fn wchk_note_glob_use(p: Program&, c: Checker&, var_index: i64, sym: i64, kind: u8, tok: i64) {
+    if watch_chk_rec_active && (p.symbols[c.variables[var_index].symbol].flags & S_GLOBAL) != 0 {
+        if watch_chk_rec_frames.len > 0 && sym < watch_chk_decls {
+            watch_chk_rec_guses.push(WatchChkRecGlobUse { sym: sym as i32, kind: kind, call_at: watch_chk_rec_calls.len as i32, tok: tok as i32 });
+        } else { watch_chk_glob_var_writes += 1; }
+    }
+}
 recursive fn check_rely_named(p: Program&, c: Checker&, node: i64, depth: i64 = 0) {
     if node < 0 || depth > 64 || check_bottom(p, node) { return; }
     let n: const Node& = p.nodes[node];
@@ -2717,11 +2669,7 @@ recursive fn check_rely_named(p: Program&, c: Checker&, node: i64, depth: i64 = 
         if !((symbol.flags & S_GLOBAL) != 0 && check_literal_tree(p, node, 0) || check_float(check_numeric_value_type(p, n.type_id)) && check_float_literal_tree(p, node, 0)) { return; }
         let index = check_variable_index(c, n.symbol);
         if index >= 0 {
-            if watch_chk_rec_active && (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) != 0 {
-                if watch_chk_rec_frames.len > 0 && n.symbol < watch_chk_decls {
-                    watch_chk_rec_guses.push(WatchChkRecGlobUse { sym: n.symbol as i32, kind: 0, call_at: watch_chk_rec_calls.len as i32, tok: n.token });
-                } else { watch_chk_glob_var_writes += 1; }
-            }
+            wchk_note_glob_use(p, c, index, n.symbol as i64, 0, n.token as i64);
             if c.variables[index].writable_use >= 0 { diagnose(p, n.token, "use as a literal depends on a named constant bound to a writable reference"); }
             if c.variables[index].literal_use < 0 {
                 c.variables[index].literal_use = n.token;
@@ -2761,11 +2709,7 @@ recursive fn check_constant_names(p: Program&, c: Checker&, node: i64, depth: i6
         if !depend || (binding.flags & S_MUTABLE) != 0 || binding.node < 0 || p.nodes[binding.node].kind != N_VARIABLE { return; }
         let index = check_variable_index(c, symbol);
         if index >= 0 {
-            if watch_chk_rec_active && (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) != 0 {
-                if watch_chk_rec_frames.len > 0 && symbol < watch_chk_decls {
-                    watch_chk_rec_guses.push(WatchChkRecGlobUse { sym: symbol as i32, kind: 1, call_at: watch_chk_rec_calls.len as i32, tok: n.token });
-                } else { watch_chk_glob_var_writes += 1; }
-            }
+            wchk_note_glob_use(p, c, index, symbol, 1, n.token as i64);
             if c.variables[index].writable_use >= 0 { diagnose(p, n.token, "compile-time constant depends on a binding taken by writable reference"); }
             if c.variables[index].literal_use < 0 {
                 c.variables[index].literal_use = n.token;
@@ -2808,11 +2752,7 @@ fn check_nonnegative_rely(p: Program&, c: Checker&, proof: i64, token: i64) {
     while symbol >= 0 {
         let index = check_variable_index(c, symbol); if index < 0 { return; }
         let value = c.variables[index];
-        if watch_chk_rec_active && (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) != 0 {
-            if watch_chk_rec_frames.len > 0 && symbol < watch_chk_decls {
-                watch_chk_rec_guses.push(WatchChkRecGlobUse { sym: symbol as i32, kind: 2, call_at: watch_chk_rec_calls.len as i32, tok: token as i32 });
-            } else { watch_chk_glob_var_writes += 1; }
-        }
+        wchk_note_glob_use(p, c, index, symbol, 2, token);
         if value.writable_use >= 0 { diagnose(p, token, "comparison relies on a non-negative binding already exposed through a writable reference"); }
         if value.nonnegative_use < 0 {
             c.variables[index].nonnegative_use = token;
@@ -2849,11 +2789,7 @@ fn check_nonnegative_result(p: Program&, c: Checker&, node: i64, orig_kind: i64,
 }
 fn check_named_writable(p: Program&, c: Checker&, root: i64, token: i64) {
     let index = check_variable_index(c, root); if index < 0 { return; }
-    if watch_chk_rec_active && (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) != 0 {
-        if watch_chk_rec_frames.len > 0 && root < watch_chk_decls {
-            watch_chk_rec_guses.push(WatchChkRecGlobUse { sym: root as i32, kind: 3, call_at: watch_chk_rec_calls.len as i32, tok: token as i32 });
-        } else { watch_chk_glob_var_writes += 1; }
-    }
+    wchk_note_glob_use(p, c, index, root, 3, token);
     if c.variables[index].nonnegative_use >= 0 { diagnose(p, token, "writable reference may invalidate a comparison that relies on a non-negative binding"); }
     if c.variables[index].literal_use >= 0 { diagnose(p, token, "named constant is bound to a writable reference after a use depends on its initializer value"); }
     if c.variables[index].writable_use < 0 {
@@ -3264,20 +3200,13 @@ fn diag_consider_symbol(p: Program&, sym_id: i64, want: const u8[:], role: i64, 
     let d = diag_edit_distance(want, cand, lim);
     if d < best_dist { best_dist = d; best_tok = s.name_token; }
 }
-fn diag_suggest_name(p: Program&, c: Checker&, want: const u8[:], scope: i64, role: i64, out: u8[>..]&) -> bool {
-    if want.len < 2 || want.len > 64 { return false; }
-    var best_tok: i64 = -1;
-    var best_dist: i64 = 3;
-    var cur = scope;
-    var steps: i64 = 0;
-    var has_large = false;
+fn diag_find_best_symbol(p: Program&, c: Checker&, want: const u8[:], scope: i64, role: i64, best_tok: i64&, best_dist: i64&) {
+    var cur = scope; var steps: i64 = 0; var has_large = false;
     while cur >= 0 && cur < c.scopes.len && steps < 128 {
         let sc: const CheckScope& = c.scopes[cur];
         let cnt = sc.decl_count as i64;
         if cnt > 0 && cnt <= 4 {
-            for k in 0..cnt {
-                diag_consider_symbol(p, sc.small_decls[k] as i64, want, role, best_tok, best_dist);
-            }
+            for k in 0..cnt { diag_consider_symbol(p, sc.small_decls[k] as i64, want, role, best_tok, best_dist); }
         } else if cnt > 4 { has_large = true; }
         cur = sc.parent; steps += 1;
     }
@@ -3285,15 +3214,18 @@ fn diag_suggest_name(p: Program&, c: Checker&, want: const u8[:], scope: i64, ro
         for li in 0..c.linked.len {
             let sym_id = c.linked[li] as i64;
             let lsc = c.link_scopes[sym_id] as i64;
-            var vis = false;
             var walk = scope; var wg: i64 = 0;
             while walk >= 0 && walk < c.scopes.len && wg < 128 {
-                if walk == lsc { vis = true; break; }
+                if walk == lsc { diag_consider_symbol(p, sym_id, want, role, best_tok, best_dist); break; }
                 walk = c.scopes[walk].parent; wg += 1;
             }
-            if vis { diag_consider_symbol(p, sym_id, want, role, best_tok, best_dist); }
         }
     }
+}
+fn diag_suggest_name(p: Program&, c: Checker&, want: const u8[:], scope: i64, role: i64, out: u8[>..]&) -> bool {
+    if want.len < 2 || want.len > 64 { return false; }
+    var best_tok: i64 = -1; var best_dist: i64 = 3;
+    diag_find_best_symbol(p, c, want, scope, role, best_tok, best_dist);
     if best_tok >= 0 {
         out.append("; did you mean `"); out.append(token_text(p, best_tok)); out.append("`?");
         return true;
@@ -3309,27 +3241,7 @@ fn diag_suggest_type(p: Program&, c: Checker&, want: const u8[:], scope: i64, ou
         if d < prim_dist { prim_dist = d; best_prim = prim; }
     }
     var best_tok: i64 = -1; var best_dist = prim_dist;
-    var cur = scope; var steps: i64 = 0; var has_large = false;
-    while cur >= 0 && cur < c.scopes.len && steps < 128 {
-        let sc: const CheckScope& = c.scopes[cur];
-        let cnt = sc.decl_count as i64;
-        if cnt > 0 && cnt <= 4 {
-            for k in 0..cnt { diag_consider_symbol(p, sc.small_decls[k] as i64, want, S_TYPE, best_tok, best_dist); }
-        } else if cnt > 4 { has_large = true; }
-        cur = sc.parent; steps += 1;
-    }
-    if has_large {
-        for li in 0..c.linked.len {
-            let sym_id = c.linked[li] as i64;
-            let lsc = c.link_scopes[sym_id] as i64;
-            var vis = false; var walk = scope; var wg: i64 = 0;
-            while walk >= 0 && walk < c.scopes.len && wg < 128 {
-                if walk == lsc { vis = true; break; }
-                walk = c.scopes[walk].parent; wg += 1;
-            }
-            if vis { diag_consider_symbol(p, sym_id, want, S_TYPE, best_tok, best_dist); }
-        }
-    }
+    diag_find_best_symbol(p, c, want, scope, S_TYPE, best_tok, best_dist);
     if best_tok >= 0 {
         out.append("; did you mean `"); out.append(token_text(p, best_tok)); out.append("`?");
         return true;
@@ -4148,7 +4060,6 @@ fn check_init_binding(p: Program&, record: i64, field: i64) -> i64 {
 }
 fn check_init_field_safe(p: Program&, c: Checker&, record: i64, field: i64) -> bool {
     let binding = check_init_binding(p, record, field); if binding < 0 { return true; }
-    check_body_flush(p, c);
     var visiting = CheckList {}; let value = p.nodes[binding].right;
     return check_init_store_safe(p, c, value, p.nodes[field].type_id) && check_init_safe(p, c, value, visiting);
 }
@@ -4475,8 +4386,6 @@ recursive fn check_array_receiver(p: Program&, c: Checker&, node: i64, write: bo
     if write && check_readonly(p, c, node) { diagnose(p, p.nodes[node].token, "array mutation requires writable storage"); }
     return ty;
 }
-fn check_live_views(p: Program&, c: Checker&, root: i64, token: i64) { }
-
 fn check_mutation_views(p: Program&, c: Checker&, receiver: i64, shrink: bool) {
     let root = check_place_root(p, receiver);
     if root < 0 { return; }
@@ -4487,12 +4396,11 @@ fn check_mutation_views(p: Program&, c: Checker&, receiver: i64, shrink: bool) {
     // logical length while its fixed-capacity slots remain allocated.
     if !shrink || array_type >= 0 && p.types[array_type].kind == TY_ARRAY && p.types[array_type].array_kind == A_LIMITED { return; }
     check_note_effect(p, c, root, 2);
-    check_live_views(p, c, root, p.nodes[receiver].token);
     for value in [receiver, -root - 10] {
         var at = check_root_head(c, value);
         while at >= 0 {
             let r = c.roots[at]; at = r.next as i64;
-            if r.root >= 0 && r.root as i64 != root { check_live_views(p, c, r.root as i64, p.nodes[receiver].token); check_note_effect(p, c, r.root as i64, 2); }
+            if r.root >= 0 && r.root as i64 != root { check_note_effect(p, c, r.root as i64, 2); }
         }
     }
 }
@@ -5289,7 +5197,7 @@ recursive fn check_prepare_function(p: Program&, c: Checker&, function_node: i64
         }
         // These primitive value types need neither annotation loading nor
         // a generic type walk.
-        if !check_body_scalar(ty) {
+        if !(ty == TYPE_I64 || ty == TYPE_BOOL || ty == TYPE_F64) {
             ty = check_value_annotation(p, c, p.nodes[param].left, ty);
             if ty >= 0 && p.types[ty].kind == TY_GENERIC { generic = true; }
             if check_has_generic(p, ty, 0) { generic = true; }
@@ -5539,8 +5447,6 @@ recursive fn check_specialize_function(p: Program&, c: Checker&, original: i64, 
     c.clone_syntax = false; c.clone_reparse = false; c.syntax_function = original;
     let sbody, sreparse = check_ensure_syntax_body(p, c, original);
     c.syntax_body = sbody; c.syntax_reparse = sreparse;
-    check_body_flush(p, c);
-    check_body_discard_function(p, c, original);
     let copy = check_clone(p, c, original, bindings);
     c.clone_syntax = saved_syntax; c.clone_reparse = saved_reparse; c.syntax_reparse = saved_syn_rp;
     c.syntax_body = saved_body; c.syntax_function = saved_function;
@@ -6264,7 +6170,6 @@ fn check_apply_call_effects(p: Program&, c: Checker&, node: i64, function_node: 
                 if vi >= 0 && effect.kind == 4 { check_set_assigned(c, vi, true, true); }
                 if vi >= 0 && effect.kind == 5 { check_set_narrowed(c, vi, -1); }
             }
-            if effect.kind == 2 { check_live_views(p, c, effect.root, p.nodes[node].token); }
         }
     }
     if (p.nodes[function_node].flags & F_NONLOCAL) != 0 && c.function_node >= 0 { p.nodes[c.function_node].flags |= F_NONLOCAL; }
@@ -8898,669 +8803,18 @@ fn check_assignment_target(p: Program&, c: Checker&, target: i64, value: i64, re
         }
     }
 }
-// Workers check fixed, reference-free bodies in disjoint AST windows. Calls
-// are dependencies. The main thread validates the graph before publishing
-// scope, symbol and local proof IDs, or restores syntax before serial checking.
-let CHECK_BODY_FOR_SOURCE: i64 = -3;
-let CHECK_BODY_FALLBACK: i64 = 0;
-let CHECK_BODY_PENDING: i64 = 1;
-let CHECK_BODY_VISITING: i64 = 2;
-let CHECK_BODY_READY: i64 = 3;
-let CHECK_BODY_COMMITTED: i64 = 4;
-let CHECK_BODY_SCOPE: i64 = 1;
-let CHECK_BODY_LOCAL: i64 = 2;
-let CHECK_BODY_CALL: i64 = 3;
-let CHECK_BODY_RETURN: i64 = 4;
-let CHECK_BODY_FLAG_MASK: i64 = F_REACHABLE | F_CHECKED | F_BOUNDS_PROVEN | F_DIVERGES;
-let CHECK_BODY_NONCONSTANT: i64 = 1 << 30;
-let CHECK_BODY_WINDOW: i64 = 1024;
-let CHECK_BODY_OFFSET_MASK: i64 = CHECK_BODY_WINDOW - 1;
-let CHECK_BODY_EVENT_MASK: i64 = 255;
-let CHECK_BODY_SYMBOL_SHIFT: i64 = 10;
-let CHECK_BODY_SCOPE_SHIFT: i64 = 18;
-let CHECK_BODY_RELOC_MASK: i64 = (1 << 26) - CHECK_BODY_WINDOW;
-let CHECK_BODY_AUX_WRITTEN: i64 = 1 << 26;
-let CHECK_BODY_LAST_WRITTEN: i64 = 1 << 27;
-let CHECK_BODY_PROOF_SHIFT: i64 = 28;
-
-// The node offset takes 10 bits and the two event indices take 8 each
-// (the largest event slice is 1024 / 5 + 8). The next two bits identify
-// overwritten syntax fields for rollback.
-struct CheckBodyReloc { bits: i32 = 0 }
-struct CheckBodyUpdate {
-    flags: i64 = 0, type_id: i32 = -1, scope: i32 = -1, symbol: i32 = -1,
-    aux: i32 = -1, last: i32 = -1, proof: i32 = -2,
-}
-struct CheckBodyEvent {
-    kind: i32, node: i32, scope: i32, value: i32 = -1, mapped: i32 = -1,
-}
-fn gp_grow_check_relocs(arr: CheckBodyReloc[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(CheckBodyReloc {}); }
-}
-fn gp_grow_check_events(arr: CheckBodyEvent[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(CheckBodyEvent { kind: 0, node: 0, scope: -1 }); }
-}
-
-// A frame's slots are contiguous only when it declares them all before
-// calling another function. Return nodes still follow the DFS event order.
-struct CheckBodyInstall {
-    function_node: i64 = -1, root_scope: i64 = -1, root_depth: i64 = 0,
-    scope_base: i64 = 0, symbol_base: i64 = 0, variable_base: i64 = 0,
-    flow_base: i64 = 0, first_slot: i64 = 0, previous: i64 = -1,
-}
-struct CheckBodySlots { scope: i64, symbol: i64, variable: i64, flow: i64, node: i64 }
-struct CheckInstallTables {
-    scopes: CheckScope[:], symbols: Symbol[:], variables: CheckVariable[:], variable_lookup: i64[:],
-}
-fn gp_grow_check_scopes(arr: CheckScope[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(CheckScope { parent: -1, function_node: -1 }); }
-}
-fn gp_grow_check_symbols(arr: Symbol[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(Symbol {}); }
-}
-fn gp_grow_check_variables(arr: CheckVariable[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(CheckVariable { symbol: -1 }); }
-}
-fn gp_grow_check_variable_lookup(arr: i64[>..]&, new_len: i64) {
-    while arr.len < new_len { arr.push(-1); }
-}
-
 fn gp_grow_check_scope_column(arr: i64[>..]&, new_len: i64) {
     while arr.len < new_len { arr.push(0); }
 }
 
 struct CheckBatchOut {
-    function_node: i64 = -1, base: i64 = 0,
-    relocs: CheckBodyReloc[:], events: CheckBodyEvent[:], scratch: i32[:],
-    apply_nodes: Node[:],
-    reloc_count: i64 = 0, event_count: i64 = 0,
-    first_step: i64 = -1, last_step: i64 = -1, seen_call: bool = false,
-    scope_count: i64 = 0, local_count: i64 = 0, installable: bool = true,
-    status: i64 = 0, returns: bool = false,
-    validation_end: i64 = 0, checked_checkfree: bool = false,
-    tables: CheckInstallTables, batches: CheckBodyBatch[:],
-}
-struct CheckBodyBatch {
-    base: i64, reloc_at: i64, event_at: i64,
-    function_node: i64, node_cap: i64, event_cap: i64,
-    reloc_count: i64 = 0, event_count: i64 = 0,
-    first_step: i64 = -1, scope_count: i64 = 0, local_count: i64 = 0, installable: bool = false,
-    status: i64 = 0, returns: bool = false, install: CheckBodyInstall = CheckBodyInstall {},
+    first: i64 = 0, end: i64 = 0, status: i64 = 0,
+    checked_checkfree: bool = false, has_export: bool = false,
 }
 struct CheckBatchCtx {
-    program: const Program&, mode: i64 = 0, elem_bad: const bool[:], has_optional: bool = false,
-    nodes: const Node[:], types: const Type[:], symbols: const Symbol[:],
-    tokens: const Token[:], text: const u8[:],
-    scopes: const CheckScope[:], names: const i32[:],
-    link_scopes: const i32[:], hashes: const i32[:],
-    functions: const i32[:], fixed_arrays: const i32[:], value_types: const bool[:],
-    install_batches: const CheckBodyBatch[:], install_pending: const i32[:],
-}
-struct CheckBodyState {
-    scope: i64 = -1, local_count: i64 = 0,
-    local_names: i64[64] = [0; 64], locals: i32[64] = [0; 64],
-    depth: i64 = 0, reachable: bool = true, returns: bool = false,
+    program: const Program&, elem_bad: const bool[:], has_optional: bool = false,
 }
 
-inline fn check_body_scalar(ty: i64) -> bool {
-    return ty == TYPE_I64 || ty == TYPE_BOOL || ty == TYPE_F64;
-}
-inline fn check_body_patchable(out: const CheckBatchOut&, node: i64) -> bool {
-    return node >= out.base && node - out.base < out.apply_nodes.len;
-}
-inline fn check_body_local_symbol(bits: i64) -> i64 {
-    return (bits >> CHECK_BODY_SYMBOL_SHIFT) & CHECK_BODY_EVENT_MASK;
-}
-inline fn check_body_proof(out: const CheckBatchOut&, node: i64) -> i32 {
-    let bits = out.scratch[node - out.base] as i64;
-    let proof = (bits >> CHECK_BODY_PROOF_SHIFT) & 3;
-    if proof == 2 { return (-check_body_local_symbol(bits) - 9) as i32; }
-    return (proof - 2) as i32;
-}
-inline fn check_body_nonconstant(out: const CheckBatchOut&, node: i64) -> i64 {
-    return (out.scratch[node - out.base] as i64) & CHECK_BODY_NONCONSTANT;
-}
-// Leave parser scopes in place until commit. All overwritten fields must
-// have their initial values so the relocation log can also undo the writes.
-inline fn check_body_pristine(n: const Node&) -> bool {
-    return n.type_id == -1 && n.symbol == -1 && (n.flags & CHECK_BODY_FLAG_MASK) == 0;
-}
-inline fn check_body_write(out: CheckBatchOut&, n: Node&, index: i64, patch: CheckBodyUpdate) -> bool {
-    let at = out.reloc_count;
-    if at >= out.relocs.len { return false; }
-    var bits = index | ((patch.scope as i64 + 1) << CHECK_BODY_SCOPE_SHIFT);
-    if patch.symbol <= -10 { bits |= (-patch.symbol as i64 - 9) << CHECK_BODY_SYMBOL_SHIFT; }
-    else if patch.symbol >= 0 { n.symbol = patch.symbol; }
-    if patch.aux >= 0 { n.aux = patch.aux; bits |= CHECK_BODY_AUX_WRITTEN; }
-    if patch.last >= 0 { n.last = patch.last; bits |= CHECK_BODY_LAST_WRITTEN; }
-    n.flags |= patch.flags & CHECK_BODY_FLAG_MASK;
-    n.type_id = patch.type_id;
-    out.relocs[at].bits = bits as i32;
-    out.reloc_count = at + 1;
-    // Expression proofs are used only within this body. A local's proof
-    // escapes in its declaration event, where it is mapped with its symbol.
-    if patch.proof == -1 { bits |= 1 << CHECK_BODY_PROOF_SHIFT; }
-    else if patch.proof <= -10 { bits |= 2 << CHECK_BODY_PROOF_SHIFT; }
-    out.scratch[index] = (bits | (patch.flags & CHECK_BODY_NONCONSTANT)) as i32;
-    return true;
-}
-
-inline fn check_body_patch(out: CheckBatchOut&, node: i64, patch: CheckBodyUpdate) -> bool {
-    let index = node - out.base;
-    let n: Node& = out.apply_nodes[index];
-    return check_body_pristine(n) && check_body_write(out, n, index, patch);
-}
-
-fn check_body_rollback(nodes: Node[:], relocs: const CheckBodyReloc[:]) {
-    for reloc in relocs {
-        let bits = reloc.bits as i64;
-        let n: Node& = nodes[bits & CHECK_BODY_OFFSET_MASK];
-        n.flags &= ~CHECK_BODY_FLAG_MASK;
-        n.type_id = -1; n.symbol = -1;
-        if (bits & CHECK_BODY_AUX_WRITTEN) != 0 { n.aux = -1; }
-        if (bits & CHECK_BODY_LAST_WRITTEN) != 0 { n.last = -1; }
-    }
-}
-
-fn check_body_event(out: CheckBatchOut&, kind: i64, node: i64, scope: i64, value: i64 = -1) -> i64 {
-    let at = out.event_count;
-    if at >= out.events.len { return -1; }
-    out.events[at] = CheckBodyEvent { kind: kind as i32, node: node as i32, scope: scope as i32, value: value as i32 };
-    if kind == CHECK_BODY_CALL || kind == CHECK_BODY_RETURN {
-        if out.last_step < 0 { out.first_step = at; }
-        else { out.events[out.last_step].mapped = at as i32; }
-        out.last_step = at;
-        if kind == CHECK_BODY_CALL { out.seen_call = true; }
-    } else {
-        if out.seen_call { out.installable = false; }
-        if kind == CHECK_BODY_SCOPE { out.scope_count += 1; }
-        else { out.local_count += 1; }
-    }
-    out.event_count = at + 1;
-    return at;
-}
-inline fn check_body_same(ctx: const CheckBatchCtx&, a: i64, b: i64) -> bool {
-    if a == b { return true; }
-    let x: const Token& = ctx.tokens[a]; let y: const Token& = ctx.tokens[b];
-    if x.kind == T_IDENT && y.kind == T_IDENT && x.text_start > 0 && y.text_start > 0 {
-        return x.text_start == y.text_start;
-    }
-    if x.end - x.start != y.end - y.start { return false; }
-    for i in 0..x.end - x.start { if ctx.text[x.start + i] != ctx.text[y.start + i] { return false; } }
-    return true;
-}
-// The supported names are unqualified interned identifiers. Locals have
-// their own declaration scopes, so each entry shadows the previous one.
-fn check_body_name(ctx: const CheckBatchCtx&, out: const CheckBatchOut&, state: const CheckBodyState&, token: i64, role: i64) -> i64 {
-    let t: const Token& = ctx.tokens[token];
-    if t.kind != T_IDENT || t.text_start <= 0 { return -1; }
-    if role != S_TYPE {
-        var i = state.local_count;
-        while i > 0 {
-            i -= 1;
-            if state.local_names[i] == t.text_start { return -(state.locals[i] as i64) - 10; }
-        }
-    }
-    let hash = -(t.text_start as i64); let h32 = hash as! i32;
-    var scope: i64 = ctx.nodes[out.function_node].scope;
-    while scope >= 0 {
-        let row: const CheckScope& = ctx.scopes[scope];
-        let count = row.decl_count as i64;
-        if count <= 4 {
-            var i = count;
-            while i > 0 {
-                i -= 1;
-                if row.small_hashes[i] != h32 { continue; }
-                let id = row.small_decls[i] as i64;
-                let s: const Symbol& = ctx.symbols[id];
-                if role == 0 || (s.flags & role) != 0 ||
-                    role == S_FUNCTION && (s.flags & S_PARAMETER) != 0 { return id; }
-            }
-        } else {
-            var h = (hash as! u64) * 11400714819323198485 ^ (scope as! u64) * 14029467366897019727;
-            h ^= h >> 31;
-            let bucket = (h & ((ctx.names.len - 1) as! u64)) as i64;
-            var id = ctx.names[bucket] as i64;
-            while id >= 0 {
-                let s: const Symbol& = ctx.symbols[id];
-                if ctx.link_scopes[id] as i64 == scope && ctx.hashes[id] == h32 &&
-                    (role == 0 || (s.flags & role) != 0 ||
-                    role == S_FUNCTION && (s.flags & S_PARAMETER) != 0) { return id; }
-                id = s.name_next;
-            }
-        }
-        scope = row.parent;
-    }
-    return -1;
-}
-inline fn check_body_simple_name(n: const Node&) -> bool {
-    return n.aux == 1 && n.left < 0 && n.first < 0 && (n.flags & F_HAS_EXTRA) == 0 && n.symbol < 0;
-}
-recursive fn check_body_type(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: const CheckBodyState&, id: i64) -> i64 {
-    if !check_body_patchable(out, id) { return -1; }
-    let n: const Node& = ctx.nodes[id];
-    if n.flags != 0 || n.type_id >= 0 { return -1; }
-    var ty = -1; var symbol = -1;
-    if n.kind == N_TYPE_NAME && n.left < 0 && n.first < 0 && n.third < 0 && n.aux <= 1 {
-        let kind = ctx.tokens[n.token].kind;
-        if kind == T_TVARINT { return -1; }
-        ty = check_primitive_token(kind);
-        if ty < 0 && check_body_simple_name(n) {
-            symbol = check_body_name(ctx, out, state, n.token, S_TYPE);
-            if symbol < 0 { return -1; }
-            let s: const Symbol& = ctx.symbols[symbol];
-            if s.node < 0 || ctx.nodes[s.node].kind != N_STRUCT || ctx.nodes[s.node].third >= 0 { return -1; }
-            ty = s.type_id;
-        }
-    } else if n.kind == N_TYPE_ARRAY && n.integer == A_FIXED && n.third < 0 && n.right >= 0 {
-        // The bound is resolved as a constant without checking it as an expression.
-        if !check_body_patchable(out, n.right) { return -1; }
-        let size: const Node& = ctx.nodes[n.right];
-        if size.kind != N_INTEGER || (size.flags & F_UNSIGNED) != 0 || size.integer < 0 { return -1; }
-        let element = check_body_type(ctx, out, state, n.left);
-        if element < 0 { return -1; }
-        for candidate in ctx.fixed_arrays {
-            let t: const Type& = ctx.types[candidate as i64];
-            if t.element == element && t.count == size.integer { ty = candidate as i64; break; }
-        }
-    }
-    if ty < 0 || !ctx.value_types[ty] { return -1; }
-    if !check_body_patch(out, id, CheckBodyUpdate { type_id: ty as i32, symbol: symbol as i32 }) { return -1; }
-    return ty;
-}
-fn check_body_local(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, id: i64, ty: i64, proof: i32, flags: i64) -> bool {
-    if state.local_count == state.locals.len || !check_body_patchable(out, id) { return false; }
-    let t: const Token& = ctx.tokens[ctx.nodes[id].token];
-    if t.kind != T_IDENT || t.text_start <= 0 { return false; }
-    let event = check_body_event(out, CHECK_BODY_LOCAL, id, state.scope, proof as i64);
-    if event < 0 { return false; }
-    state.local_names[state.local_count] = t.text_start;
-    state.locals[state.local_count] = event as i32;
-    state.local_count += 1;
-    return check_body_patch(out, id, CheckBodyUpdate { flags: flags, type_id: ty as i32, symbol: (-event - 10) as i32 });
-}
-fn check_body_binding(ctx: const CheckBatchCtx&, out: const CheckBatchOut&, symbol: i64, patch: CheckBodyUpdate&) -> bool {
-    patch.symbol = symbol as i32;
-    patch.flags |= CHECK_BODY_NONCONSTANT;
-    if symbol <= -10 {
-        let event: const CheckBodyEvent& = out.events[-symbol - 10];
-        let decl = event.node as i64;
-        let n: const Node& = ctx.nodes[decl];
-        patch.type_id = n.type_id;
-        if event.value >= -1 || event.value <= -10 { patch.proof = symbol as i32; }
-        if n.kind == N_VARIABLE && (n.flags & F_VAR) == 0 { patch.flags &= ~CHECK_BODY_NONCONSTANT; patch.flags |= check_body_nonconstant(out, n.right); }
-        return true;
-    }
-    if symbol < 0 { return false; }
-    let s: const Symbol& = ctx.symbols[symbol];
-    if s.owner != out.function_node || (s.flags & (S_PARAMETER | S_LITERAL)) != S_PARAMETER ||
-        s.type_id < 0 || !ctx.value_types[s.type_id] { return false; }
-    patch.type_id = s.type_id as i32;
-    return true;
-}
-fn check_body_write_root(ctx: const CheckBatchCtx&, out: const CheckBatchOut&, id: i64) -> i64 {
-    var at = id;
-    loop {
-        if !check_body_patchable(out, at) { return -1; }
-        let n: const Node& = ctx.nodes[at];
-        if n.kind == N_NAME {
-            let symbol = check_body_local_symbol(out.scratch[at - out.base] as i64);
-            if symbol == 0 { return -1; }
-            let decl = out.events[symbol - 1].node as i64;
-            if (ctx.nodes[decl].flags & F_VAR) == 0 { return -1; }
-            return -symbol - 9;
-        }
-        if n.kind != N_MEMBER && n.kind != N_INDEX { return -1; }
-        at = n.left;
-    }
-}
-inline fn check_body_comparison(op: i64) -> bool {
-    return op == T_EQ || op == T_NEQ || op == T_LT || op == T_LTEQ || op == T_GT || op == T_GTEQ;
-}
-recursive fn check_body_block(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, node: i64, expected: i64, patch: CheckBodyUpdate&) -> i64 {
-    let n: const Node& = ctx.nodes[node];
-    if (n.flags & F_TAIL) != 0 { return -1; }
-    let saved = state.scope; let locals = state.local_count;
-    state.scope = check_body_event(out, CHECK_BODY_SCOPE, node, saved);
-    if state.scope < 0 { return -1; }
-    patch.scope = state.scope as i32;
-    var child = n.first;
-    while child >= 0 {
-        if !state.reachable || !check_body_patchable(out, child) { return -1; }
-        let item: const Node& = ctx.nodes[child];
-        if item.kind == N_VARIABLE {
-            if (item.flags & ~F_VAR) != 0 || item.first >= 0 ||
-                !check_body_patchable(out, item.right) || ctx.nodes[item.right].next >= 0 { return -1; }
-            state.scope = check_body_event(out, CHECK_BODY_SCOPE, child, state.scope, 1);
-            if state.scope < 0 { return -1; }
-            var annotation = -1;
-            if item.left >= 0 {
-                annotation = check_body_type(ctx, out, state, item.left);
-                if annotation < 0 { return -1; }
-            }
-            let ty = check_body_expr(ctx, out, state, item.right, annotation);
-            if ty <= TYPE_VOID { return -1; }
-            var proof: i32 = -2;
-            if ty == TYPE_I64 && (item.flags & F_VAR) == 0 { proof = check_body_proof(out, item.right); }
-            if !check_body_local(ctx, out, state, child, ty, proof, F_CHECKED) { return -1; }
-        } else {
-            if check_body_expr(ctx, out, state, child, TYPE_VOID) < 0 { return -1; }
-        }
-        child = item.next;
-    }
-    state.scope = saved; state.local_count = locals;
-    if state.reachable && expected > TYPE_VOID { return -1; }
-    return TYPE_VOID;
-}
-recursive fn check_body_call(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, n: const Node&, patch: CheckBodyUpdate&) -> i64 {
-    if n.third >= 0 || n.last != -1 || !check_body_patchable(out, n.left) { return -1; }
-    let name: const Node& = ctx.nodes[n.left];
-    if name.kind != N_NAME || !check_body_simple_name(name) { return -1; }
-    let symbol = check_body_name(ctx, out, state, name.token, S_FUNCTION);
-    if symbol < 0 { return -1; }
-    let s: const Symbol& = ctx.symbols[symbol];
-    if (s.flags & S_FUNCTION) == 0 || s.next >= 0 || s.node < 0 || ctx.functions[symbol] == -1 { return -1; }
-    var formal = ctx.nodes[s.node].first; var actual = n.first; var last = -1;
-    while actual >= 0 && formal >= 0 {
-        let ty = check_body_expr(ctx, out, state, actual, -1);
-        if !check_body_scalar(ty) || ty != ctx.nodes[formal].type_id { return -1; }
-        last = actual; actual = ctx.nodes[actual].next; formal = ctx.nodes[formal].next;
-    }
-    if formal >= 0 || actual >= 0 || check_body_event(out, CHECK_BODY_CALL, s.node, symbol, n.token) < 0 { return -1; }
-    if !check_body_patch(out, n.left, CheckBodyUpdate { symbol: symbol as i32 }) { return -1; }
-    patch.symbol = symbol as i32; patch.last = last as i32; patch.flags |= CHECK_BODY_NONCONSTANT;
-    return ctx.types[s.type_id].element;
-}
-recursive fn check_body_match(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, n: const Node&, expected: i64, patch: CheckBodyUpdate&) -> i64 {
-    if n.aux != -1 || expected != TYPE_I64 || check_body_expr(ctx, out, state, n.left, TYPE_I64) != TYPE_I64 { return -1; }
-    var patterns: i64[32] = [0; 32]; var count = 0; var wildcard = false; var nonconstant = false;
-    let saved = state.scope;
-    var arm = n.first;
-    while arm >= 0 {
-        if wildcard || !check_body_patchable(out, arm) { return -1; }
-        let a: const Node& = ctx.nodes[arm];
-        if a.kind != N_ARM || a.third >= 0 || !check_body_patchable(out, a.left) { return -1; }
-        let pattern: const Node& = ctx.nodes[a.left];
-        if pattern.left >= 0 { return -1; }
-        wildcard = (pattern.flags & F_DEFAULT) != 0;
-        if !wildcard {
-            let item = pattern.first;
-            if count == patterns.len || !check_body_patchable(out, item) { return -1; }
-            let literal: const Node& = ctx.nodes[item];
-            if literal.kind != N_INTEGER || literal.next >= 0 || (literal.flags & F_UNSIGNED) != 0 { return -1; }
-            for i in 0..count { if patterns[i] == literal.integer { return -1; } }
-            patterns[count] = literal.integer; count += 1;
-            if !check_body_patch(out, item, CheckBodyUpdate { flags: F_CHECKED, type_id: TYPE_I64 as i32 }) { return -1; }
-        }
-        state.scope = check_body_event(out, CHECK_BODY_SCOPE, arm, saved);
-        if state.scope < 0 { return -1; }
-        if !check_body_patch(out, arm, CheckBodyUpdate { scope: state.scope as i32 }) { return -1; }
-        if check_body_expr(ctx, out, state, a.right, TYPE_I64) != TYPE_I64 || !state.reachable { return -1; }
-        nonconstant = nonconstant || (check_body_nonconstant(out, a.right)) != 0;
-        arm = a.next;
-    }
-    state.scope = saved;
-    // The integer-constant match path also computes a width and a proof.
-    if !wildcard || !nonconstant { return -1; }
-    patch.aux = TYPE_I64 as i32; patch.flags |= CHECK_BODY_NONCONSTANT;
-    return TYPE_I64;
-}
-recursive fn check_body_aggregate(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, n: const Node&, expected: i64) -> i64 {
-    var item = n.first;
-    if n.kind == N_RECORD {
-        if n.right >= 0 || (n.flags & F_DEFAULT) != 0 { return -1; }
-        let ty = check_body_type(ctx, out, state, n.left);
-        if ty < 0 || ctx.types[ty].kind != TY_STRUCT { return -1; }
-        var field = ctx.types[ty].first; var count = 0;
-        while field >= 0 && item >= 0 {
-            if !check_body_patchable(out, item) { return -1; }
-            let init: const Node& = ctx.nodes[item]; let f: const Node& = ctx.nodes[field];
-            if init.kind != N_BINDING || init.left >= 0 || init.aux >= 0 || init.flags != 0 ||
-                init.token >= 0 && !check_body_same(ctx, init.token, f.token) { return -1; }
-            if check_body_expr(ctx, out, state, init.right, f.type_id) != f.type_id { return -1; }
-            if !check_body_patch(out, item, CheckBodyUpdate { type_id: f.type_id, symbol: field as i32 }) { return -1; }
-            field = f.next; item = init.next; count += 1;
-        }
-        if count == 0 || field >= 0 || item >= 0 { return -1; }
-        return ty;
-    }
-    if expected < 0 || ctx.types[expected].kind != TY_ARRAY || n.right >= 0 || n.third >= 0 { return -1; }
-    let t: const Type& = ctx.types[expected];
-    var count = 0;
-    while item >= 0 {
-        if check_body_expr(ctx, out, state, item, t.element) != t.element { return -1; }
-        item = ctx.nodes[item].next; count += 1;
-    }
-    if count != t.count { return -1; }
-    return expected;
-}
-recursive fn check_body_expr(ctx: const CheckBatchCtx&, out: CheckBatchOut&, state: CheckBodyState&, id: i64, expected: i64) -> i64 {
-    let offset = id - out.base;
-    if state.depth >= 128 || offset < 0 || offset >= out.apply_nodes.len { return -1; }
-    // An error aborts the entire body, so only success restores the depth.
-    state.depth += 1;
-    let n: Node& = out.apply_nodes[offset]; let kind = n.kind;
-    if !check_body_pristine(n) || (n.flags & (F_TAIL | F_EARLY | F_SYNTHETIC | F_UNSIGNED | F_NONLOCAL)) != 0 { return -1; }
-    var patch = CheckBodyUpdate { flags: F_REACHABLE | F_CHECKED, scope: state.scope as i32 };
-    var ty = -1;
-    if kind == N_INTEGER { ty = TYPE_I64; if n.integer >= 0 { patch.proof = -1; } }
-    else if kind == N_BOOL { ty = TYPE_BOOL; }
-    else if kind == N_FLOAT { ty = TYPE_F64; }
-    else if kind == N_NAME {
-        if !check_body_simple_name(n) { return -1; }
-        let symbol = check_body_name(ctx, out, state, n.token, 0);
-        if !check_body_binding(ctx, out, symbol, patch) { return -1; }
-        ty = patch.type_id as i64;
-    } else if kind == N_BINARY {
-        if n.aux != -1 { return -1; }
-        let l = check_body_expr(ctx, out, state, n.left, -1);
-        if !check_body_scalar(l) || check_body_expr(ctx, out, state, n.right, -1) != l { return -1; }
-        let op = n.integer; let comparison = check_body_comparison(op);
-        if l == TYPE_BOOL {
-            if op != T_ANDAND && op != T_OROR { return -1; }
-            ty = TYPE_BOOL;
-        } else {
-            if !comparison && op != T_PLUS && op != T_MINUS && op != T_MUL && op != T_DIV && op != T_MOD &&
-                !(l == TYPE_I64 && (op == T_BITAND || op == T_BITOR || op == T_XOR)) { return -1; }
-            patch.aux = l as i32; ty = l;
-            if comparison { ty = TYPE_BOOL; }
-        }
-        patch.flags |= check_body_nonconstant(out, n.left) | check_body_nonconstant(out, n.right);
-    } else if kind == N_UNARY {
-        ty = check_body_expr(ctx, out, state, n.left, -1);
-        if !(n.integer == T_MINUS && (ty == TYPE_I64 || ty == TYPE_F64) || n.integer == T_NOT && ty == TYPE_BOOL) { return -1; }
-        patch.flags |= check_body_nonconstant(out, n.left);
-    } else if kind == N_MEMBER {
-        if n.aux >= 0 { return -1; }
-        let source = check_body_expr(ctx, out, state, n.left, -1);
-        if source < 0 || ctx.types[source].kind != TY_STRUCT { return -1; }
-        var field = ctx.types[source].first;
-        while field >= 0 && !check_body_same(ctx, ctx.nodes[field].token, n.token) { field = ctx.nodes[field].next; }
-        if field < 0 || ctx.nodes[field].type_id < 0 { return -1; }
-        ty = ctx.nodes[field].type_id; patch.symbol = field as i32;
-        // Constant evaluation treats .len and .cap specially.
-        patch.flags |= CHECK_BODY_NONCONSTANT;
-        let token: const Token& = ctx.tokens[n.token];
-        if token.end - token.start == 3 { patch.flags &= ~CHECK_BODY_NONCONSTANT; }
-    } else if kind == N_INDEX {
-        let source = check_body_expr(ctx, out, state, n.left, -1);
-        if source < 0 || ctx.types[source].kind != TY_ARRAY || check_body_expr(ctx, out, state, n.right, TYPE_I64) != TYPE_I64 { return -1; }
-        let index: const Node& = ctx.nodes[n.right];
-        if index.kind == N_INTEGER {
-            if index.integer < 0 || index.integer >= ctx.types[source].count { return -1; }
-            patch.flags |= F_BOUNDS_PROVEN;
-        } else if (check_body_nonconstant(out, n.right)) == 0 { return -1; }
-        ty = ctx.types[source].element; patch.flags |= CHECK_BODY_NONCONSTANT;
-    } else if kind == N_ARRAY || kind == N_RECORD {
-        ty = check_body_aggregate(ctx, out, state, n, expected);
-    } else if kind == N_CALL {
-        ty = check_body_call(ctx, out, state, n, patch);
-    } else if kind == N_MATCH {
-        ty = check_body_match(ctx, out, state, n, expected, patch);
-    } else if kind == N_BLOCK {
-        ty = check_body_block(ctx, out, state, id, expected, patch);
-    } else if kind == N_IF && expected == TYPE_VOID {
-        if check_body_expr(ctx, out, state, n.left, TYPE_BOOL) != TYPE_BOOL ||
-            check_body_expr(ctx, out, state, n.right, TYPE_VOID) < 0 { return -1; }
-        let then_reaches = state.reachable;
-        state.reachable = true;
-        if n.third >= 0 && check_body_expr(ctx, out, state, n.third, TYPE_VOID) < 0 { return -1; }
-        state.reachable = state.reachable || then_reaches; ty = TYPE_VOID;
-    } else if (kind == N_WHILE || kind == N_FOR) && expected == TYPE_VOID {
-        let saved = state.scope; let locals = state.local_count;
-        state.scope = check_body_event(out, CHECK_BODY_SCOPE, id, saved);
-        if state.scope < 0 { return -1; }
-        patch.scope = state.scope as i32;
-        if kind == N_WHILE {
-            if check_body_expr(ctx, out, state, n.left, TYPE_BOOL) != TYPE_BOOL ||
-                (check_body_nonconstant(out, n.left)) == 0 { return -1; }
-        } else {
-            if check_body_expr(ctx, out, state, n.left, CHECK_BODY_FOR_SOURCE) != TYPE_I64 || !check_body_patchable(out, n.first) { return -1; }
-            let binding: const Node& = ctx.nodes[n.first];
-            if binding.kind != N_BINDING || binding.flags != 0 || binding.left >= 0 || binding.next >= 0 ||
-                !check_body_local(ctx, out, state, n.first, TYPE_I64, -2, 0) { return -1; }
-        }
-        if check_body_expr(ctx, out, state, n.right, TYPE_VOID) < 0 { return -1; }
-        state.scope = saved; state.local_count = locals; state.reachable = true; ty = TYPE_VOID;
-    } else if kind == N_RANGE && expected == CHECK_BODY_FOR_SOURCE {
-        if check_body_expr(ctx, out, state, n.left, TYPE_I64) != TYPE_I64 ||
-            check_body_expr(ctx, out, state, n.right, TYPE_I64) != TYPE_I64 { return -1; }
-        ty = TYPE_I64;
-    } else if kind == N_CAST {
-        let target = check_body_type(ctx, out, state, n.right);
-        let source = check_body_expr(ctx, out, state, n.left, -1);
-        if !check_body_scalar(target) || !check_body_scalar(source) ||
-            target == TYPE_BOOL && source == TYPE_F64 || target == TYPE_F64 && source == TYPE_BOOL { return -1; }
-        ty = target; patch.flags |= CHECK_BODY_NONCONSTANT;
-    } else if kind == N_ASSIGN && n.integer == T_ASSIGN {
-        if !check_body_patchable(out, n.left) { return -1; }
-        let lhs: const Node& = ctx.nodes[n.left];
-        var dest = -1;
-        if lhs.kind == N_NAME {
-            if !check_body_simple_name(lhs) { return -1; }
-            var place = CheckBodyUpdate {};
-            if !check_body_binding(ctx, out, check_body_name(ctx, out, state, lhs.token, 0), place) { return -1; }
-            dest = place.type_id as i64; place.proof = -2;
-            if !check_body_patch(out, n.left, place) { return -1; }
-        } else { dest = check_body_expr(ctx, out, state, n.left, -1); }
-        if !check_body_scalar(dest) { return -1; }
-        let symbol = check_body_write_root(ctx, out, n.left);
-        if symbol > -10 || check_body_expr(ctx, out, state, n.right, dest) != dest { return -1; }
-        // These writes touch initialized locals owned by this function.
-        // They do not contribute to any caller's flow or effect summary.
-        ty = TYPE_VOID;
-    } else if kind == N_RETURN {
-        if n.left >= 0 { return -1; }
-        let result = ctx.types[ctx.nodes[out.function_node].type_id].element;
-        if n.first >= 0 {
-            if result == TYPE_VOID || check_body_expr(ctx, out, state, n.first, result) != result || ctx.nodes[n.first].next >= 0 ||
-                check_body_event(out, CHECK_BODY_RETURN, n.first, state.scope, result) < 0 { return -1; }
-        } else if result != TYPE_VOID { return -1; }
-        patch.symbol = ctx.nodes[out.function_node].symbol;
-        state.returns = true; state.reachable = false; ty = TYPE_VOID;
-    } else if kind == N_EMPTY { ty = TYPE_VOID; }
-    if ty == -1 || expected > TYPE_VOID && ty != expected { return -1; }
-    state.depth -= 1;
-    if !state.reachable { patch.flags |= F_DIVERGES; }
-    // A terminal block has no raw type in the serial checker.
-    if kind != N_BLOCK || state.reachable { patch.type_id = ty as i32; }
-    if !check_body_write(out, n, offset, patch) { return -1; }
-    return ty;
-}
-
-// Mirror the node order of check_validate_program and reuse its validators.
-// The worker's Program shares input tables but owns its diagnostic sink.
-// Extern normalization is the only AST write in these validators.
-fn check_validate_program_nodes(p: Program&, first: i64, end: i64, elem_bad: const bool[:], has_optional: bool) -> bool {
-    for node in first..end {
-        if p.diagnostics.len != 0 { return false; }
-        let n: const Node& = p.nodes[node];
-        let kind = n.kind;
-        let flags = n.flags;
-        let tid = n.type_id;
-        let tok = n.token;
-        if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_TYPE_FN {
-            if kind == N_FUNCTION && (flags & F_THREAD) != 0 { validation_thread_signature(p, node); }
-            if (flags & F_EXTERN) != 0 && n.integer >= 0 && p.tokens[n.integer].text_len == 0 { return false; }
-            validation_function(p, node);
-            if kind != N_TYPE_FN && (flags & F_CHECKED) != 0 {
-                if (flags & F_CHECKFREE) != 0 { p.has_checked_checkfree = true; }
-            }
-        }
-        if kind == N_TYPE_ARRAY && tid >= 0 && tid < elem_bad.len && elem_bad[tid] { validation_element_layout(p, tid, tok); }
-        if (flags & F_CHECKED) == 0 || tid < 0 { continue; }
-        if (flags & F_ARRAY_JOIN) != 0 {
-            diagnose(p, tok, "control-flow branches produce incompatible array types without a slice destination");
-        }
-        if tid < elem_bad.len && elem_bad[tid] { validation_element_layout(p, tid, tok); }
-        if (kind == N_BLOCK || kind == N_IF || kind == N_LOOP || kind == N_MATCH) &&
-           p.types[tid].kind == TY_FN {
-            diagnose(p, tok, "a function value must be a function name or block literal");
-        }
-        if kind == N_INDEX || kind == N_CALL { validation_array_operation(p, node); }
-        else if kind == N_ASSIGN { validation_assignment(p, node); }
-        if kind == N_CALL {
-            validation_thread_call(p, node);
-            if validation_builtin(p, node, 23) { validation_index_of(p, node); }
-        } else if kind == N_VARIABLE {
-            validation_value_type(p, tid, tok);
-            var binding = n.first;
-            while binding >= 0 {
-                validation_value_type(p, p.nodes[binding].type_id, p.nodes[binding].token);
-                binding = p.nodes[binding].next;
-            }
-            if p.types[tid].kind == TY_FN { diagnose(p, tok, "function values cannot be stored"); }
-        } else if kind == N_FIELD {
-            if p.types[tid].kind == TY_FN { diagnose(p, tok, "function values cannot be stored"); }
-        } else if kind == N_FOR {
-            var binding = n.first;
-            while binding >= 0 {
-                let annotation = p.nodes[binding].left;
-                if annotation >= 0 { validation_value_type(p, p.nodes[annotation].type_id, p.nodes[binding].token); }
-                binding = p.nodes[binding].next;
-            }
-        } else if kind == N_CAST && n.right >= 0 && validation_varint(p, p.nodes[n.right].type_id) {
-            diagnose(p, tok, "cannot cast to varint (varints are written at construction only)");
-        } else if kind == N_BINARY && has_optional {
-            var inspect = true;
-            if n.integer == T_DOTEQ || n.integer == T_DOTNEQ || n.integer == T_ANDAND || n.integer == T_OROR { inspect = false; }
-            if (n.integer == T_EQ || n.integer == T_NEQ) && n.left >= 0 && n.right >= 0 &&
-               (p.nodes[n.left].kind == N_NULL || p.nodes[n.right].kind == N_NULL) { inspect = false; }
-            if inspect && (validation_optional(p, n.left) || validation_optional(p, n.right)) {
-                diagnose(p, tok, "optional reference must be narrowed before a value operation");
-            }
-        } else if kind == N_UNARY && has_optional {
-            if (n.integer == T_MUL || n.integer == T_MINUS || n.integer == T_BITNOT ||
-                n.integer == T_INC || n.integer == T_DEC) && validation_optional(p, n.left) {
-                diagnose(p, tok, "optional reference must be narrowed before dereferencing");
-            }
-        } else if has_optional && (kind == N_MEMBER || kind == N_INDEX || kind == N_SLICE) {
-            if validation_optional(p, n.left) { diagnose(p, tok, "optional reference must be narrowed before access"); }
-        } else if kind == N_BLOCK {
-            if n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 && p.nodes[n.last].kind != N_RETURN {
-                validation_control_value(p, n.last, node);
-            }
-        } else if kind == N_MATCH {
-            var arm = n.first;
-            while arm >= 0 { validation_control_value(p, p.nodes[arm].right, node); arm = p.nodes[arm].next; }
-        } else if kind == N_BREAK {
-            if n.symbol >= 0 { validation_control_value(p, n.left, n.symbol); }
-        } else if kind == N_RETURN {
-            var value = n.first;
-            while value >= 0 {
-                let type_id = p.nodes[value].type_id;
-                if type_id >= 0 && p.types[type_id].kind == TY_FN { diagnose(p, tok, "function values cannot be returned"); }
-                value = p.nodes[value].next;
-            }
-        } else if kind == N_ARRAY || kind == N_FILL {
-            if p.types[tid].kind == TY_ARRAY && p.types[tid].element < 0 {
-                diagnose(p, tok, "empty array element type was never determined");
-            }
-            validation_array_length(p, node);
-        }
-    }
-    return p.diagnostics.len == 0;
-}
 fn check_validate_range(ctx: const CheckBatchCtx&, out: CheckBatchOut&) {
     var diagnostics: Diagnostic[>..] = [];
     var messages: u8[>..] = [];
@@ -9568,72 +8822,44 @@ fn check_validate_range(ctx: const CheckBatchCtx&, out: CheckBatchOut&) {
     local.diagnostics .= diagnostics;
     local.messages .= messages;
     local.has_checked_checkfree = false;
-    if !check_validate_program_nodes(local, out.base, out.validation_end, ctx.elem_bad, ctx.has_optional) {
+    var has_export = false;
+    if !check_validate_nodes_range(local, out.first, out.end, ctx.elem_bad, ctx.has_optional, true, has_export) {
         out.status = 1; return;
     }
     out.checked_checkfree = local.has_checked_checkfree;
+    out.has_export = has_export;
 }
-fn check_validate_parallel(p: Program&, c: Checker&) -> bool {
+fn gp_check_range(ctx: const CheckBatchCtx&, out: CheckBatchOut[:], begin: i64, end: i64) {
+    for i in begin..end { check_validate_range(ctx, out[i]); }
+}
+fn gp_check_dispatch(jobs: i64, ctx: const CheckBatchCtx&, out: CheckBatchOut[:]) -> bool {
+    gp_check_range(ctx, out, 0, out.len);
+    return true;
+}
+fn check_validate_parallel(p: Program&) -> bool {
     if p.nodes.len < 32768 || p.diagnostics.len != 0 { return false; }
-
-    let type_count = p.types.len;
-    var elem_bad: bool[>..] = []; elem_bad.resize(type_count, false);
+    var elem_bad: bool[>..] = [];
     var has_optional = false;
     var has_index_owners = false;
-    for tid in 0..type_count {
-        let t: const Type& = p.types[tid];
-        if t.kind == TY_REF && (t.flags & TF_OPTIONAL) != 0 { has_optional = true; }
-        if t.kind == TY_INT && t.index_type >= 0 && t.pool >= 0 { has_index_owners = true; }
-        if t.kind == TY_ARRAY || t.kind == TY_SLICE {
-            let elem = t.element;
-            if root_struct_type(p, elem) || validation_zero_layout(p, elem) || (elem >= 0 && p.types[elem].kind == TY_FN) {
-                elem_bad[tid] = true;
-            }
-        }
-    }
-    var relocs: CheckBodyReloc[>..] = [];
-    var events: CheckBodyEvent[>..] = [];
+    check_validate_prepare_types(p, elem_bad, has_optional, has_index_owners);
     var outputs: CheckBatchOut[>..] = [];
     let count = p.nodes.len;
     let chunks = if p.jobs > 1 { p.jobs * 2 } else { 1 };
     for i in 0..chunks {
-        let first = count * i / chunks;
-        let end = count * (i + 1) / chunks;
-        outputs.push(CheckBatchOut { base: first, relocs: relocs[..], events: events[..], scratch: c.batch_index[..0],
-            apply_nodes: p.nodes[..0], validation_end: end,
-            tables: CheckInstallTables { scopes: c.scopes[..0], symbols: p.symbols[..0],
-                variables: c.variables[..0], variable_lookup: c.variable_lookup[..0] }, batches: c.batch_out[..0] });
+        outputs.push(CheckBatchOut { first: count * i / chunks, end: count * (i + 1) / chunks });
     }
-    let ctx = CheckBatchCtx { program: p, mode: 1, elem_bad: elem_bad[..], has_optional: has_optional,
-        nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
-        scopes: c.scopes[..], names: c.name_table[..], link_scopes: c.link_scopes[..], hashes: c.name_hashes[..],
-        functions: c.batch_index[..], fixed_arrays: c.batch_index[..0], value_types: elem_bad[..0],
-        install_batches: c.batch_out[..0], install_pending: c.batch_pending_apply[..0] };
+    let ctx = CheckBatchCtx { program: p, elem_bad: elem_bad[..], has_optional: has_optional };
     if chunks > 1 { gp_check_dispatch(p.jobs, ctx, outputs[..]); }
     else { check_validate_range(ctx, outputs[0]); }
     var checked_checkfree = false;
+    var has_export = false;
     for out in outputs {
         if out.status != 0 { return false; }
         checked_checkfree = checked_checkfree || out.checked_checkfree;
+        has_export = has_export || out.has_export;
     }
     p.has_checked_checkfree = checked_checkfree;
-    if has_index_owners { validation_index_owners(p); }
-    for tid in 0..p.types.len {
-        let t: const Type& = p.types[tid];
-        if t.kind != TY_STRUCT { continue; }
-        var field = t.first;
-        while field >= 0 {
-            let type_id = p.nodes[field].type_id;
-            if type_id >= 0 && p.types[type_id].kind == TY_FN {
-                diagnose(p, p.nodes[field].token, "function values cannot be stored in fields");
-            }
-            if validation_zero_layout(p, type_id) {
-                diagnose(p, p.nodes[field].token, "field cannot use a zero-length array or an empty variant type");
-            }
-            validation_root_placement(p, type_id, p.nodes[field].token, "nested");
-            field = p.nodes[field].next;
-        }
-    }
+    check_validate_post_nodes(p, has_index_owners, has_export);
     return true;
 }
 
@@ -9652,601 +8878,12 @@ fn check_validate_types(p: Program&) {
     check_validate_type_uses(p);
 }
 
-// Only cache closed scalar bodies. Every name must bind to a parameter
-// of this function. Verify each used parameter type and the result before
-// installing anything. Scope and symbol numbers belong to the new program.
-struct WatchBodyPatch { bits: i32, type_id: i32, param: i32, aux: i32, flags: i64 }
-struct WatchBodyRow {
-    body_slot: i64, patch: i64, count: i64, event: i64, events: i64, result: i64,
-    first_step: i64, scopes: i64, returns: bool,
-}
-var watch_body_slots: i32[>..] = [];
-var watch_body_rows: WatchBodyRow[>..] = [];
-var watch_body_patches: WatchBodyPatch[>..] = [];
-var watch_body_events: CheckBodyEvent[>..] = [];
-var watch_reused_bodies: i64 = 0;
-var watch_reused_chk_bodies: i64 = 0;
-var watch_reused_batch_bodies: i64 = 0;
-
-fn watch_body_syntax(p: Program&, node: i64, slot: i64) -> bool {
-    if slot < 0 || watch_syntax_slot(p, node) != slot { return false; }
-    let n = p.nodes[node];
-    let s = p.sources[p.tokens[n.token].source];
-    let m = watch_modules[watch_source_modules[p.tokens[n.token].source]];
-    let orig = parse_rebase_node(watch_nodes[slot], s.token_start - m.old_token, s.root - m.root - m.old_node);
-    return n.kind == orig.kind && n.token == orig.token && n.integer == orig.integer &&
-        n.left == orig.left && n.right == orig.right && n.third == orig.third && n.first == orig.first &&
-        n.last == orig.last && n.next == orig.next && (n.flags & ~CHECK_BODY_FLAG_MASK) == (orig.flags & ~CHECK_BODY_FLAG_MASK);
-}
-
-fn watch_save_typed(p: Program&, c: Checker&, b: const CheckBodyBatch&) {
-    if b.status != CHECK_BODY_PENDING || !b.installable || b.local_count > 0 || b.reloc_count == 0 { return; }
-    let slot = watch_syntax_slot(p, b.function_node);
-    if slot < 0 || slot < watch_body_slots.len && watch_body_slots[slot] >= 0 { return; }
-    let f = p.nodes[b.function_node];
-    let body_slot = watch_syntax_slot(p, b.base);
-    if body_slot < 0 { return; }
-    let start = watch_body_patches.len;
-    for r in c.batch_relocs[b.reloc_at..b.reloc_at + b.reloc_count] {
-        let offset = (r.bits as i64) & CHECK_BODY_OFFSET_MASK;
-        if !watch_body_syntax(p, b.base + offset, body_slot + offset) { watch_body_patches.resize(start); return; }
-        let n: const Node& = p.nodes[b.base + offset];
-        var param: i32 = -1;
-        if n.kind == N_NAME {
-            var at = f.first; var pos = 0;
-            while at >= 0 && p.nodes[at].symbol != n.symbol { at = p.nodes[at].next; pos++; }
-            if at < 0 { watch_body_patches.resize(start); return; }
-            param = pos as i32;
-        } else if n.kind == N_RETURN { param = -2; }
-        else if n.kind != N_BLOCK && n.kind != N_INTEGER && n.kind != N_FLOAT && n.kind != N_BOOL &&
-                n.kind != N_UNARY && n.kind != N_BINARY && n.kind != N_EMPTY {
-            watch_body_patches.resize(start); return;
-        }
-        watch_body_patches.push(WatchBodyPatch { bits: r.bits, type_id: n.type_id, param: param,
-            aux: n.aux, flags: n.flags & CHECK_BODY_FLAG_MASK });
-    }
-    let event = watch_body_events.len;
-    for e in c.batch_events[b.event_at..b.event_at + b.event_count] {
-        var saved = e; saved.node -= b.base as i32; watch_body_events.push(saved);
-    }
-    if watch_body_slots.len <= slot { watch_body_slots.resize(slot + 1, -1); }
-    watch_body_slots[slot] = watch_body_rows.len as i32;
-    watch_body_rows.push(WatchBodyRow { body_slot: body_slot, patch: start, count: b.reloc_count, event: event, events: b.event_count,
-        result: p.types[f.type_id].element, first_step: b.first_step, scopes: b.scope_count, returns: b.returns });
-}
-
-fn watch_restore_typed(p: Program&, c: Checker&, b: CheckBodyBatch&) {
-    let slot = watch_syntax_slot(p, b.function_node);
-    if slot < 0 || slot >= watch_body_slots.len || watch_body_slots[slot] < 0 { return; }
-    let row = watch_body_rows[watch_body_slots[slot]];
-    let f = p.nodes[b.function_node];
-    if row.result != p.types[f.type_id].element || row.count > b.node_cap || row.events > b.event_cap ||
-       watch_syntax_slot(p, b.base) != row.body_slot { return; }
-    let patches = watch_body_patches[row.patch..row.patch + row.count];
-    for patch in patches {
-        let offset = (patch.bits as i64) & CHECK_BODY_OFFSET_MASK;
-        if offset >= b.node_cap || !check_body_pristine(p.nodes[b.base + offset]) ||
-           !watch_body_syntax(p, b.base + offset, row.body_slot + offset) { return; }
-        if patch.param >= 0 {
-            var at = f.first;
-            for i in 0..patch.param { if at < 0 { return; } at = p.nodes[at].next; }
-            if at < 0 || p.nodes[at].type_id != patch.type_id { return; }
-        }
-    }
-    for patch, i in patches {
-        let offset = (patch.bits as i64) & CHECK_BODY_OFFSET_MASK;
-        let n: Node& = p.nodes[b.base + offset];
-        n.type_id = patch.type_id; n.flags |= patch.flags;
-        if (patch.bits & CHECK_BODY_AUX_WRITTEN) != 0 { n.aux = patch.aux; }
-        if patch.param == -2 { n.symbol = f.symbol; }
-        else if patch.param >= 0 {
-            var at = f.first;
-            for j in 0..patch.param { at = p.nodes[at].next; }
-            n.symbol = p.nodes[at].symbol;
-        }
-        c.batch_relocs[b.reloc_at + i].bits = patch.bits;
-    }
-    for e, i in watch_body_events[row.event..row.event + row.events] {
-        var copy = e; copy.node += b.base as i32; c.batch_events[b.event_at + i] = copy;
-    }
-    b.reloc_count = row.count; b.event_count = row.events; b.first_step = row.first_step;
-    b.scope_count = row.scopes; b.installable = true; b.returns = row.returns;
-    b.status = CHECK_BODY_PENDING; watch_reused_bodies++; watch_reused_batch_bodies++;
-}
-
-fn check_body_precheck_range(ctx: const CheckBatchCtx&, bucket: CheckBatchOut&) {
-    // Readers only look up a local or a child after its successful visit.
-    var scratch: i32[1024] = [0; 1024];
-    for i in bucket.base..bucket.validation_end {
-        let item: CheckBodyBatch& = bucket.batches[i];
-        if item.status == CHECK_BODY_PENDING { continue; }
-        var work = CheckBatchOut { function_node: item.function_node, base: item.base,
-            relocs: bucket.relocs[item.reloc_at..item.reloc_at + item.node_cap],
-            events: bucket.events[item.event_at..item.event_at + item.event_cap], scratch: scratch[..],
-            apply_nodes: bucket.apply_nodes[item.base..item.base + item.node_cap],
-            tables: bucket.tables, batches: bucket.batches[..0] };
-        var state = CheckBodyState {};
-        let result = ctx.types[ctx.nodes[item.function_node].type_id].element;
-        if check_body_expr(ctx, work, state, item.base, TYPE_VOID) < 0 || state.reachable && result != TYPE_VOID {
-            check_body_rollback(work.apply_nodes, work.relocs[..work.reloc_count]);
-            continue;
-        }
-        item.reloc_count = work.reloc_count;
-        item.event_count = work.event_count; item.first_step = work.first_step;
-        item.scope_count = work.scope_count; item.local_count = work.local_count;
-        item.installable = work.installable; item.returns = state.returns;
-        item.status = CHECK_BODY_PENDING;
-    }
-}
-
-fn gp_check_range(ctx: const CheckBatchCtx&, out: CheckBatchOut[:], begin: i64, end: i64) {
-    if ctx.mode == 1 {
-        for i in begin..end { check_validate_range(ctx, out[i]); }
-        return;
-    }
-    if ctx.mode == 2 {
-        for i in begin..end {
-            check_body_install_range(ctx, out[i]);
-        }
-        return;
-    }
-    for i in begin..end { check_body_precheck_range(ctx, out[i]); }
-}
-fn gp_check_dispatch(jobs: i64, ctx: const CheckBatchCtx&, out: CheckBatchOut[:]) -> bool {
-    gp_check_range(ctx, out, 0, out.len);
-    return true;
-}
-
-fn check_body_candidate(p: Program&, id: i64) -> bool {
-    let n: const Node& = p.nodes[id];
-    return n.kind == N_FUNCTION && node_origin(p, id) < 0 && n.right >= 0 && n.left >= 0 && n.type_id >= 0 &&
-        p.types[n.type_id].element >= 0 &&
-        (n.flags & (F_GENERIC | F_RECURSIVE | F_EXTERN | F_DEFERRED | F_DEFAULT | F_PROPERTY | F_NONLOCAL | F_THREAD | F_LOCATED)) == 0 &&
-        !library_node(p, id);
-}
-fn check_body_signature(p: Program&, id: i64) -> bool {
-    let n: const Node& = p.nodes[id];
-    let result = p.types[n.type_id].element;
-    if node_named_results(p, id) >= 0 || result != TYPE_VOID && !check_body_scalar(result) { return false; }
-    var param = n.first;
-    while param >= 0 {
-        let v: const Node& = p.nodes[param];
-        if v.right >= 0 || !check_body_scalar(v.type_id) || (p.symbols[v.symbol].flags & S_LITERAL) != 0 { return false; }
-        param = v.next;
-    }
-    return true;
-}
-fn check_body_checked_leaf(p: Program&, c: Checker&, id: i64) -> bool {
-    // A body already checked serially can be a dependency if its summary
-    // cannot change any caller's flow, result, roots or specialization.
-    if (p.nodes[id].flags & F_DIVERGES) != 0 || check_environment_head(c, id) >= 0 ||
-        c.scopes[p.nodes[id].scope].outer_exits >= 0 || check_specialization_head(c, id) >= 0 { return false; }
-    if id < c.return_root_lists.len && c.return_root_lists[id].first >= 0 { return false; }
-    for need in c.needs { if need.function_node == id { return false; } }
-    if id < c.effect_lists.len {
-        var at = c.effect_lists[id].first;
-        while at >= 0 {
-            let effect: const CheckEffect& = c.effects[at];
-            let root: const Symbol& = p.symbols[effect.root];
-            if root.owner != id || (root.flags & S_PARAMETER) != 0 || (effect.kind != 0 && effect.kind != 6) { return false; }
-            at = effect.next;
-        }
-    }
-    return true;
-}
-fn check_body_batch_start(p: Program&, c: Checker&, declarations: i64, wait_for_first_body: bool) {
-    c.batch_deferred = 0;
-    // Optional globals can force syntax-preserving clones of checked bodies.
-    if p.jobs <= 1 || p.diagnostics.len != 0 || c.optional_globals ||
-        p.nodes.len >= 2147483647 || p.symbols.len >= 2147483647 || p.types.len >= 2147483647 { return; }
-    var candidates: i64[>..] = [];
-    for i in 0..declarations {
-        let s: const Symbol& = p.symbols[i];
-        if s.owner >= 0 || s.node < 0 || s.scope < 0 || s.scope > 0 && c.scopes[s.scope].namespace_node < 0 ||
-            !check_body_candidate(p, s.node) || !check_body_signature(p, s.node) { continue; }
-        if (p.nodes[s.node].flags & F_CHECKED) == 0 && !check_need_active(c, s.node) {
-            if watch_chk_replay_active {
-                let wsl = watch_syntax_slot(p, s.node);
-                if wsl >= 0 && wsl < watch_chk_fn_slots.len && watch_chk_fn_slots[wsl] >= 0 { continue; }
-            }
-            candidates.push(((p.nodes[s.node].right as i64) << 32) | s.node);
-        }
-    }
-    if candidates.len < 64 { return; }
-
-    var arrays: i32[>..] = [];
-    var values: bool[>..] = []; values.resize(p.types.len, false);
-    for id in 0..p.types.len {
-        let t: const Type& = p.types[id];
-        if check_body_scalar(id) { values[id] = true; }
-        else if t.kind == TY_ARRAY && t.array_kind == A_FIXED && t.flags == 0 && t.size > 0 && t.count >= 0 &&
-            t.length_storage < 0 && !t.length_explicit && check_body_scalar(t.element) {
-            arrays.push(id as i32); values[id] = true;
-        } else if t.kind == TY_STRUCT && t.flags == 0 && t.size > 0 && t.pool < 0 && t.declaration >= 0 {
-            let decl: const Node& = p.nodes[t.declaration];
-            if decl.kind != N_STRUCT || (decl.flags & (F_ROOT | F_CHECKED)) != F_CHECKED || decl.third >= 0 { continue; }
-            var field = t.first; var valid = true;
-            while field >= 0 {
-                let f: const Node& = p.nodes[field];
-                if f.kind != N_FIELD || (f.flags & (F_CONST | F_PAD)) != 0 || !check_body_scalar(f.type_id) { valid = false; break; }
-                field = f.next;
-            }
-            values[id] = valid;
-        }
-    }
-    if arrays.len == 0 && wait_for_first_body {
-        // A local fixed-array annotation can be the first use of its type.
-        // Let the first serial body intern its types in the normal DFS order.
-        c.batch_deferred = declarations;
-        return;
-    }
-    // -1 means no result, -2 means a serially checked dependency with
-    // no caller-visible effects. Nonnegative entries index the output rows.
-    c.batch_index.resize(p.symbols.len, -1);
-    for i in 0..declarations {
-        let s: const Symbol& = p.symbols[i];
-        if s.owner < 0 && s.node >= 0 && (p.nodes[s.node].flags & F_CHECKED) != 0 &&
-            check_body_candidate(p, s.node) && check_body_signature(p, s.node) && check_body_checked_leaf(p, c, s.node) { c.batch_index[i] = -2; }
-    }
-    // The high half sorts by body base. Fence every speculative window at
-    // the next base. Body traversal checks the fence before reading syntax.
-    // Top-level signatures and nominal layout metadata are read-only.
-    candidates[..].sort();
-    var reloc_total = 0; var event_total = 0;
-    for candidate, i in candidates {
-        let body = candidate >> 32;
-        let node = candidate & 4294967295;
-        var cap = p.nodes[body].last - body + 32;
-        if cap < 32 { cap = 32; } else if cap > CHECK_BODY_WINDOW { cap = CHECK_BODY_WINDOW; }
-        var limit = p.nodes.len;
-        if i + 1 < candidates.len { limit = candidates[i + 1] >> 32; }
-        if cap > limit - body { cap = limit - body; }
-        if i > 0 && (candidates[i - 1] >> 32) == body { cap = 0; }
-        let events = cap / 5 + 8;
-        c.batch_index[p.nodes[node].symbol] = i as i32;
-        c.batch_out.push(CheckBodyBatch { base: body, reloc_at: reloc_total, event_at: event_total,
-            function_node: node, node_cap: cap, event_cap: events });
-        reloc_total += cap; event_total += events;
-    }
-    // Main reserves the backing arrays before workers receive their views.
-    gp_grow_check_relocs(c.batch_relocs, reloc_total);
-    gp_grow_check_events(c.batch_events, event_total);
-    var outputs: CheckBatchOut[>..] = [];
-    let buckets = p.jobs * 4;
-    for i in 0..buckets {
-        outputs.push(CheckBatchOut { base: candidates.len * i / buckets,
-            relocs: c.batch_relocs[..], events: c.batch_events[..], scratch: c.batch_index[..0],
-            apply_nodes: p.nodes[..],
-            validation_end: candidates.len * (i + 1) / buckets,
-            tables: CheckInstallTables { scopes: c.scopes[..0], symbols: p.symbols[..0],
-                variables: c.variables[..0], variable_lookup: c.variable_lookup[..0] },
-            batches: c.batch_out[..] });
-    }
-    let ctx = CheckBatchCtx { program: p, elem_bad: values[..0], nodes: p.nodes[..], types: p.types[..], symbols: p.symbols[..], tokens: p.tokens[..], text: p.text[..],
-        scopes: c.scopes[..], names: c.name_table[..], link_scopes: c.link_scopes[..], hashes: c.name_hashes[..],
-        functions: c.batch_index[..], fixed_arrays: arrays[..], value_types: values[..],
-        install_batches: c.batch_out[..0], install_pending: c.batch_pending_apply[..0] };
-    if watch_active {
-        for i in 0..c.batch_out.len { watch_restore_typed(p, c, c.batch_out[i]); }
-    }
-    gp_check_dispatch(p.jobs, ctx, outputs[..]);
-    if watch_active {
-        for row in c.batch_out { watch_save_typed(p, c, row); }
-    }
-}
-
-fn check_body_discard(p: Program&, c: Checker&, index: i64, invalidate_ready: bool = false) {
-    let out: CheckBodyBatch& = c.batch_out[index];
-    if out.status != CHECK_BODY_FALLBACK && out.status != CHECK_BODY_COMMITTED {
-        check_body_rollback(p.nodes[out.base..out.base + out.node_cap],
-            c.batch_relocs[out.reloc_at..out.reloc_at + out.reloc_count]);
-        out.status = CHECK_BODY_FALLBACK;
-        if invalidate_ready {
-            // An earlier dependency walk can have cached readiness for an
-            // uncommitted caller before another branch of its graph failed.
-            for i in 0..c.batch_out.len {
-                if c.batch_out[i].status == CHECK_BODY_READY { c.batch_out[i].status = CHECK_BODY_PENDING; }
-            }
-        }
-    }
-}
-
-fn check_body_discard_function(p: Program&, c: Checker&, id: i64) {
-    let symbol = p.nodes[id].symbol;
-    if symbol < 0 || symbol >= c.batch_index.len { return; }
-    let index = c.batch_index[symbol] as i64;
-    if index >= 0 { check_body_discard(p, c, index, true); }
-}
-
-recursive fn check_body_batch_ready(p: Program&, c: Checker&, index: i64) -> bool {
-    let status = c.batch_out[index].status;
-    if status != CHECK_BODY_PENDING { return status == CHECK_BODY_READY || status == CHECK_BODY_COMMITTED; }
-    c.batch_out[index].status = CHECK_BODY_VISITING;
-    let base = c.batch_out[index].event_at;
-    var at = c.batch_out[index].first_step;
-    while at >= 0 {
-        let e = c.batch_events[base + at];
-        at = e.mapped as i64;
-        if e.kind as i64 != CHECK_BODY_CALL { continue; }
-        let target = c.batch_index[e.scope as i64] as i64;
-        if target == -2 { continue; }
-        if target < 0 || !check_body_batch_ready(p, c, target) {
-            check_body_discard(p, c, index); return false;
-        }
-        if !c.batch_out[target].installable { c.batch_out[index].installable = false; }
-    }
-    c.batch_out[index].status = CHECK_BODY_READY;
-    return true;
-}
-inline fn check_body_relocate(c: Checker&, base: i64, id: i64) -> i64 {
-    if id <= -10 { return c.batch_events[base - id - 10].mapped as i64; }
-    return id;
-}
-fn check_body_apply(nodes: Node[:], relocs: const CheckBodyReloc[:], events: const CheckBodyEvent[:]) {
-    for reloc in relocs {
-        let bits = reloc.bits as i64;
-        if (bits & CHECK_BODY_RELOC_MASK) == 0 { continue; }
-        let scope = (bits >> CHECK_BODY_SCOPE_SHIFT) & CHECK_BODY_EVENT_MASK;
-        let local = check_body_local_symbol(bits);
-        let n: Node& = nodes[bits & CHECK_BODY_OFFSET_MASK];
-        if scope > 0 { n.scope = events[scope - 1].mapped; }
-        if local > 0 { n.symbol = events[local - 1].mapped; }
-    }
-}
-// Each replayed local is the sole declaration in a fresh scope. Retain
-// its small-scope entry, using the identifier hash established by parsing.
-fn check_declare_committed_local(p: Program&, c: Checker&, node: i64, scope: i64, owner: i64,
-                                 slot: i64, ty: i64, proof: i64, previous: i64) -> i64 {
-    let n: Node& = p.nodes[node];
-    let token = n.token; let id = p.symbols.len;
-    var symbol_flags = 0;
-    if (n.flags & F_VAR) != 0 { symbol_flags = S_MUTABLE; }
-    p.symbols.push(Symbol { name_token: token, type_id: ty, node: node, scope: scope,
-        slot: slot, flags: symbol_flags, owner: owner });
-    n.scope = scope as i32;
-    let row: CheckScope& = c.scopes[scope];
-    row.decl_count = 1;
-    row.small_decls[0] = id as i32;
-    row.small_hashes[0] = p.tokens[token].integer as! i32;
-    let vi = c.variables.len;
-    if c.variable_lookup.len == id { c.variable_lookup.push(vi); }
-    else {
-        c.variable_lookup.resize(id + 1, -1);
-        c.variable_lookup[id] = vi;
-    }
-    c.flow_clock += 1;
-    c.variables.push(CheckVariable { symbol: id, assigned: true, maybeassigned: true,
-        readonly: n.kind == N_BINDING, next_frame: previous, nonnegative: proof, born: c.flow_clock });
-    return id;
-}
-recursive fn check_body_commit(p: Program&, c: Checker&, id: i64, index: i64) {
-    let out = c.batch_out[index];
-    let path = c.need_path; let root_scope = p.nodes[id].scope;
-    var previous_variable = c.scopes[root_scope].first_variable;
-    var slot = check_list_count(p, p.nodes[id].first);
-    c.need_path = c.need_frames.len;
-    c.need_frames.push(CheckNeedFrame { function_node: id, parent: path });
-    // A ready dependency graph is acyclic and contains no unchecked serial
-    // callers. Its calls can resume replay without another active-stack scan.
-    p.nodes[id].flags |= F_REACHABLE;
-    for i in 0..out.event_count {
-        let e = c.batch_events[out.event_at + i];
-        let kind = e.kind as i64; let node = e.node as i64;
-        if kind == CHECK_BODY_SCOPE {
-            var parent: i64 = root_scope;
-            if e.scope >= 0 { parent = c.batch_events[out.event_at + e.scope as i64].mapped as i64; }
-            var depth = c.scopes[parent].depth;
-            if e.value != 1 { depth += 1; }
-            let scope = c.scopes.len;
-            c.scopes.push(CheckScope { parent: parent, function_node: id, depth: depth, frame_root: root_scope });
-            c.batch_events[out.event_at + i].mapped = scope as i32;
-        } else if kind == CHECK_BODY_LOCAL {
-            let scope = c.batch_events[out.event_at + e.scope as i64].mapped as i64;
-            let proof = check_body_relocate(c, out.event_at, e.value as i64);
-            let vi = c.variables.len;
-            let symbol = check_declare_committed_local(p, c, node, scope, id, slot, p.nodes[node].type_id as i64, proof, previous_variable);
-            previous_variable = vi; slot += 1;
-            c.batch_events[out.event_at + i].mapped = symbol as i32;
-        } else if kind == CHECK_BODY_CALL {
-            if (p.nodes[node].flags & F_CHECKED) != 0 {
-                p.nodes[node].flags |= F_REACHABLE;
-                if c.needs.len == 0 {
-                    c.need_edges.push(CheckNeedEdge { function_node: node, token: e.value as i64, path: c.need_path });
-                } else { check_reuse_needs(p, c, node, e.value as i64); }
-            } else { check_body_commit(p, c, node, c.batch_index[e.scope as i64] as i64); }
-        } else if kind == CHECK_BODY_RETURN {
-            let result = new_node(p, N_TYPE_ARG, p.nodes[node].token);
-            p.nodes[result].type_id = e.value;
-        }
-    }
-    c.scopes[root_scope].first_variable = previous_variable;
-    c.batch_out[index].status = CHECK_BODY_COMMITTED;
-    c.batch_pending_apply.push(index as i32);
-    p.nodes[id].flags |= F_CHECKED;
-    if out.returns { p.nodes[id].flags |= F_RETURNS; }
-    c.need_path = path;
-    c.batch_committed += 1;
-}
-// Only call and return events affect allocation order across frames. The
-// planner runs a closed, ready graph while the serial checker is suspended.
-recursive fn check_body_plan(p: Program&, c: Checker&, id: i64, index: i64, slots: CheckBodySlots&) {
-    let out = c.batch_out[index];
-    let root = p.nodes[id].scope;
-    let prior = c.scopes[root].first_variable;
-    c.batch_out[index].install = CheckBodyInstall { function_node: id, root_scope: root,
-        root_depth: c.scopes[root].depth, scope_base: slots.scope, symbol_base: slots.symbol,
-        variable_base: slots.variable, flow_base: slots.flow, first_slot: check_list_count(p, p.nodes[id].first), previous: prior };
-    slots.scope += out.scope_count;
-    slots.symbol += out.local_count;
-    slots.variable += out.local_count;
-    slots.flow += out.local_count;
-    if out.local_count > 0 { c.scopes[root].first_variable = slots.variable - 1; }
-    let path = c.need_path;
-    c.need_path = c.need_frames.len;
-    c.need_frames.push(CheckNeedFrame { function_node: id, parent: path });
-    p.nodes[id].flags |= F_REACHABLE;
-    var at = out.first_step;
-    while at >= 0 {
-        let e: CheckBodyEvent& = c.batch_events[out.event_at + at];
-        at = e.mapped as i64;
-        let node = e.node as i64;
-        if e.kind as i64 == CHECK_BODY_RETURN {
-            e.scope = slots.node as i32;
-            slots.node += 1;
-        } else if (p.nodes[node].flags & F_CHECKED) != 0 {
-            p.nodes[node].flags |= F_REACHABLE;
-            c.need_edges.push(CheckNeedEdge { function_node: node, token: e.value as i64, path: c.need_path });
-        } else { check_body_plan(p, c, node, c.batch_index[e.scope as i64] as i64, slots); }
-    }
-    c.need_path = path;
-    p.nodes[id].flags |= F_CHECKED;
-    if out.returns { p.nodes[id].flags |= F_RETURNS; }
-    c.batch_out[index].status = CHECK_BODY_COMMITTED;
-    c.batch_pending_apply.push(index as i32);
-    c.batch_committed += 1;
-}
-
-fn check_body_install(tokens: const Token[:], row: CheckBatchOut&, out: const CheckBodyBatch&) {
-    let events = row.events[out.event_at..out.event_at + out.event_count];
-    let relocs = row.relocs[out.reloc_at..out.reloc_at + out.reloc_count];
-    let nodes = row.apply_nodes[out.base..out.base + out.node_cap];
-    let install = out.install;
-    if install.function_node >= 0 {
-        let scopes = row.tables.scopes[install.scope_base..install.scope_base + out.scope_count];
-        let symbols = row.tables.symbols[install.symbol_base..install.symbol_base + out.local_count];
-        let variables = row.tables.variables[install.variable_base..install.variable_base + out.local_count];
-        let lookup = row.tables.variable_lookup[install.symbol_base..install.symbol_base + out.local_count];
-        var scope_count = 0; var local_count = 0;
-        var previous = install.previous;
-        for e, i in events {
-            if e.kind as i64 == CHECK_BODY_SCOPE {
-                var parent = install.root_scope;
-                var depth = install.root_depth;
-                if e.scope >= 0 {
-                    parent = events[e.scope].mapped as i64;
-                    depth = scopes[parent - install.scope_base].depth;
-                }
-                if e.value != 1 { depth += 1; }
-                scopes[scope_count] = CheckScope { parent: parent, function_node: install.function_node, depth: depth, frame_root: install.root_scope };
-                events[i].mapped = (install.scope_base + scope_count) as i32;
-                scope_count += 1;
-            } else if e.kind as i64 == CHECK_BODY_LOCAL {
-                let local_node = e.node as i64 - out.base;
-                let n: Node& = nodes[local_node];
-                let token = n.token as i64;
-                let scope = events[e.scope].mapped;
-                let symbol = install.symbol_base + local_count;
-                let variable = install.variable_base + local_count;
-                var flags = 0;
-                if (n.flags & F_VAR) != 0 { flags = S_MUTABLE; }
-                symbols[local_count] = Symbol { name_token: token, type_id: n.type_id as i64,
-                    node: e.node as i64, scope: scope as i64, slot: install.first_slot + local_count,
-                    flags: flags, owner: install.function_node };
-                n.scope = scope;
-                let local: CheckScope& = scopes[(scope as i64) - install.scope_base];
-                local.decl_count = 1; local.small_decls[0] = symbol as i32;
-                local.small_hashes[0] = tokens[token].integer as! i32;
-                var proof = e.value as i64;
-                if proof <= -10 { proof = events[-proof - 10].mapped as i64; }
-                variables[local_count] = CheckVariable { symbol: symbol, assigned: true, maybeassigned: true,
-                    readonly: n.kind == N_BINDING, next_frame: previous, nonnegative: proof, born: install.flow_base + local_count + 1 };
-                lookup[local_count] = variable;
-                events[i].mapped = symbol as i32;
-                previous = variable; local_count += 1;
-            } else if e.kind as i64 == CHECK_BODY_RETURN {
-                row.apply_nodes[e.scope] = Node { kind: N_TYPE_ARG as i32,
-                    token: nodes[(e.node as i64) - out.base].token, type_id: e.value };
-            }
-        }
-    }
-    check_body_apply(nodes, relocs, events);
-}
-
-fn check_body_install_range(ctx: const CheckBatchCtx&, row: CheckBatchOut&) {
-    for at in row.base..row.validation_end {
-        check_body_install(ctx.tokens, row, ctx.install_batches[ctx.install_pending[at] as i64]);
-    }
-}
-
-// Publish before cloning or inspecting checked bodies. The full installer
-// also uses this barrier before returning from a closed replay to DFS.
-fn check_body_flush(p: Program&, c: Checker&) {
-    let count = c.batch_pending_apply.len;
-    if count == 0 { return; }
-    var row = CheckBatchOut { relocs: c.batch_relocs[..], events: c.batch_events[..], scratch: c.batch_index[..0],
-        apply_nodes: p.nodes[..],
-        tables: CheckInstallTables { scopes: c.scopes[..], symbols: p.symbols[..],
-            variables: c.variables[..], variable_lookup: c.variable_lookup[..] }, batches: c.batch_out[..0] };
-    let tokens = p.tokens[..];
-    if count < 32 || p.jobs <= 1 {
-        for index in c.batch_pending_apply {
-            check_body_install(tokens, row, c.batch_out[index]);
-        }
-    } else {
-        var outputs: CheckBatchOut[>..] = [];
-        var buckets = p.jobs * 2;
-        if buckets > count { buckets = count; }
-        // Each index occurs once. Body windows were fenced at precheck, and
-        // the planner gave each install its own symbol, scope and flow rows.
-        for i in 0..buckets {
-            row.base = count * i / buckets;
-            row.validation_end = count * (i + 1) / buckets;
-            outputs.push(row);
-        }
-        var empty: bool[>..] = [];
-        let ctx = CheckBatchCtx { program: p, mode: 2, elem_bad: empty[..],
-            nodes: p.nodes[..0], types: p.types[..0], symbols: p.symbols[..0], tokens: tokens, text: p.text[..0],
-            scopes: c.scopes[..0], names: c.name_table[..0], link_scopes: c.link_scopes[..0], hashes: c.name_hashes[..0],
-            functions: c.batch_index[..0], fixed_arrays: c.batch_index[..0], value_types: empty[..],
-            install_batches: c.batch_out[..], install_pending: c.batch_pending_apply[..] };
-        gp_check_dispatch(p.jobs, ctx, outputs[..]);
-    }
-    c.batch_pending_apply.clear();
-}
-
-fn check_body_commit_root(p: Program&, c: Checker&, id: i64, index: i64) {
-    let out: const CheckBodyBatch& = c.batch_out[index];
-    var at = out.first_step;
-    if out.installable && !c.optional_globals && c.needs.len == 0 {
-        while at >= 0 {
-            let e: const CheckBodyEvent& = c.batch_events[out.event_at + at];
-            at = e.mapped as i64;
-            if e.kind as i64 != CHECK_BODY_CALL || (p.nodes[e.node].flags & F_CHECKED) != 0 { continue; }
-            let start_symbol = p.symbols.len;
-            var slots = CheckBodySlots { scope: c.scopes.len, symbol: start_symbol,
-                variable: c.variables.len, flow: c.flow_clock, node: p.nodes.len };
-            check_body_plan(p, c, id, index, slots);
-            if c.variable_lookup.len < start_symbol { c.variable_lookup.resize(start_symbol, -1); }
-            gp_grow_nodes(p.nodes, slots.node);
-            gp_grow_check_scopes(c.scopes, slots.scope);
-            gp_grow_check_symbols(p.symbols, slots.symbol);
-            gp_grow_check_variables(c.variables, slots.variable);
-            gp_grow_check_variable_lookup(c.variable_lookup, slots.symbol);
-            c.flow_clock = slots.flow;
-            check_body_flush(p, c);
-            return;
-        }
-    }
-    check_body_commit(p, c, id, index);
-}
-
-fn check_body_batch_stats(p: Program&, c: Checker&) {
-    var setting: u8[>..] = [];
-    if !env("GOOSE_CHECK_BATCH_STATS", setting) { return; }
-    var ready = 0;
-    for index in 0..c.batch_out.len { if check_body_batch_ready(p, c, index) { ready += 1; } }
-    var line: u8[>..] = [];
-    line.append("body precheck jobs="); line.format(p.jobs);
-    line.append(" prechecked="); line.format(ready);
-    line.append(" fallback="); line.format(c.batch_out.len - ready);
-    line.append(" committed="); line.format(c.batch_committed);
-    line.push(10); write_stderr(line);
-}
 
 // =========================================================================
 // Resident --watch checked-body replay for ordinary top-level functions
 // =========================================================================
-let WCHK_TY_INVALID: u8 = 0;
+var watch_reused_bodies: i64 = 0;
+var watch_reused_chk_bodies: i64 = 0;
 let WCHK_TY_IDENT: u8 = 1;
 let WCHK_TY_REF: u8 = 2;
 let WCHK_TY_SLICE: u8 = 3;
@@ -10285,22 +8922,22 @@ struct WatchChkDynTok {
 
 struct WatchChkTypeRec { kind: u8 = 0, a: i32 = -1, b: i32 = -1, c: i64 = 0, d: i64 = 0, e: i32 = -1, first: i32 = 0, count: i32 = 0 }
 struct WatchChkModDep { src_id: i32 = -1, mod_id: i32 = -1 }
-struct WatchChkGlobUse { sym: i32 = -1, kind: u8 = 0, after_call: i32 = 0, tok_src: i32 = -1, tok_mod: i32 = -1, tok_off: i32 = 0 }
+struct WatchChkGlobUse { sym: i32 = -1, kind: u8 = 0, after_call: i32 = 0, tok_src: i32 = -1, tok_off: i32 = 0 }
 struct WatchChkRecGlobUse { sym: i32 = -1, kind: u8 = 0, call_at: i32 = 0, tok: i32 = -1 }
 struct WatchChkSumMemo { valid: bool = false, ok: bool = false, flags: i64 = 0, ret_tid: i64 = -1, eff_h: u64 = 0, rr_h: u64 = 0 }
 struct WatchChkScope { parent: i32 = -1, rel_depth: i32 = 0 }
 struct WatchChkSym {
     flags: i64 = 0, offset: i64 = 0,
     type_id: i32 = -1, index: i32 = -1, slot: i32 = -1, scope: i32 = -1,
-    node_ref: i32 = -1, tok_src: i32 = -1, tok_mod: i32 = -1, tok_off: i32 = 0,
+    node_ref: i32 = -1, tok_src: i32 = -1, tok_off: i32 = 0,
 }
 struct WatchChkNode {
     target_ref: i32 = -1,
     integer: i64 = 0, flags: i64 = 0,
     kind: i32 = 0,
     has_tok: u8 = 0, sym_kind: u8 = 0, aux_kind: u8 = 0, int_is_tok: u8 = 0,
-    tok_src: i32 = -1, tok_mod: i32 = -1, tok_off: i32 = 0,
-    int_src: i32 = -1, int_mod: i32 = -1, int_off: i32 = 0,
+    tok_src: i32 = -1, tok_off: i32 = 0,
+    int_src: i32 = -1, int_off: i32 = 0,
     first: i32 = -1, last: i32 = -1, next: i32 = -1,
     left: i32 = -1, right: i32 = -1, third: i32 = -1,
     type_id: i32 = -1, sym_val: i32 = -1, sym_val2: i32 = -1,
@@ -10318,7 +8955,7 @@ struct WatchChkCall {
     is_spec: u8 = 0, spec_slot: i32 = -1,
     sym: i32 = -1, spec_entry: i32 = -1,
     bind_first: i32 = 0, bind_count: i32 = 0, op_res_tid: i32 = -1,
-    tok_src: i32 = -1, tok_mod: i32 = -1, tok_off: i32 = 0,
+    tok_src: i32 = -1, tok_off: i32 = 0,
     exp_flags: i64 = 0, exp_ret_tid: i32 = -1, exp_eff_h: u64 = 0, exp_rr_h: u64 = 0,
 }
 struct WatchChkScc {
@@ -10350,6 +8987,7 @@ struct WatchChkFn {
     mdep_first: i32 = 0, mdep_count: i32 = 0,
     guse_first: i32 = 0, guse_count: i32 = 0,
     req_ty_first: i32 = 0, req_ty_count: i32 = 0,
+    closed: u8 = 0, sig_h: u64 = 0,
 }
 struct WatchChkParam { flags: i64 = 0, type_id: i32 = -1, sym_flags: i64 = 0, slot: i32 = 0 }
 struct WatchChkSpec {
@@ -10374,8 +9012,8 @@ struct WatchChkSpec {
 struct WatchChkRecFrame {
     fn_node: i64 = -1, call_start: i64 = 0, guse_start: i64 = 0,
     warn0: i64 = 0, diag0: i64 = 0, def0: i64 = 0, env0: i64 = 0, oex0: i64 = 0,
-    need0: i64 = 0, op0: i64 = 0, rend0: i64 = 0, fmt0: i64 = 0, comp0: i64 = 0,
-    luse0: i64 = 0, ptee0: i64 = 0, cflt0: i64 = 0, lkill0: i64 = 0, imp0: i64 = 0,
+    need0: i64 = 0, rend0: i64 = 0, fmt0: i64 = 0, comp0: i64 = 0,
+    luse0: i64 = 0, ptee0: i64 = 0, imp0: i64 = 0,
     gvw0: i64 = 0, src0: i64 = 0, exp0: i64 = 0,
     child_warns: i64 = 0, child_gvw: i64 = 0, child_se: i64 = 0, child_srcs: i64 = 0, child_exp: i64 = 0,
     low_depth: i64 = 0, scc_pend0: i64 = 0,
@@ -10387,7 +9025,6 @@ struct WatchChkRecCall { sym: i32 = -1, tok: i32 = -1 }
 var watch_chk_env_h0: u64 = 0;
 var watch_chk_env_h1: u64 = 0;
 var watch_chk_decl_scopes: i64 = 0;
-var watch_chk_miss_nonce: i64 = 0;
 var watch_chk_types: WatchChkTypeRec[>..] = [];
 var watch_chk_ty_ht_k0: u64[>..] = [];
 var watch_chk_ty_ht_k1: u64[>..] = [];
@@ -10473,8 +9110,6 @@ var watch_chk_op_ht_k0: u64[>..] = [];
 var watch_chk_op_ht_k1: u64[>..] = [];
 var watch_chk_op_ht_v: i32[>..] = [];
 var watch_chk_op_ht_synced: i64 = 0;
-var watch_chk_ref_stats: i64[32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-var watch_chk_stats_enabled: bool = false;
 struct WatchChkFnSlotUndo { slot: i64 = -1, prev: i32 = -1 }
 // Replay-build admission rollback watermarks (used only if a replay build fails with diagnostics).
 var watch_chk_added_fn_slots: WatchChkFnSlotUndo[>..] = [];
@@ -10509,7 +9144,6 @@ fn watch_chk_clear_syn_cache() {
 
 fn watch_chk_remap_modules(old_to_new_mod: const i32[:], old_to_new_node_off: const i64[:]) {
     watch_chk_clear_syn_cache();
-    watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
     if !watch_chk_env_valid { return; }
     let nm = old_to_new_mod.len;
     var in_fn_slots: u8[>..] = [];
@@ -10753,45 +9387,6 @@ fn watch_chk_end_build() {
     watch_chk_sum_memo.clear();
     watch_chk_op_ht_k0.clear(); watch_chk_op_ht_k1.clear(); watch_chk_op_ht_v.clear();
     watch_chk_op_ht_synced = 0;
-    if watch_chk_stats_enabled {
-        var line: u8[>..] = [];
-        line.append("wchk_stats: fns="); line.format(watch_chk_fns.len);
-        line.append(" specs="); line.format(watch_chk_specs.len);
-        line.append(" sccs="); line.format(watch_chk_sccs.len);
-        line.append(" scc_mems="); line.format(watch_chk_ref_stats[17]);
-        line.append(" scc_replayed="); line.format(watch_chk_ref_stats[18]);
-        line.append(" | ref: back="); line.format(watch_chk_ref_stats[0]);
-        line.append(" se="); line.format(watch_chk_ref_stats[1]);
-        line.append(" fl="); line.format(watch_chk_ref_stats[2]);
-        line.append(" nontop="); line.format(watch_chk_ref_stats[3]);
-        line.append(" spmeta="); line.format(watch_chk_ref_stats[4]);
-        line.append(" sptype="); line.format(watch_chk_ref_stats[5]);
-        line.append(" bkind="); line.format(watch_chk_ref_stats[6]);
-        line.append(" bpar="); line.format(watch_chk_ref_stats[7]);
-        line.append(" callee="); line.format(watch_chk_ref_stats[8]);
-        line.append(" ntype="); line.format(watch_chk_ref_stats[9]);
-        line.append(" mem="); line.format(watch_chk_ref_stats[10]);
-        line.append(" sym="); line.format(watch_chk_ref_stats[11]);
-        line.append(" extra="); line.format(watch_chk_ref_stats[12]);
-        line.append(" scc_bad="); line.format(watch_chk_ref_stats[13]);
-        line.append(" scc_root="); line.format(watch_chk_ref_stats[14]);
-        line.append(" scc_dirty="); line.format(watch_chk_ref_stats[15]);
-        line.append(" scc_fail="); line.format(watch_chk_ref_stats[16]);
-        line.append(" rep="); line.format(watch_chk_ref_stats[19]);
-        line.append(" | se_sub: w="); line.format(watch_chk_ref_stats[20]);
-        line.append(" gvw="); line.format(watch_chk_ref_stats[21]);
-        line.append(" src="); line.format(watch_chk_ref_stats[22]);
-        line.append(" def="); line.format(watch_chk_ref_stats[23]);
-        line.append(" env="); line.format(watch_chk_ref_stats[24]);
-        line.append(" oex="); line.format(watch_chk_ref_stats[25]);
-        line.append(" luse="); line.format(watch_chk_ref_stats[26]);
-        line.append(" fmt_rnd="); line.format(watch_chk_ref_stats[27]);
-        line.append(" | sccf: val="); line.format(watch_chk_ref_stats[28]);
-        line.append(" vis="); line.format(watch_chk_ref_stats[29]);
-        line.append(" be="); line.format(watch_chk_ref_stats[30]);
-        line.append(" chk="); line.format(watch_chk_ref_stats[31]);
-        line.push(10); write_stderr(line);
-    }
 }
 
 fn watch_chk_save_replay_marks() {
@@ -11082,9 +9677,6 @@ recursive fn wchk_prehash_type(p: Program&, ty_state: u8[>..]&, ty_gen: i32[>..]
 
 fn watch_chk_begin_build(p: Program&, c: Checker&, declarations: i64) {
     watch_chk_end_build();
-    for ri in 0..32 { watch_chk_ref_stats[ri] = 0; }
-    var wchk_env: u8[>..] = [];
-    watch_chk_stats_enabled = env("GOOSE_WCHK_STATS", wchk_env);
     watch_chk_was_replaying = false;
     watch_chk_was_priming = false;
     watch_fn_replay_key.clear();
@@ -11256,7 +9848,37 @@ fn watch_chk_begin_build(p: Program&, c: Checker&, declarations: i64) {
         watch_chk_rec_active = true;
         watch_chk_was_replaying = true;
     } else {
-        // Environment changed or prime build: reset store and record clean bodies.
+        // Environment changed or prime build: retain closed primitive-only bodies (immune to outer decl edits) across reset.
+        var saved_fns: WatchChkFn[>..] = [];
+        var saved_scopes: WatchChkScope[>..] = [];
+        var saved_syms: WatchChkSym[>..] = [];
+        var saved_nodes: WatchChkNode[>..] = [];
+        var saved_dtoks: WatchChkDynTok[>..] = [];
+        var saved_strs: u8[>..] = [];
+        for fi in 0..watch_chk_fns.len {
+            let e = watch_chk_fns[fi];
+            if e.closed == 0 || e.fn_slot < 0 || e.fn_slot >= watch_chk_fn_slots.len || watch_chk_fn_slots[e.fn_slot] != (fi as i32) { continue; }
+            var ce = e;
+            ce.scope_first = saved_scopes.len as i32;
+            for i in e.scope_first..e.scope_first + e.scope_count { saved_scopes.push(watch_chk_scopes[i]); }
+            ce.sym_first = saved_syms.len as i32;
+            for i in e.sym_first..e.sym_first + e.sym_count { saved_syms.push(watch_chk_syms[i]); }
+            ce.node_first = saved_nodes.len as i32;
+            for i in e.node_first..e.node_first + e.node_count { saved_nodes.push(watch_chk_nodes[i]); }
+            ce.dtok_first = saved_dtoks.len as i32;
+            for i in e.dtok_first..e.dtok_first + e.dtok_count {
+                var dt = watch_chk_dtoks[i];
+                if dt.str_start >= 0 {
+                    let ns = saved_strs.len as i32;
+                    saved_strs.append(watch_chk_str_pool[dt.str_start..dt.str_start + dt.str_len]);
+                    dt.str_start = ns;
+                }
+                saved_dtoks.push(dt);
+            }
+            ce.extra_first = 0; ce.call_first = 0; ce.eff_first = 0; ce.rr_first = 0;
+            ce.mdep_first = 0; ce.guse_first = 0; ce.req_ty_first = 0;
+            saved_fns.push(ce);
+        }
         watch_chk_clear();
         watch_chk_env_h0 = h0; watch_chk_env_h1 = h1;
         watch_chk_decls = declarations; watch_chk_decl_types = tc; watch_chk_decl_scopes = c.scopes.len;
@@ -11266,6 +9888,20 @@ fn watch_chk_begin_build(p: Program&, c: Checker&, declarations: i64) {
         for tid in 0..tc {
             watch_chk_type_map[tid] = tid as i32;
             watch_chk_rev_type_map[tid] = tid as i32;
+        }
+        if saved_fns.len > 0 {
+            watch_chk_scopes.append(saved_scopes);
+            watch_chk_syms.append(saved_syms);
+            watch_chk_nodes.append(saved_nodes);
+            watch_chk_dtoks.append(saved_dtoks);
+            watch_chk_str_pool.append(saved_strs);
+            for sf in saved_fns {
+                let idx = watch_chk_fns.len as i32;
+                watch_chk_fns.push(sf);
+                if watch_chk_fn_slots.len <= sf.fn_slot { watch_chk_fn_slots.resize(sf.fn_slot + 1, -1); }
+                watch_chk_fn_slots[sf.fn_slot] = idx;
+            }
+            watch_chk_replay_active = true;
         }
         for sid_idx in 0..c.specializations.len {
             let sp_sym = c.specializations[sid_idx].symbol;
@@ -12242,10 +10878,51 @@ fn wchk_spec_ht_upsert(k0: u64, k1: u64, orig_sym: i32, binds: const WatchChkBin
 
 var watch_chk_last_recorded_fn: i32 = -1;
 
+fn wchk_prim_code(p: Program&, tid: i64) -> i32 {
+    if tid < 0 || tid >= p.types.len { return -1; }
+    if tid < TYPE_STRING { return tid as i32; }
+    let t: const Type& = p.types[tid];
+    if (t.flags & TF_CONST) == 0 || (t.flags & ~(TF_CONST | TF_UNSIGNED)) != 0 || t.index_type >= 0 || t.storage != 0 || t.pool >= 0 { return -1; }
+    if t.kind == TY_BOOL { return (TYPE_BOOL + 16) as i32; }
+    if t.kind == TY_FLOAT { return ((if t.count == 32 { TYPE_F32 } else { TYPE_F64 }) + 16) as i32; }
+    if t.kind == TY_INT {
+        let base: i64 = if (t.flags & TF_UNSIGNED) != 0 {
+            if t.count == 8 { TYPE_U8 } else if t.count == 16 { TYPE_U16 } else if t.count == 32 { TYPE_U32 } else { TYPE_U64 }
+        } else {
+            if t.count == 8 { TYPE_I8 } else if t.count == 16 { TYPE_I16 } else if t.count == 32 { TYPE_I32 } else { TYPE_I64 }
+        };
+        return (base + 16) as i32;
+    }
+    return -1;
+}
+fn wchk_prim_decode(p: Program&, code: i32) -> i64 {
+    if code < 0 { return -1; }
+    if code < 16 { return code as i64; }
+    return check_type_const(p, (code - 16) as i64, true);
+}
+fn wchk_closed_sig_hash(p: Program&, fn_node: i64) -> u64 {
+    let fn_n: const Node& = p.nodes[fn_node];
+    if fn_n.type_id < 0 || fn_n.type_id >= p.types.len { return 0; }
+    let res = wchk_prim_code(p, p.types[fn_n.type_id].element);
+    if res < 0 { return 0; }
+    var h: u64 = 0xc105ed0000000001 ^ (((fn_n.flags & ~(F_CHECKED | F_REACHABLE | F_HAS_EXTRA | F_DIVERGES | F_RETURNS | F_RETURN_MOVE | F_DEFERRED)) as! u64) * 11400714819323198485) ^ ((res as! u64) * 2654435761);
+    var pm = fn_n.first as i64;
+    while pm >= 0 {
+        let pn: const Node& = p.nodes[pm];
+        let pt = wchk_prim_code(p, pn.type_id as i64);
+        if pn.right >= 0 || pt < 0 || pn.symbol < 0 { return 0; }
+        let sfl = p.symbols[pn.symbol].flags;
+        h = (h ^ ((pt as! u64) + 1) ^ (((pn.flags & ~F_HAS_EXTRA) as! u64) << 16) ^ ((sfl as! u64) * 14029467366897019727)) * 1099511628211;
+        pm = pn.next as i64;
+    }
+    if h == 0 { h = 1; }
+    return h;
+}
+
 fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const WatchChkRecFrame&, scc_member: bool = false) {
     watch_chk_last_recorded_fn = -1;
     if !watch_chk_rec_active || c.in_unreached || c.parameter_default_contexts.len != 0 || c.default_body { return; }
-    if frame.hit_backedge { watch_chk_ref_stats[0] += 1; return; }
+    if frame.hit_backedge { return; }
     if p.diagnostics.len != frame.diag0 { return; }
     let own_warns = (p.warnings.len - frame.warn0) - frame.child_warns;
     let own_gvw = (watch_chk_glob_var_writes - frame.gvw0) - frame.child_gvw;
@@ -12257,22 +10934,11 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                  (c.format_symbols.len - frame.fmt0) + (c.component_symbols.len - frame.comp0) +
                  (c.literal_uses.len - frame.luse0) + (c.pointees.len - frame.ptee0) +
                  (c.implicit_types.count - frame.imp0);
-    if own_warns != 0 || own_gvw != 0 || own_srcs != 0 || (tot_se - frame.child_se) != 0 {
-        watch_chk_ref_stats[1] += 1;
-        if own_warns != 0 { watch_chk_ref_stats[20] += 1; }
-        else if own_gvw != 0 { watch_chk_ref_stats[21] += 1; }
-        else if own_srcs != 0 { watch_chk_ref_stats[22] += 1; }
-        else if c.defers.count != frame.def0 { watch_chk_ref_stats[23] += 1; }
-        else if c.environments.len != frame.env0 { watch_chk_ref_stats[24] += 1; }
-        else if c.outer_exits.len != frame.oex0 || c.needs.len != frame.need0 { watch_chk_ref_stats[25] += 1; }
-        else if c.literal_uses.len != frame.luse0 { watch_chk_ref_stats[26] += 1; }
-        else { watch_chk_ref_stats[27] += 1; }
-        return;
-    }
+    if own_warns != 0 || own_gvw != 0 || own_srcs != 0 || (tot_se - frame.child_se) != 0 { return; }
     let fn_n: const Node& = p.nodes[fn_node];
     let n_sym = fn_n.symbol as i64;
-    if fn_n.kind != N_FUNCTION || n_sym < 0 || node_named_results(p, fn_node) >= 0 { watch_chk_ref_stats[2] += 1; return; }
-    if (fn_n.flags & (F_GENERIC | F_EXTERN | F_DEFAULT | F_PROPERTY | F_NONLOCAL | F_THREAD | F_LOCATED | F_CAPTURE)) != 0 { watch_chk_ref_stats[2] += 1; return; }
+    if fn_n.kind != N_FUNCTION || n_sym < 0 || node_named_results(p, fn_node) >= 0 { return; }
+    if (fn_n.flags & (F_GENERIC | F_EXTERN | F_DEFAULT | F_PROPERTY | F_NONLOCAL | F_THREAD | F_LOCATED | F_CAPTURE)) != 0 { return; }
     let is_spec_fn = node_origin(p, fn_node) >= 0;
     if scc_member && is_spec_fn { return; }
     var fn_slot: i64 = -1;
@@ -12290,12 +10956,12 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
     var wrap_sc: i64 = -1;
     var old_slot_val: i32 = -1;
     if !is_spec_fn {
-        if n_sym >= watch_chk_decls || p.symbols[n_sym].owner >= 0 { watch_chk_ref_stats[3] += 1; return; }
+        if n_sym >= watch_chk_decls || p.symbols[n_sym].owner >= 0 { return; }
         fn_slot = watch_syntax_slot(p, fn_node);
         if fn_slot < 0 { return; }
         if !scc_member && fn_slot < watch_chk_fn_slots.len && watch_chk_fn_slots[fn_slot] >= 0 {
             old_slot_val = watch_chk_fn_slots[fn_slot];
-            if !watch_chk_was_replaying || (old_slot_val as i64) >= watch_chk_mark_fns { return; }
+            if (!watch_chk_was_replaying && watch_chk_fns[old_slot_val].closed == 0) || (watch_chk_was_replaying && (old_slot_val as i64) >= watch_chk_mark_fns) { return; }
         }
         let fn_tok = fn_n.token as i64;
         if fn_tok < 0 { return; }
@@ -12331,11 +10997,11 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         spec_k1 = 0x50ec000000000002 ^ ((spec_orig_sym as! u64) * 14029467366897019727);
         for bi in 0..sp.binding_count {
             let b: const TypeBinding& = c.bindings[sp.binding_start + bi];
-            if b.literal { watch_chk_ref_stats[4] += 1; return; }
+            if b.literal { return; }
             let s_bval = wchk_encode_type(p, b.value);
-            if s_bval == -2 { watch_chk_ref_stats[5] += 1; return; }
+            if s_bval == -2 { return; }
             let tk_ok, ta, tb = wchk_type_key(p, b.value);
-            if !tk_ok { watch_chk_ref_stats[5] += 1; return; }
+            if !tk_ok { return; }
             var pk: u8 = 0; var pord: i32 = -1;
             var at = p.nodes[spec_orig].third as i64; var idx: i32 = 0;
             while at >= 0 { if at == b.parameter { pk = 0; pord = idx; break; } idx += 1; at = p.nodes[at].next as i64; }
@@ -12355,11 +11021,11 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         }
         var pm_c = fn_n.first as i64; var pm_o = p.nodes[spec_orig].first as i64;
         while pm_c >= 0 && pm_o >= 0 {
-            if p.nodes[pm_o].right >= 0 { watch_chk_ref_stats[4] += 1; return; }
+            if p.nodes[pm_o].right >= 0 { return; }
             let pn: const Node& = p.nodes[pm_c];
             let ps = pn.symbol as i64;
             let s_pt = wchk_encode_type(p, pn.type_id as i64);
-            if ps < 0 || ps >= p.symbols.len || s_pt < 0 { watch_chk_ref_stats[5] += 1; return; }
+            if ps < 0 || ps >= p.symbols.len || s_pt < 0 { return; }
             spec_params_tmp.push(WatchChkParam {
                 flags: pn.flags & ~F_HAS_EXTRA, type_id: s_pt,
                 sym_flags: p.symbols[ps].flags, slot: p.symbols[ps].slot as i32,
@@ -12377,7 +11043,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
     }
     let result_tid = p.types[fn_n.type_id].element;
     let s_result_tid = wchk_encode_type(p, result_tid);
-    if s_result_tid < 0 { watch_chk_ref_stats[5] += 1; return; }
+    if s_result_tid < 0 { return; }
     var req_tys_tmp: i32[>..] = [];
     wchk_note_req_ty(p, req_tys_tmp, result_tid, s_result_tid, false);
     if is_spec_fn {
@@ -12416,7 +11082,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         let kind = nd.kind as i64;
         if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_STRUCT || kind == N_ENUM ||
            kind == N_ALIAS || kind == N_IMPORT || kind == N_NAMESPACE || kind == N_EXTERN || kind == N_DEFER {
-            watch_chk_ref_stats[6] += 1; return;
+            return;
         }
         let is_mem: u8 = if is_mem_hint != 0 || kind == N_MEMBER || kind == N_FIELD || kind == N_RECORD || kind == N_SELF { 1 } else { 0 };
         var ref_code: i32 = 0;
@@ -12426,7 +11092,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             body_mem.push(is_mem);
         } else {
             // Must be a synthetic node allocated during checking, not another module's parsed node.
-            if watch_syntax_slot(p, id) >= 0 { watch_chk_ref_stats[7] += 1; return; }
+            if watch_syntax_slot(p, id) >= 0 { return; }
             ref_code = (-2 - synth_nodes.len) as i32;
             synth_nodes.push(id as i32);
             synth_mem.push(is_mem);
@@ -12579,7 +11245,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         }
         let sok, sfl, sret, seh, srh = wchk_fn_summary(p, c, cnode);
         let s_ret = wchk_encode_type(p, sret);
-        if !sok || s_ret == -2 { watch_chk_ref_stats[8] += 1; return; }
+        if !sok || s_ret == -2 { return; }
         if csym < watch_chk_decls {
             calls_tmp.push(WatchChkCall {
                 is_spec: 0, spec_slot: -1, sym: csym as i32,
@@ -12600,7 +11266,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             calls_tmp.push(WatchChkCall {
                 is_spec: 2, spec_slot: sslot, sym: oprec.op,
                 bind_first: s_lf, bind_count: s_rf, op_res_tid: s_rt,
-                tok_src: tsrc, tok_mod: tmod, tok_off: toff,
+                tok_src: tsrc, tok_off: toff,
                 exp_flags: sfl, exp_ret_tid: s_ret, exp_eff_h: seh, exp_rr_h: srh,
             });
         } else {
@@ -12638,7 +11304,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             calls_tmp.push(WatchChkCall {
                 is_spec: 1, spec_slot: sslot, sym: orig_sym as i32, spec_entry: sp_ent,
                 bind_first: b_first, bind_count: spec.binding_count as i32,
-                tok_src: tsrc, tok_mod: tmod, tok_off: toff,
+                tok_src: tsrc, tok_off: toff,
                 exp_flags: sfl, exp_ret_tid: s_ret, exp_eff_h: seh, exp_rr_h: srh,
             });
         }
@@ -12663,7 +11329,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         wchk_add_mdep(mdeps_tmp, gsrc, gmod);
         guses_tmp.push(WatchChkGlobUse {
             sym: gu.sym, kind: gu.kind, after_call: call_prefix[cidx],
-            tok_src: gsrc, tok_mod: gmod, tok_off: goff,
+            tok_src: gsrc, tok_off: goff,
         });
     }
 
@@ -12710,7 +11376,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         syms_tmp.push(WatchChkSym {
             flags: s.flags, offset: s.offset,
             type_id: s_stid, index: s.index as i32, slot: s.slot as i32, scope: sc_enc,
-            node_ref: nref, tok_src: tsrc, tok_mod: tmod, tok_off: toff,
+            node_ref: nref, tok_src: tsrc, tok_off: toff,
         });
     }
 
@@ -12721,12 +11387,12 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         let id = if ni < body_nodes.len { body_nodes[ni] as i64 } else { synth_nodes[ni - body_nodes.len] as i64 };
         let nd: const Node& = p.nodes[id];
         let s_nt = wchk_encode_type(p, nd.type_id as i64);
-        if s_nt == -2 { watch_chk_ref_stats[9] += 1; return; }
+        if s_nt == -2 { return; }
         wchk_note_req_ty(p, req_tys_tmp, nd.type_id as i64, s_nt, false);
         node_stids.push(s_nt);
         if nd.aux >= 0 && (nd.kind == N_UNARY || nd.kind == N_BINARY || nd.kind == N_MATCH || nd.kind == N_SELF) {
             let s_at = wchk_encode_type(p, nd.aux as i64);
-            if s_at < 0 { watch_chk_ref_stats[9] += 1; return; }
+            if s_at < 0 { return; }
             wchk_note_req_ty(p, req_tys_tmp, nd.aux as i64, s_at, false);
         }
     }
@@ -12816,11 +11482,11 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                         sk = WCHK_SYM_DECL_MEMBER; sv = mtid; sv2 = mord;
                         let m_cur: i64 = if (mtid as i64) < watch_chk_type_map.len && watch_chk_type_map[mtid] >= 0 { watch_chk_type_map[mtid] as i64 } else { mtid as i64 };
                         wchk_note_req_ty(p, req_tys_tmp, m_cur, mtid, true);
-                    } else { watch_chk_ref_stats[10] += 1; return; }
+                    } else { return; }
                 }
             } else if sym_id < p.symbols.len && (p.symbols[sym_id].flags & S_BUILTIN) != 0 {
                 sk = WCHK_SYM_BUILTIN; sv = p.symbols[sym_id].index as i32;
-            } else if is_spec_fn && sym_id == n_sym {
+            } else if sym_id == n_sym {
                 sk = WCHK_SYM_SELF_FN;
             } else if sym_id < watch_chk_decls {
                 sk = WCHK_SYM_TOP; sv = sym_id as i32;
@@ -12880,27 +11546,27 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                                     calls_tmp.push(WatchChkCall {
                                         is_spec: 1, spec_slot: ss_idx, sym: orig_sym as i32, spec_entry: sp_ent2,
                                         bind_first: b_first, bind_count: spec.binding_count as i32,
-                                        tok_src: tsrc2, tok_mod: tmod2, tok_off: toff2,
+                                        tok_src: tsrc2, tok_off: toff2,
                                         exp_flags: sfl, exp_ret_tid: s_sret, exp_eff_h: seh, exp_rr_h: srh,
                                     });
                                 } else { binds_tmp.resize(b_first as i64); }
                             }
                         }
                     }
-                    if ss_idx < 0 { watch_chk_ref_stats[11] += 1; return; }
+                    if ss_idx < 0 { return; }
                     sk = WCHK_SYM_SPEC; sv = ss_idx;
-                } else { watch_chk_ref_stats[11] += 1; return; }
-            } else { watch_chk_ref_stats[11] += 1; return; }
+                } else { return; }
+            } else { return; }
         }
 
         // Encode qualified name/type_name integer token if needed (only actual T_IDENT namespace tokens, never default 0).
-        var int_is_tok: u8 = 0; var isrc: i32 = -1; var imod: i32 = -1; var ioff: i32 = 0;
+        var int_is_tok: u8 = 0; var isrc: i32 = -1; var ioff: i32 = 0;
         if (kind == N_NAME || kind == N_TYPE_NAME) && nd.aux >= 0 && nd.integer > 0 && nd.integer < p.tokens.len &&
            p.tokens[nd.integer].kind == T_IDENT {
             let iok, s1, m1, o1 = wchk_encode_tok(p, nd.integer, dtok_k, dtok_v, dtoks_tmp, strs_tmp);
             if !iok { return; }
             wchk_add_mdep(mdeps_tmp, s1, m1);
-            int_is_tok = 1; isrc = s1; imod = m1; ioff = o1;
+            int_is_tok = 1; isrc = s1; ioff = o1;
         }
 
         // Encode aux.
@@ -12929,9 +11595,9 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         // Encode NodeExtra if present.
         if (nd.flags & F_HAS_EXTRA) != 0 {
             let ex: const NodeExtra& = node_extra_get(p, id);
-            if ex.captures >= 0 || ex.named_results >= 0 || ex.expansion_binding >= 0 { watch_chk_ref_stats[12] += 1; return; }
+            if ex.captures >= 0 || ex.named_results >= 0 || ex.expansion_binding >= 0 { return; }
             let s_ctid = wchk_encode_type(p, ex.coerced_type as i64);
-            if s_ctid == -2 { watch_chk_ref_stats[12] += 1; return; }
+            if s_ctid == -2 { return; }
             wchk_note_req_ty(p, req_tys_tmp, ex.coerced_type as i64, s_ctid, false);
             var okind: u8 = 0; var oa: i32 = -1; var ob: i32 = -1; var omod: i32 = -1;
             if ex.origin >= 0 {
@@ -12961,8 +11627,8 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             target_ref: tref,
             integer: nd.integer, flags: nd.flags & ~F_HAS_EXTRA,
             kind: nd.kind, has_tok: has_tok, sym_kind: sk, aux_kind: ak, int_is_tok: int_is_tok,
-            tok_src: tsrc, tok_mod: tmod, tok_off: toff,
-            int_src: isrc, int_mod: imod, int_off: ioff,
+            tok_src: tsrc, tok_off: toff,
+            int_src: isrc, int_off: ioff,
             first: c_first, last: c_last, next: c_next,
             left: c_left, right: c_right, third: c_third,
             type_id: nd_stid, sym_val: sv, sym_val2: sv2,
@@ -13047,6 +11713,48 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
     let rty_first = watch_chk_req_tys.len as i32; watch_chk_req_tys.append(req_tys_tmp);
 
     if !is_spec_fn {
+        var closed: u8 = 0; var sig_h: u64 = 0;
+        var closed_res = s_result_tid;
+        if !scc_member && calls_tmp.len == 0 && guses_tmp.len == 0 && effs_tmp.len == 0 &&
+           rrs_tmp.len == 0 && extras_tmp.len == 0 && req_tys_tmp.len == 0 && own_exp == 0 && mdeps_tmp.len <= 1 {
+            sig_h = wchk_closed_sig_hash(p, fn_node);
+            if sig_h != 0 {
+                var ok_closed = true;
+                for dt in dtoks_tmp {
+                    if (dt.src_id as i64) != sid || (dt.mod_id as i64) != mod_id { ok_closed = false; break; }
+                }
+                if ok_closed {
+                    for sy in syms_tmp {
+                        if sy.scope >= 0 || (sy.tok_src >= 0 && (sy.tok_src as i64) != sid) { ok_closed = false; break; }
+                        if sy.type_id >= 0 && wchk_prim_code(p, wchk_mapped_type(sy.type_id)) < 0 { ok_closed = false; break; }
+                    }
+                }
+                if ok_closed {
+                    for nd in nodes_tmp {
+                        if nd.kind == N_CALL || nd.kind == N_TYPE_NAME || nd.kind == N_RECORD || nd.kind == N_MEMBER || nd.kind == N_FIELD ||
+                           nd.scope >= 0 || (nd.int_is_tok != 0 && nd.int_src >= 0 && (nd.int_src as i64) != sid) ||
+                           (nd.has_tok != 0 && (nd.has_tok != 1 || (nd.tok_src >= 0 && (nd.tok_src as i64) != sid))) ||
+                           (nd.sym_kind != WCHK_SYM_NONE && nd.sym_kind != WCHK_SYM_PARAM && nd.sym_kind != WCHK_SYM_LOCAL && nd.sym_kind != WCHK_SYM_SELF_FN && nd.sym_kind != WCHK_SYM_BODY_NODE) ||
+                           (nd.aux_kind != WCHK_AUX_RAW && nd.aux_kind != WCHK_AUX_BASE_TOK && nd.aux_kind != WCHK_AUX_DYN_TOK && nd.aux_kind != WCHK_AUX_TYPE) {
+                            ok_closed = false; break;
+                        }
+                        if nd.type_id >= 0 && wchk_prim_code(p, wchk_mapped_type(nd.type_id)) < 0 { ok_closed = false; break; }
+                        if nd.aux_kind == WCHK_AUX_TYPE && wchk_prim_code(p, wchk_mapped_type(nd.aux)) < 0 { ok_closed = false; break; }
+                    }
+                }
+                if ok_closed {
+                    closed = 1;
+                    closed_res = wchk_prim_code(p, result_tid);
+                    for i in sy_first..sy_first + (syms_tmp.len as i32) {
+                        if watch_chk_syms[i].type_id >= 0 { watch_chk_syms[i].type_id = wchk_prim_code(p, wchk_mapped_type(watch_chk_syms[i].type_id)); }
+                    }
+                    for i in nd_first..nd_first + (nodes_tmp.len as i32) {
+                        if watch_chk_nodes[i].type_id >= 0 { watch_chk_nodes[i].type_id = wchk_prim_code(p, wchk_mapped_type(watch_chk_nodes[i].type_id)); }
+                        if watch_chk_nodes[i].aux_kind == WCHK_AUX_TYPE { watch_chk_nodes[i].aux = wchk_prim_code(p, wchk_mapped_type(watch_chk_nodes[i].aux)); }
+                    }
+                } else { sig_h = 0; }
+            }
+        }
         let fn_entry = watch_chk_fns.len as i32;
         if !scc_member {
             if watch_chk_fn_slots.len <= fn_slot { watch_chk_fn_slots.resize(fn_slot + 1, -1); }
@@ -13056,7 +11764,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         watch_chk_fns.push(WatchChkFn {
             fn_slot: fn_slot, body_slot: body_slot, mod_id: mod_id as i32, src_id: sid as i32,
             body_root_ref: body_root_ref, fn_flags: fn_n.flags & (F_DIVERGES | F_RETURNS | F_RETURN_MOVE),
-            result_tid: s_result_tid,
+            result_tid: closed_res,
             scope_first: sc_first, scope_count: scopes_tmp.len as i32,
             sym_first: sy_first, sym_count: syms_tmp.len as i32,
             node_first: nd_first, node_count: nodes_tmp.len as i32, synth_count: synth_nodes.len as i32,
@@ -13069,6 +11777,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             mdep_first: mdep_first, mdep_count: mdeps_tmp.len as i32,
             guse_first: guse_first, guse_count: guses_tmp.len as i32,
             req_ty_first: rty_first, req_ty_count: req_tys_tmp.len as i32,
+            closed: closed, sig_h: sig_h,
         });
         wchk_set_replay_key(fn_node, fn_entry);
         wchk_set_fn_syms(fn_node, -2, local_syms.len as i32);
@@ -13230,12 +11939,8 @@ inline fn wchk_child_mark_end(p: Program&, c: Checker&, m: WatchChkChildMark) {
 fn wchk_install_fn_body(p: Program&, c: Checker&, fn_node: i64, entry_idx: i64, dtok_base: i64, spec_base: i64) {
     let entry = watch_chk_fns[entry_idx];
     let fn_n: const Node& = p.nodes[fn_node];
-    let sid = entry.src_id as i64;
-    let res_tid = wchk_mapped_type(entry.result_tid);
-    let fn_sym_b = fn_n.symbol as i64;
-    if fn_sym_b >= 0 && fn_sym_b < c.batch_index.len && c.batch_index[fn_sym_b] >= 0 {
-        check_body_discard(p, c, c.batch_index[fn_sym_b] as i64, true);
-    }
+    let sid = if entry.closed != 0 { p.tokens[fn_n.token].source as i64 } else { entry.src_id as i64 };
+    let res_tid = if entry.closed != 0 { wchk_prim_decode(p, entry.result_tid) } else { wchk_mapped_type(entry.result_tid) };
     check_function_syntax(p, c, fn_node);
     let wm: const WatchModule& = watch_modules[entry.mod_id];
     let mod_base = p.sources[sid].root - wm.root;
@@ -13258,8 +11963,9 @@ fn wchk_install_fn_body(p: Program&, c: Checker&, fn_node: i64, entry_idx: i64, 
     let sym_base = p.symbols.len;
     for si in entry.sym_first..entry.sym_first + entry.sym_count {
         let sy = watch_chk_syms[si];
-        let stid = wchk_mapped_type(sy.type_id);
-        let tok = wchk_decode_tok(p, sy.tok_src, sy.tok_off, dtok_base);
+        let stid = if entry.closed != 0 { wchk_prim_decode(p, sy.type_id) } else { wchk_mapped_type(sy.type_id) };
+        let tok_src = if entry.closed != 0 && sy.tok_src >= 0 { sid as i32 } else { sy.tok_src };
+        let tok = wchk_decode_tok(p, tok_src, sy.tok_off, dtok_base);
         let snode = wchk_decode_node(sy.node_ref, mod_base, synth_base) as i64;
         let ssc = wchk_decode_scope(sy.scope, fn_scope, scope_base) as i64;
         p.symbols.push(Symbol {
@@ -13273,13 +11979,15 @@ fn wchk_install_fn_body(p: Program&, c: Checker&, fn_node: i64, entry_idx: i64, 
         let wn = watch_chk_nodes[ni];
         let dst_id = wchk_decode_node(wn.target_ref, mod_base, synth_base) as i64;
         var dst_tok: i32 = if wn.has_tok == 1 {
-            wchk_decode_tok(p, wn.tok_src, wn.tok_off, dtok_base) as i32
+            let n_tsrc = if entry.closed != 0 && wn.tok_src >= 0 { sid as i32 } else { wn.tok_src };
+            wchk_decode_tok(p, n_tsrc, wn.tok_off, dtok_base) as i32
         } else { p.nodes[dst_id].token };
-        let dst_tid = if wn.type_id >= 0 { wchk_mapped_type(wn.type_id) as i32 } else { -1 };
+        let dst_tid = if wn.type_id >= 0 { (if entry.closed != 0 { wchk_prim_decode(p, wn.type_id) } else { wchk_mapped_type(wn.type_id) }) as i32 } else { -1 };
         var dst_sym: i32 = -1;
         if wn.sym_kind == WCHK_SYM_TOP { dst_sym = wn.sym_val; }
         else if wn.sym_kind == WCHK_SYM_PARAM { dst_sym = param_syms[wn.sym_val]; }
         else if wn.sym_kind == WCHK_SYM_LOCAL { dst_sym = (sym_base + (wn.sym_val as i64)) as i32; }
+        else if wn.sym_kind == WCHK_SYM_SELF_FN { dst_sym = fn_n.symbol; }
         else if wn.sym_kind == WCHK_SYM_SPEC { dst_sym = watch_chk_spec_stack[spec_base + (wn.sym_val as i64)]; }
         else if wn.sym_kind == WCHK_SYM_BODY_NODE { dst_sym = wchk_decode_node(wn.sym_val, mod_base, synth_base); }
         else if wn.sym_kind == WCHK_SYM_DECL_MEMBER { dst_sym = watch_chk_decl_mem_nodes[watch_chk_decl_ty_mstart[wn.sym_val] + wn.sym_val2]; }
@@ -13292,12 +12000,15 @@ fn wchk_install_fn_body(p: Program&, c: Checker&, fn_node: i64, entry_idx: i64, 
         }
         if wn.has_tok == 2 && dst_sym >= 0 { dst_tok = p.nodes[p.symbols[dst_sym].node].token; }
         var dst_aux: i32 = wn.aux;
-        if wn.aux_kind == WCHK_AUX_TYPE { dst_aux = wchk_mapped_type(wn.aux) as i32; }
+        if wn.aux_kind == WCHK_AUX_TYPE { dst_aux = (if entry.closed != 0 { wchk_prim_decode(p, wn.aux) } else { wchk_mapped_type(wn.aux) }) as i32; }
         else if wn.aux_kind == WCHK_AUX_BODY_NODE { dst_aux = wchk_decode_node(wn.aux, mod_base, synth_base); }
         else if wn.aux_kind == WCHK_AUX_BASE_TOK { dst_aux = (p.sources[sid].token_start + (wn.aux as i64)) as i32; }
         else if wn.aux_kind == WCHK_AUX_DYN_TOK { dst_aux = (dtok_base + (wn.aux as i64)) as i32; }
         else if wn.aux_kind == 3 { dst_aux = p.nodes[dst_id].aux; }
-        let dst_int: i64 = if wn.int_is_tok != 0 { wchk_decode_tok(p, wn.int_src, wn.int_off, dtok_base) } else { wn.integer };
+        let dst_int: i64 = if wn.int_is_tok != 0 {
+            let n_isrc = if entry.closed != 0 && wn.int_src >= 0 { sid as i32 } else { wn.int_src };
+            wchk_decode_tok(p, n_isrc, wn.int_off, dtok_base)
+        } else { wn.integer };
         let dst_sc: i32 = if wn.scope == -1000000 { p.nodes[dst_id].scope }
                           else if wn.scope == -1000001 { -1 }
                           else { wchk_decode_scope(wn.scope, fn_scope, scope_base) };
@@ -13359,7 +12070,6 @@ fn wchk_install_fn_body(p: Program&, c: Checker&, fn_node: i64, entry_idx: i64, 
 fn wchk_scc_commit(p: Program&, c: Checker&, root_node: i64, wf: const WatchChkRecFrame&, repeat: bool) {
     let pend0 = wf.scc_pend0;
     if repeat || wf.scc_bad || !watch_chk_rec_active {
-        watch_chk_ref_stats[13] += (watch_chk_scc_pend_fns.len - pend0) + 1;
         for pi in pend0..watch_chk_scc_pend_fns.len {
             let ms = watch_chk_fns[watch_chk_scc_pend_fns[pi]].fn_slot;
             if ms >= 0 && ms < watch_chk_cg_slots.len && watch_chk_cg_slots[ms] >= 0 {
@@ -13391,7 +12101,6 @@ fn wchk_scc_commit(p: Program&, c: Checker&, root_node: i64, wf: const WatchChkR
     watch_chk_record_fn(p, c, root_node, wf, true);
     let root_entry = watch_chk_last_recorded_fn;
     if root_entry < 0 || watch_chk_scc_pend_fns.len <= pend0 {
-        watch_chk_ref_stats[14] += (watch_chk_scc_pend_fns.len - pend0) + 1;
         watch_chk_scc_pend_fns.resize(pend0);
         watch_chk_scc_pend_syms.resize(pend0);
         watch_chk_scc_pend_low.resize(pend0);
@@ -13442,7 +12151,6 @@ fn wchk_scc_commit(p: Program&, c: Checker&, root_node: i64, wf: const WatchChkR
         watch_chk_added_scc_slots.push(WatchChkFnSlotUndo { slot: root_slot, prev: watch_chk_scc_root_slots[root_slot] });
     }
     watch_chk_scc_root_slots[root_slot] = scc_id;
-    watch_chk_ref_stats[17] += mem_fns.len;
 }
 
 fn wchk_record_cg(p: Program&, c: Checker&, fn_node: i64, frame: const WatchChkRecFrame&, refused: u8 = 0) {
@@ -13777,7 +12485,6 @@ recursive fn watch_chk_try_replay_scc(p: Program&, c: Checker&, root_node: i64) 
     // When any SCC member has effects or return_roots, verify all transitive external callees are in
     // unchanged, already-recorded replay entries so no edited callee can observe empty partial effects!
     if scc.has_eff_or_rr != 0 && !wchk_scc_is_clean(p, scc_id) {
-        watch_chk_ref_stats[15] += mcnt;
         for k in 0..mcnt {
             let ms = watch_chk_fns[watch_chk_scc_members[(scc.mem_first as i64) + k]].fn_slot;
             if ms >= 0 {
@@ -13827,18 +12534,17 @@ recursive fn watch_chk_try_replay_scc(p: Program&, c: Checker&, root_node: i64) 
 
     // 2. Validate all external callees & global touches in exact original DFS order starting from root (member 0).
     var ok = wchk_scc_validate_member(p, c, scc_id, 0, scc_stack_base, diag0);
-    if !ok { watch_chk_ref_stats[28] += mcnt; }
     c.checking_count -= mcnt;
     if p.diagnostics.len != diag0 { ok = false; }
     if ok && total_exp > 0 && c.expansion_nodes + total_exp > p.expansion_limit { ok = false; }
     if ok {
         for k in 0..mcnt {
-            if watch_chk_scc_visited[scc_stack_base + k] == 0 { watch_chk_ref_stats[29] += mcnt; ok = false; break; }
+            if watch_chk_scc_visited[scc_stack_base + k] == 0 { ok = false; break; }
             let m_sym = watch_chk_scc_mem_syms[(scc.mem_first as i64) + k];
             let m_fn_entry = watch_chk_scc_members[(scc.mem_first as i64) + k] as i64;
             let m_node = p.symbols[m_sym].node;
-            if m_node < c.backedges.len && c.backedges[m_node] { watch_chk_ref_stats[30] += mcnt; ok = false; break; }
-            if (p.nodes[m_node].flags & F_CHECKED) != 0 { watch_chk_ref_stats[31] += mcnt; ok = false; break; }
+            if m_node < c.backedges.len && c.backedges[m_node] { ok = false; break; }
+            if (p.nodes[m_node].flags & F_CHECKED) != 0 { ok = false; break; }
             let entry = watch_chk_fns[m_fn_entry];
             if wchk_resolve_type(p, c, entry.result_tid as i64) < 0 { ok = false; break; }
             let saved_fn_pr = c.function_node; c.function_node = m_node;
@@ -13850,7 +12556,6 @@ recursive fn watch_chk_try_replay_scc(p: Program&, c: Checker&, root_node: i64) 
         }
     }
     if !ok {
-        watch_chk_ref_stats[16] += mcnt;
         wchk_undo_guses(c, undo_base);
         watch_chk_spec_stack.resize(spec_stack_base);
         watch_chk_scc_visited.resize(scc_stack_base);
@@ -13868,7 +12573,6 @@ recursive fn watch_chk_try_replay_scc(p: Program&, c: Checker&, root_node: i64) 
         let m_node = p.symbols[m_sym].node;
         wchk_install_fn_body(p, c, m_node, m_fn_entry, watch_chk_scc_dtok_bases[scc_stack_base + k], watch_chk_scc_spec_bases[scc_stack_base + k]);
     }
-    watch_chk_ref_stats[18] += mcnt;
     watch_chk_spec_stack.resize(spec_stack_base);
     watch_chk_scc_visited.resize(scc_stack_base);
     watch_chk_scc_spec_bases.resize(scc_stack_base);
@@ -13885,21 +12589,28 @@ recursive fn watch_chk_try_replay(p: Program&, c: Checker&, fn_node: i64) -> boo
     let entry = watch_chk_fns[entry_idx];
     let fn_n: const Node& = p.nodes[fn_node];
     if fn_n.right < 0 || watch_syntax_slot(p, fn_n.right as i64) != entry.body_slot { return false; }
-    let sid = entry.src_id as i64;
-    if sid < 0 || sid >= watch_source_modules.len || watch_source_modules[sid] != entry.mod_id { return false; }
-    if fn_n.token < 0 || (p.tokens[fn_n.token].source as i64) != sid { return false; }
-
-    // Validate all cross-module token/origin/dtok/guse dependencies in O(|mdeps|) BEFORE touching any state.
-    for mdi in entry.mdep_first..entry.mdep_first + entry.mdep_count {
-        let md = watch_chk_mod_deps[mdi];
-        if md.src_id < 0 || md.src_id >= watch_source_modules.len || watch_source_modules[md.src_id] != md.mod_id { return false; }
+    var replay_sid = entry.src_id as i64;
+    if entry.closed != 0 {
+        if fn_n.token < 0 { return false; }
+        replay_sid = p.tokens[fn_n.token].source as i64;
+        if replay_sid < 0 || replay_sid >= watch_source_modules.len || watch_source_modules[replay_sid] != entry.mod_id { return false; }
+        if wchk_closed_sig_hash(p, fn_node) != entry.sig_h { return false; }
+    } else {
+        if !watch_chk_was_replaying { return false; }
+        if replay_sid < 0 || replay_sid >= watch_source_modules.len || watch_source_modules[replay_sid] != entry.mod_id { return false; }
+        if fn_n.token < 0 || (p.tokens[fn_n.token].source as i64) != replay_sid { return false; }
+        for mdi in entry.mdep_first..entry.mdep_first + entry.mdep_count {
+            let md = watch_chk_mod_deps[mdi];
+            if md.src_id < 0 || md.src_id >= watch_source_modules.len || watch_source_modules[md.src_id] != md.mod_id { return false; }
+        }
     }
 
     // Materialize dynamic tokens for this function (replaces lazy-body lexing!).
     let dtok_base = p.tokens.len;
     for dti in entry.dtok_first..entry.dtok_first + entry.dtok_count {
         let dt = watch_chk_dtoks[dti];
-        let base_txt = p.sources[dt.src_id].text_start;
+        let dt_sid = if entry.closed != 0 { replay_sid } else { dt.src_id as i64 };
+        let base_txt = p.sources[dt_sid].text_start;
         var t_start: i32 = 0; var t_len: i32 = 0;
         if dt.str_start >= 0 {
             t_start = p.text.len as i32;
@@ -13911,7 +12622,7 @@ recursive fn watch_chk_try_replay(p: Program&, c: Checker&, fn_node: i64) -> boo
             start: (base_txt + (dt.start_rel as i64)) as i32,
             end: (base_txt + (dt.end_rel as i64)) as i32,
             text_start: t_start, text_len: t_len,
-            line: dt.line, source: dt.src_id as u16,
+            line: dt.line, source: dt_sid as u16,
             kind: dt.kind, flags: dt.flags,
         });
     }
@@ -14000,7 +12711,7 @@ recursive fn watch_chk_try_replay(p: Program&, c: Checker&, fn_node: i64) -> boo
     c.checking_count -= 1;
     c.scope = saved_scope; c.function_node = saved_fn;
     if fn_node < c.backedges.len && c.backedges[fn_node] { callees_ok = false; }
-    let res_tid = if callees_ok { wchk_resolve_type(p, c, entry.result_tid as i64) } else { -1 };
+    let res_tid = if !callees_ok { -1 } else if entry.closed != 0 { wchk_prim_decode(p, entry.result_tid) } else { wchk_resolve_type(p, c, entry.result_tid as i64) };
     if res_tid < 0 { callees_ok = false; }
     if callees_ok && entry.exp_nodes > 0 && c.expansion_nodes + (entry.exp_nodes as i64) > p.expansion_limit { callees_ok = false; }
     if callees_ok {
@@ -14293,8 +13004,6 @@ recursive fn watch_chk_try_replay_spec(p: Program&, c: Checker&, original: i64, 
         c.clone_syntax = false; c.clone_reparse = false; c.syntax_function = original;
         let sbody, sreparse = check_ensure_syntax_body(p, c, original);
         c.syntax_body = sbody; c.syntax_reparse = sreparse;
-        check_body_flush(p, c);
-        check_body_discard_function(p, c, original);
         let fresh_copy = check_clone(p, c, original, bindings);
         c.clone_syntax = saved_syntax; c.clone_reparse = saved_reparse; c.syntax_reparse = saved_syn_rp;
         c.syntax_body = saved_body; c.syntax_function = saved_function;
@@ -14540,16 +13249,6 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     }
     parse_deferred_body(p, function_node);
     n_flags = p.nodes[function_node].flags;
-    if n_sym >= 0 && n_sym < c.batch_index.len {
-        let batch = c.batch_index[n_sym] as i64;
-        if batch >= 0 {
-            if !c.in_unreached && c.parameter_default_contexts.len == 0 && check_body_batch_ready(p, c, batch) {
-                check_body_commit_root(p, c, function_node, batch); return;
-            }
-            check_body_discard(p, c, batch, true);
-        }
-    }
-    check_body_flush(p, c);
     let wchk_pushed = watch_chk_rec_active;
     if wchk_pushed {
         let my_depth = watch_chk_rec_frames.len;
@@ -14557,9 +13256,9 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
             fn_node: function_node, call_start: watch_chk_rec_calls.len, guse_start: watch_chk_rec_guses.len,
             warn0: p.warnings.len, diag0: p.diagnostics.len, def0: c.defers.count,
             env0: c.environments.len, oex0: c.outer_exits.len, need0: c.needs.len,
-            op0: c.operation_functions.len, rend0: c.render_hooks.len, fmt0: c.format_symbols.len,
+            rend0: c.render_hooks.len, fmt0: c.format_symbols.len,
             comp0: c.component_symbols.len, luse0: c.literal_uses.len, ptee0: c.pointees.len,
-            cflt0: c.contextual_floats.len, lkill0: c.logical_kills.len, imp0: c.implicit_types.count,
+            imp0: c.implicit_types.count,
             gvw0: watch_chk_glob_var_writes, src0: p.sources.len, exp0: c.expansion_nodes,
             low_depth: my_depth, scc_pend0: watch_chk_scc_pend_fns.len,
         });
@@ -14746,7 +13445,6 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
                 watch_chk_record_fn(p, c, function_node, wf, false);
                 if watch_chk_last_recorded_fn < 0 { wchk_record_cg(p, c, function_node, wf, 1); }
             } else {
-                watch_chk_ref_stats[19] += 1;
                 wchk_record_cg(p, c, function_node, wf, 1);
             }
         }
@@ -14766,7 +13464,6 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
                             (c.implicit_types.count - wf.imp0);
         }
     }
-    if c.batch_deferred > 0 { check_body_batch_start(p, c, c.batch_deferred, false); }
 }
 recursive fn check_statement(p: Program&, c: Checker&, node: i64) {
     let returning = c.returning; c.returning = false;
@@ -15725,12 +14422,9 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
     var literal_uses: CheckLiteralUse[>..] = [];
     var unreached_marked: i64[>..] = [];
     var pointees: CheckPointee[>..] = [];
-    var batch_out: CheckBodyBatch[>..] = []; var batch_index: i32[>..] = [];
-    var batch_relocs: CheckBodyReloc[>..] = []; var batch_events: CheckBodyEvent[>..] = [];
-    var batch_pending_apply: i32[>..] = [];
     var backedges: bool[>..] = [];
     var namespace_aliases: CheckNamespaceAlias[>..] = [];
-    var c = Checker { backedges: backedges, namespace_aliases: namespace_aliases, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked, batch_out: batch_out, batch_index: batch_index, batch_relocs: batch_relocs, batch_events: batch_events, batch_pending_apply: batch_pending_apply };
+    var c = Checker { backedges: backedges, namespace_aliases: namespace_aliases, scopes: checker_scopes, variables: checker_variables, variable_lookup: checker_variable_lookup, roots: checker_roots, root_nodes: checker_root_nodes, root_symbols: checker_root_symbols, effects: checker_effects, effect_lists: checker_effect_lists, effect_table: checker_effect_table, name_table: checker_name_table, link_scopes: checker_link_scopes, name_hashes: checker_name_hashes, linked: checker_linked, environments: checker_environments, environment_heads: checker_environment_heads, outer_exits: checker_outer_exits, syntax_nodes: checker_syntax_nodes, syntax_lookup: checker_syntax_lookup, syntax_work: checker_syntax_work, reparse_body_tok: checker_reparse_body_tok, reparse_body_node: checker_reparse_body_node, reparse_nodes: checker_reparse_nodes, reparse_extra_slots: checker_reparse_extra_slots, reparse_extra_direct: checker_reparse_extra_direct, reparse_extras: checker_reparse_extras, node_nonnegative: checker_node_nonnegative, return_roots: checker_return_roots, return_root_lists: checker_return_root_lists, specializations: checker_specializations, specialization_rows: checker_specialization_rows, spec_hash_table: checker_spec_hash_table, bindings: checker_bindings, choice_args: checker_choice_args, needs: checker_needs, need_frames: checker_need_frames, need_edges: checker_need_edges, contextual_floats: checker_contextual_floats, contextual_lookup: checker_contextual_lookup, checking: checker_checking, loop_stack: checker_loop_stack, integer_work: checker_integer_work, binding_work: checker_binding_work, flow_work: checker_flow_work, flow_trail: checker_flow_trail, flow_join: checker_flow_join, narrowed_variables: checker_narrowed_variables, outer_flows: checker_outer_flows, format_symbols: checker_format_symbols, operation_functions: checker_operation_functions, component_symbols: checker_component_symbols, exit_work: checker_exit_work, interval_work: checker_interval_work, render_cache: checker_render_cache, render_hooks: checker_render_hooks, parameter_default_contexts: parameter_default_contexts, logical_kills: logical_kills, literal_uses: literal_uses, pointees: pointees, unreached_marked: unreached_marked };
     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
     var source_id = p.first_decl_source;
     while source_id >= 0 {
@@ -15774,7 +14468,6 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
     }
     c.initializing_globals = false;
     if watch_active { watch_chk_begin_build(p, c, declarations); }
-    check_body_batch_start(p, c, declarations, true);
     var main_symbol = -1;
     for i in 0..declarations {
         let s = p.symbols[i];
@@ -15802,19 +14495,12 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
         let n = p.nodes[symbol.node];
         if n.kind == N_FUNCTION && (n.flags & (F_THREAD | F_GENERIC)) == F_THREAD { check_function(p, c, symbol.node); }
     }
-    check_body_flush(p, c);
-    check_body_batch_stats(p, c);
-    for index in 0..c.batch_out.len { check_body_discard(p, c, index); }
-    c.batch_deferred = 0;
     if watch_active {
         if p.diagnostics.len > 0 {
             if watch_chk_was_priming { watch_chk_clear(); }
             else if watch_chk_was_replaying { watch_chk_rollback_replay(); }
         }
         watch_chk_end_build();
-    for ri in 0..32 { watch_chk_ref_stats[ri] = 0; }
-    var wchk_env: u8[>..] = [];
-    watch_chk_stats_enabled = env("GOOSE_WCHK_STATS", wchk_env);
     }
     check_unreached(p, c, declarations);
     check_defers(p, c);
@@ -15832,7 +14518,7 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
     }
     check_finish_components(p, c);
     check_validate_types(p);
-    if !check_validate_parallel(p, c) { check_validate_program(p); }
+    if !check_validate_parallel(p) { check_validate_program(p); }
     let scope_count = c.scopes.len;
     gp_grow_check_scope_column(scope_parents, scope_count);
     gp_grow_check_scope_column(scope_depths, scope_count);

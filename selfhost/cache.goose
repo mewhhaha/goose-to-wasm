@@ -21,10 +21,6 @@ inline fn cache_rotr32(x: u32, n: u32) -> u32 {
     return (x >> n) | (x << (32 - n));
 }
 
-inline fn cache_add32(a: u32, b: u32) -> u32 {
-    return ((a as u64) + (b as u64)) as! u32;
-}
-
 fn cache_sha256_blocks(h: u32[8]&, buf: const u8[:], start: i64, end: i64) {
     var w: u32[64] = [0; 64];
     var h0 = h[0]; var h1 = h[1]; var h2 = h[2]; var h3 = h[3];

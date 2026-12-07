@@ -598,7 +598,7 @@ fn driver_stats(p: Program&, path: const u8[:], bytes: i64, parsing: i64, checki
     if watch_active { out.append(",\"reused_parse_modules\":"); driver_integer(out, watch_reused);
         out.append(",\"reused_typed_bodies\":"); driver_integer(out, watch_reused_bodies);
         out.append(",\"reused_chk_bodies\":"); driver_integer(out, watch_reused_chk_bodies);
-        out.append(",\"reused_batch_bodies\":"); driver_integer(out, watch_reused_batch_bodies);
+        out.append(",\"reused_batch_bodies\":0");
         out.append(",\"reused_wasm_bodies\":"); driver_integer(out, watch_reused_wasm_bodies); }
     out.append(",\"parse_ns\":"); driver_integer(out, parsing);
     out.append(",\"typecheck_ns\":"); driver_integer(out, checking);
@@ -912,7 +912,7 @@ fn driver_main() -> i64 {
     loop {
         watch_build_seq += 1;
         watch_probes.clear(); watch_probe_bytes.clear(); watch_source_modules.clear();
-        watch_reused = 0; watch_reused_bodies = 0; watch_reused_chk_bodies = 0; watch_reused_batch_bodies = 0; watch_reused_wasm_bodies = 0;
+        watch_reused = 0; watch_reused_bodies = 0; watch_reused_chk_bodies = 0; watch_reused_wasm_bodies = 0;
         let code = driver_build(arguments, o);
         if !o.watch || watch_probes.len == 0 { return code; }
         write_stderr("goosew: watching for changes\n");
@@ -929,7 +929,6 @@ fn driver_main() -> i64 {
         if watch_text.len > watch_probe_bytes.len * 6 + 4194304 || watch_chk_nodes.len > 30000000 {
             watch_modules.clear(); watch_tokens.clear(); watch_nodes.clear(); watch_text.clear();
             watch_spellings.clear(); watch_spelling_index.clear(); watch_next_ident.clear();
-            watch_body_slots.clear(); watch_body_rows.clear(); watch_body_patches.clear(); watch_body_events.clear();
             watch_chk_clear();
             watch_chk_clear_syn_cache();
             cg_watch_wasm_clear();
