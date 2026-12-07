@@ -4,7 +4,7 @@
 
 Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler in your dev loop — and compile the exact same code to **native binaries or C libraries** when you ship.
 
-**[Latest release: `v2026.5-3`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-3)** (tracks upstream Goose `v2026.5`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
+**[Latest release: `v2026.5-4`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-4)** (tracks upstream Goose `v2026.5`) · **[Play all 9 official Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** (WebGL2 + Web Audio + JSPI) · **[Compatibility tracker](docs/FEATURES.md)**
 
 ![Self-compiling the 77k-LOC Goose compiler (-O2): 0.55 s Direct Wasm64 (131× faster), 1.09 s zero-Clang wtime-aot x64 native ELF (65.6× faster), and 8.51 s split 8-unit Clang 23 (8.4× faster) vs 71.44 s upstream Goose v2026.5 native Clang.](bench/results/2026-12-07/v2026.5-benchmarks/readme_overview.svg)
 
@@ -27,36 +27,36 @@ Compile Goose directly to **WebAssembly in milliseconds** — with no C compiler
 
 ## Quick Start
 
-### Option 1: Download a prebuilt release (`v2026.5-3`)
+### Option 1: Download a prebuilt release (`v2026.5-4`)
 
-Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-3) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
+Every archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-4) includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`:
 
 | Platform | Archive |
 |---|---|
-| Linux x64 | `goose-to-wasm-v2026.5-3-linux-x64.tar.gz` |
-| macOS Apple Silicon | `goose-to-wasm-v2026.5-3-macos-arm64.tar.gz` |
-| macOS Intel | `goose-to-wasm-v2026.5-3-macos-x64.tar.gz` |
-| Windows x64 | `goose-to-wasm-v2026.5-3-windows-x64.zip` |
-| Portable Wasm64 | `goose-to-wasm-v2026.5-3-wasm.tar.gz` · `goosew-v2026.5-3-wasm64.wasm` |
+| Linux x64 | `goose-to-wasm-v2026.5-4-linux-x64.tar.gz` |
+| macOS Apple Silicon | `goose-to-wasm-v2026.5-4-macos-arm64.tar.gz` |
+| macOS Intel | `goose-to-wasm-v2026.5-4-macos-x64.tar.gz` |
+| Windows x64 | `goose-to-wasm-v2026.5-4-windows-x64.zip` |
+| Portable Wasm64 | `goose-to-wasm-v2026.5-4-wasm.tar.gz` · `goosew-v2026.5-4-wasm64.wasm` |
 
 ```sh
 # Linux / macOS
-tar -xzf goose-to-wasm-v2026.5-3-linux-x64.tar.gz
-export PATH="$PWD/goose-to-wasm-v2026.5-3-linux-x64/bin:$PATH"
+tar -xzf goose-to-wasm-v2026.5-4-linux-x64.tar.gz
+export PATH="$PWD/goose-to-wasm-v2026.5-4-linux-x64/bin:$PATH"
 goosew --version
-# goose-to-wasm v2026.5-3 (Goose v2026.5)
+# goose-to-wasm v2026.5-4 (Goose v2026.5)
 ```
 
 ```powershell
 # Windows (PowerShell)
-Expand-Archive goose-to-wasm-v2026.5-3-windows-x64.zip -DestinationPath .
-$env:PATH = "$PWD\goose-to-wasm-v2026.5-3-windows-x64\bin;$env:PATH"
+Expand-Archive goose-to-wasm-v2026.5-4-windows-x64.zip -DestinationPath .
+$env:PATH = "$PWD\goose-to-wasm-v2026.5-4-windows-x64\bin;$env:PATH"
 goosew --version
 ```
 
 ```sh
 # Portable Wasm64 compiler (runs anywhere Wasmtime runs)
-python3 scripts/run_wasmtime.py goosew-v2026.5-3-wasm64.wasm -- --version
+python3 scripts/run_wasmtime.py goosew-v2026.5-4-wasm64.wasm -- --version
 ```
 
 > **Binary name (`goosew`):** Named `goosew` so it does not collide with upstream C++ `goose` on your `PATH`. Symlink or rename it if you prefer `goose`.
@@ -200,7 +200,7 @@ app.goose:3:19: error: no overload matches this call's argument types and count:
 
 ## Compatibility & Documentation
 
-Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-3`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) **`v2026.5`** as the sole language reference (`11,489 / 11,491` conformance rows passing, `6,712 / 6,712` **100%** split-native passing, `11,491 / 11,491` `forced0` class-lifetime passing, `0` unexpected failures — only 2 documented wasm32 rows remain in `tests/conformance/known-gaps.json`).
+Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-4`**) and strictly track upstream [Goose](https://github.com/aardappel/goose) **`v2026.5`** as the sole language reference (`11,489 / 11,491` conformance rows passing, `6,712 / 6,712` **100%** split-native passing, `11,491 / 11,491` `forced0` class-lifetime passing, `0` unexpected failures — only 2 documented wasm32 rows remain in `tests/conformance/known-gaps.json`).
 
 | Topic | Documentation |
 |---|---|
@@ -218,6 +218,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-3`**) an
 
 <details><summary>All dated compiler, runtime, and release studies under <code>bench/results/</code> and <code>selfhost/results/</code></summary>
 
+- [Snapshot 89 (`v2026.5-4`) release qualification (`−9,455` LOC compiler cleanup, `−19.0%` frozen seed C, `−8.1%` binary) (2026-12-07)](selfhost/results/2026-12-07/snapshot-89/README.md)
 - [Snapshot 88 (`v2026.5-3`) release qualification (`-O2` parity, `forced0` parity, upstream `v2026.5` self-compile) (2026-12-07)](selfhost/results/2026-12-07/snapshot-88/README.md)
 - [`goosew` (`1926dd6`) vs upstream Goose `v2026.5` benchmarks: `-O2` runtime parity, `169.7k`-LOC `squid-lang@c5f37457`, `selfhost` & `wtime-aot` ELF (2026-12-07)](bench/results/2026-12-07/v2026.5-benchmarks/README.md)
 - [`goosew v2026.5-2` vs upstream Goose `v2026.5` benchmarks: Direct Wasm, zero-Clang `wtime-aot` ELF, runtime, `selfhost` & `squid-lang` (2026-12-06)](bench/results/2026-12-06/v2026.5-benchmarks/README.md)
