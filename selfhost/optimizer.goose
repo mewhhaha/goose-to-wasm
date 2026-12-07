@@ -942,34 +942,35 @@ fn opt_precompute_inline_deps(p: Program&, o: Optimizer&, reachable: const i64[:
     }
 }
 // Callers only need the exact cost up to their remaining inlining budget.
-recursive fn opt_inline_cost(p: Program&, node: i64, budget: i64) -> i64 {
+recursive fn opt_inline_cost(p: Program&, node: i64, budget: i64, exact: bool) -> i64 {
     if node < 0 { return 0; }
     let n: const Node& = p.nodes[node];
     let kind = n.kind;
     if kind >= N_INTEGER && kind <= N_NULL || kind == N_NAME && n.first < 0 && n.left < 0 && n.right < 0 && n.third < 0 { return 1; }
     if kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return 0; }
     var cost = 1;
+    if !exact && (kind == N_EXPR_STMT || kind == N_EMPTY || kind == N_BLOCK || kind == N_BINDING) { cost = 0; }
     var child = n.first;
     while child >= 0 && cost <= budget {
         let ck = p.nodes[child].kind;
         if ck >= N_INTEGER && ck <= N_NULL { cost += 1; }
-        else { cost += opt_inline_cost(p, child, budget - cost); }
+        else { cost += opt_inline_cost(p, child, budget - cost, exact); }
         child = p.nodes[child].next;
     }
     if cost <= budget && n.left >= 0 && kind != N_VARIABLE && kind != N_PARAM && kind != N_FIELD && kind != N_RECORD {
         let lk = p.nodes[n.left].kind;
         if lk >= N_INTEGER && lk <= N_NULL { cost += 1; }
-        else { cost += opt_inline_cost(p, n.left, budget - cost); }
+        else { cost += opt_inline_cost(p, n.left, budget - cost, exact); }
     }
     if cost <= budget && n.right >= 0 {
         let rk = p.nodes[n.right].kind;
         if rk >= N_INTEGER && rk <= N_NULL { cost += 1; }
-        else { cost += opt_inline_cost(p, n.right, budget - cost); }
+        else { cost += opt_inline_cost(p, n.right, budget - cost, exact); }
     }
     if cost <= budget && n.third >= 0 && (kind != N_CALL || (n.flags & F_DISPATCH) != 0) {
         let tk = p.nodes[n.third].kind;
         if tk >= N_INTEGER && tk <= N_NULL { cost += 1; }
-        else { cost += opt_inline_cost(p, n.third, budget - cost); }
+        else { cost += opt_inline_cost(p, n.third, budget - cost, exact); }
     }
     return cost;
 }
@@ -978,7 +979,7 @@ fn opt_inline_cost_cached(p: Program&, o: Optimizer&, fn_node: i64, budget: i64)
     let cached = o.fn_inline_cost[fn_node] as i64;
     if cached > 0 { return cached - 1; }
     if cached < 0 && -cached > budget { return -cached; }
-    let cost = opt_inline_cost(p, p.nodes[fn_node].right, budget);
+    let cost = opt_inline_cost(p, p.nodes[fn_node].right, budget, (p.nodes[fn_node].flags & F_INLINE) != 0);
     if cost <= budget {
         o.fn_inline_cost[fn_node] = (cost + 1) as i16;
     } else if cost < 32767 {

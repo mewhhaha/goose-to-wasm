@@ -139,6 +139,56 @@ class InliningBudget(unittest.TestCase):
                         self.assertGreater(counts[1], counts[0])
                         self.assertEqual(counts[1], counts[2])
 
+    def test_heuristic_inlining_ignores_wrapper_nodes(self):
+        # Non-inline callees called in hot loops should not be priced out of
+        # inlining by N_BLOCK / N_BINDING / N_EXPR_STMT wrapper nodes (such as
+        # the temporaries introduced when a helper was already inlined into them).
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            source = work / "main.goose"
+            output = work / "life.c"
+            source.write_text(
+                "fn inner(g: u8[:], w: i64, h: i64, x: i64, y: i64) -> i64 {\n"
+                "    var n = 0;\n"
+                "    for dy in -1..2 {\n"
+                "        for dx in -1..2 {\n"
+                "            if dx == 0 && dy == 0 { continue; }\n"
+                "            let nx = (x + dx) % w;\n"
+                "            let ny = (y + dy) % h;\n"
+                "            n += g[ny * w + nx];\n"
+                "        }\n"
+                "    }\n"
+                "    return n;\n"
+                "}\n"
+                "fn step(src: u8[:], dst: u8[:], w: i64, h: i64) {\n"
+                "    for y in h {\n"
+                "        for x in w {\n"
+                "            let n = inner(src, w, h, x, y);\n"
+                "            let alive = src[y * w + x] == 1;\n"
+                "            dst[y * w + x] = if n == 3 || (alive && n == 2) { 1 } else { 0 };\n"
+                "        }\n"
+                "    }\n"
+                "}\n"
+                "fn main() {\n"
+                "    let w = 16; let h = 8;\n"
+                "    var a: u8[>..] = []; var b: u8[>..] = [];\n"
+                "    a.resize(w * h, 0); b.resize(w * h, 0); a[0] = 1;\n"
+                "    for i in 2 { step(a, b, w, h); step(b, a, w, h); }\n"
+                "    for i in 2 { step(a, b, w, h); step(b, a, w, h); }\n"
+                "    print(a[0]);\n"
+                "}\n"
+            )
+            result = subprocess.run(
+                [COMPILER, source, "--target", "c", "-O2", "--stdlib", SOURCE_STDLIB, "-o", output],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            # With `step` inlined at all four hot-loop call sites, power-of-2
+            # w=16 and h=8 fold `% w` / `% h` to bitmasks instead of g_mod calls.
+            emitted = output.read_text()
+            self.assertIn("&UINT64_C(15)", emitted)
+            self.assertIn("&UINT64_C(7)", emitted)
+
 
 @unittest.skipUnless(COMPILER.is_file(), "bootstrap the compiler first")
 class ClassLifetimeChecks(unittest.TestCase):
