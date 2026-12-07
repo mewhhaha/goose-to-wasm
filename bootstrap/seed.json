@@ -2,9 +2,9 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Goose-written compiler through C-only bootstrap",
-  "c_sha256": "93dcd5a2e758e13a4ac2493b1a27ab1d818d4226ca1256e96a6f65f4daddb77e",
-  "compressed_sha256": "252bad0a985019ed1f7d05c566dd9496cdd3432e15880f66ec87c97dd32e029b",
-  "source_bundle_sha256": "3d66efdaf7e29b9c3e7f6f7c6eaad34b527160da552a86c1d84ce21acf8dd429",
+  "c_sha256": "73aba3bbfa775eeaeae78ecfb92022da868191d4e4f38177f8961edf3664a047",
+  "compressed_sha256": "64c1a0cdc243b9dc23d10cb1504f833b785a58e8d081733851b8797cd9050212",
+  "source_bundle_sha256": "d5cdd1d45642a5a43710f6dcaf564fbab6b5316761cbe299edaea09b48cf0c49",
   "source_sha256": {
     "cache.goose": "15469bf26f54bcdf94b6cb9940e9f2e59522b836ffdc6048f52dde980b7f2c68",
     "checker.goose": "ae49d7392ba44339c455bb9740ecc4ffca3d67ca254aa5c8ee7dda0aeea57bde",
@@ -13,7 +13,7 @@
     "checker_rendering.goose": "d6e6e57534e79de417512b38bfe0ab10d16a63e97d297da2ccc684df2c7b3244",
     "checker_validation.goose": "283b0260291422bcf16852ffc81f475b403d3e3f8b1421016e342c9bf7eea809",
     "codegen.goose": "0572b94533324ea68a8075d13cda1a977c95ff0c30a3bdfd2562fd3beb6387e4",
-    "codegen_c.goose": "1d027fc65b4027f52c9bf84aaca9a86cd61f407ec309807667cf11c23b81445f",
+    "codegen_c.goose": "5c74e98ec24add4d764da117840657247541f5db00284f28ba6547362fa33298",
     "codegen_c_images.goose": "af095e11dcba760bb81c249abb4aaa0dc941b6478f88de5b3b7184902a173c8e",
     "codegen_c_storage.goose": "1226a76b714261025216d3edaacf43305cb84cda9db88e0a09bb31a3f48247ea",
     "codegen_c_threads.goose": "b1dc520a26abd595bdbb3b521b8e22bf9b6bcb6b5e8bb694d67528d0980d1972",
@@ -66,17 +66,17 @@
     "native/runtime/runtime_threads.h": "6fb375a2ef15271aa150aaf73b8a2d43008f3f4e90ad12ed6067948f4fb9cd39",
     "native/runtime_unit.h": "e11a0d180a048b95a8dd827d7e2664526a3ad3e368dc602a78d363f34bc13a58",
     "native/slice_pool.h": "957eacb8733bc6a07eb8130cc3711e1b60ba3a5bf271391e44ba0418f8cfa0f3",
-    "native/storage.h": "ef348ad3828dce3fb52acc269f035aaf3b43b5ddcb469d5af892107ff9daba6a",
+    "native/storage.h": "916c2f27a9f2fb9daab695c8a0105537e2e9a8c45d95a2532e3ac5c9510884a9",
     "native/threads.h": "6b615f2cfd002f3f108db9cb615b93a372c9fb0583c8f412789ceb8a7f08cab1",
     "native/units.h": "23b0395c15dc4ea9a7fc3545560a49427007d1d1f0019a9a46a920b3de5d5560"
   },
   "goose_optimization": 2,
   "proof": {
     "fixed_point": true,
-    "parent_seed_c_sha256": "fcc33d2ef54b79d924f8ff3caf50b1e049211e5088265e0438649a0e19798e2c",
-    "stage1_c_sha256": "c105ee679f1d9f9ee8d48322d0fb67477d4323469b7e30645c8a907459e988d2",
-    "stage2_c_sha256": "93dcd5a2e758e13a4ac2493b1a27ab1d818d4226ca1256e96a6f65f4daddb77e",
-    "stage3_c_sha256": "93dcd5a2e758e13a4ac2493b1a27ab1d818d4226ca1256e96a6f65f4daddb77e"
+    "parent_seed_c_sha256": "93dcd5a2e758e13a4ac2493b1a27ab1d818d4226ca1256e96a6f65f4daddb77e",
+    "stage1_c_sha256": "e8a80255804723c21b24f516a45fe18958915e0f63e5a0b9be8dbbc3fb958bbd",
+    "stage2_c_sha256": "73aba3bbfa775eeaeae78ecfb92022da868191d4e4f38177f8961edf3664a047",
+    "stage3_c_sha256": "73aba3bbfa775eeaeae78ecfb92022da868191d4e4f38177f8961edf3664a047"
   },
   "note": "Final two C generations match. This seed is generated without a C++ compiler."
 }

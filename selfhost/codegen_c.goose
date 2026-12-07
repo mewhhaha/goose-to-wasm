@@ -4761,7 +4761,7 @@ fn cc_emit_direct_foreign_decl(p: Program&, out: u8[>..]&, function: i64, export
     if cc_kind(p, result_type) == TY_REF { cc_text(out, "void*"); } else { cc_type(out, result_type); }
     cc_id(out, " g_ext_", function); cc_text(out, "(");
     cc_emit_foreign_params(p, out, function, false);
-    cc_text(out, ") __asm__("); cc_bytes(out, name); cc_text(out, ");\n");
+    cc_text(out, ") __asm__(G_ASM_SYM("); cc_bytes(out, name); cc_text(out, "));\n");
 }
 fn cc_emit_extern(p: Program&, out: u8[>..]&, function: i64, needs_env: const bool[:], exports: const i32[:]) {
     let name = external_name(p, function); let result_type = cc_function_result(p, function);
@@ -5244,7 +5244,7 @@ fn cc_emit_export(p: Program&, out: u8[>..]&, function: i64, needs_env: const bo
     let return_slice = cc_kind(p, result) == TY_SLICE;
     if p.shared { cc_text(out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
     cc_emit_export_sig(p, out, function, false);
-    cc_text(out, " __asm__("); cc_bytes(out, external_name(p, function)); cc_text(out, ");\n");
+    cc_text(out, " __asm__(G_ASM_SYM("); cc_bytes(out, external_name(p, function)); cc_text(out, "));\n");
     if p.shared { cc_text(out, "#ifdef _WIN32\n__declspec(dllexport)\n#endif\n"); }
     cc_emit_export_sig(p, out, function, false);
     cc_text(out, "{\n");

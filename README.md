@@ -218,7 +218,7 @@ Releases are versioned **`v<goose-version>-<n>`** (currently **`v2026.5-4`**) an
 
 <details><summary>All dated compiler, runtime, and release studies under <code>bench/results/</code> and <code>selfhost/results/</code></summary>
 
-- [Snapshot 89 (`v2026.5-4`) release qualification (`−9,455` LOC compiler cleanup, `−19.0%` frozen seed C, `−8.1%` binary) (2026-12-07)](selfhost/results/2026-12-07/snapshot-89/README.md)
+- [Snapshot 89 (`v2026.5-4`) release qualification (`−9,455` LOC compiler cleanup, `−19.0%` frozen seed C, `−8.3%` binary, macOS `G_ASM_SYM` fix) (2026-12-07)](selfhost/results/2026-12-07/snapshot-89/README.md)
 - [Snapshot 88 (`v2026.5-3`) release qualification (`-O2` parity, `forced0` parity, upstream `v2026.5` self-compile) (2026-12-07)](selfhost/results/2026-12-07/snapshot-88/README.md)
 - [`goosew` (`1926dd6`) vs upstream Goose `v2026.5` benchmarks: `-O2` runtime parity, `169.7k`-LOC `squid-lang@c5f37457`, `selfhost` & `wtime-aot` ELF (2026-12-07)](bench/results/2026-12-07/v2026.5-benchmarks/README.md)
 - [`goosew v2026.5-2` vs upstream Goose `v2026.5` benchmarks: Direct Wasm, zero-Clang `wtime-aot` ELF, runtime, `selfhost` & `squid-lang` (2026-12-06)](bench/results/2026-12-06/v2026.5-benchmarks/README.md)

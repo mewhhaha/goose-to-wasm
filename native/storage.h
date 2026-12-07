@@ -1083,6 +1083,15 @@ static void *g_external(const char *library,const char *name) { void *handle=RTL
     if(!p) g_panic(message); return p; }
 #endif
 #endif
+#ifdef __USER_LABEL_PREFIX__
+#define G_ASM_STR2(x) #x
+#define G_ASM_STR(x) G_ASM_STR2(x)
+#define G_ASM_SYM(n) G_ASM_STR(__USER_LABEL_PREFIX__) n
+#elif defined(__APPLE__)
+#define G_ASM_SYM(n) "_" n
+#else
+#define G_ASM_SYM(n) n
+#endif
 typedef struct { void *data; int64_t len; } GForeignSlice;
 static GS_INLINE GForeignSlice g_foreign_slice(GSlice s) { GForeignSlice r={g_address(s.base),s.len}; return r; }
 static GS_INLINE int g_trim_memory(void) { return gs_trim_memory(); }

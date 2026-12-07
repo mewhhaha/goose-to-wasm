@@ -224,6 +224,24 @@ fn main() {
             self.assertNotEqual(data.returncode, 0, f"{cc}: expected data stack overflow failure")
             self.assertIn("data stack overflow", data.stderr)
 
+    def test_asm_symbol_prefix_for_extern_and_export(self):
+        source = """
+extern fn frexp(x: f64, e: i32&) -> f64;
+export fn goose_exported_add(a: i64, b: i64) -> i64 { return a + b; }
+fn main() {
+    var e: i32 = 0;
+    let m = frexp(8.0, e);
+    print(m, " ", e, " ", goose_exported_add(2, 3));
+}
+"""
+        c_text = self.emit_c(source, name="asm_sym.c")
+        self.assertIn('__asm__(G_ASM_SYM("frexp"))', c_text)
+        self.assertIn('__asm__(G_ASM_SYM("goose\\137exported\\137add"))', c_text)
+        for cc in available_compilers():
+            run = self.build_and_run(source, cc, jobs=1, name="asm-sym")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(run.stdout, "0.5 4 5\n")
+
 
 if __name__ == "__main__":
     unittest.main()
