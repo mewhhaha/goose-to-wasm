@@ -8958,6 +8958,23 @@ var watch_chk_op_ht_k0: u64[>..] = [];
 var watch_chk_op_ht_k1: u64[>..] = [];
 var watch_chk_op_ht_v: i32[>..] = [];
 var watch_chk_op_ht_synced: i64 = 0;
+root struct WatchChkRecScratch {
+    n_stamp: i32[>..] = [], n_val: i32[>..] = [], n_cur: i32 = 0,
+    sc_stamp: i32[>..] = [], sc_val: i32[>..] = [], sc_cur: i32 = 0,
+    sy_stamp: i32[>..] = [], sy_val: i32[>..] = [], sy_cur: i32 = 0,
+    dt_stamp: i32[>..] = [], dt_val: i32[>..] = [], dt_cur: i32 = 0,
+    spec_binds: WatchChkBind[>..] = [], spec_params: WatchChkParam[>..] = [], tparam_syms: i32[>..] = [],
+    req_tys: i32[>..] = [], body_nodes: i32[>..] = [], body_mem: u8[>..] = [],
+    synth_nodes: i32[>..] = [], synth_mem: u8[>..] = [], work: i32[>..] = [], work_mem: u8[>..] = [],
+    local_scs: i32[>..] = [], local_syms: i32[>..] = [], param_syms: i32[>..] = [], sc_chain: i32[>..] = [],
+    dtoks: WatchChkDynTok[>..] = [], strs: u8[>..] = [], mdeps: WatchChkModDep[>..] = [],
+    seen_csyms: i32[>..] = [], spec_syms: i32[>..] = [], calls: WatchChkCall[>..] = [],
+    binds: WatchChkBind[>..] = [], call_prefix: i32[>..] = [], guses: WatchChkGlobUse[>..] = [],
+    scopes: WatchChkScope[>..] = [], syms: WatchChkSym[>..] = [], node_stids: i32[>..] = [],
+    nodes: WatchChkNode[>..] = [], extras: WatchChkExtra[>..] = [],
+    effs: WatchChkEff[>..] = [], rrs: WatchChkRR[>..] = [],
+}
+var wchk_rec = WatchChkRecScratch {};
 struct WatchChkFnSlotUndo { slot: i64 = -1, prev: i32 = -1 }
 // Replay-build admission rollback watermarks (used only if a replay build fails with diagnostics).
 var watch_chk_added_fn_slots: WatchChkFnSlotUndo[>..] = [];
@@ -9177,6 +9194,10 @@ fn watch_chk_clear() {
     watch_fn_replay_key.clear(); watch_fn_spec_bind_h.clear();
     watch_fn_sym_base.clear(); watch_fn_sym_count.clear(); watch_fn_local_sym_ord.clear();
     watch_chk_added_fn_slots.clear(); watch_chk_added_scc_slots.clear(); watch_chk_added_cg_slots.clear();
+    wchk_rec.n_stamp.clear(); wchk_rec.n_val.clear(); wchk_rec.n_cur = 0;
+    wchk_rec.sc_stamp.clear(); wchk_rec.sc_val.clear(); wchk_rec.sc_cur = 0;
+    wchk_rec.sy_stamp.clear(); wchk_rec.sy_val.clear(); wchk_rec.sy_cur = 0;
+    wchk_rec.dt_stamp.clear(); wchk_rec.dt_val.clear(); wchk_rec.dt_cur = 0;
 }
 
 fn watch_chk_end_build() {
@@ -10401,44 +10422,20 @@ inline fn wchk_add_mdep(mdeps: WatchChkModDep[>..]&, src: i32, mod_id: i32) {
     mdeps.push(WatchChkModDep { src_id: src, mod_id: mod_id });
 }
 
-inline fn wchk_map_put(keys: i32[>..]&, vals: i32[>..]&, key: i64, val: i32) {
-    let mask = keys.len - 1;
-    let h = (key as! u64) * 11400714819323198485;
-    var sl = ((h ^ (h >> 29)) as! i64) & mask;
-    let k32 = key as i32;
-    loop {
-        let cur = keys[sl];
-        if cur < 0 { keys[sl] = k32; vals[sl] = val; return; }
-        if cur == k32 { return; }
-        sl = (sl + 1) & mask;
-    }
+inline fn wchk_n_get(id: i64) -> i64 {
+    if id < 0 || id >= wchk_rec.n_stamp.len || wchk_rec.n_stamp[id] != wchk_rec.n_cur { return -1; }
+    return wchk_rec.n_val[id] as i64;
 }
-inline fn wchk_map_get(keys: const i32[:], vals: const i32[:], key: i64) -> i64 {
-    let mask = keys.len - 1;
-    let h = (key as! u64) * 11400714819323198485;
-    var sl = ((h ^ (h >> 29)) as! i64) & mask;
-    let k32 = key as i32;
-    loop {
-        let cur = keys[sl];
-        if cur < 0 { return -1; }
-        if cur == k32 { return vals[sl] as i64; }
-        sl = (sl + 1) & mask;
-    }
+inline fn wchk_sc_get(id: i64) -> i64 {
+    if id < 0 || id >= wchk_rec.sc_stamp.len || wchk_rec.sc_stamp[id] != wchk_rec.sc_cur { return -1; }
+    return wchk_rec.sc_val[id] as i64;
+}
+inline fn wchk_sy_get(id: i64) -> i64 {
+    if id < 0 || id >= wchk_rec.sy_stamp.len || wchk_rec.sy_stamp[id] != wchk_rec.sy_cur { return -1; }
+    return wchk_rec.sy_val[id] as i64;
 }
 
-fn wchk_map_put_grow(keys: i32[>..]&, vals: i32[>..]&, count: i64, key: i64, val: i32) {
-    if count * 2 + 8 >= keys.len {
-        let ncap = keys.len * 2;
-        var ok: i32[>..] = []; ok.append(keys);
-        var ov: i32[>..] = []; ov.append(vals);
-        keys.clear(); keys.resize(ncap, -1); vals.clear(); vals.resize(ncap, -1);
-        for ki in 0..ok.len { if ok[ki] >= 0 { wchk_map_put(keys, vals, ok[ki] as i64, ov[ki]); } }
-    }
-    wchk_map_put(keys, vals, key, val);
-}
-
-fn wchk_encode_tok(p: Program&, tok: i64, dtok_k: i32[>..]&, dtok_v: i32[>..]&,
-                   dtoks: WatchChkDynTok[>..]&, strs: u8[>..]&) -> bool, i32, i32, i32 {
+fn wchk_encode_tok(p: Program&, tok: i64) -> bool, i32, i32, i32 {
     if tok < 0 || tok >= p.tokens.len { return true, -1, -1, 0; }
     let t: const Token& = p.tokens[tok];
     let sid = t.source as i64;
@@ -10447,8 +10444,9 @@ fn wchk_encode_tok(p: Program&, tok: i64, dtok_k: i32[>..]&, dtok_v: i32[>..]&,
     if tok >= src.token_start && tok < src.token_end {
         return true, sid as i32, watch_source_modules[sid], (tok - src.token_start) as i32;
     }
-    let prev = wchk_map_get(dtok_k[..], dtok_v[..], tok);
-    if prev >= 0 { return true, -2, -1, prev as i32; }
+    if tok < wchk_rec.dt_stamp.len && wchk_rec.dt_stamp[tok] == wchk_rec.dt_cur {
+        return true, -2, -1, wchk_rec.dt_val[tok];
+    }
     if (t.start as i64) < src.text_start || (t.end as i64) < (t.start as i64) || (t.end as i64) > src.text_start + src.text_len {
         return false, -1, -1, 0;
     }
@@ -10456,11 +10454,11 @@ fn wchk_encode_tok(p: Program&, tok: i64, dtok_k: i32[>..]&, dtok_v: i32[>..]&,
     if t.kind == T_STRLIT {
         let ts = t.text_start as i64; let tl = t.text_len as i64;
         if ts < 0 || tl < 0 || ts + tl > p.text.len { return false, -1, -1, 0; }
-        str_start = strs.len as i32; str_len = tl as i32;
-        strs.append(p.text[ts..ts + tl]);
+        str_start = wchk_rec.strs.len as i32; str_len = tl as i32;
+        wchk_rec.strs.append(p.text[ts..ts + tl]);
     }
-    let idx = dtoks.len as i32;
-    dtoks.push(WatchChkDynTok {
+    let idx = wchk_rec.dtoks.len as i32;
+    wchk_rec.dtoks.push(WatchChkDynTok {
         integer: t.integer,
         start_rel: ((t.start as i64) - src.text_start) as i32,
         end_rel: ((t.end as i64) - src.text_start) as i32,
@@ -10468,7 +10466,12 @@ fn wchk_encode_tok(p: Program&, tok: i64, dtok_k: i32[>..]&, dtok_v: i32[>..]&,
         line: t.line, src_id: sid as i32, mod_id: watch_source_modules[sid],
         kind: t.kind, flags: t.flags,
     });
-    wchk_map_put_grow(dtok_k, dtok_v, dtoks.len, tok, idx);
+    if wchk_rec.dt_stamp.len <= tok {
+        wchk_rec.dt_stamp.resize(p.tokens.len, 0);
+        wchk_rec.dt_val.resize(p.tokens.len, -1);
+    }
+    wchk_rec.dt_stamp[tok] = wchk_rec.dt_cur;
+    wchk_rec.dt_val[tok] = idx;
     return true, -2, -1, idx;
 }
 
@@ -10698,10 +10701,7 @@ fn wchk_closed_sig_hash(p: Program&, fn_node: i64) -> u64 {
     return h;
 }
 
-fn wchk_encode_spec_call(p: Program&, c: Checker&, csym: i64, tok: i64,
-                         dtok_k: i32[>..]&, dtok_v: i32[>..]&, dtoks: WatchChkDynTok[>..]&, strs: u8[>..]&,
-                         mdeps: WatchChkModDep[>..]&, binds: WatchChkBind[>..]&,
-                         spec_syms: i32[>..]&, calls: WatchChkCall[>..]&) -> i32 {
+fn wchk_encode_spec_call(p: Program&, c: Checker&, csym: i64, tok: i64) -> i32 {
     if csym < 0 || csym >= watch_chk_spec_by_sym.len || watch_chk_spec_by_sym[csym] < 0 { return -1; }
     let spec: const CheckSpecialization& = c.specializations[watch_chk_spec_by_sym[csym] as i64];
     let orig = spec.original;
@@ -10712,25 +10712,25 @@ fn wchk_encode_spec_call(p: Program&, c: Checker&, csym: i64, tok: i64,
     let sok, sfl, sret, seh, srh = wchk_fn_summary(p, c, cnode);
     let s_ret = wchk_encode_type(p, sret);
     if !sok || s_ret == -2 { return -1; }
-    let tok_ok, tsrc, tmod, toff = wchk_encode_tok(p, tok, dtok_k, dtok_v, dtoks, strs);
+    let tok_ok, tsrc, tmod, toff = wchk_encode_tok(p, tok);
     if !tok_ok { return -1; }
-    let b_first = binds.len as i32;
+    let b_first = wchk_rec.binds.len as i32;
     for bi in 0..spec.binding_count {
         let b: const TypeBinding& = c.bindings[spec.binding_start + bi];
         let s_bv = wchk_encode_type(p, b.value);
-        if s_bv == -2 { binds.resize(b_first as i64); return -1; }
+        if s_bv == -2 { wchk_rec.binds.resize(b_first as i64); return -1; }
         let pk, pord = wchk_find_param_ord(p, orig, b.parameter);
-        if pord < 0 { binds.resize(b_first as i64); return -1; }
-        binds.push(WatchChkBind { param_kind: pk, literal: if b.literal { 1 } else { 0 }, param_ord: pord, val_tid: s_bv });
+        if pord < 0 { wchk_rec.binds.resize(b_first as i64); return -1; }
+        wchk_rec.binds.push(WatchChkBind { param_kind: pk, literal: if b.literal { 1 } else { 0 }, param_ord: pord, val_tid: s_bv });
     }
-    wchk_add_mdep(mdeps, tsrc, tmod);
+    wchk_add_mdep(wchk_rec.mdeps, tsrc, tmod);
     var sslot: i32 = -1;
-    for ss, si in spec_syms { if ss == (csym as i32) { sslot = si as i32; break; } }
-    if sslot < 0 { sslot = spec_syms.len as i32; spec_syms.push(csym as i32); }
+    for ss, si in wchk_rec.spec_syms { if ss == (csym as i32) { sslot = si as i32; break; } }
+    if sslot < 0 { sslot = wchk_rec.spec_syms.len as i32; wchk_rec.spec_syms.push(csym as i32); }
     let sp_ent: i32 = if cnode >= 0 && cnode < watch_fn_replay_key.len && watch_fn_replay_key[cnode] >= 1000000 {
         watch_fn_replay_key[cnode] - 1000000
     } else { -1 };
-    calls.push(WatchChkCall {
+    wchk_rec.calls.push(WatchChkCall {
         is_spec: 1, spec_slot: sslot, sym: orig_sym as i32, spec_entry: sp_ent,
         bind_first: b_first, bind_count: spec.binding_count as i32,
         tok_src: tsrc, tok_off: toff,
@@ -10786,9 +10786,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
     var spec_orig: i64 = -1;
     var spec_orig_sym: i64 = -1;
     var spec_k0: u64 = 0; var spec_k1: u64 = 0;
-    var spec_binds_tmp: WatchChkBind[>..] = [];
-    var spec_params_tmp: WatchChkParam[>..] = [];
-    var tparam_syms: i32[>..] = [];
+    wchk_rec.spec_binds.clear(); wchk_rec.spec_params.clear(); wchk_rec.tparam_syms.clear();
     var wrap_sc: i64 = -1;
     var old_slot_val: i32 = -1;
     if !is_spec_fn {
@@ -10840,12 +10838,12 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             if !tk_ok { return; }
             let pk, pord = wchk_find_param_ord(p, spec_orig, b.parameter);
             if pord < 0 { return; }
-            spec_binds_tmp.push(WatchChkBind { param_kind: pk, literal: 0, param_ord: pord, val_tid: s_bval });
+            wchk_rec.spec_binds.push(WatchChkBind { param_kind: pk, literal: 0, param_ord: pord, val_tid: s_bval });
             var tp_sym: i32 = -1;
             if wrap_sc >= 0 && p.nodes[b.parameter].token >= 0 {
                 tp_sym = check_lookup_scope(p, c, p.nodes[b.parameter].token, wrap_sc, S_TYPE) as i32;
             }
-            tparam_syms.push(tp_sym);
+            wchk_rec.tparam_syms.push(tp_sym);
             spec_k0 = (spec_k0 ^ ta ^ (((pk as u64) << 32) | ((pord as! u64) & 0xffffffff))) * 1099511628211;
             spec_k1 = (spec_k1 ^ tb ^ (spec_k0 >> 29)) * 11400714819323198485;
         }
@@ -10856,7 +10854,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             let ps = pn.symbol as i64;
             let s_pt = wchk_encode_type(p, pn.type_id as i64);
             if ps < 0 || ps >= p.symbols.len || s_pt < 0 { return; }
-            spec_params_tmp.push(WatchChkParam {
+            wchk_rec.spec_params.push(WatchChkParam {
                 flags: pn.flags & ~F_HAS_EXTRA, type_id: s_pt,
                 sym_flags: p.symbols[ps].flags, slot: p.symbols[ps].slot as i32,
             });
@@ -10874,12 +10872,12 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
     let result_tid = p.types[fn_n.type_id].element;
     let s_result_tid = wchk_encode_type(p, result_tid);
     if s_result_tid < 0 { return; }
-    var req_tys_tmp: i32[>..] = [];
-    wchk_note_req_ty(p, req_tys_tmp, result_tid, s_result_tid, false);
+    wchk_rec.req_tys.clear();
+    wchk_note_req_ty(p, wchk_rec.req_tys, result_tid, s_result_tid, false);
     if is_spec_fn {
         var pm_r = fn_n.first as i64;
-        for sp_p in spec_params_tmp {
-            if pm_r >= 0 { wchk_note_req_ty(p, req_tys_tmp, p.nodes[pm_r].type_id as i64, sp_p.type_id, false); pm_r = p.nodes[pm_r].next as i64; }
+        for sp_p in wchk_rec.spec_params {
+            if pm_r >= 0 { wchk_note_req_ty(p, wchk_rec.req_tys, p.nodes[pm_r].type_id as i64, sp_p.type_id, false); pm_r = p.nodes[pm_r].next as i64; }
         }
     }
     let fn_scope = fn_n.scope as i64;
@@ -10887,19 +10885,19 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
 
     // 1. Walk checked body to collect all body nodes (original in mod_base..mod_end + synthetic),
     //    local scopes, and local symbols.
-    var visited_k: i32[>..] = []; visited_k.resize(256, -1);
-    var visited_v: i32[>..] = []; visited_v.resize(256, -1);
-    var body_nodes: i32[>..] = [];
-    var body_mem: u8[>..] = [];
-    var synth_nodes: i32[>..] = [];
-    var synth_mem: u8[>..] = [];
-    var work: i32[>..] = [body_node as i32];
-    var work_mem: u8[>..] = [0];
-    while work.len > 0 {
-        let id = work.pop() as i64;
-        let is_mem_hint = work_mem.pop();
+    if wchk_rec.n_cur >= 2000000000 { wchk_rec.n_stamp.clear(); wchk_rec.n_val.clear(); wchk_rec.n_cur = 0; }
+    if wchk_rec.n_stamp.len < p.nodes.len { wchk_rec.n_stamp.resize(p.nodes.len, 0); wchk_rec.n_val.resize(p.nodes.len, -1); }
+    wchk_rec.n_cur += 1;
+    let nst = wchk_rec.n_cur;
+    wchk_rec.body_nodes.clear(); wchk_rec.body_mem.clear();
+    wchk_rec.synth_nodes.clear(); wchk_rec.synth_mem.clear();
+    wchk_rec.work.clear(); wchk_rec.work_mem.clear();
+    wchk_rec.work.push(body_node as i32); wchk_rec.work_mem.push(0);
+    while wchk_rec.work.len > 0 {
+        let id = wchk_rec.work.pop() as i64;
+        let is_mem_hint = wchk_rec.work_mem.pop();
         if id < 0 { continue; }
-        if wchk_map_get(visited_k[..], visited_v[..], id) != -1 { continue; }
+        if wchk_rec.n_stamp[id] == nst { continue; }
         let nd: const Node& = p.nodes[id];
         let kind = nd.kind as i64;
         if kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_STRUCT || kind == N_ENUM ||
@@ -10910,63 +10908,64 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         var ref_code: i32 = 0;
         if id >= mod_base && id < mod_end {
             ref_code = (id - mod_base) as i32;
-            body_nodes.push(id as i32);
-            body_mem.push(is_mem);
+            wchk_rec.body_nodes.push(id as i32);
+            wchk_rec.body_mem.push(is_mem);
         } else {
             // Must be a synthetic node allocated during checking, not another module's parsed node.
             if watch_syntax_slot(p, id) >= 0 { return; }
-            ref_code = (-2 - synth_nodes.len) as i32;
-            synth_nodes.push(id as i32);
-            synth_mem.push(is_mem);
+            ref_code = (-2 - wchk_rec.synth_nodes.len) as i32;
+            wchk_rec.synth_nodes.push(id as i32);
+            wchk_rec.synth_mem.push(is_mem);
         }
-        wchk_map_put_grow(visited_k, visited_v, body_nodes.len + synth_nodes.len, id, ref_code);
+        wchk_rec.n_stamp[id] = nst; wchk_rec.n_val[id] = ref_code;
         var ch = nd.first as i64;
         while ch >= 0 {
             var c_mem: u8 = 0;
             if kind == N_RECORD { c_mem = 1; }
             else if kind == N_PATTERN && p.nodes[ch].type_id >= 0 && (p.nodes[ch].type_id as i64) < p.types.len &&
                     p.types[p.nodes[ch].type_id].kind == TY_ENUM { c_mem = 1; }
-            work.push(ch as i32); work_mem.push(c_mem);
+            wchk_rec.work.push(ch as i32); wchk_rec.work_mem.push(c_mem);
             ch = p.nodes[ch].next as i64;
         }
-        if nd.left >= 0 { work.push(nd.left); work_mem.push(0); }
+        if nd.left >= 0 { wchk_rec.work.push(nd.left); wchk_rec.work_mem.push(0); }
         if kind == N_VARIABLE && nd.first >= 0 && nd.right >= 0 {
             var init = nd.right as i64;
-            while init >= 0 { work.push(init as i32); work_mem.push(0); init = p.nodes[init].next as i64; }
-        } else if nd.right >= 0 { work.push(nd.right); work_mem.push(0); }
+            while init >= 0 { wchk_rec.work.push(init as i32); wchk_rec.work_mem.push(0); init = p.nodes[init].next as i64; }
+        } else if nd.right >= 0 { wchk_rec.work.push(nd.right); wchk_rec.work_mem.push(0); }
         if nd.third >= 0 {
             if kind == N_CALL && (nd.flags & F_DISPATCH) != 0 {
                 var arm = nd.third as i64;
-                while arm >= 0 { work.push(arm as i32); work_mem.push(0); arm = p.nodes[arm].next as i64; }
-            } else { work.push(nd.third); work_mem.push(0); }
+                while arm >= 0 { wchk_rec.work.push(arm as i32); wchk_rec.work_mem.push(0); arm = p.nodes[arm].next as i64; }
+            } else { wchk_rec.work.push(nd.third); wchk_rec.work_mem.push(0); }
         }
         if kind == N_CALL && nd.symbol >= 0 && (nd.symbol as i64) < p.symbols.len && (p.symbols[nd.symbol].flags & S_BUILTIN) != 0 {
             let b = p.symbols[nd.symbol].index;
-            if (b == 33 || b == 34) && nd.aux >= 0 { work.push(nd.aux); work_mem.push(0); }
+            if (b == 33 || b == 34) && nd.aux >= 0 { wchk_rec.work.push(nd.aux); wchk_rec.work_mem.push(0); }
         }
     }
 
     // 2. Collect local scopes & local symbols owned by fn_node.
-    var sc_k: i32[>..] = []; sc_k.resize(64, -1);
-    var sc_v: i32[>..] = []; sc_v.resize(64, -1);
-    var local_scs: i32[>..] = [];
-    var sy_k: i32[>..] = []; sy_k.resize(64, -1);
-    var sy_v: i32[>..] = []; sy_v.resize(64, -1);
-    var local_syms: i32[>..] = [];
-    // Map fn_node's own params -> param index 0..nparams-1.
-    var param_syms: i32[>..] = [];
+    if wchk_rec.sc_cur >= 2000000000 { wchk_rec.sc_stamp.clear(); wchk_rec.sc_val.clear(); wchk_rec.sc_cur = 0; }
+    if wchk_rec.sc_stamp.len < c.scopes.len { wchk_rec.sc_stamp.resize(c.scopes.len, 0); wchk_rec.sc_val.resize(c.scopes.len, -1); }
+    wchk_rec.sc_cur += 1;
+    let scst = wchk_rec.sc_cur;
+    if wchk_rec.sy_cur >= 2000000000 { wchk_rec.sy_stamp.clear(); wchk_rec.sy_val.clear(); wchk_rec.sy_cur = 0; }
+    if wchk_rec.sy_stamp.len < p.symbols.len { wchk_rec.sy_stamp.resize(p.symbols.len, 0); wchk_rec.sy_val.resize(p.symbols.len, -1); }
+    wchk_rec.sy_cur += 1;
+    let syst = wchk_rec.sy_cur;
+    wchk_rec.local_scs.clear(); wchk_rec.local_syms.clear(); wchk_rec.param_syms.clear();
     var pm = fn_n.first as i64;
     while pm >= 0 {
-        param_syms.push(p.nodes[pm].symbol);
+        wchk_rec.param_syms.push(p.nodes[pm].symbol);
         pm = p.nodes[pm].next as i64;
     }
 
     // Gather scopes and symbols from both original and synthetic body nodes.
-    let all_cnt = body_nodes.len + synth_nodes.len;
+    let all_cnt = wchk_rec.body_nodes.len + wchk_rec.synth_nodes.len;
     for ni in 0..all_cnt {
-        let id = if ni < body_nodes.len { body_nodes[ni] as i64 } else { synth_nodes[ni - body_nodes.len] as i64 };
+        let id = if ni < wchk_rec.body_nodes.len { wchk_rec.body_nodes[ni] as i64 } else { wchk_rec.synth_nodes[ni - wchk_rec.body_nodes.len] as i64 };
         let nd: const Node& = p.nodes[id];
-        let is_orig = ni < body_nodes.len;
+        let is_orig = ni < wchk_rec.body_nodes.len;
         let orig_parsed_sc: i32 = if is_orig {
             let rsc = watch_nodes[wm.nodes + (id - mod_base)].scope;
             if rsc < 0 { -1 } else { (p.sources[sid].token_start + ((rsc as i64) - wm.old_token)) as i32 }
@@ -10977,77 +10976,67 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                 if (nd.scope as i64) >= p.tokens.len { return; }
             } else if nd.scope != fn_scope && nd.scope >= watch_chk_decl_scopes {
                 // Walk scope parent chain up to fn_scope to collect all intermediate scopes.
-                var chain: i32[>..] = [];
+                wchk_rec.sc_chain.clear();
                 var sc = nd.scope as i64;
                 while sc >= 0 && sc != fn_scope && sc >= watch_chk_decl_scopes {
                     if sc >= c.scopes.len || c.scopes[sc].function_node != fn_node { return; }
-                    if wchk_map_get(sc_k[..], sc_v[..], sc) >= 0 { break; }
-                    chain.push(sc as i32);
+                    if wchk_rec.sc_stamp[sc] == scst { break; }
+                    wchk_rec.sc_chain.push(sc as i32);
                     sc = c.scopes[sc].parent;
                 }
-                var ci = chain.len;
+                var ci = wchk_rec.sc_chain.len;
                 while ci > 0 {
                     ci -= 1;
-                    let s_id = chain[ci] as i64;
-                    wchk_map_put_grow(sc_k, sc_v, local_scs.len, s_id, local_scs.len as i32);
-                    local_scs.push(s_id as i32);
+                    let s_id = wchk_rec.sc_chain[ci] as i64;
+                    wchk_rec.sc_stamp[s_id] = scst; wchk_rec.sc_val[s_id] = wchk_rec.local_scs.len as i32;
+                    wchk_rec.local_scs.push(s_id as i32);
                 }
             }
         }
         let s_id = nd.symbol as i64;
-        let is_mem_node = if is_orig { body_mem[ni] } else { synth_mem[ni - body_nodes.len] };
+        let is_mem_node = if is_orig { wchk_rec.body_mem[ni] } else { wchk_rec.synth_mem[ni - wchk_rec.body_nodes.len] };
         if is_mem_node == 0 && s_id >= watch_chk_decls && s_id < p.symbols.len && nd.kind != N_BREAK && nd.kind != N_CONTINUE {
             let sym: const Symbol& = p.symbols[s_id];
             if sym.owner == fn_node && (sym.flags & (S_PARAMETER | S_FUNCTION | S_TYPE | S_GLOBAL)) == 0 {
-                if wchk_map_get(sy_k[..], sy_v[..], s_id) < 0 {
-                    wchk_map_put_grow(sy_k, sy_v, local_syms.len, s_id, 0);
-                    local_syms.push(s_id as i32);
+                if wchk_rec.sy_stamp[s_id] != syst {
+                    wchk_rec.sy_stamp[s_id] = syst; wchk_rec.sy_val[s_id] = 0;
+                    wchk_rec.local_syms.push(s_id as i32);
                 }
             }
         }
     }
-    // Sort local_syms in ascending symbol ID so declaration order matches original build!
-    if local_syms.len > 1 { local_syms[..].sort(); }
-    let sy_cap = max(64, sy_k.len);
-    sy_k.clear(); sy_k.resize(sy_cap, -1);
-    sy_v.clear(); sy_v.resize(sy_cap, -1);
-    for lsym, li in local_syms {
-        wchk_map_put(sy_k, sy_v, lsym as i64, li as i32);
-        // Ensure symbol's scope is also in local_scs if needed.
+    // Sort wchk_rec.local_syms in ascending symbol ID so declaration order matches original build!
+    if wchk_rec.local_syms.len > 1 { wchk_rec.local_syms[..].sort(); }
+    for lsym, li in wchk_rec.local_syms {
+        wchk_rec.sy_val[lsym] = li as i32;
         let ssc = p.symbols[lsym].scope;
-        if ssc >= 0 && ssc != fn_scope && ssc >= watch_chk_decl_scopes && wchk_map_get(sc_k[..], sc_v[..], ssc) < 0 {
+        if ssc >= 0 && ssc != fn_scope && ssc >= watch_chk_decl_scopes && wchk_sc_get(ssc) < 0 {
             return;
         }
     }
 
     // 3. Process recorded callee calls (direct + specialization) and map distinct spec symbols.
-    var dtok_k: i32[>..] = []; dtok_k.resize(128, -1);
-    var dtok_v: i32[>..] = []; dtok_v.resize(128, -1);
-    var dtoks_tmp: WatchChkDynTok[>..] = [];
-    var strs_tmp: u8[>..] = [];
-    var mdeps_tmp: WatchChkModDep[>..] = [];
-    var seen_csyms: i32[>..] = [];
-    var spec_syms: i32[>..] = [];
-    var calls_tmp: WatchChkCall[>..] = [];
-    var binds_tmp: WatchChkBind[>..] = [];
+    if wchk_rec.dt_cur >= 2000000000 { wchk_rec.dt_stamp.clear(); wchk_rec.dt_val.clear(); wchk_rec.dt_cur = 0; }
+    wchk_rec.dt_cur += 1;
+    wchk_rec.dtoks.clear(); wchk_rec.strs.clear(); wchk_rec.mdeps.clear();
+    wchk_rec.seen_csyms.clear(); wchk_rec.spec_syms.clear(); wchk_rec.calls.clear(); wchk_rec.binds.clear();
     let call_end = watch_chk_rec_calls.len;
-    var call_prefix: i32[>..] = [];
-    call_prefix.push(0);
+    wchk_rec.call_prefix.clear(); wchk_rec.call_prefix.push(0);
     for ci in frame.call_start..call_end {
         let rc = watch_chk_rec_calls[ci];
         let csym = rc.sym as i64;
         if csym < 0 || csym >= p.symbols.len { return; }
         var dup = false;
-        for sc in seen_csyms { if sc == rc.sym { dup = true; break; } }
-        if dup { call_prefix.push(calls_tmp.len as i32); continue; }
-        seen_csyms.push(rc.sym);
+        for sc in wchk_rec.seen_csyms { if sc == rc.sym { dup = true; break; } }
+        if dup { wchk_rec.call_prefix.push(wchk_rec.calls.len as i32); continue; }
+        wchk_rec.seen_csyms.push(rc.sym);
         let cnode = p.symbols[csym].node;
         if scc_member && csym < watch_chk_decls {
             var active_scc = false;
             for ai in 0..c.checking_count { if c.checking[ai].function_node == cnode { active_scc = true; break; } }
             if active_scc {
-                calls_tmp.push(WatchChkCall { is_spec: WCHK_CALL_SCC_INTERNAL, spec_slot: -1, sym: csym as i32 });
-                call_prefix.push(calls_tmp.len as i32);
+                wchk_rec.calls.push(WatchChkCall { is_spec: WCHK_CALL_SCC_INTERNAL, spec_slot: -1, sym: csym as i32 });
+                wchk_rec.call_prefix.push(wchk_rec.calls.len as i32);
                 continue;
             }
         }
@@ -11055,7 +11044,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         let s_ret = wchk_encode_type(p, sret);
         if !sok || s_ret == -2 { return; }
         if csym < watch_chk_decls {
-            calls_tmp.push(WatchChkCall {
+            wchk_rec.calls.push(WatchChkCall {
                 is_spec: 0, spec_slot: -1, sym: csym as i32,
                 exp_flags: sfl, exp_ret_tid: s_ret, exp_eff_h: seh, exp_rr_h: srh,
             });
@@ -11065,76 +11054,75 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             let s_rf = if oprec.right_tid >= 0 { wchk_encode_type(p, oprec.right_tid as i64) } else { -1 };
             let s_rt = wchk_encode_type(p, oprec.res_tid as i64);
             if s_lf < 0 || (oprec.right_tid >= 0 && s_rf < 0) || s_rt < 0 { return; }
-            let tok_ok, tsrc, tmod, toff = wchk_encode_tok(p, rc.tok as i64, dtok_k, dtok_v, dtoks_tmp, strs_tmp);
+            let tok_ok, tsrc, tmod, toff = wchk_encode_tok(p, rc.tok as i64);
             if !tok_ok { return; }
-            wchk_add_mdep(mdeps_tmp, tsrc, tmod);
+            wchk_add_mdep(wchk_rec.mdeps, tsrc, tmod);
             var sslot: i32 = -1;
-            for ss, si in spec_syms { if ss == (csym as i32) { sslot = si as i32; break; } }
-            if sslot < 0 { sslot = spec_syms.len as i32; spec_syms.push(csym as i32); }
-            calls_tmp.push(WatchChkCall {
+            for ss, si in wchk_rec.spec_syms { if ss == (csym as i32) { sslot = si as i32; break; } }
+            if sslot < 0 { sslot = wchk_rec.spec_syms.len as i32; wchk_rec.spec_syms.push(csym as i32); }
+            wchk_rec.calls.push(WatchChkCall {
                 is_spec: 2, spec_slot: sslot, sym: oprec.op,
                 bind_first: s_lf, bind_count: s_rf, op_res_tid: s_rt,
                 tok_src: tsrc, tok_off: toff,
                 exp_flags: sfl, exp_ret_tid: s_ret, exp_eff_h: seh, exp_rr_h: srh,
             });
         } else {
-            if wchk_encode_spec_call(p, c, csym, rc.tok as i64, dtok_k, dtok_v, dtoks_tmp, strs_tmp,
-                                     mdeps_tmp, binds_tmp, spec_syms, calls_tmp) < 0 { return; }
+            if wchk_encode_spec_call(p, c, csym, rc.tok as i64) < 0 { return; }
         }
-        call_prefix.push(calls_tmp.len as i32);
+        wchk_rec.call_prefix.push(wchk_rec.calls.len as i32);
     }
 
     // 3b. Encode global named-constant literal/nonnegative/writable touches interleaved with calls.
-    var guses_tmp: WatchChkGlobUse[>..] = [];
+    wchk_rec.guses.clear();
     for gi in frame.guse_start..watch_chk_rec_guses.len {
         let gu = watch_chk_rec_guses[gi];
         let gbucket: u8 = if gu.kind == 3 { 2 } else if gu.kind == 2 { 1 } else { 0 };
         var gdup = false;
-        for prev in guses_tmp {
+        for prev in wchk_rec.guses {
             let pbucket: u8 = if prev.kind == 3 { 2 } else if prev.kind == 2 { 1 } else { 0 };
             if prev.sym == gu.sym && pbucket == gbucket { gdup = true; break; }
         }
         if gdup { continue; }
         let cidx = (gu.call_at as i64) - frame.call_start;
-        if cidx < 0 || cidx >= call_prefix.len { return; }
-        let gok, gsrc, gmod, goff = wchk_encode_tok(p, gu.tok as i64, dtok_k, dtok_v, dtoks_tmp, strs_tmp);
+        if cidx < 0 || cidx >= wchk_rec.call_prefix.len { return; }
+        let gok, gsrc, gmod, goff = wchk_encode_tok(p, gu.tok as i64);
         if !gok { return; }
-        wchk_add_mdep(mdeps_tmp, gsrc, gmod);
-        guses_tmp.push(WatchChkGlobUse {
-            sym: gu.sym, kind: gu.kind, after_call: call_prefix[cidx],
+        wchk_add_mdep(wchk_rec.mdeps, gsrc, gmod);
+        wchk_rec.guses.push(WatchChkGlobUse {
+            sym: gu.sym, kind: gu.kind, after_call: wchk_rec.call_prefix[cidx],
             tok_src: gsrc, tok_off: goff,
         });
     }
 
     // 4. Encode local scopes.
-    var scopes_tmp: WatchChkScope[>..] = [];
-    for sc32 in local_scs {
+    wchk_rec.scopes.clear();
+    for sc32 in wchk_rec.local_scs {
         let sc = sc32 as i64;
         let par = c.scopes[sc].parent;
         var par_enc: i32 = -1;
         if par == fn_scope { par_enc = -1; }
         else {
-            let pi = wchk_map_get(sc_k[..], sc_v[..], par);
+            let pi = wchk_sc_get(par);
             if pi < 0 { return; }
             par_enc = pi as i32;
         }
-        scopes_tmp.push(WatchChkScope { parent: par_enc, rel_depth: (c.scopes[sc].depth - fn_depth) as i32 });
+        wchk_rec.scopes.push(WatchChkScope { parent: par_enc, rel_depth: (c.scopes[sc].depth - fn_depth) as i32 });
     }
 
     // 5. Encode local symbols.
-    var syms_tmp: WatchChkSym[>..] = [];
-    for lsym32 in local_syms {
+    wchk_rec.syms.clear();
+    for lsym32 in wchk_rec.local_syms {
         let lsym = lsym32 as i64;
         let s: const Symbol& = p.symbols[lsym];
         let s_stid = wchk_encode_type(p, s.type_id);
         if s_stid == -2 { return; }
-        wchk_note_req_ty(p, req_tys_tmp, s.type_id, s_stid, false);
-        let tok_ok, tsrc, tmod, toff = wchk_encode_tok(p, s.name_token, dtok_k, dtok_v, dtoks_tmp, strs_tmp);
+        wchk_note_req_ty(p, wchk_rec.req_tys, s.type_id, s_stid, false);
+        let tok_ok, tsrc, tmod, toff = wchk_encode_tok(p, s.name_token);
         if !tok_ok { return; }
-        wchk_add_mdep(mdeps_tmp, tsrc, tmod);
+        wchk_add_mdep(wchk_rec.mdeps, tsrc, tmod);
         var nref: i32 = -1;
         if s.node >= 0 {
-            let nr = wchk_map_get(visited_k[..], visited_v[..], s.node);
+            let nr = wchk_n_get(s.node);
             if nr == -1 { return; }
             nref = nr as i32;
         }
@@ -11142,11 +11130,11 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         if s.scope == fn_scope { sc_enc = -2; }
         else if s.scope >= 0 && s.scope < watch_chk_decl_scopes { sc_enc = s.scope as i32; }
         else {
-            let si = wchk_map_get(sc_k[..], sc_v[..], s.scope);
+            let si = wchk_sc_get(s.scope);
             if si < 0 { return; }
             sc_enc = (-3 - si) as i32;
         }
-        syms_tmp.push(WatchChkSym {
+        wchk_rec.syms.push(WatchChkSym {
             flags: s.flags, offset: s.offset,
             type_id: s_stid, index: s.index as i32, slot: s.slot as i32, scope: sc_enc,
             node_ref: nref, tok_src: tsrc, tok_off: toff,
@@ -11155,31 +11143,30 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
 
     // Pre-encode all body node types so any post-decl nominal instance members are registered
     // in watch_chk_decl_mem_tid before we encode N_MEMBER/N_FIELD/N_RECORD symbols.
-    var node_stids: i32[>..] = [];
+    wchk_rec.node_stids.clear();
     for ni in 0..all_cnt {
-        let id = if ni < body_nodes.len { body_nodes[ni] as i64 } else { synth_nodes[ni - body_nodes.len] as i64 };
+        let id = if ni < wchk_rec.body_nodes.len { wchk_rec.body_nodes[ni] as i64 } else { wchk_rec.synth_nodes[ni - wchk_rec.body_nodes.len] as i64 };
         let nd: const Node& = p.nodes[id];
         let s_nt = wchk_encode_type(p, nd.type_id as i64);
         if s_nt == -2 { return; }
-        wchk_note_req_ty(p, req_tys_tmp, nd.type_id as i64, s_nt, false);
-        node_stids.push(s_nt);
+        wchk_note_req_ty(p, wchk_rec.req_tys, nd.type_id as i64, s_nt, false);
+        wchk_rec.node_stids.push(s_nt);
         if nd.aux >= 0 && (nd.kind == N_UNARY || nd.kind == N_BINARY || nd.kind == N_MATCH || nd.kind == N_SELF) {
             let s_at = wchk_encode_type(p, nd.aux as i64);
             if s_at < 0 { return; }
-            wchk_note_req_ty(p, req_tys_tmp, nd.aux as i64, s_at, false);
+            wchk_note_req_ty(p, wchk_rec.req_tys, nd.aux as i64, s_at, false);
         }
     }
 
     // 6. Encode all body nodes (original mutated + synthetic) and their NodeExtras.
-    var nodes_tmp: WatchChkNode[>..] = [];
-    var extras_tmp: WatchChkExtra[>..] = [];
+    wchk_rec.nodes.clear(); wchk_rec.extras.clear();
     for ni in 0..all_cnt {
-        let is_synth = ni >= body_nodes.len;
-        let id = if !is_synth { body_nodes[ni] as i64 } else { synth_nodes[ni - body_nodes.len] as i64 };
-        let tref = if !is_synth { (id - mod_base) as i32 } else { (-2 - (ni - body_nodes.len)) as i32 };
+        let is_synth = ni >= wchk_rec.body_nodes.len;
+        let id = if !is_synth { wchk_rec.body_nodes[ni] as i64 } else { wchk_rec.synth_nodes[ni - wchk_rec.body_nodes.len] as i64 };
+        let tref = if !is_synth { (id - mod_base) as i32 } else { (-2 - (ni - wchk_rec.body_nodes.len)) as i32 };
         let nd: const Node& = p.nodes[id];
         let kind = nd.kind as i64;
-        let nd_stid = node_stids[ni];
+        let nd_stid = wchk_rec.node_stids[ni];
         var has_tok: u8 = 0; var tsrc: i32 = -1; var tmod: i32 = -1; var toff: i32 = 0;
         var need_tok = false;
         if is_synth {
@@ -11192,24 +11179,24 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             if watch_nodes[wm.nodes + (id - mod_base)].token < 0 || nd.token != (cur_expected_tok as i32) { need_tok = true; }
         }
         if need_tok {
-            let tok_ok, s0, m0, o0 = wchk_encode_tok(p, nd.token as i64, dtok_k, dtok_v, dtoks_tmp, strs_tmp);
+            let tok_ok, s0, m0, o0 = wchk_encode_tok(p, nd.token as i64);
             if !tok_ok { return; }
-            wchk_add_mdep(mdeps_tmp, s0, m0);
+            wchk_add_mdep(wchk_rec.mdeps, s0, m0);
             has_tok = 1; tsrc = s0; tmod = m0; toff = o0;
         }
         // Encode child pointers (every non-negative child must be in visited_k).
         var c_first: i32 = -1; var c_last: i32 = -1; var c_next: i32 = -1;
         var c_left: i32 = -1; var c_right: i32 = -1; var c_third: i32 = -1;
-        if nd.first >= 0 { let r = wchk_map_get(visited_k[..], visited_v[..], nd.first as i64); if r == -1 { return; } c_first = r as i32; }
-        if nd.last >= 0 { let r = wchk_map_get(visited_k[..], visited_v[..], nd.last as i64); if r == -1 { return; } c_last = r as i32; }
+        if nd.first >= 0 { let r = wchk_n_get(nd.first as i64); if r == -1 { return; } c_first = r as i32; }
+        if nd.last >= 0 { let r = wchk_n_get(nd.last as i64); if r == -1 { return; } c_last = r as i32; }
         if nd.next >= 0 {
-            let r = wchk_map_get(visited_k[..], visited_v[..], nd.next as i64);
+            let r = wchk_n_get(nd.next as i64);
             if r == -1 { return; }
             c_next = r as i32;
         }
-        if nd.left >= 0 { let r = wchk_map_get(visited_k[..], visited_v[..], nd.left as i64); if r == -1 { return; } c_left = r as i32; }
-        if nd.right >= 0 { let r = wchk_map_get(visited_k[..], visited_v[..], nd.right as i64); if r == -1 { return; } c_right = r as i32; }
-        if nd.third >= 0 { let r = wchk_map_get(visited_k[..], visited_v[..], nd.third as i64); if r == -1 { return; } c_third = r as i32; }
+        if nd.left >= 0 { let r = wchk_n_get(nd.left as i64); if r == -1 { return; } c_left = r as i32; }
+        if nd.right >= 0 { let r = wchk_n_get(nd.right as i64); if r == -1 { return; } c_right = r as i32; }
+        if nd.third >= 0 { let r = wchk_n_get(nd.third as i64); if r == -1 { return; } c_third = r as i32; }
 
         // Encode scope (-1000000 = keep untouched parser namespace_token, -1000001 = clear stale synthetic namespace_token).
         var sc_enc: i32 = -1;
@@ -11226,32 +11213,32 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             else if nd.scope == fn_scope { sc_enc = -2; }
             else if nd.scope < watch_chk_decl_scopes { sc_enc = nd.scope; }
             else {
-                let si = wchk_map_get(sc_k[..], sc_v[..], nd.scope as i64);
+                let si = wchk_sc_get(nd.scope as i64);
                 if si < 0 { return; }
                 sc_enc = (-3 - si) as i32;
             }
         }
 
         // Encode symbol.
-        let is_mem_node = if !is_synth { body_mem[ni] } else { synth_mem[ni - body_nodes.len] };
+        let is_mem_node = if !is_synth { wchk_rec.body_mem[ni] } else { wchk_rec.synth_mem[ni - wchk_rec.body_nodes.len] };
         var sk: u8 = WCHK_SYM_NONE; var sv: i32 = -1; var sv2: i32 = -1;
         if nd.symbol >= 0 {
             let sym_id = nd.symbol as i64;
             if kind == N_BREAK || kind == N_CONTINUE {
-                let r = wchk_map_get(visited_k[..], visited_v[..], sym_id);
+                let r = wchk_n_get(sym_id);
                 if r == -1 { return; }
                 sk = WCHK_SYM_BODY_NODE; sv = r as i32;
             } else if is_mem_node != 0 {
                 if kind == N_RECORD && nd.type_id >= 0 && (nd.type_id as i64) < p.types.len &&
                    sym_id == p.types[nd.type_id].declaration && nd_stid >= 0 {
                     sk = WCHK_SYM_TY_DECL; sv = nd_stid;
-                    wchk_note_req_ty(p, req_tys_tmp, nd.type_id as i64, nd_stid, true);
+                    wchk_note_req_ty(p, wchk_rec.req_tys, nd.type_id as i64, nd_stid, true);
                 } else {
                     let mtid, mord = wchk_dmem_get(p, sym_id);
                     if mtid >= 0 {
                         sk = WCHK_SYM_DECL_MEMBER; sv = mtid; sv2 = mord;
                         let m_cur: i64 = if (mtid as i64) < watch_chk_type_map.len && watch_chk_type_map[mtid] >= 0 { watch_chk_type_map[mtid] as i64 } else { mtid as i64 };
-                        wchk_note_req_ty(p, req_tys_tmp, m_cur, mtid, true);
+                        wchk_note_req_ty(p, wchk_rec.req_tys, m_cur, mtid, true);
                     } else { return; }
                 }
             } else if sym_id < p.symbols.len && (p.symbols[sym_id].flags & S_BUILTIN) != 0 {
@@ -11264,24 +11251,23 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                 let s: const Symbol& = p.symbols[sym_id];
                 if is_spec_fn && wrap_sc >= 0 && s.scope == wrap_sc && (s.flags & S_TYPE) != 0 {
                     var tp_idx: i32 = -1;
-                    for tps, ti in tparam_syms { if tps == nd.symbol { tp_idx = ti as i32; break; } }
+                    for tps, ti in wchk_rec.tparam_syms { if tps == nd.symbol { tp_idx = ti as i32; break; } }
                     if tp_idx < 0 { return; }
                     sk = WCHK_SYM_TPARAM; sv = tp_idx;
                 } else if s.owner == fn_node && (s.flags & S_PARAMETER) != 0 {
                     var p_idx: i32 = -1;
-                    for ps, pi in param_syms { if ps == nd.symbol { p_idx = pi as i32; break; } }
+                    for ps, pi in wchk_rec.param_syms { if ps == nd.symbol { p_idx = pi as i32; break; } }
                     if p_idx < 0 { return; }
                     sk = WCHK_SYM_PARAM; sv = p_idx;
                 } else if s.owner == fn_node {
-                    let li = wchk_map_get(sy_k[..], sy_v[..], sym_id);
+                    let li = wchk_sy_get(sym_id);
                     if li < 0 { return; }
                     sk = WCHK_SYM_LOCAL; sv = li as i32;
                 } else if (s.flags & S_FUNCTION) != 0 {
                     var ss_idx: i32 = -1;
-                    for ss, si in spec_syms { if ss == nd.symbol { ss_idx = si as i32; break; } }
+                    for ss, si in wchk_rec.spec_syms { if ss == nd.symbol { ss_idx = si as i32; break; } }
                     if ss_idx < 0 {
-                        ss_idx = wchk_encode_spec_call(p, c, sym_id, nd.token as i64, dtok_k, dtok_v,
-                                                       dtoks_tmp, strs_tmp, mdeps_tmp, binds_tmp, spec_syms, calls_tmp);
+                        ss_idx = wchk_encode_spec_call(p, c, sym_id, nd.token as i64);
                     }
                     if ss_idx < 0 { return; }
                     sk = WCHK_SYM_SPEC; sv = ss_idx;
@@ -11293,9 +11279,9 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         var int_is_tok: u8 = 0; var isrc: i32 = -1; var ioff: i32 = 0;
         if (kind == N_NAME || kind == N_TYPE_NAME) && nd.aux >= 0 && nd.integer > 0 && nd.integer < p.tokens.len &&
            p.tokens[nd.integer].kind == T_IDENT {
-            let iok, s1, m1, o1 = wchk_encode_tok(p, nd.integer, dtok_k, dtok_v, dtoks_tmp, strs_tmp);
+            let iok, s1, m1, o1 = wchk_encode_tok(p, nd.integer);
             if !iok { return; }
-            wchk_add_mdep(mdeps_tmp, s1, m1);
+            wchk_add_mdep(wchk_rec.mdeps, s1, m1);
             int_is_tok = 1; isrc = s1; ioff = o1;
         }
 
@@ -11307,7 +11293,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                 if s_aux < 0 { return; }
                 ak = WCHK_AUX_TYPE; av = s_aux;
             } else if kind == N_FLOAT {
-                let aok, asrc, _, aoff = wchk_encode_tok(p, nd.aux as i64, dtok_k, dtok_v, dtoks_tmp, strs_tmp);
+                let aok, asrc, _, aoff = wchk_encode_tok(p, nd.aux as i64);
                 if !aok { return; }
                 if asrc == (sid as i32) { ak = WCHK_AUX_BASE_TOK; av = aoff; }
                 else if asrc == -2 { ak = WCHK_AUX_DYN_TOK; av = aoff; }
@@ -11315,7 +11301,7 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             } else if kind == N_CALL && nd.symbol >= 0 && (nd.symbol as i64) < p.symbols.len && (p.symbols[nd.symbol].flags & S_BUILTIN) != 0 {
                 let b = p.symbols[nd.symbol].index;
                 if b == 33 || b == 34 {
-                    let r = wchk_map_get(visited_k[..], visited_v[..], nd.aux as i64);
+                    let r = wchk_n_get(nd.aux as i64);
                     if r == -1 { return; }
                     ak = WCHK_AUX_BODY_NODE; av = r as i32;
                 }
@@ -11328,10 +11314,10 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             if ex.captures >= 0 || ex.named_results >= 0 || ex.expansion_binding >= 0 { return; }
             let s_ctid = wchk_encode_type(p, ex.coerced_type as i64);
             if s_ctid == -2 { return; }
-            wchk_note_req_ty(p, req_tys_tmp, ex.coerced_type as i64, s_ctid, false);
+            wchk_note_req_ty(p, wchk_rec.req_tys, ex.coerced_type as i64, s_ctid, false);
             var okind: u8 = 0; var oa: i32 = -1; var ob: i32 = -1; var omod: i32 = -1;
             if ex.origin >= 0 {
-                let br = wchk_map_get(visited_k[..], visited_v[..], ex.origin as i64);
+                let br = wchk_n_get(ex.origin as i64);
                 if br != -1 {
                     okind = 1; oa = br as i32;
                 } else if ex.origin < p.nodes.len && p.nodes[ex.origin].token >= 0 {
@@ -11341,19 +11327,19 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                         let ooff = (ex.origin as i64) - (p.sources[osid].root - owm.root);
                         if ooff >= 0 && ooff < owm.node_count {
                             okind = 2; oa = osid as i32; ob = ooff as i32; omod = watch_source_modules[osid];
-                            wchk_add_mdep(mdeps_tmp, oa, omod);
+                            wchk_add_mdep(wchk_rec.mdeps, oa, omod);
                         } else { return; }
                     } else { return; }
                 } else { return; }
             }
-            extras_tmp.push(WatchChkExtra {
+            wchk_rec.extras.push(WatchChkExtra {
                 target_ref: tref, coerced_tid: s_ctid,
                 origin_kind: okind, origin_a: oa, origin_b: ob, origin_mod: omod,
                 wide_aux: ex.wide_aux,
             });
         }
 
-        nodes_tmp.push(WatchChkNode {
+        wchk_rec.nodes.push(WatchChkNode {
             target_ref: tref,
             integer: nd.integer, flags: nd.flags & ~F_HAS_EXTRA,
             kind: nd.kind, has_tok: has_tok, sym_kind: sk, aux_kind: ak, int_is_tok: int_is_tok,
@@ -11365,93 +11351,93 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
             scope: sc_enc, aux: av,
         });
     }
-    for dt in dtoks_tmp { wchk_add_mdep(mdeps_tmp, dt.src_id, dt.mod_id); }
+    for dt in wchk_rec.dtoks { wchk_add_mdep(wchk_rec.mdeps, dt.src_id, dt.mod_id); }
 
     // 7. Encode fn_node's own effects and return_roots.
-    var effs_tmp: WatchChkEff[>..] = [];
+    wchk_rec.effs.clear();
     if fn_node < c.effect_lists.len {
         var at = c.effect_lists[fn_node].first;
         while at >= 0 {
             let ef: const CheckEffect& = c.effects[at]; at = ef.next;
-            let st, renc = wchk_encode_root_enc(p, fn_node, param_syms[..], ef.root, false);
+            let st, renc = wchk_encode_root_enc(p, fn_node, wchk_rec.param_syms[..], ef.root, false);
             if st < 0 { return; }
-            if st == 0 { effs_tmp.push(WatchChkEff { root_enc: renc, kind: ef.kind as i32 }); }
+            if st == 0 { wchk_rec.effs.push(WatchChkEff { root_enc: renc, kind: ef.kind as i32 }); }
         }
     }
-    var rrs_tmp: WatchChkRR[>..] = [];
+    wchk_rec.rrs.clear();
     if fn_node < c.return_root_lists.len {
         var at = c.return_root_lists[fn_node].first;
         while at >= 0 {
             let rr: const CheckReturnRoot& = c.return_roots[at]; at = rr.next;
-            let st, renc = wchk_encode_root_enc(p, fn_node, param_syms[..], rr.root, true);
+            let st, renc = wchk_encode_root_enc(p, fn_node, wchk_rec.param_syms[..], rr.root, true);
             if st < 0 { return; }
-            if st == 0 { rrs_tmp.push(WatchChkRR { index: rr.index as i32, root_enc: renc, kind: rr.kind as i32 }); }
+            if st == 0 { wchk_rec.rrs.push(WatchChkRR { index: rr.index as i32, root_enc: renc, kind: rr.kind as i32 }); }
         }
     }
 
     // 8. Commit into persistent watch_chk_* arrays!
-    let body_root_ref = wchk_map_get(visited_k[..], visited_v[..], body_node) as i32;
-    let sc_first = watch_chk_scopes.len as i32; watch_chk_scopes.append(scopes_tmp);
-    let sy_first = watch_chk_syms.len as i32; watch_chk_syms.append(syms_tmp);
-    let nd_first = watch_chk_nodes.len as i32; watch_chk_nodes.append(nodes_tmp);
-    let ex_first = watch_chk_extras.len as i32; watch_chk_extras.append(extras_tmp);
-    let bn_base = watch_chk_binds.len as i32; watch_chk_binds.append(binds_tmp);
+    let body_root_ref = wchk_n_get(body_node) as i32;
+    let sc_first = watch_chk_scopes.len as i32; watch_chk_scopes.append(wchk_rec.scopes);
+    let sy_first = watch_chk_syms.len as i32; watch_chk_syms.append(wchk_rec.syms);
+    let nd_first = watch_chk_nodes.len as i32; watch_chk_nodes.append(wchk_rec.nodes);
+    let ex_first = watch_chk_extras.len as i32; watch_chk_extras.append(wchk_rec.extras);
+    let bn_base = watch_chk_binds.len as i32; watch_chk_binds.append(wchk_rec.binds);
     let cl_first = watch_chk_calls.len as i32;
-    for cl in calls_tmp {
+    for cl in wchk_rec.calls {
         var copy = cl;
         if copy.is_spec == 1 { copy.bind_first += bn_base; }
         watch_chk_calls.push(copy);
     }
-    let ef_first = watch_chk_effs.len as i32; watch_chk_effs.append(effs_tmp);
-    let rr_first = watch_chk_rrs.len as i32; watch_chk_rrs.append(rrs_tmp);
+    let ef_first = watch_chk_effs.len as i32; watch_chk_effs.append(wchk_rec.effs);
+    let rr_first = watch_chk_rrs.len as i32; watch_chk_rrs.append(wchk_rec.rrs);
     let str_base = watch_chk_str_pool.len as i32;
-    watch_chk_str_pool.append(strs_tmp);
+    watch_chk_str_pool.append(wchk_rec.strs);
     let dtok_first = watch_chk_dtoks.len as i32;
-    for dt in dtoks_tmp {
+    for dt in wchk_rec.dtoks {
         var copy = dt;
         if copy.str_start >= 0 { copy.str_start += str_base; }
         watch_chk_dtoks.push(copy);
     }
-    let mdep_first = watch_chk_mod_deps.len as i32; watch_chk_mod_deps.append(mdeps_tmp);
-    let guse_first = watch_chk_guses.len as i32; watch_chk_guses.append(guses_tmp);
-    let rty_first = watch_chk_req_tys.len as i32; watch_chk_req_tys.append(req_tys_tmp);
+    let mdep_first = watch_chk_mod_deps.len as i32; watch_chk_mod_deps.append(wchk_rec.mdeps);
+    let guse_first = watch_chk_guses.len as i32; watch_chk_guses.append(wchk_rec.guses);
+    let rty_first = watch_chk_req_tys.len as i32; watch_chk_req_tys.append(wchk_rec.req_tys);
 
     var body_rec = WatchChkBody {
         src_id: sid as i32, mod_id: mod_id as i32,
         body_root_ref: body_root_ref, fn_flags: fn_n.flags & (F_DIVERGES | F_RETURNS | F_RETURN_MOVE),
         result_tid: s_result_tid,
-        scope_first: sc_first, scope_count: scopes_tmp.len as i32,
-        sym_first: sy_first, sym_count: syms_tmp.len as i32,
-        node_first: nd_first, node_count: nodes_tmp.len as i32, synth_count: synth_nodes.len as i32,
-        extra_first: ex_first, extra_count: extras_tmp.len as i32,
-        call_first: cl_first, call_count: calls_tmp.len as i32, spec_count: spec_syms.len as i32,
-        eff_first: ef_first, eff_count: effs_tmp.len as i32,
-        rr_first: rr_first, rr_count: rrs_tmp.len as i32,
-        dtok_first: dtok_first, dtok_count: dtoks_tmp.len as i32,
+        scope_first: sc_first, scope_count: wchk_rec.scopes.len as i32,
+        sym_first: sy_first, sym_count: wchk_rec.syms.len as i32,
+        node_first: nd_first, node_count: wchk_rec.nodes.len as i32, synth_count: wchk_rec.synth_nodes.len as i32,
+        extra_first: ex_first, extra_count: wchk_rec.extras.len as i32,
+        call_first: cl_first, call_count: wchk_rec.calls.len as i32, spec_count: wchk_rec.spec_syms.len as i32,
+        eff_first: ef_first, eff_count: wchk_rec.effs.len as i32,
+        rr_first: rr_first, rr_count: wchk_rec.rrs.len as i32,
+        dtok_first: dtok_first, dtok_count: wchk_rec.dtoks.len as i32,
         exp_nodes: own_exp as i32,
-        mdep_first: mdep_first, mdep_count: mdeps_tmp.len as i32,
-        guse_first: guse_first, guse_count: guses_tmp.len as i32,
-        req_ty_first: rty_first, req_ty_count: req_tys_tmp.len as i32,
+        mdep_first: mdep_first, mdep_count: wchk_rec.mdeps.len as i32,
+        guse_first: guse_first, guse_count: wchk_rec.guses.len as i32,
+        req_ty_first: rty_first, req_ty_count: wchk_rec.req_tys.len as i32,
     };
     var rkey: i32 = -1;
     if !is_spec_fn {
         var closed: u8 = 0; var sig_h: u64 = 0;
-        if !scc_member && calls_tmp.len == 0 && guses_tmp.len == 0 && effs_tmp.len == 0 &&
-           rrs_tmp.len == 0 && extras_tmp.len == 0 && req_tys_tmp.len == 0 && own_exp == 0 && mdeps_tmp.len <= 1 {
+        if !scc_member && wchk_rec.calls.len == 0 && wchk_rec.guses.len == 0 && wchk_rec.effs.len == 0 &&
+           wchk_rec.rrs.len == 0 && wchk_rec.extras.len == 0 && wchk_rec.req_tys.len == 0 && own_exp == 0 && wchk_rec.mdeps.len <= 1 {
             sig_h = wchk_closed_sig_hash(p, fn_node);
             if sig_h != 0 {
                 var ok_closed = wchk_prim_code(p, result_tid) >= 0;
-                for dt in dtoks_tmp {
+                for dt in wchk_rec.dtoks {
                     if (dt.src_id as i64) != sid || (dt.mod_id as i64) != mod_id { ok_closed = false; break; }
                 }
                 if ok_closed {
-                    for sy in syms_tmp {
+                    for sy in wchk_rec.syms {
                         if sy.scope >= 0 || (sy.tok_src >= 0 && (sy.tok_src as i64) != sid) { ok_closed = false; break; }
                         if sy.type_id >= 0 && wchk_prim_code(p, wchk_mapped_type(sy.type_id)) < 0 { ok_closed = false; break; }
                     }
                 }
                 if ok_closed {
-                    for nd in nodes_tmp {
+                    for nd in wchk_rec.nodes {
                         if nd.kind == N_CALL || nd.kind == N_TYPE_NAME || nd.kind == N_RECORD || nd.kind == N_MEMBER || nd.kind == N_FIELD ||
                            nd.scope >= 0 || (nd.int_is_tok != 0 && nd.int_src >= 0 && (nd.int_src as i64) != sid) ||
                            (nd.has_tok != 0 && (nd.has_tok != 1 || (nd.tok_src >= 0 && (nd.tok_src as i64) != sid))) ||
@@ -11466,10 +11452,10 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
                 if ok_closed {
                     closed = 1;
                     body_rec.result_tid = wchk_prim_code(p, result_tid);
-                    for i in sy_first..sy_first + (syms_tmp.len as i32) {
+                    for i in sy_first..sy_first + (wchk_rec.syms.len as i32) {
                         if watch_chk_syms[i].type_id >= 0 { watch_chk_syms[i].type_id = wchk_prim_code(p, wchk_mapped_type(watch_chk_syms[i].type_id)); }
                     }
-                    for i in nd_first..nd_first + (nodes_tmp.len as i32) {
+                    for i in nd_first..nd_first + (wchk_rec.nodes.len as i32) {
                         if watch_chk_nodes[i].type_id >= 0 { watch_chk_nodes[i].type_id = wchk_prim_code(p, wchk_mapped_type(watch_chk_nodes[i].type_id)); }
                         if watch_chk_nodes[i].aux_kind == WCHK_AUX_TYPE { watch_chk_nodes[i].aux = wchk_prim_code(p, wchk_mapped_type(watch_chk_nodes[i].aux)); }
                     }
@@ -11486,21 +11472,21 @@ fn watch_chk_record_fn(p: Program&, c: Checker&, fn_node: i64, frame: const Watc
         rkey = fn_entry;
         watch_chk_last_recorded_fn = fn_entry;
     } else {
-        let sb_first = watch_chk_binds.len as i32; watch_chk_binds.append(spec_binds_tmp);
-        let pr_first = watch_chk_params.len as i32; watch_chk_params.append(spec_params_tmp);
+        let sb_first = watch_chk_binds.len as i32; watch_chk_binds.append(wchk_rec.spec_binds);
+        let pr_first = watch_chk_params.len as i32; watch_chk_params.append(wchk_rec.spec_params);
         let sp_entry = watch_chk_specs.len as i32;
         watch_chk_specs.push(WatchChkSpec {
             k0: spec_k0, k1: spec_k1, orig_sym: spec_orig_sym as i32,
-            bind_first: sb_first, bind_count: spec_binds_tmp.len as i32,
-            param_first: pr_first, param_count: spec_params_tmp.len as i32,
+            bind_first: sb_first, bind_count: wchk_rec.spec_binds.len as i32,
+            param_first: pr_first, param_count: wchk_rec.spec_params.len as i32,
             body: body_rec,
         });
-        wchk_spec_ht_upsert(spec_k0, spec_k1, spec_orig_sym as i32, spec_binds_tmp[..], sp_entry);
+        wchk_spec_ht_upsert(spec_k0, spec_k1, spec_orig_sym as i32, wchk_rec.spec_binds[..], sp_entry);
         rkey = 1000000 + sp_entry;
     }
     wchk_set_replay_key(fn_node, rkey);
-    wchk_set_fn_syms(fn_node, -2, local_syms.len as i32);
-    for lsym, li in local_syms {
+    wchk_set_fn_syms(fn_node, -2, wchk_rec.local_syms.len as i32);
+    for lsym, li in wchk_rec.local_syms {
         if watch_fn_local_sym_ord.len <= (lsym as i64) { watch_fn_local_sym_ord.resize((lsym as i64) + 1, -1); }
         watch_fn_local_sym_ord[lsym] = li as i32;
     }
