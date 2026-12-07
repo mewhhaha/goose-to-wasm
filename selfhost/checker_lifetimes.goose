@@ -28,7 +28,7 @@ struct LifeCaptureSpan { first: i64 = 0, count: i64 = 0, head: i64 = -1 }
 // owners: the functions that own the captured bindings it names, a span of
 // body_owners, each once. named: those bindings themselves, a span of
 // body_captures, sorted, each once. global_inputs caches the reachable frame-zero cells.
-struct LifeBody { start: i64, captures: bool = false, globals: i64 = 0, global_count: i64 = 0, calls: i64 = 0, call_count: i64 = 0, seen: i64 = 0, owners: i64 = 0, owner_count: i64 = 0, named: i64 = 0, named_count: i64 = 0, global_inputs: LifeCaptureSpan = LifeCaptureSpan {}, trans_globals: i64 = 0, trans_global_count: i64 = -1, glob_bits_at: i32 = -1 }
+struct LifeBody { start: i64, captures: bool = false, globals: i64 = 0, global_count: i64 = 0, calls: i64 = 0, call_count: i64 = 0, seen: i64 = 0, owners: i64 = 0, owner_count: i64 = 0, named: i64 = 0, named_count: i64 = 0, global_inputs: LifeCaptureSpan = LifeCaptureSpan {}, glob_bits_at: i32 = -1 }
 // class_frame, class_index: for a class root, the class-keyed frame it
 // belongs to and its class there (life_classify, life_class_new);
 // class_one: it stands for one root exactly at every call. map_serial,
@@ -56,21 +56,15 @@ let LIFE_EMPTY_VALUE = LifeValue {};
 struct LifeItem { value: LifeValue, next: i32 = -1 }
 // live is set and cleared through life_set_live, which mirrors it in live_bits.
 struct LifeCell { symbol: i32, frame: i32, root: i32, parameter: bool = false, refs: i32 = 0, live_refs: i32 = 0, contents: i32 = 0, initial: i32 = 0, committed: bool = false, readonly: bool = false, growshrink: bool = false, depth: i32 = 0, initialized: bool = false, live: bool = false, dirty_g: bool = false, next_symbol: i32 = -1, next_frame: i32 = -1, next_capture_input: i32 = -1, next_parameter: i32 = -1, param_bound_root: i32 = -1 }
-// first_other, last_other: discovery effects that need individual replay,
-// in insertion order. replay_version changes whenever a replayable leaf
-// is added or updated, invalidating a completed replay of this summary.
 // chain: how many frames the parent chain holds, set at each activation.
 // chain_recursive: the nearest recursive frame of that chain, from this
 // frame up, or 0, as of recursion epoch chain_epoch (life_nearest_recursive).
-// inputs_hash, inputs_kinds: life_inputs_key of inputs. mixed_kinds: an
-// older frame of the function has other kinds. next_inputs, next_home: the
-// next older frame in its input_heads and home_heads buckets.
 // function_active: on the newest frame of a function, how many of the
 // function's frames are active.
-struct LifeFrame { store_read_pass: i64 = 0, store_reader: i64 = -1, function_node: i64 = -1, parent: i64 = -1, lexical: i64 = 0, call: i64 = -1, inputs: i64 = -1, base: i64 = 0, active: bool = false, result: LifeValue = LifeValue {}, live_result: LifeValue = LifeValue {}, slice_slots: bool = false, destination: i64 = 0, selected_result: i64 = -1, checked_revision: i64 = -1, next_function: i64 = -1, first_cell: i64 = -1, first_capture_input: i64 = -1, first_parameter: i64 = -1, first_effect: i64 = -1, last_effect: i64 = -1, validated: bool = false, first_summary: i64 = -1, last_summary: i64 = -1, effect_epoch: i64 = 0,
+struct LifeFrame { function_node: i64 = -1, parent: i64 = -1, lexical: i64 = 0, call: i64 = -1, inputs: i64 = -1, base: i64 = 0, active: bool = false, result: LifeValue = LifeValue {}, live_result: LifeValue = LifeValue {}, slice_slots: bool = false, destination: i64 = 0, selected_result: i64 = -1, checked_revision: i64 = -1, next_function: i64 = -1, first_cell: i64 = -1, first_capture_input: i64 = -1, first_parameter: i64 = -1, first_effect: i64 = -1, last_effect: i64 = -1, validated: bool = false, first_summary: i64 = -1, last_summary: i64 = -1, effect_epoch: i64 = 0,
     // Validation can deduplicate a shrink only after the latest kind >= 4.
     // Stores and kills need only check intervening operations of the opposite kind.
-    last_shrink_barrier: i64 = -1, last_shrink: i64 = -1, last_store: i64 = -1, last_kill: i64 = -1, recursive_call: bool = false, home: i64 = -1, capture_inputs: i64 = -1, cycle: i64 = -1, activation: i64 = 0, context: i64 = 0, first_other: i64 = -1, last_other: i64 = -1, replay_version: i64 = 0, first_read: i64 = -1, last_read: i64 = -1, read_table: i64 = 0, read_cap: i64 = 0, read_count: i64 = 0, chain: i64 = 0, chain_epoch: i64 = -1, chain_recursive: i64 = 0, inputs_hash: i64 = 0, inputs_kinds: i64 = 0, mixed_kinds: bool = false, next_inputs: i64 = -1, next_home: i64 = -1, function_active: i64 = 0,
+    last_shrink_barrier: i64 = -1, last_shrink: i64 = -1, last_store: i64 = -1, last_kill: i64 = -1, recursive_call: bool = false, home: i64 = -1, capture_inputs: i64 = -1, cycle: i64 = -1, activation: i64 = 0, chain: i64 = 0, chain_epoch: i64 = -1, chain_recursive: i64 = 0, function_active: i64 = 0,
     first_exit: i64 = -1, parameter_version: i64 = 0,
     // island: the class-keyed frame this frame last ran under, itself for
     // such a frame, 0 for none. For a class-keyed frame: classes, class_count:
@@ -98,7 +92,7 @@ struct LifeFrame { store_read_pass: i64 = 0, store_reader: i64 = -1, function_no
     dep_valid: bool = false, dep_in_rec: bool = false,
     dep_roots_first: i64 = 0, dep_roots_count: i64 = 0,
     dep_callees_first: i64 = 0, dep_callees_count: i64 = 0,
-    dep_contents_stamp: i64 = 0, dep_global_epoch: i64 = 0, dep_rec_epoch: i64 = 0, dep_dest: i64 = 0,
+    dep_contents_stamp: i64 = 0, dep_global_epoch: i64 = 0, dep_rec_epoch: i64 = 0,
     dep_clean_pass: i64 = -1, dep_dirty_pass: i64 = -1, dep_change_stamp: i64 = 0,
     dep_stored_ver: i64 = -1,
     dep_groot_first: i32 = 0, dep_groot_count: i32 = 0,
@@ -110,7 +104,7 @@ struct LifeFrame { store_read_pass: i64 = 0, store_reader: i64 = -1, function_no
     src_fid: i32 = -1, par_tainted: bool = false, par_is_ancestor: bool = false, par_val_settled_globs: bool = false, par_from_prev_wave: bool = false }
 struct LifeActSnap {
     sum0: i64 = 0, stored0: i64 = 0, cs0: i64 = 0, ncv0: i32 = 0,
-    assume0: i64 = 0, last_read0: i64 = -1, res0: LifeValue = LifeValue {},
+    assume0: i64 = 0, res0: LifeValue = LifeValue {},
 }
 struct LifeAliasQ4Memo {
     a: i32 = -1, b: i32 = -1, island: i32 = -1, av: i64 = -1, act_ep: i64 = -1, ans: bool = false,
@@ -156,30 +150,27 @@ struct LifeIslRec {
     gdep_first: i32 = 0, gdep_count: i32 = 0,
 }
 struct LifeIslSlot { h0: u64 = 0, rec: i32 = -1 }
-struct LifeIslState {
+root struct LifeIslState {
     enabled: bool = false, loaded: bool = false, needs_retry: bool = false, hydrated_without_unk: bool = false, hits: i64 = 0, misses: i64 = 0,
-    ctx_hex: u8[>..]&, base_sha_hex: u8[>..]&, delta_count: i64 = 0, delta_bytes: i64 = 0,
-    ty_h0: u64[>..]&, ty_h1: u64[>..]&,
-    glob_ord: i32[>..]&, ord_to_glob: i32[>..]&,
-    field_ord: i32[>..]&, field_owner_ty: i32[>..]&,
-    fn_to_idx: i32[>..]&, fn_owner: i32[>..]&, fn_trans_h0: u64[>..]&, fn_trans_h1: u64[>..]&, fn_ok: u8[>..]&,
-    fn_cal_first: i32[>..]&, fn_cal_count: i32[>..]&, fn_cal_data: i32[>..]&,
-    fn_lsym_first: i32[>..]&, fn_lsym_count: i32[>..]&, fn_lsym_data: i32[>..]&,
-    load_ty_map: i32[>..]&,
-    load_comp_map: i32[>..]&,
-    g_match_ok: u8[>..]&, g_val_r_dec: i32[>..]&, g_val_c_dec: i32[>..]&,
+    ctx_hex: u8[>..] = [], base_sha_hex: u8[>..] = [], delta_count: i64 = 0, delta_bytes: i64 = 0,
+    ty_h0: u64[>..] = [], ty_h1: u64[>..] = [],
+    glob_ord: i32[>..] = [], ord_to_glob: i32[>..] = [],
+    field_ord: i32[>..] = [], field_owner_ty: i32[>..] = [],
+    fn_to_idx: i32[>..] = [], fn_owner: i32[>..] = [], fn_trans_h0: u64[>..] = [], fn_trans_h1: u64[>..] = [], fn_ok: u8[>..] = [],
+    fn_cal_first: i32[>..] = [], fn_cal_count: i32[>..] = [], fn_cal_data: i32[>..] = [],
+    fn_lsym_first: i32[>..] = [], fn_lsym_count: i32[>..] = [], fn_lsym_data: i32[>..] = [],
+    load_ty_map: i32[>..] = [],
+    load_comp_map: i32[>..] = [],
+    g_match_ok: u8[>..] = [], g_val_r_dec: i32[>..] = [], g_val_c_dec: i32[>..] = [],
     g_match_epoch: i64 = -1, g_match_stamp: i64 = -1,
-    load_keys: i32[>..]&, load_slots: LifeIslSlot[>..]&,
-    edge_from: i32[>..]&, edge_to: i32[>..]&, edge_slots: i32[>..]&,
-    f_gshr_head: i32[>..]&, f_gshr_next: i32[>..]&, f_gshr_place: i32[>..]&, f_gshr_type: i32[>..]&,
-    glob_dep_frames: i32[>..]&,
+    load_keys: i32[>..] = [], load_slots: LifeIslSlot[>..] = [],
+    edge_from: i32[>..] = [], edge_to: i32[>..] = [], edge_slots: i32[>..] = [],
+    f_gshr_head: i32[>..] = [], f_gshr_next: i32[>..] = [], f_gshr_place: i32[>..] = [], f_gshr_type: i32[>..] = [],
+    glob_dep_frames: i32[>..] = [],
 }
-// The live storage and killed fields are the two mutable inputs of a
-// concrete holder reached during a shrink check.
-struct LifeWalkRoot { root: i64 = 0, contents: i64 = 0, kills: i64 = -1 }
 struct LifeWalkMemo {
     owners: i64 = -1, holder: i64 = -1, target: i64 = -1, element: i64 = -1,
-    slot_safe: bool = false, first: i64 = 0, count: i64 = 0, epoch: i64 = -1,
+    slot_safe: bool = false, epoch: i64 = -1,
     grow_epoch: i64 = -1, island_act: i64 = -1, global_only: bool = false,
 }
 struct LifeShrinkClean {
@@ -311,8 +302,6 @@ struct LifeContents { places: i64 = -1, stamp: i64 = 0, set: i64 = 0 }
 // What life_load makes of a holder's contents and its places: `contents` is
 // twice the contents set, plus one for a slot load.
 struct LifeLoaded { contents: i64 = -1, places: i64 = -1, set: i64 = 0 }
-// Read through a single exact local container in an ordinary frame.
-struct LifeLocalRead { places: i64 = -1, type_id: i64 = -1, frame: i64 = -1, contents: i64 = -1, parameters: i64 = -1, result: i64 = 0 }
 // What a read-back through global containers found (life_readback): it holds
 // for its type and places while global_epoch stays at `epoch`.
 struct LifeReadBack { type_id: i64 = -1, places: i64 = -1, epoch: i64 = -1, set: i64 = 0 }
@@ -353,40 +342,12 @@ struct LifeSummary {
     // before its first replay and after its sets change.
     // after: the effect's next in its frame's list (LifeEffect.next), so that
     // a replay passes an entry it skips without reading the effect.
-    // other: the next summary entry that needs individual replay.
-    leaf: i32 = -1, after: i32 = -1, other: i32 = -1,
+    leaf: i32 = -1, after: i32 = -1,
 }
 // A construct read by what offering it depends on: its node and its value.
 // Summaries of different frames hold the same read under different entries;
 // they share a leaf.
 struct LifeLeaf { kind: i32, node: i32, value: LifeValue }
-// A construct read in a frame's discovery summary while no frame is
-// class-keyed (Lifetimes.compact): what a summary entry of kind 3 says, in a
-// tenth of the room. key: its node and value type, which a merge matches
-// (life_read_key). leaf: its node and value, the sets joined of every offer
-// it took. seen: the last offer it took (LifeSummary.places and the rest);
-// walked: as LifeSummary.walked. sent: the chain of frames
-// (LifeFrame.context) in which its frame offered `seen` and the offer went
-// all the way up with no place in a recursive frame, or -1 (life_read_offer).
-// next: the frame's next read. before: the frame's last entry of another kind
-// when this one was added, -1 for none: the frame's list is its other
-// entries (first_summary) with each read after that one, and a replay goes
-// through both in that order. changed: the summary version that installed
-// this leaf. A different last offer (seen) can leave the joined leaf intact.
-struct LifeReadEntry { changed: i64, key: i64, leaf: i32, seen: i32, walked: i32 = -1, sent: i32 = -1, next: i32 = -1, before: i32 = -1 }
-// A chain of active frames: a frame, and the chain its caller was in.
-struct LifeChainReplay { key: i64 = -1, version: i32 = -1 }
-struct LifeContext { frame: i64, parent: i64, next: i64 = -1 }
-// A discovery effect offered up the frame chain, remembered by what the
-// offer depends on: its current frame's activation (which fixes the chain of
-// active frames above it), the recursion flags then, and every field a merge
-// or insertion compares. Summary entries only grow, so the same offer again
-// changes nothing.
-struct LifeOffer {
-    frame: i32 = -1, activation: i32 = -1, epoch: i32 = -1, kind: i32 = -1, node: i32 = -1, type_id: i32 = -1,
-    cell: i32 = -1, field: i32 = -1, places: i32 = -1, refs: i32 = -1, contents: i32 = -1, place: i32 = -1,
-}
-struct LifeInexactRead { places: i32 = -1, type_id: i32 = -1, result: i32 = 0, version: i64 = -1 }
 struct LifeFarMemo { places: i32 = -1, activation: i32 = -1, epoch: i32 = -1, home: i32 = 0, far: i64 = 0, cyclic: bool = false }
 struct LifeParEff {
     kind: u8 = 0, node: i32 = -1, field: i32 = -1, places: i32 = 0, val: LifeIslVal = LifeIslVal {},
@@ -425,7 +386,7 @@ struct LifeParValCtx {
     capture_reads: const i8[>..]&, contained: const i64[>..]&,
     node_body: const i32[>..]&, bodies: const LifeBody[>..]&, body_globals: const i64[>..]&,
     body_calls: const i64[>..]&, body_owners: const i64[>..]&, body_captures: const i64[>..]&,
-    body_trans_globals: const i64[>..]&, body_glob_bits: const u64[>..]&,
+    body_glob_bits: const u64[>..]&,
     reads: const LifeRead[>..]&, read_heads: const i32[>..]&, span_slots: const LifeSpanSlot[>..]&,
     contains_pointee: const i64[>..]&, contains_answer: const bool[>..]&,
     gs_asked: const i64[>..]&, gs_answer: const bool[>..]&,
@@ -437,20 +398,20 @@ struct LifeParValCtx {
     has_byteview: bool = true,
     has_global_capture: bool = false, holder_glob_words: i64 = 0, holder_glob_count: i64 = 0, typed_pressure: bool = false,
 }
-struct LifeParValState {
-    src_frame_to_wl: i32[>..]&,
-    sr_dir: i32[>..]&, sr_pool: i32[>..]&,
-    wl_root_to_src: i32[>..]&,
-    ss_dir: i32[>..]&, ss_pool: i32[>..]&,
-    src_cycle_to_wl: i32[>..]&,
-    fn_keys: i32[>..]&, fn_vals: i32[>..]&, fn_count: i64 = 0,
-    nb_keys: i32[>..]&, nb_vals: i32[>..]&, nb_count: i64 = 0,
-    vis_keys: i32[>..]&, vis_gen: i32[>..]&, vis_cur: i32 = 0, vis_count: i64 = 0,
-    new_as_head: i32[>..]&, new_as_at: i32[>..]&, new_as_next: i32[>..]&,
-    gshr_head: i32[>..]&, gshr_next: i32[>..]&, gshr_data: LifeParGShrink[>..]&,
-    map_alts: LifeAlt[>..]&, tmp_i64: i64[>..]&,
-    init_gcell_refs: i32[>..]&, init_groot_conts: i32[>..]&, init_gcell_live: u8[>..]&,
-    exported: u8[>..]&,
+root struct LifeParValState {
+    src_frame_to_wl: i32[>..] = [],
+    sr_dir: i32[>..] = [], sr_pool: i32[>..] = [],
+    wl_root_to_src: i32[>..] = [0],
+    ss_dir: i32[>..] = [], ss_pool: i32[>..] = [],
+    src_cycle_to_wl: i32[>..] = [],
+    fn_keys: i32[>..] = [], fn_vals: i32[>..] = [], fn_count: i64 = 0,
+    nb_keys: i32[>..] = [], nb_vals: i32[>..] = [], nb_count: i64 = 0,
+    vis_keys: i32[>..] = [], vis_gen: i32[>..] = [], vis_cur: i32 = 0, vis_count: i64 = 0,
+    new_as_head: i32[>..] = [], new_as_at: i32[>..] = [], new_as_next: i32[>..] = [],
+    gshr_head: i32[>..] = [], gshr_next: i32[>..] = [], gshr_data: LifeParGShrink[>..] = [],
+    map_alts: LifeAlt[>..] = [], tmp_i64: i64[>..] = [],
+    init_gcell_refs: i32[>..] = [], init_groot_conts: i32[>..] = [], init_gcell_live: u8[>..] = [],
+    exported: u8[>..] = [],
 }
 struct LifeParValOut {
     bucket: i64 = 0,
@@ -488,10 +449,7 @@ struct Lifetimes {
     // The bodies scanned so far, by start node (open addressing in
     // body_slots), their spans, and the walks made over them.
     bodies: LifeBody[>..]&, body_slots: i64[>..]&, body_globals: i64[>..]&, body_calls: i64[>..]&, body_walks: i64 = 0,
-    // Recent discovery offers (direct-mapped; grown by life_offer_repeated),
-    // the offers recorded since it last grew, the activation count, and how
-    // many times a frame's recursion flag has been set.
-    offers: LifeOffer[>..]&, offers_recorded: i64 = 0, activations: i64 = 0, recursion_epoch: i64 = 0,
+    activations: i64 = 0, recursion_epoch: i64 = 0,
     // Since life_replay last cleared them: how many effects were offered, and
     // whether one had a place in a recursive frame of the chain, which such a
     // frame may take by its cells (life_effect_recursive) as they grow.
@@ -501,21 +459,8 @@ struct Lifetimes {
     // stays in dense memory.
     summaries: LifeSummary[>..]&,
     // Construct reads offered (life_leaf): the leaves, their hash heads, and
-    // for each the activation it was last offered from with the recursion
-    // epoch then, as one number, and how far up the chain that offer went
-    // (life_leaf_offered).
-    leaves: LifeLeaf[>..]&, leaf_slots: LifeLeafSlot[>..]&, leaf_stamps: i64[>..]&, leaf_floors: i32[>..]&,
-    // The construct reads of the frames' summaries while `compact`, and the
-    // frames' tables of them (LifeFrame.read_table, read_cap of read_slots:
-    // an index into summary_reads or -1, by life_read_hash of the key).
-    summary_reads: LifeReadEntry[>..]&, read_slots: i32[>..]&,
-    // Chains of frames by number (life_context: a frame and its parent's chain).
-    contexts: LifeContext[>..]&, context_heads: i32[>..]&,
-    // For a chain of frames and a frame whose summary was replayed in it with
-    // every replayable leaf offered (life_replay): the summary's replay_version
-    // then. An open-addressed map from chain, frame and recursion epoch in
-    // one word (life_chain_key).
-    chain_replays: LifeChainReplay[>..]&, chain_replay_count: i64 = 0,
+    // for each the activation and recursion epoch it was last offered from.
+    leaves: LifeLeaf[>..]&, leaf_slots: LifeLeafSlot[>..]&, leaf_stamps: i64[>..]&,
     // Open LifeBuild buffers and their root tables, as stacks.
     build_alts: LifeAlt[>..]&, build_slots: i64[>..]&,
     // Lists being made or read once (life_list_set, life_build_drop), as a
@@ -541,20 +486,14 @@ struct Lifetimes {
     // asked: twice the pointee type, plus one for a byte view.
     gs_asked: i64[>..]&, gs_answer: bool[>..]&,
     // Recent read-backs through global containers, direct-mapped.
-    local_reads: LifeLocalRead[>..]&, local_read_writes: i64 = 0, readbacks: LifeReadBack[>..]&, readbacks_recorded: i64 = 0,
-    inexact_reads: LifeInexactRead[>..]&, inexact_read_writes: i64 = 0,
-    cell_clock: i64 = 0, depth_clock: i64[>..]&, far_cache: LifeFarMemo[>..]&,
+    readbacks: LifeReadBack[>..]&, readbacks_recorded: i64 = 0,
+    cell_clock: i64 = 0, far_cache: LifeFarMemo[>..]&,
     // Per type and include_pool: life_relative_storage, 0 until asked, then 1 or 2.
     relative_storage: i64[>..]&,
     // The cells of frame 0 whose root is deeper than depth 0: a local of a
     // global's initializer. Only those count toward what frame 0 reaches
     // (life_reach); the globals themselves are at depth 0.
     deep_cells: i64[>..]&,
-    // Frames by function, lexical frame, selected result and argument sets
-    // (life_inputs_key), and by function, home frame and call: bucket heads
-    // of chains through LifeFrame.next_inputs and next_home, newest first as
-    // function_frames is.
-    input_heads: i32[>..]&, home_heads: i32[>..]&,
     // Class tables of life_classes_cover, as a stack: alternative and hash.
     class_slots: i64[>..]&,
     // Recent joins of large sets, direct-mapped, and how many were recorded
@@ -575,18 +514,18 @@ struct Lifetimes {
     // live_words[w / 64] while live_bits[w] is not zero.
     live_bits: u64[>..]&, live_words: u64[>..]&, holder_bits: u64[>..]&,
     live_holder_bits: u64[>..]&, live_holder_words: u64[>..]&,
-    walk_work: LifeWalk[>..]&, walk_scanned: i64[>..]&, walk_memo_roots: LifeWalkRoot[>..]&,
+    walk_work: LifeWalk[>..]&, walk_scanned: i64[>..]&,
     walk_seen: LifeWalkSlot[>..]&, walk_seen_count: i64 = 0, walk_gen: i64 = 0, walk_elems: LifeWalkElem[>..]&, last_walk_global: bool = false,
     shrink_safe: LifeWalkSlot[>..]&, shrink_safe_count: i64 = 0, shrink_safe_gen: i64 = 0, shrink_safe_global: bool = true,
     global_shrinks: LifeGlobalShrink[>..]&,
-    global_future_mark: i64[>..]&, future_global_gen: i64 = 0, last_future_nodes: i64[>..]&, last_future_lasts: i64[>..]&,
+    future_global_gen: i64 = 0, last_future_nodes: i64[>..]&, last_future_lasts: i64[>..]&,
     shrink_clean: LifeShrinkClean[>..]&, global_shrink_clean: LifeGlobalShrinkClean[>..]&, shrink_ov: LifeOvSlot[>..]&,
     type_flags: const u8[>..]&, sym_flags: const u8[>..]&, node_flags: const u8[>..]&, scope_has_cell: const u8[>..]&, hold_flags: const u8[>..]&,
     dep_roots: i64[>..]&, dep_callees: i64[>..]&, dep_callee_stamps: i64[>..]&,
     dep_root_stack: i64[>..]&, dep_callee_stack: i64[>..]&, dep_callee_stamp_stack: i64[>..]&,
     dep_root_mark: i64[>..]&, dep_callee_mark: i64[>..]&,
     clean_work: i64[>..]&, clean_gen: i64 = 0,
-    dep_gen: i64 = 0, dep_root_floor: i64 = 0, dep_tainted: bool = false,
+    dep_gen: i64 = 0, dep_root_floor: i64 = 0,
     global_refs_epoch: i64 = 0, global_live_count: i64 = 0,
     settled_global_epoch: i64 = -1, settled_global_refs: i64 = -1, settled_global_live: i64 = -1,
     cls_dep_tainted: bool = false, cls_min_back: i64 = 9223372036854775807, cls_child_rev: i64 = 0,
@@ -602,16 +541,14 @@ struct Lifetimes {
     pass: i64 = 0,
     // Class-keyed frames (life_class_call). island: the one being evaluated,
     // or 0; hold_floor, future_floor: where its holds and futures begin.
-    // class_frames: how many there are; class_list: their frames;
-    // class_heads: buckets of their keys, held in class_keys.
+    // class_list: their frames; class_heads: buckets of their keys in class_keys.
     // map_entries, map_depths: the classes of the calls in progress,
     // as stacks; key_scratch, class_scratch: a key and class depths in the
     // making. assumes: LifeAssume entries.
-    // compact: summaries hold their construct reads in summary_reads; until
-    // the first class-keyed frame (life_reads_materialize).
-    omit_construct_reads: bool = false, compact: bool = true, any_defer: bool = false,
+    omit_construct_reads: bool = false, any_defer: bool = false,
     future_exit: LifeFutureExit = LifeFutureExit {}, pending_defers: i64 = 0,
-    island: i64 = 0, hold_floor: i64 = 0, future_floor: i64 = 0, class_frames: i64 = 0, classify_serial: i64 = 0,
+    island: i64 = 0, hold_floor: i64 = 0, future_floor: i64 = 0, classify_serial: i64 = 0,
+    replay_frame: i64 = -1, replay_call: i64 = -1,
     // How deep in nested class questions the pass is, and the shallowest open
     // question one of them met again (life_assume_open).
     query_depth: i64 = 0, query_cut: i64 = 4611686018427387904,
@@ -652,9 +589,6 @@ struct Lifetimes {
     // set and holding type.
     refers: LifeRefers[>..]&, referable: LifeLoaded[>..]&,
     free_item: i64 = -1,
-    // During a quiet discovery round, a caller subscribes to a frame's
-    // stores by replaying its summary. Earlier expansions need no wakeup.
-    watch_stores: bool = false, store_changes: i64 = 0, store_wakes: LifeStoreWake[>..]&,
     global_capture_head: i64 = -1,
     full_reads: bool = false, need_full_reads: bool = false,
     live_contents_stamp: i64 = 0, root_live_stamps: i64[>..]&,
@@ -669,7 +603,6 @@ struct Lifetimes {
     closure_start: i32[>..]&, closure_count: i32[>..]&, closure_data: i32[>..]&,
     holder_ref_start: i32[>..]&, holder_ref_count: i32[>..]&, holder_ref_flags: u8[>..]&, holder_ref_elems: i32[>..]&,
     gs_start: i32[>..]&, gs_count: i32[>..]&, gs_elems: i32[>..]&,
-    body_trans_globals: i64[>..]&,
     summary_l1: LifeSummarySlot[>..]&, assume_l1: LifeAssumeSlot[>..]&, list_l1: LifeListSlot[>..]&,
     list2_l1: LifeList2Slot[>..]&, atom_l1: LifeAtomL1[>..]&, typed_held_memo: LifeTypedHeldMemo[>..]&,
     summary_l1_mask: i64 = 0, assume_l1_mask: i64 = 0, list_l1_mask: i64 = 0,
@@ -682,8 +615,7 @@ struct Lifetimes {
     gcell_val_epoch: i64[>..]&, gcell_any_val_epoch: i64 = 0,
     root_read_act: i32[>..]&, cell_read_act: i32[>..]&, cls_act: i32 = 0, cls_self_dirty: bool = false,
     val_base_live_stamp: i64 = 0, has_global_capture: bool = false,
-    future_global_syms: i32[>..]&, future_global_cells: i32[>..]&,
-    body_sym_seen: i32[>..]&, body_sym_gen: i32 = 0,
+    future_global_cells: i32[>..]&,
     holder_glob_idx: const i32[>..]&, holder_glob_cells: i32[>..]&, holder_glob_words: i64 = 0,
     body_glob_bits: u64[>..]&, live_glob_holder_bits: u64[>..]&, future_glob_bits: u64[>..]&,
     fg_cells_gen: i64 = -1, fg_cells_gep: i64 = -1,
@@ -834,12 +766,7 @@ inline fn life_leaf_hash(kind: i64, node: i64, v: const LifeValue&) -> i64 {
     h ^= h >> 29;
     return (h >> 1) as! i64;
 }
-// Replaying these effects during concrete discovery only records the
-// operation in caller summaries. A shrink entry already names an array.
-inline fn life_replayable_leaf(l: Lifetimes&, kind: i64) -> bool {
-    return kind == 3 || l.compact && (kind == 1 || kind == 2 || kind == 8);
-}
-// The leaf of a check-only effect: equal kinds, nodes and values, set for set by ID.
+// Construct reads offered in discovery share a leaf per activation.
 fn life_leaf(l: Lifetimes&, kind: i64, node: i64, v: const LifeValue&) -> i64 {
     if 2 * (l.leaves.len + 1) > l.leaf_slots.len {
         var size: i64 = 128; while size <= 2 * (l.leaves.len + 1) { size <<= 1; }
@@ -869,90 +796,17 @@ fn life_leaf(l: Lifetimes&, kind: i64, node: i64, v: const LifeValue&) -> i64 {
     let index = l.leaves.len;
     l.leaves.push(LifeLeaf { kind: kind32, node: node32, value: v });
     l.leaf_slots[slot] = LifeLeafSlot { key: key, leaf: index as i32, node: node32 };
-    l.leaf_stamps.push(-1); l.leaf_floors.push(0);
+    l.leaf_stamps.push(-1);
     return index;
 }
-// A leaf's stamp records its activation and recursion epoch. A descendant
-// can cover an ancestor when the ancestor received the offer and its roots
-// still have the same reach after the descendant returns (life_leaf_stamp).
-// Class-keyed frames only reuse an offer within the same activation.
-// The number of the chain of frames a frame is entered in: the same for the
-// same frames in the same order, in whichever pass.
-fn life_context(l: Lifetimes&, frame: i64, parent: i64) -> i64 {
-    if l.class_frames > 0 || parent < 0 { return -1; }
-    if 2 * l.contexts.len >= l.context_heads.len {
-        var size: i64 = 64; while size <= 2 * l.contexts.len { size <<= 1; }
-        l.context_heads.clear(); l.context_heads.resize(size, -1);
-        for index in 0..l.contexts.len {
-            let slot = life_mix(l.contexts[index].frame, l.contexts[index].parent) & (size - 1);
-            l.contexts[index].next = l.context_heads[slot] as i64; l.context_heads[slot] = index as i32;
-        }
-    }
-    let slot = life_mix(frame, parent) & (l.context_heads.len - 1);
-    var at = l.context_heads[slot] as i64;
-    while at >= 0 { if l.contexts[at].frame == frame && l.contexts[at].parent == parent { return at; } at = l.contexts[at].next; }
-    let index = l.contexts.len; l.contexts.push(LifeContext { frame: frame, parent: parent, next: l.context_heads[slot] as i64 }); l.context_heads[slot] = index as i32;
-    return index;
-}
-// The chain of frames an offer is made in now, a number below 2^24 that
-// names a read or a frame, and a recursion epoch, as one word; -1 where
-// they do not fit or no chain is kept.
-inline fn life_chain_key(l: Lifetimes&, item: i64, epoch: i64) -> i64 {
-    let context = l.frames[l.frame].context;
-    if context < 0 || context >= 16777216 || item >= 16777216 || epoch >= 32768 || l.class_frames > 0 { return -1; }
-    return (context * 16777216 + item) * 32768 + epoch;
-}
-// The summary version this chain last replayed completely, or -1.
-fn life_chain_replayed(l: Lifetimes&, key: i64) -> i64 {
-    if l.chain_replays.len == 0 { return -1; }
-    let mask = l.chain_replays.len - 1;
-    var slot = life_mix(key, 1) & mask;
-    loop {
-        let entry: const LifeChainReplay& = l.chain_replays[slot];
-        if entry.key == key { return entry.version as i64; }
-        if entry.key < 0 { return -1; }
-        slot = (slot + 1) & mask;
-    }
-    return -1;
-}
-fn life_chain_replay(l: Lifetimes&, key: i64, version: i64) {
-    if 2 * (l.chain_replay_count + 1) > l.chain_replays.len {
-        var size: i64 = 256; while size < 4 * (l.chain_replay_count + 1) { size <<= 1; }
-        var old: LifeChainReplay[>..] = []; old.append(l.chain_replays);
-        l.chain_replays.clear(); l.chain_replays.resize(size, LifeChainReplay {});
-        for entry in old {
-            if entry.key < 0 { continue; }
-            var slot = life_mix(entry.key, 1) & (size - 1);
-            while l.chain_replays[slot].key >= 0 { slot = (slot + 1) & (size - 1); }
-            l.chain_replays[slot] = entry;
-        }
-    }
-    let mask = l.chain_replays.len - 1;
-    var slot = life_mix(key, 1) & mask;
-    while l.chain_replays[slot].key >= 0 && l.chain_replays[slot].key != key { slot = (slot + 1) & mask; }
-    if l.chain_replays[slot].key < 0 { l.chain_replay_count += 1; }
-    l.chain_replays[slot] = LifeChainReplay { key: key, version: version as i32 };
-}
-inline fn life_leaf_offered_in(l: Lifetimes&, leaf: i64, activation: i64, epoch: i64, chain: i64) -> bool {
-    let held = l.leaf_stamps[leaf];
-    if (held & 4294967295) != epoch { return false; }
-    let from = held >> 32;
-    return from == activation || from > activation && chain >= l.leaf_floors[leaf] as i64;
+inline fn life_leaf_offered_in(l: Lifetimes&, leaf: i64, activation: i64, epoch: i64) -> bool {
+    return l.leaf_stamps[leaf] == activation * 4294967296 + epoch;
 }
 inline fn life_leaf_offered(l: Lifetimes&, leaf: i64) -> bool {
-    let f: const LifeFrame& = l.frames[l.frame];
-    var chain: i64 = -1; if l.class_frames == 0 { chain = f.chain; }
-    return life_leaf_offered_in(l, leaf, f.activation, l.recursion_epoch, chain);
+    return life_leaf_offered_in(l, leaf, l.frames[l.frame].activation, l.recursion_epoch);
 }
-// Record how far this activation offered the leaf up its caller chain.
-fn life_leaf_stamp(l: Lifetimes&, leaf: i64, far: i64, places: i64) {
-    let f: const LifeFrame& = l.frames[l.frame];
-    var floor: i64 = 1; if far != 9223372036854775807 { floor = f.chain - far + 1; }
-    // After returning to an ancestor, one of several local owners may have
-    // left the call stack. An offer can then reach beyond its original floor.
-    if far != 9223372036854775807 && far > 0 && l.sets[places].count > 1 { floor = f.chain + 1; }
-    if floor > 2147483647 { return; }
-    l.leaf_stamps[leaf] = f.activation * 4294967296 + l.recursion_epoch; l.leaf_floors[leaf] = floor as i32;
+inline fn life_leaf_stamp(l: Lifetimes&, leaf: i64) {
+    l.leaf_stamps[leaf] = l.frames[l.frame].activation * 4294967296 + l.recursion_epoch;
 }
 fn life_summary_seen(l: Lifetimes&, index: i64, effect: const LifeEffect&) {
     l.summaries[index].places = effect.places as i32; l.summaries[index].refs = effect.value.refs as i32;
@@ -1003,84 +857,47 @@ inline fn life_summary_insert(l: Lifetimes&, key: i64, index: i64, frame: i64) {
 // one did, 2 if one did that already sent these sets up the chain in this
 // activation (LifeSummary.walked). outside: a place of the effect is outside
 // every frame of the chain. On 0, writes the empty slot index into out_slot.
+fn life_effect_merge_hit(l: Lifetimes&, effect: const LifeEffect&, frame: i64, previous: i64, walked: i32, site32: i32, l1_slot: i64, entry: LifeSummarySlot, update_l1: bool) -> i64 {
+    let summary: const LifeSummary& = l.summaries[previous];
+    if summary.node != site32 || summary.kind != effect.kind || summary.cell != effect.cell || summary.type_id != effect.value.type_id || summary.field != effect.field { return 0; }
+    if summary.places == effect.places && summary.refs == effect.value.refs && summary.contents == effect.value.contents && summary.place == effect.value.place {
+        if update_l1 { l.summary_l1[l1_slot] = entry; }
+        if walked >= 0 && (summary.walked == (walked | 1) || summary.walked == walked) { return 2; }
+        l.summaries[previous].walked = walked;
+        return 1;
+    }
+    let old: const LifeEffect& = l.effects[previous];
+    if effect.kind == 4 && !life_equal(l, old.places, effect.places) { return 0; }
+    if update_l1 { l.summary_l1[l1_slot] = entry; }
+    let old_places = old.places; let old_refs = old.value.refs; let old_contents = old.value.contents; let old_place = old.value.place;
+    let places = life_join(l, old_places, effect.places);
+    let refs = life_join(l, old_refs, effect.value.refs); let contents = life_join(l, old_contents, effect.value.contents);
+    let value_places = life_join(l, old_place, effect.value.place);
+    if !life_equal(l, places, old_places) || !life_equal(l, refs, old_refs) || !life_equal(l, contents, old_contents) || !life_equal(l, value_places, old_place) {
+        l.revision += 1; l.frames[frame].summary_version += 1;
+    }
+    l.effects[previous].places = places as i32; l.effects[previous].value.refs = refs as i32; l.effects[previous].value.contents = contents as i32; l.effects[previous].value.place = value_places as i32;
+    l.effects[previous].reached_places = -1; l.effects[previous].unperm_contents = -1;
+    life_summary_seen(l, previous, effect);
+    l.summaries[previous].walked = walked; l.summaries[previous].replayed = -1; l.summaries[previous].leaf = -1;
+    return 1;
+}
 fn life_effect_merge(l: Lifetimes&, effect: const LifeEffect&, frame: i64, key: i64, outside: bool, site: i64, out_slot: i64&) -> i64 {
     let walked = life_walked(l, frame, outside);
     let frame32 = frame as i32; let site32 = site as i32;
     let l1_slot = key & l.summary_l1_mask;
     let l1 = l.summary_l1[l1_slot];
     if l1.index >= 0 && l1.key == key && l1.frame == frame32 {
-        let previous = l1.index as i64;
-        let summary: const LifeSummary& = l.summaries[previous];
-        if summary.node == site32 && summary.kind == effect.kind && summary.cell == effect.cell && summary.type_id == effect.value.type_id && summary.field == effect.field {
-            if summary.places == effect.places && summary.refs == effect.value.refs && summary.contents == effect.value.contents && summary.place == effect.value.place {
-                if walked >= 0 && (summary.walked == (walked | 1) || summary.walked == walked) { return 2; }
-                l.summaries[previous].walked = walked;
-                return 1;
-            }
-            let old: const LifeEffect& = l.effects[previous];
-            if effect.kind != 4 || life_equal(l, old.places, effect.places) {
-                let old_places = old.places; let old_refs = old.value.refs; let old_contents = old.value.contents; let old_place = old.value.place;
-                let places = life_join(l, old_places, effect.places);
-                let refs = life_join(l, old_refs, effect.value.refs); let contents = life_join(l, old_contents, effect.value.contents);
-                let value_places = life_join(l, old_place, effect.value.place);
-                if !life_equal(l, places, old_places) || !life_equal(l, refs, old_refs) || !life_equal(l, contents, old_contents) || !life_equal(l, value_places, old_place) {
-                    l.revision += 1; l.frames[frame].summary_version += 1;
-                    if l.watch_stores && effect.kind == 4 && effect.field == -1 && places == old_places && refs == old_refs && value_places == old_place {
-                        if l.frames[frame].store_read_pass != l.pass { l.store_changes += 1; }
-                        else if l.frames[frame].store_reader >= 0 {
-                            l.store_changes += 1;
-                            l.store_wakes.push(LifeStoreWake { summary: previous, context: l.frames[frame].store_reader });
-                        }
-                    }
-                }
-                l.effects[previous].places = places as i32; l.effects[previous].value.refs = refs as i32; l.effects[previous].value.contents = contents as i32; l.effects[previous].value.place = value_places as i32;
-                l.effects[previous].reached_places = -1; l.effects[previous].unperm_contents = -1;
-                life_summary_seen(l, previous, effect);
-                l.summaries[previous].walked = walked; l.summaries[previous].replayed = -1; l.summaries[previous].leaf = -1;
-                if life_replayable_leaf(l, effect.kind) { l.frames[frame].replay_version += 1; }
-                return 1;
-            }
-        }
+        let hit = life_effect_merge_hit(l, effect, frame, l1.index as i64, walked, site32, l1_slot, l1, false);
+        if hit != 0 { return hit; }
     }
     let mask = l.summary_slots.len - 1; var slot = key & mask;
     loop {
         let entry = l.summary_slots[slot];
         if entry.index < 0 { out_slot = slot; return 0; }
         if entry.key == key && entry.frame == frame32 {
-            let previous = entry.index as i64;
-            let summary: const LifeSummary& = l.summaries[previous];
-            if summary.node == site32 && summary.kind == effect.kind && summary.cell == effect.cell && summary.type_id == effect.value.type_id && summary.field == effect.field {
-                if summary.places == effect.places && summary.refs == effect.value.refs && summary.contents == effect.value.contents && summary.place == effect.value.place {
-                    l.summary_l1[l1_slot] = entry;
-                    if walked >= 0 && (summary.walked == (walked | 1) || summary.walked == walked) { return 2; }
-                    l.summaries[previous].walked = walked;
-                    return 1;
-                }
-                let old: const LifeEffect& = l.effects[previous];
-                if effect.kind != 4 || life_equal(l, old.places, effect.places) {
-                    l.summary_l1[l1_slot] = entry;
-                    let old_places = old.places; let old_refs = old.value.refs; let old_contents = old.value.contents; let old_place = old.value.place;
-                    let places = life_join(l, old_places, effect.places);
-                    let refs = life_join(l, old_refs, effect.value.refs); let contents = life_join(l, old_contents, effect.value.contents);
-                    let value_places = life_join(l, old_place, effect.value.place);
-                    if !life_equal(l, places, old_places) || !life_equal(l, refs, old_refs) || !life_equal(l, contents, old_contents) || !life_equal(l, value_places, old_place) {
-                        l.revision += 1; l.frames[frame].summary_version += 1;
-                        if l.watch_stores && effect.kind == 4 && effect.field == -1 && places == old_places && refs == old_refs && value_places == old_place {
-                            if l.frames[frame].store_read_pass != l.pass { l.store_changes += 1; }
-                            else if l.frames[frame].store_reader >= 0 {
-                                l.store_changes += 1;
-                                l.store_wakes.push(LifeStoreWake { summary: previous, context: l.frames[frame].store_reader });
-                            }
-                        }
-                    }
-                    l.effects[previous].places = places as i32; l.effects[previous].value.refs = refs as i32; l.effects[previous].value.contents = contents as i32; l.effects[previous].value.place = value_places as i32;
-                    l.effects[previous].reached_places = -1; l.effects[previous].unperm_contents = -1;
-                    life_summary_seen(l, previous, effect);
-                    l.summaries[previous].walked = walked; l.summaries[previous].replayed = -1; l.summaries[previous].leaf = -1;
-                    if life_replayable_leaf(l, effect.kind) { l.frames[frame].replay_version += 1; }
-                    return 1;
-                }
-            }
+            let hit = life_effect_merge_hit(l, effect, frame, entry.index as i64, walked, site32, l1_slot, entry, true);
+            if hit != 0 { return hit; }
         }
         slot = (slot + 1) & mask;
     }
@@ -1156,7 +973,7 @@ fn life_barrier_overlaps(p: const Program&, l: Lifetimes&, store_eff: const Life
     return life_overlaps(p, l, store_eff.places, kill_eff.places);
 }
 fn life_effect_indexed(p: const Program&, l: Lifetimes&, effect: const LifeEffect&, frame: i64, bucket: i64, outside: bool) -> i64 {
-    let merge_unordered = l.class_frames > 0 && (effect.kind == 2 || effect.kind == 3);
+    let merge_unordered = effect.kind == 2 || effect.kind == 3;
     let ep = l.frames[frame].effect_epoch;
     if effect.kind == 4 {
         let can_merge = effect.field >= -1;
@@ -1259,200 +1076,13 @@ inline fn life_nearest_recursive(l: Lifetimes&, frame: i64) -> i64 {
     if f.chain_epoch == l.recursion_epoch { return f.chain_recursive; }
     return life_nearest_recursive_slow(l, frame);
 }
-inline fn life_offer_slot(l: Lifetimes&, effect: const LifeEffect&, site: i64) -> i64 {
-    let p1 = (((l.frame as! u32) as u64) << 32) | ((effect.kind as! u32) as u64);
-    let p2 = (((site as! u32) as u64) << 32) | ((effect.value.type_id as! u32) as u64);
-    let p3 = (((effect.cell as! u32) as u64) << 32) | ((effect.field as! u32) as u64);
-    let p4 = (((effect.places as! u32) as u64) << 32) | ((effect.value.refs as! u32) as u64);
-    let p5 = (((effect.value.contents as! u32) as u64) << 32) | ((effect.value.place as! u32) as u64);
-    var h: u64 = p1 * 11400714819323198485 ^ p2 * 14029467366897019727 ^ p3 * 1609587929392839161 ^
-        p4 * 9650029242287828579 ^ p5 * 2870177450012600261;
-    h ^= h >> 29;
-    return (h & ((l.offers.len - 1) as! u64)) as i64;
-}
-// Whether this discovery offer was already made in the current frame's
-// activation; records it otherwise. Recursive frames are left out, as an
-// offer to one depends on its cells.
-fn life_offer_repeated(l: Lifetimes&, effect: const LifeEffect&, site: i64) -> bool {
-    if l.activations >= 1073741824 || life_nearest_recursive(l, l.frame) > 0 { return false; }
-    let slot = life_offer_slot(l, effect, site); let activation = l.frames[l.frame].activation as i32;
-    let frame32 = l.frame as i32; let epoch32 = l.recursion_epoch as i32; let site32 = site as i32;
-    let o: const LifeOffer& = l.offers[slot];
-    if o.frame == frame32 && o.activation == activation && o.epoch == epoch32 && o.kind == effect.kind && o.node == site32 &&
-       o.type_id == effect.value.type_id && o.cell == effect.cell && o.field == effect.field && o.places == effect.places &&
-       o.refs == effect.value.refs && o.contents == effect.value.contents && o.place == effect.value.place { return true; }
-    l.offers[slot] = LifeOffer { frame: frame32, activation: activation, epoch: epoch32, kind: effect.kind, node: site32, type_id: effect.value.type_id,
-        cell: effect.cell, field: effect.field, places: effect.places, refs: effect.value.refs, contents: effect.value.contents, place: effect.value.place };
-    l.offers_recorded++;
-    if l.offers_recorded > 4 * l.offers.len && l.offers.len < 131072 { l.offers.resize(4 * l.offers.len, LifeOffer {}); l.offers_recorded = 0; }
-    return false;
-}
-inline fn life_read_key(node: i64, type_id: i64) -> i64 { return node * 4294967296 + type_id + 1; }
-inline fn life_read_hash(key: i64) -> i64 {
-    var h: u64 = (key as! u64) * 1099511628211; h ^= h >> 29; h *= 1099511628211; h ^= h >> 31;
-    return (h >> 1) as! i64;
-}
-// A frame's construct read of this key, or -1.
-fn life_read_find(l: Lifetimes&, frame: i64, key: i64) -> i64 {
-    let f: const LifeFrame& = l.frames[frame];
-    if f.read_cap == 0 { return -1; }
-    var slot = life_read_hash(key) & (f.read_cap - 1);
-    loop {
-        let index = l.read_slots[f.read_table + slot] as i64;
-        if index < 0 { return -1; }
-        if l.summary_reads[index].key == key { return index; }
-        slot = (slot + 1) & (f.read_cap - 1);
-    }
-    return -1;
-}
-// Adds a construct read at the end of a frame's reads. Its table is kept at
-// most half full; a larger one is made at the end of read_slots.
-fn life_read_add(l: Lifetimes&, frame: i64, entry: LifeReadEntry) {
-    if 2 * (l.frames[frame].read_count + 1) > l.frames[frame].read_cap {
-        let old = l.frames[frame].read_table; let cap = l.frames[frame].read_cap;
-        var size: i64 = 8; if cap > 0 { size = 2 * cap; }
-        let table = l.read_slots.len; l.read_slots.resize(table + size, -1);
-        for item in 0..cap {
-            let index = l.read_slots[old + item];
-            if index < 0 { continue; }
-            var slot = life_read_hash(l.summary_reads[index as i64].key) & (size - 1);
-            while l.read_slots[table + slot] >= 0 { slot = (slot + 1) & (size - 1); }
-            l.read_slots[table + slot] = index;
-        }
-        l.frames[frame].read_table = table; l.frames[frame].read_cap = size;
-    }
-    let index = l.summary_reads.len; l.summary_reads.push(entry);
-    let last = l.frames[frame].last_read;
-    if last >= 0 { l.summary_reads[last].next = index as i32; } else { l.frames[frame].first_read = index; }
-    l.frames[frame].last_read = index; l.frames[frame].read_count += 1;
-    let cap = l.frames[frame].read_cap; let table = l.frames[frame].read_table;
-    var slot = life_read_hash(entry.key) & (cap - 1);
-    while l.read_slots[table + slot] >= 0 { slot = (slot + 1) & (cap - 1); }
-    l.read_slots[table + slot] = index as i32;
-}
-// life_effect_merge for a construct read held by leaf: 0 if the frame had
-// no read of the key and now has this one, 1 if it had one, 2 if it had one
-// that already sent this offer's sets up the chain in this activation. An
-// entry that last took other sets takes these joined in, and its leaf is then
-// the one of the joined value.
-fn life_read_merge(l: Lifetimes&, frame: i64, leaf: i64, key: i64, index: i64, outside: bool) -> i64 {
-    let walked = life_walked(l, frame, outside);
-    if index < 0 {
-        l.frames[frame].replay_version += 1;
-        life_read_add(l, frame, LifeReadEntry { changed: l.frames[frame].replay_version, key: key, leaf: leaf as i32, seen: leaf as i32, walked: walked, before: l.frames[frame].last_summary as i32 });
-        l.revision += 1;
-        return 0;
-    }
-    let seen = l.summary_reads[index].seen as i64; var same = seen == leaf;
-    if !same {
-        let a: const LifeValue& = l.leaves[seen].value; let b: const LifeValue& = l.leaves[leaf].value;
-        same = a.place == b.place && a.refs == b.refs && a.contents == b.contents ||
-            life_same_list(l, a.place, b.place) && life_same_list(l, a.refs, b.refs) && life_same_list(l, a.contents, b.contents);
-        if same { l.summary_reads[index].seen = leaf as i32; l.summary_reads[index].sent = -1; }
-    }
-    if same {
-        if walked >= 0 && (l.summary_reads[index].walked == (walked | 1) || l.summary_reads[index].walked == walked) { return 2; }
-        l.summary_reads[index].walked = walked;
-        return 1;
-    }
-    let held = l.summary_reads[index].leaf as i64; var value = l.leaves[held].value; let offered: const LifeValue& = l.leaves[leaf].value;
-    let refs = life_join(l, value.refs, offered.refs); let contents = life_join(l, value.contents, offered.contents);
-    let place = life_join(l, value.place, offered.place);
-    if !life_equal(l, refs, value.refs) || !life_equal(l, contents, value.contents) || !life_equal(l, place, value.place) { l.revision += 1; }
-    value.refs = refs as i32; value.contents = contents as i32; value.place = place as i32;
-    let joined = life_leaf(l, 3, l.leaves[held].node, value);
-    l.summary_reads[index].leaf = joined as i32; l.summary_reads[index].seen = leaf as i32; l.summary_reads[index].walked = walked; l.summary_reads[index].sent = -1;
-    if joined != held {
-        l.frames[frame].replay_version += 1; l.summary_reads[index].changed = l.frames[frame].replay_version;
-    }
-    return 1;
-}
-// life_effect for a construct read in discovery while summaries hold their
-// reads by leaf: the same walk up the chain, each frame that takes the
-// effect as external taking it in its reads.
-fn life_read_offer(l: Lifetimes&, leaf: i64, places: i64, key: i64) -> i64 {
-    l.offer_count += 1;
-    if places == 0 { return 0; }
-    let pset: const LifeSet& = l.sets[places];
-    if pset.count == 1 {
-        let root = l.alts[pset.first].root;
-        if root == 0 { return 0; }
-        let cur = l.frame;
-        if cur > 0 {
-            let home = l.roots[root].frame;
-            if home == cur && !l.frames[cur].recursive_call { return 0; }
-            var reach = LifeFar { far: 9223372036854775807, home: 0 };
-            if home > 0 {
-                let h: const LifeFrame& = l.frames[home];
-                if home == cur {
-                    reach = LifeFar { far: 0, home: cur, cyclic: h.recursive_call };
-                } else {
-                    let chain = l.frames[cur].chain;
-                    if h.active && h.chain < chain {
-                        reach = LifeFar { far: chain - h.chain, home: home, cyclic: h.recursive_call };
-                    }
-                }
-            }
-            return life_read_reach(l, leaf, places, key, reach);
-        }
-    }
-    let reach = life_effect_far(l, places); return life_read_reach(l, leaf, places, key, reach);
-}
-fn life_read_reach(l: Lifetimes&, leaf: i64, places: i64, key: i64, reach: LifeFar) -> i64 {
-    let far = reach.far; let outside = far == 9223372036854775807;
-    if reach.cyclic { l.offer_recursive = true; }
-    // The same frames in the same order are the same chain in every pass
-    // and activation. An offer the offering frame's own entry last took, and
-    // sent up this chain with no place in a recursive frame, went as far up
-    // then as it would now; each frame took it, and keeps what it has taken.
-    // Frames may have become recursive since: that matters only to an offer
-    // with a place in one, which is asked of this offer as it is now.
-    let context = l.frames[l.frame].context; var own: i64 = -1;
-    let chained = !reach.cyclic && far > 0 && context >= 0 && context < 2147483647 && !l.frames[l.frame].validated;
-    if chained {
-        own = life_read_find(l, l.frame, key);
-        if own >= 0 && l.summary_reads[own].seen as i64 == leaf && l.summary_reads[own].sent as i64 == context { return far; }
-    }
-    var frame = l.frame; var depth = 0; let chain = l.frames[l.frame].chain; var settled = false;
-    while frame > 0 {
-        if settled && far > depth { frame = reach.home; depth = far; }
-        if far <= depth {
-            // No place belongs to a recursive frame that could take it by its cells.
-            if !reach.cyclic { break; }
-            frame = life_nearest_recursive(l, frame);
-            if frame <= 0 { break; }
-            depth = chain - l.frames[frame].chain;
-        }
-        if !l.frames[frame].validated {
-            var external = far > depth;
-            if !external && l.frames[frame].recursive_call { external = life_effect_recursive(l, places, frame); }
-            if external {
-                // The chain check already looked up the offering frame's entry.
-                // A missed key is appended at summary_reads.len by life_read_merge.
-                var index = own;
-                if frame != l.frame || !chained { index = life_read_find(l, frame, key); }
-                else if index < 0 { own = l.summary_reads.len; }
-                let merged = life_read_merge(l, frame, leaf, key, index, outside);
-                if merged == 2 { if outside { break; } settled = true; }
-            }
-        }
-        frame = l.frames[frame].parent; depth += 1;
-    }
-    if chained {
-        if own >= 0 && l.summary_reads[own].seen as i64 == leaf { l.summary_reads[own].sent = context as i32; }
-    }
-    return far;
-}
-// Returns the reach of the effect for the leaf's stamp, or -1 if the
-// effect was handled without examining its places.
+// Returns the reach of the effect, or -1 if handled without examining its places.
 fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i64 {
-    // With class-keyed frames in use, a discovery summary is kept only where
-    // it is read: by an island's root frame, which every call maps it from,
-    // and by a recursive frame, whose back edges replay it. A frame outside
-    // every island with no recursive frame above it is evaluated once a pass
-    // and its effects have landed where they land; were it called again
-    // where a summary is wanted, it is evaluated again (life_function).
-    if l.discovery && l.class_frames > 0 && l.island == 0 && life_nearest_recursive(l, l.frame) == 0 { return -1; }
+    // A discovery summary is kept only where it is read: by an island's root
+    // frame, which every call maps it from, and by a recursive frame, whose
+    // back edges replay it. A frame outside every island with no recursive
+    // frame above it is evaluated once a pass and its effects land directly.
+    if l.discovery && l.island == 0 && life_nearest_recursive(l, l.frame) == 0 { return -1; }
     if l.frame <= 0 { l.offer_count += 1; return 9223372036854775807; }
     if effect.places == 0 { l.offer_count += 1; return 0; }
     let pset: const LifeSet& = l.sets[effect.places];
@@ -1465,12 +1095,12 @@ fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i
             return 0;
         }
     }
-    // A class frame merges shrink, grow, read and replace effects across source sites.
+    // Merge shrink, grow, read and replace effects across source sites.
     var site: i64 = effect.node;
-    if l.class_frames > 0 && (effect.kind == 1 || effect.kind == 2 || effect.kind == 3 || effect.kind == 8) { site = -2; }
+    if effect.kind == 1 || effect.kind == 2 || effect.kind == 3 || effect.kind == 8 { site = -2; }
     l.offer_count += 1;
     // Fast path for the 99.8% case in Discovery: an island root frame is the
-    // sole frame on its chain, so skip the 6 MB offers table and far_cache.
+    // sole frame on its chain, so skip far_cache.
     if l.discovery && l.island > 0 && l.frame == l.island {
         let frame = l.frame;
         var external = false; var outside = false;
@@ -1526,17 +1156,9 @@ fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i
             if last >= 0 { l.effects[last].next = index as i32; if last < l.summaries.len { l.summaries[last].after = index as i32; } }
             else { l.frames[frame].first_summary = index; }
             l.frames[frame].last_summary = index; l.revision += 1; l.frames[frame].summary_version += 1;
-            if life_replayable_leaf(l, entry.kind) { l.frames[frame].replay_version += 1; }
-            else {
-                let before = l.frames[frame].last_other;
-                if before >= 0 { l.summaries[before].other = index as i32; } else { l.frames[frame].first_other = index; }
-                l.frames[frame].last_other = index;
-            }
         }
         return if outside { 9223372036854775807 } else { 0 };
     }
-    // A repeated offer is recorded only where no frame of the chain is recursive.
-    if l.discovery && life_offer_repeated(l, effect, site) { return -1; }
     let chain = l.frames[l.frame].chain;
     var reach = LifeFar { far: 0, home: l.frame };
     if pcount == 1 {
@@ -1582,7 +1204,7 @@ fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i
             depth = chain - l.frames[frame].chain;
         }
         if island > 0 && l.frames[frame].chain < island_chain { break; }
-        if island == 0 && l.discovery && l.class_frames > 0 && life_nearest_recursive(l, frame) == 0 { break; }
+        if island == 0 && l.discovery && life_nearest_recursive(l, frame) == 0 { break; }
         if !l.frames[frame].validated {
             var external = far > depth;
             if !external && l.frames[frame].recursive_call { external = life_effect_recursive(l, effect.places, frame); }
@@ -1619,7 +1241,7 @@ fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i
                     let p1 = (((effect.kind as! u32) as u64) << 32) | ((effect.value.type_id as! u32) as u64);
                     let p2 = (((effect.value.element_array as! u32) as u64) << 32) | ((effect.field as! u32) as u64);
                     var kh: u64 = p1 * 11400714819323198485 ^ p2 * 14029467366897019727 ^ ((effect.cell as! u32) as u64) * 1609587929392839161;
-                    if l.class_frames > 0 && (effect.kind == 2 || effect.kind == 3) {
+                    if effect.kind == 2 || effect.kind == 3 {
                         // Merged per (frame, kind, type_id, element_array) across places.
                     } else if effect.kind == 4 {
                         let p3 = (((effect.places as! u32) as u64) << 32) | ((effect.value.refs as! u32) as u64);
@@ -1642,12 +1264,9 @@ fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i
             }
             if external {
                 let index = l.effects.len; var entry = effect; entry.next = -1; entry.owner = frame as i32;
-                let need_summary = l.discovery || l.class_frames == 0;
-                if need_summary {
+                if l.discovery {
                     if l.summaries.len < index { l.summaries.resize(index, LifeSummary {}); }
                     l.summaries.push(LifeSummary { owner: frame as i32, kind: entry.kind as i32, node: site as i32, type_id: entry.value.type_id as i32, cell: entry.cell as i32, field: entry.field as i32 });
-                }
-                if l.discovery {
                     life_summary_seen(l, index, entry);
                     if sslot >= 0 {
                         let ent = LifeSummarySlot { key: skey, index: index as i32, frame: frame as i32 };
@@ -1666,16 +1285,10 @@ fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i
                     l.effect_heads[slot] = index as i32; l.indexed_effects += 1;
                 }
                 l.effects.push(entry);
-                if last >= 0 { l.effects[last].next = index as i32; if need_summary && last < l.summaries.len { l.summaries[last].after = index as i32; } }
+                if last >= 0 { l.effects[last].next = index as i32; if l.discovery && last < l.summaries.len { l.summaries[last].after = index as i32; } }
                 if l.discovery {
                     if last < 0 { l.frames[frame].first_summary = index; }
                     l.frames[frame].last_summary = index; l.revision += 1; l.frames[frame].summary_version += 1;
-                    if life_replayable_leaf(l, entry.kind) { l.frames[frame].replay_version += 1; }
-                    else {
-                        let before = l.frames[frame].last_other;
-                        if before >= 0 { l.summaries[before].other = index as i32; } else { l.frames[frame].first_other = index; }
-                        l.frames[frame].last_other = index;
-                    }
                 } else {
                     if last < 0 { l.frames[frame].first_effect = index; }
                     l.frames[frame].last_effect = index;
@@ -1723,7 +1336,19 @@ fn life_error(p: const Program&, l: Lifetimes&, node: i64, message: const u8[:])
     let start = l.val_err_bytes.len;
     l.val_err_bytes.append(message);
     if l.frame > 0 {
-        var f = l.frame; var shown: i64 = 0;
+        var shown: i64 = 0;
+        if l.replay_frame > 0 && l.replay_call >= 0 && node != l.replay_call {
+            let rfr: const LifeFrame& = l.frames[l.replay_frame];
+            if rfr.function_node >= 0 && rfr.function_node < p.nodes.len {
+                let rtok = p.nodes[rfr.function_node].token;
+                if rtok >= 0 && rtok < p.tokens.len && p.nodes[l.replay_call].token >= 0 {
+                    l.val_err_bytes.append("\n  in fn "); l.val_err_bytes.append(token_text_ro(p, rtok));
+                    l.val_err_bytes.append(" (called from "); format_token_location(p, p.nodes[l.replay_call].token, l.val_err_bytes); l.val_err_bytes.push(')');
+                    shown += 1;
+                }
+            }
+        }
+        var f = l.frame;
         while f > 0 && shown < 8 {
             let fr: const LifeFrame& = l.frames[f];
             if fr.function_node >= 0 && fr.function_node < p.nodes.len {
@@ -1775,10 +1400,6 @@ inline fn life_pair_bucket(owner: i64, pointee: i64, count: i64) -> i64 {
     var h: u64 = (owner as! u64) * 11400714819323198485 ^ (pointee as! u64) * 14029467366897019727;
     h ^= h >> 29;
     return (h & ((count - 1) as! u64)) as i64;
-}
-inline fn life_ecanon(l: Lifetimes&, ty: i64) -> i64 {
-    if l.types_frozen && ty >= 0 && ty < l.type_exact_canon.len { return l.type_exact_canon[ty] as i64; }
-    return ty;
 }
 fn life_contains_rehash(p: const Program&, l: Lifetimes&) {
     var count: i64 = 128;
@@ -2102,25 +1723,9 @@ fn life_build_add(l: Lifetimes&, b: LifeBuild&, set: i64) {
 // single-alternative set: the same list and order, from the alternative.
 fn life_build_add_alt(l: Lifetimes&, b: LifeBuild&, alt: LifeAlt) {
     if b.base < 0 {
-        let count = l.sets[b.set].count;
-        if count < LIFE_BIG {
-            if b.set == 0 { b.set = life_alt_set(l, alt); return; }
-            let existing = life_find(l, b.set, alt.root);
-            if existing >= 0 && life_covers(l.alts[existing], alt) { return; }
-            // Once frames are keyed by class the build is opened at its
-            // second alternative: the sets in between are never read, and a
-            // large program makes most of its alternatives in them.
-            if count + 1 < LIFE_BIG && l.class_frames == 0 {
-                let start = l.scratch.len; let first = l.sets[b.set].first as i64;
-                for i in 0..count { l.scratch.push(l.alts[first + i]); }
-                life_scratch_insert(l, start, alt);
-                b.set = life_list_set(l, start); l.scratch.resize(start);
-                return;
-            }
-        } else {
-            let existing = life_find(l, b.set, alt.root);
-            if existing >= 0 && life_covers(l.alts[existing], alt) { return; }
-        }
+        if b.set == 0 { b.set = life_alt_set(l, alt); return; }
+        let existing = life_find(l, b.set, alt.root);
+        if existing >= 0 && life_covers(l.alts[existing], alt) { return; }
         life_build_open(l, b);
     }
     if b.table < 0 {
@@ -2859,8 +2464,6 @@ fn life_set_live(l: Lifetimes&, cell: i64, live: bool) {
     }
     if !l.discovery && l.cells[cell].frame == 0 { l.global_live_epoch += 1; }
     l.cell_clock += 1;
-    let d = ck.depth as i64;
-    if d >= 0 && d < 64 { l.depth_clock[d] = l.cell_clock; }
     l.cells[cell].live = live;
     let word = cell >> 6;
     while l.live_bits.len <= word { l.live_bits.push(0); l.live_holder_bits.push(0); l.local_holder_bits.push(0); }
@@ -2948,8 +2551,6 @@ fn life_set_refs(l: Lifetimes&, cell: i64, refs: i64) {
     l.cells[cell].refs = r32;
     life_mark_dirty_gcell(l, cell);
     l.cell_clock += 1;
-    let d = ck.depth as i64;
-    if d >= 0 && d < 64 { l.depth_clock[d] = l.cell_clock; }
 }
 // The first live cell after cell `after` in index order, or -1.
 fn life_next_live(l: Lifetimes&, after: i64) -> i64 {
@@ -3161,7 +2762,7 @@ fn life_class_stores(p: const Program&, l: Lifetimes&, root: i64) -> i64 {
         if other != root && !(l.roots[root].class_one && l.roots[other].class_one) {
             var low = l.roots[root].class_index; var high = l.roots[other].class_index;
             if low > high { let swap = low; low = high; high = swap; }
-            if life_class_query_roots(p, l, owner, low, 4, high, false) { out = life_join(l, out, l.roots[other].stored); }
+            if life_class_query_frame(p, l, owner, low, 4, high, false) { out = life_join(l, out, l.roots[other].stored); }
         }
         other = l.roots[other].stored_next;
     }
@@ -3236,8 +2837,7 @@ fn life_overlay_folded(p: const Program&, l: Lifetimes&, places: i64, held: i64,
             }
         }
         else if alt.root != 0 && l.roots[alt.root].frame <= 0 {
-            outside = true; if alt.bound > bound { bound = alt.bound; }
-                if l.class_frames > 0 { bound = 0; }
+            outside = true; bound = 0;
             if !alt.exact || alt.byteview || alt.root == 0 || l.roots[alt.root].type_id < 0 || life_is_ref(p, l.roots[alt.root].type_id) { all_typed = false; }
         }
     }
@@ -3302,9 +2902,7 @@ fn life_overlay_folded(p: const Program&, l: Lifetimes&, places: i64, held: i64,
     return folded;
 }
 fn life_contents(p: const Program&, l: Lifetimes&, places: i64) -> i64 {
-    let held = life_contents_plain(l, places);
-    if l.class_frames == 0 { return held; }
-    return life_overlay_folded(p, l, places, held);
+    return life_overlay_folded(p, l, places, life_contents_plain(l, places));
 }
 // Every change of a root's contents goes through here (life_contents).
 fn life_set_contents(l: Lifetimes&, root: i64, contents: i64) {
@@ -3331,7 +2929,6 @@ fn life_live_contents(p: const Program&, l: Lifetimes&, places: i64) -> i64 {
         let alt: const LifeAlt& = l.alts[first];
         var held = life_bound(l, l.roots[alt.root].live_contents, alt.bound);
         if held != 0 && l.sets[held].count == 0 { held = 0; }
-        if l.class_frames == 0 { return held; }
         return life_overlay_folded(p, l, places, held);
     }
     var held: i64 = 0;
@@ -3346,9 +2943,7 @@ fn life_live_contents(p: const Program&, l: Lifetimes&, places: i64) -> i64 {
             var same = true; var at = first;
             while at >= 0 { if l.root_live_stamps[l.alts[at].root] > memo.stamp { same = false; break; } at = l.alts[at].next; }
             if same {
-                held = memo.set;
-                if l.class_frames == 0 { return held; }
-                return life_overlay_folded(p, l, places, held);
+                return life_overlay_folded(p, l, places, memo.set);
             }
         }
     }
@@ -3356,7 +2951,6 @@ fn life_live_contents(p: const Program&, l: Lifetimes&, places: i64) -> i64 {
     while at >= 0 { let root = l.alts[at].root; let bound = l.alts[at].bound; at = l.alts[at].next; life_build_add(l, result, life_bound(l, l.roots[root].live_contents, bound)); }
     held = life_build_end(l, result);
     if lc_slot >= 0 { l.live_contents_memo[lc_slot] = LifeContents { places: places, stamp: l.live_contents_stamp, set: held }; }
-    if l.class_frames == 0 { return held; }
     return life_overlay_folded(p, l, places, held);
 }
 fn life_only_static(l: Lifetimes&, set: i64) -> bool {
@@ -3469,7 +3063,7 @@ fn life_gs_value(p: const Program&, l: Lifetimes&, value: const LifeValue&) -> b
         let alt = l.alts[at]; let root: const LifeRoot& = l.roots[alt.root];
         let storage = life_alt_type(p, l, alt);
         // What a class root stands for decides, not a type of its own.
-        let class_root = l.class_frames > 0 && alt.component < 0 && root.class_frame >= 0;
+        let class_root = alt.component < 0 && root.class_frame >= 0;
         if alt.root == l.globals_root && !alt.slotread && life_is_ref(p, value.type_id) && life_globals_gs(p, l, t.element, alt.byteview) { return true; }
         if class_root && !alt.slotread {
             if life_is_ref(p, value.type_id) { if life_class_query(p, l, alt.root, 0, t.element, alt.byteview) { return true; } }
@@ -3964,54 +3558,6 @@ fn life_body_ensure_glob_bits(p: const Program&, l: Lifetimes&, b: i64) -> i64 {
     l.bodies[b].glob_bits_at = off as i32;
     return off;
 }
-fn life_body_compute_trans_globals(p: const Program&, l: Lifetimes&, b: i64) {
-    if l.bodies[b].trans_global_count >= 0 { return; }
-    let start = l.body_trans_globals.len;
-    if l.body_sym_seen.len < p.symbols.len { l.body_sym_seen.resize(p.symbols.len, 0); }
-    l.body_sym_gen += 1;
-    let sgen = l.body_sym_gen;
-    l.body_walks += 1; let walk = l.body_walks;
-    let rbase = l.body_reached.len;
-    l.bodies[b].seen = walk; l.body_reached.push(b);
-    var at = rbase;
-    while at < l.body_reached.len {
-        let idx = l.body_reached[at]; at += 1;
-        let body = l.bodies[idx];
-        for g in body.globals..body.globals + body.global_count {
-            let sym = l.body_globals[g];
-            if l.body_sym_seen[sym] != sgen { l.body_sym_seen[sym] = sgen; l.body_trans_globals.push(sym); }
-        }
-        for call in body.calls..body.calls + body.call_count {
-            let target = l.body_calls[call];
-            var next = life_node_body_get(l, target);
-            if next < 0 { next = life_body_build(p, l, target); }
-            if l.bodies[next].seen != walk {
-                l.bodies[next].seen = walk;
-                if l.bodies[next].trans_global_count >= 0 {
-                    let ts = l.bodies[next].trans_globals; let te = ts + l.bodies[next].trans_global_count;
-                    for g in ts..te {
-                        let sym = l.body_trans_globals[g];
-                        if l.body_sym_seen[sym] != sgen { l.body_sym_seen[sym] = sgen; l.body_trans_globals.push(sym); }
-                    }
-                } else if l.bodies[next].call_count == 0 {
-                    let gs = l.bodies[next].globals; let ge = gs + l.bodies[next].global_count;
-                    for g in gs..ge {
-                        let sym = l.body_globals[g];
-                        if l.body_sym_seen[sym] != sgen { l.body_sym_seen[sym] = sgen; l.body_trans_globals.push(sym); }
-                    }
-                } else {
-                    l.body_reached.push(next);
-                }
-            }
-        }
-    }
-    l.body_reached.resize(rbase);
-    if l.body_trans_globals.len - start > 1 {
-        l.body_trans_globals[start..l.body_trans_globals.len].sort();
-    }
-    l.bodies[b].trans_globals = start;
-    l.bodies[b].trans_global_count = l.body_trans_globals.len - start;
-}
 fn life_reads_captured(p: const Program&, l: Lifetimes&, first: i64, symbol: i64) -> bool {
     let owner = p.symbols[symbol].owner; var barred: i64 = -1; if owner >= 0 { barred = p.nodes[owner].right; }
     l.body_walks += 1; let walk = l.body_walks;
@@ -4039,29 +3585,11 @@ fn life_reads_captured(p: const Program&, l: Lifetimes&, first: i64, symbol: i64
     return found;
 }
 fn life_reads_global(p: const Program&, l: Lifetimes&, first: i64, symbol: i64) -> bool {
-    if l.holder_glob_words > 0 && symbol >= 0 && symbol < l.holder_glob_idx.len {
-        let hidx = l.holder_glob_idx[symbol] as i64;
-        if hidx < 0 { return false; }
-        let off = life_body_ensure_glob_bits(p, l, first);
-        return (l.body_glob_bits[off + (hidx >> 6)] & ((1 as u64) << (hidx & 63))) != 0;
-    }
-    if l.bodies[first].call_count == 0 {
-        var low = l.bodies[first].globals; var high = low + l.bodies[first].global_count;
-        while low < high {
-            let middle = (low + high) >> 1; let value = l.body_globals[middle];
-            if value == symbol { return true; }
-            if value < symbol { low = middle + 1; } else { high = middle; }
-        }
-        return false;
-    }
-    if l.bodies[first].trans_global_count < 0 { life_body_compute_trans_globals(p, l, first); }
-    var low = l.bodies[first].trans_globals; var high = low + l.bodies[first].trans_global_count;
-    while low < high {
-        let middle = (low + high) >> 1; let value = l.body_trans_globals[middle];
-        if value == symbol { return true; }
-        if value < symbol { low = middle + 1; } else { high = middle; }
-    }
-    return false;
+    if l.holder_glob_words <= 0 || symbol < 0 || symbol >= l.holder_glob_idx.len { return false; }
+    let hidx = l.holder_glob_idx[symbol] as i64;
+    if hidx < 0 { return false; }
+    let off = life_body_ensure_glob_bits(p, l, first);
+    return (l.body_glob_bits[off + (hidx >> 6)] & ((1 as u64) << (hidx & 63))) != 0;
 }
 fn life_reads_rehash(l: Lifetimes&) {
     var count: i64 = 1024; while 2 * count <= l.reads.len { count <<= 1; }
@@ -4132,6 +3660,15 @@ fn life_reads(p: const Program&, l: Lifetimes&, node: i64, symbol: i64, last: i6
 // nodes below it and those below the node of each called symbol, and so on.
 // What the first part says is scanned once per start node, here; a walk then
 // goes from body to body (life_body_walk) instead of over every node again.
+fn life_sort_dedup_i64(arr: i64[>..]&, first: i64) {
+    if arr.len - first <= 1 { return; }
+    arr[first..arr.len].sort();
+    var kept = first;
+    for index in first..arr.len {
+        if index == first || arr[index] != arr[kept - 1] { arr[kept] = arr[index]; kept += 1; }
+    }
+    arr.resize(kept, 0);
+}
 fn life_body_build_one(p: const Program&, l: Lifetimes&, start: i64, last: i64 = -1) -> i64 {
     let already = life_node_body_get(l, start);
     if last < 0 && already >= 0 { return already; }
@@ -4197,37 +3734,13 @@ fn life_body_build_one(p: const Program&, l: Lifetimes&, start: i64, last: i64 =
         }
     }
     l.body_work.resize(wbase);
-    // Each called node once.
-    if l.body_calls.len - body.calls > 1 {
-        l.body_calls[body.calls..l.body_calls.len].sort();
-        var kept = body.calls;
-        for index in body.calls..l.body_calls.len {
-            if index == body.calls || l.body_calls[index] != l.body_calls[kept - 1] { l.body_calls[kept] = l.body_calls[index]; kept += 1; }
-        }
-        l.body_calls.resize(kept, 0);
-    }
-    let kept = l.body_calls.len;
-    // Each captured binding once, in order.
-    if l.body_captures.len - body.named > 1 {
-        l.body_captures[body.named..l.body_captures.len].sort();
-        var named = body.named;
-        for index in body.named..l.body_captures.len {
-            if index == body.named || l.body_captures[index] != l.body_captures[named - 1] { l.body_captures[named] = l.body_captures[index]; named += 1; }
-        }
-        l.body_captures.resize(named, 0);
-    }
+    life_sort_dedup_i64(l.body_calls, body.calls);
+    life_sort_dedup_i64(l.body_captures, body.named);
+    life_sort_dedup_i64(l.body_globals, body.globals);
     body.named_count = l.body_captures.len - body.named;
-    // Each global once, in order (for binary search in life_reads_global).
-    if l.body_globals.len - body.globals > 1 {
-        l.body_globals[body.globals..l.body_globals.len].sort();
-        var gkept = body.globals;
-        for index in body.globals..l.body_globals.len {
-            if index == body.globals || l.body_globals[index] != l.body_globals[gkept - 1] { l.body_globals[gkept] = l.body_globals[index]; gkept += 1; }
-        }
-        l.body_globals.resize(gkept, 0);
-    }
-    let gkept = l.body_globals.len;
-    body.global_count = gkept - body.globals; body.call_count = kept - body.calls; body.owner_count = l.body_owners.len - body.owners;
+    body.global_count = l.body_globals.len - body.globals;
+    body.call_count = l.body_calls.len - body.calls;
+    body.owner_count = l.body_owners.len - body.owners;
     let index = l.bodies.len; l.bodies.push(body);
     if last < 0 { life_node_body_set(l, start, index); }
     return index;
@@ -4429,21 +3942,6 @@ fn life_global_capture_span(p: const Program&, l: Lifetimes&, function_node: i64
                 if cell >= 0 { l.global_read_list.push(cell); }
                 bits &= bits - 1;
             }
-        }
-    } else if l.bodies[body_index].call_count == 0 {
-        let gs = l.bodies[body_index].globals; let ge = gs + l.bodies[body_index].global_count;
-        for at in gs..ge {
-            let symbol = l.body_globals[at]; let cell = l.symbol_cells[symbol] as i64;
-            let ty = p.symbols[symbol].type_id;
-            if cell >= 0 && (life_is_ref(p, ty) || life_holds(p, ty)) { l.global_read_list.push(cell); }
-        }
-    } else {
-        if l.bodies[body_index].trans_global_count < 0 { life_body_compute_trans_globals(p, l, body_index); }
-        let ts = l.bodies[body_index].trans_globals; let te = ts + l.bodies[body_index].trans_global_count;
-        for at in ts..te {
-            let symbol = l.body_trans_globals[at]; let cell = l.symbol_cells[symbol] as i64;
-            let ty = p.symbols[symbol].type_id;
-            if cell >= 0 && (life_is_ref(p, ty) || life_holds(p, ty)) { l.global_read_list.push(cell); }
         }
     }
     // A capture local to a global initializer also belongs to frame 0.
@@ -4841,14 +4339,16 @@ fn life_build_holder_refs(p: const Program&, l: Lifetimes&, co: i64) {
     l.holder_ref_count[co] = (l.holder_ref_elems.len - start) as i32;
     l.holder_ref_flags[co] = flags;
 }
-fn life_holder_points(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_pointee: i64) -> bool {
+// mode 0: holder_points (does a ref/slice in holder reach pointee?)
+// mode 1/2: refers (does a ref/slice in holder point into pointee; mode 2 adds within?)
+fn life_holder_rel(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_pointee: i64, mode: i64) -> bool {
     if raw_holder < 0 || raw_pointee < 0 { return true; }
     let frozen = l.types_frozen && l.nodes_prepared;
     let holder = if frozen { l.type_exact_canon[raw_holder] as i64 } else { raw_holder };
     let pointee = if frozen { l.type_exact_canon[raw_pointee] as i64 } else { raw_pointee };
-    if frozen && (l.type_flags[holder] & TF_L_HOLDS) == 0 { return false; }
+    if mode == 0 && frozen && (l.type_flags[holder] & TF_L_HOLDS) == 0 { return false; }
     if l.refers.len == 0 { l.refers.resize(65536, LifeRefers {}); }
-    let key = 0 - 2 - pointee;
+    let key = if mode == 0 { 0 - 2 - pointee } else { 2 * pointee + (mode - 1) };
     var h: u64 = (holder as! u64) * 11400714819323198485 ^ (key as! u64) * 14029467366897019727; h ^= h >> 29;
     let memo = (h & ((l.refers.len - 1) as! u64)) as i64;
     let r0 = l.refers[memo];
@@ -4859,12 +4359,18 @@ fn life_holder_points(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_poi
     if frozen {
         var cnt = l.holder_ref_count[holder] as i64;
         if cnt < 0 { life_build_holder_refs(p, l, holder); cnt = l.holder_ref_count[holder] as i64; }
-        if (l.holder_ref_flags[holder] & 2) != 0 {
+        let flag_bit: u8 = if mode == 0 { 2 } else { 1 };
+        if (l.holder_ref_flags[holder] & flag_bit) != 0 {
             answer = true;
         } else {
             let start = l.holder_ref_start[holder] as i64;
             for i in start..start + cnt {
-                if life_contains(p, l, l.holder_ref_elems[i] as i64, pointee) { answer = true; break; }
+                let elem = l.holder_ref_elems[i] as i64;
+                if mode == 0 {
+                    if life_contains(p, l, elem, pointee) { answer = true; break; }
+                } else if life_contains(p, l, pointee, elem) || mode == 2 && life_contains(p, l, elem, pointee) {
+                    answer = true; break;
+                }
             }
         }
     } else {
@@ -4872,8 +4378,12 @@ fn life_holder_points(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_poi
         while at < l.type_work.len && !answer {
             let t: const Type& = p.types[l.type_work[at] as i64]; at += 1;
             if t.kind == TY_SLICE || t.kind == TY_REF {
-                if t.kind == TY_REF && t.length_storage >= 0 { continue; }
-                if t.element < 0 || life_contains(p, l, t.element, pointee) { answer = true; }
+                if mode == 0 {
+                    if t.kind == TY_REF && t.length_storage >= 0 { continue; }
+                    if t.element < 0 || life_contains(p, l, t.element, pointee) { answer = true; }
+                } else if t.kind == TY_REF && t.length_storage >= 0 || t.element < 0 || life_contains(p, l, pointee, t.element) || mode == 2 && life_contains(p, l, t.element, pointee) {
+                    answer = true;
+                }
             } else if t.kind == TY_ARRAY && t.element >= 0 {
                 let elem = t.element as i32;
                 var seen = false; for wi in base..l.type_work.len { if l.type_work[wi] == elem { seen = true; break; } }
@@ -4882,9 +4392,8 @@ fn life_holder_points(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_poi
                 var field = t.first;
                 while field >= 0 {
                     let ft = p.nodes[field].type_id; var seen = ft < 0;
-                    let ft32 = ft;
-                    if !seen { for wi in base..l.type_work.len { if l.type_work[wi] == ft32 { seen = true; break; } } }
-                    if !seen { l.type_work.push(ft32); }
+                    if !seen { for wi in base..l.type_work.len { if l.type_work[wi] == ft { seen = true; break; } } }
+                    if !seen { l.type_work.push(ft); }
                     field = p.nodes[field].next;
                 }
             }
@@ -4895,6 +4404,9 @@ fn life_holder_points(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_poi
     else if r1.holder < 0 { l.refers[memo ^ 1] = LifeRefers { holder: holder, pointee: key, answer: answer }; }
     else { l.refers[memo ^ 1] = r0; l.refers[memo] = LifeRefers { holder: holder, pointee: key, answer: answer }; }
     return answer;
+}
+inline fn life_holder_points(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_pointee: i64) -> bool {
+    return life_holder_rel(p, l, raw_holder, raw_pointee, 0);
 }
 inline fn life_class_holds(p: const Program&, l: Lifetimes&, root: i64, pointee: i64) -> bool {
     let owner = l.roots[root].class_frame;
@@ -4935,28 +4447,31 @@ fn life_class_narrow(p: const Program&, l: Lifetimes&, alt: LifeAlt, place: i64,
 }
 // What the storage of a set's roots holds of references to `pointee`: the
 // alternatives a read-back of that pointee would keep (life_readback).
-fn life_typed_held(p: const Program&, l: Lifetimes&, set: i64, pointee: i64) -> i64 {
-    let held = life_held(p, l, set);
+fn life_filter_held_for_pointee(p: const Program&, l: Lifetimes&, held: i64, pointee: i64, for_any: bool) -> i64 {
     if held == 0 { return 0; }
     let hfirst = l.sets[held].first as i64; let hcount = l.sets[held].count as i64;
     if hcount <= 0 { return 0; }
-    let th_can = l.types_frozen && (l.island == 0 || (l.island > 0 && l.frames[l.island].active));
-    var th_slot: i64 = -1;
-    let th_held32 = held as i32; let th_pt32 = pointee as i32; let th_isl32 = l.island as i32; let th_gep = l.global_epoch;
-    if th_can {
-        var th_h: u64 = (held as! u64) * 11400714819323198485 ^ (pointee as! u64) * 14029467366897019727 ^ (l.island as! u64) * 1609587929392839161;
-        th_h ^= th_h >> 29;
-        th_slot = (th_h & l.typed_held_mask) as i64;
-        let te0: const LifeTypedHeldMemo& = l.typed_held_memo[th_slot];
-        if te0.held == th_held32 && te0.pointee == th_pt32 && te0.island == th_isl32 && te0.epoch == th_gep { return te0.result as i64; }
-        let te1: const LifeTypedHeldMemo& = l.typed_held_memo[th_slot ^ 1];
-        if te1.held == th_held32 && te1.pointee == th_pt32 && te1.island == th_isl32 && te1.epoch == th_gep { return te1.result as i64; }
+    let memo_arr: LifeTypedHeldMemo[>..]& = if for_any { l.any_make_memo } else { l.typed_held_memo };
+    let memo_mask = if for_any { l.any_make_mask } else { l.typed_held_mask };
+    let can = l.types_frozen && memo_arr.len > 0 && (l.island == 0 || (l.island > 0 && l.frames[l.island].active));
+    var slot: i64 = -1;
+    let held32 = held as i32; let pt32 = pointee as i32; let isl32 = l.island as i32; let gep = l.global_epoch;
+    if can {
+        var h: u64 = (held as! u64) * 11400714819323198485 ^ (pointee as! u64) * 14029467366897019727 ^ (l.island as! u64) * 1609587929392839161;
+        h ^= h >> 29;
+        slot = (h & memo_mask) as i64;
+        let e0: const LifeTypedHeldMemo& = memo_arr[slot];
+        if e0.held == held32 && e0.pointee == pt32 && e0.island == isl32 && e0.epoch == gep { return e0.result as i64; }
+        let e1: const LifeTypedHeldMemo& = memo_arr[slot ^ 1];
+        if e1.held == held32 && e1.pointee == pt32 && e1.island == isl32 && e1.epoch == gep { return e1.result as i64; }
     }
     let tc0 = l.typed_count;
-    var th_other_owner = false;
+    var other_owner = false;
     let start = l.scratch.len; var dropped = false; var root_changed = false; var globals_ok: i64 = -1;
     for hi in 0..hcount {
-        let r: const LifeAlt& = l.alts[hfirst + hi];
+        let r = l.alts[hfirst + hi];
+        let owner = l.roots[r.root].class_frame;
+        if for_any && owner >= 0 && owner != l.island { other_owner = true; }
         var keep = (r.target_type < 0 || life_same(p, r.target_type as i64, pointee)) &&
             (r.root == 0 || r.byteview || !r.exact || life_class_holds(p, l, r.root as i64, pointee) || life_contains_memo(p, l, l.roots[r.root].type_id, pointee)) &&
             (r.root == 0 || r.byteview || r.exact || r.from != r.root || l.roots[r.root].class_frame < 0 || l.roots[r.root].class_parent < 0 || life_holder_points(p, l, l.roots[r.root].class_type, pointee));
@@ -4965,27 +4480,27 @@ fn life_typed_held(p: const Program&, l: Lifetimes&, set: i64, pointee: i64) -> 
             if globals_ok == 0 { keep = false; }
         }
         if keep {
-            var kept = r; kept.next = -1; var changed = false;
-            // Where the storage is a class root's own (the call is made in an
-            // island and passes its parameter on), what it holds of this
-            // pointee is that island's storage class of the pointee, as a
-            // read there would make it (life_readback).
-            let owner = l.roots[r.root].class_frame;
-            if owner >= 0 && owner != l.island { th_other_owner = true; }
-            if owner >= 0 && l.frames[owner].active {
-                let own = l.roots[r.root].class_index; let base = l.frames[owner].class_base;
-                if r.exact && l.roots[r.root].class_parent < 0 && own >= base {
-                    let typed = life_class_typed(l, l.frames[owner].classes + own - base, pointee);
-                    if typed >= 0 { kept.root = typed as i32; kept.target_type = -1; changed = true; root_changed = true; }
-                } else if !r.exact && r.from == r.root && l.roots[r.root].class_level < LIFE_CLASS_DEPTH && (own >= 2 * base) {
-                    let typed = life_class_typed(l, r.root, pointee);
-                    if typed >= 0 { kept.root = typed as i32; kept.exact = true; kept.from = -1; kept.target_type = -1; changed = true; root_changed = true; }
+            var kept = r; var changed = false;
+            if for_any {
+                kept = life_class_narrow(p, l, r, -1, pointee);
+                changed = kept.root != r.root;
+                if changed { root_changed = true; }
+            } else {
+                if owner >= 0 && owner != l.island { other_owner = true; }
+                if owner >= 0 && l.frames[owner].active {
+                    let own = l.roots[r.root].class_index; let base = l.frames[owner].class_base;
+                    if r.exact && l.roots[r.root].class_parent < 0 && own >= base {
+                        let typed = life_class_typed(l, l.frames[owner].classes + own - base, pointee);
+                        if typed >= 0 { kept.root = typed as i32; kept.target_type = -1; changed = true; root_changed = true; }
+                    } else if !r.exact && r.from == r.root && l.roots[r.root].class_level < LIFE_CLASS_DEPTH && (own >= 2 * base) {
+                        let typed = life_class_typed(l, r.root, pointee);
+                        if typed >= 0 { kept.root = typed as i32; kept.exact = true; kept.from = -1; kept.target_type = -1; changed = true; root_changed = true; }
+                    }
                 }
+                if kept.exact && kept.target_type < 0 && !kept.byteview && kept.root != 0 && l.roots[kept.root].class_frame >= 0 && l.roots[kept.root].class_parent < 0 &&
+                   l.roots[kept.root].class_index >= l.frames[l.roots[kept.root].class_frame].class_base { kept.target_type = pointee as i32; changed = true; }
             }
-            // What a storage class holds, taken as this pointee, is a
-            // reference to it (as a read of it is, life_readback).
-            if kept.exact && kept.target_type < 0 && !kept.byteview && kept.root != 0 && l.roots[kept.root].class_frame >= 0 && l.roots[kept.root].class_parent < 0 &&
-               l.roots[kept.root].class_index >= l.frames[l.roots[kept.root].class_frame].class_base { kept.target_type = pointee as i32; changed = true; }
+            kept.next = -1;
             if !dropped && changed {
                 dropped = true;
                 for prev in 0..hi {
@@ -5014,13 +4529,16 @@ fn life_typed_held(p: const Program&, l: Lifetimes&, set: i64, pointee: i64) -> 
             res = life_build_end(l, out);
         }
     }
-    if th_can && !th_other_owner && l.typed_count == tc0 {
-        let ent = LifeTypedHeldMemo { held: th_held32, pointee: th_pt32, island: th_isl32, epoch: th_gep, result: res as i32 };
-        let te0 = l.typed_held_memo[th_slot];
-        if te0.held < 0 || te0.epoch != th_gep { l.typed_held_memo[th_slot] = ent; }
-        else { l.typed_held_memo[th_slot ^ 1] = te0; l.typed_held_memo[th_slot] = ent; }
+    if can && !other_owner && l.typed_count == tc0 {
+        let ent = LifeTypedHeldMemo { held: held32, pointee: pt32, island: isl32, epoch: gep, result: res as i32 };
+        let e0 = memo_arr[slot];
+        if e0.held < 0 || e0.epoch != gep { memo_arr[slot] = ent; }
+        else { memo_arr[slot ^ 1] = e0; memo_arr[slot] = ent; }
     }
     return res;
+}
+fn life_typed_held(p: const Program&, l: Lifetimes&, set: i64, pointee: i64) -> i64 {
+    return life_filter_held_for_pointee(p, l, life_held(p, l, set), pointee, false);
 }
 // What a storage class of one pointee type stands for at a call: what the
 // storage of its parent class's roots holds of that pointee. serial: the
@@ -5174,51 +4692,48 @@ fn life_held_own(l: Lifetimes&, set: i64) -> i64 {
         }
         return life_single(l, a.root as i64, false, -1, false, a.byteview);
     }
-    var slot: i64 = -1;
     if l.discovery && l.cls_act > 0 && !l.cls_self_dirty { life_note_places_read(l, set); }
-    if l.class_frames > 0 {
-        if l.held_own_memo.len == 0 { l.held_own_memo.resize(if l.node_flags.len >= 8192 { 4096 } else { 256 }, LifeHeldOwn {}); }
-        var h: u64 = (set as! u64) * 11400714819323198485;
-        if l.discovery { h ^= 14029467366897019727; }
-        h ^= h >> 29;
-        slot = (h & ((l.held_own_memo.len - 1) as! u64)) as i64;
-        let memo = l.held_own_memo[slot];
-        if memo.set == (set as i32) && memo.discovery == l.discovery {
-            var same = memo.epoch == l.held_epoch;
-            if !same {
-                same = true;
-                if l.discovery {
-                    if l.root_stamps.len < l.roots.len { l.root_stamps.resize(l.roots.len, 0); }
-                    for i in 0..count {
-                        let a: const LifeAlt& = l.alts[first + i];
-                        if a.root != 0 && a.exact && l.root_stamps[a.root] > memo.stamp { same = false; break; }
-                    }
-                } else {
-                    if l.root_live_stamps.len < l.roots.len { l.root_live_stamps.resize(l.roots.len, 0); }
-                    for i in 0..count {
-                        let a: const LifeAlt& = l.alts[first + i];
-                        if a.root != 0 && a.exact && l.root_live_stamps[a.root] > memo.stamp { same = false; break; }
-                    }
+    if l.held_own_memo.len == 0 { l.held_own_memo.resize(if l.node_flags.len >= 8192 { 4096 } else { 256 }, LifeHeldOwn {}); }
+    var h: u64 = (set as! u64) * 11400714819323198485;
+    if l.discovery { h ^= 14029467366897019727; }
+    h ^= h >> 29;
+    let slot = (h & ((l.held_own_memo.len - 1) as! u64)) as i64;
+    let memo = l.held_own_memo[slot];
+    if memo.set == (set as i32) && memo.discovery == l.discovery {
+        var same = memo.epoch == l.held_epoch;
+        if !same {
+            same = true;
+            if l.discovery {
+                if l.root_stamps.len < l.roots.len { l.root_stamps.resize(l.roots.len, 0); }
+                for i in 0..count {
+                    let a: const LifeAlt& = l.alts[first + i];
+                    if a.root != 0 && a.exact && l.root_stamps[a.root] > memo.stamp { same = false; break; }
                 }
-                if same { l.held_own_memo[slot].epoch = l.held_epoch; }
+            } else {
+                if l.root_live_stamps.len < l.roots.len { l.root_live_stamps.resize(l.roots.len, 0); }
+                for i in 0..count {
+                    let a: const LifeAlt& = l.alts[first + i];
+                    if a.root != 0 && a.exact && l.root_live_stamps[a.root] > memo.stamp { same = false; break; }
+                }
             }
-            if same {
-                if l.chk_dep_recording {
-                    for i in 0..count {
-                        let a: const LifeAlt& = l.alts[first + i];
-                        if a.root != 0 && a.exact { l.chk_dep_stack.push(a.root); }
-                    }
+            if same { l.held_own_memo[slot].epoch = l.held_epoch; }
+        }
+        if same {
+            if l.chk_dep_recording {
+                for i in 0..count {
+                    let a: const LifeAlt& = l.alts[first + i];
+                    if a.root != 0 && a.exact { l.chk_dep_stack.push(a.root); }
                 }
-                if l.discovery && l.frame > 0 && (l.island == 0 || (l.sets[set].flags & 2) != 0) {
-                    for i in 0..count {
-                        let a: const LifeAlt& = l.alts[first + i];
-                        if a.root != 0 && a.exact && (l.island == 0 || l.roots[a.root].frame <= 0 && l.roots[a.root].class_frame < 0) {
-                            life_push_dep_root(l, a.root as i64);
-                        }
-                    }
-                }
-                return memo.result as i64;
             }
+            if l.discovery && l.frame > 0 && (l.island == 0 || (l.sets[set].flags & 2) != 0) {
+                for i in 0..count {
+                    let a: const LifeAlt& = l.alts[first + i];
+                    if a.root != 0 && a.exact && (l.island == 0 || l.roots[a.root].frame <= 0 && l.roots[a.root].class_frame < 0) {
+                        life_push_dep_root(l, a.root as i64);
+                    }
+                }
+            }
+            return memo.result as i64;
         }
     }
     var out = LifeBuild {}; var prev_c: i64 = 0;
@@ -5237,14 +4752,12 @@ fn life_held_own(l: Lifetimes&, set: i64) -> i64 {
         else { life_build_add_alt(l, out, LifeAlt { root: a.root, exact: false, byteview: a.byteview }); }
     }
     let res = life_fold(l, life_build_end(l, out));
-    if slot >= 0 {
-        let cur_stamp: i64 = if l.discovery { l.contents_stamp } else { l.live_contents_stamp };
-        l.held_own_memo[slot] = LifeHeldOwn { set: set as i32, result: res as i32, discovery: l.discovery, stamp: cur_stamp, epoch: l.held_epoch };
-        l.held_own_recorded += 1;
-        if l.held_own_recorded > 4 * l.held_own_memo.len && l.held_own_memo.len < 262144 {
-            l.held_own_memo.resize(4 * l.held_own_memo.len, LifeHeldOwn {});
-            l.held_own_recorded = 0;
-        }
+    let cur_stamp: i64 = if l.discovery { l.contents_stamp } else { l.live_contents_stamp };
+    l.held_own_memo[slot] = LifeHeldOwn { set: set as i32, result: res as i32, discovery: l.discovery, stamp: cur_stamp, epoch: l.held_epoch };
+    l.held_own_recorded += 1;
+    if l.held_own_recorded > 4 * l.held_own_memo.len && l.held_own_memo.len < 262144 {
+        l.held_own_memo.resize(4 * l.held_own_memo.len, LifeHeldOwn {});
+        l.held_own_recorded = 0;
     }
     return res;
 }
@@ -5328,59 +4841,8 @@ fn life_globals_contain(p: const Program&, l: Lifetimes&, pointee: i64) -> bool 
 // part of a larger value), so a slot whose pointee type holds one will do
 // too. A relative reference points into its owner or pool, and is not
 // judged here.
-fn life_refers(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_pointee: i64, within: bool = false) -> bool {
-    if raw_holder < 0 || raw_pointee < 0 { return true; }
-    let frozen = l.types_frozen && l.nodes_prepared;
-    let holder = if frozen { l.type_exact_canon[raw_holder] as i64 } else { raw_holder };
-    let pointee = if frozen { l.type_exact_canon[raw_pointee] as i64 } else { raw_pointee };
-    if l.refers.len == 0 { l.refers.resize(65536, LifeRefers {}); }
-    var key = 2 * pointee; if within { key += 1; }
-    var h: u64 = (holder as! u64) * 11400714819323198485 ^ (key as! u64) * 14029467366897019727; h ^= h >> 29;
-    let memo = (h & ((l.refers.len - 1) as! u64)) as i64;
-    let r0 = l.refers[memo];
-    if r0.holder == holder && r0.pointee == key { return r0.answer; }
-    let r1 = l.refers[memo ^ 1];
-    if r1.holder == holder && r1.pointee == key { return r1.answer; }
-    var answer = false;
-    if frozen {
-        var cnt = l.holder_ref_count[holder] as i64;
-        if cnt < 0 { life_build_holder_refs(p, l, holder); cnt = l.holder_ref_count[holder] as i64; }
-        if (l.holder_ref_flags[holder] & 1) != 0 {
-            answer = true;
-        } else {
-            let start = l.holder_ref_start[holder] as i64;
-            for i in start..start + cnt {
-                let elem = l.holder_ref_elems[i] as i64;
-                if life_contains(p, l, pointee, elem) || within && life_contains(p, l, elem, pointee) { answer = true; break; }
-            }
-        }
-    } else {
-        let base = l.type_work.len; l.type_work.push(holder as i32); var at = base;
-        while at < l.type_work.len && !answer {
-            let t: const Type& = p.types[l.type_work[at] as i64]; at += 1;
-            if t.kind == TY_SLICE || t.kind == TY_REF {
-                if t.kind == TY_REF && t.length_storage >= 0 || t.element < 0 || life_contains(p, l, pointee, t.element) || within && life_contains(p, l, t.element, pointee) { answer = true; }
-            } else if t.kind == TY_ARRAY && t.element >= 0 {
-                let elem = t.element as i32;
-                var seen = false; for wi in base..l.type_work.len { if l.type_work[wi] == elem { seen = true; break; } }
-                if !seen { l.type_work.push(elem); }
-            } else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE {
-                var field = t.first;
-                while field >= 0 {
-                    let ft = p.nodes[field].type_id; var seen = ft < 0;
-                    let ft32 = ft;
-                    if !seen { for wi in base..l.type_work.len { if l.type_work[wi] == ft32 { seen = true; break; } } }
-                    if !seen { l.type_work.push(ft32); }
-                    field = p.nodes[field].next;
-                }
-            }
-        }
-        l.type_work.resize(base);
-    }
-    if r0.holder < 0 { l.refers[memo] = LifeRefers { holder: holder, pointee: key, answer: answer }; }
-    else if r1.holder < 0 { l.refers[memo ^ 1] = LifeRefers { holder: holder, pointee: key, answer: answer }; }
-    else { l.refers[memo ^ 1] = r0; l.refers[memo] = LifeRefers { holder: holder, pointee: key, answer: answer }; }
-    return answer;
+inline fn life_refers(p: const Program&, l: Lifetimes&, raw_holder: i64, raw_pointee: i64, within: bool = false) -> bool {
+    return life_holder_rel(p, l, raw_holder, raw_pointee, if within { 2 } else { 1 });
 }
 // The type of the storage a store's place is, where one type says what it
 // can hold: what the place was reached as, or a storage class's pointee, an
@@ -5492,76 +4954,7 @@ recursive fn life_class_any_make(p: const Program&, l: Lifetimes&, frame: i64, s
         held = life_held_own(l, life_class_any_set(p, l, frame, sets, parent_idx));
         if serial > 0 { l.roots[parent_root].any_held = held; l.roots[parent_root].any_held_serial = serial; }
     }
-    if held == 0 { return 0; }
-    let hfirst = l.sets[held].first as i64; let hcount = l.sets[held].count as i64;
-    if hcount <= 0 { return 0; }
-    let pointee = root.class_type;
-    let am_can = l.types_frozen && l.any_make_memo.len > 0 && (l.island == 0 || (l.island > 0 && l.frames[l.island].active));
-    var am_slot: i64 = -1;
-    let am_held32 = held as i32; let am_pt32 = pointee as i32; let am_isl32 = l.island as i32; let am_gep = l.global_epoch;
-    if am_can {
-        var am_h: u64 = (held as! u64) * 11400714819323198485 ^ (pointee as! u64) * 14029467366897019727 ^ (l.island as! u64) * 1609587929392839161;
-        am_h ^= am_h >> 29;
-        am_slot = (am_h & l.any_make_mask) as i64;
-        let ae0: const LifeTypedHeldMemo& = l.any_make_memo[am_slot];
-        if ae0.held == am_held32 && ae0.pointee == am_pt32 && ae0.island == am_isl32 && ae0.epoch == am_gep { return ae0.result as i64; }
-        let ae1: const LifeTypedHeldMemo& = l.any_make_memo[am_slot ^ 1];
-        if ae1.held == am_held32 && ae1.pointee == am_pt32 && ae1.island == am_isl32 && ae1.epoch == am_gep { return ae1.result as i64; }
-    }
-    let tc0 = l.typed_count;
-    var am_other_owner = false;
-    let start = l.scratch.len; var dropped = false; var root_changed = false; var globals_ok: i64 = -1;
-    for hi in 0..hcount {
-        let r = l.alts[hfirst + hi];
-        let rowner = l.roots[r.root].class_frame;
-        if rowner >= 0 && rowner != l.island { am_other_owner = true; }
-        var keep = (r.target_type < 0 || life_same(p, r.target_type as i64, pointee)) &&
-            (r.root == 0 || r.byteview || !r.exact || life_class_holds(p, l, r.root as i64, pointee) || life_contains_memo(p, l, l.roots[r.root].type_id, pointee)) &&
-            (r.root == 0 || r.byteview || r.exact || r.from != r.root || l.roots[r.root].class_frame < 0 || l.roots[r.root].class_parent < 0 || life_holder_points(p, l, l.roots[r.root].class_type, pointee));
-        if keep && !r.byteview && life_is_global_bound(l, r) {
-            if globals_ok < 0 { if life_globals_contain(p, l, pointee) { globals_ok = 1; } else { globals_ok = 0; } }
-            if globals_ok == 0 { keep = false; }
-        }
-        if keep {
-            var kept = life_class_narrow(p, l, r, -1, pointee);
-            let ch = kept.root != r.root;
-            if ch { root_changed = true; }
-            kept.next = -1;
-            if !dropped && ch {
-                dropped = true;
-                for prev in 0..hi {
-                    var pa = l.alts[hfirst + prev]; pa.next = -1;
-                    l.scratch.push(pa);
-                }
-            }
-            if dropped { l.scratch.push(kept); }
-        } else if !dropped {
-            dropped = true;
-            for prev in 0..hi {
-                var pa = l.alts[hfirst + prev]; pa.next = -1;
-                l.scratch.push(pa);
-            }
-        }
-    }
-    var res: i64 = held;
-    if dropped {
-        if !root_changed {
-            res = life_list_set(l, start, true);
-            l.scratch.resize(start);
-        } else {
-            var out = LifeBuild {};
-            for si in start..l.scratch.len { life_build_add_alt(l, out, l.scratch[si]); }
-            l.scratch.resize(start);
-            res = life_build_end(l, out);
-        }
-    }
-    if am_can && !am_other_owner && l.typed_count == tc0 {
-        let ent = LifeTypedHeldMemo { held: am_held32, pointee: am_pt32, island: am_isl32, epoch: am_gep, result: res as i32 };
-        let ae0 = l.any_make_memo[am_slot];
-        if ae0.held < 0 || ae0.epoch != am_gep { l.any_make_memo[am_slot] = ent; }
-        else { l.any_make_memo[am_slot ^ 1] = ae0; l.any_make_memo[am_slot] = ent; }
-    }
-    return res;
+    return life_filter_held_for_pointee(p, l, held, root.class_type, true);
 }
 recursive fn life_class_answer_roots(p: const Program&, l: Lifetimes&, frame: i64, sets: i64, query: i64, index: i64, subject: i64, flag: bool) -> bool {
     let base = l.frames[frame].class_base;
@@ -5611,7 +5004,7 @@ recursive fn life_class_answer_roots(p: const Program&, l: Lifetimes&, frame: i6
         if q4_can { l.chk_saw_unsealed = false; }
         var ans = false;
         if ac == 1 && bc == 1 {
-            ans = life_alias_deep(p, l, l.alts[af], l.alts[bf]);
+            ans = life_alias(p, l, l.alts[af], l.alts[bf]);
         } else {
             // Sets are contiguous and sorted ascending by root: O(|A|+|B|) shared-root check first.
             var need_deep = false;
@@ -5657,7 +5050,7 @@ recursive fn life_class_answer_roots(p: const Program&, l: Lifetimes&, frame: i6
                         let y = l.alts[bf + j];
                         if y.root == 0 || x.root == y.root { continue; }
                         if x_plain && y.exact && l.roots[y.root].class_frame < 0 && l.roots[y.root].param_frame < 0 { continue; }
-                        if life_alias_deep(p, l, x, y) { ans = true; break; }
+                        if life_alias(p, l, x, y) { ans = true; break; }
                     }
                     if ans { break; }
                 }
@@ -5690,7 +5083,7 @@ recursive fn life_class_answer_roots(p: const Program&, l: Lifetimes&, frame: i6
         if a.root == subject { return l.map_entries[sets + index].root >= 0 || a.component < 0; }
         let nested = l.roots[a.root].class_frame;
         if nested >= 0 {
-            if l.frames[nested].active { return life_class_query_roots(p, l, nested, l.roots[a.root].class_index, 6, subject, false); }
+            if l.frames[nested].active { return life_class_query_frame(p, l, nested, l.roots[a.root].class_index, 6, subject, false); }
             if l.in_class_check { l.chk_hit_inactive = true; }
         }
         return false;
@@ -5698,98 +5091,8 @@ recursive fn life_class_answer_roots(p: const Program&, l: Lifetimes&, frame: i6
     var subj_alt = LifeAlt { root: subject as i32, exact: flag };
     if subject < 0 { subj_alt = l.alts[l.sets[-1 - subject].first]; }
     var at = l.sets[set].first;
-    while at >= 0 { let a = l.alts[at]; if life_alias_deep(p, l, a, subj_alt) { return true; } at = a.next; }
+    while at >= 0 { let a = l.alts[at]; if life_alias(p, l, a, subj_alt) { return true; } at = a.next; }
     return false;
-}
-recursive fn life_class_query_roots(p: const Program&, l: Lifetimes&, frame: i64, index: i64, query: i64, subject: i64, flag: bool) -> bool {
-    if l.in_class_check && frame != l.chk_island { l.chk_saw_unsealed = true; l.chk_dep_overflow = true; }
-    let at = life_assume_probe(l, frame, query, index, subject, flag);
-    if at < 0 {
-        if at == -2 { return true; }
-        if at == -4 || at == -3 && (query == 5 || query == 7) { return life_cautious(query); }
-        return false;
-    }
-    var lazy_mapped = false; var lazy_m0: i64 = 0; var lazy_pwf: i64 = -1; var lazy_old_par: i64 = 0;
-    if l.frames[frame].map_base < 0 {
-        if l.par_val_worker {
-            lazy_m0 = l.map_entries.len;
-            lazy_old_par = l.frames[frame].parent;
-            let res_p = life_par_ensure_parent_map(p, l, frame);
-            if res_p != -2 { lazy_mapped = true; lazy_pwf = res_p; }
-        }
-        if l.frames[frame].map_base < 0 {
-            let cautious = life_cautious(query);
-            if l.par_val_worker { l.par_had_miss += 1; }
-            life_assume_close(l, at, cautious);
-            return cautious;
-        }
-    }
-    // The call's roots are read as its caller reads them: in that island.
-    let island = l.island; l.island = l.frames[l.frames[frame].parent].island;
-    let serial = l.any_serial;
-    if l.chk_dep_recording { l.classify_serial += 1; l.any_serial = l.classify_serial; }
-    else { l.any_serial = l.frames[frame].map_serial; }
-    let answer = life_class_answer_roots(p, l, frame, l.frames[frame].map_base, query, index, subject, flag);
-    l.island = island; l.any_serial = serial;
-    if lazy_mapped {
-        l.frames[frame].map_base = -1;
-        l.frames[frame].parent = lazy_old_par;
-        if lazy_pwf >= 0 { l.frames[lazy_pwf].active = false; l.active_epoch += 1; }
-        l.map_entries.resize(lazy_m0);
-    }
-    life_assume_close(l, at, answer);
-    return answer;
-}
-// life_alias where either root may be a class root.
-recursive fn life_alias_deep(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
-    if a.root == 0 || b.root == 0 { return false; }
-    if l.roots[a.root].param_frame >= 0 {
-        if !l.frames[l.roots[a.root].param_frame].active || l.roots[a.root].depth < l.roots[b.root].depth { return false; }
-        if a.target_type >= 0 && !a.byteview && b.exact && !b.byteview && l.roots[b.root].class_frame < 0 && l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, a.target_type as i64) { return false; }
-        return true;
-    }
-    if l.roots[b.root].param_frame >= 0 {
-        if !l.frames[l.roots[b.root].param_frame].active || l.roots[b.root].depth < l.roots[a.root].depth { return false; }
-        if b.target_type >= 0 && !b.byteview && a.exact && !a.byteview && l.roots[a.root].class_frame < 0 && l.roots[a.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[a.root].type_id, b.target_type as i64) { return false; }
-        return true;
-    }
-    if a.exact && b.exact && a.component >= 0 && b.component >= 0 && a.component != b.component { return false; }
-    if a.root == b.root { return !(a.exact && b.exact && a.component >= 0 && b.component >= 0 && a.component != b.component); }
-    if life_is_global_bound(l, a) && !a.byteview && b.exact && !b.byteview && b.root != 0 {
-        var bty = b.target_type as i64;
-        if bty < 0 {
-            if l.roots[b.root].class_frame < 0 { bty = l.roots[b.root].type_id; }
-            else if l.roots[b.root].class_parent >= 0 { bty = l.roots[b.root].class_type; }
-            else { bty = l.roots[b.root].class_pointee; }
-        }
-        if bty >= 0 && !life_globals_contain(p, l, bty) { return false; }
-        if a.target_type >= 0 {
-            if l.roots[b.root].class_frame < 0 {
-                if l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, a.target_type as i64) { return false; }
-            } else if bty >= 0 && !life_contains_memo(p, l, bty, a.target_type as i64) && !life_contains_memo(p, l, a.target_type as i64, bty) {
-                return false;
-            }
-        }
-    }
-    if life_is_global_bound(l, b) && !b.byteview && a.exact && !a.byteview && a.root != 0 {
-        var aty = a.target_type as i64;
-        if aty < 0 {
-            if l.roots[a.root].class_frame < 0 { aty = l.roots[a.root].type_id; }
-            else if l.roots[a.root].class_parent >= 0 { aty = l.roots[a.root].class_type; }
-            else { aty = l.roots[a.root].class_pointee; }
-        }
-        if aty >= 0 && !life_globals_contain(p, l, aty) { return false; }
-        if b.target_type >= 0 {
-            if l.roots[a.root].class_frame < 0 {
-                if l.roots[a.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[a.root].type_id, b.target_type as i64) { return false; }
-            } else if aty >= 0 && !life_contains_memo(p, l, aty, b.target_type as i64) && !life_contains_memo(p, l, b.target_type as i64, aty) {
-                return false;
-            }
-        }
-    }
-    if !a.exact && l.roots[a.root].depth >= l.roots[b.root].depth { return true; }
-    if !b.exact && l.roots[b.root].depth >= l.roots[a.root].depth { return true; }
-    return life_class_alias(p, l, a, b);
 }
 inline fn life_mask_has(mask: i64, index: i64) -> bool {
     if mask == 0 { return false; }
@@ -5817,6 +5120,24 @@ fn life_place_candidates(l: Lifetimes&, places: i64) -> i64 {
 // classes of one frame are asked of its call; a class and a root of no
 // frame (a global, another frame's class) likewise. A class root never
 // stands for storage of its own frame's body.
+recursive fn life_class_alias_global(p: const Program&, l: Lifetimes&, fa: i64, a: LifeAlt, b: LifeAlt) -> bool {
+    let bsubj: i64 = if b.component >= 0 { -1 - life_single(l, b.root as i64, b.exact, -1, false, false, -1, 0, b.component as i64) } else { b.root as i64 };
+    if l.roots[a.root].class_index >= l.frames[fa].class_base {
+        var aty = a.target_type as i64; if aty < 0 && l.roots[a.root].class_parent >= 0 { aty = l.roots[a.root].class_type; }
+        if a.exact && !a.byteview && aty >= 0 {
+            if l.has_byteview && aty == TYPE_U8 {
+                return life_class_query_frame(p, l, fa, l.roots[a.root].class_index, 3, bsubj, b.exact);
+            }
+            if b.exact && !b.byteview && l.roots[b.root].class_frame < 0 && l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, aty) { return false; }
+            if life_is_global_bound(l, b) && !b.byteview && !life_globals_contain(p, l, aty) { return false; }
+        }
+        if b.exact && b.root != 0 && b.root != l.globals_root && l.roots[b.root].class_frame < 0 {
+            return life_class_query_frame(p, l, fa, l.roots[a.root].class_index, 3, bsubj, b.exact);
+        }
+        return true;
+    }
+    return life_class_query_frame(p, l, fa, l.roots[a.root].class_index, 3, bsubj, b.exact);
+}
 recursive fn life_class_alias(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
     var fa = l.roots[a.root].class_frame; if fa >= 0 && !l.frames[fa].active { if l.in_class_check { l.chk_hit_inactive = true; } fa = -1; }
     var fb = l.roots[b.root].class_frame; if fb >= 0 && !l.frames[fb].active { if l.in_class_check { l.chk_hit_inactive = true; } fb = -1; }
@@ -5827,56 +5148,17 @@ recursive fn life_class_alias(p: const Program&, l: Lifetimes&, a: LifeAlt, b: L
     if fb >= 0 && l.roots[b.root].class_index < l.frames[fb].class_base && !l.roots[b.root].class_one && l.roots[b.root].class_holder >= 0 &&
        l.roots[b.root].depth >= l.roots[a.root].depth { return true; }
     if fa >= 0 && fa == fb {
-        // A reference read out as a storage class may be to an argument
-        // class whose type can hold its pointee (class_mask).
         let n = l.frames[fa].class_base; let ia = l.roots[a.root].class_index; let ib = l.roots[b.root].class_index;
         if ia < n && ib >= n && b.exact && life_mask_has(l.roots[b.root].class_mask, ia) { return true; }
         if ib < n && ia >= n && a.exact && life_mask_has(l.roots[a.root].class_mask, ib) { return true; }
-        var low = l.roots[a.root].class_index; var high = l.roots[b.root].class_index;
+        var low = ia; var high = ib;
         if low > high { let swap = low; low = high; high = swap; }
-        return life_class_query_roots(p, l, fa, low, 4, high, false);
+        return life_class_query_frame(p, l, fa, low, 4, high, false);
     }
-    // One root that is not at depth 0 is no storage at depth 0 (non-recursive).
     if fa >= 0 && l.roots[a.root].class_one && l.roots[a.root].depth > 0 && l.roots[b.root].depth == 0 && !life_cyclic(p, l, fa) { return false; }
     if fb >= 0 && l.roots[b.root].class_one && l.roots[b.root].depth > 0 && l.roots[a.root].depth == 0 && !life_cyclic(p, l, fb) { return false; }
-    // (What some storage holds may be any global: asking of each global apart
-    // made a question per storage class and global.)
-    if fa >= 0 && l.roots[b.root].frame == 0 {
-        let bsubj: i64 = if b.component >= 0 { -1 - life_single(l, b.root as i64, b.exact, -1, false, false, -1, 0, b.component as i64) } else { b.root as i64 };
-        if l.roots[a.root].class_index >= l.frames[fa].class_base {
-            var aty = a.target_type as i64; if aty < 0 && l.roots[a.root].class_parent >= 0 { aty = l.roots[a.root].class_type; }
-            if a.exact && !a.byteview && aty >= 0 {
-                if l.has_byteview && aty == TYPE_U8 {
-                    return life_class_query_roots(p, l, fa, l.roots[a.root].class_index, 3, bsubj, b.exact);
-                }
-                if b.exact && !b.byteview && l.roots[b.root].class_frame < 0 && l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, aty) { return false; }
-                if life_is_global_bound(l, b) && !b.byteview && !life_globals_contain(p, l, aty) { return false; }
-            }
-            if b.exact && b.root != 0 && b.root != l.globals_root && l.roots[b.root].class_frame < 0 {
-                return life_class_query_roots(p, l, fa, l.roots[a.root].class_index, 3, bsubj, b.exact);
-            }
-            return true;
-        }
-        return life_class_query_roots(p, l, fa, l.roots[a.root].class_index, 3, bsubj, b.exact);
-    }
-    if fb >= 0 && l.roots[a.root].frame == 0 {
-        let asubj: i64 = if a.component >= 0 { -1 - life_single(l, a.root as i64, a.exact, -1, false, false, -1, 0, a.component as i64) } else { a.root as i64 };
-        if l.roots[b.root].class_index >= l.frames[fb].class_base {
-            var bty = b.target_type as i64; if bty < 0 && l.roots[b.root].class_parent >= 0 { bty = l.roots[b.root].class_type; }
-            if b.exact && !b.byteview && bty >= 0 {
-                if l.has_byteview && bty == TYPE_U8 {
-                    return life_class_query_roots(p, l, fb, l.roots[b.root].class_index, 3, asubj, a.exact);
-                }
-                if a.exact && !a.byteview && l.roots[a.root].class_frame < 0 && l.roots[a.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[a.root].type_id, bty) { return false; }
-                if life_is_global_bound(l, a) && !a.byteview && !life_globals_contain(p, l, bty) { return false; }
-            }
-            if a.exact && a.root != 0 && a.root != l.globals_root && l.roots[a.root].class_frame < 0 {
-                return life_class_query_roots(p, l, fb, l.roots[b.root].class_index, 3, asubj, a.exact);
-            }
-            return true;
-        }
-        return life_class_query_roots(p, l, fb, l.roots[b.root].class_index, 3, asubj, a.exact);
-    }
+    if fa >= 0 && l.roots[b.root].frame == 0 { return life_class_alias_global(p, l, fa, a, b); }
+    if fb >= 0 && l.roots[a.root].frame == 0 { return life_class_alias_global(p, l, fb, b, a); }
     return false;
 }
 // Whether a holder of type `holder` kept in storage of type `storage` may
@@ -5915,7 +5197,6 @@ fn life_gs_holder(p: const Program&, l: Lifetimes&, storage: i64, holder: i64, b
 }
 // Queries 0, 1 and 2, which read the types of the roots a class stands for.
 recursive fn life_class_answer(p: const Program&, l: Lifetimes&, frame: i64, sets: i64, query: i64, index: i64, subject: i64, flag: bool) -> bool {
-    if query >= 3 { return life_class_answer_roots(p, l, frame, sets, query, index, subject, flag); }
     let base = l.frames[frame].class_base; var set = 0;
     if index < 3 * base { set = life_class_set(p, l, base, sets, index); }
     else {
@@ -5954,50 +5235,66 @@ recursive fn life_class_answer(p: const Program&, l: Lifetimes&, frame: i64, set
     }
     return false;
 }
-recursive fn life_class_query(p: const Program&, l: Lifetimes&, root: i64, query: i64, subject: i64, flag: bool) -> bool {
-    let frame = l.roots[root].class_frame; let index = l.roots[root].class_index;
-    if !l.frames[frame].active { if l.in_class_check { l.chk_hit_inactive = true; } return false; }
+struct LifeQueryOpen {
+    at: i64 = -1, answer: bool = false, lazy_mapped: bool = false, lazy_m0: i64 = 0, lazy_pwf: i64 = -1, lazy_old_par: i64 = 0, island: i64 = 0, serial: i64 = 0,
+}
+fn life_class_query_open(p: const Program&, l: Lifetimes&, frame: i64, index: i64, query: i64, subject: i64, flag: bool) -> LifeQueryOpen {
     if l.in_class_check && frame != l.chk_island { l.chk_saw_unsealed = true; l.chk_dep_overflow = true; }
     let at = life_assume_probe(l, frame, query, index, subject, flag);
     if at < 0 {
-        if at == -2 { return true; }
-        if at == -4 { return life_cautious(query); }
-        return false;
+        if at == -2 { return LifeQueryOpen { answer: true }; }
+        if at == -4 || at == -3 && (query == 5 || query == 7) { return LifeQueryOpen { answer: life_cautious(query) }; }
+        return LifeQueryOpen {};
     }
-    var lazy_mapped = false; var lazy_m0: i64 = 0; var lazy_pwf: i64 = -1; var lazy_old_par: i64 = 0;
+    var q = LifeQueryOpen { at: at };
     if l.frames[frame].map_base < 0 {
         if l.par_val_worker {
-            lazy_m0 = l.map_entries.len;
-            lazy_old_par = l.frames[frame].parent;
+            q.lazy_m0 = l.map_entries.len;
+            q.lazy_old_par = l.frames[frame].parent;
             let res_p = life_par_ensure_parent_map(p, l, frame);
-            if res_p != -2 { lazy_mapped = true; lazy_pwf = res_p; }
+            if res_p != -2 { q.lazy_mapped = true; q.lazy_pwf = res_p; }
         }
         if l.frames[frame].map_base < 0 {
             let cautious = life_cautious(query);
             if l.par_val_worker { l.par_had_miss += 1; }
             life_assume_close(l, at, cautious);
-            return cautious;
+            return LifeQueryOpen { answer: cautious };
         }
     }
-    let island = l.island; l.island = l.frames[l.frames[frame].parent].island;
-    let serial = l.any_serial;
+    q.island = l.island; l.island = l.frames[l.frames[frame].parent].island;
+    q.serial = l.any_serial;
     if l.chk_dep_recording { l.classify_serial += 1; l.any_serial = l.classify_serial; }
     else { l.any_serial = l.frames[frame].map_serial; }
-    let answer = life_class_answer(p, l, frame, l.frames[frame].map_base, query, index, subject, flag);
-    l.island = island; l.any_serial = serial;
-    if lazy_mapped {
+    return q;
+}
+fn life_class_query_close(l: Lifetimes&, frame: i64, q: const LifeQueryOpen&, answer: bool) -> bool {
+    l.island = q.island; l.any_serial = q.serial;
+    if q.lazy_mapped {
         l.frames[frame].map_base = -1;
-        l.frames[frame].parent = lazy_old_par;
-        if lazy_pwf >= 0 { l.frames[lazy_pwf].active = false; l.active_epoch += 1; }
-        l.map_entries.resize(lazy_m0);
+        l.frames[frame].parent = q.lazy_old_par;
+        if q.lazy_pwf >= 0 { l.frames[q.lazy_pwf].active = false; l.active_epoch += 1; }
+        l.map_entries.resize(q.lazy_m0);
     }
-    life_assume_close(l, at, answer);
+    life_assume_close(l, q.at, answer);
     return answer;
+}
+recursive fn life_class_query_frame(p: const Program&, l: Lifetimes&, frame: i64, index: i64, query: i64, subject: i64, flag: bool) -> bool {
+    let q = life_class_query_open(p, l, frame, index, query, subject, flag);
+    if q.at < 0 { return q.answer; }
+    return life_class_query_close(l, frame, q, life_class_answer_roots(p, l, frame, l.frames[frame].map_base, query, index, subject, flag));
+}
+recursive fn life_class_query(p: const Program&, l: Lifetimes&, root: i64, query: i64, subject: i64, flag: bool) -> bool {
+    let frame = l.roots[root].class_frame;
+    if !l.frames[frame].active { if l.in_class_check { l.chk_hit_inactive = true; } return false; }
+    let index = l.roots[root].class_index;
+    let q = life_class_query_open(p, l, frame, index, query, subject, flag);
+    if q.at < 0 { return q.answer; }
+    return life_class_query_close(l, frame, q, life_class_answer(p, l, frame, l.frames[frame].map_base, query, index, subject, flag));
 }
 // Whether a reference to `pointee` through this alternative may point into
 // grow-shrink elements.
 fn life_alt_gs(p: const Program&, l: Lifetimes&, alt: LifeAlt, pointee: i64) -> bool {
-    if l.class_frames > 0 && alt.component < 0 && l.roots[alt.root].class_frame >= 0 { return life_class_query(p, l, alt.root, 0, pointee, alt.byteview); }
+    if alt.component < 0 && l.roots[alt.root].class_frame >= 0 { return life_class_query(p, l, alt.root, 0, pointee, alt.byteview); }
     if alt.root == l.globals_root { return life_globals_gs(p, l, pointee, alt.byteview); }
     return life_gs_contains(p, l, life_alt_type(p, l, alt), pointee, alt.byteview);
 }
@@ -6006,72 +5303,55 @@ fn life_alt_gs(p: const Program&, l: Lifetimes&, alt: LifeAlt, pointee: i64) -> 
 recursive fn life_exact_same(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
     if !a.exact || !b.exact || a.component != b.component { return false; }
     if a.root == b.root { return true; }
-    if l.class_frames == 0 { return false; }
     let fa = l.roots[a.root].class_frame; let fb = l.roots[b.root].class_frame;
     if (fa >= 0 && !l.frames[fa].active) || (fb >= 0 && !l.frames[fb].active) {
         if l.in_class_check { l.chk_hit_inactive = true; }
         return false;
     }
-    if fa >= 0 && fb < 0 { return life_class_query_roots(p, l, fa, l.roots[a.root].class_index, 6, b.root, false); }
-    if fb >= 0 && fa < 0 { return life_class_query_roots(p, l, fb, l.roots[b.root].class_index, 6, a.root, false); }
+    if fa >= 0 && fb < 0 { return life_class_query_frame(p, l, fa, l.roots[a.root].class_index, 6, b.root, false); }
+    if fb >= 0 && fa < 0 { return life_class_query_frame(p, l, fb, l.roots[b.root].class_index, 6, a.root, false); }
     if fa >= 0 && fa == fb {
         var lo = l.roots[a.root].class_index; var hi = l.roots[b.root].class_index;
         if lo > hi { let sw = lo; lo = hi; hi = sw; }
-        return life_class_query_roots(p, l, fa, lo, 6, hi, true);
+        return life_class_query_frame(p, l, fa, lo, 6, hi, true);
+    }
+    return false;
+}
+inline fn life_alias_param(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
+    if !l.frames[l.roots[a.root].param_frame].active || l.roots[a.root].depth < l.roots[b.root].depth { return false; }
+    if a.target_type >= 0 && !a.byteview && b.exact && !b.byteview && l.roots[b.root].class_frame < 0 && l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, a.target_type as i64) { return false; }
+    return true;
+}
+fn life_alias_global_disjoint(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
+    if !life_is_global_bound(l, a) || a.byteview || !b.exact || b.byteview || b.root == 0 { return false; }
+    var bty = b.target_type as i64;
+    if bty < 0 {
+        if l.roots[b.root].class_frame < 0 { bty = l.roots[b.root].type_id; }
+        else if l.roots[b.root].class_parent >= 0 { bty = l.roots[b.root].class_type; }
+        else { bty = l.roots[b.root].class_pointee; }
+    }
+    if bty >= 0 && !life_globals_contain(p, l, bty) { return true; }
+    if a.target_type >= 0 {
+        if l.roots[b.root].class_frame < 0 {
+            if l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, a.target_type as i64) { return true; }
+        } else if bty >= 0 && !life_contains_memo(p, l, bty, a.target_type as i64) && !life_contains_memo(p, l, a.target_type as i64, bty) {
+            return true;
+        }
     }
     return false;
 }
 recursive fn life_alias(p: const Program&, l: Lifetimes&, a: LifeAlt, b: LifeAlt) -> bool {
     if a.root == 0 || b.root == 0 { return false; }
-    if l.roots[a.root].param_frame >= 0 {
-        if !l.frames[l.roots[a.root].param_frame].active || l.roots[a.root].depth < l.roots[b.root].depth { return false; }
-        if a.target_type >= 0 && !a.byteview && b.exact && !b.byteview && l.roots[b.root].class_frame < 0 && l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, a.target_type as i64) { return false; }
-        return true;
-    }
-    if l.roots[b.root].param_frame >= 0 {
-        if !l.frames[l.roots[b.root].param_frame].active || l.roots[b.root].depth < l.roots[a.root].depth { return false; }
-        if b.target_type >= 0 && !b.byteview && a.exact && !a.byteview && l.roots[a.root].class_frame < 0 && l.roots[a.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[a.root].type_id, b.target_type as i64) { return false; }
-        return true;
-    }
+    if l.roots[a.root].param_frame >= 0 { return life_alias_param(p, l, a, b); }
+    if l.roots[b.root].param_frame >= 0 { return life_alias_param(p, l, b, a); }
     // Two known components of one root owner are separate storage.
     if a.exact && b.exact && a.component >= 0 && b.component >= 0 && a.component != b.component { return false; }
-    if a.root == b.root { return !(a.exact && b.exact && a.component >= 0 && b.component >= 0 && a.component != b.component); }
-    if life_is_global_bound(l, a) && !a.byteview && b.exact && !b.byteview && b.root != 0 {
-        var bty = b.target_type as i64;
-        if bty < 0 {
-            if l.roots[b.root].class_frame < 0 { bty = l.roots[b.root].type_id; }
-            else if l.roots[b.root].class_parent >= 0 { bty = l.roots[b.root].class_type; }
-            else { bty = l.roots[b.root].class_pointee; }
-        }
-        if bty >= 0 && !life_globals_contain(p, l, bty) { return false; }
-        if a.target_type >= 0 {
-            if l.roots[b.root].class_frame < 0 {
-                if l.roots[b.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[b.root].type_id, a.target_type as i64) { return false; }
-            } else if bty >= 0 && !life_contains_memo(p, l, bty, a.target_type as i64) && !life_contains_memo(p, l, a.target_type as i64, bty) {
-                return false;
-            }
-        }
-    }
-    if life_is_global_bound(l, b) && !b.byteview && a.exact && !a.byteview && a.root != 0 {
-        var aty = a.target_type as i64;
-        if aty < 0 {
-            if l.roots[a.root].class_frame < 0 { aty = l.roots[a.root].type_id; }
-            else if l.roots[a.root].class_parent >= 0 { aty = l.roots[a.root].class_type; }
-            else { aty = l.roots[a.root].class_pointee; }
-        }
-        if aty >= 0 && !life_globals_contain(p, l, aty) { return false; }
-        if b.target_type >= 0 {
-            if l.roots[a.root].class_frame < 0 {
-                if l.roots[a.root].type_id >= 0 && !life_contains_memo(p, l, l.roots[a.root].type_id, b.target_type as i64) { return false; }
-            } else if aty >= 0 && !life_contains_memo(p, l, aty, b.target_type as i64) && !life_contains_memo(p, l, b.target_type as i64, aty) {
-                return false;
-            }
-        }
-    }
+    if a.root == b.root { return true; }
+    if life_alias_global_disjoint(p, l, a, b) || life_alias_global_disjoint(p, l, b, a) { return false; }
     if !a.exact && l.roots[a.root].depth >= l.roots[b.root].depth { return true; }
     if !b.exact && l.roots[b.root].depth >= l.roots[a.root].depth { return true; }
     // What a class root stands for is asked of its frame's call.
-    if l.class_frames > 0 && (l.roots[a.root].class_frame >= 0 || l.roots[b.root].class_frame >= 0) { return life_class_alias(p, l, a, b); }
+    if l.roots[a.root].class_frame >= 0 || l.roots[b.root].class_frame >= 0 { return life_class_alias(p, l, a, b); }
     return false;
 }
 fn life_overlaps(p: const Program&, l: Lifetimes&, a: i64, b: i64, slot_safe: bool = false) -> bool {
@@ -6185,22 +5465,8 @@ fn life_mark_future_globals(p: const Program&, l: Lifetimes&) {
     l.body_walks += 1; let walk = l.body_walks;
     l.future_global_gen = walk;
     let w = l.holder_glob_words;
-    if w > 0 {
-        for wi in 0..w { l.future_glob_bits[wi] = 0; }
-        for idx in l.future_floor..l.future_count {
-            let future: const LifeFuture& = l.futures[idx];
-            if !life_future_reachable(l, idx, future) { continue; }
-            let fn_n = future.node; let fn_last = future.last;
-            l.last_future_nodes.push(fn_n); l.last_future_lasts.push(fn_last);
-            if fn_n < 0 { continue; }
-            let b = life_body_span(p, l, fn_n, fn_last);
-            let off = life_body_ensure_glob_bits(p, l, b);
-            for wi in 0..w { l.future_glob_bits[wi] |= l.body_glob_bits[off + wi]; }
-        }
-        return;
-    }
-    l.future_global_syms.clear();
-    if l.global_future_mark.len < p.symbols.len { l.global_future_mark.resize(p.symbols.len, 0); }
+    if w <= 0 { return; }
+    for wi in 0..w { l.future_glob_bits[wi] = 0; }
     for idx in l.future_floor..l.future_count {
         let future: const LifeFuture& = l.futures[idx];
         if !life_future_reachable(l, idx, future) { continue; }
@@ -6208,24 +5474,11 @@ fn life_mark_future_globals(p: const Program&, l: Lifetimes&) {
         l.last_future_nodes.push(fn_n); l.last_future_lasts.push(fn_last);
         if fn_n < 0 { continue; }
         let b = life_body_span(p, l, fn_n, fn_last);
-        if l.bodies[b].call_count == 0 {
-            let gs = l.bodies[b].globals; let ge = gs + l.bodies[b].global_count;
-            for g in gs..ge {
-                let sym = l.body_globals[g];
-                if l.global_future_mark[sym] != walk { l.global_future_mark[sym] = walk; l.future_global_syms.push(sym as i32); }
-            }
-        } else {
-            if l.bodies[b].trans_global_count < 0 { life_body_compute_trans_globals(p, l, b); }
-            let ts = l.bodies[b].trans_globals; let te = ts + l.bodies[b].trans_global_count;
-            for g in ts..te {
-                let sym = l.body_trans_globals[g];
-                if l.global_future_mark[sym] != walk { l.global_future_mark[sym] = walk; l.future_global_syms.push(sym as i32); }
-            }
-        }
+        let off = life_body_ensure_glob_bits(p, l, b);
+        for wi in 0..w { l.future_glob_bits[wi] |= l.body_glob_bits[off + wi]; }
     }
 }
 fn life_target_activation(l: Lifetimes&, target: i64) -> i64 {
-    if l.class_frames == 0 { return 0; }
     var target_cf: i64 = -1;
     var ti = l.sets[target].first;
     while ti >= 0 {
@@ -6272,9 +5525,9 @@ recursive fn life_shrink_alias(p: const Program&, l: Lifetimes&, view: LifeAlt, 
        (other == owner || other < 0 && l.roots[place.root].frame == 0) {
         let extra_read = !view.exact;
         if other == owner {
-            return life_class_query_roots(p, l, owner, index, 5, l.roots[place.root].class_index, extra_read);
+            return life_class_query_frame(p, l, owner, index, 5, l.roots[place.root].class_index, extra_read);
         }
-        return life_class_query_roots(p, l, owner, index, 7, place.root, extra_read);
+        return life_class_query_frame(p, l, owner, index, 7, place.root, extra_read);
     }
     if !life_alias(p, l, view, place) { return false; }
     if !l.unknown_stores && view.exact && !view.byteview && view.from > 0 {
@@ -6300,7 +5553,7 @@ fn life_read_overlaps_shrink(p: const Program&, l: Lifetimes&, view: LifeAlt, ta
     }
     return false;
 }
-fn life_ref_overlaps_array(p: const Program&, l: Lifetimes&, refs: i64, places: i64, array: i64, element: i64, slot_safe: bool) -> bool {
+fn life_ref_overlaps_array(p: const Program&, l: Lifetimes&, refs: i64, places: i64, array: i64, element: i64, slot_safe: bool, ref_elem: i64 = -1) -> bool {
     var ai = l.sets[refs].first;
     while ai >= 0 {
         let x = l.alts[ai]; ai = x.next;
@@ -6320,6 +5573,9 @@ fn life_ref_overlaps_array(p: const Program&, l: Lifetimes&, refs: i64, places: 
             }
             if tx >= 0 && !(l.has_byteview && tx == TYPE_U8 && l.roots[x.root].class_frame >= 0) && !life_contains_memo(p, l, tx, array) && !life_contains_memo(p, l, element, tx) { continue; }
         }
+        if slot_safe && ref_elem >= 0 && x.exact && x.component < 0 && x.root > 0 &&
+           l.roots[x.root].class_frame >= 0 && l.frames[l.roots[x.root].class_frame].active &&
+           !life_alt_gs(p, l, x, ref_elem) { continue; }
         if slot_safe {
             if life_alt_overlaps(p, l, x, places, true) { return true; }
         } else if life_read_overlaps_shrink(p, l, x, places) { return true; }
@@ -6336,8 +5592,8 @@ fn life_points_into(p: const Program&, l: Lifetimes&, value: const LifeValue&, p
     let t: const Type& = p.types[value.type_id]; let a: const Type& = p.types[array];
     let slot_safe = a.array_kind == A_GROWSHRINK;
     if life_tf_is_ref(p, l, value.type_id) {
-        let may_bv = l.has_byteview && l.class_frames > 0 && t.kind == TY_SLICE && t.element == TYPE_U8 && life_has_class_root(l, value.refs);
-        if (life_has_bytes(l, value.refs) || may_bv || life_contains_memo(p, l, a.element, t.element)) && life_ref_overlaps_array(p, l, value.refs, places, array, a.element, slot_safe) { return true; }
+        let may_bv = l.has_byteview && t.kind == TY_SLICE && t.element == TYPE_U8 && life_has_class_root(l, value.refs);
+        if (life_has_bytes(l, value.refs) || may_bv || life_contains_memo(p, l, a.element, t.element)) && life_ref_overlaps_array(p, l, value.refs, places, array, a.element, slot_safe, t.element) { return true; }
         if slot_safe {
             if t.kind == TY_REF && t.element >= 0 && p.types[t.element].kind == TY_SLICE && life_held_into(p, l, value.refs, t.element, places, a.element, slot_safe, use_safe) { return true; }
         } else if life_tf_holds(p, l, t.element) && life_held_into(p, l, value.refs, t.element, places, a.element, slot_safe, use_safe) { return true; }
@@ -6410,21 +5666,10 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
         slot = (mh & ((l.held_walks.len - 1) as! u64)) as i64;
         let memo: const LifeWalkMemo& = l.held_walks[slot];
         if memo.owners == owners && memo.holder == holder_type && memo.target == target && memo.element == element && memo.slot_safe == slot_safe {
-            if l.class_frames > 0 {
-                if memo.global_only {
-                    if memo.epoch == l.global_live_epoch && memo.island_act == target_act { l.last_walk_global = true; return false; }
-                } else if memo.epoch == l.live_epoch && memo.grow_epoch == l.holder_grow_epoch && memo.island_act == target_act {
-                    return false;
-                }
-            } else {
-                if memo.epoch == l.live_epoch { return false; }
-                var valid = true;
-                for i in 0..memo.count {
-                    let saved: const LifeWalkRoot& = l.walk_memo_roots[memo.first + i];
-                    let root: const LifeRoot& = l.roots[saved.root];
-                    if root.live_contents != saved.contents || root.first_kill != saved.kills { valid = false; break; }
-                }
-                if valid { l.held_walks[slot].epoch = l.live_epoch; return false; }
+            if memo.global_only {
+                if memo.epoch == l.global_live_epoch && memo.island_act == target_act { l.last_walk_global = true; return false; }
+            } else if memo.epoch == l.live_epoch && memo.grow_epoch == l.holder_grow_epoch && memo.island_act == target_act {
+                return false;
             }
         }
     }
@@ -6442,7 +5687,7 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
     if l.walk_work.len == 0 {
         let eff_g = all_global && (!skipped_safe || l.shrink_safe_global);
         l.last_walk_global = eff_g;
-        if slot >= 0 && l.class_frames > 0 {
+        if slot >= 0 {
             let memo: LifeWalkMemo& = l.held_walks[slot];
             memo.owners = owners; memo.holder = holder_type; memo.target = target;
             memo.element = element; memo.slot_safe = slot_safe;
@@ -6452,7 +5697,6 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
         }
         return false;
     }
-    let in_class = l.class_frames > 0;
     var current = 0;
     while current < l.walk_work.len {
         let held = l.walk_work[current]; current += 1; if held.type_id < 0 { continue; }
@@ -6509,14 +5753,14 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
         if !has_any_ref { continue; }
         var holding = live_contents;
         if class_frame >= 0 && l.frames[class_frame].stored_first >= 0 { holding = life_join(l, holding, life_class_stores(p, l, held.root)); }
-        if !any_reaches && !any_leads && !life_has_bytes(l, holding) && !(in_class && any_u8_slice && life_has_class_root(l, holding)) { continue; }
+        if !any_reaches && !any_leads && !life_has_bytes(l, holding) && !(any_u8_slice && life_has_class_root(l, holding)) { continue; }
         var ai = l.sets[holding].first;
         while ai >= 0 {
             let orig = l.alts[ai]; ai = orig.next;
             let orig_cf = l.roots[orig.root].class_frame;
             if orig_cf < 0 {
                 if l.roots[orig.root].frame != 0 { all_global = false; }
-                let can_lead = any_leads && (settled || !in_class || l.roots[orig.root].live_contents != 0);
+                let can_lead = any_leads && (settled || l.roots[orig.root].live_contents != 0);
                 if orig.byteview {
                     if life_shrink_alt_overlaps(p, l, orig, target, slot_safe, use_safe) { return true; }
                     if !can_lead { continue; }
@@ -6572,12 +5816,11 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
                         if orig.exact && orig.root != 0 && !life_class_holds(p, l, orig.root as i64, elem) { continue; }
                         if gbound && !life_globals_contain(p, l, elem) { continue; }
                     }
-                    var alt = orig;
-                    if in_class { alt = life_class_narrow(p, l, alt, held.root, elem); }
+                    let alt = life_class_narrow(p, l, orig, held.root, elem);
                     let storage: const LifeRoot& = l.roots[alt.root];
                     if !alt.byteview && storage.class_frame < 0 && !life_contains_memo(p, l, storage.type_id, elem) { continue; }
                     if (alt.byteview || reaches || may_bv) && life_shrink_alt_overlaps(p, l, alt, target, slot_safe, use_safe) { return true; }
-                    if leads && (settled || !in_class || storage.live_contents != 0 || storage.class_frame >= 0 && l.frames[storage.class_frame].stored_first >= 0) {
+                    if leads && (settled || storage.live_contents != 0 || storage.class_frame >= 0 && l.frames[storage.class_frame].stored_first >= 0) {
                         if use_safe && life_walk_set_has(l.shrink_safe, l.shrink_safe_gen, alt.root as i64, elem) { skipped_safe = true; }
                         else if life_walk_set_add(l.walk_seen, l.walk_seen_count, l.walk_gen, alt.root as i64, elem) {
                             l.walk_work.push(LifeWalk { root: alt.root, type_id: elem });
@@ -6594,28 +5837,12 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
     }
     l.last_walk_global = eff_global;
     if slot >= 0 {
-        if in_class {
-            let memo: LifeWalkMemo& = l.held_walks[slot];
-            memo.owners = owners; memo.holder = holder_type; memo.target = target;
-            memo.element = element; memo.slot_safe = slot_safe;
-            memo.global_only = eff_global;
-            if eff_global { memo.epoch = l.global_live_epoch; } else { memo.epoch = l.live_epoch; }
-            memo.grow_epoch = l.holder_grow_epoch; memo.island_act = target_act;
-        } else if !skipped_safe && l.walk_work.len <= 32 {
-            if l.walk_memo_roots.len + l.walk_work.len > 65536 {
-                l.walk_memo_roots.clear();
-                for i in 0..l.held_walks.len { l.held_walks[i].owners = -1; }
-            }
-            let first = l.walk_memo_roots.len;
-            for item in l.walk_work {
-                let root: const LifeRoot& = l.roots[item.root];
-                l.walk_memo_roots.push(LifeWalkRoot { root: item.root, contents: root.live_contents, kills: root.first_kill });
-            }
-            let memo: LifeWalkMemo& = l.held_walks[slot];
-            memo.owners = owners; memo.holder = holder_type; memo.target = target;
-            memo.element = element; memo.slot_safe = slot_safe;
-            memo.first = first; memo.count = l.walk_work.len; memo.epoch = l.live_epoch; memo.global_only = false;
-        }
+        let memo: LifeWalkMemo& = l.held_walks[slot];
+        memo.owners = owners; memo.holder = holder_type; memo.target = target;
+        memo.element = element; memo.slot_safe = slot_safe;
+        memo.global_only = eff_global;
+        if eff_global { memo.epoch = l.global_live_epoch; } else { memo.epoch = l.live_epoch; }
+        memo.grow_epoch = l.holder_grow_epoch; memo.island_act = target_act;
     }
     return false;
 }
@@ -6830,7 +6057,7 @@ fn life_check_global_shrink(p: const Program&, l: Lifetimes&, shrink: LifeGlobal
         } else if life_tf_is_ref(p, l, ty) && life_plain_ref(p, ty) {
             let element = p.types[ty].element;
             into = (life_has_bytes(l, cell.refs) || life_contains_memo(p, l, array.element, element)) &&
-                life_ref_overlaps_array(p, l, cell.refs, shrink.place, shrink.type_id, array.element, slot_safe);
+                life_ref_overlaps_array(p, l, cell.refs, shrink.place, shrink.type_id, array.element, slot_safe, element);
             if !into && !slot_safe && life_tf_holds(p, l, element) {
                 into = life_held_into(p, l, cell.refs, element, shrink.place, array.element, false, false, true);
             }
@@ -7268,6 +6495,47 @@ fn life_check_named_result_conversions(p: const Program&, l: Lifetimes&) {
         }
     }
 }
+struct LifeFutureHash {
+    fhash: u64 = 1469598103934665603,
+    outer_fhash: u64 = 1469598103934665603,
+    top_seq: i64 = 0, top_step: i32 = 0, top_last: i64 = -1,
+    top_frame: i64 = -1, top_scope: i64 = -1, top_loop: i64 = -1,
+}
+fn life_future_hash(l: Lifetimes&) -> LifeFutureHash {
+    var out = LifeFutureHash {};
+    var top_fi: i64 = -1;
+    for fi in l.future_floor..l.future_count {
+        let f: const LifeFuture& = l.futures[fi];
+        if life_future_reachable(l, fi, f) { top_fi = fi; }
+    }
+    for fi in l.future_floor..l.future_count {
+        let f: const LifeFuture& = l.futures[fi];
+        if !life_future_reachable(l, fi, f) { continue; }
+        if fi == top_fi { break; }
+        out.outer_fhash = life_hash_step(out.outer_fhash, f.node);
+        out.outer_fhash = life_hash_step(out.outer_fhash, f.last);
+        out.outer_fhash = life_hash_step(out.outer_fhash, f.frame);
+        out.outer_fhash = life_hash_step(out.outer_fhash, f.loop_scope);
+    }
+    out.fhash = out.outer_fhash;
+    if top_fi >= 0 {
+        let tf: const LifeFuture& = l.futures[top_fi];
+        out.fhash = life_hash_step(out.fhash, tf.node);
+        out.fhash = life_hash_step(out.fhash, tf.last);
+        out.fhash = life_hash_step(out.fhash, tf.frame);
+        out.fhash = life_hash_step(out.fhash, tf.loop_scope);
+        out.top_seq = tf.seq_id; out.top_step = tf.step; out.top_last = tf.last;
+        out.top_frame = tf.frame; out.top_scope = tf.scope; out.top_loop = tf.loop_scope;
+    }
+    return out;
+}
+inline fn life_future_hash_match(fh: const LifeFutureHash&, fhash: u64, outer_fhash: u64,
+                                 top_seq: i64, top_step: i32, top_last: i64, top_frame: i64, top_scope: i64, top_loop: i64) -> bool {
+    return fhash == fh.fhash ||
+           fh.top_seq > 0 && top_seq == fh.top_seq && outer_fhash == fh.outer_fhash &&
+           top_last == fh.top_last && top_frame == fh.top_frame &&
+           top_scope == fh.top_scope && top_loop == fh.top_loop && fh.top_step >= top_step;
+}
 fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver: const LifeValue&, balanced: bool = false) {
     if given_receiver.type_id < 0 { return; }
     let array: const Type& = p.types[given_receiver.type_id];
@@ -7340,40 +6608,11 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     if l.future_floor == l.future_count { return; }
     let cacheable = !balanced && l.types_frozen;
     var clean_slot: i64 = -1;
-    var fhash: u64 = 1469598103934665603;
-    var outer_fhash: u64 = 1469598103934665603;
-    var top_seq: i64 = 0; var top_step: i32 = 0; var top_last: i64 = -1;
-    var top_frame: i64 = -1; var top_scope: i64 = -1; var top_loop: i64 = -1;
     let in_isl_sh = l.island > 0 && l.frame == l.island;
     let cur_sh_ep: i64 = if in_isl_sh { l.frames[l.frame].local_grow_epoch } else { l.holder_grow_epoch };
     let cur_sh_gep: i64 = if in_isl_sh { l.global_live_epoch } else { -1 };
     let cur_sh_act: i64 = if in_isl_sh { l.frames[l.frame].activation } else { -1 };
-    if cacheable && l.class_frames > 0 {
-        var top_fi: i64 = -1;
-        for fi in l.future_floor..l.future_count {
-            let f: const LifeFuture& = l.futures[fi];
-            if life_future_reachable(l, fi, f) { top_fi = fi; }
-        }
-        for fi in l.future_floor..l.future_count {
-            let f: const LifeFuture& = l.futures[fi];
-            if !life_future_reachable(l, fi, f) { continue; }
-            if fi == top_fi { break; }
-            outer_fhash = life_hash_step(outer_fhash, f.node);
-            outer_fhash = life_hash_step(outer_fhash, f.last);
-            outer_fhash = life_hash_step(outer_fhash, f.frame);
-            outer_fhash = life_hash_step(outer_fhash, f.loop_scope);
-        }
-        fhash = outer_fhash;
-        if top_fi >= 0 {
-            let tf: const LifeFuture& = l.futures[top_fi];
-            fhash = life_hash_step(fhash, tf.node);
-            fhash = life_hash_step(fhash, tf.last);
-            fhash = life_hash_step(fhash, tf.frame);
-            fhash = life_hash_step(fhash, tf.loop_scope);
-            top_seq = tf.seq_id; top_step = tf.step; top_last = tf.last;
-            top_frame = tf.frame; top_scope = tf.scope; top_loop = tf.loop_scope;
-        }
-    }
+    let fh = if cacheable { life_future_hash(l) } else { LifeFutureHash {} };
     if cacheable {
         if l.shrink_clean.len == 0 { l.shrink_clean.resize(4096, LifeShrinkClean {}); }
         var sh: u64 = (receiver.place as! u64) * 11400714819323198485 ^ (receiver.type_id as! u64) * 14029467366897019727;
@@ -7382,12 +6621,9 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
         let entry: const LifeShrinkClean& = l.shrink_clean[clean_slot];
         if entry.place == receiver.place && entry.type_id == receiver.type_id && entry.epoch == cur_sh_ep && entry.g_epoch == cur_sh_gep {
             if !in_isl_sh {
-                if entry.all || l.class_frames > 0 && entry.frame == l.frame && entry.fhash == fhash { return; }
+                if entry.all || entry.frame == l.frame && entry.fhash == fh.fhash { return; }
             } else if entry.frame == l.frame && entry.act == cur_sh_act &&
-                      (entry.all || entry.fhash == fhash ||
-                       top_seq > 0 && entry.top_seq == top_seq && entry.outer_fhash == outer_fhash &&
-                       entry.top_last == top_last && entry.top_frame == top_frame &&
-                       entry.top_scope == top_scope && entry.top_loop == top_loop && top_step >= entry.top_step) {
+                      (entry.all || life_future_hash_match(fh, entry.fhash, entry.outer_fhash, entry.top_seq, entry.top_step, entry.top_last, entry.top_frame, entry.top_scope, entry.top_loop)) {
                 return;
             }
         }
@@ -7395,7 +6631,7 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     l.asked.clear();
     var heads: i32[32] = [0; 32];
     var exact_local_shrink = false;
-    if l.class_frames > 0 && l.sets[receiver.place].count == 1 {
+    if l.sets[receiver.place].count == 1 {
         let sa = l.alts[l.sets[receiver.place].first];
         if sa.exact && sa.root != 0 && l.roots[sa.root].frame > 0 && l.roots[sa.root].depth > 0 && l.roots[sa.root].class_frame < 0 {
             exact_local_shrink = true;
@@ -7405,7 +6641,7 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     var target_act: i64 = -1;
     var skip_globals = exact_local_shrink || checked_globals;
     var globals_all_safe = exact_local_shrink || checked_globals;
-    if !skip_globals && cacheable && l.class_frames > 0 {
+    if !skip_globals && cacheable {
         target_act = life_target_activation(l, receiver.place);
         if target_act >= 0 {
             if l.global_shrink_clean.len == 0 { l.global_shrink_clean.resize(8192, LifeGlobalShrinkClean {}); }
@@ -7414,10 +6650,7 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
             gclean_slot = (gh & ((l.global_shrink_clean.len - 1) as! u64)) as i64;
             let ge: const LifeGlobalShrinkClean& = l.global_shrink_clean[gclean_slot];
             if ge.place == receiver.place && ge.type_id == receiver.type_id && ge.epoch == l.global_live_epoch && ge.island_act == target_act &&
-               (ge.all || ge.frame == l.frame && (ge.fhash == fhash ||
-                top_seq > 0 && ge.top_seq == top_seq && ge.outer_fhash == outer_fhash &&
-                ge.top_last == top_last && ge.top_frame == top_frame &&
-                ge.top_scope == top_scope && ge.top_loop == top_loop && top_step >= ge.top_step)) {
+               (ge.all || ge.frame == l.frame && life_future_hash_match(fh, ge.fhash, ge.outer_fhash, ge.top_seq, ge.top_step, ge.top_last, ge.top_frame, ge.top_scope, ge.top_loop)) {
                 skip_globals = true;
                 if ge.all { globals_all_safe = true; }
             }
@@ -7427,74 +6660,51 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     var marked_globals = false;
     var any_into = false; var all_checked = true;
     var any_glob_into = false; var all_glob_checked = true; var all_glob_walks_global = true;
-    var fast_future_globals = l.class_frames > 0 && !skip_globals && !l.has_global_capture;
+    var fast_future_globals = !skip_globals && !l.has_global_capture;
     var fg_pos: i64 = 0;
     var loc_idx: i64 = -1;
     var index: i64 = -1;
     if fast_future_globals {
         let w = l.holder_glob_words;
-        if w > 0 {
-            var any_live_g: u64 = 0;
-            for wi in 0..w { any_live_g |= l.live_glob_holder_bits[wi]; }
-            if any_live_g == 0 {
-                fast_future_globals = false;
-                skip_globals = true;
-                globals_all_safe = true;
-                index = life_next_local_holder(l, -1);
-            } else {
-                life_mark_future_globals(p, l); marked_globals = true;
-                var any_fg: u64 = 0;
-                for wi in 0..w { any_fg |= l.live_glob_holder_bits[wi] & l.future_glob_bits[wi]; }
-                all_checked = false; all_glob_checked = false;
-                if any_fg == 0 {
-                    fast_future_globals = false;
-                    skip_globals = true;
-                    index = life_next_local_holder(l, -1);
-                } else {
-                    if l.fg_cells_gen != l.future_global_gen || l.fg_cells_gep != l.global_epoch {
-                        l.future_global_cells.clear();
-                        for wi in 0..w {
-                            var bits = l.live_glob_holder_bits[wi] & l.future_glob_bits[wi];
-                            while bits != 0 {
-                                let b = ctz(bits);
-                                let hidx = (wi << 6) + b;
-                                let ci = l.holder_glob_cells[hidx] as i64;
-                                if ci >= 0 && l.cells[ci].live && life_is_holder_cell(l, ci) {
-                                    l.future_global_cells.push(ci as i32);
-                                }
-                                bits &= bits - 1;
-                            }
-                        }
-                        if l.future_global_cells.len > 1 { l.future_global_cells.sort(); }
-                        l.fg_cells_gen = l.future_global_gen; l.fg_cells_gep = l.global_epoch;
-                    }
-                    loc_idx = life_next_local_holder(l, -1);
-                    let gcand = if fg_pos < l.future_global_cells.len { l.future_global_cells[fg_pos] as i64 } else { -1 };
-                    if loc_idx >= 0 && (gcand < 0 || loc_idx < gcand) { index = loc_idx; loc_idx = life_next_local_holder(l, loc_idx); }
-                    else if gcand >= 0 { index = gcand; fg_pos += 1; }
-                }
-            }
+        var any_live_g: u64 = 0;
+        for wi in 0..w { any_live_g |= l.live_glob_holder_bits[wi]; }
+        if any_live_g == 0 {
+            fast_future_globals = false;
+            skip_globals = true;
+            globals_all_safe = true;
+            index = life_next_local_holder(l, -1);
         } else {
             life_mark_future_globals(p, l); marked_globals = true;
-            if l.fg_cells_gen != l.future_global_gen || l.fg_cells_gep != l.global_epoch {
-                l.future_global_cells.clear();
-                for gsym in l.future_global_syms {
-                    var ci = l.symbol_cells[gsym as i64] as i64;
-                    while ci >= 0 {
-                        if l.cells[ci].live && l.cell_keys[ci].global && life_is_holder_cell(l, ci) {
-                            l.future_global_cells.push(ci as i32);
-                        }
-                        ci = l.cells[ci].next_symbol;
-                    }
-                }
-                if l.future_global_cells.len > 1 { l.future_global_cells.sort(); }
-                l.fg_cells_gen = l.future_global_gen; l.fg_cells_gep = l.global_epoch;
-            }
+            var any_fg: u64 = 0;
+            for wi in 0..w { any_fg |= l.live_glob_holder_bits[wi] & l.future_glob_bits[wi]; }
             all_checked = false; all_glob_checked = false;
-            loc_idx = life_next_local_holder(l, -1);
-            let gcand = if fg_pos < l.future_global_cells.len { l.future_global_cells[fg_pos] as i64 } else { -1 };
-            if loc_idx >= 0 && (gcand < 0 || loc_idx < gcand) { index = loc_idx; loc_idx = life_next_local_holder(l, loc_idx); }
-            else if gcand >= 0 { index = gcand; fg_pos += 1; }
+            if any_fg == 0 {
+                fast_future_globals = false;
+                skip_globals = true;
+                index = life_next_local_holder(l, -1);
+            } else {
+                if l.fg_cells_gen != l.future_global_gen || l.fg_cells_gep != l.global_epoch {
+                    l.future_global_cells.clear();
+                    for wi in 0..w {
+                        var bits = l.live_glob_holder_bits[wi] & l.future_glob_bits[wi];
+                        while bits != 0 {
+                            let b = ctz(bits);
+                            let hidx = (wi << 6) + b;
+                            let ci = l.holder_glob_cells[hidx] as i64;
+                            if ci >= 0 && l.cells[ci].live && life_is_holder_cell(l, ci) {
+                                l.future_global_cells.push(ci as i32);
+                            }
+                            bits &= bits - 1;
+                        }
+                    }
+                    if l.future_global_cells.len > 1 { l.future_global_cells.sort(); }
+                    l.fg_cells_gen = l.future_global_gen; l.fg_cells_gep = l.global_epoch;
+                }
+                loc_idx = life_next_local_holder(l, -1);
+                let gcand = if fg_pos < l.future_global_cells.len { l.future_global_cells[fg_pos] as i64 } else { -1 };
+                if loc_idx >= 0 && (gcand < 0 || loc_idx < gcand) { index = loc_idx; loc_idx = life_next_local_holder(l, loc_idx); }
+                else if gcand >= 0 { index = gcand; fg_pos += 1; }
+            }
         }
     } else {
         index = if skip_globals { life_next_local_holder(l, -1) } else { life_next_holder(l, -1) };
@@ -7520,19 +6730,16 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
         let root = l.cells[candidate].root;
         if reference && l.cells[candidate].live_refs == 0 { continue; }
         if !reference && l.roots[root].live_contents == 0 { continue; }
-        if l.class_frames > 0 {
-            if is_glob && (p.symbols[symbol].flags & S_CAPTURE) == 0 {
-                if !marked_globals { life_mark_future_globals(p, l); marked_globals = true; }
-                if l.holder_glob_words > 0 && symbol < l.holder_glob_idx.len {
-                    let hidx = l.holder_glob_idx[symbol] as i64;
-                    if hidx < 0 || (l.future_glob_bits[hidx >> 6] & ((1 as u64) << (hidx & 63))) == 0 {
-                        all_checked = false; all_glob_checked = false; continue;
-                    }
-                } else if l.global_future_mark[symbol] != l.future_global_gen {
-                    all_checked = false; all_glob_checked = false; continue;
-                }
-            } else if !life_used_after(p, l, l.cells[candidate]) { all_checked = false; continue; }
-        }
+        if is_glob && (p.symbols[symbol].flags & S_CAPTURE) == 0 {
+            if !marked_globals { life_mark_future_globals(p, l); marked_globals = true; }
+            if l.holder_glob_words <= 0 || symbol >= l.holder_glob_idx.len {
+                all_checked = false; all_glob_checked = false; continue;
+            }
+            let hidx = l.holder_glob_idx[symbol] as i64;
+            if hidx < 0 || (l.future_glob_bits[hidx >> 6] & ((1 as u64) << (hidx & 63))) == 0 {
+                all_checked = false; all_glob_checked = false; continue;
+            }
+        } else if !life_used_after(p, l, l.cells[candidate]) { all_checked = false; continue; }
         let place = life_root_set(l, root);
         var a = cell_type; var b = place; var c = -2;
         if reference { a = p.types[cell_type].element; b = l.cells[candidate].live_refs; }
@@ -7570,24 +6777,22 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
         if into {
             any_into = true;
             if is_glob { any_glob_into = true; }
-            if l.class_frames > 0 || life_used_after(p, l, l.cells[candidate]) {
-                life_shrink_error(p, l, node, symbol);
-            }
+            life_shrink_error(p, l, node, symbol);
         }
     }
     if gclean_slot >= 0 && !skip_globals && !any_glob_into && all_glob_walks_global {
         l.global_shrink_clean[gclean_slot] = LifeGlobalShrinkClean {
             place: receiver.place, type_id: receiver.type_id, epoch: l.global_live_epoch, island_act: target_act,
-            frame: l.frame, fhash: fhash, outer_fhash: outer_fhash,
-            top_seq: top_seq, top_step: top_step, top_last: top_last, top_frame: top_frame, top_scope: top_scope, top_loop: top_loop,
+            frame: l.frame, fhash: fh.fhash, outer_fhash: fh.outer_fhash,
+            top_seq: fh.top_seq, top_step: fh.top_step, top_last: fh.top_last, top_frame: fh.top_frame, top_scope: fh.top_scope, top_loop: fh.top_loop,
             all: all_glob_checked,
         };
     }
     if cacheable && !any_into {
         l.shrink_clean[clean_slot] = LifeShrinkClean {
             place: receiver.place, type_id: receiver.type_id, epoch: cur_sh_ep, g_epoch: cur_sh_gep, act: cur_sh_act,
-            frame: l.frame, fhash: fhash, outer_fhash: outer_fhash,
-            top_seq: top_seq, top_step: top_step, top_last: top_last, top_frame: top_frame, top_scope: top_scope, top_loop: top_loop,
+            frame: l.frame, fhash: fh.fhash, outer_fhash: fh.outer_fhash,
+            top_seq: fh.top_seq, top_step: fh.top_step, top_last: fh.top_last, top_frame: fh.top_frame, top_scope: fh.top_scope, top_loop: fh.top_loop,
             all: all_checked && (!skip_globals || globals_all_safe),
         };
     }
@@ -7637,11 +6842,6 @@ fn life_grow(p: const Program&, l: Lifetimes&, node: i64, receiver: const LifeVa
        (l.frame <= 0 || l.frames[l.frame].function_node < 0 || (l.hold_flags[l.frames[l.frame].function_node] & FH_BUILD_HOLD) == 0) {
         return;
     }
-    if !l.discovery && l.build_holds == 0 && l.class_frames == 0 && l.frame > 0 && l.activations < 1073741824 {
-        let eff = LifeEffect { kind: 2, node: node as i32, value: LifeValue { type_id: receiver.type_id, place: receiver.place }, places: receiver.place };
-        life_offer_once(p, l, eff, known);
-        return;
-    }
     let eff = LifeEffect { kind: 2, node: node as i32, value: LifeValue { type_id: receiver.type_id, place: receiver.place }, places: receiver.place };
     life_effect(p, l, eff);
     if l.discovery || l.build_holds == 0 { return; }
@@ -7656,34 +6856,21 @@ fn life_grow(p: const Program&, l: Lifetimes&, node: i64, receiver: const LifeVa
         }
     }
 }
-// Offer a discovery effect once per activation. A replay can pass a leaf
-// that it has already looked up and found outstanding. Validation uses this
-// shortcut only for recording construct reads, and checks each use separately.
+// Offer a discovery construct read once per activation.
 fn life_offer_once(p: const Program&, l: Lifetimes&, offer: const LifeEffect&, known: i64) {
-    if l.discovery && l.class_frames > 0 && l.island == 0 && life_nearest_recursive(l, l.frame) == 0 { return; }
-    // In validation this is the recording of the effect in the frames'
-    // effect lists, which have it from then on; what it is checked against
-    // is looked at every time, by the caller.
-    // stamps: the activation's stamp on the leaf can say the offer was made.
-    // compact: the summaries take the read by its leaf (life_read_offer).
-    let stamps = (l.discovery || l.class_frames == 0) && l.frame > 0 && l.activations < 1073741824;
-    let compact = offer.kind == 3 && l.compact && l.discovery && l.frame > 0;
-    if !stamps && !compact { life_effect(p, l, offer); return; }
+    if l.discovery && l.island == 0 && life_nearest_recursive(l, l.frame) == 0 { return; }
+    if !l.discovery || l.frame <= 0 || l.activations >= 1073741824 { life_effect(p, l, offer); return; }
     var leaf = known; var offered = false;
     if leaf < 0 {
         var leaf_node: i64 = offer.node;
-        if l.discovery && l.class_frames > 0 && (offer.kind == 1 || offer.kind == 2 || offer.kind == 3 || offer.kind == 8) { leaf_node = -2; }
+        if offer.kind == 1 || offer.kind == 2 || offer.kind == 3 || offer.kind == 8 { leaf_node = -2; }
         leaf = life_leaf(l, offer.kind, leaf_node, offer.value);
-        offered = stamps && life_leaf_offered(l, leaf);
+        offered = life_leaf_offered(l, leaf);
     }
     if !offered {
         let offers = l.offer_count; let cyclic = l.offer_recursive; l.offer_recursive = false;
-        var far: i64 = 0;
-        if compact { far = life_read_offer(l, leaf, offer.places, life_read_key(offer.node, offer.value.type_id)); } else { far = life_effect(p, l, offer); }
-        if stamps && l.offer_count > offers && !l.offer_recursive {
-            if far < 0 { far = life_effect_far(l, offer.places).far; }
-            life_leaf_stamp(l, leaf, far, offer.places);
-        }
+        life_effect(p, l, offer);
+        if l.offer_count > offers && !l.offer_recursive { life_leaf_stamp(l, leaf); }
         if cyclic { l.offer_recursive = true; }
     }
 }
@@ -7874,38 +7061,11 @@ let LIFE_GLOBAL_ALTS: i64 = 4;
 // those alternatives together did, and is read back through as any global
 // container is. Kept with the set, which never changes.
 inline fn life_fold(l: Lifetimes&, set: i64) -> i64 {
-    if l.class_frames == 0 || l.sets[set].count <= LIFE_GLOBAL_ALTS { return set; }
+    if l.sets[set].count <= LIFE_GLOBAL_ALTS { return set; }
     if l.sets[set].folded >= 0 { return l.sets[set].folded; }
     return life_fold_slow(l, set);
 }
-fn life_fold_slow(l: Lifetimes&, set: i64) -> i64 {
-    var globals = 0; var at = l.sets[set].first;
-    while at >= 0 {
-        let root: const LifeRoot& = l.roots[l.alts[at].root];
-        // (A global's root: a named root of no frame, at depth 0.)
-        if l.alts[at].root == l.globals_root || root.symbol >= 0 && root.frame == 0 && root.depth == 0 { globals += 1; }
-        at = l.alts[at].next;
-    }
-    var result = set;
-    if globals > LIFE_GLOBAL_ALTS {
-        if l.globals_root < 0 { l.globals_root = l.roots.len; l.roots.push(LifeRoot { frame: 0 }); }
-        let start = l.scratch.len; var all_slots = true; var any_bytes = false; var bound: i32 = 0; var first_g = true; var common_tt: i32 = -1; at = l.sets[set].first;
-        while at >= 0 {
-            let alt = l.alts[at]; at = alt.next; let root: const LifeRoot& = l.roots[alt.root];
-            if alt.root == l.globals_root || root.symbol >= 0 && root.frame == 0 && root.depth == 0 {
-                if alt.root != 0 && !alt.slotread { all_slots = false; } if alt.byteview { any_bytes = true; } if alt.bound > bound { bound = alt.bound; }
-                if first_g { common_tt = alt.target_type; first_g = false; } else if common_tt != alt.target_type { common_tt = -1; }
-            } else { var kept = alt; kept.next = -1; kept.bound = 0; l.scratch.push(kept); }
-        }
-        l.scratch.push(LifeAlt { root: l.globals_root as i32, target_type: common_tt, exact: false, slotread: all_slots, byteview: any_bytes });
-        result = life_list_set(l, start, false);
-        l.scratch.resize(start);
-    }
-    l.sets[set].folded = result as i32;
-    return result;
-}
-fn life_fold_force(l: Lifetimes&, set: i64) -> i64 {
-    if l.class_frames == 0 { return set; }
+fn life_fold_pack(l: Lifetimes&, set: i64) -> i64 {
     if l.globals_root < 0 { l.globals_root = l.roots.len; l.roots.push(LifeRoot { frame: 0 }); }
     let start = l.scratch.len; var all_slots = true; var any_bytes = false; var first_g = true; var common_tt: i32 = -1;
     var at = l.sets[set].first;
@@ -7920,6 +7080,21 @@ fn life_fold_force(l: Lifetimes&, set: i64) -> i64 {
     let result = life_list_set(l, start, false);
     l.scratch.resize(start);
     return result;
+}
+fn life_fold_slow(l: Lifetimes&, set: i64) -> i64 {
+    var globals = 0; var at = l.sets[set].first;
+    while at >= 0 {
+        let root: const LifeRoot& = l.roots[l.alts[at].root];
+        // (A global's root: a named root of no frame, at depth 0.)
+        if l.alts[at].root == l.globals_root || root.symbol >= 0 && root.frame == 0 && root.depth == 0 { globals += 1; }
+        at = l.alts[at].next;
+    }
+    let result = if globals > LIFE_GLOBAL_ALTS { life_fold_pack(l, set) } else { set };
+    l.sets[set].folded = result as i32;
+    return result;
+}
+inline fn life_fold_force(l: Lifetimes&, set: i64) -> i64 {
+    return life_fold_pack(l, set);
 }
 // Whether some global holds grow-shrink elements a reference to `pointee`
 // may point into: what the folded alternative stands for decides, as each
@@ -7940,43 +7115,6 @@ fn life_readback(p: const Program&, l: Lifetimes&, type_id: i64, places: i64) ->
         return places;
     }
     if l.discovery && l.frame > 0 { life_note_places_read(l, places); }
-    var slot: i64 = -1; var contents: i64 = -1;
-    var islot: i64 = -1; var inexact_ver: i64 = -1;
-    var single_local = false;
-    if l.types_frozen && l.class_frames == 0 && t.element >= 0 && l.sets[places].count == 1 {
-        let alt: const LifeAlt& = l.alts[l.sets[places].first];
-        let root: const LifeRoot& = l.roots[alt.root];
-        if alt.exact && root.frame > 0 {
-            single_local = true;
-            // For an exact local place, readback uses only this root's contents
-            // and the current frame's parameter refs. Neither depends on liveness.
-            if l.local_reads.len == 0 { l.local_reads.resize(256, LifeLocalRead {}); }
-            slot = (places * 1000003 + type_id * 8191 + l.frame) & (l.local_reads.len - 1);
-            contents = if !l.discovery && root.type_id >= 0 && p.types[root.type_id].kind == TY_SLICE { root.live_contents } else { root.contents };
-            let hit: const LifeLocalRead& = l.local_reads[slot];
-            if hit.places == places && hit.type_id == type_id && hit.frame == l.frame && hit.contents == contents && hit.parameters == l.frames[l.frame].parameter_version { return hit.result; }
-        } else if !alt.exact && l.island == 0 && root.class_frame < 0 && root.depth >= 0 && root.depth < 64 &&
-                  !(root.symbol >= 0 && (p.symbols[root.symbol].flags & S_GLOBAL) != 0 || alt.root == l.globals_root) {
-            single_local = true;
-            // An inexact local readback queries life_candidates over live cells at depth <= root.depth.
-            var ver: i64 = 0; var d: i64 = 0;
-            while d <= root.depth {
-                let c = l.depth_clock[d];
-                if c > ver { ver = c; }
-                d += 1;
-            }
-            inexact_ver = ver;
-            if l.inexact_reads.len == 0 { l.inexact_reads.resize(1024, LifeInexactRead {}); }
-            var ih: u64 = (places as! u64) * 11400714819323198485 ^ (type_id as! u64) * 14029467366897019727;
-            ih ^= ih >> 29;
-            islot = (ih & ((l.inexact_reads.len - 1) as! u64)) as i64;
-            let ihit: const LifeInexactRead& = l.inexact_reads[islot];
-            if ihit.places == places as i32 && ihit.type_id == type_id as i32 && ihit.version == inexact_ver {
-                if l.discovery { l.dep_tainted = true; if l.island > 0 { l.cls_dep_tainted = true; } }
-                return ihit.result as i64;
-            }
-        }
-    }
     // Every inexact global container at one depth has the same candidates,
     // which it adds read from itself (from), bounded by its own bound and slot-read
     // unless it holds a reference. A merge only ever admits more, so once two
@@ -7987,7 +7125,7 @@ fn life_readback(p: const Program&, l: Lifetimes&, type_id: i64, places: i64) ->
     // cells', which change only with global_epoch, and the rest is the places
     // and types: the same read-back in the same epoch is the same list, and
     // so the same set (life_list_set).
-    var remembered = !single_local && t.element >= 0; var probe = l.sets[places].first;
+    var remembered = t.element >= 0; var probe = l.sets[places].first;
     while probe >= 0 && remembered {
         let symbol = l.roots[l.alts[probe].root].symbol;
         remembered = l.alts[probe].root == l.globals_root ||
@@ -8025,8 +7163,7 @@ fn life_readback(p: const Program&, l: Lifetimes&, type_id: i64, places: i64) ->
         // for among the body's own cells: it stays bounded by the class, and
         // the call maps it (upstream ReadBackRoot, a container from a caller).
         if !alt.exact && root_class_frame >= 0 && t.element >= 0 {
-            var rb_b = alt.bound; if l.class_frames > 0 { rb_b = 0; }
-            life_build_add_alt(l, result, LifeAlt { root: alt.root, bound: rb_b, exact: false, slotread: true });
+            life_build_add_alt(l, result, LifeAlt { root: alt.root, bound: 0, exact: false, slotread: true });
             at = alt.next; continue;
         }
         let holder = root_type_id >= 0 && life_is_ref(p, root_type_id);
@@ -8036,7 +7173,7 @@ fn life_readback(p: const Program&, l: Lifetimes&, type_id: i64, places: i64) ->
             global_reads += 1; global_depth = root_depth;
             if holder { global_holder = true; } if alt.bound > global_bound { global_bound = alt.bound; }
         }
-        if shared && l.class_frames > 0 && l.types_frozen {
+        if shared && l.types_frozen {
             let elem = t.element;
             while l.shared_reads.len <= elem { l.shared_reads.push(LifeSharedRead {}); }
             if l.shared_epoch != l.global_epoch { l.shared_alts.clear(); l.shared_epoch = l.global_epoch; }
@@ -8108,10 +7245,10 @@ fn life_readback(p: const Program&, l: Lifetimes&, type_id: i64, places: i64) ->
         // The candidates are read once, here, and their set is not made.
         let start = l.scratch.len;
         if shared { life_global_candidates(p, l, t.element, root_depth); }
-        else if !known { if l.discovery { l.dep_tainted = true; if l.island > 0 { l.cls_dep_tainted = true; } } var candidates = LifeBuild {}; life_candidates(p, l, t.element, root_depth, global, candidates); life_build_drop(l, candidates); }
+        else if !known { if l.discovery && l.island > 0 { l.cls_dep_tainted = true; } var candidates = LifeBuild {}; life_candidates(p, l, t.element, root_depth, global, candidates); life_build_drop(l, candidates); }
         else {
             var source = root_contents;
-            if global && l.class_frames > 0 { source = life_overlay_folded(p, l, life_alt_set(l, alt), source, false); }
+            if global { source = life_overlay_folded(p, l, life_alt_set(l, alt), source, false); }
             if root_class_frame >= 0 {
                 life_note_class_storage_read(l, root_class_frame, alt.root as i64);
                 if l.frames[root_class_frame].stored_first >= 0 { source = life_join(l, source, life_class_stores(p, l, alt.root)); }
@@ -8143,14 +7280,14 @@ fn life_readback(p: const Program&, l: Lifetimes&, type_id: i64, places: i64) ->
             while item >= 0 {
                 var r = l.alts[item]; item = r.next;
                 // What a class root's storage holds, read as one pointee type.
-                if l.class_frames > 0 && r.exact && t.element >= 0 && l.roots[r.root].class_frame >= 0 && l.roots[r.root].class_parent < 0 {
+                if r.exact && t.element >= 0 && l.roots[r.root].class_frame >= 0 && l.roots[r.root].class_parent < 0 {
                     if !r.byteview && !life_class_holds(p, l, r.root as i64, t.element) { continue; }
                     let owner = l.roots[r.root].class_frame; let own = l.roots[r.root].class_index;
                     if l.frames[owner].active && own >= l.frames[owner].class_base {
                         let typed = life_class_typed(l, l.frames[owner].classes + own - l.frames[owner].class_base, t.element);
                         if typed >= 0 { r.root = typed as i32; r.target_type = -1; }
                     }
-                } else if l.class_frames > 0 && !r.exact && t.element >= 0 && r.from == r.root && (r.root as i64) == (alt.root as i64) && l.roots[r.root].class_frame >= 0 && l.roots[r.root].class_level < LIFE_CLASS_DEPTH {
+                } else if !r.exact && t.element >= 0 && r.from == r.root && (r.root as i64) == (alt.root as i64) && l.roots[r.root].class_frame >= 0 && l.roots[r.root].class_level < LIFE_CLASS_DEPTH {
                     // The place is a storage class and this is what its own
                     // storage holds: the class of that for this pointee.
                     if l.frames[l.roots[r.root].class_frame].active {
@@ -8211,31 +7348,6 @@ fn life_readback(p: const Program&, l: Lifetimes&, type_id: i64, places: i64) ->
     }
     let raw_set = life_build_end(l, result);
     let set = if force_fold { life_fold_force(l, raw_set) } else { life_fold(l, raw_set) };
-    if slot >= 0 {
-        // Grow on repeated misses. Small programs usually need only a few entries.
-        if l.local_reads.len < 16384 {
-            l.local_read_writes += 1;
-            if l.local_read_writes >= 2 * l.local_reads.len {
-                l.local_reads.resize(2 * l.local_reads.len, LifeLocalRead {});
-                l.local_read_writes = 0;
-                slot = (places * 1000003 + type_id * 8191 + l.frame) & (l.local_reads.len - 1);
-            }
-        }
-        l.local_reads[slot] = LifeLocalRead { places: places, type_id: type_id, frame: l.frame, contents: contents, parameters: l.frames[l.frame].parameter_version, result: set };
-    }
-    if islot >= 0 {
-        if l.inexact_reads.len < 16384 {
-            l.inexact_read_writes += 1;
-            if l.inexact_read_writes >= 2 * l.inexact_reads.len {
-                l.inexact_reads.resize(2 * l.inexact_reads.len, LifeInexactRead {});
-                l.inexact_read_writes = 0;
-                var ih: u64 = (places as! u64) * 11400714819323198485 ^ (type_id as! u64) * 14029467366897019727;
-                ih ^= ih >> 29;
-                islot = (ih & ((l.inexact_reads.len - 1) as! u64)) as i64;
-            }
-        }
-        l.inexact_reads[islot] = LifeInexactRead { places: places as i32, type_id: type_id as i32, result: set as i32, version: inexact_ver };
-    }
     if remembered {
         l.readbacks[memo] = LifeReadBack { type_id: type_id, places: places, epoch: l.global_epoch, set: set };
         // Entries keep their slots when the table grows, as joins do.
@@ -8459,9 +7571,9 @@ let LIFE_STORE_SLICE_SLOT: i64 = 0;
 fn life_add_contents(p: const Program&, l: Lifetimes&, root: i64, storing: i64, exact: bool = false, reached: i64 = -1, slice_slot: bool = false) {
     if root == 0 { return; }
     var sources = storing; var owned = 0;
-    if exact && l.class_frames > 0 { owned = life_own_reads(l, root, storing, true); if owned != 0 { sources = life_own_reads(l, root, storing, false); } }
+    if exact { owned = life_own_reads(l, root, storing, true); if owned != 0 { sources = life_own_reads(l, root, storing, false); } }
     var kept = storing;
-    if l.class_frames > 0 && storing != 0 && l.roots[root].frame <= 0 && l.roots[root].class_frame < 0 && l.roots[root].depth == 0 {
+    if storing != 0 && l.roots[root].frame <= 0 && l.roots[root].class_frame < 0 && l.roots[root].depth == 0 {
         kept = life_lasting(l, kept);
         if life_has_class(l, kept) { if l.island > 0 { kept = life_keep_outside(l, kept); } else { kept = life_strip(l, kept); } }
     }
@@ -8621,7 +7733,7 @@ fn life_bind(p: const Program&, l: Lifetimes&, node: i64, cell: i64, value: cons
         }
     }
     var kept = sources;
-    if l.class_frames > 0 && sources != 0 && l.cell_keys[cell].global {
+    if sources != 0 && l.cell_keys[cell].global {
         kept = life_lasting(l, kept);
         if life_has_class(l, kept) { if l.island > 0 { kept = life_keep_outside(l, kept); } else { kept = life_strip(l, kept); } }
     }
@@ -8710,9 +7822,8 @@ fn life_store(p: const Program&, l: Lifetimes&, node: i64, given: i64, value: co
     var destination = l.sets[places].first;
     while destination >= 0 {
         let d = l.alts[destination]; let owner: const LifeRoot& = l.roots[d.root];
-        // (With class-keyed frames in use: static data takes no store. A
-        // place that may be the empty default slice is one such.)
-        if d.root == 0 && l.class_frames > 0 { destination = d.next; continue; }
+        // Static data takes no store (e.g., an empty default slice).
+        if d.root == 0 { destination = d.next; continue; }
         let global = owner.symbol >= 0 && (p.symbols[owner.symbol].flags & S_GLOBAL) != 0;
         if !l.discovery && (!binding || global || through) && life_gs_value(p, l, value) {
             life_error(p, l, node, "reference into grow-shrink elements cannot be stored in a field, element, or global\n  help: grow-shrink arrays (`T[>..<]`) may move or shrink elements; use a grow-only array (`T[>..]`), an index, or store a copy (§5.2)");
@@ -8850,7 +7961,6 @@ fn life_reclaim_alts(l: Lifetimes&, standalone: const LifeStandalone[:]) {
         life_mark_value_sets(marked, f.live_result);
         life_mark_set(marked, f.destination); life_mark_set(marked, f.class_destination);
         life_mark_set(marked, f.class_stored); life_mark_set(marked, f.all_stored);
-        life_mark_set(marked, f.dep_dest);
         if f.dep_groot_count > 0 {
             let gf = f.dep_groot_first as i64; let ge = gf + (f.dep_groot_count as i64);
             for gi in gf..ge { life_mark_set(marked, l.dep_groot_refs[gi] as i64); }
@@ -8971,30 +8081,18 @@ fn life_reclaim_alts(l: Lifetimes&, standalone: const LifeStandalone[:]) {
         let e: const LifeLoaded& = l.referable[i];
         if e.contents >= 0 && (!life_set_kept(marked, e.contents) || !life_set_kept(marked, e.set)) { l.referable[i] = LifeLoaded {}; }
     }
-    for i in 0..l.local_reads.len {
-        let e: const LifeLocalRead& = l.local_reads[i];
-        if e.places >= 0 && (!life_set_kept(marked, e.places) || !life_set_kept(marked, e.contents) || !life_set_kept(marked, e.result)) { l.local_reads[i] = LifeLocalRead {}; }
-    }
     for i in 0..l.readbacks.len {
         let e: const LifeReadBack& = l.readbacks[i];
         if e.places >= 0 && (!life_set_kept(marked, e.places) || !life_set_kept(marked, e.set)) { l.readbacks[i] = LifeReadBack {}; }
-    }
-    for i in 0..l.inexact_reads.len {
-        let e: const LifeInexactRead& = l.inexact_reads[i];
-        if e.places >= 0 && (!life_set_kept(marked, e.places) || !life_set_kept(marked, e.result)) { l.inexact_reads[i] = LifeInexactRead {}; }
     }
     for i in 0..l.far_cache.len {
         let e: const LifeFarMemo& = l.far_cache[i];
         if e.places >= 0 && !life_set_kept(marked, e.places) { l.far_cache[i] = LifeFarMemo {}; }
     }
-    for i in 0..l.offers.len {
-        let e: const LifeOffer& = l.offers[i];
-        if e.frame >= 0 && (!life_set_kept(marked, e.places) || !life_set_kept(marked, e.refs) || !life_set_kept(marked, e.contents) || !life_set_kept(marked, e.place)) { l.offers[i] = LifeOffer {}; }
-    }
     l.map_memo.clear();
     l.call_sigs.clear(); l.call_sig_slots.clear(); l.call_sig_data.clear(); l.chk_dep_roots.clear();
     for i in 0..l.frames.len { l.frames[i].first_call_parent = -1; l.frames[i].first_call_sig = -1; l.frames[i].first_back_sig = -1; }
-    l.held_walks.clear(); l.walk_memo_roots.clear();
+    l.held_walks.clear();
     l.shrink_clean.clear(); l.global_shrink_clean.clear();
     l.asked.clear();
 }
@@ -9362,55 +8460,9 @@ fn life_parameter_roots(p: const Program&, l: Lifetimes&, sources: i64, type_id:
 
 // What life_arguments_equal compares of a frame's inputs, with the frame's
 // lexical frame and selected result. kinds: per argument, two bits for
-// whether that is its references, its contents or nothing, which its own
-// type decides, under a leading 1; 0 for more arguments than fit. hash: of
-// the sets compared, equal wherever life_arguments_equal holds between
-// inputs of the same kinds.
-struct LifeInputs { hash: i64, kinds: i64 }
-fn life_inputs_key(p: const Program&, l: Lifetimes&, arguments: i64, lexical: i64, selected_result: i64) -> LifeInputs {
-    var h: u64 = 1469598103934665603; var kinds = 1; var count = 0; var input = arguments;
-    h = life_hash_step(h, lexical); h = life_hash_step(h, selected_result);
-    while input >= 0 {
-        let v: const LifeValue& = l.items[input].value; var kind = 0; var part = 0;
-        if life_tf_is_ref(p, l, v.type_id) { kind = 1; part = v.refs as i64; }
-        else if life_tf_holds(p, l, v.type_id) { kind = 2; part = v.contents as i64; }
-        count += 1; if count <= 30 { kinds = 4 * kinds + kind; }
-        h = life_hash_step(h, part);
-        input = l.items[input].next;
-    }
-    if count > 30 { kinds = 0; }
-    return LifeInputs { hash: (h >> 1) as! i64, kinds: kinds };
-}
-inline fn life_inputs_bucket(l: Lifetimes&, function_node: i64, hash: i64) -> i64 {
-    var h: u64 = (function_node as! u64) * 11400714819323198485 ^ (hash as! u64) * 14029467366897019727; h ^= h >> 29;
-    return (h & ((l.input_heads.len - 1) as! u64)) as i64;
-}
-inline fn life_home_bucket(l: Lifetimes&, function_node: i64, home: i64, call: i64) -> i64 {
-    var h: u64 = (function_node as! u64) * 11400714819323198485 ^ (home as! u64) * 14029467366897019727; h ^= h >> 29;
-    h = (h ^ (call as! u64)) * 1099511628211; h ^= h >> 31;
-    return (h & ((l.home_heads.len - 1) as! u64)) as i64;
-}
-// Links a frame into both indexes, as the newest of its buckets.
-fn life_index_frame(l: Lifetimes&, index: i64) {
-    let inputs = life_inputs_bucket(l, l.frames[index].function_node, l.frames[index].inputs_hash);
-    l.frames[index].next_inputs = l.input_heads[inputs] as i64; l.input_heads[inputs] = index as i32;
-    let home = life_home_bucket(l, l.frames[index].function_node, l.frames[index].home, l.frames[index].call);
-    l.frames[index].next_home = l.home_heads[home] as i64; l.home_heads[home] = index as i32;
-}
-// Room for one more frame at two per bucket at most, on average. Relinking
-// in index order keeps every chain newest first.
-fn life_frames_reserve(l: Lifetimes&) {
-    if l.frames.len < 2 * l.input_heads.len { return; }
-    var size: i64 = 64; while 2 * size <= l.frames.len { size <<= 1; }
-    l.input_heads.clear(); l.input_heads.resize(size, -1); l.home_heads.clear(); l.home_heads.resize(size, -1);
-    for index in 1..l.frames.len { if l.frames[index].classes < 0 { life_index_frame(l, index); } }
-}
 // ---- Class-keyed frames ----
-// A frame per set of argument roots follows every call path apart: a callee
-// handed a caller's local is checked again for each frame of the caller, and
-// a large program does not finish. Upstream Goose checks a function once per
-// CLASS of arguments instead (its specializations, GetOrCreateSpec), and so
-// does a call here once the program has made LIFE_CONCRETE_FRAMES frames:
+// Upstream Goose checks a top-level function once per CLASS of arguments
+// (its specializations, GetOrCreateSpec):
 // - life_classify gives each alternative of a reference or holder argument
 //   a class: an exactly named root is one class wherever the call names it.
 //   The key is each parameter's alternatives (class, flags, pointee type,
@@ -9433,7 +8485,6 @@ fn life_frames_reserve(l: Lifetimes&) {
 //   answer the cautious one, and the frame is checked again (life_class_check).
 // Only a top-level function whose body reads no captured binding is keyed
 // this way; the others keep a frame per set of roots, inside the island.
-let LIFE_CONCRETE_FRAMES: i64 = 256;
 
 // The most alternatives of one set that get a class each, and the most
 // classes of one call: past either, a set is one class as a whole. As
@@ -9578,7 +8629,8 @@ fn life_class_check(p: const Program&, l: Lifetimes&, frame: i64, sets: i64, min
                 prev = at; at = nxt; continue;
             }
             l.chk_hit_inactive = false;
-            if life_class_answer(p, l, frame, sets, a.query as i64, a.index as i64, a.subject as i64, a.flag) != a.answer && !l.chk_hit_inactive {
+            let cur_ans = if a.query >= 3 { life_class_answer_roots(p, l, frame, sets, a.query as i64, a.index as i64, a.subject as i64, a.flag) } else { life_class_answer(p, l, frame, sets, a.query as i64, a.index as i64, a.subject as i64, a.flag) };
+            if cur_ans != a.answer && !l.chk_hit_inactive {
                 if l.par_val_worker && l.frames[frame].par_from_prev_wave {
                     l.par_child_tainted = true;
                     break;
@@ -9602,7 +8654,6 @@ fn life_class_check(p: const Program&, l: Lifetimes&, frame: i64, sets: i64, min
                         l.frames[frame].cached_isl_rec = -1;
                         l.frames[frame].discovered = false;
                         l.frames[frame].first_summary = -1; l.frames[frame].last_summary = -1;
-                        l.frames[frame].first_other = -1; l.frames[frame].last_other = -1;
                         l.frames[frame].first_effect = -1; l.frames[frame].last_effect = -1;
                         l.frames[frame].last_shrink_barrier = -1; l.frames[frame].last_shrink = -1;
                         l.frames[frame].last_store = -1; l.frames[frame].last_kill = -1;
@@ -9698,47 +8749,7 @@ fn life_class_points(p: const Program&, l: Lifetimes&, set: i64, classes: i64, n
 // storage holds and what the storage of that holds; the last holds only
 // something read out of itself, which a call maps one read further and
 // anything beyond takes as a bound.
-// With class-keyed frames a summary's effects are merged by kind alone and
-// mapped call by call (life_effect, life_replay), as ordinary entries. This
-// makes every frame's list what it would have been: its other entries and
-// its construct reads in the order they were added, each read an effect and
-// a summary record with the entry's joined value, the sets it last took and
-// its walk stamp.
-fn life_reads_materialize(p: const Program&, l: Lifetimes&) {
-    l.compact = false;
-    for frame in 0..l.frames.len {
-        var read = l.frames[frame].first_read;
-        if read < 0 { continue; }
-        var at = l.frames[frame].first_summary; var last: i64 = -1;
-        loop {
-            while read >= 0 && (at < 0 || (l.summary_reads[read].before as i64) < at) {
-                let entry = l.summary_reads[read]; read = entry.next as i64;
-                let leaf = l.leaves[entry.leaf as i64]; let seen = l.leaves[entry.seen as i64].value;
-                var places = leaf.value.place; if life_is_ref(p, leaf.value.type_id) { places = leaf.value.refs; }
-                var seen_places = seen.place; if life_is_ref(p, leaf.value.type_id) { seen_places = seen.refs; }
-                let index = l.effects.len;
-                var effect = LifeEffect { kind: 3, node: leaf.node, value: leaf.value, places: places as i32 }; effect.owner = frame as i32;
-                life_summary_reserve(l);
-                let skey = life_summary_key(frame, life_summary_base_hash(effect, leaf.node));
-                l.summaries.push(LifeSummary { owner: frame as i32, kind: 3, node: leaf.node as i32,
-                    type_id: leaf.value.type_id as i32, cell: effect.cell as i32, field: effect.field as i32, places: seen_places as i32, refs: seen.refs as i32, contents: seen.contents as i32, place: seen.place as i32,
-                    walked: entry.walked, leaf: entry.leaf });
-                life_summary_insert(l, skey, index, frame); l.effects.push(effect);
-                if last >= 0 { l.effects[last].next = index as i32; l.summaries[last].after = index as i32; } else { l.frames[frame].first_summary = index; }
-                last = index;
-            }
-            if at < 0 { break; }
-            let next = l.effects[at].next;
-            if last >= 0 { l.effects[last].next = at as i32; l.summaries[last].after = at as i32; } else { l.frames[frame].first_summary = at; }
-            last = at; at = next;
-        }
-        l.effects[last].next = -1; l.summaries[last].after = -1; l.frames[frame].last_summary = last;
-        l.frames[frame].first_read = -1; l.frames[frame].last_read = -1; l.frames[frame].read_cap = 0; l.frames[frame].read_count = 0;
-    }
-    l.summary_reads.clear(); l.read_slots.clear();
-}
 fn life_class_new(p: const Program&, l: Lifetimes&, function_node: i64, call: i64, selected_result: i64, receiver_sensitive: bool, c: const LifeClasses&) -> i64 {
-    if l.compact { life_reads_materialize(p, l); }
     let target = l.frames.len; let newest = life_fn_frame_get(l, function_node); let key = l.class_keys.len;
     if l.type_canon.len < p.types.len { life_canon_types(p, l); }
     for part in l.key_scratch { l.class_keys.push(part); }
@@ -9783,9 +8794,8 @@ fn life_class_new(p: const Program&, l: Lifetimes&, function_node: i64, call: i6
     }
     l.frames.push(LifeFrame { function_node: function_node, parent: l.frame, lexical: 0, call: call, inputs: inputs, base: base, slice_slots: life_slice_slot_params(p, function_node), selected_result: selected_result, next_function: newest, home: l.frame,
         island: target, classes: classes, class_count: 3 * n, class_base: n, key: key, key_len: c.key_len, key_hash: c.hash, class_destination: place, result_class: result_class });
-    if newest >= 0 { l.frames[target].function_active = l.frames[newest].function_active; l.frames[target].inputs_kinds = l.frames[newest].inputs_kinds; l.frames[target].mixed_kinds = l.frames[newest].mixed_kinds; l.frames[target].has_concrete = l.frames[newest].has_concrete; }
-    else { l.frames[target].mixed_kinds = true; }
-    life_fn_frame_set(l, function_node, target); l.class_frames += 1; l.class_list.push(target);
+    if newest >= 0 { l.frames[target].function_active = l.frames[newest].function_active; l.frames[target].has_concrete = l.frames[newest].has_concrete; }
+    life_fn_frame_set(l, function_node, target); l.class_list.push(target);
     if l.class_list.len > l.class_heads.len {
         var size: i64 = 64; while size < 2 * l.class_list.len { size <<= 1; }
         l.class_heads.clear(); l.class_heads.resize(size, -1);
@@ -10165,7 +9175,7 @@ fn life_class_frame_is_clean(p: const Program&, l: Lifetimes&, frame: i64) -> bo
                 let snap: const LifeActSnap& = l.act_snaps[cur];
                 if f.summary_version == snap.sum0 && f.stored_version == snap.stored0 &&
                    f.class_stored == snap.cs0 && f.noncautious_ver == snap.ncv0 &&
-                   f.assume_count == snap.assume0 && f.last_read == snap.last_read0 &&
+                   f.assume_count == snap.assume0 &&
                    life_value_same(l, f.result, snap.res0) {
                     l.clean_saw_active = true;
                     continue;
@@ -10218,6 +9228,54 @@ fn life_class_frame_is_clean(p: const Program&, l: Lifetimes&, frame: i64) -> bo
     return false;
 }
 // One evaluation of a class-keyed frame's body, as an island.
+fn life_class_reset_live(p: const Program&, l: Lifetimes&, target: i64) {
+    let classes = l.frames[target].classes; let class_count = l.frames[target].class_count;
+    let base = l.frames[target].class_base;
+    for root in classes..classes + class_count {
+        let ty = l.roots[root].class_pointee;
+        let incoming = l.frames[target].slice_slots && root < classes + base && ty >= 0 && p.types[ty].kind == TY_SLICE;
+        let contents = if incoming { life_root_set(l, root + base) } else { l.roots[root].contents };
+        life_set_live_contents(l, root, contents);
+    }
+    l.frames[target].live_result = LIFE_EMPTY_VALUE;
+    var typed = l.frames[target].typed_first;
+    while typed >= 0 { life_set_live_contents(l, typed, l.roots[typed].contents); typed = l.roots[typed].class_next; }
+}
+// Returns true if global captures are clean (caller can skip re-validation).
+fn life_val_global_captures_ok(p: const Program&, l: Lifetimes&, target: i64, function_node: i64, check_isl: bool) -> bool {
+    if l.frames[0].first_capture_input < 0 {
+        if l.frames[target].validated && l.frames[target].capture_inputs < 0 {
+            l.frames[target].validated_global_epoch = l.gcell_any_val_epoch;
+            return true;
+        }
+        l.frames[target].capture_inputs = -1;
+        life_reset_validation(l.frames[target]);
+        return false;
+    }
+    if !l.frames[target].validated {
+        l.frames[target].capture_inputs = -2;
+        life_reset_validation(l.frames[target]);
+        return false;
+    }
+    let e0 = l.frames[target].validated_global_epoch;
+    let span = life_global_capture_span(p, l, function_node);
+    var g_unchanged = true;
+    for gi in span.first..span.first + span.count {
+        let gc = l.global_read_list[gi];
+        if gc < l.gcell_val_epoch.len && l.gcell_val_epoch[gc] > e0 { g_unchanged = false; break; }
+    }
+    if g_unchanged || (l.frames[target].capture_inputs != -2 && life_global_captures_match(p, l, l.frames[target].capture_inputs, span)) ||
+       (check_isl && life_isl_val_captures_match(p, l, target, span)) {
+        if span.count == 0 { l.frames[target].capture_inputs = -1; }
+        l.frames[target].validated_global_epoch = l.gcell_any_val_epoch;
+        return true;
+    }
+    let snap = life_capture_span_snapshot(p, l, span);
+    l.frames[target].capture_inputs = snap;
+    if l.frames[target].cached_isl_rec >= 0 { l.isl.needs_retry = true; }
+    life_reset_validation(l.frames[target]);
+    return false;
+}
 recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets: i64) {
     let function_node = l.frames[target].function_node;
     if l.unknown_stores { l.frames[target].ran_with_unknown_stores = true; }
@@ -10275,13 +9333,13 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
         if l.act_snaps.len <= target { l.act_snaps.resize(target + 1, LifeActSnap {}); }
         l.act_snaps[target] = LifeActSnap {
             sum0: sum0, stored0: stored0, cs0: cs0, ncv0: ncv0,
-            assume0: l.frames[target].assume_count, last_read0: l.frames[target].last_read, res0: res0,
+            assume0: l.frames[target].assume_count, res0: res0,
         };
         l.cls_dep_tainted = false; l.cls_min_back = 9223372036854775807; l.cls_child_rev = 0; l.cls_saw_scc_dep = false; l.dep_root_floor = r_start;
     }
     l.frames[target].parent = previous_frame; l.frames[target].destination = l.frames[target].class_destination;
     l.frames[target].chain = l.frames[previous_frame].chain + 1; l.frames[target].chain_epoch = -1;
-    l.activations += 1; l.frames[target].activation = l.activations; l.frames[target].map_base = sets; l.frames[target].context = -1;
+    l.activations += 1; l.frames[target].activation = l.activations; l.frames[target].map_base = sets;
     l.classify_serial += 1; l.frames[target].map_serial = l.classify_serial;
     l.frame = target; l.scope = p.nodes[function_node].scope; l.island = target;
     if !l.discovery { l.holder_grow_epoch += 1; }
@@ -10289,19 +9347,7 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
     l.defer_floor = l.defers.len; l.pending_defers = 0; l.frames[target].defer_base = l.defers.len as i32;
     l.build_holds = 0; l.construct_holds = 0; l.format_holds = 0;
     if l.nodes_prepared { l.omit_construct_reads = !l.full_reads && (l.hold_flags[function_node] & FH_CONSTRUCT_READ) == 0; }
-    let classes = l.frames[target].classes; let class_count = l.frames[target].class_count;
-    if !l.discovery {
-        let base = l.frames[target].class_base;
-        for root in classes..classes + class_count {
-            let ty = l.roots[root].class_pointee;
-            let incoming = l.frames[target].slice_slots && root < classes + base && ty >= 0 && p.types[ty].kind == TY_SLICE;
-            let contents = if incoming { life_root_set(l, root + base) } else { l.roots[root].contents };
-            life_set_live_contents(l, root, contents);
-        }
-        l.frames[target].live_result = LIFE_EMPTY_VALUE;
-        var typed = l.frames[target].typed_first;
-        while typed >= 0 { life_set_live_contents(l, typed, l.roots[typed].contents); typed = l.roots[typed].class_next; }
-    }
+    if !l.discovery { life_class_reset_live(p, l, target); }
     var formal = p.nodes[function_node].first; var item = l.frames[target].inputs;
     while formal >= 0 {
         let symbol = p.nodes[formal].symbol;
@@ -10338,16 +9384,7 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
             var ci0 = l.frames[target].first_cell;
             while ci0 >= 0 { if !l.cells[ci0].parameter { life_set_live(l, ci0, false); } ci0 = l.cells[ci0].next_frame; }
             if !l.discovery {
-                let base = l.frames[target].class_base;
-                for root in classes..classes + class_count {
-                    let ty = l.roots[root].class_pointee;
-                    let incoming = l.frames[target].slice_slots && root < classes + base && ty >= 0 && p.types[ty].kind == TY_SLICE;
-                    let contents = if incoming { life_root_set(l, root + base) } else { l.roots[root].contents };
-                    life_set_live_contents(l, root, contents);
-                }
-                l.frames[target].live_result = LIFE_EMPTY_VALUE;
-                var typed = l.frames[target].typed_first;
-                while typed >= 0 { life_set_live_contents(l, typed, l.roots[typed].contents); typed = l.roots[typed].class_next; }
+                life_class_reset_live(p, l, target);
                 var formal0 = p.nodes[function_node].first; var item0 = l.frames[target].inputs;
                 while formal0 >= 0 {
                     let symbol0 = p.nodes[formal0].symbol;
@@ -10369,7 +9406,7 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
             l.dep_callee_stack.resize(c_start);
             l.dep_callee_stamp_stack.resize(c_start);
             l.dep_groot_ty_stack.resize(g_start);
-            l.activations += 1; l.frames[target].activation = l.activations; l.frames[target].context = -1;
+            l.activations += 1; l.frames[target].activation = l.activations;
             l.classify_serial += 1; l.frames[target].map_serial = l.classify_serial;
             l.conditional = 0; l.reading_place = 0; l.sequence_path = -1;
             l.defers.resize(defers_len); l.defer_targets.resize(defer_targets_len); l.pending_defers = 0;
@@ -10389,7 +9426,7 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
             if track_cls {
                 l.act_snaps[target] = LifeActSnap {
                     sum0: sum0, stored0: stored0, cs0: cs0, ncv0: ncv0,
-                    assume0: l.frames[target].assume_count, last_read0: l.frames[target].last_read, res0: res0,
+                    assume0: l.frames[target].assume_count, res0: res0,
                 };
                 l.cls_dep_tainted = false; l.cls_min_back = 9223372036854775807; l.cls_child_rev = 0; l.cls_saw_scc_dep = false; l.dep_root_floor = r_start;
                 if p.jobs > 1 {
@@ -10689,7 +9726,7 @@ fn life_compact_effects(l: Lifetimes&, frame: i64) {
     l.frames[frame].val_shrinks_only = shrinks_only && prev >= 0;
 }
 fn life_frame_is_disc_shallow(l: Lifetimes&, frame: i64) -> bool {
-    if l.frames[frame].classes < 0 || l.frames[frame].first_read >= 0 { return false; }
+    if l.frames[frame].classes < 0 { return false; }
     var e = l.frames[frame].first_summary;
     while e >= 0 {
         let ef: const LifeEffect& = l.effects[e];
@@ -11039,29 +10076,8 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
             evaluate = false;
         } else if l.frames[target].validated && l.frames[target].validated_global_epoch == l.gcell_any_val_epoch {
             evaluate = false;
-        } else if l.frames[0].first_capture_input < 0 {
-            if l.frames[target].validated && l.frames[target].capture_inputs < 0 {
-                l.frames[target].validated_global_epoch = l.gcell_any_val_epoch; evaluate = false;
-            } else { l.frames[target].capture_inputs = -1; life_reset_validation(l.frames[target]); }
-        } else if !l.frames[target].validated {
-            l.frames[target].capture_inputs = -2;
-            life_reset_validation(l.frames[target]);
-        } else {
-            let e0 = l.frames[target].validated_global_epoch;
-            let span = life_global_capture_span(p, l, function_node);
-            var g_unchanged = true;
-            for gi in span.first..span.first + span.count {
-                let gc = l.global_read_list[gi];
-                if gc < l.gcell_val_epoch.len && l.gcell_val_epoch[gc] > e0 { g_unchanged = false; break; }
-            }
-            if g_unchanged || (l.frames[target].capture_inputs != -2 && life_global_captures_match(p, l, l.frames[target].capture_inputs, span)) || life_isl_val_captures_match(p, l, target, span) {
-                if span.count == 0 { l.frames[target].capture_inputs = -1; }
-                l.frames[target].validated_global_epoch = l.gcell_any_val_epoch; evaluate = false;
-            } else {
-                let snap = life_capture_span_snapshot(p, l, span);
-                l.frames[target].capture_inputs = snap;
-                life_reset_validation(l.frames[target]);
-            }
+        } else if life_val_global_captures_ok(p, l, target, function_node, true) {
+            evaluate = false;
         }
     }
     if evaluate && !l.discovery && !l.frames[target].discovered {
@@ -11105,7 +10121,7 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
     let entry_result = !l.discovery && !back_edge && l.frames[target].slice_slots && !l.frames[target].recursive_call;
     var result = LIFE_EMPTY_VALUE;
     if entry_result { result = life_map_value(p, l, l.frames[target].live_result, m); }
-    let has_replay = if l.discovery || back_edge { l.frames[target].first_summary >= 0 || l.frames[target].first_read >= 0 } else { l.frames[target].first_effect >= 0 };
+    let has_replay = if l.discovery || back_edge { l.frames[target].first_summary >= 0 } else { l.frames[target].first_effect >= 0 };
     if has_replay {
         let in_own_island = l.island > 0 && l.frame == l.island;
         let can_skip_replay = l.discovery && l.activations < 1073741824 && (in_own_island || !back_edge && life_nearest_recursive(l, l.frame) == 0);
@@ -11114,8 +10130,7 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
             l.frames[target].disc_shallow_ver = l.frames[target].summary_version;
         }
         let shallow_disc = can_skip_replay && !back_edge && in_own_island && l.frames[target].disc_stores_shallow;
-        let can_root_skip_disc = can_skip_replay && !shallow_disc && !back_edge && in_own_island &&
-            (l.frames[target].first_read < 0 || l.omit_construct_reads);
+        let can_root_skip_disc = can_skip_replay && !shallow_disc && !back_edge && in_own_island;
         let caller_sver: i64 = if in_own_island { l.frames[l.frame].stored_version } else { -1 };
         let can_skip_val = !l.discovery && !back_edge && l.frames[target].val_stores_only && l.activations < 1073741824;
         let can_skip_val_sh = !l.discovery && !back_edge && in_own_island && l.frames[target].val_shrinks_only &&
@@ -11172,10 +10187,7 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
              l.call_sigs[sig].val_target_ep == (l.frames[target].effect_epoch as i32) &&
              l.call_sigs[sig].val_kill_ep == l.val_kill_epoch &&
              (shallow_val || l.call_sigs[sig].val_held_ep == l.held_epoch && l.call_sigs[sig].val_live_ep == l.live_epoch);
-        var vs_fhash: u64 = 1469598103934665603;
-        var vs_outer_fhash: u64 = 1469598103934665603;
-        var vs_top_seq: i64 = 0; var vs_top_step: i32 = 0; var vs_top_last: i64 = -1;
-        var vs_top_frame: i64 = -1; var vs_top_scope: i64 = -1; var vs_top_loop: i64 = -1;
+        var vs_fh = LifeFutureHash {};
         var vs_fut_computed = false;
         if !skip_val && can_skip_val_sh &&
            l.call_sigs[sig].val_caller == (l.frame as i32) &&
@@ -11189,35 +10201,9 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
                 skip_val = true;
             } else if !l.call_sigs[sig].val_no_fut {
                 vs_fut_computed = true;
-                var top_fi: i64 = -1;
-                for fi in l.future_floor..l.future_count {
-                    let f: const LifeFuture& = l.futures[fi];
-                    if life_future_reachable(l, fi, f) { top_fi = fi; }
-                }
-                for fi in l.future_floor..l.future_count {
-                    let f: const LifeFuture& = l.futures[fi];
-                    if !life_future_reachable(l, fi, f) { continue; }
-                    if fi == top_fi { break; }
-                    vs_outer_fhash = life_hash_step(vs_outer_fhash, f.node);
-                    vs_outer_fhash = life_hash_step(vs_outer_fhash, f.last);
-                    vs_outer_fhash = life_hash_step(vs_outer_fhash, f.frame);
-                    vs_outer_fhash = life_hash_step(vs_outer_fhash, f.loop_scope);
-                }
-                vs_fhash = vs_outer_fhash;
-                if top_fi >= 0 {
-                    let tf: const LifeFuture& = l.futures[top_fi];
-                    vs_fhash = life_hash_step(vs_fhash, tf.node);
-                    vs_fhash = life_hash_step(vs_fhash, tf.last);
-                    vs_fhash = life_hash_step(vs_fhash, tf.frame);
-                    vs_fhash = life_hash_step(vs_fhash, tf.loop_scope);
-                    vs_top_seq = tf.seq_id; vs_top_step = tf.step; vs_top_last = tf.last;
-                    vs_top_frame = tf.frame; vs_top_scope = tf.scope; vs_top_loop = tf.loop_scope;
-                }
+                vs_fh = life_future_hash(l);
                 let cs: const LifeCallSig& = l.call_sigs[sig];
-                if cs.val_fhash == vs_fhash ||
-                   vs_top_seq > 0 && cs.val_top_seq == vs_top_seq && cs.val_outer_fhash == vs_outer_fhash &&
-                   cs.val_top_last == vs_top_last && cs.val_top_frame == vs_top_frame &&
-                   cs.val_top_scope == vs_top_scope && cs.val_top_loop == vs_top_loop && vs_top_step >= cs.val_top_step {
+                if life_future_hash_match(vs_fh, cs.val_fhash, cs.val_outer_fhash, cs.val_top_seq, cs.val_top_step, cs.val_top_last, cs.val_top_frame, cs.val_top_scope, cs.val_top_loop) {
                     skip_val = true;
                 }
             }
@@ -11336,32 +10322,7 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
             } else if can_skip_val_sh && l.frames[l.frame].local_grow_epoch == lge0 &&
                l.global_live_epoch == gle0 && l.val_kill_epoch == ke0 &&
                l.val_errors.len == diag0 && l.frames[target].effect_epoch == te0 {
-                if !vs_fut_computed && l.future_floor < l.future_count {
-                    var top_fi: i64 = -1;
-                    for fi in l.future_floor..l.future_count {
-                        let f: const LifeFuture& = l.futures[fi];
-                        if life_future_reachable(l, fi, f) { top_fi = fi; }
-                    }
-                    for fi in l.future_floor..l.future_count {
-                        let f: const LifeFuture& = l.futures[fi];
-                        if !life_future_reachable(l, fi, f) { continue; }
-                        if fi == top_fi { break; }
-                        vs_outer_fhash = life_hash_step(vs_outer_fhash, f.node);
-                        vs_outer_fhash = life_hash_step(vs_outer_fhash, f.last);
-                        vs_outer_fhash = life_hash_step(vs_outer_fhash, f.frame);
-                        vs_outer_fhash = life_hash_step(vs_outer_fhash, f.loop_scope);
-                    }
-                    vs_fhash = vs_outer_fhash;
-                    if top_fi >= 0 {
-                        let tf: const LifeFuture& = l.futures[top_fi];
-                        vs_fhash = life_hash_step(vs_fhash, tf.node);
-                        vs_fhash = life_hash_step(vs_fhash, tf.last);
-                        vs_fhash = life_hash_step(vs_fhash, tf.frame);
-                        vs_fhash = life_hash_step(vs_fhash, tf.loop_scope);
-                        vs_top_seq = tf.seq_id; vs_top_step = tf.step; vs_top_last = tf.last;
-                        vs_top_frame = tf.frame; vs_top_scope = tf.scope; vs_top_loop = tf.loop_scope;
-                    }
-                }
+                if !vs_fut_computed && l.future_floor < l.future_count { vs_fh = life_future_hash(l); }
                 l.call_sigs[sig].val_caller = l.frame as i32;
                 l.call_sigs[sig].val_act = caller_act;
                 l.call_sigs[sig].val_target_ep = te0 as i32;
@@ -11370,14 +10331,14 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
                 l.call_sigs[sig].val_kill_ep = ke0;
                 l.call_sigs[sig].val_barrier = l.frames[l.frame].last_shrink_barrier;
                 l.call_sigs[sig].val_no_fut = l.future_floor == l.future_count;
-                l.call_sigs[sig].val_fhash = vs_fhash;
-                l.call_sigs[sig].val_outer_fhash = vs_outer_fhash;
-                l.call_sigs[sig].val_top_seq = vs_top_seq;
-                l.call_sigs[sig].val_top_step = vs_top_step;
-                l.call_sigs[sig].val_top_last = vs_top_last;
-                l.call_sigs[sig].val_top_frame = vs_top_frame;
-                l.call_sigs[sig].val_top_scope = vs_top_scope;
-                l.call_sigs[sig].val_top_loop = vs_top_loop;
+                l.call_sigs[sig].val_fhash = vs_fh.fhash;
+                l.call_sigs[sig].val_outer_fhash = vs_fh.outer_fhash;
+                l.call_sigs[sig].val_top_seq = vs_fh.top_seq;
+                l.call_sigs[sig].val_top_step = vs_fh.top_step;
+                l.call_sigs[sig].val_top_last = vs_fh.top_last;
+                l.call_sigs[sig].val_top_frame = vs_fh.top_frame;
+                l.call_sigs[sig].val_top_scope = vs_fh.top_scope;
+                l.call_sigs[sig].val_top_loop = vs_fh.top_loop;
             }
         }
     }
@@ -11398,76 +10359,6 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
     }
     l.map_entries.resize(c.sets); l.map_depths.resize(c.depths);
     return result;
-}
-fn life_frame_is_clean(p: const Program&, l: Lifetimes&, frame: i64) -> bool {
-    if l.frames[frame].dep_clean_pass == l.pass { return true; }
-    if l.frames[frame].dep_dirty_pass == l.pass { return false; }
-    l.clean_gen += 1;
-    let gen = l.clean_gen;
-    l.clean_work.clear();
-    l.clean_work.push(frame);
-    while l.dep_callee_mark.len <= frame { l.dep_callee_mark.push(0); }
-    l.dep_callee_mark[frame] = gen;
-    var at = 0; var ok = true;
-    let groot = l.globals_root;
-    let groot_stamp: i64 = if groot >= 0 && groot < l.root_stamps.len { l.root_stamps[groot] } else { 0 };
-    while at < l.clean_work.len {
-        let cur = l.clean_work[at]; at += 1;
-        let f: const LifeFrame& = l.frames[cur];
-        if f.classes >= 0 {
-            if f.cached_isl_rec >= 0 && f.dep_valid { continue; }
-            if !f.dep_in_rec && f.dep_clean_pass == l.pass { continue; }
-            let rec_bit: i64 = if f.recursive_call { 1 } else { 0 };
-            if f.dep_dirty_pass == l.pass || !f.dep_valid || f.active ||
-               !life_cls_global_ok(l, f.dep_global_epoch) ||
-               f.dep_rec_epoch != rec_bit || f.dep_stored_ver != f.stored_version {
-                ok = false; break;
-            }
-        } else {
-            if f.dep_clean_pass == l.pass { continue; }
-            if f.dep_dirty_pass == l.pass || !f.dep_valid || f.active || f.lexical != 0 ||
-               (f.quiet_pass >= 0 && (l.island > 0 || f.dep_in_rec || life_nearest_recursive(l, l.frame) > 0)) ||
-               f.dep_global_epoch != l.global_epoch || f.dep_rec_epoch != l.recursion_epoch {
-                ok = false; break;
-            }
-        }
-        let stamp = f.dep_contents_stamp;
-        if f.dep_groot_count > 0 && groot_stamp > stamp {
-            let cur_gc = l.roots[groot].contents;
-            let gf = f.dep_groot_first as i64; let ge = gf + (f.dep_groot_count as i64);
-            for gi in gf..ge {
-                if life_referable(p, l, cur_gc, l.dep_groot_tys[gi] as i64) != (l.dep_groot_refs[gi] as i64) { ok = false; break; }
-            }
-            if !ok { break; }
-        }
-        let r_end = f.dep_roots_first + f.dep_roots_count;
-        for i in f.dep_roots_first..r_end {
-            let root = l.dep_roots[i];
-            if root < l.root_stamps.len && l.root_stamps[root] > stamp { ok = false; break; }
-        }
-        if !ok { break; }
-        let c_end = f.dep_callees_first + f.dep_callees_count;
-        let cur_concrete = f.classes < 0;
-        for i in f.dep_callees_first..c_end {
-            let callee = l.dep_callees[i];
-            if cur_concrete && l.frames[callee].classes >= 0 && l.frames[callee].dep_in_rec { ok = false; break; }
-            if l.frames[callee].dep_change_stamp != l.dep_callee_stamps[i] { ok = false; break; }
-            while l.dep_callee_mark.len <= callee { l.dep_callee_mark.push(0); }
-            if l.dep_callee_mark[callee] != gen {
-                l.dep_callee_mark[callee] = gen;
-                l.clean_work.push(callee);
-            }
-        }
-        if !ok { break; }
-    }
-    if ok {
-        for cur in l.clean_work {
-            if l.frames[cur].classes < 0 || !l.frames[cur].dep_in_rec { l.frames[cur].dep_clean_pass = l.pass; }
-        }
-        return true;
-    }
-    l.frames[frame].dep_dirty_pass = l.pass;
-    return false;
 }
 
 recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64, call: i64, arguments: i64, destination: i64, selected_result: i64 = -1) -> LifeValue {
@@ -11529,7 +10420,7 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
     }
     // Only an active frame of the function is on the chain.
     let newest = life_fn_frame_get(l, function_node);
-    if call >= 0 && lexical == 0 && (l.frames.len > LIFE_CONCRETE_FRAMES || l.par_val_worker) && captures < 0 &&
+    if call >= 0 && lexical == 0 && captures < 0 &&
        fn_node.symbol >= 0 && owner < 0 && (newest < 0 || !l.frames[newest].has_concrete) &&
        (!reads_captures || life_contained(p, l, function_node)) {
         return life_class_call(p, l, function_node, call, arguments, destination, selected_result, receiver_sensitive);
@@ -11545,58 +10436,29 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
         if active == l.island { break; }
         active = l.frames[active].parent;
     }
-    // The newest frame of the function with these arguments, lexical frame
-    // and selected result, made in the island being evaluated: a frame keeps
-    // what its body read, which in an island includes that island's own
-    // class roots, and those mean nothing in another. Where every frame of the function has inputs of
-    // the kinds these arguments have, those frames are in one bucket of
-    // input_heads, newest first; otherwise each frame is tried.
+    // The newest concrete frame of the function with these arguments, lexical
+    // frame and selected result, made in the current island.
     var exact_match = false;
-    if target < 0 && newest >= 0 {
-        let nf: const LifeFrame& = l.frames[newest];
-        if nf.classes < 0 && nf.island == l.island && nf.lexical == lexical && nf.selected_result == selected_result &&
-           (!receiver_sensitive || life_equal(l, nf.destination, destination)) && life_arguments_equal(p, l, nf.inputs, arguments) {
-            target = newest; exact_match = true;
-        }
-    }
-    var key = LifeInputs { hash: 0, kinds: 0 }; var mixed = false;
     if target < 0 {
-        if 2 * l.frames.len >= l.input_heads.len { life_frames_reserve(l); }
-        key = life_inputs_key(p, l, arguments, lexical, selected_result);
-        mixed = key.kinds == 0 || newest >= 0 && (l.frames[newest].mixed_kinds || l.frames[newest].inputs_kinds != key.kinds);
-        // A class-keyed frame is in no index: the scan below passes it by.
-        if l.class_frames > 0 && newest >= 0 && l.frames[newest].classes >= 0 && l.frames[newest].inputs_kinds == 0 { mixed = true; }
-        if !mixed {
-            var index = l.input_heads[life_inputs_bucket(l, function_node, key.hash)] as i64;
-            while index >= 0 {
-                let frame: const LifeFrame& = l.frames[index];
-                if frame.function_node == function_node && frame.inputs_hash == key.hash && frame.island == l.island && frame.lexical == lexical && frame.selected_result == selected_result && (!receiver_sensitive || life_equal(l, frame.destination, destination)) && life_arguments_equal(p, l, frame.inputs, arguments) { target = index; exact_match = true; break; }
-                index = frame.next_inputs;
-            }
-        }
-        if target < 0 && mixed {
-            var index = newest;
-            while index >= 0 {
-                let frame: const LifeFrame& = l.frames[index];
-                if frame.classes < 0 && frame.island == l.island && frame.lexical == lexical && frame.selected_result == selected_result && (!receiver_sensitive || life_equal(l, frame.destination, destination)) && life_arguments_equal(p, l, frame.inputs, arguments) { target = index; exact_match = true; break; }
-                index = frame.next_function;
-            }
+        var index = newest;
+        while index >= 0 {
+            let frame: const LifeFrame& = l.frames[index];
+            if frame.classes < 0 && frame.island == l.island && frame.lexical == lexical && frame.selected_result == selected_result && (!receiver_sensitive || life_equal(l, frame.destination, destination)) && life_arguments_equal(p, l, frame.inputs, arguments) { target = index; exact_match = true; break; }
+            index = frame.next_function;
         }
         // A discovery frame had its depth fixed when first seen. If a
         // deeper argument root has since arrived, it must get a new frame.
         if target < 0 && l.discovery {
             let incoming_depth = life_input_depth(p, l, arguments);
-            var index = l.home_heads[life_home_bucket(l, function_node, l.frame, call)] as i64;
-            while index >= 0 {
-                let frame: const LifeFrame& = l.frames[index];
-                if frame.function_node == function_node && !frame.active && frame.lexical == lexical && frame.home == l.frame && frame.call == call && frame.base > incoming_depth && frame.selected_result == selected_result && (!receiver_sensitive || life_equal(l, frame.destination, destination)) { target = index; break; }
-                index = frame.next_home;
+            var hindex = newest;
+            while hindex >= 0 {
+                let frame: const LifeFrame& = l.frames[hindex];
+                if frame.classes < 0 && !frame.active && frame.lexical == lexical && frame.home == l.frame && frame.call == call && frame.base > incoming_depth && frame.selected_result == selected_result && (!receiver_sensitive || life_equal(l, frame.destination, destination)) { target = hindex; break; }
+                hindex = frame.next_function;
             }
         }
     }
-    // Past the first LIFE_CONCRETE_FRAMES frames, a top-level function that
-    // reads no captured binding is checked by the classes of its arguments.
-    if target < 0 && call >= 0 && lexical == 0 && (l.frames.len > LIFE_CONCRETE_FRAMES || l.par_val_worker) && captures < 0 &&
+    if target < 0 && call >= 0 && lexical == 0 && captures < 0 &&
        fn_node.symbol >= 0 && owner < 0 && (!reads_captures || life_contained(p, l, function_node)) {
         return life_class_call(p, l, function_node, call, arguments, destination, selected_result, receiver_sensitive);
     }
@@ -11607,9 +10469,9 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
         let incoming_depth = life_input_depth(p, l, arguments);
         let base = 2 + (if incoming_depth > reach { incoming_depth } else { reach });
         target = l.frames.len;
-        l.frames.push(LifeFrame { function_node: function_node, parent: l.frame, lexical: lexical, call: call, inputs: arguments, base: base, slice_slots: life_slice_slot_params(p, function_node), destination: destination, selected_result: selected_result, next_function: newest, home: l.frame, inputs_hash: key.hash, inputs_kinds: key.kinds, mixed_kinds: mixed, island: l.island, has_concrete: true });
+        l.frames.push(LifeFrame { function_node: function_node, parent: l.frame, lexical: lexical, call: call, inputs: arguments, base: base, slice_slots: life_slice_slot_params(p, function_node), destination: destination, selected_result: selected_result, next_function: newest, home: l.frame, island: l.island, has_concrete: true });
         if newest >= 0 { l.frames[target].function_active = l.frames[newest].function_active; }
-        life_fn_frame_set(l, function_node, target); life_index_frame(l, target);
+        life_fn_frame_set(l, function_node, target);
     }
     if l.discovery && l.island == 0 && l.frame > 0 { l.dep_callee_stack.push(target); l.dep_callee_stamp_stack.push(-1); }
     if l.isl.enabled && l.island > 0 && l.frame > 0 && target > 0 {
@@ -11620,18 +10482,8 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
     if l.discovery && exact_match && lexical == 0 && !l.frames[target].active {
         let same_pass = l.frames[target].checked_revision == l.pass &&
             !(l.frames[target].quiet_pass == l.pass && (l.island > 0 || life_nearest_recursive(l, l.frame) > 0));
-        var clean_skip = same_pass;
-        let target_omit_cr = !l.full_reads && l.nodes_prepared && (l.hold_flags[function_node] & FH_CONSTRUCT_READ) == 0;
-        if !clean_skip && l.island == 0 && target_omit_cr && l.frames[target].dep_valid &&
-           l.frames[target].dep_dest == destination &&
-           l.frames[target].dep_in_rec == (life_nearest_recursive(l, l.frame) > 0) &&
-           !(l.frames[target].quiet_pass >= 0 && life_nearest_recursive(l, l.frame) > 0) &&
-           life_frame_is_clean(p, l, target) {
-            l.frames[target].checked_revision = l.pass;
-            clean_skip = true;
-        }
-        if clean_skip {
-            if l.frames[target].first_summary >= 0 || l.frames[target].first_read >= 0 { life_replay(p, l, target, true); }
+        if same_pass {
+            if l.frames[target].first_summary >= 0 { life_replay(p, l, target, true); }
             return l.frames[target].result;
         }
     }
@@ -11652,37 +10504,9 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
                 if l.frames[target].first_effect >= 0 { life_replay(p, l, target); }
                 return l.frames[target].result;
             }
-            if l.frames[0].first_capture_input < 0 {
-                if l.frames[target].validated && l.frames[target].capture_inputs < 0 {
-                    l.frames[target].validated_global_epoch = l.gcell_any_val_epoch;
-                    if l.frames[target].first_effect >= 0 { life_replay(p, l, target); }
-                    return l.frames[target].result;
-                }
-                l.frames[target].capture_inputs = -1;
-                life_reset_validation(l.frames[target]);
-            } else if !l.frames[target].validated {
-                // First validation: defer capture snapshotting unless a read global later changes.
-                l.frames[target].capture_inputs = -2;
-                life_reset_validation(l.frames[target]);
-            } else {
-                let e0 = l.frames[target].validated_global_epoch;
-                let span = life_global_capture_span(p, l, function_node);
-                var g_unchanged = true;
-                for gi in span.first..span.first + span.count {
-                    let gc = l.global_read_list[gi];
-                    if gc < l.gcell_val_epoch.len && l.gcell_val_epoch[gc] > e0 { g_unchanged = false; break; }
-                }
-                if l.frames[target].validated && (g_unchanged || l.frames[target].capture_inputs != -2 &&
-                   life_global_captures_match(p, l, l.frames[target].capture_inputs, span)) {
-                    if span.count == 0 { l.frames[target].capture_inputs = -1; }
-                    l.frames[target].validated_global_epoch = l.gcell_any_val_epoch;
-                    if l.frames[target].first_effect >= 0 { life_replay(p, l, target); }
-                    return l.frames[target].result;
-                }
-                let snap = life_capture_span_snapshot(p, l, span);
-                l.frames[target].capture_inputs = snap;
-                if l.frames[target].cached_isl_rec >= 0 { l.isl.needs_retry = true; }
-                life_reset_validation(l.frames[target]);
+            if life_val_global_captures_ok(p, l, target, function_node, false) {
+                if l.frames[target].first_effect >= 0 { life_replay(p, l, target); }
+                return l.frames[target].result;
             }
         } else {
             let capture_inputs = life_capture_inputs(p, l, function_node, lexical);
@@ -11700,8 +10524,6 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
         l.frames[target].parent = previous_frame; l.frames[target].destination = destination;
         l.frames[target].chain = l.frames[previous_frame].chain + 1; l.frames[target].chain_epoch = -1;
         l.activations += 1; l.frames[target].activation = l.activations; l.frames[target].island = l.island;
-        let ctx = life_context(l, target, l.frames[previous_frame].context);
-        l.frames[target].context = ctx;
     }
     l.frame = target; l.scope = p.nodes[function_node].scope;
     var formal = p.nodes[function_node].first; var item = arguments;
@@ -11774,31 +10596,23 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
     if l.discovery && !l.frames[target].active && l.frames[target].checked_revision == l.pass &&
        !(l.frames[target].quiet_pass == l.pass && (l.island > 0 || life_nearest_recursive(l, previous_frame) > 0)) {
         l.frame = previous_frame; l.scope = previous_scope;
-        if l.frames[target].first_summary >= 0 || l.frames[target].first_read >= 0 { life_replay(p, l, target, true); }
+        if l.frames[target].first_summary >= 0 { life_replay(p, l, target, true); }
         return l.frames[target].result;
     }
     if l.frames[target].active {
         // A backedge contributes the settled effects to its caller, including
         // effects discovered after that caller returned in an earlier round.
         l.frame = previous_frame; l.scope = previous_scope;
-        if l.frames[target].first_summary >= 0 || l.frames[target].first_read >= 0 { life_replay(p, l, target, true); }
+        if l.frames[target].first_summary >= 0 { life_replay(p, l, target, true); }
         return life_cycle_value(l, l.frames[target].result);
     }
     if !l.frames[target].active {
         let saved_omit_cr = l.omit_construct_reads;
         if l.nodes_prepared { l.omit_construct_reads = !l.full_reads && (l.hold_flags[function_node] & FH_CONSTRUCT_READ) == 0; }
-        let track_deps = l.discovery && l.island == 0 && l.omit_construct_reads && lexical == 0;
-        let saved_tainted = l.dep_tainted;
-        let saved_r_floor = l.dep_root_floor;
         let r_start = l.dep_root_stack.len;
         let c_start = l.dep_callee_stack.len;
-        let dep_contents0 = l.contents_stamp;
-        let dep_global0 = l.global_epoch;
-        let dep_rec0 = l.recursion_epoch;
-        let dep_in_rec0 = life_nearest_recursive(l, previous_frame) > 0;
-        if track_deps { l.dep_tainted = false; l.dep_root_floor = r_start; }
         l.frames[target].quiet_pass = -1;
-        if l.discovery && l.class_frames > 0 && l.island == 0 && life_nearest_recursive(l, target) == 0 { l.frames[target].quiet_pass = l.pass; }
+        if l.discovery && l.island == 0 && life_nearest_recursive(l, target) == 0 { l.frames[target].quiet_pass = l.pass; }
         let saved_defer_base = l.frames[target].defer_base;
         l.frames[target].defer_base = l.defers.len as i32;
         l.frames[target].active = true; l.active_epoch += 1; l.frames[life_fn_frame_get(l, function_node)].function_active += 1; let temporary_base = l.temp_count;
@@ -11819,60 +10633,12 @@ recursive fn life_function(p: const Program&, l: Lifetimes&, function_node: i64,
         }
         if l.discovery {
             if l.revision != dep_rev_before { l.frames[target].dep_change_stamp += 1; }
-            if track_deps && !l.dep_tainted && l.island == 0 && l.omit_construct_reads &&
-               l.revision == dep_rev_before && (l.frames[target].quiet_pass < 0 || l.class_frames > 0 && !dep_in_rec0) {
-                l.dep_gen += 1;
-                var r_first = l.dep_roots.len;
-                for i in r_start..l.dep_root_stack.len {
-                    let r = l.dep_root_stack[i];
-                    if l.dep_root_mark.len <= r { l.dep_root_mark.resize(r + 1, 0); }
-                    if l.dep_root_mark[r] != l.dep_gen { l.dep_root_mark[r] = l.dep_gen; l.dep_roots.push(r); }
-                }
-                let r_count = l.dep_roots.len - r_first;
-                if r_count > 0 && r_count <= l.frames[target].dep_roots_count {
-                    let old_first = l.frames[target].dep_roots_first;
-                    for i in 0..r_count { l.dep_roots[old_first + i] = l.dep_roots[r_first + i]; }
-                    l.dep_roots.resize(r_first); r_first = old_first;
-                }
-                var c_first = l.dep_callees.len;
-                for i in c_start..l.dep_callee_stack.len {
-                    let c = l.dep_callee_stack[i];
-                    if l.dep_callee_mark.len <= c { l.dep_callee_mark.resize(c + 1, 0); }
-                    if l.dep_callee_mark[c] != l.dep_gen {
-                        l.dep_callee_mark[c] = l.dep_gen;
-                        l.dep_callees.push(c);
-                        l.dep_callee_stamps.push(l.frames[c].dep_change_stamp);
-                    }
-                }
-                let c_count = l.dep_callees.len - c_first;
-                if c_count > 0 && c_count <= l.frames[target].dep_callees_count {
-                    let old_first = l.frames[target].dep_callees_first;
-                    for i in 0..c_count {
-                        l.dep_callees[old_first + i] = l.dep_callees[c_first + i];
-                        l.dep_callee_stamps[old_first + i] = l.dep_callee_stamps[c_first + i];
-                    }
-                    l.dep_callees.resize(c_first); l.dep_callee_stamps.resize(c_first); c_first = old_first;
-                }
-                l.frames[target].dep_valid = true;
-                l.frames[target].dep_in_rec = dep_in_rec0;
-                l.frames[target].dep_roots_first = r_first;
-                l.frames[target].dep_roots_count = r_count;
-                l.frames[target].dep_callees_first = c_first;
-                l.frames[target].dep_callees_count = c_count;
-                l.frames[target].dep_contents_stamp = dep_contents0;
-                l.frames[target].dep_global_epoch = dep_global0;
-                l.frames[target].dep_rec_epoch = dep_rec0;
-                l.frames[target].dep_dest = destination;
-                l.frames[target].dep_clean_pass = -1;
-                l.frames[target].dep_dirty_pass = -1;
-            } else {
-                l.frames[target].dep_valid = false;
+            l.frames[target].dep_valid = false;
+            if l.island == 0 {
+                l.dep_root_stack.resize(r_start);
+                l.dep_callee_stack.resize(c_start);
+                l.dep_callee_stamp_stack.resize(c_start);
             }
-            l.dep_root_stack.resize(r_start);
-            l.dep_callee_stack.resize(c_start);
-            l.dep_callee_stamp_stack.resize(c_start);
-            l.dep_root_floor = saved_r_floor;
-            l.dep_tainted = saved_tainted;
         }
         var ci = l.frames[target].first_cell;
         while ci >= 0 { life_set_live(l, ci, false); ci = l.cells[ci].next_frame; }
@@ -11941,7 +10707,7 @@ recursive fn life_call(p: const Program&, l: Lifetimes&, node: i64, n: const Nod
                 life_push_future(l, p.nodes[argument].next);
             }
             let outer_place = l.dest_place; let outer_reached = l.dest_reached;
-            if target != 0 && l.class_frames > 0 { l.dest_place = target; l.dest_reached = life_reached(p, n.first); }
+            if target != 0 { l.dest_place = target; l.dest_reached = life_reached(p, n.first); }
             value = life_eval(p, l, argument, target); l.future_count = futures;
             l.dest_place = outer_place; l.dest_reached = outer_reached;
         }
@@ -11979,7 +10745,7 @@ recursive fn life_call(p: const Program&, l: Lifetimes&, node: i64, n: const Nod
                 }
             }
             parameter = p.nodes[parameter].next;
-            if l.class_frames > 0 && life_tf_is_ref(p, l, expected) { value.reached = life_reached(p, argument) as i32; }
+            if life_tf_is_ref(p, l, expected) { value.reached = life_reached(p, argument) as i32; }
         }
         if builtin >= 0 && (builtin == 0 || builtin == 1 || builtin == 2 && index > 0) && !life_storage_path(p, argument) { life_copy(p, l, argument, value.type_id, -1, true); }
         if builtin < 0 {
@@ -12328,7 +11094,7 @@ fn life_global_var_read(p: const Program&, l: Lifetimes&, cell: i64, type_id: i6
     }
     if t.kind == TY_SLICE {
         // The recorded bindings cover calls and unreached bodies.
-        if l.discovery && l.frame > 0 { l.dep_tainted = true; if l.island > 0 { l.cls_dep_tainted = true; } }
+        if l.discovery && l.frame > 0 && l.island > 0 { l.cls_dep_tainted = true; }
         return life_mark_slotread(l, l.cells[cell].refs);
     }
     // A body may run after any binding of this global. As with a reference
@@ -12398,14 +11164,12 @@ recursive fn life_eval(p: const Program&, l: Lifetimes&, node: i64, destination:
         if holds && n.type_id >= 0 && p.types[n.type_id].kind == TY_REF {
             if l.discovery { out.contents = life_contents(p, l, out.refs) as i32; } else { out.contents = life_live_contents(p, l, out.refs) as i32; }
         }
-        if l.class_frames > 0 {
-            out.refs = life_fold(l, out.refs) as i32; out.contents = life_fold(l, out.contents) as i32;
-            // A global also holds what the island stored outside it.
-            if l.island > 0 && l.cell_keys[cell].global && l.frames[l.island].class_stored != 0 {
-                let cs = l.frames[l.island].class_stored;
-                if life_tf_is_ref(p, l, n.type_id) { out.contents = life_join(l, out.contents, cs) as i32; }
-                else if holds { out.contents = life_join(l, out.contents, life_referable(p, l, cs, n.type_id)) as i32; }
-            }
+        out.refs = life_fold(l, out.refs) as i32; out.contents = life_fold(l, out.contents) as i32;
+        // A global also holds what the island stored outside it.
+        if l.island > 0 && l.cell_keys[cell].global && l.frames[l.island].class_stored != 0 {
+            let cs = l.frames[l.island].class_stored;
+            if life_tf_is_ref(p, l, n.type_id) { out.contents = life_join(l, out.contents, cs) as i32; }
+            else if holds { out.contents = life_join(l, out.contents, life_referable(p, l, cs, n.type_id)) as i32; }
         }
         if !holds { out.contents = 0; }
         life_construct_read(p, l, node, out);
@@ -12684,7 +11448,7 @@ recursive fn life_eval_assign(p: const Program&, l: Lifetimes&, node: i64, n: co
     if !l.discovery && (kind == 2 || through || !life_assignment_in_fields(p, l, n.left)) { life_hold(l, receiver, n.left, kind); }
     var destination = places; if life_is_ref(p, ty) { destination = 0; }
     let outer_place = l.dest_place; let outer_reached = l.dest_reached;
-    if destination != 0 && l.class_frames > 0 { l.dest_place = destination; l.dest_reached = life_reached(p, n.left, true); if through { l.dest_reached = ty; } }
+    if destination != 0 { l.dest_place = destination; l.dest_reached = life_reached(p, n.left, true); if through { l.dest_reached = ty; } }
     let saved_omit_cr = l.omit_construct_reads;
     if kind == 2 { l.omit_construct_reads = false; }
     let natural = life_eval(p, l, n.right, destination); life_receive(p, l, n.right, natural, ty);
@@ -13342,16 +12106,8 @@ recursive fn life_eval_binary(p: const Program&, l: Lifetimes&, n: const Node&) 
 // that names one is replayed as the call's own (life_map_set). call: the
 // call's node, where a store that the arguments' depths forbid is reported.
 fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = false, m: LifeMap = LifeMap {}, call: i64 = -1) {
-    if l.watch_stores && summary {
-        let context = l.frames[l.frame].context;
-        if l.frames[frame].store_read_pass != l.pass {
-            l.frames[frame].store_read_pass = l.pass; l.frames[frame].store_reader = context;
-        } else if l.frames[frame].store_reader != context {
-            // Several chains consumed the old summary. Use an ordinary pass
-            // if it grows, keeping subscription storage bounded per frame.
-            l.frames[frame].store_reader = -1;
-        }
-    }
+    let saved_replay_frame = l.replay_frame; let saved_replay_call = l.replay_call;
+    if call >= 0 { l.replay_frame = frame; l.replay_call = call; }
     var at = l.frames[frame].first_effect; if summary { at = l.frames[frame].first_summary; }
     // A discovery replay only offers effects and joins into contents and
     // references, which only grow: an entry replayed into this activation
@@ -13361,103 +12117,29 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
     let activation = l.frames[l.frame].activation; let replay_epoch = l.recursion_epoch;
     let into = activation as i32; let epoch = replay_epoch as i32;
     let plain = memo && m.count == 0;
-    // A completed replay records that this chain received every replayable
-    // leaf. Until one changes, only the other entries need to run again.
-    let version = l.frames[frame].replay_version; var chain: i64 = -1; if plain && version >= 4 { chain = life_chain_key(l, frame, l.recursion_epoch); }
-    var covered: i64 = -1; if chain >= 0 { covered = life_chain_replayed(l, chain); }
-    let others = covered == version;
-    // In validation a construct read does two things: it is recorded up the
-    // chain, which the activation's stamp on its leaf says has been done,
-    // and it is checked against the values under construction, of which
-    // there are none here most of the time. The same holds for array growths
-    // when no construction or replacement hold is active.
-    let val_stamp = !l.discovery && m.count == 0 && l.class_frames == 0 && l.frame > 0 && l.activations < 1073741824;
-    let quick = val_stamp && l.construct_holds == 0;
-    let quick_grow = val_stamp && l.build_holds == 0;
-    if others { at = l.frames[frame].first_other; }
-    var complete = chain >= 0 && !others && !(l.omit_construct_reads && l.nodes_prepared && !l.full_reads &&
-        l.frames[frame].function_node >= 0 && (l.hold_flags[l.frames[frame].function_node] & FH_CONSTRUCT_READ) != 0);
     let skip_grow = l.build_holds == 0 && l.nodes_prepared && !l.full_reads &&
         (l.frame <= 0 || l.frames[l.frame].function_node < 0 || (l.hold_flags[l.frames[l.frame].function_node] & FH_BUILD_HOLD) == 0);
     let skip_replace = l.format_holds == 0 && l.nodes_prepared && !l.full_reads &&
         (l.frame <= 0 || l.frames[l.frame].function_node < 0 || (l.hold_flags[l.frames[l.frame].function_node] & FH_FORMAT_RAW) == 0);
-    // While summaries hold their construct reads by leaf, the list is the
-    // other entries with each read after the one it names
-    // (LifeReadEntry.before): entries are numbered as they are added, so a
-    // read comes before the first other entry with a larger number.
-    let direct = plain && l.types_frozen;
-    // Replaying an effect keeps the caller's activation, recursive frames and chain.
-    var stamp_chain: i64 = -1; if l.class_frames == 0 { stamp_chain = l.frames[l.frame].chain; }
-    var prior_places: i64 = -1; var prior_reach = LifeFar { far: 0, home: 0 };
-    var read: i64 = -1; if summary && l.compact && !others && !l.omit_construct_reads { read = l.frames[frame].first_read; }
-    var passed: i64 = -1; var open = false;
-    loop {
-        while read >= 0 && (at < 0 || (l.summary_reads[read].before as i64) < at) {
-            let entry = read; let item: const LifeReadEntry& = l.summary_reads[entry];
-            read = item.next as i64;
-            // This chain already received this leaf, even if another read changed.
-            if item.changed <= covered { continue; }
-            let leaf = item.leaf as i64;
-            if (memo || quick) && life_leaf_offered_in(l, leaf, activation, replay_epoch, stamp_chain) { continue; }
-            if memo { l.offer_count = 0; l.offer_recursive = false; }
-            if direct {
-                // A compact entry already passed the construct-read type check.
-                // Merging keeps its site, type and element-array identity.
-                if l.reading_place == 0 {
-                    let value: const LifeValue& = l.leaves[leaf].value;
-                    var places = value.place; if life_tf_is_ref(p, l, value.type_id) { places = value.refs; }
-                    if prior_places != places { prior_places = places; prior_reach = life_effect_far(l, places); }
-                    l.offer_count += 1;
-                    var far = prior_reach.far;
-                    if far > 0 || prior_reach.cyclic {
-                        far = life_read_reach(l, leaf, places, l.summary_reads[entry].key, prior_reach);
-                    }
-                    if !l.offer_recursive { life_leaf_stamp(l, leaf, far, places); }
-                }
-            } else {
-                var known: i64 = -1; if memo || quick { known = leaf; }
-                let node = l.leaves[leaf].node; let value = l.leaves[leaf].value;
-                life_construct_read(p, l, node, value, known);
-            }
-            if complete && !life_leaf_offered_in(l, leaf, activation, replay_epoch, stamp_chain) { complete = false; }
-        }
-        // A replay of a frame of the chain can add to the list it is going
-        // through. The list ends at the entry that was its last when the
-        // replay came to it; an entry with reads after it was not the last,
-        // so what was added behind them follows.
-        if at < 0 && passed >= 0 && open { at = l.effects[passed].next; open = false; }
-        if at < 0 { break; }
-        passed = at; open = read >= 0;
+    while at >= 0 {
         if plain {
             let s: const LifeSummary& = l.summaries[at];
-            if s.replayed == into && s.replayed_epoch == epoch {
-                if complete && life_replayable_leaf(l, s.kind as i64) && (s.leaf < 0 || !life_leaf_offered_in(l, s.leaf as i64, activation, replay_epoch, stamp_chain)) { complete = false; }
-                at = s.after as i64; if others { at = s.other as i64; }
-                continue;
-            }
-            if life_replayable_leaf(l, s.kind as i64) && s.leaf >= 0 && life_leaf_offered_in(l, s.leaf as i64, activation, replay_epoch, stamp_chain) {
-                at = s.after as i64; if others { at = s.other as i64; } continue;
+            if s.replayed == into && s.replayed_epoch == epoch ||
+               s.kind == 3 && s.leaf >= 0 && life_leaf_offered_in(l, s.leaf as i64, activation, replay_epoch) {
+                at = s.after as i64; continue;
             }
         }
-        if quick || quick_grow {
-            let s: const LifeSummary& = l.summaries[at];
-            if (quick && s.kind == 3 || quick_grow && s.kind == 2) && s.leaf >= 0 && life_leaf_offered_in(l, s.leaf as i64, activation, replay_epoch, stamp_chain) { at = s.after as i64; continue; }
-        }
-        var next: i64 = l.effects[at].next; if others { next = l.summaries[at].other as i64; }
+        let next: i64 = l.effects[at].next;
         if l.effects[at].kind == 0 { at = next; continue; }
         var leaf: i64 = -1;
         if m.count == 0 {
             let e_kind = l.effects[at].kind;
-            if quick && e_kind == 3 && l.reading_place == 0 || quick_grow && e_kind == 2 {
-                leaf = l.summaries[at].leaf as i64; if leaf < 0 { leaf = life_leaf(l, e_kind, l.effects[at].node, l.effects[at].value); l.summaries[at].leaf = leaf as i32; }
-                if life_leaf_offered_in(l, leaf, activation, replay_epoch, stamp_chain) { at = next; continue; }
-            }
             if memo {
                 let s: const LifeSummary& = l.summaries[at];
                 if s.replayed == into && s.replayed_epoch == epoch { at = next; continue; }
-                if life_replayable_leaf(l, e_kind) {
+                if e_kind == 3 {
                     leaf = s.leaf as i64; if leaf < 0 { leaf = life_leaf(l, e_kind, l.effects[at].node, l.effects[at].value); l.summaries[at].leaf = leaf as i32; }
-                    if life_leaf_offered_in(l, leaf, activation, replay_epoch, stamp_chain) { at = next; continue; }
+                    if life_leaf_offered_in(l, leaf, activation, replay_epoch) { at = next; continue; }
                 }
                 l.offer_count = 0; l.offer_recursive = false;
             }
@@ -13466,7 +12148,7 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
                 var ai = l.sets[e_places].first;
                 while ai >= 0 {
                     let alt = l.alts[ai];
-                    if alt.root == 0 && l.class_frames > 0 { ai = alt.next; continue; }
+                    if alt.root == 0 { ai = alt.next; continue; }
                     var reached: i64 = -1; if !alt.byteview { reached = alt.target_type as i64; if reached < 0 { reached = e_type; } }
                     let slice_slot = e_field == LIFE_STORE_SLICE_SLOT && alt.exact && alt.component < 0;
                     life_add_contents(p, l, alt.root, e_contents, false, reached, slice_slot && l.roots[alt.root].class_frame >= 0);
@@ -13480,12 +12162,8 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
         if effect.kind == 3 && (l.omit_construct_reads || l.reading_place > 0) { at = next; continue; }
         if effect.kind == 2 && skip_grow { at = next; continue; }
         if effect.kind == 8 && skip_replace { at = next; continue; }
-        if l.discovery && l.class_frames > 0 && l.island == 0 && life_nearest_recursive(l, l.frame) == 0 &&
+        if l.discovery && l.island == 0 && life_nearest_recursive(l, l.frame) == 0 &&
            (effect.kind == 1 || effect.kind == 2 || effect.kind == 3 || effect.kind == 8) { at = next; continue; }
-        if m.count > 0 && (quick && effect.kind == 3 && l.reading_place == 0 || quick_grow && effect.kind == 2) {
-            leaf = l.summaries[at].leaf as i64; if leaf < 0 { leaf = life_leaf(l, effect.kind, effect.node, effect.value); l.summaries[at].leaf = leaf as i32; }
-            if life_leaf_offered_in(l, leaf, activation, replay_epoch, stamp_chain) { at = next; continue; }
-        }
         if m.count > 0 && effect.kind == 4 && effect.field >= -1 && l.sets[effect.places].count == 1 {
             let px = l.alts[l.sets[effect.places].first as i64];
             let pk = (px.root as i64) - m.classes;
@@ -13610,18 +12288,13 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
         if remembered && m.count > 0 {
             let s: const LifeSummary& = l.summaries[at];
             if s.replayed == into && s.replayed_epoch == epoch { at = next; continue; }
-            if life_replayable_leaf(l, effect.kind) {
+            if effect.kind == 3 {
                 leaf = s.leaf as i64; if leaf < 0 { leaf = life_leaf(l, effect.kind, effect.node, effect.value); l.summaries[at].leaf = leaf as i32; }
-                if life_leaf_offered_in(l, leaf, activation, replay_epoch, stamp_chain) { at = next; continue; }
+                if life_leaf_offered_in(l, leaf, activation, replay_epoch) { at = next; continue; }
             }
             l.offer_count = 0; l.offer_recursive = false;
         }
-        // Concrete discovery records these normalized array operations. The
-        // validation pass below still checks holds and live references in order.
-        if remembered && leaf >= 0 && effect.kind != 3 {
-            let eff = LifeEffect { kind: effect.kind, node: effect.node, value: effect.value, places: effect.value.place };
-            life_offer_once(p, l, eff, leaf);
-        } else if effect.kind == 1 { life_shrink(p, l, effect.node, effect.value); }
+        if effect.kind == 1 { life_shrink(p, l, effect.node, effect.value); }
         else if effect.kind == 2 { life_grow(p, l, effect.node, effect.value, leaf); }
         else if effect.kind == 3 { life_construct_read(p, l, effect.node, effect.value, leaf); }
         else if effect.kind == 8 { life_replace(p, l, effect.node, effect.value); }
@@ -13634,7 +12307,7 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
             var prev_holds: i64 = -2; var prev_landing: i64 = 0; var prev_ok_depth: i64 = 9223372036854775807;
             while ai >= 0 {
                 let alt = l.alts[ai];
-                if alt.root == 0 && l.class_frames > 0 { ai = alt.next; continue; }
+                if alt.root == 0 { ai = alt.next; continue; }
                 var refused = false; var landing: i64 = effect.value.contents;
                 if mapped {
                     // Of what is stored, this storage takes what its type
@@ -13732,31 +12405,19 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
                         if l.roots[source.root].depth > b_depth { life_scope_error(p, l, call, 1); }
                     }
                 }
-                if l.class_frames > 0 {
-                    if kept != 0 && l.cell_keys[effect.cell].global {
-                        kept = life_lasting(l, kept);
-                        if life_has_class(l, kept) { if l.island > 0 { kept = life_keep_outside(l, kept); } else { kept = life_strip(l, kept); } }
-                    }
-                    let joined = life_join(l, l.cells[effect.cell].refs, kept);
-                    if !life_equal(l, joined, l.cells[effect.cell].refs) { life_set_refs(l, effect.cell, joined); l.revision += 1; }
+                if kept != 0 && l.cell_keys[effect.cell].global {
+                    kept = life_lasting(l, kept);
+                    if life_has_class(l, kept) { if l.island > 0 { kept = life_keep_outside(l, kept); } else { kept = life_strip(l, kept); } }
                 }
+                let joined = life_join(l, l.cells[effect.cell].refs, kept);
+                if !life_equal(l, joined, l.cells[effect.cell].refs) { life_set_refs(l, effect.cell, joined); l.revision += 1; }
                 life_set_live_refs(l, effect.cell, life_join(l, l.cells[effect.cell].live_refs, kept));
-            }
-            else {
-                var ai = l.sets[effect.places].first;
-                while ai >= 0 {
-                    let alt = l.alts[ai];
-                    if effect.kind == 6 { life_set_live_contents(l, alt.root, 0); }
-                    else if effect.kind == 7 { life_kill_field(l, alt.root, effect.field); }
-                    ai = alt.next;
-                }
             }
         }
         if remembered && l.offer_count > 0 && !l.offer_recursive { l.summaries[at].replayed = into; l.summaries[at].replayed_epoch = epoch; }
-        if complete && life_replayable_leaf(l, effect.kind) && (leaf < 0 || !life_leaf_offered_in(l, leaf, activation, replay_epoch, stamp_chain)) { complete = false; }
         at = next;
     }
-    if complete && l.frames[frame].replay_version == version { life_chain_replay(l, chain, version); }
+    l.replay_frame = saved_replay_frame; l.replay_call = saved_replay_call;
 }
 
 // Persist the final root proof by Symbol ID so optimizer clones can carry it
@@ -13837,7 +12498,7 @@ fn life_export_provenance(p: Program&, l: Lifetimes&) {
             var at = l.sets[roots].first;
             while at >= 0 {
                 let alt = l.alts[at]; let owner = l.roots[alt.root].symbol;
-                if !alt.exact { known = false; }
+                if !alt.exact || alt.root != 0 && (l.roots[alt.root].class_frame >= 0 || l.roots[alt.root].param_frame >= 0) { known = false; }
                 if owner >= 0 {
                     var seen = false; var entry = proof;
                     while entry >= 0 { if p.nodes[entry].symbol == owner { seen = true; break; } entry = p.nodes[entry].next; }
@@ -14051,39 +12712,6 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
         }
     }
 }
-fn life_refresh_named_results(p: Program&) {
-    let node_count = p.nodes.len;
-    var symbols: i64[>..] = []; var ordinals: i64[>..] = [];
-    var locals: i64[>..] = []; var returns: i64[>..] = [];
-    var work: i64[>..] = []; var others: i64[>..] = [];
-    var bound: i64[>..] = []; var reach_work: i64[>..] = [];
-    var ty_memo: u8[>..] = []; ty_memo.resize(p.types.len, 0);
-    for function_node in 0..node_count {
-        let kind = p.nodes[function_node].kind;
-        if kind != N_FUNCTION && kind != N_BLOCK { continue; }
-        let flags = p.nodes[function_node].flags;
-        let type_id = p.nodes[function_node].type_id;
-        if type_id < 0 { continue; }
-        var inline_body = false;
-        if kind == N_BLOCK {
-            if (flags & F_EARLY) == 0 { continue; }
-            let origin = node_origin(p, function_node);
-            if origin < 0 || (p.nodes[origin].kind != N_FUNCTION && p.nodes[origin].kind != N_FUNCTION_VALUE) { continue; }
-            inline_body = true;
-        } else {
-            if p.nodes[function_node].right < 0 || (flags & F_CHECKED) == 0 { continue; }
-        }
-        set_node_named_results(p, function_node, -1);
-        symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
-        for candidate, index in symbols {
-            let binding = p.nodes.len;
-            p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
-                         symbol: candidate as i32 });
-            set_node_named_results(p, function_node, binding);
-        }
-    }
-}
 // The locals a function, or an inlined body, returns by name (upstream
 // NamedResultOf): each result ordinal's top-level local that every return
 // hands back, which no other returned value may reach.
@@ -14173,19 +12801,6 @@ fn life_validate_pools(p: Program&, l: Lifetimes&, references: const i64[:]) {
     }
 }
 
-// Only assignment to size-class-2 storage can create a replacement hold.
-fn life_has_replacement(p: const Program&, l: Lifetimes&) -> bool {
-    for index in 0..p.nodes.len {
-        let n: const Node& = p.nodes[index];
-        if n.kind != N_ASSIGN || n.left < 0 { continue; }
-        let target: const Node& = p.nodes[n.left];
-        if target.kind != N_NAME && target.kind != N_INDEX && target.kind != N_MEMBER && !(target.kind == N_UNARY && target.integer == T_MUL) { return true; }
-        var ty: i64 = target.type_id;
-        if ty >= 0 && p.types[ty].kind == TY_REF && n.integer != T_DOTASSIGN { ty = p.types[ty].element; }
-        if life_cached_size_class(p, l, ty) == 2 { return true; }
-    }
-    return false;
-}
 // Stop at an analysis root if a class frame or a dynamic replacement needs
 // the earlier read history. A full retry starts with fresh lifetime arenas.
 fn life_check_roots(p: const Program&, l: Lifetimes&, standalone: const LifeStandalone[:], omit_reads: bool) -> bool {
@@ -14570,24 +13185,9 @@ fn life_prep_bodies_chunk(ctx: const LifeBatchCtx&, out: LifePrepOut&, events: i
                 if callee >= 0 && callee < node_count && nodes[callee].right >= 0 { b_calls.push(nodes[callee].right); }
             }
         }
-        if b_calls.len > 1 {
-            b_calls[..].sort();
-            var k = 0;
-            for i in 0..b_calls.len { if i == 0 || b_calls[i] != b_calls[k - 1] { b_calls[k] = b_calls[i]; k += 1; } }
-            b_calls.resize(k);
-        }
-        if b_caps.len > 1 {
-            b_caps[..].sort();
-            var k = 0;
-            for i in 0..b_caps.len { if i == 0 || b_caps[i] != b_caps[k - 1] { b_caps[k] = b_caps[i]; k += 1; } }
-            b_caps.resize(k);
-        }
-        if b_globals.len > 1 {
-            b_globals[..].sort();
-            var k = 0;
-            for i in 0..b_globals.len { if i == 0 || b_globals[i] != b_globals[k - 1] { b_globals[k] = b_globals[i]; k += 1; } }
-            b_globals.resize(k);
-        }
+        life_sort_dedup_i64(b_calls, 0);
+        life_sort_dedup_i64(b_caps, 0);
+        life_sort_dedup_i64(b_globals, 0);
         let need = 1 + b_globals.len + b_calls.len + b_caps.len + b_owners.len;
         if out.ev_count + need > events.len { out.overflow = true; break; }
         life_prep_ev(out, events, 0, start);
@@ -14598,10 +13198,31 @@ fn life_prep_bodies_chunk(ctx: const LifeBatchCtx&, out: LifePrepOut&, events: i
     }
 }
 
-// Parallel-safe rest_fns body analyzer (mode == 3): writes only node_flags_mut[u]
-// for nodes u strictly inside each function's own disjoint body subtree, and checks
-// inert callees via read-only ctx.fn_state[callee] == 4 (zero cross-function node_flags reads).
-recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node: i64, has_defer: bool) {
+// Unified body analyzer for both serial topological candidate DFS (fn_meta_mut.len > 0)
+// and parallel rest_fns workers (mode == 3, fn_meta_mut.len == 0, read-only ctx.fn_meta).
+recursive fn life_analyze_candidate_fn(ctx: const LifeBatchCtx&, nflags: u8[:], fn_meta_mut: u8[:], fn_id: i64) {
+    if (fn_meta_mut[fn_id] >> 2) != 1 { return; }
+    fn_meta_mut[fn_id] = (fn_meta_mut[fn_id] & 3) | (2 << 2);
+    let body = ctx.nodes[fn_id].right;
+    life_analyze_node(ctx, nflags, fn_meta_mut, body, false);
+    var body_inert = (nflags[body] & NF_INERT) != 0;
+    let fn_no_cr = ctx.omit_reads || (!ctx.full && (ctx.hold_flags[fn_id] & FH_CONSTRUCT_READ) == 0);
+    if !body_inert && fn_no_cr && ctx.nodes[body].kind == N_BLOCK {
+        let bn: const Node& = ctx.nodes[body];
+        let b_void_or_sc = bn.type_id < 0 || ctx.types[bn.type_id].kind == TY_VOID || (bn.type_id < ctx.state.len && (ctx.state[bn.type_id] & TF_L_SCALAR) != 0);
+        if (bn.flags & F_EARLY) == 0 && (nflags[body] & NF_HAS_EXIT) == 0 && b_void_or_sc &&
+           (bn.scope < 0 || bn.scope >= ctx.scope_has_cell.len || (ctx.scope_has_cell[bn.scope] & 1) == 0) {
+            body_inert = true; var child = bn.first;
+            while child >= 0 {
+                if (nflags[child] & NF_INERT) == 0 { body_inert = false; break; }
+                child = ctx.nodes[child].next;
+            }
+        }
+    }
+    if body_inert { nflags[fn_id] |= NF_FN_INERT; fn_meta_mut[fn_id] = (fn_meta_mut[fn_id] & 3) | (4 << 2); }
+    else { fn_meta_mut[fn_id] = (fn_meta_mut[fn_id] & 3) | (3 << 2); }
+}
+recursive fn life_analyze_node(ctx: const LifeBatchCtx&, nflags: u8[:], fn_meta_mut: u8[:], node: i64, has_defer: bool) {
     if node < 0 || node >= nflags.len { return; }
     let cur_flags = nflags[node];
     if (cur_flags & NF_ANALYZED) != 0 { return; }
@@ -14639,9 +13260,9 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             inert = true;
         }
     } else if kind == N_MEMBER || kind == N_INDEX {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.third >= 0 { life_analyze_node_par(ctx, nflags, n.third, has_defer); if (nflags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.third >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.third, has_defer); if (nflags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         var storage: i64 = n.type_id;
         if kind == N_MEMBER && n.symbol >= 0 { storage = nodes[n.symbol].type_id; }
         if kind == N_INDEX && n.left >= 0 {
@@ -14649,18 +13270,8 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             if arr >= 0 && types[arr].kind == TY_REF { arr = types[arr].element; }
             if arr >= 0 && (types[arr].kind == TY_ARRAY || types[arr].kind == TY_SLICE) { storage = types[arr].element; }
         }
-        var no_copy = storage >= 0 && storage < tflags.len && (tflags[storage] & TF_L_REL) == 0;
-        if !no_copy && n.left >= 0 {
-            var cur = n.left;
-            loop {
-                let cn: const Node& = nodes[cur];
-                if cn.kind == N_NAME { no_copy = true; break; }
-                if cn.kind == N_MEMBER || cn.kind == N_INDEX || (cn.kind == N_UNARY && cn.integer == T_MUL) {
-                    if cn.left < 0 { break; }
-                    cur = cn.left;
-                } else { break; }
-            }
-        }
+        let no_copy = (storage >= 0 && storage < tflags.len && (tflags[storage] & TF_L_REL) == 0) ||
+            (n.left >= 0 && life_storage_path(ctx.program, n.left));
         if !in_seq && no_copy && n.left >= 0 && (nflags[n.left] & NF_PURE_PLACE) != 0 &&
            (n.right < 0 || (nflags[n.right] & NF_INERT) != 0) &&
            (n.third < 0 || (nflags[n.third] & NF_INERT) != 0) {
@@ -14668,11 +13279,11 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             if no_cr && !needs_place && n.type_id >= 0 && n.type_id < tflags.len && (tflags[n.type_id] & TF_L_SCALAR) != 0 { inert = true; }
         }
     } else if kind == N_SLICE {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.third >= 0 { life_analyze_node_par(ctx, nflags, n.third, has_defer); if (nflags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.third >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.third, has_defer); if (nflags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
     } else if kind == N_UNARY {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         if n.integer == T_MUL {
             if !in_seq && n.left >= 0 && (nflags[n.left] & NF_PURE_PLACE) != 0 {
                 pure_place = true;
@@ -14684,27 +13295,27 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             }
         }
     } else if kind == N_CAST {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         if !needs_place && n.type_id >= 0 && n.type_id < tflags.len && (tflags[n.type_id] & TF_L_SCALAR) != 0 && (n.left < 0 || (nflags[n.left] & NF_INERT) != 0) {
             inert = true;
         }
     } else if kind == N_BINARY || kind == N_RANGE {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         if !needs_place && (n.left < 0 || (nflags[n.left] & NF_INERT) != 0) &&
            (n.right < 0 || (nflags[n.right] & NF_INERT) != 0) {
             inert = true;
         }
     } else if kind == N_EXPR_STMT || kind == N_GUARD {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         if n.left < 0 || (nflags[n.left] & NF_INERT) != 0 { inert = true; }
     } else if kind == N_DEFER {
-        if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         else { inert = true; }
     } else if kind == N_VARIABLE {
         var init = n.right; var all_init_inert = true;
         while init >= 0 {
-            life_analyze_node_par(ctx, nflags, init, has_defer);
+            life_analyze_node(ctx, nflags, fn_meta_mut, init, has_defer);
             if (nflags[init] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
             if (nflags[init] & NF_INERT) == 0 { all_init_inert = false; }
             if n.first < 0 { break; }
@@ -14724,8 +13335,8 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             }
         }
     } else if kind == N_ASSIGN {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         if n.left >= 0 {
             let ln: const Node& = nodes[n.left];
             var ty: i64 = ln.type_id;
@@ -14747,7 +13358,7 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
     } else if kind == N_CALL {
         var arg = n.first; var all_args_inert = true;
         while arg >= 0 {
-            life_analyze_node_par(ctx, nflags, arg, has_defer);
+            life_analyze_node(ctx, nflags, fn_meta_mut, arg, has_defer);
             if (nflags[arg] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
             if (nflags[arg] & NF_INERT) == 0 { all_args_inert = false; }
             arg = nodes[arg].next;
@@ -14755,7 +13366,7 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
         if n.aux >= 0 && n.symbol >= 0 && (symbols[n.symbol].flags & S_BUILTIN) != 0 {
             let b = symbols[n.symbol].index;
             if b == 33 || b == 34 {
-                life_analyze_node_par(ctx, nflags, n.aux, has_defer);
+                life_analyze_node(ctx, nflags, fn_meta_mut, n.aux, has_defer);
                 if (nflags[n.aux] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
             }
         }
@@ -14774,12 +13385,20 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
                     inert = true;
                 }
             } else {
-                if (n.flags & F_DISPATCH) == 0 && sym.node >= 0 && sym.node < ctx.fn_meta.len && ((ctx.fn_meta[sym.node] >> 2) == 4) {
+                let sym_node = sym.node;
+                if (n.flags & F_DISPATCH) == 0 && sym_node >= 0 && sym_node < fn_meta_mut.len && (fn_meta_mut[sym_node] >> 2) == 1 {
+                    life_analyze_candidate_fn(ctx, nflags, fn_meta_mut, sym_node);
+                }
+                let callee_inert = (n.flags & F_DISPATCH) == 0 && sym_node >= 0 && (
+                    if fn_meta_mut.len > 0 { sym_node < fn_meta_mut.len && (fn_meta_mut[sym_node] >> 2) == 4 }
+                    else { sym_node < ctx.fn_meta.len && (ctx.fn_meta[sym_node] >> 2) == 4 }
+                );
+                if callee_inert {
                     if !needs_place && !may_shrink && void_or_sc {
                         if all_args_inert {
                             inert = true;
                         } else if no_cr && !in_seq {
-                            var ok = true; var a = n.first; var f = nodes[sym.node].first;
+                            var ok = true; var a = n.first; var f = nodes[sym_node].first;
                             while a >= 0 {
                                 if (nflags[a] & NF_INERT) == 0 {
                                     var plain_ref = false;
@@ -14805,7 +13424,7 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
     } else if kind == N_BLOCK {
         var child = n.first; var all_inert = true;
         while child >= 0 {
-            life_analyze_node_par(ctx, nflags, child, has_defer);
+            life_analyze_node(ctx, nflags, fn_meta_mut, child, has_defer);
             if (nflags[child] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
             if (nflags[child] & NF_INERT) == 0 { all_inert = false; }
             child = nodes[child].next;
@@ -14817,9 +13436,9 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             inert = true;
         }
     } else if kind == N_IF {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.third >= 0 { life_analyze_node_par(ctx, nflags, n.third, has_defer); if (nflags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.third >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.third, has_defer); if (nflags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         let void_or_sc = n.type_id < 0 || types[n.type_id].kind == TY_VOID || (n.type_id < tflags.len && (tflags[n.type_id] & TF_L_SCALAR) != 0);
         if !needs_place && void_or_sc &&
            (n.left < 0 || (nflags[n.left] & NF_INERT) != 0) &&
@@ -14828,7 +13447,7 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             inert = true;
         }
     } else if kind == N_MATCH {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         var all_inert = n.left < 0 || (nflags[n.left] & NF_INERT) != 0;
         var arm = n.first;
         while arm >= 0 {
@@ -14841,15 +13460,15 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
             } else {
                 all_inert = false;
             }
-            if a.third >= 0 { life_analyze_node_par(ctx, nflags, a.third, has_defer); if (nflags[a.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } if (nflags[a.third] & NF_INERT) == 0 { all_inert = false; } }
-            if a.right >= 0 { life_analyze_node_par(ctx, nflags, a.right, has_defer); if (nflags[a.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } if (nflags[a.right] & NF_INERT) == 0 { all_inert = false; } }
+            if a.third >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, a.third, has_defer); if (nflags[a.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } if (nflags[a.third] & NF_INERT) == 0 { all_inert = false; } }
+            if a.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, a.right, has_defer); if (nflags[a.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } if (nflags[a.right] & NF_INERT) == 0 { all_inert = false; } }
             arm = a.next;
         }
         let void_or_sc = n.type_id < 0 || types[n.type_id].kind == TY_VOID || (n.type_id < tflags.len && (tflags[n.type_id] & TF_L_SCALAR) != 0);
         if !needs_place && all_inert && void_or_sc { inert = true; }
     } else if kind == N_WHILE || kind == N_LOOP || kind == N_FOR {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         let void_or_sc = n.type_id < 0 || types[n.type_id].kind == TY_VOID || (n.type_id < tflags.len && (tflags[n.type_id] & TF_L_SCALAR) != 0);
         if !needs_place && (nflags[node] & NF_HAS_EXIT) == 0 && void_or_sc &&
            (n.scope < 0 || n.scope >= scope_has_cell.len || scope_has_cell[n.scope] == 0) &&
@@ -14870,7 +13489,7 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
     } else if kind == N_RETURN {
         var child = n.first; var count = 0; var all_inert = true;
         while child >= 0 {
-            life_analyze_node_par(ctx, nflags, child, has_defer);
+            life_analyze_node(ctx, nflags, fn_meta_mut, child, has_defer);
             if (nflags[child] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
             if (nflags[child] & NF_INERT) == 0 { all_inert = false; }
             count += 1; child = nodes[child].next;
@@ -14893,22 +13512,22 @@ recursive fn life_analyze_node_par(ctx: const LifeBatchCtx&, nflags: u8[:], node
         if n.left < 0 {
             if !has_defer { inert = true; }
         } else {
-            life_analyze_node_par(ctx, nflags, n.left, has_defer);
+            life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer);
             if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
         }
     } else if kind == N_TUPLE || kind == N_ARRAY || kind == N_FILL || kind == N_RECORD {
         var child = n.first;
         while child >= 0 {
             var v = child; if kind == N_RECORD { v = nodes[child].right; }
-            if v >= 0 { life_analyze_node_par(ctx, nflags, v, has_defer); if (nflags[v] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+            if v >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, v, has_defer); if (nflags[v] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
             child = nodes[child].next;
         }
         if kind == N_FILL && n.first < 0 {
-            if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-            if n.right >= 0 { life_analyze_node_par(ctx, nflags, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+            if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+            if n.right >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.right, has_defer); if (nflags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
         }
     } else if kind == N_RESULT {
-        if n.left >= 0 { life_analyze_node_par(ctx, nflags, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
+        if n.left >= 0 { life_analyze_node(ctx, nflags, fn_meta_mut, n.left, has_defer); if (nflags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
     }
     var bits = nflags[node] & ~(NF_PURE_PLACE | NF_MAY_SHRINK | NF_INERT);
     if pure_place { bits |= NF_PURE_PLACE; }
@@ -14923,7 +13542,7 @@ fn life_prep_rest_chunk(ctx: const LifeBatchCtx&, out: LifeBatchOut&) {
         let id = fns[fi];
         let meta = ctx.fn_meta[id];
         if (meta >> 2) != 0 { continue; }
-        life_analyze_node_par(ctx, out.node_flags_mut, ctx.nodes[id].right, (meta & 2) != 0);
+        life_analyze_node(ctx, out.node_flags_mut, out.node_flags_mut[..0], ctx.nodes[id].right, (meta & 2) != 0);
     }
 }
 
@@ -16049,107 +14668,10 @@ fn check_lifetimes(p: Program&, scope_parent: const i64[>..]&, scope_depth: cons
     life_check_attempt(p, scope_parent, scope_depth, scope_functions, pool_references, true, false, false, fp_hex, canon_to_sym, sym_to_canon);
     if !cache_watch_active() && watch_isl_dec_recs.len > 0 { life_isl_watch_clear(); }
 }
-// A concrete store summary is consumed only by replay. If the only facts
-// that grew reached every caller this round, the next pass would observe
-// the settled contents. Merge decisions pass the incoming offer up the
-// chain; its owner's accumulated contents reach callers through replay.
-// The ordinary revision counter does not count all
-// returned tuple components, exits or per-cell binding state. Compare those
-// pass-boundary inputs exactly before dispensing with the confirmation pass.
-struct LifeStoreWake { summary: i64, context: i64 }
-struct LifeRoundFrame { result: LifeValue, parent: i64, destination: i64, context: i64 }
-struct LifeRoundCell { initial: i64, live_refs: i64, depth: i64, initialized: bool, committed: bool, growshrink: bool, live: bool }
-struct LifeRoundRoot { live_contents: i64, first_kill: i64 }
-struct LifeRound { frames: LifeRoundFrame[>..]&, cells: LifeRoundCell[>..]&, roots: LifeRoundRoot[>..]&, exits: LifeExit[>..]& }
-
-// Unmapped store replay joins into the destination root, then offers the
-// same contents up the caller chain. A productive root join would have
-// added a separate revision and excluded this round. Check every ancestor, including ones
-// which could ignore the store. A missing or narrower summary wakes the
-// ordinary traversal in its original order.
-fn life_store_delivered(l: Lifetimes&, wake: LifeStoreWake) -> bool {
-    let e: const LifeEffect& = l.effects[wake.summary];
-    if e.value.type_id != -1 || e.cell != -1 || e.node != -1 || l.sets[e.places].count != 1 { return false; }
-    let root = l.alts[l.sets[e.places].first].root;
-    if life_root_set(l, root) != e.places || !life_subset(l, e.value.contents, l.roots[root].contents) { return false; }
-    let base_h = life_summary_base_hash(e, -1);
-    let mask = l.summary_slots.len - 1;
-    var context = wake.context;
-    while context > 0 {
-        let frame = l.contexts[context].frame;
-        let skey = life_summary_key(frame, base_h);
-        let frame32 = frame as i32;
-        var slot = skey & mask;
-        loop {
-            let entry = l.summary_slots[slot];
-            if entry.index < 0 { return false; }
-            if entry.key == skey && entry.frame == frame32 {
-                let at = entry.index as i64;
-                let summary: const LifeSummary& = l.summaries[at];
-                if summary.kind == 4 && summary.node == -1 && summary.type_id == -1 && summary.field == -1 && summary.cell == -1 && life_equal(l, l.effects[at].places, e.places) {
-                    if !life_subset(l, e.value.contents, l.effects[at].value.contents) { return false; }
-                    break;
-                }
-            }
-            slot = (slot + 1) & mask;
-        }
-        context = l.contexts[context].parent;
-    }
-    return true;
-}
-fn life_round_cell(c: const LifeCell&) -> LifeRoundCell {
-    return LifeRoundCell { initial: c.initial, live_refs: c.live_refs, depth: c.depth, initialized: c.initialized, committed: c.committed, growshrink: c.growshrink, live: c.live };
-}
-fn life_save_round(l: Lifetimes&, checkpoint: LifeRound&) {
-    checkpoint.frames.clear(); checkpoint.cells.clear(); checkpoint.roots.clear(); checkpoint.exits.clear();
-    for i in 0..l.frames.len {
-        let f: const LifeFrame& = l.frames[i];
-        checkpoint.frames.push(LifeRoundFrame { result: f.result, parent: f.parent, destination: f.destination, context: f.context });
-    }
-    for i in 0..l.cells.len { checkpoint.cells.push(life_round_cell(l.cells[i])); }
-    for i in 0..l.roots.len {
-        let r: const LifeRoot& = l.roots[i];
-        checkpoint.roots.push(LifeRoundRoot { live_contents: r.live_contents, first_kill: r.first_kill });
-    }
-    for i in 0..l.exits.len { checkpoint.exits.push(l.exits[i]); }
-}
-recursive fn life_round_value(l: Lifetimes&, a: const LifeValue&, b: const LifeValue&) -> bool {
-    if a.readonly != b.readonly { return false; }
-    if a.type_id != b.type_id || a.place != b.place || a.refs != b.refs || a.contents != b.contents || a.self_pools != b.self_pools || a.relative_roots != b.relative_roots || a.element_array != b.element_array || a.reached != b.reached { return false; }
-    var x = a.tuple; var y = b.tuple;
-    while x != y {
-        if x < 0 || y < 0 || !life_round_value(l, l.items[x].value, l.items[y].value) { return false; }
-        x = l.items[x].next; y = l.items[y].next;
-    }
-    return true;
-}
-fn life_round_stable(l: Lifetimes&, checkpoint: const LifeRound&) -> bool {
-    if l.frames.len != checkpoint.frames.len || l.cells.len != checkpoint.cells.len || l.roots.len != checkpoint.roots.len || l.exits.len != checkpoint.exits.len { return false; }
-    for old, i in checkpoint.frames {
-        let f: const LifeFrame& = l.frames[i];
-        if f.parent != old.parent || f.destination != old.destination || f.context != old.context || !life_round_value(l, old.result, f.result) { return false; }
-    }
-    for old, i in checkpoint.cells {
-        let c: const LifeCell& = l.cells[i];
-        if c.initial != old.initial || c.live_refs != old.live_refs || c.depth != old.depth || c.initialized != old.initialized || c.committed != old.committed || c.growshrink != old.growshrink || c.live != old.live { return false; }
-    }
-    for old, i in checkpoint.roots {
-        if l.roots[i].live_contents != old.live_contents || l.roots[i].first_kill != old.first_kill { return false; }
-    }
-    for old, i in checkpoint.exits {
-        let e: const LifeExit& = l.exits[i];
-        if e.destination != old.destination || e.selected_result != old.selected_result || !life_round_value(l, old.value, e.value) { return false; }
-    }
-    return true;
-}
-
 inline fn life_type_plain_ref_or_slice(p: const Program&, ty: i64) -> bool {
     if ty < 0 { return false; }
     let t: const Type& = p.types[ty];
     return t.kind == TY_SLICE || t.kind == TY_REF && t.length_storage < 0;
-}
-inline fn life_type_is_ref(l: Lifetimes&, ty: i64) -> bool {
-    return ty >= 0 && ty < l.type_flags.len && (l.type_flags[ty] & TF_L_REF) != 0;
 }
 inline fn life_type_is_scalar(l: Lifetimes&, ty: i64) -> bool {
     return ty >= 0 && ty < l.type_flags.len && (l.type_flags[ty] & TF_L_SCALAR) != 0;
@@ -16203,325 +14725,6 @@ fn life_queue_hold(p: const Program&, pb: LifePrepBufs&, work: i32[>..]&, node: 
         return;
     }
     work.push(node as i32);
-}
-recursive fn life_analyze_candidate_fn(p: const Program&, l: Lifetimes&, pb: LifePrepBufs&, fn_id: i64, omit_reads: bool, fn_meta: u8[>..]&, any_defer: bool = false) {
-    if (fn_meta[fn_id] >> 2) != 1 { return; }
-    fn_meta[fn_id] = (fn_meta[fn_id] & 3) | (2 << 2);
-    let body = p.nodes[fn_id].right;
-    life_analyze_node(p, l, pb, body, omit_reads, fn_meta, false, any_defer);
-    var body_inert = (pb.node_flags[body] & NF_INERT) != 0;
-    let fn_no_cr = omit_reads || (!l.full_reads && (pb.hold_flags[fn_id] & FH_CONSTRUCT_READ) == 0);
-    if !body_inert && fn_no_cr && p.nodes[body].kind == N_BLOCK {
-        let bn: const Node& = p.nodes[body];
-        if (bn.flags & F_EARLY) == 0 && (pb.node_flags[body] & NF_HAS_EXIT) == 0 &&
-           life_type_void_or_scalar(p, l, bn.type_id) &&
-           (bn.scope < 0 || bn.scope >= pb.scope_has_cell.len || (pb.scope_has_cell[bn.scope] & 1) == 0) {
-            body_inert = true; var child = bn.first;
-            while child >= 0 {
-                if (pb.node_flags[child] & NF_INERT) == 0 { body_inert = false; break; }
-                child = p.nodes[child].next;
-            }
-        }
-    }
-    if body_inert { pb.node_flags[fn_id] |= NF_FN_INERT; fn_meta[fn_id] = (fn_meta[fn_id] & 3) | (4 << 2); }
-    else { fn_meta[fn_id] = (fn_meta[fn_id] & 3) | (3 << 2); }
-}
-recursive fn life_analyze_node(p: const Program&, l: Lifetimes&, pb: LifePrepBufs&, node: i64, omit_reads: bool, fn_state: u8[>..]&, has_defer: bool = false, any_defer: bool = false) {
-    if node < 0 || node >= pb.node_flags.len { return; }
-    let cur_flags = pb.node_flags[node];
-    if (cur_flags & NF_ANALYZED) != 0 { return; }
-    let needs_place = (cur_flags & NF_NEEDS_PLACE) != 0;
-    let no_cr = omit_reads || (!l.full_reads && (pb.hold_flags[node] & FH_CONSTRUCT_READ) == 0);
-    let n: const Node& = p.nodes[node];
-    let kind = n.kind;
-    if kind == N_INTEGER || kind == N_FLOAT || kind == N_NULL || kind == N_BOOL || kind == N_EMPTY ||
-       (kind == N_CONTINUE && !has_defer) || kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_IMPORT ||
-       kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_NAMESPACE {
-        if !needs_place { pb.node_flags[node] = cur_flags | NF_ANALYZED | NF_INERT; }
-        else { pb.node_flags[node] = cur_flags | NF_ANALYZED; }
-        return;
-    }
-    pb.node_flags[node] = cur_flags | NF_ANALYZED;
-    if kind == N_CONTINUE {
-        pb.node_flags[node] = (cur_flags | NF_ANALYZED | NF_MAY_SHRINK) & ~NF_INERT;
-        return;
-    }
-    if kind == N_STRING { return; }
-    let in_seq = (cur_flags & NF_IN_FOR_SEQ) != 0;
-    var pure_place = false;
-    var may_shrink = false;
-    var inert = false;
-    if kind == N_NAME {
-        pure_place = true;
-        if n.symbol < 0 || n.symbol >= p.symbols.len || (p.symbols[n.symbol].flags & (S_FUNCTION | S_TYPE | S_BUILTIN)) != 0 {
-            inert = true;
-        } else if (pb.sym_flags[n.symbol] & SF_SCALAR_LOCAL) != 0 {
-            inert = !needs_place;
-        } else if no_cr && !needs_place && life_type_is_scalar(l, n.type_id) {
-            inert = true;
-        }
-    } else if kind == N_MEMBER || kind == N_INDEX {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.third >= 0 { life_analyze_node(p, l, pb, n.third, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        var storage: i64 = n.type_id;
-        if kind == N_MEMBER && n.symbol >= 0 { storage = p.nodes[n.symbol].type_id; }
-        if kind == N_INDEX && n.left >= 0 {
-            var arr: i64 = p.nodes[n.left].type_id;
-            if arr >= 0 && p.types[arr].kind == TY_REF { arr = p.types[arr].element; }
-            if arr >= 0 && (p.types[arr].kind == TY_ARRAY || p.types[arr].kind == TY_SLICE) { storage = p.types[arr].element; }
-        }
-        let no_copy = (storage >= 0 && storage < l.type_flags.len && (l.type_flags[storage] & TF_L_REL) == 0) ||
-            (n.left >= 0 && life_storage_path(p, n.left));
-        if !in_seq && no_copy && n.left >= 0 && (pb.node_flags[n.left] & NF_PURE_PLACE) != 0 &&
-           (n.right < 0 || (pb.node_flags[n.right] & NF_INERT) != 0) &&
-           (n.third < 0 || (pb.node_flags[n.third] & NF_INERT) != 0) {
-            pure_place = true;
-            if no_cr && !needs_place && life_type_is_scalar(l, n.type_id) { inert = true; }
-        }
-    } else if kind == N_SLICE {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.third >= 0 { life_analyze_node(p, l, pb, n.third, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-    } else if kind == N_UNARY {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.integer == T_MUL {
-            if !in_seq && n.left >= 0 && (pb.node_flags[n.left] & NF_PURE_PLACE) != 0 {
-                pure_place = true;
-                if no_cr && !needs_place && life_type_is_scalar(l, n.type_id) { inert = true; }
-            }
-        } else if n.integer != T_BITAND {
-            if !needs_place && life_type_is_scalar(l, n.type_id) && (n.left < 0 || (pb.node_flags[n.left] & NF_INERT) != 0) {
-                inert = true;
-            }
-        }
-    } else if kind == N_CAST {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if !needs_place && life_type_is_scalar(l, n.type_id) && (n.left < 0 || (pb.node_flags[n.left] & NF_INERT) != 0) {
-            inert = true;
-        }
-    } else if kind == N_BINARY || kind == N_RANGE {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if !needs_place && (n.left < 0 || (pb.node_flags[n.left] & NF_INERT) != 0) &&
-           (n.right < 0 || (pb.node_flags[n.right] & NF_INERT) != 0) {
-            inert = true;
-        }
-    } else if kind == N_EXPR_STMT || kind == N_GUARD {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.left < 0 || (pb.node_flags[n.left] & NF_INERT) != 0 { inert = true; }
-    } else if kind == N_DEFER {
-        if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        else { inert = true; }
-    } else if kind == N_VARIABLE {
-        var init = n.right; var all_init_inert = true;
-        while init >= 0 {
-            life_analyze_node(p, l, pb, init, omit_reads, fn_state, has_defer, any_defer);
-            if (pb.node_flags[init] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
-            if (pb.node_flags[init] & NF_INERT) == 0 { all_init_inert = false; }
-            if n.first < 0 { break; }
-            init = p.nodes[init].next;
-        }
-        if all_init_inert {
-            if n.first < 0 {
-                if n.symbol >= 0 && (pb.sym_flags[n.symbol] & SF_SCALAR_LOCAL) != 0 { inert = true; }
-            } else {
-                var all_scalar = true; var b = n.first;
-                while b >= 0 {
-                    let s = p.nodes[b].symbol;
-                    if s < 0 || (pb.sym_flags[s] & SF_SCALAR_LOCAL) == 0 { all_scalar = false; break; }
-                    b = p.nodes[b].next;
-                }
-                if all_scalar { inert = true; }
-            }
-        }
-    } else if kind == N_ASSIGN {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.left >= 0 {
-            let ln: const Node& = p.nodes[n.left];
-            var ty: i64 = ln.type_id;
-            if ty >= 0 && p.types[ty].kind == TY_REF && n.integer != T_DOTASSIGN { ty = p.types[ty].element; }
-            if ty >= 0 && ty < l.type_flags.len && (l.type_flags[ty] & TF_L_SC2) != 0 ||
-               ty >= 0 && p.types[ty].kind == TY_ENUM && (p.types[ty].flags & F_VARIABLE_MODE) != 0 {
-                may_shrink = true;
-            }
-            let right_inert = n.right < 0 || (pb.node_flags[n.right] & NF_INERT) != 0;
-            if right_inert {
-                if ln.kind == N_NAME && ln.symbol >= 0 && (pb.sym_flags[ln.symbol] & SF_SCALAR_LOCAL) != 0 {
-                    inert = true;
-                } else if no_cr && !in_seq && (ln.kind == N_MEMBER || ln.kind == N_INDEX) &&
-                          (pb.node_flags[n.left] & NF_PURE_PLACE) != 0 && life_type_is_scalar(l, ln.type_id) {
-                    inert = true;
-                }
-            }
-        }
-    } else if kind == N_CALL {
-        var arg = n.first; var all_args_inert = true;
-        while arg >= 0 {
-            life_analyze_node(p, l, pb, arg, omit_reads, fn_state, has_defer, any_defer);
-            if (pb.node_flags[arg] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
-            if (pb.node_flags[arg] & NF_INERT) == 0 { all_args_inert = false; }
-            arg = p.nodes[arg].next;
-        }
-        if n.aux >= 0 && n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
-            let b = p.symbols[n.symbol].index;
-            if b == 33 || b == 34 {
-                life_analyze_node(p, l, pb, n.aux, omit_reads, fn_state, has_defer, any_defer);
-                if (pb.node_flags[n.aux] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
-            }
-        }
-        if n.symbol >= 0 {
-            let sym: const Symbol& = p.symbols[n.symbol];
-            if (sym.flags & S_BUILTIN) != 0 {
-                let b = sym.index;
-                if b == 26 || b == 27 || b == 28 || b == 29 { may_shrink = true; }
-                if (b == 21 || b == 22) && !needs_place && !in_seq && n.first >= 0 && p.nodes[n.first].next < 0 {
-                    if (pb.node_flags[n.first] & NF_INERT) != 0 || no_cr && (pb.node_flags[n.first] & NF_PURE_PLACE) != 0 {
-                        inert = true;
-                    }
-                } else if (b == 3 || b == 4 || b == 5 || b == 6 || b == 38 || b == 39) &&
-                          !needs_place && all_args_inert && life_type_void_or_scalar(p, l, n.type_id) {
-                    inert = true;
-                }
-            } else {
-                if (n.flags & F_DISPATCH) == 0 && sym.node >= 0 && sym.node < fn_state.len && (fn_state[sym.node] >> 2) == 1 {
-                    life_analyze_candidate_fn(p, l, pb, sym.node, omit_reads, fn_state, any_defer);
-                }
-                if (n.flags & F_DISPATCH) == 0 && sym.node >= 0 && sym.node < pb.node_flags.len &&
-                   (pb.node_flags[sym.node] & NF_FN_INERT) != 0 {
-                    if !needs_place && !may_shrink && life_type_void_or_scalar(p, l, n.type_id) {
-                        if all_args_inert {
-                            inert = true;
-                        } else if no_cr && !in_seq {
-                            var ok = true; var a = n.first; var f = p.nodes[sym.node].first;
-                            while a >= 0 {
-                                if (pb.node_flags[a] & NF_INERT) == 0 {
-                                    if f < 0 || !life_type_plain_ref_or_slice(p, p.nodes[f].type_id) ||
-                                       ((pb.node_flags[a] & NF_PURE_PLACE) == 0 && p.nodes[a].kind != N_STRING) {
-                                        ok = false; break;
-                                    }
-                                }
-                                if f >= 0 { f = p.nodes[f].next; }
-                                a = p.nodes[a].next;
-                            }
-                            if ok { inert = true; }
-                        }
-                    }
-                } else {
-                    may_shrink = true;
-                }
-            }
-        }
-    } else if kind == N_BLOCK {
-        var child = n.first; var all_inert = true;
-        while child >= 0 {
-            life_analyze_node(p, l, pb, child, omit_reads, fn_state, has_defer, any_defer);
-            if (pb.node_flags[child] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
-            if (pb.node_flags[child] & NF_INERT) == 0 { all_inert = false; }
-            child = p.nodes[child].next;
-        }
-        if !needs_place && (n.flags & F_EARLY) == 0 && (pb.node_flags[node] & NF_HAS_EXIT) == 0 &&
-           all_inert && life_type_void_or_scalar(p, l, n.type_id) &&
-           (n.scope < 0 || n.scope >= pb.scope_has_cell.len || pb.scope_has_cell[n.scope] == 0) {
-            inert = true;
-        }
-    } else if kind == N_IF {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.third >= 0 { life_analyze_node(p, l, pb, n.third, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if !needs_place && life_type_void_or_scalar(p, l, n.type_id) &&
-           (n.left < 0 || (pb.node_flags[n.left] & NF_INERT) != 0) &&
-           (n.right < 0 || (pb.node_flags[n.right] & NF_INERT) != 0) &&
-           (n.third < 0 || (pb.node_flags[n.third] & NF_INERT) != 0) {
-            inert = true;
-        }
-    } else if kind == N_MATCH {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        var all_inert = n.left < 0 || (pb.node_flags[n.left] & NF_INERT) != 0;
-        var arm = n.first;
-        while arm >= 0 {
-            let a: const Node& = p.nodes[arm];
-            if a.left >= 0 {
-                let pat: const Node& = p.nodes[a.left];
-                if pat.left >= 0 && p.nodes[pat.left].symbol >= 0 && p.nodes[pat.left].symbol < pb.sym_flags.len {
-                    if (pb.sym_flags[p.nodes[pat.left].symbol] & SF_SCALAR_LOCAL) == 0 { all_inert = false; }
-                }
-            } else {
-                all_inert = false;
-            }
-            if a.third >= 0 { life_analyze_node(p, l, pb, a.third, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[a.third] & NF_MAY_SHRINK) != 0 { may_shrink = true; } if (pb.node_flags[a.third] & NF_INERT) == 0 { all_inert = false; } }
-            if a.right >= 0 { life_analyze_node(p, l, pb, a.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[a.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } if (pb.node_flags[a.right] & NF_INERT) == 0 { all_inert = false; } }
-            arm = a.next;
-        }
-        if !needs_place && all_inert && life_type_void_or_scalar(p, l, n.type_id) { inert = true; }
-    } else if kind == N_WHILE || kind == N_LOOP || kind == N_FOR {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        if !needs_place && (pb.node_flags[node] & NF_HAS_EXIT) == 0 && life_type_void_or_scalar(p, l, n.type_id) &&
-           (n.scope < 0 || n.scope >= pb.scope_has_cell.len || pb.scope_has_cell[n.scope] == 0) &&
-           (n.left < 0 || (pb.node_flags[n.left] & NF_INERT) != 0) &&
-           (n.right < 0 || (pb.node_flags[n.right] & NF_INERT) != 0) {
-            if kind != N_FOR {
-                inert = true;
-            } else if n.left >= 0 && p.nodes[n.left].kind == N_RANGE {
-                var all_scalar = true; var b = n.first;
-                while b >= 0 {
-                    let s = p.nodes[b].symbol;
-                    if s < 0 || s >= pb.sym_flags.len || (pb.sym_flags[s] & SF_SCALAR_LOCAL) == 0 { all_scalar = false; break; }
-                    b = p.nodes[b].next;
-                }
-                if all_scalar { inert = true; }
-            }
-        }
-    } else if kind == N_RETURN {
-        var child = n.first; var count = 0; var all_inert = true;
-        while child >= 0 {
-            life_analyze_node(p, l, pb, child, omit_reads, fn_state, has_defer, any_defer);
-            if (pb.node_flags[child] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
-            if (pb.node_flags[child] & NF_INERT) == 0 { all_inert = false; }
-            count += 1; child = p.nodes[child].next;
-        }
-        let nonlocal_ret = any_defer && n.symbol >= 0 && n.symbol < p.symbols.len &&
-            (n.scope < 0 || n.scope >= l.functions.len || l.functions[n.scope] != p.symbols[n.symbol].node);
-        if has_defer || nonlocal_ret {
-            may_shrink = true;
-        } else if count == 0 {
-            inert = true;
-        } else if count == 1 && all_inert && n.symbol >= 0 && n.symbol < p.symbols.len {
-            let fn_id = p.symbols[n.symbol].node;
-            if fn_id >= 0 && p.nodes[fn_id].type_id >= 0 {
-                let ret_ty = p.types[p.nodes[fn_id].type_id].element;
-                if life_type_is_scalar(l, ret_ty) { inert = true; }
-            }
-        }
-    } else if kind == N_BREAK {
-        if has_defer { may_shrink = true; }
-        if n.left < 0 {
-            if !has_defer { inert = true; }
-        } else {
-            life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer);
-            if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; }
-        }
-    } else if kind == N_TUPLE || kind == N_ARRAY || kind == N_FILL || kind == N_RECORD {
-        var child = n.first;
-        while child >= 0 {
-            var v = child; if kind == N_RECORD { v = p.nodes[child].right; }
-            if v >= 0 { life_analyze_node(p, l, pb, v, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[v] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-            child = p.nodes[child].next;
-        }
-        if kind == N_FILL && n.first < 0 {
-            if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-            if n.right >= 0 { life_analyze_node(p, l, pb, n.right, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.right] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-        }
-    } else if kind == N_RESULT {
-        if n.left >= 0 { life_analyze_node(p, l, pb, n.left, omit_reads, fn_state, has_defer, any_defer); if (pb.node_flags[n.left] & NF_MAY_SHRINK) != 0 { may_shrink = true; } }
-    }
-    var bits = pb.node_flags[node] & ~(NF_PURE_PLACE | NF_MAY_SHRINK | NF_INERT);
-    if pure_place { bits |= NF_PURE_PLACE; }
-    if may_shrink { bits |= NF_MAY_SHRINK; }
-    if inert { bits |= NF_INERT; }
-    pb.node_flags[node] = bits;
 }
 // An aggregate can hold a reference if any field or element can. Walk the
 // reverse edges once from slices and ordinary references, including cycles.
@@ -16784,12 +14987,11 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
     var has_cap = false;
     var has_byteview = false;
     var has_replacement = full;
-    var did_par = false;
     var empty_u8: u8[>..] = [];
     var empty_i32: i32[>..] = [];
     var empty_i64: i64[>..] = [];
     var empty_u64: u64[>..] = [];
-    if p.jobs > 1 && node_count >= 32768 {
+    {
         let ctx = LifeBatchCtx { program: p, nodes: p.nodes[..], symbols: p.symbols[..], types: p.types[..],
                                  state: l.type_flags[..], tokens: p.tokens[..], text: p.text[..],
                                  parents: l.parents[..], functions: l.functions[..],
@@ -16798,9 +15000,9 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
                                  global_sym_canon: empty_i32[..], global_node_canon: empty_i32[..],
                                  fn_clean_inert: empty_u8[..], fn_owner: empty_i32[..], type_h0: empty_u64[..], type_h1: empty_u64[..],
                                  mode: 1, full: full };
-        let buckets = p.jobs * 2;
+        let buckets = if p.jobs > 1 && node_count >= 32768 { p.jobs * 2 } else { 1 };
         var ev_buf: i64[>..] = [];
-        var per_cap = (node_count / buckets) / 3 + 8192;
+        var per_cap = if buckets == 1 { max(256, node_count / 2 + 64) } else { (node_count / buckets) / 3 + 8192 };
         loop {
             ev_buf.clear();
             ev_buf.resize(buckets * per_cap, 0);
@@ -16808,11 +15010,11 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
             for bi in 0..buckets {
                 out.push(LifeBatchOut { prep: LifePrepOut { first: bi * node_count / buckets, end: (bi + 1) * node_count / buckets }, events: ev_buf[bi * per_cap..(bi + 1) * per_cap], node_flags_mut: empty_u8[..], fp_digests: empty_u64[..] });
             }
-            gp_life_dispatch(p.jobs, ctx, out[..]);
+            if buckets > 1 { gp_life_dispatch(p.jobs, ctx, out[..]); }
+            else { life_prep_scan_chunk(ctx, out[0].prep, out[0].events); }
             var any_ov = false;
             for bi in 0..buckets { if out[bi].prep.overflow { any_ov = true; break; } }
             if any_ov { per_cap *= 2; continue; }
-            did_par = true;
             for bi in 0..buckets {
                 let b: const LifePrepOut& = out[bi].prep;
                 if b.any_defer { any_defer = true; }
@@ -16837,219 +15039,9 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
             break;
         }
     }
-    if !did_par {
-    for id in 0..node_count {
-        let n: const Node& = p.nodes[id];
-        let kind = n.kind;
-
-        if kind == N_DEFER {
-            any_defer = true;
-            let sc = if n.scope >= 0 { n.scope } else if n.right >= 0 { p.nodes[n.right].scope } else { -1 };
-            if sc >= 0 && sc < l.functions.len && l.functions[sc] >= 0 && l.functions[sc] < node_count {
-                fn_has_nested_out[l.functions[sc]] |= 2;
-            }
-        }
-        var coerced: i32 = -1;
-        if (n.flags & F_HAS_EXTRA) != 0 {
-            let extra: const NodeExtra& = node_extra_get(p, id);
-            if extra.captures >= 0 { has_cap = true; }
-            coerced = extra.coerced_type;
-        }
-        if (n.flags & F_REFERENCE_CONTEXT) != 0 || coerced >= 0 && life_type_is_ref(l, coerced) {
-            life_queue_place(p, pb, place_work, id);
-        }
-        if kind == N_BREAK {
-            if n.left >= 0 && n.symbol >= 0 && n.symbol < node_count {
-                pb.node_flags[n.symbol] |= NF_HAS_EXIT;
-                break_with_val.push(id as i32);
-            }
-        } else if kind == N_FUNCTION || kind == N_FUNCTION_VALUE {
-            if n.right >= 0 && (kind == N_FUNCTION_VALUE || (n.flags & F_CHECKED) != 0) { all_fns.push(id); }
-            if n.symbol >= 0 && n.symbol < sym_count && p.symbols[n.symbol].owner >= 0 && p.symbols[n.symbol].owner < node_count {
-                fn_has_nested_out[p.symbols[n.symbol].owner] |= 1;
-            }
-            if n.scope >= 0 && n.scope < l.parents.len {
-                var ps = l.parents[n.scope];
-                while ps >= 0 && ps < l.parents.len && ps < l.functions.len && l.functions[ps] == id { ps = l.parents[ps]; }
-                if ps >= 0 && ps < l.functions.len && l.functions[ps] >= 0 && l.functions[ps] < node_count && l.functions[ps] != id {
-                    fn_has_nested_out[l.functions[ps]] |= 1;
-                }
-            }
-        } else if kind == N_UNARY && n.integer == T_BITAND {
-            life_queue_place(p, pb, place_work, n.left);
-        } else if kind == N_SLICE {
-            life_queue_place(p, pb, place_work, n.left);
-        } else if kind == N_FOR {
-            if n.left >= 0 {
-                if p.nodes[n.left].kind != N_RANGE { life_queue_place(p, pb, place_work, n.left); }
-                life_mark_for_seq_subtree(p, pb, n.left, seq_work);
-            }
-        } else if kind == N_ASSIGN {
-            if n.left >= 0 {
-                let ln: const Node& = p.nodes[n.left];
-                let simple_scalar_var = ln.kind == N_NAME && ln.symbol >= 0 && ln.symbol < sym_count &&
-                    (p.symbols[ln.symbol].flags & (S_GLOBAL | S_FUNCTION | S_BUILTIN | S_TYPE | S_CAPTURE)) == 0 &&
-                    life_type_is_scalar(l, p.symbols[ln.symbol].type_id);
-                if !simple_scalar_var { life_queue_place(p, pb, place_work, n.left); }
-                var ty: i64 = ln.type_id;
-                if ty >= 0 && p.types[ty].kind == TY_REF && n.integer != T_DOTASSIGN { ty = p.types[ty].element; }
-                if ty >= 0 && life_type_is_ref(l, ty) { life_queue_place(p, pb, place_work, n.right); }
-                if !full {
-                    let is_sc2_site = (ln.kind != N_NAME && ln.kind != N_INDEX && ln.kind != N_MEMBER && !(ln.kind == N_UNARY && ln.integer == T_MUL)) ||
-                        ty < 0 || (ty < l.type_flags.len && (l.type_flags[ty] & TF_L_SC2) != 0);
-                    if is_sc2_site {
-                        has_replacement = true;
-                        pb.hold_flags[id] |= FH_SC2_SITE;
-                        life_queue_hold(p, pb, hold_work, n.right, FH_CONSTRUCT_READ | FH_BUILD_HOLD);
-                    }
-                }
-            }
-        } else if kind == N_BINARY && n.integer >= T_EQ && n.integer <= T_GTEQ {
-            if n.left >= 0 {
-                var lt: i64 = p.nodes[n.left].type_id;
-                if lt >= 0 && p.types[lt].kind == TY_REF { lt = p.types[lt].element; }
-                if lt >= 0 && p.types[lt].kind == TY_ARRAY { life_queue_place(p, pb, place_work, n.left); }
-            }
-        } else if kind == N_CAST {
-            if n.type_id >= 0 && life_type_is_ref(l, n.type_id) { life_queue_place(p, pb, place_work, n.left); }
-        } else if kind == N_MATCH {
-            var arm = n.first;
-            while arm >= 0 {
-                if p.nodes[arm].left >= 0 {
-                    let pat: const Node& = p.nodes[p.nodes[arm].left];
-                    if pat.left >= 0 && p.nodes[pat.left].symbol >= 0 && p.nodes[pat.left].symbol < sym_count && life_type_is_ref(l, p.symbols[p.nodes[pat.left].symbol].type_id) {
-                        life_queue_place(p, pb, place_work, n.left); break;
-                    }
-                }
-                arm = p.nodes[arm].next;
-            }
-        } else if kind == N_VARIABLE {
-            var binding: i64 = n.first; if binding < 0 { binding = id; }
-            var init = n.right;
-            let single_init = n.first >= 0 && init >= 0 && p.nodes[init].next < 0;
-            while binding >= 0 {
-                let s = p.nodes[binding].symbol;
-                if s >= 0 && s < sym_count && life_type_is_ref(l, p.symbols[s].type_id) && init >= 0 {
-                    life_queue_place(p, pb, place_work, init);
-                }
-                if n.first < 0 { break; }
-                binding = p.nodes[binding].next;
-                if init >= 0 && !single_init { init = p.nodes[init].next; }
-            }
-        } else if kind == N_RECORD || kind == N_ARRAY || kind == N_FILL {
-            var child = n.first;
-            while child >= 0 {
-                var v = child; var expected = -1;
-                if kind == N_RECORD { v = p.nodes[child].right; expected = p.nodes[child].type_id; }
-                else if n.type_id >= 0 { expected = p.types[n.type_id].element; }
-                if expected >= 0 && life_type_is_ref(l, expected) { life_queue_place(p, pb, place_work, v); }
-                child = p.nodes[child].next;
-            }
-            if kind == N_FILL && n.first < 0 && n.type_id >= 0 && life_type_is_ref(l, p.types[n.type_id].element) {
-                life_queue_place(p, pb, place_work, n.left);
-            }
-        } else if kind == N_RETURN {
-            if n.symbol >= 0 && n.symbol < sym_count && p.symbols[n.symbol].node >= 0 {
-                let tgt_fn = p.symbols[n.symbol].node;
-                if n.scope >= 0 && n.scope < l.functions.len && tgt_fn != l.functions[n.scope] { has_cap = true; }
-                let fn_n: const Node& = p.nodes[tgt_fn];
-                if fn_n.type_id >= 0 {
-                    let expected = p.types[fn_n.type_id].element;
-                    var comp = -1;
-                    if expected >= 0 && p.types[expected].kind == TY_TUPLE { comp = p.types[expected].first; }
-                    var child = n.first;
-                    while child >= 0 {
-                        var tty = expected;
-                        if comp >= 0 { tty = p.nodes[comp].type_id; comp = p.nodes[comp].next; }
-                        if tty >= 0 && life_type_is_ref(l, tty) { life_queue_place(p, pb, place_work, child); }
-                        child = p.nodes[child].next;
-                    }
-                }
-            }
-        } else if kind == N_CALL && n.symbol >= 0 && n.symbol < sym_count {
-            let sym: const Symbol& = p.symbols[n.symbol];
-            if (sym.flags & S_BUILTIN) != 0 {
-                let b = sym.index;
-                if b == 17 { has_byteview = true; }
-                if !full {
-                    if (b == 24 || b == 25 || b == 30 || b == 31) && n.first >= 0 {
-                        var ha = p.nodes[n.first].next;
-                        while ha >= 0 { life_queue_hold(p, pb, hold_work, ha, FH_BUILD_HOLD); ha = p.nodes[ha].next; }
-                    }
-                    if (b == 33 || b == 34) && n.aux >= 0 { life_queue_hold(p, pb, hold_work, n.aux, FH_BUILD_HOLD); }
-                }
-                if b != 21 && b != 22 && b != 3 && b != 4 && b != 5 && b != 6 && b != 38 && b != 39 {
-                    var arg = n.first;
-                    while arg >= 0 { life_queue_place(p, pb, place_work, arg); arg = p.nodes[arg].next; }
-                }
-            } else {
-                let raw_fmt = sym.node >= 0 && (p.nodes[sym.node].flags & F_FORMAT_RAW) != 0;
-                if !full && raw_fmt {
-                    life_queue_hold(p, pb, hold_work, sym.node, FH_FORMAT_RAW);
-                    if (n.flags & F_DISPATCH) != 0 {
-                        var arm = n.third;
-                        while arm >= 0 {
-                            let fs = p.nodes[arm].symbol;
-                            if fs >= 0 && fs < sym_count { life_queue_hold(p, pb, hold_work, p.symbols[fs].node, FH_FORMAT_RAW); }
-                            arm = p.nodes[arm].next;
-                        }
-                    }
-                }
-                var arg = n.first; var formal = -1; var idx = 0;
-                if sym.node >= 0 { formal = p.nodes[sym.node].first; }
-                while arg >= 0 {
-                    var need = raw_fmt;
-                    if !need && (n.flags & F_DISPATCH) != 0 && idx == n.aux {
-                        var arm = n.third;
-                        while arm >= 0 {
-                            let fs = p.nodes[arm].symbol;
-                            if fs >= 0 && fs < sym_count && p.symbols[fs].node >= 0 {
-                                var f = p.nodes[p.symbols[fs].node].first; var o = 0;
-                                while f >= 0 && o < idx { f = p.nodes[f].next; o += 1; }
-                                if f >= 0 && life_type_is_ref(l, p.nodes[f].type_id) { need = true; break; }
-                            }
-                            arm = p.nodes[arm].next;
-                        }
-                    } else if !need && formal >= 0 && life_type_is_ref(l, p.nodes[formal].type_id) {
-                        need = true;
-                    }
-                    if need { life_queue_place(p, pb, place_work, arg); }
-                    if formal >= 0 { formal = p.nodes[formal].next; }
-                    arg = p.nodes[arg].next; idx += 1;
-                }
-            }
-        }
-    }
-    }
     var pi = 0;
-    while pi < place_work.len {
-        let cur = place_work[pi] as i64; pi += 1;
-        let n: const Node& = p.nodes[cur];
-        let kind = n.kind;
-        if kind == N_MEMBER || kind == N_INDEX || kind == N_SLICE || kind == N_CAST || kind == N_RESULT {
-            life_queue_place(p, pb, place_work, n.left);
-        } else if kind == N_UNARY && (n.integer == T_MUL || n.integer == T_BITAND) {
-            life_queue_place(p, pb, place_work, n.left);
-        } else if kind == N_IF {
-            life_queue_place(p, pb, place_work, n.right);
-            life_queue_place(p, pb, place_work, n.third);
-        } else if kind == N_BLOCK {
-            if n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 { life_queue_place(p, pb, place_work, n.last); }
-        } else if kind == N_MATCH {
-            var arm = n.first;
-            while arm >= 0 { life_queue_place(p, pb, place_work, p.nodes[arm].right); arm = p.nodes[arm].next; }
-        }
-    }
-    // Propagate NF_NEEDS_PLACE to N_BREAK values targeting any block/loop that needs place.
-    var extra = false;
-    for id32 in break_with_val {
-        let id = id32 as i64;
-        let n: const Node& = p.nodes[id];
-        if (pb.node_flags[n.symbol] & NF_NEEDS_PLACE) != 0 {
-            life_queue_place(p, pb, place_work, n.left); extra = true;
-        }
-    }
-    if extra {
+    var checked_breaks = false;
+    loop {
         while pi < place_work.len {
             let cur = place_work[pi] as i64; pi += 1;
             let n: const Node& = p.nodes[cur];
@@ -17068,6 +15060,15 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
                 while arm >= 0 { life_queue_place(p, pb, place_work, p.nodes[arm].right); arm = p.nodes[arm].next; }
             }
         }
+        if checked_breaks { break; }
+        checked_breaks = true;
+        // Propagate NF_NEEDS_PLACE to N_BREAK values targeting any block/loop that needs place.
+        for id32 in break_with_val {
+            let id = id32 as i64;
+            let n: const Node& = p.nodes[id];
+            if (pb.node_flags[n.symbol] & NF_NEEDS_PLACE) != 0 { life_queue_place(p, pb, place_work, n.left); }
+        }
+        if pi >= place_work.len { break; }
     }
     // Classify scalar locals/parameters and mark scopes that contain any non-scalar cell.
     // Bit 1: contains a non-scalar local variable; bit 2: contains a non-scalar parameter.
@@ -17181,8 +15182,31 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
     l.has_captures = has_cap;
     l.has_byteview = has_byteview;
     l.any_defer = any_defer;
-    for fn_id in candidate_fns {
-        if (fn_has_nested_out[fn_id] >> 2) == 1 { life_analyze_candidate_fn(p, l, pb, fn_id, omit_reads, fn_has_nested_out, any_defer); }
+    {
+        let c_ctx = LifeBatchCtx { program: p, nodes: p.nodes[..], symbols: p.symbols[..], types: p.types[..],
+                                   state: l.type_flags[..], tokens: p.tokens[..], text: p.text[..],
+                                   parents: l.functions[..], functions: all_fns[..],
+                                   sym_flags: pb.sym_flags[..], hold_flags: pb.hold_flags[..],
+                                   scope_has_cell: pb.scope_has_cell[..], fn_meta: empty_u8[..],
+                                   node_flags_ro: empty_u8[..],
+                                   global_sym_canon: empty_i32[..], global_node_canon: empty_i32[..],
+                                   fn_clean_inert: empty_u8[..], fn_owner: empty_i32[..], type_h0: empty_u64[..], type_h1: empty_u64[..],
+                                   mode: 3, full: full, omit_reads: omit_reads, any_defer: any_defer };
+        for fn_id in candidate_fns {
+            if (fn_has_nested_out[fn_id] >> 2) == 1 { life_analyze_candidate_fn(c_ctx, pb.node_flags[..], fn_has_nested_out[..], fn_id); }
+        }
+        if p.jobs <= 1 || all_fns.len < 64 || node_count < 32768 {
+            for id in all_fns {
+                if (fn_has_nested_out[id] >> 2) != 0 { continue; }
+                life_analyze_node(c_ctx, pb.node_flags[..], fn_has_nested_out[..], p.nodes[id].right, (fn_has_nested_out[id] & 2) != 0);
+            }
+        }
+        for s in 0..sym_count {
+            let sym: const Symbol& = p.symbols[s];
+            if (sym.flags & S_GLOBAL) != 0 && sym.node >= 0 && p.nodes[sym.node].kind == N_VARIABLE {
+                life_analyze_node(c_ctx, pb.node_flags[..], fn_has_nested_out[..], sym.node, false);
+            }
+        }
     }
     if p.jobs > 1 && all_fns.len >= 64 && node_count >= 32768 {
         let r_buckets = p.jobs * 2;
@@ -17203,17 +15227,6 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
                                    fn_clean_inert: empty_u8[..], fn_owner: empty_i32[..], type_h0: empty_u64[..], type_h1: empty_u64[..],
                                    mode: 3, full: full, omit_reads: omit_reads, any_defer: any_defer };
         gp_life_dispatch(p.jobs, r_ctx, r_out[..]);
-    } else {
-        for id in all_fns {
-            if (fn_has_nested_out[id] >> 2) != 0 { continue; }
-            life_analyze_node(p, l, pb, p.nodes[id].right, omit_reads, fn_has_nested_out, (fn_has_nested_out[id] & 2) != 0, any_defer);
-        }
-    }
-    for s in 0..sym_count {
-        let sym: const Symbol& = p.symbols[s];
-        if (sym.flags & S_GLOBAL) != 0 && sym.node >= 0 && p.nodes[sym.node].kind == N_VARIABLE {
-            life_analyze_node(p, l, pb, sym.node, omit_reads, fn_has_nested_out, false, any_defer);
-        }
     }
     l.nodes_prepared = true;
     return omit_reads;
@@ -20847,7 +18860,6 @@ fn life_isl_verify_glob_deps(p: const Program&, l: Lifetimes&) -> i64 {
             l.frames[fid].dep_clean_pass = -1;
             l.frames[fid].checked_revision = -1;
             l.frames[fid].first_summary = -1; l.frames[fid].last_summary = -1;
-            l.frames[fid].first_other = -1; l.frames[fid].last_other = -1;
             l.frames[fid].first_effect = -1; l.frames[fid].last_effect = -1;
             l.frames[fid].last_shrink_barrier = -1; l.frames[fid].last_shrink = -1;
             l.frames[fid].last_store = -1; l.frames[fid].last_kill = -1;
@@ -21037,7 +19049,6 @@ fn life_isl_try_hydrate(p: const Program&, l: Lifetimes&, target: i64, function_
 
     // Hydrate discovery summary effects.
     var last_sum: i64 = -1;
-    var last_oth: i64 = -1;
     for ei in 0..(rec.seff_count as i64) {
         let ef: const LifeIslEff& = watch_isl_dec_effs[(rec.seff_first as i64) + ei];
         let k = ef.kind as i64;
@@ -21052,16 +19063,8 @@ fn life_isl_try_hydrate(p: const Program&, l: Lifetimes&, target: i64, function_
         if last_sum >= 0 { l.effects[last_sum].next = idx as i32; l.summaries[last_sum].after = idx as i32; }
         else { l.frames[target].first_summary = idx; }
         last_sum = idx;
-        if life_replayable_leaf(l, k) {
-            l.frames[target].replay_version += 1;
-        } else {
-            if last_oth >= 0 { l.summaries[last_oth].other = idx as i32; }
-            else { l.frames[target].first_other = idx; }
-            last_oth = idx;
-        }
     }
     l.frames[target].last_summary = last_sum;
-    l.frames[target].last_other = last_oth;
     if rec.seff_count > 0 { l.frames[target].summary_version = 1; }
 
     // Hydrate validation effects.
@@ -21753,7 +19756,7 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
         if f.sets_unknown_stores { rec_sets_unk[fid] = 1; }
         let gspan = life_global_capture_span(p, l, fn_node);
 
-        let prov_only = f.dep_in_rec || !f.validated || !f.dep_valid || f.first_read >= 0 || f.assume_count >= LIFE_ASSUME_LIMIT;
+        let prov_only = f.dep_in_rec || !f.validated || !f.dep_valid || f.assume_count >= LIFE_ASSUME_LIMIT;
         let u0 = o.tuples.len;
         let e0 = o.effs.len; let as0 = o.assumes.len; let td0 = o.typed.len;
         let pr0 = o.provs.len; let po0 = o.prov_owners.len; let gs0 = o.gshrs.len; let gd0 = o.gdeps.len; let k0 = o.keys.len;
@@ -21801,7 +19804,7 @@ fn life_isl_save(p: Program&, l: Lifetimes&) {
                     var at = l.sets[roots].first;
                     while at >= 0 {
                         let alt = l.alts[at]; at = alt.next;
-                        if !alt.exact { prov_known[pi] = 0; }
+                        if !alt.exact || alt.root != 0 && (l.roots[alt.root].class_frame >= 0 || l.roots[alt.root].param_frame >= 0) { prov_known[pi] = 0; }
                         let owner = l.roots[alt.root].symbol;
                         if owner >= 0 {
                             var enc_own: i32 = 0;
@@ -23102,7 +21105,6 @@ recursive fn life_par_hydrate_class_frame(p: const Program&, wl: Lifetimes&, ctx
     if (sf.recursive_call || ctx.is_cyclic[sfid] != 0) && sf.first_summary >= 0 {
         var se = sf.first_summary;
         var last_sum: i64 = -1;
-        var last_oth: i64 = -1;
         while se >= 0 {
             let ef: const LifeEffect& = ctx.effects[se];
             let k = ef.kind as i64;
@@ -23121,18 +21123,10 @@ recursive fn life_par_hydrate_class_frame(p: const Program&, wl: Lifetimes&, ctx
                 if last_sum >= 0 { wl.effects[last_sum].next = idx as i32; wl.summaries[last_sum].after = idx as i32; }
                 else { wl.frames[target].first_summary = idx; }
                 last_sum = idx;
-                if life_replayable_leaf(wl, k) {
-                    wl.frames[target].replay_version += 1;
-                } else {
-                    if last_oth >= 0 { wl.summaries[last_oth].other = idx as i32; }
-                    else { wl.frames[target].first_other = idx; }
-                    last_oth = idx;
-                }
             }
             se = ef.next as i64;
         }
         wl.frames[target].last_summary = last_sum;
-        wl.frames[target].last_other = last_oth;
         if last_sum >= 0 { wl.frames[target].summary_version = 1; }
     }
     // Hydrate closed assumptions (skip cautious assumptions for already-validated previous-wave frames).
@@ -23668,177 +21662,70 @@ fn life_par_val_worker(ctx: const LifeParValCtx&, out_b: LifeParValOut&) {
     if tcount <= 0 { return; }
 
     // Construct worker-local Lifetimes without O(p.nodes.len) hash/vis allocations.
-    var roots: LifeRoot[>..] = [LifeRoot {}]; var sets: LifeSet[>..] = [LifeSet {}];
-    var alts: LifeAlt[>..] = []; var cells: LifeCell[>..] = []; var frames: LifeFrame[>..] = [LifeFrame {}];
-    var held_walks: LifeWalkMemo[>..] = [];
-    var items: LifeItem[>..] = []; var pair_slots: LifePairSlot[>..] = []; var exits: LifeExit[>..] = [];
-    var futures: LifeFuture[>..] = []; var holds: LifeHold[>..] = []; var temps: LifeTemp[>..] = [];
-    var reads: LifeRead[>..] = []; var kills: LifeKill[>..] = []; var atoms: i32[>..] = [];
-    var failures: LifeFailure[>..] = []; var val_errors: LifeValError[>..] = []; var val_err_bytes: u8[>..] = [];
-    var effects: LifeEffect[>..] = [];
-    var defers: LifeDefer[>..] = []; var defer_targets: LifeDeferTarget[>..] = []; var defer_run: LifeDefer[>..] = [];
-    var bypass_memo: u8[>..] = [];
-    var dirty_gcells: i32[>..] = []; var dirty_groots: i32[>..] = [];
-    var shared_reads: LifeSharedRead[>..] = []; var shared_alts: LifeAlt[>..] = [];
-    var gcell_val_epoch: i64[>..] = []; var root_read_act: i32[>..] = []; var cell_read_act: i32[>..] = [];
-    var future_global_syms: i32[>..] = []; var future_global_cells: i32[>..] = [];
-    var body_sym_seen: i32[>..] = [];
+    var roots: LifeRoot[>..] = [LifeRoot {}]; var sets: LifeSet[>..] = [LifeSet {}]; var alts: LifeAlt[>..] = []; var cells: LifeCell[>..] = []; var frames: LifeFrame[>..] = [LifeFrame {}];
+    var held_walks: LifeWalkMemo[>..] = []; var items: LifeItem[>..] = []; var pair_slots: LifePairSlot[>..] = []; var exits: LifeExit[>..] = [];
+    var futures: LifeFuture[>..] = []; var holds: LifeHold[>..] = []; var temps: LifeTemp[>..] = []; var reads: LifeRead[>..] = []; var kills: LifeKill[>..] = []; var atoms: i32[>..] = [];
+    var failures: LifeFailure[>..] = []; var val_errors: LifeValError[>..] = []; var val_err_bytes: u8[>..] = []; var effects: LifeEffect[>..] = [];
+    var defers: LifeDefer[>..] = []; var defer_targets: LifeDeferTarget[>..] = []; var defer_run: LifeDefer[>..] = []; var bypass_memo: u8[>..] = [];
+    var dirty_gcells: i32[>..] = []; var dirty_groots: i32[>..] = []; var shared_reads: LifeSharedRead[>..] = []; var shared_alts: LifeAlt[>..] = [];
+    var gcell_val_epoch: i64[>..] = []; var root_read_act: i32[>..] = []; var cell_read_act: i32[>..] = []; var future_global_cells: i32[>..] = [];
     var holder_glob_cells: i32[>..] = []; holder_glob_cells.resize(ctx.holder_glob_count, -1);
     var body_glob_bits: u64[>..] = []; body_glob_bits.append(ctx.body_glob_bits);
     var live_glob_holder_bits: u64[>..] = []; live_glob_holder_bits.resize(ctx.holder_glob_words, 0);
     var future_glob_bits: u64[>..] = []; future_glob_bits.resize(ctx.holder_glob_words, 0);
-    var cap_owner_reach: u8[>..] = [];
-    var dep_groot_tys: i32[>..] = []; var dep_groot_refs: i32[>..] = []; var dep_groot_ty_stack: i32[>..] = [];
-    var act_snaps: LifeActSnap[>..] = [];
-    var any_make_memo: LifeTypedHeldMemo[>..] = [];
-    var alias_q4_memo: LifeAliasQ4Memo[>..] = [];
-    var overlay_memo: LifeOverlayMemo[>..] = [];
-    var live_contents_memo: LifeContents[>..] = [];
+    var cap_owner_reach: u8[>..] = []; var dep_groot_tys: i32[>..] = []; var dep_groot_refs: i32[>..] = []; var dep_groot_ty_stack: i32[>..] = []; var act_snaps: LifeActSnap[>..] = [];
     var symbol_cells: i32[>..] = []; symbol_cells.resize(p.symbols.len, -1);
-    var node_roots: i32[>..] = []; var function_frames: i32[>..] = [];
-    var read_heads: i32[>..] = []; var visited: i32[>..] = []; var summary_slots: LifeSummarySlot[>..] = [];
+    var node_roots: i32[>..] = []; var function_frames: i32[>..] = []; var read_heads: i32[>..] = []; var visited: i32[>..] = []; var summary_slots: LifeSummarySlot[>..] = [];
     var effect_heads: i32[>..] = []; effect_heads.resize(1024, -1);
-    var summaries: LifeSummary[>..] = []; var capture_reads: i8[>..] = [];
-    var leaves: LifeLeaf[>..] = []; var leaf_slots: LifeLeafSlot[>..] = []; var leaf_stamps: i64[>..] = []; var leaf_floors: i32[>..] = [];
-    var summary_reads: LifeReadEntry[>..] = []; var read_slots: i32[>..] = [];
-    var contexts: LifeContext[>..] = [LifeContext { frame: 0, parent: -1 }]; var context_heads: i32[>..] = [];
-    var chain_replays: LifeChainReplay[>..] = [];
-    var offers: LifeOffer[>..] = []; offers.resize(256, LifeOffer {});
-    var global_read_list: i64[>..] = [];
+    var summaries: LifeSummary[>..] = []; var capture_reads: i8[>..] = []; var global_read_list: i64[>..] = [];
+    var leaves: LifeLeaf[>..] = []; var leaf_slots: LifeLeafSlot[>..] = []; var leaf_stamps: i64[>..] = [];
     var bodies: LifeBody[>..] = []; bodies.append(ctx.bodies);
     for b_i in 0..bodies.len { bodies[b_i].seen = 0; bodies[b_i].global_inputs = LifeCaptureSpan {}; }
-    var body_slots: i64[>..] = [];
-    var body_globals: i64[>..] = []; body_globals.append(ctx.body_globals);
-    var body_calls: i64[>..] = []; body_calls.append(ctx.body_calls);
-    var body_owners: i64[>..] = []; body_owners.append(ctx.body_owners);
-    var body_captures: i64[>..] = []; body_captures.append(ctx.body_captures);
-    var body_trans_globals: i64[>..] = []; body_trans_globals.append(ctx.body_trans_globals);
-    var size_classes: i64[>..] = [];
-    var holder_starts: i64[>..] = []; holder_starts.append(ctx.holder_starts);
-    var holder_counts: i64[>..] = []; holder_counts.append(ctx.holder_counts);
-    var holder_refs: i64[>..] = []; holder_refs.append(ctx.holder_refs);
-    var asked: LifeAsked[>..] = [];
-    var build_alts: LifeAlt[>..] = []; var build_slots: i64[>..] = []; var scratch: LifeAlt[>..] = [];
-    var list_slots: LifeListSlot[>..] = []; var atom_slots: LifeAtomSlot[>..] = []; var cell_keys: LifeCellKey[>..] = [];
-    var contains_pointee: i64[>..] = []; contains_pointee.append(ctx.contains_pointee);
-    var contains_answer: bool[>..] = []; contains_answer.append(ctx.contains_answer);
-    var live_bits: u64[>..] = []; var live_words: u64[>..] = []; var holder_bits: u64[>..] = [];
-    var live_holder_bits: u64[>..] = []; var live_holder_words: u64[>..] = [];
-    var walk_work: LifeWalk[>..] = []; var walk_scanned: i64[>..] = []; var walk_memo_roots: LifeWalkRoot[>..] = [];
-    var walk_seen: LifeWalkSlot[>..] = []; var shrink_safe: LifeWalkSlot[>..] = []; var walk_elems: LifeWalkElem[>..] = [];
-    var global_future_mark: i64[>..] = []; var last_future_nodes: i64[>..] = []; var last_future_lasts: i64[>..] = [];
-    var global_shrinks: LifeGlobalShrink[>..] = [];
+    var body_slots: i64[>..] = []; var body_globals: i64[>..] = []; body_globals.append(ctx.body_globals); var body_calls: i64[>..] = []; body_calls.append(ctx.body_calls);
+    var body_owners: i64[>..] = []; body_owners.append(ctx.body_owners); var body_captures: i64[>..] = []; body_captures.append(ctx.body_captures);
+    var size_classes: i64[>..] = []; var asked: LifeAsked[>..] = [];
+    var holder_starts: i64[>..] = []; holder_starts.append(ctx.holder_starts); var holder_counts: i64[>..] = []; holder_counts.append(ctx.holder_counts); var holder_refs: i64[>..] = []; holder_refs.append(ctx.holder_refs);
+    var build_alts: LifeAlt[>..] = []; var build_slots: i64[>..] = []; var scratch: LifeAlt[>..] = []; var list_slots: LifeListSlot[>..] = []; var atom_slots: LifeAtomSlot[>..] = []; var cell_keys: LifeCellKey[>..] = [];
+    var contains_pointee: i64[>..] = []; contains_pointee.append(ctx.contains_pointee); var contains_answer: bool[>..] = []; contains_answer.append(ctx.contains_answer);
+    var live_bits: u64[>..] = []; var live_words: u64[>..] = []; var holder_bits: u64[>..] = []; var live_holder_bits: u64[>..] = []; var live_holder_words: u64[>..] = [];
+    var walk_work: LifeWalk[>..] = []; var walk_scanned: i64[>..] = []; var walk_seen: LifeWalkSlot[>..] = []; var shrink_safe: LifeWalkSlot[>..] = []; var walk_elems: LifeWalkElem[>..] = [];
+    var last_future_nodes: i64[>..] = []; var last_future_lasts: i64[>..] = []; var global_shrinks: LifeGlobalShrink[>..] = [];
     var shrink_clean: LifeShrinkClean[>..] = []; var global_shrink_clean: LifeGlobalShrinkClean[>..] = []; var shrink_ov: LifeOvSlot[>..] = [];
-    var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = [];
-    var held_own_memo: LifeHeldOwn[>..] = [];
+    var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = []; var held_own_memo: LifeHeldOwn[>..] = [];
     var node_body: i32[>..] = []; var span_slots: LifeSpanSlot[>..] = []; var body_work: i64[>..] = []; var body_reached: i64[>..] = [];
     var local_holder_bits: u64[>..] = []; var local_holder_words: u64[>..] = [];
-    let tc = p.types.len;
-    var contains_seen: i32[>..] = []; contains_seen.resize(tc, 0);
-    var outer_type_seen: i32[>..] = []; outer_type_seen.resize(tc, 0);
-    var closure_start: i32[>..] = []; closure_start.append(ctx.closure_start);
-    var closure_count: i32[>..] = []; closure_count.append(ctx.closure_count);
-    var closure_data: i32[>..] = []; closure_data.append(ctx.closure_data);
-    var holder_ref_start: i32[>..] = []; holder_ref_start.append(ctx.holder_ref_start);
-    var holder_ref_count: i32[>..] = []; holder_ref_count.append(ctx.holder_ref_count);
-    var holder_ref_flags: u8[>..] = []; holder_ref_flags.append(ctx.holder_ref_flags);
-    var holder_ref_elems: i32[>..] = []; holder_ref_elems.append(ctx.holder_ref_elems);
-    var gs_start: i32[>..] = []; gs_start.append(ctx.gs_start);
-    var gs_count: i32[>..] = []; gs_count.append(ctx.gs_count);
-    var gs_elems: i32[>..] = []; gs_elems.append(ctx.gs_elems);
-    var summary_l1: LifeSummarySlot[>..] = []; summary_l1.resize(512, LifeSummarySlot {});
-    var assume_l1: LifeAssumeSlot[>..] = []; assume_l1.resize(2048, LifeAssumeSlot {});
-    var list_l1: LifeListSlot[>..] = []; list_l1.resize(1024, LifeListSlot {});
-    var list2_l1: LifeList2Slot[>..] = []; list2_l1.resize(512, LifeList2Slot {});
-    var atom_l1: LifeAtomL1[>..] = []; atom_l1.resize(512, LifeAtomL1 {});
-    var typed_held_memo: LifeTypedHeldMemo[>..] = []; typed_held_memo.resize(4096, LifeTypedHeldMemo {});
-    any_make_memo.resize(2048, LifeTypedHeldMemo {});
-    alias_q4_memo.resize(1024, LifeAliasQ4Memo {});
-    overlay_memo.resize(2048, LifeOverlayMemo {});
-    live_contents_memo.resize(1024, LifeContents {});
+    let tc = p.types.len; var contains_seen: i32[>..] = []; contains_seen.resize(tc, 0); var outer_type_seen: i32[>..] = []; outer_type_seen.resize(tc, 0);
+    var closure_start: i32[>..] = []; closure_start.append(ctx.closure_start); var closure_count: i32[>..] = []; closure_count.append(ctx.closure_count); var closure_data: i32[>..] = []; closure_data.append(ctx.closure_data);
+    var holder_ref_start: i32[>..] = []; holder_ref_start.append(ctx.holder_ref_start); var holder_ref_count: i32[>..] = []; holder_ref_count.append(ctx.holder_ref_count);
+    var holder_ref_flags: u8[>..] = []; holder_ref_flags.append(ctx.holder_ref_flags); var holder_ref_elems: i32[>..] = []; holder_ref_elems.append(ctx.holder_ref_elems);
+    var gs_start: i32[>..] = []; gs_start.append(ctx.gs_start); var gs_count: i32[>..] = []; gs_count.append(ctx.gs_count); var gs_elems: i32[>..] = []; gs_elems.append(ctx.gs_elems);
+    var summary_l1: LifeSummarySlot[>..] = []; summary_l1.resize(512, LifeSummarySlot {}); var assume_l1: LifeAssumeSlot[>..] = []; assume_l1.resize(2048, LifeAssumeSlot {});
+    var list_l1: LifeListSlot[>..] = []; list_l1.resize(1024, LifeListSlot {}); var list2_l1: LifeList2Slot[>..] = []; list2_l1.resize(512, LifeList2Slot {}); var atom_l1: LifeAtomL1[>..] = []; atom_l1.resize(512, LifeAtomL1 {});
+    var typed_held_memo: LifeTypedHeldMemo[>..] = []; typed_held_memo.resize(4096, LifeTypedHeldMemo {}); var any_make_memo: LifeTypedHeldMemo[>..] = []; any_make_memo.resize(2048, LifeTypedHeldMemo {});
+    var alias_q4_memo: LifeAliasQ4Memo[>..] = []; alias_q4_memo.resize(1024, LifeAliasQ4Memo {}); var overlay_memo: LifeOverlayMemo[>..] = []; overlay_memo.resize(2048, LifeOverlayMemo {});
+    var live_contents_memo: LifeContents[>..] = []; live_contents_memo.resize(1024, LifeContents {});
     var dep_roots: i64[>..] = []; var dep_callees: i64[>..] = []; var dep_callee_stamps: i64[>..] = [];
     var dep_root_stack: i64[>..] = []; var dep_callee_stack: i64[>..] = []; var dep_callee_stamp_stack: i64[>..] = [];
-    var dep_root_mark: i64[>..] = []; var dep_callee_mark: i64[>..] = []; var clean_work: i64[>..] = [];
-    var deep_cells: i64[>..] = []; var input_heads: i32[>..] = []; var home_heads: i32[>..] = [];
-    var cell_slots: i32[>..] = []; var temp_slots: i32[>..] = []; var contents_memo: LifeContents[>..] = []; var root_stamps: i64[>..] = [];
-    var loaded: LifeLoaded[>..] = [];
-    var gs_asked: i64[>..] = []; gs_asked.append(ctx.gs_asked);
-    var gs_answer: bool[>..] = []; gs_answer.append(ctx.gs_answer);
-    var relative_storage: i64[>..] = [];
-    var local_reads: LifeLocalRead[>..] = []; var readbacks: LifeReadBack[>..] = []; var inexact_reads: LifeInexactRead[>..] = [];
-    var depth_clock: i64[>..] = []; depth_clock.resize(64, 0);
-    var far_cache: LifeFarMemo[>..] = [];
+    var dep_root_mark: i64[>..] = []; var dep_callee_mark: i64[>..] = []; var clean_work: i64[>..] = []; var deep_cells: i64[>..] = [];
+    var cell_slots: i32[>..] = []; var temp_slots: i32[>..] = []; var contents_memo: LifeContents[>..] = []; var root_stamps: i64[>..] = []; var loaded: LifeLoaded[>..] = [];
+    var gs_asked: i64[>..] = []; gs_asked.append(ctx.gs_asked); var gs_answer: bool[>..] = []; gs_answer.append(ctx.gs_answer);
+    var relative_storage: i64[>..] = []; var readbacks: LifeReadBack[>..] = []; var far_cache: LifeFarMemo[>..] = [];
     var class_list: i64[>..] = []; var class_heads: i64[>..] = []; var class_keys: i64[>..] = [];
     var map_entries: LifeMapEntry[>..] = []; var map_depths: i64[>..] = []; var key_scratch: i64[>..] = []; var class_scratch: i64[>..] = [];
-    var assumes: LifeAssume[>..] = []; var assume_slots: LifeAssumeSlot[>..] = [];
-    var map_memo: LifeMapped[>..] = []; var type_work: i32[>..] = [];
+    var assumes: LifeAssume[>..] = []; var assume_slots: LifeAssumeSlot[>..] = []; var map_memo: LifeMapped[>..] = []; var type_work: i32[>..] = [];
     var call_sigs: LifeCallSig[>..] = []; var call_sig_slots: LifeCallSigSlot[>..] = []; var call_sig_data: LifeMapEntry[>..] = [];
     var contained: i64[>..] = []; var typed_slots: LifeTypedSlot[>..] = [];
-    var type_canon: i64[>..] = []; type_canon.append(ctx.type_canon);
-    var global_types: i8[>..] = []; global_types.append(ctx.global_types);
-    var refers: LifeRefers[>..] = []; var referable: LifeLoaded[>..] = [];
-    var class_slots: i64[>..] = []; var joins: LifeJoin[>..] = [];
+    var type_canon: i64[>..] = []; type_canon.append(ctx.type_canon); var global_types: i8[>..] = []; global_types.append(ctx.global_types);
+    var refers: LifeRefers[>..] = []; var referable: LifeLoaded[>..] = []; var class_slots: i64[>..] = []; var joins: LifeJoin[>..] = [];
     var global_cells: i64[>..] = []; var global_candidates: LifeGlobalCandidates[>..] = []; var candidate_alts: LifeAlt[>..] = [];
-    var store_wakes: LifeStoreWake[>..] = [];
-    var gcell_settled_gen: i64[>..] = [];
-    var par_e_from: i32[>..] = []; var par_e_to: i32[>..] = []; var par_e_slots: i32[>..] = [];
-    var scc_members: i32[>..] = [];
-    var isl_ctx_hex: u8[>..] = []; var isl_base_sha_hex: u8[>..] = [];
-    var isl_ty_h0: u64[>..] = []; var isl_ty_h1: u64[>..] = [];
-    var isl_glob_ord: i32[>..] = []; var isl_ord_to_glob: i32[>..] = [];
-    var isl_field_ord: i32[>..] = []; var isl_field_owner_ty: i32[>..] = [];
-    var isl_fn_to_idx: i32[>..] = []; var isl_fn_owner: i32[>..] = [];
-    var isl_fn_trans_h0: u64[>..] = []; var isl_fn_trans_h1: u64[>..] = []; var isl_fn_ok: u8[>..] = [];
-    var isl_fn_cal_first: i32[>..] = []; var isl_fn_cal_count: i32[>..] = []; var isl_fn_cal_data: i32[>..] = [];
-    var isl_fn_lsym_first: i32[>..] = []; var isl_fn_lsym_count: i32[>..] = []; var isl_fn_lsym_data: i32[>..] = [];
-    var isl_load_ty_map: i32[>..] = []; var isl_load_comp_map: i32[>..] = [];
-    var isl_g_match_ok: u8[>..] = []; var isl_g_val_r_dec: i32[>..] = []; var isl_g_val_c_dec: i32[>..] = [];
-    var isl_load_keys: i32[>..] = []; var isl_load_slots: LifeIslSlot[>..] = [];
-    var isl_edge_from: i32[>..] = []; var isl_edge_to: i32[>..] = []; var isl_edge_slots: i32[>..] = [];
-    var isl_f_gshr_head: i32[>..] = []; var isl_f_gshr_next: i32[>..] = [];
-    var isl_f_gshr_place: i32[>..] = []; var isl_f_gshr_type: i32[>..] = [];
-    var isl_glob_dep_frames: i32[>..] = [];
-    var isl = LifeIslState {
-        ctx_hex: isl_ctx_hex, base_sha_hex: isl_base_sha_hex, ty_h0: isl_ty_h0, ty_h1: isl_ty_h1,
-        glob_ord: isl_glob_ord, ord_to_glob: isl_ord_to_glob, field_ord: isl_field_ord, field_owner_ty: isl_field_owner_ty,
-        fn_to_idx: isl_fn_to_idx, fn_owner: isl_fn_owner, fn_trans_h0: isl_fn_trans_h0, fn_trans_h1: isl_fn_trans_h1, fn_ok: isl_fn_ok,
-        fn_cal_first: isl_fn_cal_first, fn_cal_count: isl_fn_cal_count, fn_cal_data: isl_fn_cal_data,
-        fn_lsym_first: isl_fn_lsym_first, fn_lsym_count: isl_fn_lsym_count, fn_lsym_data: isl_fn_lsym_data,
-        load_ty_map: isl_load_ty_map, load_comp_map: isl_load_comp_map,
-        g_match_ok: isl_g_match_ok, g_val_r_dec: isl_g_val_r_dec, g_val_c_dec: isl_g_val_c_dec,
-        load_keys: isl_load_keys, load_slots: isl_load_slots,
-        edge_from: isl_edge_from, edge_to: isl_edge_to, edge_slots: isl_edge_slots,
-        f_gshr_head: isl_f_gshr_head, f_gshr_next: isl_f_gshr_next,
-        f_gshr_place: isl_f_gshr_place, f_gshr_type: isl_f_gshr_type,
-        glob_dep_frames: isl_glob_dep_frames,
-    };
+    var gcell_settled_gen: i64[>..] = []; var par_e_from: i32[>..] = []; var par_e_to: i32[>..] = []; var par_e_slots: i32[>..] = []; var scc_members: i32[>..] = [];
 
-    var st_sf2w: i32[>..] = []; st_sf2w.resize(ctx.frames.len, -1);
-    var st_sr_dir: i32[>..] = []; st_sr_dir.resize((ctx.roots.len >> 10) + 1, -1);
-    var st_sr_pool: i32[>..] = [];
-    var st_wr2s: i32[>..] = [0];
-    var st_ss_dir: i32[>..] = []; st_ss_dir.resize((ctx.sets.len >> 10) + 1, -1);
-    var st_ss_pool: i32[>..] = [];
-    var st_sc2w: i32[>..] = []; st_sc2w.resize(ctx.frames.len, -1);
-    var st_fnk: i32[>..] = []; var st_fnv: i32[>..] = [];
-    var st_nbk: i32[>..] = []; var st_nbv: i32[>..] = [];
-    var st_vk: i32[>..] = []; var st_vg: i32[>..] = [];
-    var st_nah: i32[>..] = []; var st_naa: i32[>..] = []; var st_nan: i32[>..] = [];
-    var st_gh: i32[>..] = []; var st_gn: i32[>..] = []; var st_gd: LifeParGShrink[>..] = [];
-    var st_ma: LifeAlt[>..] = []; var st_tmp: i64[>..] = [];
-    var st_igr: i32[>..] = []; var st_igc: i32[>..] = []; var st_igl: u8[>..] = [];
-    var st_exp: u8[>..] = [];
-    var st = LifeParValState {
-        src_frame_to_wl: st_sf2w, sr_dir: st_sr_dir, sr_pool: st_sr_pool, wl_root_to_src: st_wr2s,
-        ss_dir: st_ss_dir, ss_pool: st_ss_pool, src_cycle_to_wl: st_sc2w,
-        fn_keys: st_fnk, fn_vals: st_fnv, nb_keys: st_nbk, nb_vals: st_nbv,
-        vis_keys: st_vk, vis_gen: st_vg,
-        new_as_head: st_nah, new_as_at: st_naa, new_as_next: st_nan,
-        gshr_head: st_gh, gshr_next: st_gn, gshr_data: st_gd,
-        map_alts: st_ma, tmp_i64: st_tmp,
-        init_gcell_refs: st_igr, init_groot_conts: st_igc, init_gcell_live: st_igl,
-        exported: st_exp,
-    };
+    var isl = LifeIslState {};
+    var st = LifeParValState {};
+    st.src_frame_to_wl.resize(ctx.frames.len, -1);
+    st.sr_dir.resize((ctx.roots.len >> 10) + 1, -1);
+    st.ss_dir.resize((ctx.sets.len >> 10) + 1, -1);
+    st.src_cycle_to_wl.resize(ctx.frames.len, -1);
 
     var wl = Lifetimes {
         parents: ctx.parents, scope_ranges: ctx.scope_ranges, depths: ctx.depths, functions: ctx.functions,
@@ -23847,22 +21734,17 @@ fn life_par_val_worker(ctx: const LifeParValCtx&, out_b: LifeParValOut&) {
         holder_starts: holder_starts, holder_counts: holder_counts, holder_refs: holder_refs, index_types: ctx.index_types, asked: asked, atoms: atoms,
         failures: failures, val_errors: val_errors, val_err_bytes: val_err_bytes, effects: effects, symbol_cells: symbol_cells,
         node_roots: node_roots, function_frames: function_frames, read_heads: read_heads, visited: visited, summary_slots: summary_slots,
-        effect_heads: effect_heads, summaries: summaries, leaves: leaves, leaf_slots: leaf_slots, leaf_stamps: leaf_stamps, leaf_floors: leaf_floors,
-        summary_reads: summary_reads, read_slots: read_slots, contexts: contexts, context_heads: context_heads, chain_replays: chain_replays,
-        capture_reads: capture_reads, offers: offers, global_read_list: global_read_list,
+        effect_heads: effect_heads, summaries: summaries, leaves: leaves, leaf_slots: leaf_slots, leaf_stamps: leaf_stamps,
+        capture_reads: capture_reads, global_read_list: global_read_list,
         bodies: bodies, body_slots: body_slots, body_globals: body_globals, body_calls: body_calls,
         build_alts: build_alts, build_slots: build_slots, scratch: scratch,
         list_slots: list_slots, atom_slots: atom_slots, cell_keys: cell_keys, contains_pointee: contains_pointee, contains_answer: contains_answer,
-        deep_cells: deep_cells, input_heads: input_heads, home_heads: home_heads,
-        cell_slots: cell_slots, temp_slots: temp_slots, contents_memo: contents_memo, root_stamps: root_stamps,
-        loaded: loaded, gs_asked: gs_asked, gs_answer: gs_answer, relative_storage: relative_storage, local_reads: local_reads, readbacks: readbacks,
-        inexact_reads: inexact_reads, depth_clock: depth_clock, far_cache: far_cache,
-        live_bits: live_bits, live_words: live_words, holder_bits: holder_bits,
-        live_holder_bits: live_holder_bits, live_holder_words: live_holder_words,
-        walk_work: walk_work, walk_scanned: walk_scanned, walk_memo_roots: walk_memo_roots,
-        shrink_clean: shrink_clean, global_shrink_clean: global_shrink_clean, shrink_ov: shrink_ov,
+        deep_cells: deep_cells, cell_slots: cell_slots, temp_slots: temp_slots, contents_memo: contents_memo, root_stamps: root_stamps,
+        loaded: loaded, gs_asked: gs_asked, gs_answer: gs_answer, relative_storage: relative_storage, readbacks: readbacks, far_cache: far_cache,
+        live_bits: live_bits, live_words: live_words, holder_bits: holder_bits, live_holder_bits: live_holder_bits, live_holder_words: live_holder_words,
+        walk_work: walk_work, walk_scanned: walk_scanned, shrink_clean: shrink_clean, global_shrink_clean: global_shrink_clean, shrink_ov: shrink_ov,
         walk_seen: walk_seen, walk_elems: walk_elems, shrink_safe: shrink_safe, global_shrinks: global_shrinks,
-        global_future_mark: global_future_mark, last_future_nodes: last_future_nodes, last_future_lasts: last_future_lasts,
+        last_future_nodes: last_future_nodes, last_future_lasts: last_future_lasts,
         type_flags: ctx.type_flags, sym_flags: ctx.sym_flags, node_flags: ctx.node_flags, scope_has_cell: ctx.scope_has_cell, hold_flags: ctx.hold_flags,
         dep_roots: dep_roots, dep_callees: dep_callees, dep_callee_stamps: dep_callee_stamps,
         dep_root_stack: dep_root_stack, dep_callee_stack: dep_callee_stack, dep_callee_stamp_stack: dep_callee_stamp_stack,
@@ -23873,43 +21755,30 @@ fn life_par_val_worker(ctx: const LifeParValCtx&, out_b: LifeParValOut&) {
         assumes: assumes, assume_slots: assume_slots, map_memo: map_memo, type_work: type_work,
         call_sigs: call_sigs, call_sig_slots: call_sig_slots, call_sig_data: call_sig_data,
         body_owners: body_owners, body_captures: body_captures, contained: contained, typed_slots: typed_slots,
-        type_canon: type_canon, global_types: global_types, refers: refers, referable: referable, store_wakes: store_wakes,
-        full_reads: ctx.full_reads,
-        root_live_stamps: root_live_stamps, chk_dep_roots: chk_dep_roots, chk_dep_stack: chk_dep_stack,
+        type_canon: type_canon, global_types: global_types, refers: refers, referable: referable,
+        full_reads: ctx.full_reads, root_live_stamps: root_live_stamps, chk_dep_roots: chk_dep_roots, chk_dep_stack: chk_dep_stack,
         held_own_memo: held_own_memo, type_exact_canon: ctx.type_exact_canon,
         node_body: node_body, span_slots: span_slots, body_work: body_work, body_reached: body_reached,
-        local_holder_bits: local_holder_bits, local_holder_words: local_holder_words,
-        contains_seen: contains_seen, outer_type_seen: outer_type_seen,
+        local_holder_bits: local_holder_bits, local_holder_words: local_holder_words, contains_seen: contains_seen, outer_type_seen: outer_type_seen,
         closure_start: closure_start, closure_count: closure_count, closure_data: closure_data,
         holder_ref_start: holder_ref_start, holder_ref_count: holder_ref_count, holder_ref_flags: holder_ref_flags, holder_ref_elems: holder_ref_elems,
         gs_start: gs_start, gs_count: gs_count, gs_elems: gs_elems,
-        body_trans_globals: body_trans_globals, summary_l1: summary_l1, assume_l1: assume_l1, list_l1: list_l1,
-        list2_l1: list2_l1, atom_l1: atom_l1, typed_held_memo: typed_held_memo,
-        summary_l1_mask: 511, assume_l1_mask: 2047, list_l1_mask: 1023, list2_l1_mask: 511, atom_l1_mask: 511,
-        typed_held_mask: 4095,
+        summary_l1: summary_l1, assume_l1: assume_l1, list_l1: list_l1, list2_l1: list2_l1, atom_l1: atom_l1, typed_held_memo: typed_held_memo,
+        summary_l1_mask: 511, assume_l1_mask: 2047, list_l1_mask: 1023, list2_l1_mask: 511, atom_l1_mask: 511, typed_held_mask: 4095,
         defers: defers, defer_targets: defer_targets, defer_run: defer_run, bypass_memo: bypass_memo,
-        dirty_gcells: dirty_gcells, dirty_groots: dirty_groots,
-        shared_reads: shared_reads, shared_alts: shared_alts,
+        dirty_gcells: dirty_gcells, dirty_groots: dirty_groots, shared_reads: shared_reads, shared_alts: shared_alts,
         gcell_val_epoch: gcell_val_epoch, root_read_act: root_read_act, cell_read_act: cell_read_act,
-        has_global_capture: ctx.has_global_capture,
-        future_global_syms: future_global_syms, future_global_cells: future_global_cells,
-        body_sym_seen: body_sym_seen,
+        has_global_capture: ctx.has_global_capture, future_global_cells: future_global_cells,
         holder_glob_idx: ctx.holder_glob_idx, holder_glob_cells: holder_glob_cells, holder_glob_words: ctx.holder_glob_words,
-        body_glob_bits: body_glob_bits, live_glob_holder_bits: live_glob_holder_bits, future_glob_bits: future_glob_bits,
-        cap_owner_reach: cap_owner_reach,
+        body_glob_bits: body_glob_bits, live_glob_holder_bits: live_glob_holder_bits, future_glob_bits: future_glob_bits, cap_owner_reach: cap_owner_reach,
         dep_groot_tys: dep_groot_tys, dep_groot_refs: dep_groot_refs, dep_groot_ty_stack: dep_groot_ty_stack,
-        act_snaps: act_snaps, any_make_memo: any_make_memo, any_make_mask: 2047,
-        alias_q4_memo: alias_q4_memo, alias_q4_mask: 1023,
-        overlay_memo: overlay_memo, overlay_mask: 2047,
-        live_contents_memo: live_contents_memo,
+        act_snaps: act_snaps, any_make_memo: any_make_memo, any_make_mask: 2047, alias_q4_memo: alias_q4_memo, alias_q4_mask: 1023,
+        overlay_memo: overlay_memo, overlay_mask: 2047, live_contents_memo: live_contents_memo,
         par_val_worker: false, par_typed_pressure: ctx.typed_pressure,
-        gcell_settled_gen: gcell_settled_gen,
-        par_e_from: par_e_from, par_e_to: par_e_to, par_e_slots: par_e_slots,
-        scc_members: scc_members,
-        par_ctx: ctx, par_state: st,
-        isl: isl,
+        gcell_settled_gen: gcell_settled_gen, par_e_from: par_e_from, par_e_to: par_e_to, par_e_slots: par_e_slots, scc_members: scc_members,
+        par_ctx: ctx, par_state: st, isl: isl,
     };
-    wl.types_frozen = true; wl.nodes_prepared = true; wl.discovery = false; wl.compact = false; wl.class_frames = 1;
+    wl.types_frozen = true; wl.nodes_prepared = true; wl.discovery = false;
     wl.unknown_stores = ctx.unknown_stores; wl.omit_construct_reads = ctx.omit_construct_reads;
     wl.any_defer = ctx.any_defer; wl.has_captures = ctx.has_captures; wl.has_byteview = ctx.has_byteview;
     life_par_val_run_bucket(p, wl, ctx, st, tfirst, tcount, out_b);
@@ -24567,7 +22436,7 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
                 capture_reads: l.capture_reads, contained: l.contained,
                 node_body: l.node_body, bodies: l.bodies, body_globals: l.body_globals,
                 body_calls: l.body_calls, body_owners: l.body_owners, body_captures: l.body_captures,
-                body_trans_globals: l.body_trans_globals, body_glob_bits: l.body_glob_bits,
+                body_glob_bits: l.body_glob_bits,
                 reads: l.reads, read_heads: l.read_heads, span_slots: l.span_slots,
                 contains_pointee: l.contains_pointee, contains_answer: l.contains_answer,
                 gs_asked: l.gs_asked, gs_answer: l.gs_answer,
@@ -24590,165 +22459,96 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
                       fp_hex: u8[>..]&, canon_to_sym: i64[>..]&, sym_to_canon: i32[>..]&) -> i64 {
     var scope_ranges: LifeScopeRange[>..] = [];
     life_prepare_scope_ranges(scope_parent, scope_ranges);
-    var roots: LifeRoot[>..] = [LifeRoot {}]; var sets: LifeSet[>..] = [LifeSet {}];
-    var alts: LifeAlt[>..] = []; var cells: LifeCell[>..] = []; var frames: LifeFrame[>..] = [LifeFrame {}];
-    var held_walks: LifeWalkMemo[>..] = [];
-    var items: LifeItem[>..] = []; var pair_slots: LifePairSlot[>..] = []; var exits: LifeExit[>..] = [];
-    var futures: LifeFuture[>..] = []; var holds: LifeHold[>..] = []; var temps: LifeTemp[>..] = []; var reads: LifeRead[>..] = []; var kills: LifeKill[>..] = []; var atoms: i32[>..] = []; var failures: LifeFailure[>..] = []; var val_errors: LifeValError[>..] = []; var val_err_bytes: u8[>..] = []; var effects: LifeEffect[>..] = [];
-    var defers: LifeDefer[>..] = []; var defer_targets: LifeDeferTarget[>..] = []; var defer_run: LifeDefer[>..] = [];
-    var bypass_memo: u8[>..] = [];
-    var dirty_gcells: i32[>..] = []; var dirty_groots: i32[>..] = [];
-    var shared_reads: LifeSharedRead[>..] = []; var shared_alts: LifeAlt[>..] = [];
-    var gcell_val_epoch: i64[>..] = []; var root_read_act: i32[>..] = []; var cell_read_act: i32[>..] = [];
-    var future_global_syms: i32[>..] = []; var future_global_cells: i32[>..] = [];
-    var body_sym_seen: i32[>..] = [];
-    var holder_glob_idx: i32[>..] = []; var holder_glob_cells: i32[>..] = [];
-    var body_glob_bits: u64[>..] = []; var live_glob_holder_bits: u64[>..] = []; var future_glob_bits: u64[>..] = [];
-    var cap_owner_reach: u8[>..] = [];
-    var dep_groot_tys: i32[>..] = []; var dep_groot_refs: i32[>..] = []; var dep_groot_ty_stack: i32[>..] = [];
-    var act_snaps: LifeActSnap[>..] = [];
-    var any_make_memo: LifeTypedHeldMemo[>..] = [];
-    var alias_q4_memo: LifeAliasQ4Memo[>..] = [];
-    var overlay_memo: LifeOverlayMemo[>..] = [];
-    var live_contents_memo: LifeContents[>..] = [];
+    var roots: LifeRoot[>..] = [LifeRoot {}]; var sets: LifeSet[>..] = [LifeSet {}]; var alts: LifeAlt[>..] = []; var cells: LifeCell[>..] = []; var frames: LifeFrame[>..] = [LifeFrame {}];
+    var held_walks: LifeWalkMemo[>..] = []; var items: LifeItem[>..] = []; var pair_slots: LifePairSlot[>..] = []; var exits: LifeExit[>..] = [];
+    var futures: LifeFuture[>..] = []; var holds: LifeHold[>..] = []; var temps: LifeTemp[>..] = []; var reads: LifeRead[>..] = []; var kills: LifeKill[>..] = []; var atoms: i32[>..] = [];
+    var failures: LifeFailure[>..] = []; var val_errors: LifeValError[>..] = []; var val_err_bytes: u8[>..] = []; var effects: LifeEffect[>..] = [];
+    var defers: LifeDefer[>..] = []; var defer_targets: LifeDeferTarget[>..] = []; var defer_run: LifeDefer[>..] = []; var bypass_memo: u8[>..] = [];
+    var dirty_gcells: i32[>..] = []; var dirty_groots: i32[>..] = []; var shared_reads: LifeSharedRead[>..] = []; var shared_alts: LifeAlt[>..] = [];
+    var gcell_val_epoch: i64[>..] = []; var root_read_act: i32[>..] = []; var cell_read_act: i32[>..] = []; var future_global_cells: i32[>..] = [];
+    var holder_glob_idx: i32[>..] = []; var holder_glob_cells: i32[>..] = []; var body_glob_bits: u64[>..] = []; var live_glob_holder_bits: u64[>..] = []; var future_glob_bits: u64[>..] = [];
+    var cap_owner_reach: u8[>..] = []; var dep_groot_tys: i32[>..] = []; var dep_groot_refs: i32[>..] = []; var dep_groot_ty_stack: i32[>..] = []; var act_snaps: LifeActSnap[>..] = [];
+    var any_make_memo: LifeTypedHeldMemo[>..] = []; var alias_q4_memo: LifeAliasQ4Memo[>..] = []; var overlay_memo: LifeOverlayMemo[>..] = []; var live_contents_memo: LifeContents[>..] = [];
     var gcell_settled_gen: i64[>..] = []; var par_e_from: i32[>..] = []; var par_e_to: i32[>..] = []; var par_e_slots: i32[>..] = []; var scc_members: i32[>..] = [];
     var symbol_cells: i32[>..] = []; symbol_cells.resize(p.symbols.len, -1);
     var node_roots: i32[>..] = []; var function_frames: i32[>..] = []; var read_heads: i32[>..] = []; var visited: i32[>..] = []; var summary_slots: LifeSummarySlot[>..] = [];
-    var effect_heads: i32[>..] = [];
-    var summaries: LifeSummary[>..] = []; var capture_reads: i8[>..] = [];
-    var leaves: LifeLeaf[>..] = []; var leaf_slots: LifeLeafSlot[>..] = []; var leaf_stamps: i64[>..] = []; var leaf_floors: i32[>..] = [];
-    var summary_reads: LifeReadEntry[>..] = []; var read_slots: i32[>..] = [];
-    // (Chain 0 is frame 0's, the globals'.)
-    var contexts: LifeContext[>..] = [LifeContext { frame: 0, parent: -1 }]; var context_heads: i32[>..] = [];
-    var chain_replays: LifeChainReplay[>..] = [];
-    var offers: LifeOffer[>..] = [];
-    var global_read_list: i64[>..] = [];
+    var effect_heads: i32[>..] = []; var summaries: LifeSummary[>..] = []; var capture_reads: i8[>..] = []; var global_read_list: i64[>..] = [];
+    var leaves: LifeLeaf[>..] = []; var leaf_slots: LifeLeafSlot[>..] = []; var leaf_stamps: i64[>..] = [];
     var bodies: LifeBody[>..] = []; var body_slots: i64[>..] = []; var body_globals: i64[>..] = []; var body_calls: i64[>..] = [];
     var size_classes: i64[>..] = []; size_classes.resize(p.types.len, -1);
     var holder_starts: i64[>..] = []; holder_starts.resize(p.types.len, -1); var holder_counts: i64[>..] = []; holder_counts.resize(p.types.len, 0); var holder_refs: i64[>..] = [];
     var index_types: i64[>..] = []; var asked: LifeAsked[>..] = [];
-    var build_alts: LifeAlt[>..] = []; var build_slots: i64[>..] = []; var scratch: LifeAlt[>..] = [];
-    var list_slots: LifeListSlot[>..] = []; var atom_slots: LifeAtomSlot[>..] = []; var cell_keys: LifeCellKey[>..] = [];
+    var build_alts: LifeAlt[>..] = []; var build_slots: i64[>..] = []; var scratch: LifeAlt[>..] = []; var list_slots: LifeListSlot[>..] = []; var atom_slots: LifeAtomSlot[>..] = []; var cell_keys: LifeCellKey[>..] = [];
     var contains_pointee: i64[>..] = []; var contains_answer: bool[>..] = [];
-    var live_bits: u64[>..] = []; var live_words: u64[>..] = []; var holder_bits: u64[>..] = [];
-    var live_holder_bits: u64[>..] = []; var live_holder_words: u64[>..] = [];
-    var walk_work: LifeWalk[>..] = []; var walk_scanned: i64[>..] = []; var walk_memo_roots: LifeWalkRoot[>..] = [];
-    var walk_seen: LifeWalkSlot[>..] = []; var shrink_safe: LifeWalkSlot[>..] = []; var walk_elems: LifeWalkElem[>..] = [];
-    var global_future_mark: i64[>..] = []; var last_future_nodes: i64[>..] = []; var last_future_lasts: i64[>..] = [];
-    var global_shrinks: LifeGlobalShrink[>..] = [];
+    var live_bits: u64[>..] = []; var live_words: u64[>..] = []; var holder_bits: u64[>..] = []; var live_holder_bits: u64[>..] = []; var live_holder_words: u64[>..] = [];
+    var walk_work: LifeWalk[>..] = []; var walk_scanned: i64[>..] = []; var walk_seen: LifeWalkSlot[>..] = []; var shrink_safe: LifeWalkSlot[>..] = []; var walk_elems: LifeWalkElem[>..] = [];
+    var last_future_nodes: i64[>..] = []; var last_future_lasts: i64[>..] = []; var global_shrinks: LifeGlobalShrink[>..] = [];
     var shrink_clean: LifeShrinkClean[>..] = []; var global_shrink_clean: LifeGlobalShrinkClean[>..] = []; var shrink_ov: LifeOvSlot[>..] = [];
-    var type_flags: u8[>..] = []; var sym_flags: u8[>..] = []; var node_flags: u8[>..] = []; var scope_has_cell: u8[>..] = []; var hold_flags: u8[>..] = [];
-    var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = [];
-    var held_own_memo: LifeHeldOwn[>..] = []; var type_exact_canon: i32[>..] = [];
+    var type_flags: u8[>..] = []; var sym_flags: u8[>..] = []; var node_flags: u8[>..] = []; var scope_has_cell: u8[>..] = []; var hold_flags: u8[>..] = []; var type_exact_canon: i32[>..] = [];
+    var root_live_stamps: i64[>..] = []; var chk_dep_roots: i32[>..] = []; var chk_dep_stack: i32[>..] = []; var held_own_memo: LifeHeldOwn[>..] = [];
     var node_body: i32[>..] = []; var span_slots: LifeSpanSlot[>..] = []; var body_work: i64[>..] = []; var body_reached: i64[>..] = [];
-    var local_holder_bits: u64[>..] = []; var local_holder_words: u64[>..] = [];
-    var contains_seen: i32[>..] = []; var outer_type_seen: i32[>..] = [];
+    var local_holder_bits: u64[>..] = []; var local_holder_words: u64[>..] = []; var contains_seen: i32[>..] = []; var outer_type_seen: i32[>..] = [];
     var closure_start: i32[>..] = []; var closure_count: i32[>..] = []; var closure_data: i32[>..] = [];
     var holder_ref_start: i32[>..] = []; var holder_ref_count: i32[>..] = []; var holder_ref_flags: u8[>..] = []; var holder_ref_elems: i32[>..] = [];
     var gs_start: i32[>..] = []; var gs_count: i32[>..] = []; var gs_elems: i32[>..] = [];
-    var body_trans_globals: i64[>..] = [];
     let large_l1 = p.nodes.len >= 8192;
     let list_l1_cap = if large_l1 { 4096 } else { 512 };
     let list2_l1_cap = if large_l1 { 2048 } else { 256 };
     let atom_l1_cap = if large_l1 { 2048 } else { 256 };
-    var summary_l1: LifeSummarySlot[>..] = [];
-    var assume_l1: LifeAssumeSlot[>..] = [];
+    var summary_l1: LifeSummarySlot[>..] = []; var assume_l1: LifeAssumeSlot[>..] = []; var typed_held_memo: LifeTypedHeldMemo[>..] = [];
     var list_l1: LifeListSlot[>..] = []; list_l1.resize(list_l1_cap, LifeListSlot {});
     var list2_l1: LifeList2Slot[>..] = []; list2_l1.resize(list2_l1_cap, LifeList2Slot {});
     var atom_l1: LifeAtomL1[>..] = []; atom_l1.resize(atom_l1_cap, LifeAtomL1 {});
-    var typed_held_memo: LifeTypedHeldMemo[>..] = [];
     var dep_roots: i64[>..] = []; var dep_callees: i64[>..] = []; var dep_callee_stamps: i64[>..] = [];
     var dep_root_stack: i64[>..] = []; var dep_callee_stack: i64[>..] = []; var dep_callee_stamp_stack: i64[>..] = [];
-    var dep_root_mark: i64[>..] = []; var dep_callee_mark: i64[>..] = [];
-    var clean_work: i64[>..] = [];
-    var deep_cells: i64[>..] = []; var input_heads: i32[>..] = []; var home_heads: i32[>..] = [];
+    var dep_root_mark: i64[>..] = []; var dep_callee_mark: i64[>..] = []; var clean_work: i64[>..] = []; var deep_cells: i64[>..] = [];
     var cell_slots: i32[>..] = []; var temp_slots: i32[>..] = []; var contents_memo: LifeContents[>..] = []; var root_stamps: i64[>..] = [];
     var loaded: LifeLoaded[>..] = []; var gs_asked: i64[>..] = []; var gs_answer: bool[>..] = []; var relative_storage: i64[>..] = [];
-    var local_reads: LifeLocalRead[>..] = []; var readbacks: LifeReadBack[>..] = [];
-    var inexact_reads: LifeInexactRead[>..] = [];
-    var depth_clock: i64[>..] = []; depth_clock.resize(64, 0);
-    var far_cache: LifeFarMemo[>..] = [];
+    var readbacks: LifeReadBack[>..] = []; var far_cache: LifeFarMemo[>..] = [];
     var class_list: i64[>..] = []; var class_heads: i64[>..] = []; var class_keys: i64[>..] = [];
     var map_entries: LifeMapEntry[>..] = []; var map_depths: i64[>..] = []; var key_scratch: i64[>..] = []; var class_scratch: i64[>..] = [];
-    var assumes: LifeAssume[>..] = []; var assume_slots: LifeAssumeSlot[>..] = []; var map_memo: LifeMapped[>..] = []; var type_work: i32[>..] = []; var call_sigs: LifeCallSig[>..] = []; var call_sig_slots: LifeCallSigSlot[>..] = []; var call_sig_data: LifeMapEntry[>..] = []; var body_owners: i64[>..] = []; var body_captures: i64[>..] = []; var contained: i64[>..] = []; var typed_slots: LifeTypedSlot[>..] = []; var global_types: i8[>..] = []; var refers: LifeRefers[>..] = []; var referable: LifeLoaded[>..] = []; var type_canon: i64[>..] = [];
+    var assumes: LifeAssume[>..] = []; var assume_slots: LifeAssumeSlot[>..] = []; var map_memo: LifeMapped[>..] = []; var type_work: i32[>..] = [];
+    var call_sigs: LifeCallSig[>..] = []; var call_sig_slots: LifeCallSigSlot[>..] = []; var call_sig_data: LifeMapEntry[>..] = [];
+    var body_owners: i64[>..] = []; var body_captures: i64[>..] = []; var contained: i64[>..] = []; var typed_slots: LifeTypedSlot[>..] = [];
+    var global_types: i8[>..] = []; var refers: LifeRefers[>..] = []; var referable: LifeLoaded[>..] = []; var type_canon: i64[>..] = [];
     var class_slots: i64[>..] = []; var joins: LifeJoin[>..] = []; var global_cells: i64[>..] = []; var global_candidates: LifeGlobalCandidates[>..] = []; var candidate_alts: LifeAlt[>..] = [];
-    var store_wakes: LifeStoreWake[>..] = [];
-    var isl_ctx_hex: u8[>..] = [];
-    var isl_base_sha_hex: u8[>..] = [];
-    var isl_ty_h0: u64[>..] = []; var isl_ty_h1: u64[>..] = [];
-    var isl_glob_ord: i32[>..] = []; var isl_ord_to_glob: i32[>..] = [];
-    var isl_field_ord: i32[>..] = []; var isl_field_owner_ty: i32[>..] = [];
-    var isl_fn_to_idx: i32[>..] = []; var isl_fn_owner: i32[>..] = []; var isl_fn_trans_h0: u64[>..] = []; var isl_fn_trans_h1: u64[>..] = []; var isl_fn_ok: u8[>..] = [];
-    var isl_fn_cal_first: i32[>..] = []; var isl_fn_cal_count: i32[>..] = []; var isl_fn_cal_data: i32[>..] = [];
-    var isl_fn_lsym_first: i32[>..] = []; var isl_fn_lsym_count: i32[>..] = []; var isl_fn_lsym_data: i32[>..] = [];
-    var isl_load_ty_map: i32[>..] = [];
-    var isl_load_comp_map: i32[>..] = [];
-    var isl_g_match_ok: u8[>..] = []; var isl_g_val_r_dec: i32[>..] = []; var isl_g_val_c_dec: i32[>..] = [];
-    var isl_load_keys: i32[>..] = []; var isl_load_slots: LifeIslSlot[>..] = [];
-    var isl_edge_from: i32[>..] = []; var isl_edge_to: i32[>..] = []; var isl_edge_slots: i32[>..] = [];
-    var isl_f_gshr_head: i32[>..] = []; var isl_f_gshr_next: i32[>..] = []; var isl_f_gshr_place: i32[>..] = []; var isl_f_gshr_type: i32[>..] = [];
-    var isl_glob_dep_frames: i32[>..] = [];
-    var isl = LifeIslState {
-        ctx_hex: isl_ctx_hex, base_sha_hex: isl_base_sha_hex, ty_h0: isl_ty_h0, ty_h1: isl_ty_h1,
-        glob_ord: isl_glob_ord, ord_to_glob: isl_ord_to_glob,
-        field_ord: isl_field_ord, field_owner_ty: isl_field_owner_ty,
-        fn_to_idx: isl_fn_to_idx, fn_owner: isl_fn_owner, fn_trans_h0: isl_fn_trans_h0, fn_trans_h1: isl_fn_trans_h1, fn_ok: isl_fn_ok,
-        fn_cal_first: isl_fn_cal_first, fn_cal_count: isl_fn_cal_count, fn_cal_data: isl_fn_cal_data,
-        fn_lsym_first: isl_fn_lsym_first, fn_lsym_count: isl_fn_lsym_count, fn_lsym_data: isl_fn_lsym_data,
-        load_ty_map: isl_load_ty_map,
-        load_comp_map: isl_load_comp_map,
-        g_match_ok: isl_g_match_ok, g_val_r_dec: isl_g_val_r_dec, g_val_c_dec: isl_g_val_c_dec,
-        load_keys: isl_load_keys,
-        load_slots: isl_load_slots,
-        edge_from: isl_edge_from, edge_to: isl_edge_to, edge_slots: isl_edge_slots,
-        f_gshr_head: isl_f_gshr_head, f_gshr_next: isl_f_gshr_next, f_gshr_place: isl_f_gshr_place, f_gshr_type: isl_f_gshr_type,
-        glob_dep_frames: isl_glob_dep_frames,
-    };
+    var isl = LifeIslState {};
     var prep_bufs = LifePrepBufs {
         node_flags: node_flags, hold_flags: hold_flags, sym_flags: sym_flags,
         type_flags: type_flags, scope_has_cell: scope_has_cell, type_exact_canon: type_exact_canon,
     };
     var l = Lifetimes { parents: scope_parent, scope_ranges: scope_ranges, depths: scope_depth, functions: scope_functions,
         roots: roots, sets: sets, alts: alts, cells: cells, frames: frames, items: items, pair_slots: pair_slots, held_walks: held_walks, exits: exits,
-        futures: futures, holds: holds, temps: temps, reads: reads, kills: kills, size_classes: size_classes, holder_starts: holder_starts, holder_counts: holder_counts, holder_refs: holder_refs, index_types: index_types, asked: asked, atoms: atoms, failures: failures, val_errors: val_errors, val_err_bytes: val_err_bytes, effects: effects, symbol_cells: symbol_cells, node_roots: node_roots, function_frames: function_frames, read_heads: read_heads, visited: visited, summary_slots: summary_slots, effect_heads: effect_heads, summaries: summaries, leaves: leaves, leaf_slots: leaf_slots, leaf_stamps: leaf_stamps, leaf_floors: leaf_floors, summary_reads: summary_reads, read_slots: read_slots, contexts: contexts, context_heads: context_heads, chain_replays: chain_replays, capture_reads: capture_reads, offers: offers, global_read_list: global_read_list,
+        futures: futures, holds: holds, temps: temps, reads: reads, kills: kills, size_classes: size_classes, holder_starts: holder_starts, holder_counts: holder_counts, holder_refs: holder_refs, index_types: index_types, asked: asked, atoms: atoms, failures: failures, val_errors: val_errors, val_err_bytes: val_err_bytes, effects: effects, symbol_cells: symbol_cells, node_roots: node_roots, function_frames: function_frames, read_heads: read_heads, visited: visited, summary_slots: summary_slots, effect_heads: effect_heads, summaries: summaries, leaves: leaves, leaf_slots: leaf_slots, leaf_stamps: leaf_stamps, capture_reads: capture_reads, global_read_list: global_read_list,
         bodies: bodies, body_slots: body_slots, body_globals: body_globals, body_calls: body_calls,
         build_alts: build_alts, build_slots: build_slots, scratch: scratch,
         list_slots: list_slots, atom_slots: atom_slots, cell_keys: cell_keys, contains_pointee: contains_pointee, contains_answer: contains_answer,
-        deep_cells: deep_cells, input_heads: input_heads, home_heads: home_heads,
-        cell_slots: cell_slots, temp_slots: temp_slots, contents_memo: contents_memo, root_stamps: root_stamps,
-        loaded: loaded, gs_asked: gs_asked, gs_answer: gs_answer, relative_storage: relative_storage, local_reads: local_reads, readbacks: readbacks,
-        inexact_reads: inexact_reads, depth_clock: depth_clock, far_cache: far_cache,
-        live_bits: live_bits, live_words: live_words, holder_bits: holder_bits,
-        live_holder_bits: live_holder_bits, live_holder_words: live_holder_words,
-        walk_work: walk_work, walk_scanned: walk_scanned, walk_memo_roots: walk_memo_roots, shrink_clean: shrink_clean, global_shrink_clean: global_shrink_clean, shrink_ov: shrink_ov,
-        walk_seen: walk_seen, walk_elems: walk_elems, shrink_safe: shrink_safe, global_shrinks: global_shrinks, global_future_mark: global_future_mark, last_future_nodes: last_future_nodes, last_future_lasts: last_future_lasts,
+        deep_cells: deep_cells, cell_slots: cell_slots, temp_slots: temp_slots, contents_memo: contents_memo, root_stamps: root_stamps,
+        loaded: loaded, gs_asked: gs_asked, gs_answer: gs_answer, relative_storage: relative_storage, readbacks: readbacks, far_cache: far_cache,
+        live_bits: live_bits, live_words: live_words, holder_bits: holder_bits, live_holder_bits: live_holder_bits, live_holder_words: live_holder_words,
+        walk_work: walk_work, walk_scanned: walk_scanned, shrink_clean: shrink_clean, global_shrink_clean: global_shrink_clean, shrink_ov: shrink_ov,
+        walk_seen: walk_seen, walk_elems: walk_elems, shrink_safe: shrink_safe, global_shrinks: global_shrinks, last_future_nodes: last_future_nodes, last_future_lasts: last_future_lasts,
         type_flags: type_flags, sym_flags: sym_flags, node_flags: node_flags, scope_has_cell: scope_has_cell, hold_flags: hold_flags,
         dep_roots: dep_roots, dep_callees: dep_callees, dep_callee_stamps: dep_callee_stamps,
         dep_root_stack: dep_root_stack, dep_callee_stack: dep_callee_stack, dep_callee_stamp_stack: dep_callee_stamp_stack,
         dep_root_mark: dep_root_mark, dep_callee_mark: dep_callee_mark, clean_work: clean_work,
         class_slots: class_slots, joins: joins, global_cells: global_cells, global_candidates: global_candidates, candidate_alts: candidate_alts,
         class_list: class_list, class_heads: class_heads, class_keys: class_keys,
-        map_entries: map_entries, map_depths: map_depths, key_scratch: key_scratch, class_scratch: class_scratch, assumes: assumes, assume_slots: assume_slots, map_memo: map_memo, type_work: type_work, call_sigs: call_sigs, call_sig_slots: call_sig_slots, call_sig_data: call_sig_data, body_owners: body_owners, body_captures: body_captures, contained: contained, typed_slots: typed_slots, type_canon: type_canon, global_types: global_types, refers: refers, referable: referable, store_wakes: store_wakes,
+        map_entries: map_entries, map_depths: map_depths, key_scratch: key_scratch, class_scratch: class_scratch, assumes: assumes, assume_slots: assume_slots, map_memo: map_memo, type_work: type_work, call_sigs: call_sigs, call_sig_slots: call_sig_slots, call_sig_data: call_sig_data, body_owners: body_owners, body_captures: body_captures, contained: contained, typed_slots: typed_slots, type_canon: type_canon, global_types: global_types, refers: refers, referable: referable,
         full_reads: full, root_live_stamps: root_live_stamps, chk_dep_roots: chk_dep_roots, chk_dep_stack: chk_dep_stack,
         held_own_memo: held_own_memo, type_exact_canon: type_exact_canon,
         node_body: node_body, span_slots: span_slots, body_work: body_work, body_reached: body_reached,
-        local_holder_bits: local_holder_bits, local_holder_words: local_holder_words,
-        contains_seen: contains_seen, outer_type_seen: outer_type_seen,
+        local_holder_bits: local_holder_bits, local_holder_words: local_holder_words, contains_seen: contains_seen, outer_type_seen: outer_type_seen,
         closure_start: closure_start, closure_count: closure_count, closure_data: closure_data,
         holder_ref_start: holder_ref_start, holder_ref_count: holder_ref_count, holder_ref_flags: holder_ref_flags, holder_ref_elems: holder_ref_elems,
         gs_start: gs_start, gs_count: gs_count, gs_elems: gs_elems,
-        body_trans_globals: body_trans_globals, summary_l1: summary_l1, assume_l1: assume_l1, list_l1: list_l1,
-        list2_l1: list2_l1, atom_l1: atom_l1, typed_held_memo: typed_held_memo,
+        summary_l1: summary_l1, assume_l1: assume_l1, list_l1: list_l1, list2_l1: list2_l1, atom_l1: atom_l1, typed_held_memo: typed_held_memo,
         list_l1_mask: list_l1_cap - 1, list2_l1_mask: list2_l1_cap - 1, atom_l1_mask: atom_l1_cap - 1,
         defers: defers, defer_targets: defer_targets, defer_run: defer_run, bypass_memo: bypass_memo,
-        dirty_gcells: dirty_gcells, dirty_groots: dirty_groots,
-        shared_reads: shared_reads, shared_alts: shared_alts,
+        dirty_gcells: dirty_gcells, dirty_groots: dirty_groots, shared_reads: shared_reads, shared_alts: shared_alts,
         gcell_val_epoch: gcell_val_epoch, root_read_act: root_read_act, cell_read_act: cell_read_act,
-        future_global_syms: future_global_syms, future_global_cells: future_global_cells,
-        body_sym_seen: body_sym_seen,
-        holder_glob_idx: holder_glob_idx, holder_glob_cells: holder_glob_cells,
-        body_glob_bits: body_glob_bits, live_glob_holder_bits: live_glob_holder_bits, future_glob_bits: future_glob_bits,
-        cap_owner_reach: cap_owner_reach,
+        future_global_cells: future_global_cells, holder_glob_idx: holder_glob_idx, holder_glob_cells: holder_glob_cells,
+        body_glob_bits: body_glob_bits, live_glob_holder_bits: live_glob_holder_bits, future_glob_bits: future_glob_bits, cap_owner_reach: cap_owner_reach,
         dep_groot_tys: dep_groot_tys, dep_groot_refs: dep_groot_refs, dep_groot_ty_stack: dep_groot_ty_stack,
         act_snaps: act_snaps, any_make_memo: any_make_memo, alias_q4_memo: alias_q4_memo, overlay_memo: overlay_memo, live_contents_memo: live_contents_memo,
         gcell_settled_gen: gcell_settled_gen, par_e_from: par_e_from, par_e_to: par_e_to, par_e_slots: par_e_slots, scc_members: scc_members,
@@ -24772,7 +22572,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         if (n.flags & F_REACHABLE) != 0 && (n.flags & (F_THREAD | F_EXPORT)) == 0 { continue; }
         standalone.push(LifeStandalone { function_node: id, arguments: life_standalone_arguments(p, l, id) });
     }
-    while size_classes.len < p.types.len { size_classes.push(-1); }
+    while l.size_classes.len < p.types.len { l.size_classes.push(-1); }
     // Standalone argument synthesis is complete; evaluation only reads types.
     l.types_frozen = true;
     var all_fns: i64[>..] = [];
@@ -24799,17 +22599,15 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
             return 0;
         }
     }
-    node_roots.resize(p.nodes.len, -1);
-    function_frames.resize(p.nodes.len, -1);
-    node_body.resize(p.nodes.len, -1);
+    l.node_roots.resize(p.nodes.len, -1);
+    l.function_frames.resize(p.nodes.len, -1);
+    l.node_body.resize(p.nodes.len, -1);
     life_prepare_bodies(p, l, holder_glob_idx, all_fns, full);
     if !full && use_isl && p.record_cache_deps && p.cache_compiler_len == 64 && p.cache_dir_len > 0 {
         life_isl_prepare_and_load(p, l, all_fns, fn_has_nested, local_pool_refs, omit_reads, orig_type_count);
     }
     l.effect_heads.resize(2048, -1);
     l.summary_slots.resize(2048, LifeSummarySlot {});
-    var offer_slots: i64 = 256; while offer_slots < 16384 && 16 * offer_slots < p.nodes.len { offer_slots *= 4; }
-    l.offers.resize(offer_slots, LifeOffer {});
     let summary_l1_cap = if large_l1 { 16384 } else { 512 };
     let assume_l1_cap = if large_l1 { 16384 } else { 512 };
     let typed_held_cap = if large_l1 { 131072 } else { 512 };
@@ -24833,17 +22631,12 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         let t: const Type& = p.types[id];
         if t.kind == TY_INT && t.index_type >= 0 && t.pool >= 0 { index_types.push(id); }
     }
-    var saved_frames: LifeRoundFrame[>..] = []; var saved_cells: LifeRoundCell[>..] = [];
-    var saved_roots: LifeRoundRoot[>..] = []; var saved_exits: LifeExit[>..] = [];
-    var checkpoint = LifeRound { frames: saved_frames, cells: saved_cells, roots: saved_roots, exits: saved_exits };
     // All equations only add alternatives or weaken exactness. A changed
     // invocation feeds its caller and loops on the following discovery pass.
     var reclaim_at: i64 = 28000000;
     loop {
         l.pass += 1;
-        let before = l.revision; let frames_before = l.frames.len;
-        l.store_changes = 0; store_wakes.clear();
-        if l.watch_stores { life_save_round(l, checkpoint); }
+        let before = l.revision;
         if !life_check_roots(p, l, standalone, omit_reads) {
             l.types_frozen = false;
             return if l.isl.hits > 0 { 1 } else { 2 };
@@ -24859,14 +22652,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
             l.types_frozen = false;
             return 0;
         }
-        let changes = l.revision - before;
-        var settled = changes == 0;
-        if l.watch_stores && changes == l.store_changes && changes > 0 {
-            settled = life_round_stable(l, checkpoint);
-            if settled { for wake in store_wakes { if !life_store_delivered(l, wake) { settled = false; break; } } }
-        }
+        var settled = l.revision == before;
         if omit_reads { life_reclaim_items(l, standalone); }
-        if !l.watch_stores && l.alts.len > reclaim_at {
+        if l.alts.len > reclaim_at {
             life_reclaim_alts(l, standalone);
             reclaim_at = l.alts.len + 20000000;
             if reclaim_at < 28000000 { reclaim_at = 28000000; }
@@ -24878,10 +22666,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
             if vres == 1 { settled = false; }
         }
         if settled { break; }
-        l.watch_stores = omit_reads && l.class_frames == 0 && l.frames.len == frames_before && changes < frames_before;
     }
     l.settled_global_epoch = l.global_epoch; l.settled_global_refs = l.global_refs_epoch; l.settled_global_live = l.global_live_count;
-    l.watch_stores = false; l.discovery = false; l.held_epoch += 1;
+    l.discovery = false; l.held_epoch += 1;
     if l.alts.len > 36000000 { life_reclaim_alts(l, standalone); }
     for index in 0..l.roots.len { l.roots[index].live_contents = l.roots[index].contents; }
     l.live_contents_stamp += 1;
@@ -24897,8 +22684,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         return if l.isl.hits > 0 { 1 } else { 2 };
     }
     if l.isl.hits > 0 { life_isl_collect_global_shrinks(p, l); }
-    for shrink in global_shrinks {
+    for gi in 0..l.global_shrinks.len {
         if l.isl.needs_retry { break; }
+        let shrink = l.global_shrinks[gi];
         l.frame = shrink.frame;
         life_check_global_shrink(p, l, shrink);
     }

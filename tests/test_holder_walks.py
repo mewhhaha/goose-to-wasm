@@ -25,7 +25,8 @@ class HolderWalks(goose_stats.Compile, unittest.TestCase):
 
     def test_mixed_owner_replay_preserves_read_before_shrink(self):
         source = self.work / "mixed_owners.goose"
-        source.write_text("""fn reset(xs: i64[>..<]&) {
+        source.write_text("""var xs: i64[>..<] = [];
+fn reset(xs: i64[>..<]&) {
     var local: i64[>..<] = [];
     let target: i64[>..<]& = if xs.len > 0 { &xs } else { &local };
     let length = target.len;
@@ -33,7 +34,6 @@ class HolderWalks(goose_stats.Compile, unittest.TestCase):
 }
 fn twice(xs: i64[>..<]&) { reset(xs); reset(xs); }
 recursive fn outer(again: bool) -> i64 {
-    var xs: i64[>..<] = [];
     twice(xs);
     if again { xs = [outer(false)]; }
     return 0;
