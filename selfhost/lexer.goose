@@ -79,98 +79,22 @@ fn lex_hex(c: u8) -> i64 {
     if c >= 'A' && c <= 'F' { return c as i64 - 55; }
     return -1;
 }
-fn lex_keyword(word: u8[:]) -> i64 {
-    let n = word.len;
-    if n < 2 || n > 9 || n == 7 { return T_IDENT; }
-    let c0 = word[0];
-    if n == 2 {
-        let c1 = word[1];
-        if c0 == 'i' {
-            if c1 == 'f' { return T_IF; }
-            if c1 == 'n' { return T_IN; }
-            if c1 == '8' { return T_TI8; }
-        } else if c0 == 'f' {
-            if c1 == 'n' { return T_FN; }
-        } else if c0 == 'a' {
-            if c1 == 's' { return T_AS; }
-        } else if c0 == 'u' {
-            if c1 == '8' { return T_TU8; }
-        }
-        return T_IDENT;
-    }
-    if n == 3 {
-        if c0 == 'i' {
-            if same_bytes(word, "i64") { return T_TI64; }
-            if same_bytes(word, "i32") { return T_TI32; }
-            if same_bytes(word, "i16") { return T_TI16; }
-        } else if c0 == 'l' {
-            if same_bytes(word, "let") { return T_LET; }
-        } else if c0 == 'v' {
-            if same_bytes(word, "var") { return T_VAR; }
-        } else if c0 == 'f' {
-            if same_bytes(word, "for") { return T_FOR; }
-            if same_bytes(word, "f64") { return T_TF64; }
-            if same_bytes(word, "f32") { return T_TF32; }
-        } else if c0 == 'u' {
-            if same_bytes(word, "u64") { return T_TU64; }
-            if same_bytes(word, "u32") { return T_TU32; }
-            if same_bytes(word, "u16") { return T_TU16; }
-        } else if c0 == 'p' {
-            if same_bytes(word, "pad") { return T_PAD; }
-        }
-        return T_IDENT;
-    }
-    if n == 4 {
-        if c0 == 'e' {
-            if same_bytes(word, "else") { return T_ELSE; }
-            if same_bytes(word, "enum") { return T_ENUM; }
-        } else if c0 == 't' {
-            if same_bytes(word, "true") { return T_TRUE; }
-            if same_bytes(word, "type") { return T_TYPE; }
-        } else if c0 == 'b' {
-            if same_bytes(word, "bool") { return T_TBOOL; }
-        } else if c0 == 'l' {
-            if same_bytes(word, "loop") { return T_LOOP; }
-        } else if c0 == 'n' {
-            if same_bytes(word, "null") { return T_NULLLIT; }
-        } else if c0 == 's' {
-            if same_bytes(word, "self") { return T_SELF; }
-            if same_bytes(word, "simd") { return T_SIMD; }
-        }
-        return T_IDENT;
-    }
-    if n == 5 {
-        if c0 == 'f' { if same_bytes(word, "false") { return T_FALSE; } }
-        else if c0 == 'c' { if same_bytes(word, "const") { return T_CONST; } }
-        else if c0 == 'w' { if same_bytes(word, "while") { return T_WHILE; } }
-        else if c0 == 'b' {
-            if same_bytes(word, "break") { return T_BREAK; }
-            if same_bytes(word, "block") { return T_BLOCK; }
-        }
-        else if c0 == 'm' { if same_bytes(word, "match") { return T_MATCH; } }
-        else if c0 == 'g' { if same_bytes(word, "guard") { return T_GUARD; } }
-        else if c0 == 'd' { if same_bytes(word, "defer") { return T_DEFER; } }
-        return T_IDENT;
-    }
-    if n == 6 {
-        if c0 == 'r' { if same_bytes(word, "return") { return T_RETURN; } }
-        else if c0 == 's' { if same_bytes(word, "struct") { return T_STRUCT; } }
-        else if c0 == 'i' { if same_bytes(word, "import") { return T_IMPORT; } }
-        else if c0 == 'e' {
-            if same_bytes(word, "export") { return T_EXPORT; }
-            if same_bytes(word, "extern") { return T_EXTERN; }
-        }
-        else if c0 == 'v' { if same_bytes(word, "varint") { return T_TVARINT; } }
-        return T_IDENT;
-    }
-    if n == 8 {
-        if c0 == 'c' { if same_bytes(word, "continue") { return T_CONTINUE; } }
-        else if c0 == 'r' { if same_bytes(word, "reusable") { return T_REUSABLE; } }
-        return T_IDENT;
-    }
-    if c0 == 'r' { if same_bytes(word, "recursive") { return T_RECURSIVE; } }
-    else if c0 == 'n' { if same_bytes(word, "namespace") { return T_NAMESPACE; } }
-    else if c0 == 't' { if same_bytes(word, "thread_fn") { return T_THREADFN; } }
+let LEX_KW_TEXT: const u8[:] = "ifini8fnasu8i64i32i16letvarforf64f32u64u32u16padelseenumtruetypeboolloopnullselfsimdfalseconstwhilebreakblockmatchguarddeferreturnstructimportexportexternvarintcontinuereusablerecursivenamespacethread_fn";
+let LEX_KW_META: u32[128] = [
+    5375331, 5571640, 0, 5768268, 0, 0, 0, 0, 0, 0, 5113192, 6554398, 5505544, 4262320, 5310076, 0,
+    5047364, 5964292, 0, 4915995, 0, 5899930, 6226442, 0, 5702728, 0, 0, 0, 3867700, 0, 0, 6292266,
+    0, 0, 0, 0, 6686071, 6161164, 0, 4785200, 0, 0, 0, 0, 5178738, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 5637460, 0, 4195408, 0, 0, 0, 5833792, 0, 0, 5244269,
+    3671688, 0, 0, 0, 0, 4458132, 0, 0, 0, 4981250, 0, 0, 3738041, 0, 0, 4391704,
+    3933244, 0, 0, 4588333, 0, 4719104, 4130446, 4851038, 3998214, 0, 0, 3802754, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 4065730, 0, 0, 6095631, 6423332, 0, 6357799, 0, 0,
+    0, 0, 0, 0, 0, 0, 5441696, 0, 0, 0, 6030098, 4523353, 4326165, 0, 6488865, 4655272,
+];
+inline fn lex_keyword(word: u8[:], kslot: i64) -> i64 {
+    let meta = LEX_KW_META[kslot] as i64;
+    let off = meta & 255;
+    let klen = (meta >> 8) & 255;
+    if word.len == klen && same_bytes(word, LEX_KW_TEXT[off..off + klen]) { return meta >> 16; }
     return T_IDENT;
 }
 
@@ -364,7 +288,7 @@ fn lex_tokens(p: Program&, start: LexCursor) {
             }
             var kw = T_IDENT;
             let kslot = (((h as u64 * 3005) as! u32) >> 25) as i64;
-            if LEX_KW_HASH[kslot] == h { kw = lex_keyword(raw[start..at]); }
+            if LEX_KW_HASH[kslot] == h { kw = lex_keyword(raw[start..at], kslot); }
             l.at = at;
             let token_id = p.tokens.len;
             let hash: i64 = if kw == T_IDENT { h } else { 0 };
@@ -599,52 +523,6 @@ inline fn lex_operator(raw: const u8[:], l: LexCursor&, c: u8, single: i64) -> i
     return kind;
 }
 
-// Base-2^32 integers keep conversion independent of the host libc. Division
-// extracts 53 significant bits, then rounds the exact remainder to nearest/even.
-fn lex_big_trim(a: u64[>..]&) { while a.len > 1 && a[a.len - 1] == 0 { a.pop(); } }
-fn lex_big_mul(a: u64[>..]&, by: u64, add: u64 = 0) {
-    var carry = add;
-    for i in 0..a.len { let value = a[i] * by + carry; a[i] = value & 0xffffffff; carry = value >> 32; }
-    if carry != 0 { a.push(carry); }
-}
-fn lex_big_shift(a: u64[>..]&, bits: i64) {
-    if bits <= 0 { return; }
-    let words = bits / 32; let remainder = bits % 32; let size = a.len;
-    a.resize(size + words + 1, 0);
-    var i = size;
-    while i > 0 {
-        i--; let value = a[i]; a[i] = 0;
-        a[i + words] |= (value << remainder) & 0xffffffff;
-        if remainder != 0 { a[i + words + 1] |= value >> (32 - remainder); }
-    }
-    lex_big_trim(a);
-}
-fn lex_big_half(a: u64[>..]&) {
-    var i = a.len; var carry: u64 = 0;
-    while i > 0 { i--; let value = a[i]; a[i] = (value >> 1) | carry; carry = (value & 1) << 31; }
-    lex_big_trim(a);
-}
-fn lex_big_compare(a: const u64[:], b: const u64[:]) -> i64 {
-    if a.len < b.len { return -1; } if a.len > b.len { return 1; }
-    var i = a.len;
-    while i > 0 { i--; if a[i] < b[i] { return -1; } if a[i] > b[i] { return 1; } }
-    return 0;
-}
-fn lex_big_subtract(a: u64[>..]&, b: const u64[:]) {
-    var borrow: i64 = 0;
-    for i in 0..a.len {
-        var part: i64 = 0; if i < b.len { part = b[i] as i64; }
-        let value = a[i] as i64 - part - borrow;
-        a[i] = (value as! u64) & 0xffffffff; borrow = 0;
-        if value < 0 { borrow = 1; }
-    }
-    lex_big_trim(a);
-}
-fn lex_big_bits(a: const u64[:]) -> i64 {
-    if a.len == 0 || a.len == 1 && a[0] == 0 { return 0; }
-    var high = a[a.len - 1]; var bits = (a.len - 1) * 32;
-    while high != 0 { bits++; high >>= 1; } return bits;
-}
 // The IR dump historically exposed the integer prefix of a float token.
 fn lex_float_integer(text: const u8[:]) -> i64 {
     let hex = text.len >= 2 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X');
@@ -660,71 +538,57 @@ fn lex_float_integer(text: const u8[:]) -> i64 {
     return bits as! i64;
 }
 fn lex_float(text: const u8[:], radix: i64) -> f64 {
-    var numerator: u64[>..] = [0]; var denominator: u64[>..] = [1];
-    var at = 0; if radix == 16 { at = 2; }
-    var fraction = false; var fractional = 0; var significant = 0;
+    if radix == 10 {
+        var has_sep = false;
+        for byte in text { if byte == '_' { has_sep = true; break; } }
+        if !has_sep { let v, _ = parse_flt(text); return v; }
+        var clean: u8[>..] = [];
+        for byte in text { if byte != '_' { clean.push(byte); } }
+        let v, _ = parse_flt(clean);
+        return v;
+    }
+    var at = 2; var sig: u64 = 0; var extra = 0; var sticky = false;
+    var fraction = false; var fractional = 0;
     while at < text.len {
         let byte = text[at];
         if byte == '_' { at++; continue; }
         if byte == '.' { fraction = true; at++; continue; }
-        let digit = lex_hex(byte); if digit < 0 || digit >= radix { break; }
-        lex_big_mul(numerator, radix as u64, digit as u64);
-        if significant != 0 || digit != 0 { significant++; }
-        if fraction { fractional++; } at++;
+        let digit = lex_hex(byte); if digit < 0 || digit >= 16 { break; }
+        if sig != 0 || digit != 0 {
+            if sig <= 0x0fffffffffffffff { sig = (sig << 4) | (digit as u64); }
+            else { extra += 4; if digit != 0 { sticky = true; } }
+        }
+        if fraction { fractional++; }
+        at++;
     }
-    if significant == 0 { return 0.0; }
+    if sig == 0 { return 0.0; }
     var exponent = 0;
     if at < text.len {
         at++; var negative = false;
         if at < text.len && (text[at] == '+' || text[at] == '-') { negative = text[at] == '-'; at++; }
         while at < text.len {
-            if text[at] != '_' && exponent < 1000000 { exponent = exponent * 10 + text[at] as i64 - 48; }
+            if text[at] != '_' && exponent < 1000000 { exponent = exponent * 10 + (text[at] as i64) - 48; }
             at++;
         }
         if negative { exponent = -exponent; }
     }
-    if radix == 16 { exponent -= fractional * 4; }
-    else { exponent -= fractional; }
-    var order = significant + exponent;
-    if radix == 16 { order = lex_big_bits(numerator) + exponent; }
-    var too_large = order > 310; var too_small = order < -350;
-    if radix == 16 { too_large = order > 1025; too_small = order < -1075; }
-    if too_large { var infinite = 1e308; infinite *= infinite; return infinite; }
-    if too_small { return 0.0; }
-    if radix == 10 {
-        if exponent >= 0 { for i in 0..exponent { lex_big_mul(numerator, 5); } }
-        else { for i in 0..(0 - exponent) { lex_big_mul(denominator, 5); } }
-    }
-    if exponent >= 0 { lex_big_shift(numerator, exponent); }
-    else { lex_big_shift(denominator, -exponent); }
-    var binary_exponent = lex_big_bits(numerator) - lex_big_bits(denominator);
-    var comparison: u64[>..] = [];
-    if binary_exponent >= 0 {
-        comparison.append(denominator); lex_big_shift(comparison, binary_exponent);
-        if lex_big_compare(numerator, comparison) < 0 { binary_exponent--; }
-    } else {
-        comparison.append(numerator); lex_big_shift(comparison, -binary_exponent);
-        if lex_big_compare(comparison, denominator) < 0 { binary_exponent--; }
-    }
-    if binary_exponent > 1023 { var infinite = 1e308; infinite *= infinite; return infinite; }
-    var unit = binary_exponent - 52; if unit < -1074 { unit = -1074; }
-    if unit < 0 { lex_big_shift(numerator, -unit); }
-    else { lex_big_shift(denominator, unit); }
-    var shift = lex_big_bits(numerator) - lex_big_bits(denominator);
-    if shift < 0 { shift = 0; }
-    comparison.clear(); comparison.append(denominator); lex_big_shift(comparison, shift);
+    exponent += extra - fractional * 4;
+    var bits = 0; var tmp = sig;
+    while tmp != 0 { bits++; tmp >>= 1; }
+    let bin_exp = (bits - 1) + exponent;
+    if bin_exp > 1023 { var infinite = 1e308; infinite *= infinite; return infinite; }
+    if bin_exp < -1075 { return 0.0; }
+    var unit = bin_exp - 52; if unit < -1074 { unit = -1074; }
+    let shift = unit - exponent;
     var rounded: u64 = 0;
-    loop {
-        if lex_big_compare(numerator, comparison) >= 0 {
-            lex_big_subtract(numerator, comparison); rounded |= (1 as u64) << shift;
-        }
-        if shift == 0 { break; } shift--; lex_big_half(comparison);
+    if shift <= 0 { rounded = sig << (-shift); }
+    else {
+        rounded = sig >> shift;
+        let half = (sig >> (shift - 1)) & 1;
+        let low = sig & (((1 as u64) << (shift - 1)) - 1);
+        if half != 0 && (sticky || low != 0 || (rounded & 1) != 0) { rounded += 1; }
     }
-    lex_big_shift(numerator, 1);
-    let remainder = lex_big_compare(numerator, denominator);
-    if remainder > 0 || remainder == 0 && (rounded & 1) != 0 { rounded++; }
     var value = rounded as f64;
-    // Scaling by powers of two is exact after the integer rounding above.
     while unit > 0 { value *= 2.0; unit--; }
     while unit < 0 { value *= 0.5; unit++; }
     return value;

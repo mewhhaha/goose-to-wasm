@@ -185,54 +185,34 @@ fn cache_sha256_hex(data: const u8[:], hex_out: u8[>..]&) {
     }
 }
 
+fn cache_try_hash_exe(path: const u8[:], exe_bytes: u8[>..]&, hex_out: u8[>..]&) -> bool {
+    exe_bytes.clear();
+    if path.len == 0 || !read_file(path, exe_bytes) || exe_bytes.len == 0 { return false; }
+    cache_sponge_hex(exe_bytes, hex_out);
+    if watch_active { watch_compiler_hex.append(hex_out); }
+    return true;
+}
 fn cache_compiler_identity(argv0: const u8[:], win: bool, hex_out: u8[>..]&) -> bool {
     if watch_active && watch_compiler_hex.len > 0 { hex_out.append(watch_compiler_hex); return true; }
     var exe_bytes: u8[>..] = [];
-    if !win && read_file("/proc/self/exe", exe_bytes) && exe_bytes.len > 0 {
-        cache_sponge_hex(exe_bytes, hex_out);
-        if watch_active { watch_compiler_hex.append(hex_out); }
-        return true;
-    }
-    exe_bytes.clear();
-    if argv0.len > 0 && read_file(argv0, exe_bytes) && exe_bytes.len > 0 {
-        cache_sponge_hex(exe_bytes, hex_out);
-        if watch_active { watch_compiler_hex.append(hex_out); }
-        return true;
-    }
-    exe_bytes.clear();
+    if !win && cache_try_hash_exe("/proc/self/exe", exe_bytes, hex_out) { return true; }
+    if cache_try_hash_exe(argv0, exe_bytes, hex_out) { return true; }
     var rdir: u8[>..] = [];
     if resource_dir(rdir) && rdir.len > 0 {
-        var cand: u8[>..] = [];
-        cand.append(rdir);
-        if win { cand.append("goosew.exe"); } else { cand.append("goosew"); }
-        if read_file(cand, exe_bytes) && exe_bytes.len > 0 {
-            cache_sponge_hex(exe_bytes, hex_out);
-            if watch_active { watch_compiler_hex.append(hex_out); }
-            return true;
-        }
+        var cand: u8[>..] = []; cand.append(rdir);
+        cand.append(if win { "goosew.exe" } else { "goosew" });
+        if cache_try_hash_exe(cand, exe_bytes, hex_out) { return true; }
     }
     return false;
 }
 
-fn cache_append_int(out: u8[>..]&, value: i64) {
-    var digits: u8[>..] = [];
-    var n = value as! u64;
-    if value < 0 { out.push('-'); n = (-(value + 1)) as u64 + 1; }
-    loop {
-        digits.push((n % 10) as u8 + '0'); n /= 10;
-        if n == 0 { break; }
-    }
-    var i = digits.len;
-    while i > 0 { i--; out.push(digits[i]); }
-}
-
 fn cache_append_field(out: u8[>..]&, tag: const u8[:], value: const u8[:]) {
-    out.append(tag); out.push('='); cache_append_int(out, value.len); out.push(':');
+    out.append(tag); out.push('='); out.format(value.len); out.push(':');
     out.append(value); out.push('\n');
 }
 
 fn cache_append_int_field(out: u8[>..]&, tag: const u8[:], value: i64) {
-    out.append(tag); out.push('='); cache_append_int(out, value); out.push('\n');
+    out.append(tag); out.push('='); out.format(value); out.push('\n');
 }
 
 fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, debug: bool, library: bool,
@@ -309,16 +289,27 @@ fn cache_same_norm_path(a: const u8[:], b: const u8[:]) -> bool {
     return same_bytes(na, nb);
 }
 
+fn cache_verify_footer(raw: const u8[:], min_body: i64) -> i64 {
+    if raw.len < min_body + 69 || raw[raw.len - 1] != '\n' { return -1; }
+    let footer_start = raw.len - 69;
+    if !same_bytes(raw[footer_start..footer_start + 4], "END ") { return -1; }
+    let footer_hex = raw[footer_start + 4..footer_start + 68];
+    if !cache_is_hex64(footer_hex) { return -1; }
+    var body_hex: u8[>..] = [];
+    cache_sha256_hex(raw[..footer_start], body_hex);
+    if !same_bytes(body_hex, footer_hex) { return -1; }
+    return footer_start;
+}
 fn cache_write_hit_stats(stats_path: const u8[:], mode: i64, functions: i64, module_bytes: i64,
                          source_files: i64, nodes: i64, types: i64) -> bool {
     var out: u8[>..] = [];
     out.append("{\"implementation\":\"goose\",\"backend\":");
-    if mode == 1 { out.append("\"native\""); } else { out.append("\"direct\""); }
-    out.append(",\"functions\":"); cache_append_int(out, functions);
-    out.append(",\"module_bytes\":"); cache_append_int(out, module_bytes);
-    out.append(",\"source_files\":"); cache_append_int(out, source_files);
-    out.append(",\"nodes\":"); cache_append_int(out, nodes);
-    out.append(",\"types\":"); cache_append_int(out, types);
+    out.append(if mode == 1 { "\"native\"" } else { "\"direct\"" });
+    out.append(",\"functions\":"); out.format(functions);
+    out.append(",\"module_bytes\":"); out.format(module_bytes);
+    out.append(",\"source_files\":"); out.format(source_files);
+    out.append(",\"nodes\":"); out.format(nodes);
+    out.append(",\"types\":"); out.format(types);
     out.append(",\"parse_ns\":0,\"typecheck_ns\":0,\"lifetime_ns\":0,\"optimize_ns\":0,\"backend_ns\":0");
     out.append(",\"function_info\":[],\"function_names\":[],\"cache_complete\":true,\"cache_hit\":true,\"life_cache_hit\":false,\"life_isl_hits\":0,\"life_isl_total\":0}\n");
     return write_file(stats_path, out);
@@ -333,23 +324,12 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
     cache_join_path(cache_dir, "m_", key_hex, ".manifest", mpath);
     var mtext: u8[>..] = [];
     if !read_file(mpath, mtext) || mtext.len < 80 { return 0; }
-
-    // Verify manifest integrity footer: "END <64-hex>\n"
-    if mtext[mtext.len - 1] != '\n' { return 0; }
-    let footer_start = mtext.len - 69;
-    if footer_start <= 0 { return 0; }
-    if !same_bytes(mtext[footer_start..footer_start + 4], "END ") { return 0; }
-    let footer_hex = mtext[footer_start + 4..footer_start + 68];
-    if !cache_is_hex64(footer_hex) { return 0; }
-    var body_hex: u8[>..] = [];
-    cache_sha256_hex(mtext[..footer_start], body_hex);
-    if !same_bytes(body_hex, footer_hex) { return 0; }
-
+    let footer_start = cache_verify_footer(mtext, 1);
+    if footer_start < 0 { return 0; }
     let body = mtext[..footer_start];
     var pos: i64 = 0;
     if !cache_expect(body, pos, "GOOSEW_CACHE_V3\nkey ") { return 0; }
-    if pos + 65 > body.len { return 0; }
-    if !same_bytes(body[pos..pos + 64], key_hex) || body[pos + 64] != '\n' { return 0; }
+    if pos + 65 > body.len || !same_bytes(body[pos..pos + 64], key_hex) || body[pos + 64] != '\n' { return 0; }
     pos += 65;
 
     if !cache_expect(body, pos, "mode ") { return 0; }
@@ -379,63 +359,35 @@ fn cache_try_hit(cache_dir: const u8[:], key_hex: const u8[:], expected_mode: i6
     var file_buf: u8[>..] = [];
     var file_hex: u8[>..] = [];
     for _ in 0..entry_count {
-        if pos + 2 > body.len { return 0; }
-        let kind = body[pos];
-        if body[pos + 1] != ' ' { return 0; }
-        pos += 2;
+        if pos + 2 > body.len || body[pos + 1] != ' ' { return 0; }
+        let kind = body[pos]; pos += 2;
+        if kind != 'F' && kind != 'A' && kind != 'D' { return 0; }
+        var flen: i64 = 0; var fhex_start: i64 = 0;
         if kind == 'F' {
-            let flen, ok_fl = cache_parse_uint(body, pos);
+            let parsed_len, ok_fl = cache_parse_uint(body, pos);
             if !ok_fl || !cache_expect(body, pos, " ") || pos + 65 > body.len { return 0; }
-            let fhex = body[pos..pos + 64];
-            if !cache_is_hex64(fhex) || body[pos + 64] != ' ' { return 0; }
-            pos += 65;
-            let plen, ok_pl = cache_parse_uint(body, pos);
-            if !ok_pl || !cache_expect(body, pos, "\n") || pos + plen + 1 > body.len { return 0; }
-            let fpath = body[pos..pos + plen];
-            pos += plen;
-            if body[pos] != '\n' { return 0; }
-            pos += 1;
-            if output_path.len > 0 && cache_same_norm_path(output_path, fpath) {
-                write_stderr("goosew: output would overwrite a source file\n");
-                return -1;
-            }
-            if stats_path.len > 0 && cache_same_norm_path(stats_path, fpath) {
-                write_stderr("goosew: statistics would overwrite a source file or another output\n");
-                return -1;
-            }
-            file_buf.clear();
-            if !read_file(fpath, file_buf) { return 0; }
-            if file_buf.len != flen { return 0; }
-            file_hex.clear();
-            cache_sponge_hex(file_buf, file_hex);
-            if !same_bytes(file_hex, fhex) { return 0; }
-        } else if kind == 'A' {
-            let plen, ok_pl = cache_parse_uint(body, pos);
-            if !ok_pl || !cache_expect(body, pos, "\n") || pos + plen + 1 > body.len { return 0; }
-            let apath = body[pos..pos + plen];
-            pos += plen;
-            if body[pos] != '\n' { return 0; }
-            pos += 1;
-            if output_path.len > 0 && cache_same_norm_path(output_path, apath) {
-                write_stderr("goosew: output would overwrite a source file\n");
-                return -1;
-            }
-            if stats_path.len > 0 && cache_same_norm_path(stats_path, apath) {
-                write_stderr("goosew: statistics would overwrite a source file or another output\n");
-                return -1;
-            }
-            if file_exists(apath) { return 0; }
-        } else if kind == 'D' {
-            let plen, ok_pl = cache_parse_uint(body, pos);
-            if !ok_pl || !cache_expect(body, pos, "\n") || pos + plen + 1 > body.len { return 0; }
-            let dpath = body[pos..pos + plen];
-            pos += plen;
-            if body[pos] != '\n' { return 0; }
-            pos += 1;
-            if !is_dir(dpath) { return 0; }
-        } else {
-            return 0;
+            if !cache_is_hex64(body[pos..pos + 64]) || body[pos + 64] != ' ' { return 0; }
+            flen = parsed_len; fhex_start = pos; pos += 65;
         }
+        let plen, ok_pl = cache_parse_uint(body, pos);
+        if !ok_pl || !cache_expect(body, pos, "\n") || pos + plen + 1 > body.len || body[pos + plen] != '\n' { return 0; }
+        let epath = body[pos..pos + plen]; pos += plen + 1;
+        if kind == 'F' || kind == 'A' {
+            if output_path.len > 0 && cache_same_norm_path(output_path, epath) {
+                write_stderr("goosew: output would overwrite a source file\n"); return -1;
+            }
+            if stats_path.len > 0 && cache_same_norm_path(stats_path, epath) {
+                write_stderr("goosew: statistics would overwrite a source file or another output\n"); return -1;
+            }
+        }
+        if kind == 'F' {
+            file_buf.clear();
+            if !read_file(epath, file_buf) || file_buf.len != flen { return 0; }
+            file_hex.clear(); cache_sponge_hex(file_buf, file_hex);
+            if !same_bytes(file_hex, body[fhex_start..fhex_start + 64]) { return 0; }
+        } else if kind == 'A' {
+            if file_exists(epath) { return 0; }
+        } else if !is_dir(epath) { return 0; }
     }
     if !cache_expect(body, pos, "warnings ") { return 0; }
     let warning_len, ok_len = cache_parse_uint(body, pos);
@@ -484,6 +436,27 @@ struct CacheEntryRec {
     hex_start: i64 = 0,
 }
 
+fn cache_add_file_entry(entries: CacheEntryRec[>..]&, path_pool: u8[>..]&, hex_pool: u8[>..]&,
+                        tmp_hex: u8[>..]&, verify_buf: u8[>..]&, fpath: const u8[:], fdata: const u8[:]) -> bool {
+    tmp_hex.clear();
+    cache_sponge_hex(fdata, tmp_hex);
+    for e in entries {
+        if same_bytes(path_pool[e.path_start..e.path_start + e.path_len], fpath) {
+            if e.kind == 1 { return false; }
+            if e.kind == 0 {
+                return e.file_len == fdata.len && same_bytes(hex_pool[e.hex_start..e.hex_start + 64], tmp_hex);
+            }
+        }
+    }
+    // Re-verify disk contents directly by byte equality to prevent retaining a raced snapshot.
+    verify_buf.clear();
+    if !read_file(fpath, verify_buf) || verify_buf.len != fdata.len || !same_bytes(verify_buf, fdata) { return false; }
+    let pstart = path_pool.len; path_pool.append(fpath);
+    let hstart = hex_pool.len; hex_pool.append(tmp_hex);
+    entries.push(CacheEntryRec { kind: 0, path_start: pstart, path_len: fpath.len, file_len: fdata.len, hex_start: hstart });
+    return true;
+}
+
 fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], mode: i64,
                      output: const u8[:], warnings: const u8[:]) -> bool {
     if !is_dir(cache_dir) { return false; }
@@ -493,30 +466,12 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
     var entries: CacheEntryRec[>..] = [];
     var tmp_hex: u8[>..] = [];
     var verify_buf: u8[>..] = [];
-    var verify_hex: u8[>..] = [];
 
     // 1. Collect all positive files from p.sources (sources + embed_file) and verify disk consistency.
     for s in p.sources {
         let spath = p.text[s.path_start..s.path_start + s.path_len];
         let sdata = p.text[s.text_start..s.text_start + s.text_len];
-        tmp_hex.clear();
-        cache_sponge_hex(sdata, tmp_hex);
-        var dup = false;
-        for e in entries {
-            if e.kind == 0 && same_bytes(path_pool[e.path_start..e.path_start + e.path_len], spath) {
-                if e.file_len != sdata.len || !same_bytes(hex_pool[e.hex_start..e.hex_start + 64], tmp_hex) {
-                    return false;
-                }
-                dup = true; break;
-            }
-        }
-        if dup { continue; }
-        // Re-verify disk contents directly by byte equality to prevent retaining a raced snapshot.
-        verify_buf.clear();
-        if !read_file(spath, verify_buf) || verify_buf.len != sdata.len || !same_bytes(verify_buf, sdata) { return false; }
-        let pstart = path_pool.len; path_pool.append(spath);
-        let hstart = hex_pool.len; hex_pool.append(tmp_hex);
-        entries.push(CacheEntryRec { kind: 0, path_start: pstart, path_len: spath.len, file_len: sdata.len, hex_start: hstart });
+        if !cache_add_file_entry(entries, path_pool, hex_pool, tmp_hex, verify_buf, spath, sdata) { return false; }
     }
 
     // 2. Collect recorded probes (embedded shader files, absent local import probes, package dirs).
@@ -524,49 +479,21 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
         let ppath = p.cache_probe_text[pr.path_start..pr.path_start + pr.path_len];
         if pr.kind == CACHE_PROBE_FILE {
             let pdata = p.cache_probe_text[pr.data_start..pr.data_start + pr.data_len];
-            tmp_hex.clear();
-            cache_sponge_hex(pdata, tmp_hex);
+            if !cache_add_file_entry(entries, path_pool, hex_pool, tmp_hex, verify_buf, ppath, pdata) { return false; }
+        } else if pr.kind == CACHE_PROBE_ABSENT_FILE || pr.kind == CACHE_PROBE_DIR {
+            let want_kind = if pr.kind == CACHE_PROBE_ABSENT_FILE { 1 } else { 2 };
             var dup = false;
             for e in entries {
                 if same_bytes(path_pool[e.path_start..e.path_start + e.path_len], ppath) {
-                    if e.kind == 1 { return false; } // conflicted with absent probe
-                    if e.kind == 0 {
-                        if e.file_len != pdata.len || !same_bytes(hex_pool[e.hex_start..e.hex_start + 64], tmp_hex) {
-                            return false;
-                        }
-                        dup = true; break;
-                    }
+                    if want_kind == 1 && e.kind == 0 { return false; }
+                    if e.kind == want_kind { dup = true; break; }
                 }
             }
             if dup { continue; }
-            verify_buf.clear();
-            if !read_file(ppath, verify_buf) || verify_buf.len != pdata.len || !same_bytes(verify_buf, pdata) { return false; }
+            if want_kind == 1 { if file_exists(ppath) { return false; } }
+            else if !is_dir(ppath) { return false; }
             let pstart = path_pool.len; path_pool.append(ppath);
-            let hstart = hex_pool.len; hex_pool.append(tmp_hex);
-            entries.push(CacheEntryRec { kind: 0, path_start: pstart, path_len: ppath.len, file_len: pdata.len, hex_start: hstart });
-        } else if pr.kind == CACHE_PROBE_ABSENT_FILE {
-            var dup = false;
-            for e in entries {
-                if same_bytes(path_pool[e.path_start..e.path_start + e.path_len], ppath) {
-                    if e.kind == 0 { return false; } // conflicted with positive file
-                    if e.kind == 1 { dup = true; break; }
-                }
-            }
-            if dup { continue; }
-            if file_exists(ppath) { return false; }
-            let pstart = path_pool.len; path_pool.append(ppath);
-            entries.push(CacheEntryRec { kind: 1, path_start: pstart, path_len: ppath.len });
-        } else if pr.kind == CACHE_PROBE_DIR {
-            var dup = false;
-            for e in entries {
-                if e.kind == 2 && same_bytes(path_pool[e.path_start..e.path_start + e.path_len], ppath) {
-                    dup = true; break;
-                }
-            }
-            if dup { continue; }
-            if !is_dir(ppath) { return false; }
-            let pstart = path_pool.len; path_pool.append(ppath);
-            entries.push(CacheEntryRec { kind: 2, path_start: pstart, path_len: ppath.len });
+            entries.push(CacheEntryRec { kind: want_kind, path_start: pstart, path_len: ppath.len });
         }
     }
 
@@ -595,38 +522,27 @@ fn cache_store_entry(p: Program&, cache_dir: const u8[:], key_hex: const u8[:], 
             functions += 1;
         }
     }
+    let out_len = if mode == 2 { 0 } else { output.len };
     var mbody: u8[>..] = [];
     mbody.append("GOOSEW_CACHE_V3\nkey "); mbody.append(key_hex); mbody.push('\n');
-    mbody.append("mode "); cache_append_int(mbody, mode); mbody.push('\n');
-    mbody.append("blob "); mbody.append(blob_hex); mbody.push(' ');
-    cache_append_int(mbody, if mode == 2 { 0 } else { output.len }); mbody.push('\n');
-    mbody.append("stats ");
-    cache_append_int(mbody, functions); mbody.push(' ');
-    cache_append_int(mbody, if mode == 2 { 0 } else { output.len }); mbody.push(' ');
-    cache_append_int(mbody, p.sources.len); mbody.push(' ');
-    cache_append_int(mbody, p.nodes.len); mbody.push(' ');
-    cache_append_int(mbody, p.types.len); mbody.push('\n');
-    mbody.append("entries "); cache_append_int(mbody, entries.len); mbody.push('\n');
+    mbody.append("mode "); mbody.format(mode); mbody.push('\n');
+    mbody.append("blob "); mbody.append(blob_hex); mbody.push(' '); mbody.format(out_len); mbody.push('\n');
+    mbody.append("stats "); mbody.format(functions); mbody.push(' '); mbody.format(out_len); mbody.push(' ');
+    mbody.format(p.sources.len); mbody.push(' '); mbody.format(p.nodes.len); mbody.push(' '); mbody.format(p.types.len); mbody.push('\n');
+    mbody.append("entries "); mbody.format(entries.len); mbody.push('\n');
     for e in entries {
         let ep = path_pool[e.path_start..e.path_start + e.path_len];
         if e.kind == 0 {
-            mbody.append("F "); cache_append_int(mbody, e.file_len); mbody.push(' ');
+            mbody.append("F "); mbody.format(e.file_len); mbody.push(' ');
             mbody.append(hex_pool[e.hex_start..e.hex_start + 64]); mbody.push(' ');
-            cache_append_int(mbody, ep.len); mbody.push('\n');
-            mbody.append(ep); mbody.push('\n');
-        } else if e.kind == 1 {
-            mbody.append("A "); cache_append_int(mbody, ep.len); mbody.push('\n');
-            mbody.append(ep); mbody.push('\n');
         } else {
-            mbody.append("D "); cache_append_int(mbody, ep.len); mbody.push('\n');
-            mbody.append(ep); mbody.push('\n');
+            mbody.append(if e.kind == 1 { "A " } else { "D " });
         }
+        mbody.format(ep.len); mbody.push('\n'); mbody.append(ep); mbody.push('\n');
     }
-    mbody.append("warnings "); cache_append_int(mbody, warnings.len); mbody.push('\n');
+    mbody.append("warnings "); mbody.format(warnings.len); mbody.push('\n');
     mbody.append(warnings);
-    var mhex: u8[>..] = [];
-    cache_sha256_hex(mbody, mhex);
-    mbody.append("END "); mbody.append(mhex); mbody.push('\n');
+    cache_finalize_life_isl(mbody);
 
     var mpath: u8[>..] = [];
     cache_join_path(cache_dir, "m_", key_hex, ".manifest", mpath);
@@ -655,16 +571,8 @@ fn cache_try_load_life(p: Program&, cache_dir: const u8[:], fp_hex: const u8[:],
     cache_join_path(cache_dir, "l_", fp_hex, ".life", lpath);
     var ltext: u8[>..] = [];
     if !read_file(lpath, ltext) || ltext.len < 80 { return false; }
-    if ltext[ltext.len - 1] != '\n' { return false; }
-    let footer_start = ltext.len - 69;
-    if footer_start <= 0 { return false; }
-    if !same_bytes(ltext[footer_start..footer_start + 4], "END ") { return false; }
-    let footer_hex = ltext[footer_start + 4..footer_start + 68];
-    if !cache_is_hex64(footer_hex) { return false; }
-    var body_hex: u8[>..] = [];
-    cache_sha256_hex(ltext[..footer_start], body_hex);
-    if !same_bytes(body_hex, footer_hex) { return false; }
-
+    let footer_start = cache_verify_footer(ltext, 1);
+    if footer_start < 0 { return false; }
     let body = ltext[..footer_start];
     if !cache_restore_life(p, fp_hex, canon_to_sym, body) { return false; }
     if watch_active {
@@ -748,7 +656,7 @@ fn cache_build_life_cert(p: Program&, fp_hex: const u8[:], canon_to_sym: const i
     if !cache_is_hex64(fp_hex) { return false; }
     out.clear();
     out.append("GOOSEW_LIFE_V1\nfp "); out.append(fp_hex); out.push('\n');
-    out.append("syms "); cache_append_int(out, canon_to_sym.len); out.push('\n');
+    out.append("syms "); out.format(canon_to_sym.len); out.push('\n');
     let state_start = out.len;
     out.resize(state_start + canon_to_sym.len, 'p');
     out.push('\n');
@@ -779,17 +687,15 @@ fn cache_build_life_cert(p: Program&, fp_hex: const u8[:], canon_to_sym: const i
                 owners.push(oc);
                 at = p.nodes[at].next as i64;
             }
-            out.append("L "); cache_append_int(out, owners.len);
-            for oc in owners { out.push(' '); cache_append_int(out, oc); }
+            out.append("L "); out.format(owners.len);
+            for oc in owners { out.push(' '); out.format(oc); }
             out.push('\n');
         } else {
             out.clear();
             return false;
         }
     }
-    var hex: u8[>..] = [];
-    cache_sha256_hex(out, hex);
-    out.append("END "); out.append(hex); out.push('\n');
+    cache_finalize_life_isl(out);
     return true;
 }
 
@@ -861,17 +767,10 @@ fn cache_try_read_life_isl(cache_dir: const u8[:], ctx_hex: const u8[:], body_ou
     cache_join_path(cache_dir, "is_", ctx_hex, ".isl", ipath);
     var raw: u8[>..] = [];
     if !read_file(ipath, raw) || raw.len < 9 + 64 + 69 { return false; }
-    if raw[raw.len - 1] != '\n' { return false; }
-    let footer_start = raw.len - 69;
-    if footer_start < 73 { return false; }
-    if !same_bytes(raw[footer_start..footer_start + 4], "END ") { return false; }
+    if !same_bytes(raw[0..9], "GOOSEISL1") || !same_bytes(raw[9..73], ctx_hex) { return false; }
+    let footer_start = cache_verify_footer(raw, 73);
+    if footer_start < 0 { return false; }
     let footer_hex = raw[footer_start + 4..footer_start + 68];
-    if !cache_is_hex64(footer_hex) { return false; }
-    if !same_bytes(raw[0..9], "GOOSEISL1") { return false; }
-    if !same_bytes(raw[9..73], ctx_hex) { return false; }
-    var actual_hex: u8[>..] = [];
-    cache_sha256_hex(raw[..footer_start], actual_hex);
-    if !same_bytes(actual_hex, footer_hex) { return false; }
     body_out.append(raw[73..footer_start]);
     base_sha_out.append(footer_hex);
     var dpath: u8[>..] = [];

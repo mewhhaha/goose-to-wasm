@@ -1039,16 +1039,10 @@ fn parse_defer_body(p: Program&, c: ParseCursor&) -> i64 {
     c.at = at; parse_next(c);
     return body;
 }
-fn parse_deferred_body(p: Program&, function_node: i64) {
-    if function_node < 0 { return; }
-    let body = p.nodes[function_node].right;
-    if body < 0 || (p.nodes[body].flags & F_DEFERRED) == 0 { return; }
-    let open = p.nodes[body].token; let source = p.tokens[open].source;
-    var start = p.nodes[body].integer; var end = p.sources[source].token_end;
-    let namespace_token = p.nodes[body].left;
-    p.nodes[body].flags = 0; p.nodes[body].integer = 0; p.nodes[body].left = -1;
+fn parse_lex_block_body(p: Program&, open: i64, start_in: i64, namespace_token: i64, function_node: i64, body: i64) {
+    let source = p.tokens[open].source;
+    var start = start_in; var end = p.sources[source].token_end;
     if p.tokens[open].kind == T_LAZY_BODY {
-        // Lex the skipped text through its closing brace, after all existing tokens.
         // Keep p.tokens[open] intact as T_LAZY_BODY so repeated clones/reparses can re-lex safely.
         let brace = p.tokens[open];
         var l = LexCursor { source: source, at: brace.end, end: brace.integer + 1, line: brace.line };
@@ -1058,30 +1052,46 @@ fn parse_deferred_body(p: Program&, function_node: i64) {
                           namespace_token: namespace_token, function: function_node };
     parse_refresh(c);
     parse_block_body(p, c, body);
-    if c.failed { p.nodes[function_node].flags |= F_BROKEN; }
-    if c.has_expansion { var bindings: ExpansionBinding[>..] = []; expansion_walk(p, function_node, bindings); }
+    if function_node >= 0 && c.failed { p.nodes[function_node].flags |= F_BROKEN; }
+    if c.has_expansion {
+        var bindings: ExpansionBinding[>..] = [];
+        expansion_walk(p, if function_node >= 0 { function_node } else { body }, bindings);
+    }
+}
+fn parse_deferred_body(p: Program&, function_node: i64) {
+    if function_node < 0 { return; }
+    let body = p.nodes[function_node].right;
+    if body < 0 || (p.nodes[body].flags & F_DEFERRED) == 0 { return; }
+    let open = p.nodes[body].token; let start = p.nodes[body].integer; let namespace_token = p.nodes[body].left;
+    p.nodes[body].flags = 0; p.nodes[body].integer = 0; p.nodes[body].left = -1;
+    parse_lex_block_body(p, open, start, namespace_token, function_node, body);
 }
 // Re-parse a top-level `{ ... }` function body into a scratch node pool on demand
 // when specialization needs pristine syntax for an already-checked function.
 fn parse_reparse_function_body(p: Program&, open: i64, namespace_token: i64) -> i64 {
-    let source = p.tokens[open].source;
-    var start = open + 1;
-    var end = p.sources[source].token_end;
-    if p.tokens[open].kind == T_LAZY_BODY {
-        let brace = p.tokens[open];
-        var l = LexCursor { source: source, at: brace.end, end: brace.integer + 1, line: brace.line };
-        start = p.tokens.len; lex_tokens(p, l); end = p.tokens.len;
-    }
     let body = parse_node(p, N_BLOCK, open);
-    var c = ParseCursor { source: source, at: start, end: end, tokens: p.tokens[..end],
-                          namespace_token: namespace_token, function: -1 };
-    parse_refresh(c);
-    parse_block_body(p, c, body);
-    if c.has_expansion {
-        var bindings: ExpansionBinding[>..] = [];
-        expansion_walk(p, body, bindings);
-    }
+    parse_lex_block_body(p, open, open + 1, namespace_token, -1, body);
     return body;
+}
+recursive fn parse_assign_tail(p: Program&, c: ParseCursor&, node: i64) -> i64, bool {
+    if parse_assignment(parse_kind(c)) {
+        let operator = parse_next(c); let right = parse_subexpr(p, c, false); let assign = parse_node(p, N_ASSIGN, operator);
+        p.nodes[assign].left = node as i32; p.nodes[assign].right = right as i32; p.nodes[assign].integer = p.tokens[operator].kind;
+        parse_expect(p, c, T_SEMI, "expected ; after assignment"); return assign, true;
+    }
+    if parse_kind(c) == T_INC || parse_kind(c) == T_DEC {
+        let operator = parse_next(c); let assign = parse_node(p, N_ASSIGN, operator);
+        p.nodes[assign].left = node as i32; p.nodes[assign].integer = p.tokens[operator].kind;
+        parse_expect(p, c, T_SEMI, "expected ; after increment"); return assign, true;
+    }
+    if parse_kind(c) == T_COMMA {
+        let assign = parse_node(p, N_MULTI_ASSIGN, c.at); append_child(p, assign, node);
+        while parse_accept(c, T_COMMA) { let target = parse_subexpr(p, c, false); append_child(p, assign, target); }
+        parse_expect(p, c, T_ASSIGN, "multiple assignment requires = and a call's results");
+        let right = parse_subexpr(p, c, false); p.nodes[assign].right = right as i32; p.nodes[assign].integer = T_ASSIGN;
+        parse_expect(p, c, T_SEMI, "expected ; after multiple assignment"); return assign, true;
+    }
+    return node, false;
 }
 // `defer { ... }` or `defer statement;`: the body is a block either way.
 recursive fn parse_defer(p: Program&, c: ParseCursor&) -> i64 {
@@ -1098,23 +1108,12 @@ recursive fn parse_defer(p: Program&, c: ParseCursor&) -> i64 {
     let statement = c.statement; let ended = c.ended;
     c.statement = true; c.ended = false; var node = parse_expr(p, c); c.statement = false;
     let expression_ended = c.ended; c.ended = false;
-    if !expression_ended && parse_assignment(parse_kind(c)) {
-        let operator = parse_next(c); let right = parse_subexpr(p, c, false); let assign = parse_node(p, N_ASSIGN, operator);
-        p.nodes[assign].left = node as i32; p.nodes[assign].right = right as i32; p.nodes[assign].integer = p.tokens[operator].kind; node = assign;
-        parse_expect(p, c, T_SEMI, "expected ; after assignment");
-    } else if !expression_ended && (parse_kind(c) == T_INC || parse_kind(c) == T_DEC) {
-        let operator = parse_next(c); let assign = parse_node(p, N_ASSIGN, operator);
-        p.nodes[assign].left = node as i32; p.nodes[assign].integer = p.tokens[operator].kind; node = assign;
-        parse_expect(p, c, T_SEMI, "expected ; after increment");
-    } else if !expression_ended && parse_kind(c) == T_COMMA {
-        let assign = parse_node(p, N_MULTI_ASSIGN, c.at); append_child(p, assign, node);
-        while parse_accept(c, T_COMMA) { let target = parse_subexpr(p, c, false); append_child(p, assign, target); }
-        parse_expect(p, c, T_ASSIGN, "multiple assignment requires = and a call's results");
-        let right = parse_subexpr(p, c, false); p.nodes[assign].right = right as i32; p.nodes[assign].integer = T_ASSIGN; node = assign;
-        parse_expect(p, c, T_SEMI, "expected ; after multiple assignment");
-    } else if !expression_ended { parse_expect(p, c, T_SEMI, "expected ; after deferred statement"); }
-    // A block-ended statement takes an optional `;` (`defer f(x) { ... };`).
-    else { parse_accept(c, T_SEMI); }
+    var assigned = false;
+    if !expression_ended { node, assigned = parse_assign_tail(p, c, node); }
+    if !assigned {
+        if !expression_ended { parse_expect(p, c, T_SEMI, "expected ; after deferred statement"); }
+        else { parse_accept(c, T_SEMI); }
+    }
     append_child(p, body, node);
     c.statement = statement; c.ended = ended; return id;
 }
@@ -1147,27 +1146,16 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
         } else {
             c.statement = true; c.ended = false; node = parse_expr(p, c); c.statement = false;
             let expression_ended = c.ended; c.ended = false;
-            if !expression_ended && parse_assignment(parse_kind(c)) {
-                let token = parse_next(c); let right = parse_subexpr(p, c, false); let assign = parse_node(p, N_ASSIGN, token);
-                p.nodes[assign].left = node as i32; p.nodes[assign].right = right as i32; p.nodes[assign].integer = p.tokens[token].kind; node = assign;
-                parse_expect(p, c, T_SEMI, "expected ; after assignment");
-            } else if !expression_ended && (parse_kind(c) == T_INC || parse_kind(c) == T_DEC) {
-                let token = parse_next(c); let assign = parse_node(p, N_ASSIGN, token);
-                p.nodes[assign].left = node as i32; p.nodes[assign].integer = p.tokens[token].kind; node = assign;
-                parse_expect(p, c, T_SEMI, "expected ; after increment");
-            } else if !expression_ended && parse_kind(c) == T_COMMA {
-                let assign = parse_node(p, N_MULTI_ASSIGN, c.at); append_child(p, assign, node);
-                while parse_accept(c, T_COMMA) { let target = parse_subexpr(p, c, false); append_child(p, assign, target); }
-                parse_expect(p, c, T_ASSIGN, "multiple assignment requires = and a call's results");
-                let right = parse_subexpr(p, c, false); p.nodes[assign].right = right as i32; p.nodes[assign].integer = T_ASSIGN; node = assign;
-                parse_expect(p, c, T_SEMI, "expected ; after multiple assignment");
-            } else if parse_accept(c, T_SEMI) {
-                // Explicitly terminated expression statement.
-            } else if parse_kind(c) == T_RCURLY {
-                p.nodes[node].flags |= F_TAIL; p.nodes[body_node].flags |= F_TAIL;
-                append_child(p, body_node, node); parse_next(c);
-                c.statement = statement; c.ended = ended; c.no_record = restricted; return;
-            } else if !expression_ended { parse_error(p, c, "expected ; after expression"); }
+            var assigned = false;
+            if !expression_ended { node, assigned = parse_assign_tail(p, c, node); }
+            if !assigned {
+                if parse_accept(c, T_SEMI) {
+                } else if parse_kind(c) == T_RCURLY {
+                    p.nodes[node].flags |= F_TAIL; p.nodes[body_node].flags |= F_TAIL;
+                    append_child(p, body_node, node); parse_next(c);
+                    c.statement = statement; c.ended = ended; c.no_record = restricted; return;
+                } else if !expression_ended { parse_error(p, c, "expected ; after expression"); }
+            }
         }
         if node >= 0 { append_child(p, body_node, node); }
         if c.at == at {
@@ -1192,6 +1180,10 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
     }
     c.statement = statement; c.ended = ended; c.no_record = restricted;
 }
+fn parse_ns_error(p: Program&, c: ParseCursor&, prefix: const u8[:], tok: i64, suffix: const u8[:]) {
+    var msg: u8[>..] = []; msg.append(prefix); msg.append(token_text(p, tok)); msg.append(suffix);
+    parse_error(p, c, msg);
+}
 recursive fn parse_top(p: Program&, c: ParseCursor&) -> i64 {
     c.namespace_token = c.file_namespace;
     let token = c.at; let kind = parse_kind(c);
@@ -1203,39 +1195,27 @@ recursive fn parse_top(p: Program&, c: ParseCursor&) -> i64 {
             if c.declaration_seen { parse_error(p, c, "a namespace alias must precede all declarations"); }
             let target = parse_expect(p, c, T_IDENT, "expected namespace name after =");
             parse_expect(p, c, T_SEMI, "expected ; after namespace alias");
-            if same_name(p, name, target) {
-                var msg: u8[>..] = []; msg.append("namespace alias "); msg.append(token_text(p, name)); msg.append(" names itself");
-                parse_error(p, c, msg);
-            } else if c.file_namespace >= 0 && same_name(p, name, c.file_namespace) {
-                var msg: u8[>..] = []; msg.append("namespace alias "); msg.append(token_text(p, name)); msg.append(" is this file's own namespace");
-                parse_error(p, c, msg);
-            } else if parse_find_ns_alias(p, c, name) >= 0 {
-                var msg: u8[>..] = []; msg.append("namespace alias "); msg.append(token_text(p, name)); msg.append(" declared twice in this file");
-                parse_error(p, c, msg);
-            } else {
+            if same_name(p, name, target) { parse_ns_error(p, c, "namespace alias ", name, " names itself"); }
+            else if c.file_namespace >= 0 && same_name(p, name, c.file_namespace) { parse_ns_error(p, c, "namespace alias ", name, " is this file's own namespace"); }
+            else if parse_find_ns_alias(p, c, name) >= 0 { parse_ns_error(p, c, "namespace alias ", name, " declared twice in this file"); }
+            else {
                 let chained = parse_find_ns_alias(p, c, target);
                 if chained >= 0 {
                     var msg: u8[>..] = [];
                     msg.append("a namespace alias names a namespace, not an alias: ");
-                    msg.append(token_text(p, target));
-                    msg.append(" is an alias of ");
-                    msg.append(token_text(p, chained));
+                    msg.append(token_text(p, target)); msg.append(" is an alias of "); msg.append(token_text(p, chained));
                     parse_error(p, c, msg);
                 }
             }
             c.has_ns_alias = true;
             let id = parse_node(p, N_NAMESPACE, name);
-            p.nodes[id].scope = target as i32;
-            p.nodes[id].flags |= F_REFERENCE;
+            p.nodes[id].scope = target as i32; p.nodes[id].flags |= F_REFERENCE;
             return id;
         }
         if c.file_namespace >= 0 { parse_error(p, c, "namespace declared twice in this file"); }
         if c.declaration_seen { parse_error(p, c, "namespace must precede all declarations"); }
         let name = parse_expect(p, c, T_IDENT, "expected namespace name");
-        if parse_find_ns_alias(p, c, name) >= 0 {
-            var msg: u8[>..] = []; msg.append("namespace "); msg.append(token_text(p, name)); msg.append(" is an alias in this file");
-            parse_error(p, c, msg);
-        }
+        if parse_find_ns_alias(p, c, name) >= 0 { parse_ns_error(p, c, "namespace ", name, " is an alias in this file"); }
         c.file_namespace = name; c.namespace_token = name;
         parse_expect(p, c, T_SEMI, "expected ; after namespace declaration"); return parse_node(p, N_NAMESPACE, name);
     }
