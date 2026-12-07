@@ -902,7 +902,7 @@ class IncrementalCache(unittest.TestCase):
         out_cached = self.work / "gshr_cached.wasm"
         stats = self.work / "gshr_stats.json"
 
-        def write_prog(main_extra: str) -> None:
+        def write_prog(main_extra: str, wrap_extra: str = "") -> None:
             pad = "".join(
                 f"fn pad_{i}(a: i64[>..<]&) -> i64 {{ let x: i64& = a[0]; return x + {i}; }}\n"
                 for i in range(280)
@@ -920,8 +920,10 @@ class IncrementalCache(unittest.TestCase):
                 "    return g_buf.len;\n"
                 "}\n"
                 "fn wrap_shrink(a: i64[>..<]&, tag: i64) -> i64 {\n"
-                "    let x: i64& = a[0];\n"
-                "    return x + leaf_shrink(a, tag);\n"
+                "    var acc: i64 = 0;\n"
+                + f"{wrap_extra}"
+                + "    let x: i64& = a[0];\n"
+                "    return acc + x + leaf_shrink(a, tag);\n"
                 "}\n"
                 "fn run_top(local_a: i64[>..<]&) -> i64 {\n"
                 "    var acc: i64 = 0;\n"
@@ -945,15 +947,16 @@ class IncrementalCache(unittest.TestCase):
         isl_files = list(self.cache.glob("is_*.isl"))
         self.assertEqual(len(isl_files), 1)
 
-        # Two consecutive distinct structural edits in run_top(): must hydrate wrap_shrink/leaf_shrink,
-        # emit .isld delta chunks, and produce bit-identical Wasm vs fresh uncached builds.
+        # Two consecutive distinct structural edits in class-keyed wrap_shrink():
+        # must hydrate unchanged leaf_shrink() + pad islands, emit .isld delta chunks,
+        # and produce bit-identical Wasm vs fresh uncached builds.
         edits = [
             "    var e1: i64[>..<] = [1, 2]; let r1: i64& = e1[0]; acc += r1; e1.pop();\n",
             "    var e2: i64[>..<] = [1, 2]; var e2b: i64[>..<] = [3, 4]; let r2: i64& = e2[0]; acc += r2 + e2b[0]; e2.pop(); e2b.pop();\n",
         ]
         previous_delta = self.work / "first-delta"
         for revision, extra in enumerate(edits):
-            write_prog(extra)
+            write_prog("", extra)
             rp = self.run_goose("gshr_main.goose", "-O0", "-o", str(out_plain))
             self.assertEqual(rp.returncode, 0, rp.stderr)
             rc = self.run_goose(
@@ -983,7 +986,7 @@ class IncrementalCache(unittest.TestCase):
         dpath = delta_files[0]
         dpath.write_bytes(dpath.read_bytes()[:-8] + b"0000000\n")
         extra3 = "    var e3: i64[>..<] = [7, 8]; var e3b: i64[>..<] = [9]; var e3c: i64[>..<] = [10]; acc += e3[0] + e3b[0] + e3c[0]; e3.pop();\n"
-        write_prog(extra3)
+        write_prog("", extra3)
         rp3 = self.run_goose("gshr_main.goose", "-O0", "-o", str(out_plain))
         self.assertEqual(rp3.returncode, 0, rp3.stderr)
         rc3 = self.run_goose(

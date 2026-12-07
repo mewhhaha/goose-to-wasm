@@ -444,6 +444,113 @@ fn main() {
                     else:
                         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_class_lifetime_forced0_parity_regressions(self):
+        # Cross the 256-frame class threshold so every soundness and precision
+        # case runs through class-keyed lifetime summaries rather than concrete frames.
+        roots = "\n".join(f"    var root_{i}: i64 = 0; occupy(root_{i});" for i in range(300))
+        preamble = "fn occupy(slot: i64&) { slot += 1; }\n"
+
+        def wrap(decls: str, body: str) -> str:
+            return preamble + decls + "fn main() {\n" + roots + "\n" + body + "}\n"
+
+        cases = [
+            ("negative: byteview slice ref across class shrink",
+             wrap(
+                 "fn peek(p: const u8[:]&, xs: i64[>..<]&) {\n"
+                 "    xs.clear();\n"
+                 "    xs.push(7);\n"
+                 "    print(p[0]);\n"
+                 "}\n",
+                 "    var xs: i64[>..<] = [1, 2];\n"
+                 "    var s = xs.bytes_of();\n"
+                 "    let r = &s;\n"
+                 "    peek(r, xs);\n",
+             ), "array shrink invalidates a reference or holder"),
+            ("negative: class_one parameter aliases global via nested callee",
+             wrap(
+                 "var gs: i64[>..] = [1, 2, 3];\n"
+                 "fn g(xs: i64[>..]&, s: i64[:]) { xs.pop(); xs.push(77); print(s[2]); }\n"
+                 "fn f(a: i64[>..]&) { g(a, gs[..]); }\n",
+                 "    f(gs);\n",
+             ), "array shrink invalidates a reference or holder"),
+            ("negative: mutual recursive back-edge aliases shrunk global",
+             wrap(
+                 "var G: u8[>..] = [];\n"
+                 "recursive fn a(s: u8[:], n: i64) {\n"
+                 "    if n > 0 { b(G[..], n - 1); }\n"
+                 "}\n"
+                 "recursive fn b(t: u8[:], n: i64) {\n"
+                 "    a(t, n);\n"
+                 "    G.clear();\n"
+                 '    G.append("zz");\n'
+                 "    print(t);\n"
+                 "}\n",
+                 '    G.append("abcd");\n'
+                 "    var local: u8[>..] = [];\n"
+                 '    local.append("q");\n'
+                 "    b(local[..], 1);\n",
+             ), "array shrink invalidates a reference or holder"),
+            ("negative: recursive index_of back-edge sibling field",
+             wrap(
+                 "struct S { a: i64[4], b: i64[4] }\n"
+                 "var s = S { a: [1, 2, 3, 4], b: [5, 6, 7, 8] };\n"
+                 "recursive fn at(a: i64[4]&, r: i64&, n: i64) -> i64 {\n"
+                 "    if n == 0 { return at(s.a, s.b[3], 1); }\n"
+                 "    return a.index_of(r);\n"
+                 "}\n",
+                 "    var t: i64[4] = [1, 2, 3, 4];\n"
+                 "    print(at(t, t[2], 0));\n",
+             ), "error:"),
+            ("negative: non-local return through class frame rejects local borrow escape",
+             wrap(
+                 "var G_ret: i64 = 7;\n"
+                 "fn each_elem<F>(xs: i64[:]) { for i in xs.len { F(&xs[i]); } }\n"
+                 "fn bad() -> i64& {\n"
+                 "    var loc: i64[3] = [1, 2, 3];\n"
+                 "    each_elem(loc) { x: i64& => return x; };\n"
+                 "    return G_ret;\n"
+                 "}\n",
+                 "    print(bad() + 1);\n",
+             ), "returned reference points into this invocation's local or temporary storage"),
+            ("positive: class-root holder field kill allows subsequent pool shrink",
+             wrap(
+                 "struct S { pool: i64[>..]&, refs: (i64&)[>..] }\n"
+                 "fn run(s: S&, i: i64) {\n"
+                 "    s.refs = [];\n"
+                 "    s.pool = [];\n"
+                 "    s.refs.push(s.pool.push(i));\n"
+                 "}\n"
+                 "fn outer(s: S&, n: i64) { for i in n { run(s, i + 100); } }\n",
+                 "    var pool: i64[>..] = [];\n"
+                 "    var s = S { pool: pool, refs: [] };\n"
+                 "    outer(s, 3);\n"
+                 "    print(s.refs[0]);\n",
+             ), ""),
+            ("positive: root struct distinct components do not alias in class callee",
+             wrap(
+                 "root struct Pair { a: i64[>..<], b: i64[>..<] }\n"
+                 "fn touch(p: Pair&) -> i64 {\n"
+                 "    let r = &p.b[0];\n"
+                 "    p.a.clear();\n"
+                 "    return r;\n"
+                 "}\n",
+                 "    var pair = Pair { a: [1, 2], b: [3, 4] };\n"
+                 "    print(touch(pair));\n",
+             ), ""),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "main.goose"
+            for name, text, error in cases:
+                with self.subTest(name=name):
+                    source.write_text(text)
+                    result = subprocess.run([COMPILER, source, "--target", "native", "--check", "--stdlib", SOURCE_STDLIB],
+                                            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30)
+                    if error:
+                        self.assertEqual(result.returncode, 1, result.stderr)
+                        self.assertIn(error, result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_multi_discard_bindings(self):
         # Multiple `_` bindings in local declarations and `for` loops match
         # upstream Goose semantics across both backends; duplicate `_`
