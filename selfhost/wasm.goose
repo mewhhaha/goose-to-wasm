@@ -175,7 +175,6 @@ fn wb_body(out: u8[>..]&, locals: i64[:], code: u8[:]) {
     wb_raw(out, code);
 }
 
-struct WbInstruction { start: i64, end: i64, opcode: i64, index: i64 = -1, omitted: bool = false }
 inline fn wb_read_unsigned(bytes: u8[:], at: i64&) -> i64 {
     var value: i64 = 0; var shift = 0;
     loop {
@@ -183,64 +182,6 @@ inline fn wb_read_unsigned(bytes: u8[:], at: i64&) -> i64 {
         value |= ((byte as i64) & 127) << shift;
         if (byte & 128) == 0 { return value; } shift += 7;
     }
-}
-inline fn wb_skip_leb(bytes: u8[:], at: i64&) {
-    loop { let byte = bytes[at]; at++; if (byte & 128) == 0 { return; } }
-}
-fn wb_read_operands(bytes: u8[:], at: i64&, opcode: i64) -> i64 {
-    // Only branch depths and local indexes participate in local allocation.
-    if opcode == 0x0c || opcode == 0x0d || opcode >= 0x20 && opcode <= 0x22 { return wb_read_unsigned(bytes, at); }
-    if opcode >= 0x02 && opcode <= 0x04 || opcode == 0x10 || opcode == 0x23 || opcode == 0x24 || opcode == 0x3f || opcode == 0x40 { wb_skip_leb(bytes, at); }
-    else if opcode == 0x0e { let count = wb_read_unsigned(bytes, at); for i in 0..count + 1 { wb_skip_leb(bytes, at); } }
-    else if opcode == 0x11 { wb_skip_leb(bytes, at); wb_skip_leb(bytes, at); }
-    else if opcode >= 0x28 && opcode <= 0x3e { wb_skip_leb(bytes, at); wb_skip_leb(bytes, at); }
-    else if opcode == 0x41 || opcode == 0x42 { wb_skip_leb(bytes, at); }
-    else if opcode == 0x43 { at += 4; } else if opcode == 0x44 { at += 8; }
-    else if opcode == 0x1c { let count = wb_read_unsigned(bytes, at); at += count; }
-    else if opcode == 0xfc {
-        let sub = wb_read_unsigned(bytes, at);
-        if sub == 8 || sub == 10 { wb_skip_leb(bytes, at); wb_skip_leb(bytes, at); }
-        else if sub == 9 || sub == 11 { wb_skip_leb(bytes, at); }
-    } else if opcode == 0xfd {
-        // SIMD: a memory operand, sixteen bytes, a lane, or nothing.
-        let sub = wb_read_unsigned(bytes, at);
-        if sub <= 0x0b || sub == 0x5c || sub == 0x5d { wb_skip_leb(bytes, at); wb_skip_leb(bytes, at); }
-        else if sub == 0x0c || sub == 0x0d { at += 16; }
-        else if sub >= 0x15 && sub <= 0x22 { at += 1; }
-        else if sub >= 0x54 && sub <= 0x5b { wb_skip_leb(bytes, at); wb_skip_leb(bytes, at); at += 1; }
-    }
-    return -1;
-}
-fn wb_compact_body(out: u8[>..]&, locals: i64[:], code: u8[:], params: i64) {
-    var instructions: WbInstruction[>..] = []; var at = 0;
-    while at < code.len {
-        let start = at; let op = code[at] as i64; at++;
-        let index = wb_read_operands(code, at, op);
-        instructions.push(WbInstruction { start: start, end: at, opcode: op, index: index });
-    }
-    // Complete instruction boundaries are mandatory: immediates can contain
-    // the same bytes as local.set/get. This is the pinned writer's peephole.
-    at = 0;
-    while at + 1 < instructions.len {
-        let left = instructions[at]; let right = instructions[at + 1];
-        if left.opcode == 0x21 && right.opcode == 0x20 && left.index == right.index {
-            instructions[at].opcode = 0x22; instructions[at + 1].omitted = true; at += 2;
-        } else { at++; }
-    }
-    var read: bool[>..] = []; var remap: i64[>..] = []; var kept: i64[>..] = []; var encoded: u8[>..] = [];
-    for i in 0..params + locals.len { read.push(false); remap.push(i); }
-    for instruction in instructions { if !instruction.omitted && instruction.opcode == 0x20 { read[instruction.index] = true; } }
-    for kind, i in locals {
-        if read[params + i] { remap[params + i] = params + kept.len; kept.push(kind); }
-    }
-    for instruction in instructions {
-        if instruction.omitted { continue; }
-        if instruction.opcode >= 0x20 && instruction.opcode <= 0x22 {
-            if read[instruction.index] { wb_op(encoded, instruction.opcode, remap[instruction.index]); }
-            else if instruction.opcode == 0x21 { wb_byte(encoded, 0x1a); }
-        } else { wb_raw(encoded, code[instruction.start..instruction.end]); }
-    }
-    wb_body(out, kept, encoded);
 }
 
 // An event is a non-parameter local access or control instruction. Its
