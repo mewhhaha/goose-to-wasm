@@ -151,27 +151,33 @@ fn operation_array_body(p: Program&, body: i64, result_type: i64, a: i64, b: i64
     if op == T_EQ { operation_return(p, body, operation_bool(p, true, token), token); }
     else { operation_return(p, body, operation_ident(p, result_name), token); }
 }
+fn operation_variant_arm(p: Program&, v_token: i64, bind_name: i64, by_ref: bool, right: i64) -> i64 {
+    let arm = new_node(p, N_ARM, v_token); let pattern = new_node(p, N_PATTERN, v_token);
+    p.nodes[arm].left = pattern as i32; append_child(p, pattern, operation_ident(p, v_token));
+    if bind_name >= 0 {
+        let b = new_node(p, N_BINDING, bind_name); if by_ref { p.nodes[b].flags |= F_REFERENCE; }
+        p.nodes[pattern].left = b as i32;
+    }
+    p.nodes[arm].right = right as i32;
+    return arm;
+}
+fn operation_false_wildcard(p: Program&, match_node: i64, token: i64) {
+    let different = new_node(p, N_ARM, token); let wildcard = new_node(p, N_PATTERN, token);
+    p.nodes[wildcard].flags = F_DEFAULT; p.nodes[different].left = wildcard as i32;
+    p.nodes[different].right = operation_bool(p, false, token) as i32; append_child(p, match_node, different);
+}
 fn operation_enum_body(p: Program&, body: i64, enum_type: i64, a: i64, b: i64, token: i64) {
     let by_ref = (p.types[enum_type].flags & F_VARIABLE_MODE) != 0;
     let outer = new_node(p, N_MATCH, token); p.nodes[outer].left = operation_ident(p, a) as i32;
     var variant = p.types[enum_type].first;
     while variant >= 0 {
         let v = p.nodes[variant]; let left_name = operation_name(p, token, "__goose_left_payload"); let right_name = operation_name(p, token, "__goose_right_payload");
-        let arm = new_node(p, N_ARM, v.token); let pattern = new_node(p, N_PATTERN, v.token); p.nodes[arm].left = pattern as i32; append_child(p, pattern, operation_ident(p, v.token));
-        if v.first >= 0 {
-            let lb = new_node(p, N_BINDING, left_name); if by_ref { p.nodes[lb].flags |= F_REFERENCE; }
-            p.nodes[pattern].left = lb as i32;
-        }
-        let nested = new_node(p, N_MATCH, token); p.nodes[nested].left = operation_ident(p, b) as i32; p.nodes[arm].right = nested as i32;
-        let same = new_node(p, N_ARM, v.token); let same_pattern = new_node(p, N_PATTERN, v.token); p.nodes[same].left = same_pattern as i32; append_child(p, same_pattern, operation_ident(p, v.token));
-        if v.first >= 0 {
-            let rb = new_node(p, N_BINDING, right_name); if by_ref { p.nodes[rb].flags |= F_REFERENCE; }
-            p.nodes[same_pattern].left = rb as i32;
-            p.nodes[same].right = operation_binary(p, T_EQ, operation_ident(p, left_name), operation_ident(p, right_name), token) as i32;
-        } else { p.nodes[same].right = operation_bool(p, true, token) as i32; }
-        append_child(p, nested, same);
-        let different = new_node(p, N_ARM, token); let wildcard = new_node(p, N_PATTERN, token); p.nodes[wildcard].flags = F_DEFAULT; p.nodes[different].left = wildcard as i32; p.nodes[different].right = operation_bool(p, false, token) as i32; append_child(p, nested, different);
-        append_child(p, outer, arm); variant = v.next;
+        let nested = new_node(p, N_MATCH, token); p.nodes[nested].left = operation_ident(p, b) as i32;
+        let same_right = if v.first >= 0 { operation_binary(p, T_EQ, operation_ident(p, left_name), operation_ident(p, right_name), token) } else { operation_bool(p, true, token) };
+        append_child(p, nested, operation_variant_arm(p, v.token, if v.first >= 0 { right_name } else { -1 }, by_ref, same_right));
+        operation_false_wildcard(p, nested, token);
+        append_child(p, outer, operation_variant_arm(p, v.token, if v.first >= 0 { left_name } else { -1 }, by_ref, nested));
+        variant = v.next;
     }
     operation_return(p, body, outer, token);
 }
@@ -183,23 +189,12 @@ fn operation_enum_variant_body(p: Program&, body: i64, enum_type: i64, variant_t
         variant = p.nodes[variant].next;
     }
     if variant < 0 { operation_return(p, body, operation_bool(p, false, token), token); return; }
-    let v = p.nodes[variant];
+    let v = p.nodes[variant]; let by_ref = (p.types[enum_type].flags & F_VARIABLE_MODE) != 0;
     let outer = new_node(p, N_MATCH, token); p.nodes[outer].left = operation_ident(p, enum_param) as i32;
-    let arm = new_node(p, N_ARM, v.token); let pattern = new_node(p, N_PATTERN, v.token);
-    p.nodes[arm].left = pattern as i32; append_child(p, pattern, operation_ident(p, v.token));
-    if v.first >= 0 {
-        let payload_name = operation_name(p, token, "__goose_variant_payload");
-        let pb = new_node(p, N_BINDING, payload_name);
-        if (p.types[enum_type].flags & F_VARIABLE_MODE) != 0 { p.nodes[pb].flags |= F_REFERENCE; }
-        p.nodes[pattern].left = pb as i32;
-        p.nodes[arm].right = operation_binary(p, T_EQ, operation_ident(p, payload_name), operation_ident(p, variant_param), token) as i32;
-    } else {
-        p.nodes[arm].right = operation_bool(p, true, token) as i32;
-    }
-    append_child(p, outer, arm);
-    let different = new_node(p, N_ARM, token); let wildcard = new_node(p, N_PATTERN, token);
-    p.nodes[wildcard].flags = F_DEFAULT; p.nodes[different].left = wildcard as i32;
-    p.nodes[different].right = operation_bool(p, false, token) as i32; append_child(p, outer, different);
+    let payload_name = if v.first >= 0 { operation_name(p, token, "__goose_variant_payload") } else { -1 };
+    let arm_right = if v.first >= 0 { operation_binary(p, T_EQ, operation_ident(p, payload_name), operation_ident(p, variant_param), token) } else { operation_bool(p, true, token) };
+    append_child(p, outer, operation_variant_arm(p, v.token, payload_name, by_ref, arm_right));
+    operation_false_wildcard(p, outer, token);
     operation_return(p, body, outer, token);
 }
 fn operation_function(p: Program&, left_type: i64, right_type: i64, result_type: i64, op: i64, token: i64) -> i64 {

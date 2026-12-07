@@ -8741,14 +8741,16 @@ fn cg_watch_wasm_compact() {
     watch_wasm_live_bytes = live;
 }
 
-inline fn cg_watch_hash_prov(p: Program&, base_sym: i64, prov: i64) -> u64 {
+inline fn cg_watch_hash_prov(p: Program&, owner_fn: i64, base_sym: i64, prov: i64) -> u64 {
     if prov < 0 { return (prov as! u64) * 11400714819323198485; }
     var h: u64 = 0x50524f5600000001;
     var proof = prov;
     var steps = 0;
     while proof >= 0 && proof < p.nodes.len && steps < 64 {
         let ow = p.nodes[proof].symbol as i64;
-        let norm = if ow < watch_chk_decls { ow } else { 0x40000000 + (ow - base_sym) };
+        let norm = if ow < watch_chk_decls { ow }
+                   else if ow < p.symbols.len && p.symbols[ow].owner == owner_fn { 0x40000000 + p.symbols[ow].slot }
+                   else { 0x50000000 + (ow - base_sym) };
         h = (h ^ ((norm as! u64) * 14029467366897019727)) * 1099511628211;
         proof = p.nodes[proof].next as i64;
         steps += 1;
@@ -8770,7 +8772,7 @@ inline fn cg_watch_fn_prov_hash(p: Program&, m: const CgModule&, item: const CgF
     var cnt: i64 = 0;
     while sym >= 0 {
         let s: const Symbol& = p.symbols[sym];
-        h = (h ^ cg_watch_hash_prov(p, base_sym, s.provenance) ^ ((s.flags as! u64) * 14029467366897019727) ^
+        h = (h ^ cg_watch_hash_prov(p, item.node, base_sym, s.provenance) ^ ((s.flags as! u64) * 14029467366897019727) ^
                  ((s.slot as! u64) * 2654435761) ^ ((s.offset as! u64) * 2246822519)) * 1099511628211;
         cnt += 1;
         sym = m.symbol_next[sym];
@@ -8786,7 +8788,7 @@ inline fn cg_watch_fn_prov_hash(p: Program&, m: const CgModule&, item: const CgF
         let ps = p.nodes[pm].symbol as i64;
         if ps >= 0 && ps < p.symbols.len {
             let s: const Symbol& = p.symbols[ps];
-            h = (h ^ cg_watch_hash_prov(p, base_sym, s.provenance) ^ ((s.flags as! u64) * 11400714819323198485)) * 1099511628211;
+            h = (h ^ cg_watch_hash_prov(p, item.node, base_sym, s.provenance) ^ ((s.flags as! u64) * 11400714819323198485)) * 1099511628211;
         }
         pm = p.nodes[pm].next as i64;
     }
@@ -8865,7 +8867,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
         cache_sp_i64(sp, if g < m.globals.len { m.globals[g] } else { -1 });
         cache_sp_i64(sp, if g < m.global_regions.len { m.global_regions[g] } else { -1 });
         let gs: const Symbol& = p.symbols[g];
-        cache_sp_i64(sp, cg_watch_hash_prov(p, 0, gs.provenance) as! i64); cache_sp_i64(sp, gs.flags);
+        cache_sp_i64(sp, cg_watch_hash_prov(p, -1, 0, gs.provenance) as! i64); cache_sp_i64(sp, gs.flags);
     }
     cache_sp_i64(sp, m.functions.len);
     for f in m.functions {
@@ -9303,7 +9305,7 @@ fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, to
                 body_cap = 65536 + nodes * body_per_node + length * 256;
                 call_cap = 512 + nodes / 8 + length * 2;
                 req_cap = 512 + nodes / (if m.pool_global >= 0 { 6 } else { 4 }) + length * 5;
-                payload_cap = 16384 + nodes * 6 + length * 96;
+                payload_cap = 32768 + nodes * 6 + length * 96;
             } else {
                 body_cap = 8192 + nodes * 5 + length * 128;
                 call_cap = 64 + nodes / 24 + length;
