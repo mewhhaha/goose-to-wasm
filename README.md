@@ -228,7 +228,7 @@ Compiling **8 full copies of the `78.1k`-LOC compiler itself** (`selfhost/main.g
 
 ![8x Self-Compile Speedup (1 to 8 Threads)](bench/results/2026-12-08/selfhost-threads/selfhost_mt_scaling.svg)
 
-*Zero-Clang `goose-wtime-aot` x64 (Wasm32) finishes all 8 self-compiles in **2.34 s** (**4.79×** scaling, **1.14×** of upstream Goose `v2026.5` Clang `-O2` at **2.05 s** / **4.69×**), while compiling the compiler itself in **~1.5 s** vs **37m 53s** upstream. Single self-compile wall times and the preserved intra-AST `thread_fn` parse experiment are in the [full report](bench/results/2026-12-08/selfhost-threads/README.md).*
+*Zero-Clang `goose-wtime-aot` x64 (Wasm32) finishes all 8 self-compiles in **2.34 s** (**4.79×** scaling, **1.14×** of upstream Goose `v2026.5` Clang `-O2` at **2.05 s** / **4.69×**), while compiling the compiler itself in **~1.5 s** (vs **3m 37s** upstream on `selfhost/main.goose`, or **37m 53s** on flattened `selfhost_mt.goose` due to an upstream `GrowOnlyShrinkAt` AST-walk bottleneck still present in `v2026.6`). Single self-compile wall times and the preserved intra-AST `thread_fn` parse experiment are in the [full report](bench/results/2026-12-08/selfhost-threads/README.md).*
 
 ---
 

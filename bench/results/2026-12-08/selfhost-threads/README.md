@@ -23,8 +23,9 @@ Workload: [selfhost_mt.goose](src/selfhost_mt.goose) — compiles **8 full copie
 | **Direct Wasm64 (`goose-wtime-aot` x64)** | ~1.5 s | 12.06 s | 6.53 s | 3.64 s | **2.53 s** | **4.77×** | **1.24×** | **3.16 compiles/s** |
 
 Key takeaways:
-- **`goose-wtime-aot` x64 (Wasm32, zero Clang/LLVM/Wasmtime)** compiles 625k LOC of Goose into 73.4 MB of verified Wasm64 in **2.34 s** — within **14% (`1.14×`)** of upstream Goose `v2026.5` native Clang `-O2` (**2.05 s**), while compiling the compiler binary itself **~1,500× faster** (`~1.5 s` vs `37m 53s`).
+- **`goose-wtime-aot` x64 (Wasm32, zero Clang/LLVM/Wasmtime)** compiles 625k LOC of Goose into 73.4 MB of verified Wasm64 in **2.34 s** — within **14% (`1.14×`)** of upstream Goose `v2026.5` native Clang `-O2` (**2.05 s**), while compiling the compiler binary itself in **~1.5 s** (vs **3m 37s** upstream on unmodified `selfhost/main.goose`, and **37m 53s** on `selfhost_mt.goose`).
 - **Multi-instance Wasm scales slightly better than upstream native** (`4.79×`–`4.84×` vs `4.69×`) because each worker runs in an isolated linear memory with zero shared-allocator contention.
+- **Note on the `37m 53s` upstream build time:** Plain Goose forbids `thread_fn` from reaching a `root struct` global, so building `selfhost_mt.goose` flattens `selfhost/checker.goose`'s `var wchk_rec` (`WatchChkRecScratch`, 42 growable arrays) into 42 top-level global growable arrays. Under `gdb`, upstream Goose `v2026.5` spends the extra ~34 minutes inside `goose::TypeCheck::GrowOnlyShrinkAt → NoteLiveViews → ShrinkScanVars → UsedAfter → MentionsName` (quadratic AST re-walking across `.clear()`/`.resize()` shrink sites on those 42 globals). Re-testing with upstream `goose v2026.6 (runtime 7dae532b125a)` confirmed the exact same `NoteLiveViews → UsedAfter → MentionsName` stall is still present (`177.4 s` for `goose check` on unmodified `selfhost/main.goose`, >90 s stuck in `MentionsName` on `selfhost_mt.goose`). `goosew` compiles the exact same flattened source in `~1.5 s` (`wtime-aot` x64) / `~65 s` (Native C + Clang `-O2`).
 
 ## 2. Single Self-Compile (`selfhost/main.goose`, 78k LOC -> Wasm64 `-O2`)
 
