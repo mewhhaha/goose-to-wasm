@@ -278,6 +278,94 @@ fn main() {
                     self.assertEqual(r.returncode, 0, r.stderr)
                     self.assertEqual(r.stdout, expected)
 
+    def test_large_queue_packet_with_many_regions(self):
+        # With 60 live regions in a 16 MiB (256-page) Wasm32 module, an equal
+        # share leaves ~262 KiB for the activation/scratch stack; the threaded
+        # 1/16 scratch share (1 MiB) lets a 250 KiB fixed-array qput (frame +
+        # packet staging ~750 KiB) succeed cleanly.
+        decl = "\n".join(f"    var r{i}: i64[>..] = []; r{i}.push({i});" for i in range(60))
+        acc = " + ".join(f"r{i}[0]" for i in range(60))
+        program = f"""
+struct BigPacket {{
+    data: u8[250000],
+}}
+
+thread_fn send_big() {{
+    var pkt = default<BigPacket>();
+    pkt.data[0] = 5;
+    pkt.data[249999] = 9;
+    qput(pkt);
+}}
+
+fn main() {{
+{decl}
+    let h = thread_spawn(send_big);
+    let got = qget<BigPacket>();
+    thread_wait(h);
+    print(got.data[0] + got.data[249999], " ", {acc});
+}}
+"""
+        hosts = available_hosts()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            src = tmp_dir / "many_regions.goose"
+            src.write_text(program, encoding="utf-8")
+            wasm = tmp_dir / "many_regions.wasm"
+            compile_wasm(src, wasm, ["-O2", "--wasm-max-pages", "256"])
+            for host_name, cmd in hosts:
+                with self.subTest(host=host_name):
+                    r = run_host([*cmd, "--threads", "2", str(wasm)])
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    self.assertEqual(r.stdout, "14 1770\n")
+
+    @unittest.skipUnless((ROOT / "host/rust/target/release/goose-wasmtime").is_file(), "needs goose-wasmtime")
+    def test_worker_region_profile_merges_worker_peaks(self):
+        # A worker-only region grows to 2 MiB while 20 other regions stay tiny.
+        # Profiling with GOOSE_REGION_PROFILE must merge the worker's high-water
+        # mark so the profiled 96-page (6 MiB) Wasm32 build succeeds cleanly.
+        decl = "\n".join(f"    var r{i}: i64[>..] = []; r{i}.push({i});" for i in range(20))
+        acc = " + ".join(f"r{i}[0]" for i in range(20))
+        program = f"""
+thread_fn heavy(count: i64) {{
+    var big: i64[>..] = [];
+    var i: i64 = 0;
+    while i < count {{
+        big.push(i);
+        i += 1;
+    }}
+    qput(big[0] + big[big.len - 1]);
+}}
+
+fn main() {{
+{decl}
+    let h = thread_spawn(heavy, 250000);
+    let res = qget<i64>();
+    thread_wait(h);
+    print(res, " ", {acc});
+}}
+"""
+        rust_host = ROOT / "host/rust/target/release/goose-wasmtime"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            src = tmp_dir / "worker_prof.goose"
+            src.write_text(program, encoding="utf-8")
+            stats_wasm = tmp_dir / "stats.wasm"
+            profile = tmp_dir / "regions.prof"
+            compile_wasm(src, stats_wasm, ["-O2", "--wasm-max-pages", "1024", "--wasm-region-stats"])
+            env = dict(os.environ, GOOSE_REGION_PROFILE=str(profile))
+            measured = subprocess.run([str(rust_host), str(stats_wasm)], cwd=ROOT, stdin=subprocess.DEVNULL,
+                                      capture_output=True, text=True, env=env, timeout=60)
+            self.assertEqual(measured.returncode, 0, measured.stderr)
+            self.assertEqual(measured.stdout, "249999 190\n")
+            peaks = [int(line.split()[1]) for line in profile.read_text().splitlines() if line.strip()]
+            self.assertGreaterEqual(max(peaks), 2_000_000)
+
+            small_wasm = tmp_dir / "small.wasm"
+            compile_wasm(src, small_wasm, ["-O2", "--wasm-max-pages", "96", "--wasm-region-profile", str(profile)])
+            ran = run_host([str(rust_host), str(small_wasm)])
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+            self.assertEqual(ran.stdout, "249999 190\n")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -221,6 +221,15 @@ Running the **exact same 4.7 KiB `.wasm`** (`1536×1536` Mandelbrot + `4 MiB`/ti
 
 </details>
 
+### Self-hosting multithreaded compiler
+Compiling **8 full copies of the `78.1k`-LOC compiler itself** (`selfhost/main.goose` -> Wasm64 `-O2`, `625k` total LOC, `73.4 MB` emitted, 100% SHA-256 bit-exact) inside one process using pure Goose `thread_fn` ([`2026-12-08` report](bench/results/2026-12-08/selfhost-threads/README.md)):
+
+![8x Self-Compile at 8 Threads — Wall Time](bench/results/2026-12-08/selfhost-threads/selfhost_mt_walltime.svg)
+
+![8x Self-Compile Speedup (1 to 8 Threads)](bench/results/2026-12-08/selfhost-threads/selfhost_mt_scaling.svg)
+
+*Zero-Clang `goose-wtime-aot` x64 (Wasm32) finishes all 8 self-compiles in **2.34 s** (**4.79×** scaling, **1.14×** of upstream Goose `v2026.5` Clang `-O2` at **2.05 s** / **4.69×**), while compiling the compiler itself in **~1.5 s** vs **37m 53s** upstream. Single self-compile wall times and the preserved intra-AST `thread_fn` parse experiment are in the [full report](bench/results/2026-12-08/selfhost-threads/README.md).*
+
 ---
 
 ## Documentation

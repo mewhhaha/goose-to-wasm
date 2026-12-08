@@ -193,6 +193,8 @@ fn run_module_entry_inner(
     let mut thread_rt: Option<Arc<threads::ThreadRuntime>> = None;
     let mut shared_out: Option<Arc<Mutex<Vec<u8>>>> = None;
     let mut shared_err: Option<Arc<Mutex<Vec<u8>>>> = None;
+    let shared_region_peaks: Arc<Mutex<Vec<(i128, i128)>>> = Arc::new(Mutex::new(Vec::new()));
+    let want_region_stats = region_stats_requested();
     let started = Instant::now();
     let mut instantiated = started;
     let mut return_code: i64 = 0;
@@ -212,6 +214,7 @@ fn run_module_entry_inner(
             let err_c = Arc::clone(&s_err);
             let args_c = arguments.clone();
             let rdir_c = resource_dir.clone();
+            let peaks_c = want_region_stats.then(|| Arc::clone(&shared_region_peaks));
             rt.set_runner(Arc::new(move |run_id, worker_id, packet, contained| {
                 run_worker_wasmtime(
                     &eng_c,
@@ -219,6 +222,7 @@ fn run_module_entry_inner(
                     Arc::clone(&rt_c),
                     Arc::clone(&out_c),
                     Arc::clone(&err_c),
+                    peaks_c.clone(),
                     args_c.clone(),
                     rdir_c.clone(),
                     run_id,
@@ -304,7 +308,8 @@ fn run_module_entry_inner(
     let (mut stdout, mut errors) = (Vec::new(), Vec::new());
     if let Some(store) = &mut store {
         if let Some(instance) = instance {
-            if let Some(line) = region_stats(store, instance)? {
+            let worker_peaks = shared_region_peaks.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            if let Some(line) = region_stats(store, instance, &worker_peaks)? {
                 store.data_mut().write_err(line.as_bytes());
             }
         }
@@ -356,6 +361,7 @@ fn run_worker_wasmtime(
     rt: Arc<threads::ThreadRuntime>,
     shared_out: Arc<Mutex<Vec<u8>>>,
     shared_err: Arc<Mutex<Vec<u8>>>,
+    shared_region_peaks: Option<Arc<Mutex<Vec<(i128, i128)>>>>,
     arguments: Vec<Vec<u8>>,
     resource_dir: Option<Vec<u8>>,
     run_id: i64,
@@ -404,7 +410,24 @@ fn run_worker_wasmtime(
             return Err(failure("worker module missing goose.worker export"));
         };
         let plen_i32 = i32::try_from(packet.len()).map_err(|_| failure("worker packet exceeds 2 GiB"))?;
-        call(&mut store, worker_fn, &[Val::I32(worker_id), ptr_val, Val::I32(plen_i32)])?;
+        let call_res = call(&mut store, worker_fn, &[Val::I32(worker_id), ptr_val, Val::I32(plen_i32)]);
+        if let Some(peaks_arc) = shared_region_peaks {
+            if let Some((count, _, used)) = read_region_usage(&mut store, instance) {
+                let mut guard = peaks_arc.lock().unwrap_or_else(|e| e.into_inner());
+                let need = usize::try_from(count).unwrap_or(0);
+                if guard.len() < need {
+                    guard.resize(need, (0, 0));
+                }
+                for (held, region, room) in used {
+                    if let Ok(idx) = usize::try_from(region) {
+                        if idx < guard.len() && held > guard[idx].0 {
+                            guard[idx] = (held, room);
+                        }
+                    }
+                }
+            }
+        }
+        call_res?;
         Ok(())
     })();
     match outcome {
@@ -557,33 +580,26 @@ pub fn os_error_text(error: &io::Error, path: &Path) -> String {
     }
 }
 
-/// A module built with --wasm-region-stats exports its region table and
-/// keeps each region's high-water mark. GOOSE_REGION_STATS=1 gives a line
-/// about the largest; GOOSE_REGION_PROFILE=path writes them all as
-/// "index bytes" lines, what --wasm-region-profile reads. Nothing for a
-/// module without the exports.
-fn region_stats(store: &mut Store<Host>, instance: Instance) -> std::result::Result<Option<String>, String> {
-    let set = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty());
-    let (stats, profile) = (set("GOOSE_REGION_STATS").is_some(), set("GOOSE_REGION_PROFILE"));
-    if !stats && profile.is_none() {
-        return Ok(None);
-    }
+fn region_stats_requested() -> bool {
+    let set = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty()).is_some();
+    set("GOOSE_REGION_STATS") || set("GOOSE_REGION_PROFILE")
+}
+
+fn read_region_usage(store: &mut Store<Host>, instance: Instance) -> Option<(i64, i128, Vec<(i128, i64, i128)>)> {
     let mut global = |name: &str| instance.get_global(&mut *store, name).map(|global| global.get(&mut *store));
     // The table is count + 1 words, each as wide as an address: where each
     // region starts, and after the last where memory ends.
     let (table, size): (i128, i128) = match global("goose.region_table") {
         Some(Val::I64(table)) => ((table as u64).into(), 8),
         Some(Val::I32(table)) => ((table as u32).into(), 4),
-        _ => return Ok(None),
+        _ => return None,
     };
     let count: i64 = match global("goose.region_count") {
         Some(Val::I32(count)) => count.into(),
         Some(Val::I64(count)) => count,
-        _ => return Ok(None),
+        _ => return None,
     };
-    let Some(memory) = instance.get_memory(&mut *store, "memory") else {
-        return Ok(None);
-    };
+    let memory = instance.get_memory(&mut *store, "memory")?;
     let data = memory.data(&*store);
     let length = data.len() as i128;
     let read = |at: i128| -> Option<i128> {
@@ -595,21 +611,54 @@ fn region_stats(store: &mut Store<Host>, instance: Instance) -> std::result::Res
         word[..size as usize].copy_from_slice(&data[at..at + size as usize]);
         Some(u64::from_le_bytes(word).into())
     };
-    let used = || -> Option<Vec<(i128, i64, i128)>> {
-        let mut used = Vec::new();
-        for region in 0..count {
-            // A region ends in its cursor, its start and its high-water mark.
-            let end = read(table + (i128::from(region) + 1) * size)?;
-            let (base, peak) = (read(end - 2 * size)?, read(end - size)?);
-            if peak > base {
-                used.push((peak - base, region, end - read(table + i128::from(region) * size)?));
-            }
+    let mut used = Vec::new();
+    for region in 0..count {
+        // A region ends in its cursor, its start and its high-water mark.
+        let end = read(table + (i128::from(region) + 1) * size)?;
+        let (base, peak) = (read(end - 2 * size)?, read(end - size)?);
+        if peak > base {
+            used.push((peak - base, region, end - read(table + i128::from(region) * size)?));
         }
-        Some(used)
-    };
-    let Some(mut used) = used() else {
+    }
+    Some((count, length, used))
+}
+
+/// A module built with --wasm-region-stats exports its region table and
+/// keeps each region's high-water mark. GOOSE_REGION_STATS=1 gives a line
+/// about the largest; GOOSE_REGION_PROFILE=path writes them all as
+/// "index bytes" lines, what --wasm-region-profile reads. Nothing for a
+/// module without the exports.
+fn region_stats(
+    store: &mut Store<Host>,
+    instance: Instance,
+    worker_peaks: &[(i128, i128)],
+) -> std::result::Result<Option<String>, String> {
+    let set = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty());
+    let (stats, profile) = (set("GOOSE_REGION_STATS").is_some(), set("GOOSE_REGION_PROFILE"));
+    if !stats && profile.is_none() {
+        return Ok(None);
+    }
+    let Some((count, length, main_used)) = read_region_usage(store, instance) else {
         return Ok(None);
     };
+    let mut merged: Vec<(i128, i128)> = vec![(0, 0); usize::try_from(count).unwrap_or(0)];
+    for (held, region, room) in main_used {
+        if let Ok(idx) = usize::try_from(region) {
+            if idx < merged.len() {
+                merged[idx] = (held, room);
+            }
+        }
+    }
+    for (idx, &(held, room)) in worker_peaks.iter().enumerate() {
+        if idx < merged.len() && held > merged[idx].0 {
+            merged[idx] = (held, room);
+        }
+    }
+    let mut used: Vec<(i128, i64, i128)> = merged
+        .into_iter()
+        .enumerate()
+        .filter_map(|(idx, (held, room))| (held > 0).then_some((held, idx as i64, room)))
+        .collect();
     if let Some(profile) = profile {
         let lines: String = used.iter().map(|(held, region, _)| format!("{region} {held}\n")).collect();
         let path = path_of(normalized_path(profile.as_bytes()));

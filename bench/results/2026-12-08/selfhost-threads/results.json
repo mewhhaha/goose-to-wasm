@@ -1,0 +1,518 @@
+{
+  "date": "2026-12-08",
+  "git_head": "23832675df2df9a4e9fd4b4fa6e7e8404dde237e",
+  "host": {
+    "platform": "Linux-7.3.5-2-cachyos-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 7 7800X3D (8 cores / 16 threads)",
+    "goosew": "goose-to-wasm v2026.5-4 (Goose v2026.5)",
+    "upstream": "goose v2026.5 (runtime e5a0f153665a)",
+    "clang": "clang version 23.1.5"
+  },
+  "workload": {
+    "source": "selfhost/main.goose",
+    "source_files": 48,
+    "source_lines": 78112,
+    "output_target": "wasm-direct --wasm-memory64 -O2",
+    "output_bytes": 9177991,
+    "output_sha256": "9e330eb1d3fceb88b6da5006fe7f4fc3d035d744eac1f0947b8043cf545d1005",
+    "batch_count": 8,
+    "rounds": 3
+  },
+  "module_sizes_bytes": {
+    "mt32_wasm": 9079744,
+    "mt64_wasm": 9381832,
+    "single32_wasm": 8875066,
+    "single64_wasm": 9177995
+  },
+  "single_self_compile": {
+    "upstream_v2026.5_1t": {
+      "wall_ms_median": 1403.0,
+      "wall_ms_runs": [
+        1397.14,
+        1403.0,
+        1573.18
+      ],
+      "phases_median_run": {
+        "parse_ms": 51.61,
+        "typecheck_ms": 1048.6,
+        "lifetime_ms": 703.66,
+        "optimize_ms": 106.72,
+        "backend_ms": 162.44,
+        "total_phase_ms": 1369.38
+      },
+      "sha256_exact": true
+    },
+    "wtime_aot_w32_1t": {
+      "wall_ms_median": 1578.84,
+      "wall_ms_runs": [
+        1578.84,
+        1539.01,
+        1620.2
+      ],
+      "phases_median_run": {
+        "parse_ms": 81.24,
+        "typecheck_ms": 918.22,
+        "lifetime_ms": 681.75,
+        "optimize_ms": 138.47,
+        "backend_ms": 372.96,
+        "total_phase_ms": 1510.89
+      },
+      "sha256_exact": true
+    },
+    "wtime_aot_w64_1t": {
+      "wall_ms_median": 1877.89,
+      "wall_ms_runs": [
+        1877.89,
+        1875.63,
+        1883.01
+      ],
+      "phases_median_run": {
+        "parse_ms": 83.72,
+        "typecheck_ms": 925.88,
+        "lifetime_ms": 690.22,
+        "optimize_ms": 178.12,
+        "backend_ms": 611.97,
+        "total_phase_ms": 1799.7
+      },
+      "sha256_exact": true
+    },
+    "wasmtime_w32_1t": {
+      "wall_ms_median": 1628.77,
+      "wall_ms_runs": [
+        1610.7,
+        1644.99,
+        1628.77
+      ],
+      "phases_median_run": {
+        "parse_ms": 94.52,
+        "typecheck_ms": 937.94,
+        "lifetime_ms": 695.85,
+        "optimize_ms": 163.04,
+        "backend_ms": 380.37,
+        "total_phase_ms": 1575.87
+      },
+      "sha256_exact": true
+    },
+    "goosew_native_c_1t": {
+      "wall_ms_median": 947.88,
+      "wall_ms_runs": [
+        940.58,
+        1091.06,
+        947.88
+      ],
+      "phases_median_run": {
+        "parse_ms": 76.64,
+        "typecheck_ms": 537.67,
+        "lifetime_ms": 391.03,
+        "optimize_ms": 115.72,
+        "backend_ms": 184.06,
+        "total_phase_ms": 914.1
+      },
+      "sha256_exact": true
+    },
+    "goosew_native_c_8t": {
+      "wall_ms_median": 669.86,
+      "wall_ms_runs": [
+        669.86,
+        654.96,
+        693.75
+      ],
+      "phases_median_run": {
+        "parse_ms": 53.45,
+        "typecheck_ms": 420.29,
+        "lifetime_ms": 287.51,
+        "optimize_ms": 95.07,
+        "backend_ms": 58.63,
+        "total_phase_ms": 627.44
+      },
+      "sha256_exact": true
+    }
+  },
+  "multithreaded_8x_self_compile": {
+    "upstream_v2026.5": {
+      "label": "Upstream Goose v2026.5 (native Clang -O2)",
+      "threads": {
+        "1": {
+          "wall_ms_median": 9597.7,
+          "wall_ms_runs": [
+            9597.7,
+            9436.55,
+            9599.42
+          ],
+          "in_process_ms_median": 9567.54,
+          "in_process_ms_runs": [
+            9571.22,
+            9414.59,
+            9567.54
+          ],
+          "compiles_per_sec": 0.834,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.0,
+          "speedup_in_process": 1.0
+        },
+        "2": {
+          "wall_ms_median": 5028.78,
+          "wall_ms_runs": [
+            5161.12,
+            5023.53,
+            5028.78
+          ],
+          "in_process_ms_median": 5021.11,
+          "in_process_ms_runs": [
+            5148.69,
+            5017.38,
+            5021.11
+          ],
+          "compiles_per_sec": 1.591,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.909,
+          "speedup_in_process": 1.905
+        },
+        "4": {
+          "wall_ms_median": 2834.25,
+          "wall_ms_runs": [
+            2849.13,
+            2834.25,
+            2802.69
+          ],
+          "in_process_ms_median": 2828.64,
+          "in_process_ms_runs": [
+            2843.24,
+            2828.64,
+            2797.34
+          ],
+          "compiles_per_sec": 2.823,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 3.386,
+          "speedup_in_process": 3.382
+        },
+        "8": {
+          "wall_ms_median": 2046.89,
+          "wall_ms_runs": [
+            1994.34,
+            2071.4,
+            2046.89
+          ],
+          "in_process_ms_median": 2041.37,
+          "in_process_ms_runs": [
+            1988.73,
+            2057.28,
+            2041.37
+          ],
+          "compiles_per_sec": 3.908,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 4.689,
+          "speedup_in_process": 4.687
+        }
+      }
+    },
+    "wtime_aot_w32": {
+      "label": "Direct Wasm32 (goose-wtime-aot x64)",
+      "threads": {
+        "1": {
+          "wall_ms_median": 11184.57,
+          "wall_ms_runs": [
+            10782.4,
+            11263.16,
+            11184.57
+          ],
+          "in_process_ms_median": 11154.36,
+          "in_process_ms_runs": [
+            10687.43,
+            11217.76,
+            11154.36
+          ],
+          "compiles_per_sec": 0.715,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.0,
+          "speedup_in_process": 1.0
+        },
+        "2": {
+          "wall_ms_median": 5954.63,
+          "wall_ms_runs": [
+            5986.55,
+            5927.24,
+            5954.63
+          ],
+          "in_process_ms_median": 5910.28,
+          "in_process_ms_runs": [
+            5910.28,
+            5901.15,
+            5926.28
+          ],
+          "compiles_per_sec": 1.343,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.878,
+          "speedup_in_process": 1.887
+        },
+        "4": {
+          "wall_ms_median": 3386.36,
+          "wall_ms_runs": [
+            3399.98,
+            3318.62,
+            3386.36
+          ],
+          "in_process_ms_median": 3304.5,
+          "in_process_ms_runs": [
+            3323.22,
+            3283.85,
+            3304.5
+          ],
+          "compiles_per_sec": 2.362,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 3.303,
+          "speedup_in_process": 3.376
+        },
+        "8": {
+          "wall_ms_median": 2335.37,
+          "wall_ms_runs": [
+            2401.09,
+            2335.37,
+            2314.61
+          ],
+          "in_process_ms_median": 2241.41,
+          "in_process_ms_runs": [
+            2301.83,
+            2231.87,
+            2241.41
+          ],
+          "compiles_per_sec": 3.426,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 4.789,
+          "speedup_in_process": 4.976
+        }
+      }
+    },
+    "wtime_aot_w64": {
+      "label": "Direct Wasm64 (goose-wtime-aot x64)",
+      "threads": {
+        "1": {
+          "wall_ms_median": 12062.27,
+          "wall_ms_runs": [
+            12373.06,
+            12022.21,
+            12062.27
+          ],
+          "in_process_ms_median": 12034.57,
+          "in_process_ms_runs": [
+            12292.12,
+            11995.1,
+            12034.57
+          ],
+          "compiles_per_sec": 0.663,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.0,
+          "speedup_in_process": 1.0
+        },
+        "2": {
+          "wall_ms_median": 6530.59,
+          "wall_ms_runs": [
+            6530.59,
+            6515.31,
+            6544.18
+          ],
+          "in_process_ms_median": 6506.77,
+          "in_process_ms_runs": [
+            6506.77,
+            6491.46,
+            6510.17
+          ],
+          "compiles_per_sec": 1.225,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.847,
+          "speedup_in_process": 1.85
+        },
+        "4": {
+          "wall_ms_median": 3643.59,
+          "wall_ms_runs": [
+            3643.59,
+            3665.99,
+            3632.65
+          ],
+          "in_process_ms_median": 3615.26,
+          "in_process_ms_runs": [
+            3615.26,
+            3640.87,
+            3605.83
+          ],
+          "compiles_per_sec": 2.196,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 3.311,
+          "speedup_in_process": 3.329
+        },
+        "8": {
+          "wall_ms_median": 2530.46,
+          "wall_ms_runs": [
+            2530.46,
+            2538.35,
+            2379.85
+          ],
+          "in_process_ms_median": 2506.71,
+          "in_process_ms_runs": [
+            2506.71,
+            2514.61,
+            2355.77
+          ],
+          "compiles_per_sec": 3.161,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 4.767,
+          "speedup_in_process": 4.801
+        }
+      }
+    },
+    "wasmtime_w32": {
+      "label": "Direct Wasm32 (goose-wasmtime)",
+      "threads": {
+        "1": {
+          "wall_ms_median": 11114.15,
+          "wall_ms_runs": [
+            11207.3,
+            11114.15,
+            11015.32
+          ],
+          "in_process_ms_median": 11098.68,
+          "in_process_ms_runs": [
+            11163.07,
+            11098.68,
+            10998.7
+          ],
+          "compiles_per_sec": 0.72,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.0,
+          "speedup_in_process": 1.0
+        },
+        "2": {
+          "wall_ms_median": 6086.04,
+          "wall_ms_runs": [
+            6070.41,
+            6086.04,
+            6101.7
+          ],
+          "in_process_ms_median": 6073.18,
+          "in_process_ms_runs": [
+            6059.23,
+            6073.18,
+            6084.89
+          ],
+          "compiles_per_sec": 1.314,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.826,
+          "speedup_in_process": 1.827
+        },
+        "4": {
+          "wall_ms_median": 3417.39,
+          "wall_ms_runs": [
+            3417.57,
+            3348.54,
+            3417.39
+          ],
+          "in_process_ms_median": 3390.03,
+          "in_process_ms_runs": [
+            3390.03,
+            3337.19,
+            3392.83
+          ],
+          "compiles_per_sec": 2.341,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 3.252,
+          "speedup_in_process": 3.274
+        },
+        "8": {
+          "wall_ms_median": 2295.03,
+          "wall_ms_runs": [
+            2295.03,
+            2235.78,
+            2302.21
+          ],
+          "in_process_ms_median": 2277.86,
+          "in_process_ms_runs": [
+            2277.86,
+            2219.58,
+            2289.89
+          ],
+          "compiles_per_sec": 3.486,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 4.843,
+          "speedup_in_process": 4.872
+        }
+      }
+    },
+    "goosew_native_c": {
+      "label": "goosew Native C (Clang -O2)",
+      "threads": {
+        "1": {
+          "wall_ms_median": 5592.46,
+          "wall_ms_runs": [
+            5758.68,
+            5592.46,
+            5507.39
+          ],
+          "in_process_ms_median": 5582.25,
+          "in_process_ms_runs": [
+            5747.37,
+            5582.25,
+            5496.36
+          ],
+          "compiles_per_sec": 1.43,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.0,
+          "speedup_in_process": 1.0
+        },
+        "2": {
+          "wall_ms_median": 3073.98,
+          "wall_ms_runs": [
+            3073.98,
+            3098.83,
+            3051.27
+          ],
+          "in_process_ms_median": 3072.63,
+          "in_process_ms_runs": [
+            3072.63,
+            3097.5,
+            3049.84
+          ],
+          "compiles_per_sec": 2.602,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 1.819,
+          "speedup_in_process": 1.817
+        },
+        "4": {
+          "wall_ms_median": 1800.71,
+          "wall_ms_runs": [
+            1782.1,
+            1816.5,
+            1800.71
+          ],
+          "in_process_ms_median": 1799.28,
+          "in_process_ms_runs": [
+            1780.84,
+            1815.16,
+            1799.28
+          ],
+          "compiles_per_sec": 4.443,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 3.106,
+          "speedup_in_process": 3.102
+        },
+        "8": {
+          "wall_ms_median": 1350.65,
+          "wall_ms_runs": [
+            1283.48,
+            1358.01,
+            1350.65
+          ],
+          "in_process_ms_median": 1349.07,
+          "in_process_ms_runs": [
+            1275.53,
+            1353.83,
+            1349.07
+          ],
+          "compiles_per_sec": 5.923,
+          "sha256_exact_all_8": true,
+          "speedup_wall": 4.141,
+          "speedup_in_process": 4.138
+        }
+      }
+    }
+  }
+}

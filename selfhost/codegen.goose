@@ -10369,7 +10369,14 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
     if stack_base >= bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
     let share = ((bytes - stack_base) / (m.region_count + 1)) & -8;
     if m.region_count > 0 && share < ww(4) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
-    m.stack_limit = bytes - m.region_count * share;
+    var stack_bytes = bytes - stack_base - m.region_count * share;
+    if m.has_threads && m.region_count > 0 {
+        let want = ((bytes - stack_base) / 16) & -8;
+        let max_stack = (bytes - stack_base) - m.region_count * (ww(4) + 8);
+        if want > stack_bytes && want <= max_stack { stack_bytes = want; }
+    }
+    m.stack_limit = stack_base + stack_bytes;
+    let region_bytes = bytes - m.stack_limit;
     var profiled: i64 = 0; var known = p.region_profile.len; if known > m.region_count { known = m.region_count; }
     for index in 0..known { profiled += p.region_profile[index]; }
     var floor: i64 = 1; if m.region_count > 0 && profiled / m.region_count > 0 { floor = profiled / m.region_count; }
@@ -10381,7 +10388,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         var weight = floor; if index < known { weight += p.region_profile[index]; }
         weight >>= scale; if weight < 1 { weight = 1; } weights += weight;
     }
-    var unit: i64 = 0; if weights > 0 { unit = (m.region_count * share) / weights; }
+    var unit: i64 = 0; if weights > 0 { unit = region_bytes / weights; }
     var encoded: u8[>..] = []; var base = m.stack_limit;
     for index in 0..m.region_count {
         for part in 0..wa_bytes() { wb_byte(encoded, base >> (part * 8)); }

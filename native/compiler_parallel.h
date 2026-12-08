@@ -75,6 +75,7 @@ typedef struct {
     int64_t max_workers;
     GPoolRangeFn fn;
     const void *pkt;
+    void *main_gl;
 } GCompilerPool;
 
 G_SHARED GCompilerPool g_cpool;
@@ -204,6 +205,7 @@ static void g_cpool_worker_release(void) {
 static void g_cpool_worker_entry(uint8_t *arg) {
     int64_t slot = 0;
     memcpy(&slot, arg, sizeof slot);
+    gs_gl = g_cpool.main_gl;
     g_stack_check_init();
     g_region_pool_begin(g_cpool.worker_regions);
     uint64_t seen_gen = 0;
@@ -287,6 +289,7 @@ static void g_cpool_shutdown(void) {
 }
 
 static void g_cpool_ensure_workers_locked(int64_t want_workers) {
+    if (!g_cpool.main_gl) g_cpool.main_gl = gs_gl;
     if (!g_cpool.shutdown_registered) {
         g_cpool.shutdown_registered = 1;
         atexit(g_cpool_shutdown);
