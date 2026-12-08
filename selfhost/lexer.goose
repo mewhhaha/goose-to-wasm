@@ -228,7 +228,7 @@ fn lex_skeleton(p: Program&, l: LexCursor&, token: i64) {
         if l.declaration && l.parens == 0 { l.pending = true; }
         l.declaration = false;
     } else if kind == T_EXPORT || kind == T_EXTERN || kind == T_SIMD || kind == T_RECURSIVE || kind == T_STRLIT { }
-    else if kind == T_IDENT && (token_is(p, token, "inline") || token_is(p, token, "checkfree") || token_is(p, token, "deprecated") || token_is(p, token, "trusted")) { }
+    else if kind == T_IDENT && (token_is(p, token, "inline") || token_is(p, token, "checkfree") || token_is(p, token, "deprecated") || token_is(p, token, "trusted") || token_is(p, token, "coro")) { }
     else { l.declaration = false; }
 }
 

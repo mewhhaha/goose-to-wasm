@@ -14,6 +14,9 @@ struct ParseCursor {
     has_expansion: bool = false, defer_bodies: bool = false,
     // Inside a `const if` condition, where has_default< and same< begin queries.
     const_condition: bool = false,
+    // §7.16 coroutine parsing context: in_coro > 0 inside a coro fn body (and
+    // nested functions inside it); yield_value stops `as` casts after yield.
+    in_coro: i64 = 0, yield_value: bool = false,
 }
 inline fn parse_kind(c: ParseCursor&) -> i64 {
     if c.half_angle { return T_GT; }
@@ -109,9 +112,12 @@ fn parse_word(p: Program&, c: ParseCursor&, word: const u8[:]) -> bool {
 fn parse_from(p: Program&, c: ParseCursor&) -> bool {
     return parse_word(p, c, "from") && (parse_ahead(c) == T_IDENT || parse_ahead(c) == T_COLONCOLON);
 }
+fn parse_coro(p: Program&, c: ParseCursor&) -> bool {
+    return parse_word(p, c, "coro") && parse_ahead(c) == T_FN;
+}
 fn parse_inline(p: Program&, c: ParseCursor&) -> bool {
     let next = parse_ahead(c);
-    return parse_word(p, c, "inline") && (next == T_FN || next == T_RECURSIVE || next == T_THREADFN);
+    return parse_word(p, c, "inline") && (next == T_FN || next == T_RECURSIVE || next == T_THREADFN || (next == T_IDENT && token_is(p, c.at + 1, "coro")));
 }
 fn parse_checkfree(p: Program&, c: ParseCursor&) -> bool {
     let next = parse_ahead(c);
@@ -121,7 +127,7 @@ fn parse_trusted(p: Program&, c: ParseCursor&) -> bool {
     if !parse_word(p, c, "trusted") { return false; }
     let next = parse_ahead(c);
     if next == T_FN || next == T_RECURSIVE || next == T_THREADFN || next == T_SIMD || next == T_EXTERN || next == T_EXPORT { return true; }
-    return next == T_IDENT && (token_is(p, c.at + 1, "inline") || token_is(p, c.at + 1, "checkfree") || token_is(p, c.at + 1, "trusted") || token_is(p, c.at + 1, "deprecated"));
+    return next == T_IDENT && (token_is(p, c.at + 1, "inline") || token_is(p, c.at + 1, "checkfree") || token_is(p, c.at + 1, "trusted") || token_is(p, c.at + 1, "deprecated") || token_is(p, c.at + 1, "coro"));
 }
 fn parse_linear_qual(p: Program&, c: ParseCursor&) -> bool {
     if !parse_word(p, c, "linear") { return false; }
@@ -139,7 +145,7 @@ fn parse_deprecated(p: Program&, c: ParseCursor&) -> bool {
     if at >= c.end { return false; }
     let kind = p.tokens[at].kind;
     if kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_SIMD || kind == T_EXTERN || kind == T_EXPORT { return true; }
-    return kind == T_IDENT && (token_is(p, at, "inline") || token_is(p, at, "checkfree") || token_is(p, at, "trusted"));
+    return kind == T_IDENT && (token_is(p, at, "inline") || token_is(p, at, "checkfree") || token_is(p, at, "trusted") || token_is(p, at, "coro"));
 }
 fn parse_find_ns_alias(p: Program&, c: ParseCursor&, token: i64) -> i64 {
     if !c.has_ns_alias || c.root < 0 { return -1; }
@@ -375,10 +381,10 @@ inline fn parse_precedence(kind: i64) -> i64 {
     return PARSE_PRECEDENCE[kind - T_DOTEQ];
 }
 recursive fn parse_subexpr(p: Program&, c: ParseCursor&, restricted: bool) -> i64 {
-    let no_record = c.no_record; let statement = c.statement; let ended = c.ended;
-    c.no_record = restricted; c.statement = false; c.ended = false;
+    let no_record = c.no_record; let statement = c.statement; let ended = c.ended; let yv = c.yield_value;
+    c.no_record = restricted; c.statement = false; c.ended = false; c.yield_value = false;
     let id = parse_expr(p, c);
-    c.no_record = no_record; c.statement = statement; c.ended = ended;
+    c.no_record = no_record; c.statement = statement; c.ended = ended; c.yield_value = yv;
     return id;
 }
 recursive fn parse_binary(p: Program&, c: ParseCursor&, minimum: i64) -> i64 {
@@ -519,7 +525,7 @@ recursive fn parse_postfix(p: Program&, c: ParseCursor&) -> i64 {
                 p.nodes[id].kind = N_TYPE_NAME as i32; p.nodes[value].kind = N_TYPE_NAME as i32;
                 value = parse_record(p, c, id);
             } else { value = id; }
-        } else if kind == T_AS {
+        } else if kind == T_AS && !c.yield_value {
             let token = parse_next(c); let unchecked = parse_accept(c, T_NOT);
             let type_node = parse_type(p, c); let id = parse_node(p, N_CAST, token);
             p.nodes[id].left = value as i32; p.nodes[id].right = type_node as i32;
@@ -545,6 +551,9 @@ recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
         return id;
     }
     if kind == T_IDENT || kind == T_COLONCOLON {
+        if c.in_coro > 0 && kind == T_IDENT && parse_word(p, c, "yield") {
+            parse_error(p, c, "a yield inside a larger expression is written in parentheses: (yield ...)");
+        }
         let id = parse_qualified(p, c);
         if parse_kind(c) == T_LT {
             let arguments = parse_type_arguments(p, c);
@@ -616,8 +625,48 @@ recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
     parse_error(p, c, "expected an expression");
     return parse_node(p, N_EMPTY, parse_next(c));
 }
+recursive fn parse_yield(p: Program&, c: ParseCursor&) -> i64 {
+    let token = parse_next(c);
+    var val: i64 = -1;
+    let k = parse_kind(c);
+    if k != T_SEMI && k != T_RCURLY && k != T_RPAREN && k != T_RBRACKET && k != T_COMMA && k != T_AS && k != T_EOF {
+        let saved_yv = c.yield_value; let saved_st = c.statement; let saved_en = c.ended;
+        c.yield_value = true; c.statement = false; c.ended = false;
+        val = parse_expr(p, c);
+        c.yield_value = saved_yv; c.statement = saved_st; c.ended = saved_en;
+    }
+    let id = parse_node(p, N_YIELD, token);
+    p.nodes[id].left = val as i32;
+    if parse_accept(c, T_AS) {
+        p.nodes[id].flags |= F_EXPLICIT_PARAMS;
+        var first: i64 = -1; var last: i64 = -1;
+        if parse_kind(c) == T_LPAREN {
+            let open = parse_next(c);
+            loop {
+                if parse_kind(c) != T_IDENT {
+                    parse_error(p, c, "after a yield's value, `as` names the variants the yield accepts as its answer; a cast of the value is written yield (e as T)");
+                    break;
+                }
+                let vt = parse_next(c);
+                parse_link(p, first, last, parse_node(p, N_NAME, vt));
+                if !parse_accept(c, T_COMMA) || parse_kind(c) == T_RPAREN { break; }
+            }
+            parse_expect_close(p, c, T_RPAREN, open, "expected ) after yield variant list");
+        } else {
+            if parse_kind(c) != T_IDENT {
+                parse_error(p, c, "after a yield's value, `as` names the variants the yield accepts as its answer; a cast of the value is written yield (e as T)");
+            } else {
+                let vt = parse_next(c);
+                parse_link(p, first, last, parse_node(p, N_NAME, vt));
+            }
+        }
+        p.nodes[id].first = first as i32; p.nodes[id].last = last as i32;
+    }
+    return id;
+}
 recursive fn parse_expr(p: Program&, c: ParseCursor&) -> i64 {
     let token = c.at; let kind = parse_kind(c); var id: i64 = -1;
+    if c.in_coro > 0 && kind == T_IDENT && parse_word(p, c, "yield") { return parse_yield(p, c); }
     if kind == T_IF {
         parse_next(c); let condition = parse_subexpr(p, c, true); let yes = parse_block(p, c);
         var no: i64 = -1;
@@ -880,6 +929,188 @@ recursive fn parse_function_value(p: Program&, c: ParseCursor&) -> i64 {
     if explicit_params { p.nodes[id].flags |= F_EXPLICIT_PARAMS; }
     p.nodes[id].scope = c.namespace_token as i32; return id;
 }
+recursive fn parse_clone_ast(p: Program&, node: i64) -> i64 {
+    if node < 0 { return -1; }
+    let orig = p.nodes[node];
+    let id = parse_append_node(p, Node {
+        integer: orig.integer, flags: orig.flags & ~F_HAS_EXTRA,
+        kind: orig.kind, token: orig.token,
+        scope: orig.scope, aux: orig.aux,
+    });
+    var ch = orig.first as i64; var cf: i64 = -1; var cl: i64 = -1;
+    while ch >= 0 {
+        parse_link(p, cf, cl, parse_clone_ast(p, ch));
+        ch = p.nodes[ch].next as i64;
+    }
+    p.nodes[id].first = cf as i32; p.nodes[id].last = cl as i32;
+    if orig.left >= 0 {
+        let nl = parse_clone_ast(p, orig.left);
+        p.nodes[id].left = nl as i32;
+        if orig.kind == N_FUNCTION || orig.kind == N_FUNCTION_VALUE || orig.kind == N_TYPE_FN || orig.kind == N_CONST_FOR {
+            var old = p.nodes[orig.left].next as i64; var prev = nl;
+            while old >= 0 {
+                let cp = parse_clone_ast(p, old); p.nodes[prev].next = cp as i32; prev = cp;
+                old = p.nodes[old].next as i64;
+            }
+        }
+    }
+    if orig.right >= 0 { let nr = parse_clone_ast(p, orig.right); p.nodes[id].right = nr as i32; }
+    if orig.third >= 0 {
+        let nt = parse_clone_ast(p, orig.third);
+        p.nodes[id].third = nt as i32;
+        if orig.kind == N_FUNCTION || orig.kind == N_STRUCT || orig.kind == N_ENUM || orig.kind == N_ALIAS {
+            var old = p.nodes[orig.third].next as i64; var prev = nt;
+            while old >= 0 {
+                let cp = parse_clone_ast(p, old); p.nodes[prev].next = cp as i32; prev = cp;
+                old = p.nodes[old].next as i64;
+            }
+        }
+    }
+    return id;
+}
+fn parse_clone_list(p: Program&, head: i64) -> i64 {
+    var first: i64 = -1; var last: i64 = -1;
+    var cur = head;
+    while cur >= 0 {
+        parse_link(p, first, last, parse_clone_ast(p, cur));
+        cur = p.nodes[cur].next as i64;
+    }
+    return first;
+}
+fn parse_coro_frame_ref_type(p: Program&, fn_node: i64) -> i64 {
+    let fn_n = p.nodes[fn_node];
+    let tn = parse_node(p, N_TYPE_NAME, fn_n.token);
+    p.nodes[tn].scope = fn_n.scope;
+    p.nodes[tn].integer = fn_n.token;
+    p.nodes[tn].aux = 1;
+    var af: i64 = -1; var al: i64 = -1;
+    var gp = fn_n.third as i64;
+    while gp >= 0 {
+        let ga = parse_node(p, N_TYPE_NAME, p.nodes[gp].token);
+        p.nodes[ga].integer = p.nodes[gp].token;
+        p.nodes[ga].aux = 1;
+        parse_link(p, af, al, ga);
+        gp = p.nodes[gp].next as i64;
+    }
+    p.nodes[tn].first = af as i32; p.nodes[tn].last = al as i32;
+    let rf = parse_node(p, N_TYPE_REF, fn_n.token);
+    p.nodes[rf].left = tn as i32;
+    return rf;
+}
+fn parse_coro_state_field(p: Program&, base_tok: i64, frame_tok: i64, coro_tok: i64, field_tok: i64) -> i64 {
+    let f_id = parse_node(p, N_NAME, frame_tok); p.nodes[f_id].integer = frame_tok; p.nodes[f_id].aux = 1;
+    let m1 = parse_node(p, N_MEMBER, coro_tok); p.nodes[m1].left = f_id as i32;
+    let m2 = parse_node(p, N_MEMBER, field_tok); p.nodes[m2].left = m1 as i32;
+    return m2;
+}
+fn parse_declare_frame(p: Program&, fn_node: i64, yield_type_node: i64, resume_type_node: i64) {
+    let fn_n = p.nodes[fn_node];
+    let base_tok = fn_n.token as i64;
+    let frame_struct = parse_node(p, N_STRUCT, base_tok);
+    p.nodes[frame_struct].scope = fn_n.scope;
+    p.nodes[frame_struct].flags = F_CORO | (fn_n.flags & F_DEPRECATED);
+    let fg = parse_clone_list(p, fn_n.third);
+    p.nodes[frame_struct].third = fg as i32;
+    var param_count: i64 = 0;
+    var pm = fn_n.first as i64;
+    while pm >= 0 {
+        let pn = p.nodes[pm];
+        let fld = parse_node(p, N_FIELD, pn.token);
+        let ft = parse_clone_ast(p, pn.left);
+        let fd = parse_clone_ast(p, pn.right);
+        p.nodes[fld].left = ft as i32; p.nodes[fld].right = fd as i32;
+        if (pn.flags & F_VAR) == 0 { p.nodes[fld].flags |= F_CONST; }
+        append_child(p, frame_struct, fld);
+        param_count += 1;
+        pm = pn.next as i64;
+    }
+    let coro_tok = coro_synth_ident(p, base_tok, "coro#");
+    let st_fld = parse_node(p, N_FIELD, coro_tok);
+    p.nodes[st_fld].flags = F_HIDDEN;
+    append_child(p, frame_struct, st_fld);
+
+    var rname: u8[>..] = []; rname.append(token_text(p, base_tok)); rname.append("#resume");
+    let rf_tok = coro_synth_ident(p, base_tok, rname[..]);
+    let resume_fn = parse_node(p, N_FUNCTION, rf_tok);
+    p.nodes[resume_fn].scope = fn_n.scope;
+    p.nodes[resume_fn].flags = F_CORO_RESUME_FN | (fn_n.flags & F_CHECKFREE);
+    let rg = parse_clone_list(p, fn_n.third);
+    p.nodes[resume_fn].third = rg as i32;
+    let frame_tok = coro_synth_ident(p, base_tok, "frame#");
+    let fp = parse_node(p, N_PARAM, frame_tok);
+    p.nodes[fp].left = parse_coro_frame_ref_type(p, fn_node) as i32;
+    append_child(p, resume_fn, fp);
+    if resume_type_node >= 0 {
+        let res_tok = coro_synth_ident(p, base_tok, "resumed#");
+        let rp = parse_node(p, N_PARAM, res_tok);
+        p.nodes[rp].left = parse_clone_ast(p, resume_type_node) as i32;
+        append_child(p, resume_fn, rp);
+    }
+    p.nodes[resume_fn].right = fn_n.right;
+
+    var result_count: i64 = 0;
+    var rt = fn_n.left as i64;
+    while rt >= 0 { result_count += 1; rt = p.nodes[rt].next as i64; }
+    var result_fn: i64 = -1;
+    if result_count > 0 {
+        var xname: u8[>..] = []; xname.append(token_text(p, base_tok)); xname.append("#result");
+        let xf_tok = coro_synth_ident(p, base_tok, xname[..]);
+        result_fn = parse_node(p, N_FUNCTION, xf_tok);
+        p.nodes[result_fn].scope = fn_n.scope;
+        p.nodes[result_fn].flags = F_INLINE;
+        p.nodes[result_fn].third = parse_clone_list(p, fn_n.third) as i32;
+        p.nodes[result_fn].left = parse_clone_list(p, fn_n.left) as i32;
+        let xfp = parse_node(p, N_PARAM, frame_tok);
+        p.nodes[xfp].left = parse_coro_frame_ref_type(p, fn_node) as i32;
+        append_child(p, result_fn, xfp);
+
+        let tag_tok = coro_synth_ident(p, base_tok, "tag#");
+        let tag_access = parse_coro_state_field(p, base_tok, frame_tok, coro_tok, tag_tok);
+        let done_lit = parse_node(p, N_INTEGER, base_tok); p.nodes[done_lit].integer = CORO_TAG_DONE;
+        let cond = parse_node(p, N_BINARY, base_tok); p.nodes[cond].integer = T_NEQ;
+        p.nodes[cond].left = tag_access as i32; p.nodes[cond].right = done_lit as i32;
+        var amsg: u8[>..] = []; amsg.append("result() of a coroutine that has not finished: coro fn ");
+        amsg.append(token_text(p, base_tok));
+        let msg_tok = coro_synth_string(p, base_tok, amsg[..]);
+        let msg_node = parse_node(p, N_STRING, msg_tok);
+        let abort_tok = coro_synth_ident(p, base_tok, "abort");
+        let abort_id = parse_node(p, N_NAME, abort_tok); p.nodes[abort_id].integer = abort_tok; p.nodes[abort_id].aux = 1;
+        let abort_call = parse_node(p, N_CALL, base_tok);
+        p.nodes[abort_call].left = abort_id as i32; append_child(p, abort_call, msg_node);
+        let fail_blk = parse_node(p, N_BLOCK, base_tok); append_child(p, fail_blk, abort_call);
+        let guard_if = parse_node(p, N_IF, base_tok);
+        p.nodes[guard_if].left = cond as i32; p.nodes[guard_if].right = fail_blk as i32;
+        let ret_node = parse_node(p, N_RETURN, base_tok);
+        var rf_first: i64 = -1; var rf_last: i64 = -1;
+        for ri in 0..result_count {
+            var rfn: u8[>..] = []; rfn.append("result#"); rfn.format(ri);
+            let rftok = coro_synth_ident(p, base_tok, rfn[..]);
+            parse_link(p, rf_first, rf_last, parse_coro_state_field(p, base_tok, frame_tok, coro_tok, rftok));
+        }
+        p.nodes[ret_node].first = rf_first as i32; p.nodes[ret_node].last = rf_last as i32;
+        let xbody = parse_node(p, N_BLOCK, base_tok);
+        append_child(p, xbody, guard_if);
+        append_child(p, xbody, ret_node);
+        p.nodes[result_fn].right = xbody as i32;
+    }
+
+    let decl_id = p.coro.decls.len;
+    p.coro.decls.push(CoroDecl {
+        fn_node: fn_node as i32,
+        frame_struct: frame_struct as i32,
+        resume_fn: resume_fn as i32,
+        result_fn: result_fn as i32,
+        yield_type_node: yield_type_node as i32,
+        resume_type_node: resume_type_node as i32,
+        param_count: param_count as i32,
+        result_count: result_count as i32,
+        deprecated: (fn_n.flags & F_DEPRECATED) != 0,
+    });
+    p.nodes[fn_node].aux = decl_id as i32;
+    p.nodes[frame_struct].aux = decl_id as i32;
+    p.nodes[resume_fn].aux = decl_id as i32;
+    if result_fn >= 0 { p.nodes[result_fn].aux = decl_id as i32; }
+}
 recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherited_extern: bool = false, library: i64 = -1) -> i64 {
     let start = c.at; var flags: i64 = 0; var symbol: i64 = -1;
     if inherited_extern { flags |= F_EXTERN; }
@@ -914,6 +1145,16 @@ recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherite
         if (flags & F_CHECKFREE) != 0 { p.saw_inline_checkfree = true; }
     }
     if parse_accept(c, T_RECURSIVE) { flags |= F_RECURSIVE; }
+    if parse_coro(p, c) {
+        if (flags & F_RECURSIVE) != 0 { parse_error(p, c, "coro fn cannot be recursive: its frame holds its whole call tree"); }
+        if (flags & F_EXTERN) != 0 { parse_error(p, c, "extern fn cannot be a coro fn: it has no body to suspend"); }
+        if (flags & F_EXPORT) != 0 { parse_error(p, c, "export fn cannot be a coro fn: C has no frame to resume it with"); }
+        if (flags & F_INLINE) != 0 { parse_error(p, c, "coro fn cannot be inline: what a resume runs is its body already"); }
+        if (flags & F_SIMD) != 0 { parse_error(p, c, "coro fn cannot be simd"); }
+        if (flags & F_TRUSTED) != 0 { parse_error(p, c, "coro fn cannot be trusted"); }
+        if nested { parse_error(p, c, "coro fn must be declared at top level"); }
+        flags |= F_CORO; parse_next(c);
+    }
     if parse_accept(c, T_THREADFN) { flags |= F_THREAD; }
     else { parse_expect(p, c, T_FN, "expected fn in function declaration"); }
     let saved_namespace = c.namespace_token; let name = parse_qualified(p, c, !nested);
@@ -933,6 +1174,17 @@ recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherite
         }
         p.nodes[id].left = first as i32;
     }
+    var yield_type_node: i64 = -1; var resume_type_node: i64 = -1;
+    if (flags & F_CORO) != 0 {
+        var pm = params;
+        while pm >= 0 {
+            if p.nodes[pm].left < 0 { parse_error(p, c, "coro fn parameter needs a type: the parameters are the fields of the coroutine's frame"); }
+            pm = p.nodes[pm].next;
+        }
+        if parse_word(p, c, "yield") { parse_next(c); yield_type_node = parse_type(p, c); }
+        if parse_word(p, c, "resume") { parse_next(c); resume_type_node = parse_type(p, c); }
+        if parse_word(p, c, "yield") { parse_error(p, c, "a coro fn's yield type is written before its resume type"); }
+    }
     if (flags & F_EXTERN) != 0 {
         if parse_accept(c, T_ASSIGN) {
             if symbol >= 0 { parse_error(p, c, "extern function names its symbol twice"); }
@@ -942,12 +1194,18 @@ recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherite
     } else {
         if parse_kind(c) == T_ASSIGN { parse_error(p, c, "only extern functions take a symbol after their signature"); }
         var body: i64 = -1;
-        if c.defer_bodies && !nested && (parse_kind(c) == T_LCURLY || parse_kind(c) == T_LAZY_BODY) { body = parse_defer_body(p, c); }
+        if c.defer_bodies && !nested && (flags & F_CORO) == 0 && (parse_kind(c) == T_LCURLY || parse_kind(c) == T_LAZY_BODY) { body = parse_defer_body(p, c); }
         if body < 0 {
             let saved_function = c.function; c.function = id;
-            body = parse_block(p, c); c.function = saved_function;
+            if (flags & F_CORO) != 0 { c.in_coro += 1; }
+            body = parse_block(p, c);
+            if (flags & F_CORO) != 0 { c.in_coro -= 1; }
+            c.function = saved_function;
         }
         p.nodes[id].right = body as i32;
+    }
+    if (flags & F_CORO) != 0 && !nested && (flags & F_EXTERN) == 0 {
+        parse_declare_frame(p, id, yield_type_node, resume_type_node);
     }
     if (flags & F_EXPORT) != 0 && (flags & F_EXTERN) != 0 { parse_error(p, c, "export fn cannot be extern"); }
     if (flags & F_TRUSTED) != 0 && (flags & F_EXTERN) != 0 { parse_error(p, c, "extern fn cannot be trusted: its linear parameters and results are C's to account for already"); }
@@ -1053,7 +1311,7 @@ fn parse_assignment(kind: i64) -> bool {
 }
 fn parse_function_start(p: Program&, c: ParseCursor&) -> bool {
     let kind = parse_kind(c);
-    return kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_EXTERN || kind == T_EXPORT || kind == T_SIMD || parse_inline(p, c) || parse_checkfree(p, c) || parse_trusted(p, c) || parse_deprecated(p, c);
+    return kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_EXTERN || kind == T_EXPORT || kind == T_SIMD || parse_inline(p, c) || parse_checkfree(p, c) || parse_trusted(p, c) || parse_deprecated(p, c) || parse_coro(p, c);
 }
 // A library function body is skipped to its matching brace and kept as a
 // placeholder block; parse_deferred_body parses it when the checker needs it.
@@ -1083,7 +1341,8 @@ fn parse_lex_block_body(p: Program&, open: i64, start_in: i64, namespace_token: 
         start = p.tokens.len; lex_tokens(p, l); end = p.tokens.len;
     }
     var c = ParseCursor { source: source, at: start, end: end, tokens: p.tokens[..end],
-                          namespace_token: namespace_token, function: function_node };
+                          namespace_token: namespace_token, function: function_node,
+                          in_coro: if function_node >= 0 && (p.nodes[function_node].flags & F_CORO) != 0 { 1 } else { 0 } };
     parse_refresh(c);
     parse_block_body(p, c, body);
     if function_node >= 0 && c.failed { p.nodes[function_node].flags |= F_BROKEN; }
@@ -1177,10 +1436,10 @@ fn parse_const_assert(p: Program&, c: ParseCursor&) -> i64 {
     return node;
 }
 recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
-    let statement = c.statement; let ended = c.ended; let restricted = c.no_record;
-    c.statement = false; c.ended = false; c.no_record = false;
+    let statement = c.statement; let ended = c.ended; let restricted = c.no_record; let saved_yv = c.yield_value;
+    c.statement = false; c.ended = false; c.no_record = false; c.yield_value = false;
     while parse_kind(c) != T_EOF {
-        if parse_accept(c, T_RCURLY) { c.statement = statement; c.ended = ended; c.no_record = restricted; return; }
+        if parse_accept(c, T_RCURLY) { c.statement = statement; c.ended = ended; c.no_record = restricted; c.yield_value = saved_yv; return; }
         let at = c.at; let errors = p.diagnostics.len; var node: i64 = -1;
         let kind = parse_kind(c);
         if kind == T_CONST && parse_ahead(c) == T_FOR { node = parse_const_for(p, c, 0); }
@@ -1197,7 +1456,7 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
             let rest = parse_node(p, N_BLOCK, token); parse_block_body(p, c, rest);
             node = parse_node(p, N_IF, token); p.nodes[node].left = condition as i32; p.nodes[node].right = rest as i32; p.nodes[node].third = no as i32;
             if (p.nodes[rest].flags & F_TAIL) != 0 { p.nodes[node].flags |= F_TAIL; p.nodes[body_node].flags |= F_TAIL; }
-            append_child(p, body_node, node); c.statement = statement; c.ended = ended; c.no_record = restricted; return;
+            append_child(p, body_node, node); c.statement = statement; c.ended = ended; c.no_record = restricted; c.yield_value = saved_yv; return;
         } else {
             c.statement = true; c.ended = false; node = parse_expr(p, c); c.statement = false;
             let expression_ended = c.ended; c.ended = false;
@@ -1208,8 +1467,14 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
                 } else if parse_kind(c) == T_RCURLY {
                     p.nodes[node].flags |= F_TAIL; p.nodes[body_node].flags |= F_TAIL;
                     append_child(p, body_node, node); parse_next(c);
-                    c.statement = statement; c.ended = ended; c.no_record = restricted; return;
-                } else if !expression_ended { parse_error(p, c, "expected ; after expression"); }
+                    c.statement = statement; c.ended = ended; c.no_record = restricted; c.yield_value = saved_yv; return;
+                } else if !expression_ended {
+                    if node >= 0 && p.nodes[node].kind == N_NAME && token_is(p, p.nodes[node].token, "yield") {
+                        parse_error(p, c, "yield suspends a coro fn, and this is not the body of one");
+                    } else {
+                        parse_error(p, c, "expected ; after expression");
+                    }
+                }
             }
         }
         if node >= 0 { append_child(p, body_node, node); }
@@ -1233,7 +1498,7 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
     } else {
         parse_error(p, c, "expected } before end of file");
     }
-    c.statement = statement; c.ended = ended; c.no_record = restricted;
+    c.statement = statement; c.ended = ended; c.no_record = restricted; c.yield_value = saved_yv;
 }
 fn parse_ns_error(p: Program&, c: ParseCursor&, prefix: const u8[:], tok: i64, suffix: const u8[:]) {
     var msg: u8[>..] = []; msg.append(prefix); msg.append(token_text(p, tok)); msg.append(suffix);

@@ -177,6 +177,12 @@ let N_DEFER: i64 = 59;
 let N_CONST_IF: i64 = 60;
 // `const assert`: left condition, right N_STRING message (upstream a4ef6ca).
 let N_CONST_ASSERT: i64 = 61;
+// §7.16 `yield` expression inside `coro fn` (upstream v2026.6).
+let N_YIELD: i64 = 62;
+let CORO_TAG_NEW: i64 = 0;
+let CORO_TAG_DONE: i64 = 1;
+let CORO_TAG_RUNNING: i64 = 2;
+let CORO_TAG_YIELD: i64 = 3;
 
 let TY_UNKNOWN: i64 = 0;
 let TY_VOID: i64 = 1;
@@ -265,6 +271,11 @@ let F_LINEAR: i64 = 1125899906842624;
 let F_LINEAR_MOVE: i64 = 2251799813685248;
 let F_POOL_CHECK: i64 = 4503599627370496;
 let F_FILLS_LINEAR: i64 = 9007199254740992;
+// §7.16 stackless coroutines (upstream v2026.6).
+let F_CORO: i64 = 18014398509481984;
+let F_HIDDEN: i64 = 36028797018963968;
+let F_CORO_RESUME_FN: i64 = 72057594037927936;
+let F_CORO_SETTLED: i64 = 4611686018427387904;
 let TF_UNSIGNED: i64 = 1;
 let TF_OPTIONAL: i64 = 2;
 let TF_CONST: i64 = 4;
@@ -286,6 +297,7 @@ let S_CAPTURE: i64 = 128;
 // A parameter a literal argument binds alone: a constant of unknown value
 // that adapts where it is used (upstream §7.7).
 let S_LITERAL: i64 = 256;
+let S_CORO_PARAM: i64 = 512;
 
 struct Source {
     path_start: i64 = 0, path_len: i64 = 0,
@@ -348,6 +360,9 @@ struct Type {
     arguments: i64 = -1,
     length_explicit: bool = false,
     holds_linear: bool = false,
+    coro_inst: i32 = -1,
+    is_coro_state: bool = false,
+    has_frame: bool = false,
     // Wasm emission's memoized layout predicates, keyed by this type's own ID so a
     // copied type never inherits them: (id + 1) << 16 | known/value bit pairs.
     codegen_memo: i64 = 0,
@@ -391,6 +406,86 @@ struct CacheProbe {
     kind: i64 = 0,
     path_start: i64 = 0, path_len: i64 = 0,
     data_start: i64 = 0, data_len: i64 = 0,
+}
+struct CoroDecl {
+    fn_node: i32 = -1,
+    frame_struct: i32 = -1,
+    resume_fn: i32 = -1,
+    result_fn: i32 = -1,
+    yield_type_node: i32 = -1,
+    resume_type_node: i32 = -1,
+    resume_sym: i32 = -1,
+    result_sym: i32 = -1,
+    param_count: i32 = 0,
+    result_count: i32 = 0,
+    deprecated: bool = false,
+}
+struct CoroInst {
+    decl: i32 = -1,
+    frame_type: i32 = -1,
+    state_type: i32 = -1,
+    state_struct: i32 = -1,
+    resume_node: i32 = -1,
+    resume_sym: i32 = -1,
+    result_sym: i32 = -1,
+    yield_type: i32 = -1,
+    resume_type: i32 = -1,
+    results_start: i32 = 0,
+    results_len: i32 = 0,
+    first_slot: i32 = 1,
+    yield_count: i32 = 0,
+    prologue_stmts: i32 = 0,
+    layout_state: i8 = 0,
+    sig_known: bool = false,
+    accepts_all: bool = false,
+    accepts_start: i32 = 0,
+    accepts_len: i32 = 0,
+    need_token: i32 = -1,
+}
+struct CoroYield {
+    tag: i32 = 0,
+    for_call_fn: i32 = -1,
+    for_call_inst: i32 = -1,
+    frame_sym: i32 = -1,
+    resumed_sym: i32 = -1,
+    kept_start: i32 = 0,
+    kept_len: i32 = 0,
+    accepts_start: i32 = 0,
+    accepts_len: i32 = 0,
+    has_as: bool = false,
+}
+struct CoroKept {
+    sym: i32 = -1,
+    store_node: i32 = -1,
+    load_node: i32 = -1,
+}
+struct CoroForInfo {
+    for_node: i32 = -1,
+    ctr_sym: i32 = -1,
+    end_sym: i32 = -1,
+}
+struct CoroOneOf {
+    sym: i32 = -1,
+    accepts_start: i32 = 0,
+    accepts_len: i32 = 0,
+}
+root struct CoroData {
+    decls: CoroDecl[>..] = [],
+    insts: CoroInst[>..] = [],
+    yields: CoroYield[>..] = [],
+    kept: CoroKept[>..] = [],
+    for_loops: CoroForInfo[>..] = [],
+    oneofs: CoroOneOf[>..] = [],
+    results: i32[>..] = [],
+    accepts: i32[>..] = [],
+    accepted_flags: bool[>..] = [],
+    fn_inst_nodes: i32[>..] = [],
+    fn_inst_ids: i32[>..] = [],
+}
+fn coro_reset(c: CoroData&) {
+    c.decls.clear(); c.insts.clear(); c.yields.clear(); c.kept.clear();
+    c.for_loops.clear(); c.oneofs.clear(); c.results.clear(); c.accepts.clear();
+    c.accepted_flags.clear(); c.fn_inst_nodes.clear(); c.fn_inst_ids.clear();
 }
 struct Program {
     text: u8[>..]&, messages: u8[>..]&, sources: Source[>..]&,
@@ -469,6 +564,71 @@ struct Program {
     life_isl_data_start: i64 = 0, life_isl_data_len: i64 = 0,
     life_cache_hit: bool = false,
     life_isl_hits: i64 = 0, life_isl_total: i64 = 0,
+    coro: CoroData&,
+}
+fn coro_fn_inst_get(p: const Program&, fn_node: i64) -> i64 {
+    var i = p.coro.fn_inst_nodes.len;
+    while i > 0 {
+        i -= 1;
+        if p.coro.fn_inst_nodes[i] == fn_node { return p.coro.fn_inst_ids[i]; }
+    }
+    return -1;
+}
+fn coro_fn_inst_set(p: Program&, fn_node: i64, inst_id: i64) {
+    for i in 0..p.coro.fn_inst_nodes.len {
+        if p.coro.fn_inst_nodes[i] == fn_node { p.coro.fn_inst_ids[i] = inst_id as i32; return; }
+    }
+    p.coro.fn_inst_nodes.push(fn_node as i32);
+    p.coro.fn_inst_ids.push(inst_id as i32);
+}
+fn coro_for_find(p: const Program&, for_node: i64) -> i64 {
+    var i = p.coro.for_loops.len;
+    while i > 0 {
+        i -= 1;
+        if p.coro.for_loops[i].for_node == for_node { return i; }
+    }
+    return -1;
+}
+fn coro_oneof_find(p: const Program&, sym: i64) -> i64 {
+    var i = p.coro.oneofs.len;
+    while i > 0 {
+        i -= 1;
+        if p.coro.oneofs[i].sym == sym { return i; }
+    }
+    return -1;
+}
+fn coro_synth_ident(p: Program&, base_tok: i64, name: const u8[:]) -> i64 {
+    var line: i32 = 1; var src: u16 = 0;
+    if base_tok >= 0 && base_tok < p.tokens.len {
+        let bt: const Token& = p.tokens[base_tok];
+        line = bt.line; src = bt.source;
+    }
+    let text_start = p.text.len;
+    p.text.append(name);
+    let tid = p.tokens.len;
+    p.tokens.push(Token {
+        start: text_start as i32, end: (text_start + name.len) as i32,
+        text_start: 0, text_len: 0,
+        line: line, source: src, kind: T_IDENT as u8, flags: 0,
+    });
+    intern_ident(p, tid, bytes_hash(name) as! u32);
+    return tid;
+}
+fn coro_synth_string(p: Program&, base_tok: i64, text: const u8[:]) -> i64 {
+    var line: i32 = 1; var src: u16 = 0; var st: i32 = 0; var en: i32 = 0;
+    if base_tok >= 0 && base_tok < p.tokens.len {
+        let bt: const Token& = p.tokens[base_tok];
+        line = bt.line; src = bt.source; st = bt.start; en = bt.end;
+    }
+    let text_start = p.text.len;
+    p.text.append(text);
+    let tid = p.tokens.len;
+    p.tokens.push(Token {
+        start: st, end: en,
+        text_start: text_start as i32, text_len: text.len as i32,
+        line: line, source: src, kind: T_STRLIT as u8, flags: 0,
+    });
+    return tid;
 }
 fn program_note_cache_probe(p: Program&, kind: i64, path: const u8[:], data: const u8[:] = "") {
     if !p.record_cache_deps { return; }

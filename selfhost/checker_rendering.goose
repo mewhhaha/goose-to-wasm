@@ -243,7 +243,7 @@ recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i
         render_text(p, body, out, " { ", token); field = t.first; var separator = false;
         while field >= 0 {
             let f = p.nodes[field];
-            if (f.flags & F_PAD) == 0 {
+            if (f.flags & (F_PAD | F_HIDDEN)) == 0 {
                 if separator { render_text(p, body, out, ", ", token); } separator = true;
                 let child = render_function(p, cache, hooks, f.type_id, render_reference(p, f.type_id, const_flags), true);
                 render_call(p, body, p.nodes[child].token, out, operation_member(p, value, f.token));

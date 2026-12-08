@@ -638,6 +638,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
     var w_extra_slots: i32[>..] = []; var w_extra_direct: i32[>..] = []; var w_extras: NodeExtra[>..] = [];
     var w_token_columns: TokenColumn[>..] = [];
     var w_cache_probes: CacheProbe[>..] = []; var w_cache_probe_text: u8[>..] = [];
+    var w_coro = CoroData {};
     var local = Program {
         text: w_text, messages: w_messages, sources: w_sources, tokens: w_tokens, nodes: w_nodes,
         node_extra_slots: w_extra_slots, node_extra_direct: w_extra_direct, node_extras: w_extras, token_columns: w_token_columns,
@@ -647,7 +648,7 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
         type_scan_marks: w_type_scan_marks, type_holds: w_type_holds, enum_fixed_cache: w_enum_fixed_cache,
         inline_sites: w_inline_sites, instantiation_stack: w_instantiation_stack,
         dump_ir: ctx.p.dump_ir, region_profile: w_region_profile, ident_table: w_ident_table,
-        cache_probes: w_cache_probes, cache_probe_text: w_cache_probe_text,
+        cache_probes: w_cache_probes, cache_probe_text: w_cache_probe_text, coro: w_coro,
     };
     var w_htab: i32[>..] = [];
     var imp_name: u8[>..] = [];
@@ -692,10 +693,11 @@ fn gp_parse_spmd_range(ctx: const ParseSpmdCtx&, out: i64[:], worker_id: i64, wo
                 root, has_expansion = parse_source(local, w_src, false);
                 // Expansion bindings are installed after rebasing. If parsing
                 // acquires other extra fields, keep those files on the serial path.
-                ok = w_diagnostics.len == 0 && w_extras.len == 0;
+                ok = w_diagnostics.len == 0 && w_extras.len == 0 && local.coro.decls.len == 0;
             }
             if !ok {
                 w_diagnostics.clear();
+                coro_reset(local.coro);
                 ctx.files[file].status = PARSE_SPMD_FALLBACK;
                 continue;
             }

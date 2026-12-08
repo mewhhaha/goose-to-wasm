@@ -440,6 +440,28 @@ recursive fn opt_collect(p: Program&, c: OptCollector&, node: i64, deps_only: bo
     }
     if kind >= N_INTEGER && kind <= N_NULL || kind == N_EMPTY || kind == N_CONTINUE ||
        kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
+    if kind == N_YIELD {
+        if c.track_deps || deps_only { c.cur_flags |= OPT_PRE_STRICT_BAD; }
+        if n.left >= 0 { opt_collect(p, c, n.left, deps_only); }
+        if !deps_only && n.aux >= 0 && n.aux < p.coro.yields.len {
+            let cy = p.coro.yields[n.aux];
+            for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+                let kp = p.coro.kept[ki];
+                if kp.sym >= 0 { opt_collect_fact(c, kp.sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
+                if kp.store_node >= 0 { opt_collect(p, c, kp.store_node, false); }
+                if kp.load_node >= 0 { opt_collect(p, c, kp.load_node, false); }
+            }
+        }
+        return;
+    }
+    if kind == N_FOR && (n.flags & F_CORO) != 0 && !deps_only {
+        let fi = coro_for_find(p, node);
+        if fi >= 0 {
+            let info = p.coro.for_loops[fi];
+            if info.ctr_sym >= 0 { opt_collect_fact(c, info.ctr_sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
+            if info.end_sym >= 0 { opt_collect_fact(c, info.end_sym, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0); }
+        }
+    }
     if c.track_deps || deps_only {
         if kind == N_RETURN {
             if n.symbol >= 0 && n.symbol < p.symbols.len {
@@ -1249,6 +1271,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     let sym_flags = p.symbols[call_symbol].flags;
     let callee_node = p.symbols[call_symbol].node;
     if (sym_flags & (S_BUILTIN | S_EXTERN)) != 0 || callee_node < 0 { return false; }
+    if (p.nodes[callee_node].flags & F_CORO_RESUME_FN) != 0 { return false; }
     if opt_is_parallel_hook(p, call_symbol) { return false; }
     // Inlining small or explicitly inline helpers lets the same bounds analysis
     // use the caller's length facts at every optimization level when checkfree runs.
@@ -1420,6 +1443,10 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
     if kind == N_FLOAT {
         opt_ws_note_node(p, node);
         set_node_float(p.nodes[node], opt_float_value(p, entry.type_id, node_float(entry)));
+        return;
+    }
+    if kind == N_YIELD {
+        if entry.left >= 0 { opt_node(p, o, entry.left, depth + 1); }
         return;
     }
     // Inlining can grow the node array. Keep just the traversal fields across child visits.
@@ -1675,7 +1702,7 @@ recursive fn opt_has_defer(p: Program&, node: i64) -> bool {
 }
 fn opt_tail_function(p: Program&, o: Optimizer&, node: i64) {
     let n_flags = p.nodes[node].flags; let n_right = p.nodes[node].right;
-    if p.optimization < 1 || (n_flags & (F_CAPTURE | F_NONLOCAL)) != 0 || n_right < 0 { return; }
+    if p.optimization < 1 || (n_flags & (F_CAPTURE | F_NONLOCAL | F_CORO_RESUME_FN)) != 0 || n_right < 0 { return; }
     var formal = p.nodes[node].first;
     while formal >= 0 {
         let ty = p.nodes[formal].type_id;
@@ -2474,6 +2501,8 @@ recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: O
         if root >= 0 { opt_kill_sym(bs, root); }
     } else if kind == N_CALL {
         opt_invalidate_call(p, bs, node);
+    } else if kind == N_YIELD {
+        opt_kill_mutable_all(o, bs);
     }
     var child = first;
     while child >= 0 && bs.scan_budget > 0 {
@@ -3483,6 +3512,13 @@ fn opt_for_unconditional_push_sym(p: Program&, o: const OptBoundsFacts&, body: i
 recursive fn opt_prove_for(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, sink: OptBoundsSink&, node: i64) {
     let n: const Node& = p.nodes[node];
     let first = n.first; let left = n.left; let right = n.right;
+    if (n.flags & F_CORO) != 0 {
+        if left >= 0 { opt_prove_bounds(p, o, bs, sink, left); }
+        opt_kill_mutable_all(o, bs);
+        if right >= 0 { opt_prove_bounds(p, o, bs, sink, right); }
+        opt_kill_mutable_all(o, bs);
+        return;
+    }
     let lk = p.nodes[left].kind;
     if lk < N_INTEGER || lk > N_NAME { opt_prove_bounds(p, o, bs, sink, left); }
     let snap = opt_snap_push(bs);
@@ -4034,6 +4070,11 @@ recursive fn opt_prove_bounds(p: Program&, o: const OptBoundsFacts&, bs: OptBoun
         return;
     }
     if kind == N_FOR && n.left >= 0 { opt_prove_for(p, o, bs, sink, node); return; }
+    if kind == N_YIELD {
+        if n.left >= 0 { opt_prove_bounds(p, o, bs, sink, n.left); }
+        opt_kill_mutable_all(o, bs);
+        return;
+    }
     if kind == N_WHILE && n.left >= 0 { opt_prove_while(p, o, bs, sink, node); return; }
     if kind == N_UNARY {
         let left = n.left; let op = n.integer;

@@ -84,6 +84,8 @@ struct CcBody {
     // Whether a return can land in this function, and how many image stages
     // it notes for rewinding there (cc_stage_caught).
     catches: bool = false, stage_marks: i64 = 0,
+    // §7.16 coroutine resume function state (coro_inst < 0 for normal functions).
+    coro_inst: i64 = -1, coro_yields: i64 = 0,
 }
 fn cc_region_slot(f: CcBody&, width: i64) -> i64 {
     let slot = f.region_live; f.region_live += width;
@@ -2286,7 +2288,7 @@ fn cc_print_field(p: Program&, out: u8[>..]&, type_id: i64, field: i64, separato
         let load_name = cc_physical_load_name(p, n.type_id);
         out.format("g_nested_", n.type_id, "(out,", load_name, n.type_id, "(g_ref(g_cursor)));g_cursor=g_physical_skip_", n.type_id, "(g_cursor);\n"); return;
     }
-    if (n.flags & F_PAD) != 0 { return; }
+    if (n.flags & (F_PAD | F_HIDDEN)) != 0 { return; }
     if separator { cc_text(out, "g_print_text(out,\", \");\n"); }
     if cc_relative_tail_struct(p, type_id) && field != p.types[type_id].tail {
         cc_id(out, "g_nested_", n.type_id); cc_text(out, "(out,"); cc_id(out, "g_native_load_", n.type_id); cc_text(out, "(g_moving(g_ref(&v),"); cc_number(out, n.integer); cc_text(out, ")));\n");
@@ -2337,7 +2339,7 @@ fn cc_emit_print(p: Program&, out: u8[>..]&, id: i64) {
         cc_text(out, "g_print_text(out,"); cc_bytes(out, name); cc_text(out, ");g_print_text(out,\" { \");\n");
         if cc_image_type(p, id) { cc_text(out, "const uint8_t *g_cursor=v.base;\n"); }
         var field = p.nodes[t.declaration].first; var separator = false;
-        while field >= 0 { cc_print_field(p, out, id, field, separator); if (p.nodes[field].flags & F_PAD) == 0 { separator = true; } field = p.nodes[field].next; }
+        while field >= 0 { cc_print_field(p, out, id, field, separator); if (p.nodes[field].flags & (F_PAD | F_HIDDEN)) == 0 { separator = true; } field = p.nodes[field].next; }
         cc_text(out, "g_print_text(out,\" }\");\n");
     } else if t.kind == TY_ENUM && t.declaration >= 0 {
         cc_text(out, "switch(g_read_length("); if cc_image_type(p, id) { cc_text(out, "v.base,"); } else { cc_text(out, "&v,"); } cc_number(out, t.length_storage); cc_text(out, ")) {\n");
@@ -2382,6 +2384,7 @@ recursive fn cc_default(p: Program&, f: CcBody&, type_id: i64) -> i64 {
     }
     let result = cc_temp(p, f, type_id); if result < 0 { return -1; }
     let t: const Type& = p.types[type_id];
+    if t.is_coro_state { return result; }
     if t.kind == TY_SLICE { cc_set(f, result); cc_text(f.out, "(GSlice){(GRef)(uintptr_t)&g_empty_byte,0};\n"); return result; }
     if t.kind == TY_ARRAY && t.array_kind == A_FIXED {
         let counter = f.serial; f.serial++;
@@ -2585,9 +2588,294 @@ recursive fn cc_values(p: Program&, f: CcBody&, first: i64, type_id: i64, target
     }
     if part >= 0 || value >= 0 { cc_fail(p, first, "c: return value arity mismatch"); } return result;
 }
+recursive fn cc_has_yield(p: Program&, node: i64) -> bool {
+    if node < 0 { return false; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_YIELD { return true; }
+    if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS || n.kind == N_IMPORT { return false; }
+    var ch = n.first;
+    while ch >= 0 { if cc_has_yield(p, ch) { return true; } ch = p.nodes[ch].next; }
+    if cc_has_yield(p, n.left) { return true; }
+    if cc_has_yield(p, n.right) { return true; }
+    if n.kind != N_CALL && cc_has_yield(p, n.third) { return true; }
+    return false;
+}
+recursive fn cc_count_yields(p: Program&, node: i64) -> i64 {
+    if node < 0 { return 0; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_YIELD { return 1; }
+    if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS || n.kind == N_IMPORT { return 0; }
+    var total: i64 = 0;
+    var ch = n.first;
+    while ch >= 0 { total += cc_count_yields(p, ch); ch = p.nodes[ch].next; }
+    total += cc_count_yields(p, n.left);
+    total += cc_count_yields(p, n.right);
+    if n.kind != N_CALL { total += cc_count_yields(p, n.third); }
+    return total;
+}
+fn cc_coro_tag_info(p: Program&, inst_id: i64) -> i64, i64 {
+    let frame_ty = p.coro.insts[inst_id].frame_type as i64;
+    var off: i64 = 0;
+    var fld = p.types[frame_ty].first;
+    while fld >= 0 {
+        if (p.nodes[fld].flags & F_HIDDEN) != 0 {
+            off = cc_field_offset(p, frame_ty, fld);
+            break;
+        }
+        fld = p.nodes[fld].next;
+    }
+    let state_ty = p.coro.insts[inst_id].state_type as i64;
+    let tag_fld = p.types[state_ty].first;
+    var tag_bytes: i64 = 1;
+    if tag_fld >= 0 && p.nodes[tag_fld].type_id == TYPE_U16 { tag_bytes = 2; }
+    return off, tag_bytes;
+}
+fn cc_emit_coro_tag_write(p: Program&, f: CcBody&, frame_sym: i64, inst_id: i64, val: i64) {
+    let off, tag_bytes = cc_coro_tag_info(p, inst_id);
+    if tag_bytes == 1 {
+        cc_text(f.out, "((uint8_t*)g_address("); cc_id(f.out, "g_s", frame_sym);
+        cc_text(f.out, "))["); cc_number(f.out, off); cc_text(f.out, "]="); cc_number(f.out, val); cc_text(f.out, ";\n");
+    } else {
+        let tid = f.serial; f.serial++;
+        cc_text(f.out, "{uint16_t g_ct"); cc_number(f.out, tid); cc_text(f.out, "="); cc_number(f.out, val);
+        cc_text(f.out, ";memcpy((unsigned char*)g_address("); cc_id(f.out, "g_s", frame_sym);
+        cc_text(f.out, ")+"); cc_number(f.out, off); cc_text(f.out, ",&g_ct"); cc_number(f.out, tid); cc_text(f.out, ",2);}\n");
+    }
+}
+recursive fn cc_coro_yield(p: Program&, f: CcBody&, node: i64) -> i64 {
+    let n: const Node& = p.nodes[node];
+    let inst_id = f.coro_inst;
+    if inst_id < 0 || n.aux < 0 || n.aux >= p.coro.yields.len {
+        cc_fail(p, node, "c: yield outside coroutine resume function"); return -1;
+    }
+    let cy = p.coro.yields[n.aux];
+    let frame_sym = p.nodes[p.nodes[f.function].first].symbol as i64;
+    let yield_ty = p.coro.insts[inst_id].yield_type as i64;
+    let res_ty = cc_function_result(p, f.function);
+    // 1. Evaluate yielded value and store into result slot 0.
+    let use_channels = cc_tuple_channels(p, res_ty);
+    if n.left >= 0 && yield_ty >= 0 {
+        let yv = cc_to(p, f, n.left, yield_ty, true);
+        if yv >= 0 {
+            if use_channels {
+                let dst0 = cc_ref_temp(f);
+                cc_set(f, dst0); cc_text(f.out, "g_into[0];\n");
+                cc_store(p, f, dst0, yv, yield_ty, node, true);
+            } else {
+                cc_text(f.out, "g_result.f0="); cc_id(f.out, "g_v", yv); cc_text(f.out, ";\n");
+            }
+        }
+    }
+    // 2. Store kept locals & var parameters into the frame.
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+        let kp = p.coro.kept[ki];
+        if kp.store_node >= 0 { cc_expr(p, f, kp.store_node); }
+    }
+    // 3. Write suspension tag and return (yield_val, true) / true.
+    let ord = f.coro_yields;
+    f.coro_yields += 1;
+    cc_emit_coro_tag_write(p, f, frame_sym, inst_id, CORO_TAG_YIELD + ord);
+    if use_channels {
+        cc_text(f.out, "*(uint8_t*)g_address(g_into[1])=1;\n");
+    } else if yield_ty >= 0 && cc_kind(p, res_ty) == TY_TUPLE {
+        cc_text(f.out, "g_result.f1=1;\n");
+    } else {
+        cc_text(f.out, "g_result=1;\n");
+    }
+    cc_text(f.out, "goto g_return;\n");
+    // 4. Resume landing label + reload kept locals from frame.
+    cc_id(f.out, "g_coro_", ord); cc_text(f.out, ":;\n");
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+        let kp = p.coro.kept[ki];
+        if kp.load_node < 0 { continue; }
+        let sym = kp.sym as i64;
+        let sty = p.symbols[sym].type_id;
+        let lv = cc_to(p, f, kp.load_node, sty, true);
+        if lv >= 0 {
+            if cc_indirect(p, sty) {
+                let dst = cc_symbol_ref(p, f, sym, node);
+                cc_store(p, f, dst, lv, sty, node, true);
+            } else {
+                cc_id(f.out, "g_s", sym); cc_text(f.out, "="); cc_id(f.out, "g_v", lv); cc_text(f.out, ";\n");
+            }
+        }
+    }
+    // 5. Return resumed value (checking `as V / (V1, V2)` when present).
+    let rt = p.coro.insts[inst_id].resume_type as i64;
+    if rt < 0 || cy.resumed_sym < 0 { return -1; }
+    let rsym = p.nodes[p.nodes[p.nodes[f.function].first].next].symbol as i64;
+    if cy.accepts_len > 0 {
+        let tbytes = p.types[rt].length_storage;
+        let tag_v = f.serial; f.serial++;
+        cc_text(f.out, "int64_t g_ctag"); cc_number(f.out, tag_v);
+        cc_text(f.out, "=g_read_length(&"); cc_id(f.out, "g_s", rsym); cc_text(f.out, ","); cc_number(f.out, tbytes); cc_text(f.out, ");\n");
+        cc_text(f.out, "if(");
+        for ai in 0..(cy.accepts_len as i64) {
+            if ai > 0 { cc_text(f.out, "&&"); }
+            cc_id(f.out, "g_ctag", tag_v); cc_text(f.out, "!=");
+            cc_number(f.out, p.coro.accepts[(cy.accepts_start as i64) + ai] as i64);
+        }
+        cc_text(f.out, ")gs_abort(GS_E_COROANSWER,"); cc_location(p, f, node); cc_text(f.out, ");\n");
+        if cy.accepts_len == 1 {
+            let out = cc_temp(p, f, n.type_id);
+            if n.type_id >= 0 && p.types[n.type_id].declaration >= 0 && p.nodes[p.types[n.type_id].declaration].first >= 0 {
+                cc_text(f.out, "memcpy(&"); cc_id(f.out, "g_v", out);
+                cc_text(f.out, ",((unsigned char*)&"); cc_id(f.out, "g_s", rsym);
+                cc_text(f.out, ")+"); cc_number(f.out, tbytes);
+                cc_text(f.out, ",sizeof("); cc_type(f.out, n.type_id); cc_text(f.out, "));\n");
+            }
+            return out;
+        }
+    }
+    let out = cc_val_start(p, f, n.type_id);
+    if out >= 0 { cc_id(f.out, "g_s", rsym); cc_text(f.out, ";\n"); }
+    return out;
+}
+recursive fn cc_coro_for(p: Program&, f: CcBody&, node: i64) -> i64 {
+    let n: const Node& = p.nodes[node];
+    let fi = coro_for_find(p, node);
+    if fi < 0 { cc_fail(p, node, "c: coroutine for loop lacks counter symbols"); return -1; }
+    let info = p.coro.for_loops[fi];
+    let ctr_sym = info.ctr_sym as i64;
+    let end_sym = info.end_sym as i64;
+    let binding = n.first; let index_binding = p.nodes[binding].next;
+    let iterable: const Node& = p.nodes[n.left];
+    var count_type: i64 = iterable.type_id;
+    while cc_kind(p, count_type) == TY_REF { count_type = p.types[count_type].element; }
+    let done = f.serial; f.serial++;
+    let again = f.serial; f.serial++;
+    let region_mark = f.region_live; let publications = f.pub_stack.len;
+    f.exits.push(CcExit { node: node, done: done, again: again, result: -1, type_id: TYPE_VOID, regions: region_mark, again_regions: region_mark, publications: publications, self_build_depth: f.self_build_depth, defers: f.defers.len, abandons: f.abandons.len });
+    cc_text(f.out, "{\n");
+    if iterable.kind == N_RANGE || cc_kind(p, count_type) == TY_INT {
+        let loop_ty = p.symbols[ctr_sym].type_id;
+        if iterable.kind == N_RANGE {
+            let lo = cc_to(p, f, iterable.left, loop_ty);
+            let hi = cc_to(p, f, iterable.right, loop_ty);
+            cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, "="); cc_id(f.out, "g_v", lo); cc_text(f.out, ";\n");
+            cc_id(f.out, "g_s", end_sym); cc_text(f.out, "="); cc_id(f.out, "g_v", hi); cc_text(f.out, ";\n");
+        } else {
+            cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, "=0;\n");
+            var end_v: i64 = -1;
+            if cc_kind(p, iterable.type_id) == TY_REF {
+                var place = cc_base_place(p, f, n.left);
+                while cc_kind(p, place.type_id) == TY_REF {
+                    let address = cc_read(p, f, place, place.type_id, n.left);
+                    place = CcPlace { type_id: p.types[place.type_id].element, address: address };
+                }
+                let value = cc_read(p, f, place, count_type, n.left);
+                end_v = cc_convert(p, f, value, count_type, loop_ty, n.left);
+            } else { end_v = cc_to(p, f, n.left, loop_ty); }
+            cc_id(f.out, "g_s", end_sym); cc_text(f.out, "="); cc_id(f.out, "g_v", end_v); cc_text(f.out, ";\n");
+        }
+        if index_binding >= 0 {
+            cc_id(f.out, "g_s", p.nodes[index_binding].symbol); cc_text(f.out, "=0;\n");
+        }
+        cc_text(f.out, "for(; "); cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, "<"); cc_id(f.out, "g_s", end_sym); cc_text(f.out, ";) {\n");
+        cc_id(f.out, "g_s", p.nodes[binding].symbol); cc_text(f.out, "=("); cc_type(f.out, p.nodes[binding].type_id); cc_text(f.out, ")"); cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, ";\n");
+        cc_expr(p, f, n.right);
+        cc_id(f.out, "g_label", again); cc_text(f.out, ":;\n");
+        cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, "++;\n");
+        if index_binding >= 0 { cc_id(f.out, "g_s", p.nodes[index_binding].symbol); cc_text(f.out, "++;\n"); }
+        cc_text(f.out, "}\n");
+    } else {
+        var array: i64 = iterable.type_id;
+        if cc_kind(p, array) == TY_REF { array = p.types[array].element; }
+        cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, "=0;\n");
+        cc_text(f.out, "for(;;) {\n");
+        let base = cc_base(p, f, n.left);
+        let end_v = cc_temp(p, f, TYPE_I64);
+        cc_set(f, end_v); cc_text(f.out, "g_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array, false); cc_text(f.out, ");\n");
+        cc_text(f.out, "if("); cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, ">="); cc_id(f.out, "g_v", end_v); cc_text(f.out, ")break;\n");
+        let ref = cc_ref_start(f);
+        cc_text(f.out, "g_element_unchecked("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, array); cc_text(f.out, ","); cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, ");\n");
+        let element = p.types[array].element;
+        var value = ref;
+        if (p.nodes[binding].flags & F_REFERENCE) == 0 || cc_kind(p, element) == TY_REF {
+            value = cc_load(p, f, ref, element, true, false);
+        }
+        cc_id(f.out, "g_s", p.nodes[binding].symbol); cc_text(f.out, "="); cc_id(f.out, "g_v", value); cc_text(f.out, ";\n");
+        if index_binding >= 0 {
+            cc_id(f.out, "g_s", p.nodes[index_binding].symbol); cc_text(f.out, "="); cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, ";\n");
+        }
+        cc_expr(p, f, n.right);
+        cc_id(f.out, "g_label", again); cc_text(f.out, ":;\n");
+        cc_id(f.out, "g_s", ctr_sym); cc_text(f.out, "++;\n");
+        cc_text(f.out, "}\n");
+    }
+    cc_id(f.out, "g_label", done); cc_text(f.out, ":;\n"); cc_restore(f, region_mark); f.region_live = region_mark; cc_text(f.out, "}\n"); f.exits.pop();
+    return -1;
+}
+fn cc_coro_body(p: Program&, f: CcBody&, body_node: i64, inst_id: i64) {
+    let n: const Node& = p.nodes[body_node];
+    let prologue_n = p.coro.insts[inst_id].prologue_stmts as i64;
+    let frame_sym = p.nodes[p.nodes[f.function].first].symbol as i64;
+    var child = n.first;
+    var emitted: i64 = 0;
+    cc_text(f.out, "{\n");
+    while child >= 0 && emitted < prologue_n {
+        cc_expr(p, f, child);
+        child = p.nodes[child].next;
+        emitted += 1;
+    }
+    // Count exact yields remaining in body and emit entry jump table.
+    var total_yields: i64 = 0;
+    var scan = child;
+    while scan >= 0 { total_yields += cc_count_yields(p, scan); scan = p.nodes[scan].next; }
+    let off, tag_bytes = cc_coro_tag_info(p, inst_id);
+    if tag_bytes == 1 {
+        cc_text(f.out, "uint32_t g_coro_tag=((uint8_t*)g_address("); cc_id(f.out, "g_s", frame_sym);
+        cc_text(f.out, "))["); cc_number(f.out, off); cc_text(f.out, "];\n");
+    } else {
+        cc_text(f.out, "uint16_t g_coro_tag16=0;memcpy(&g_coro_tag16,(unsigned char*)g_address(");
+        cc_id(f.out, "g_s", frame_sym); cc_text(f.out, ")+"); cc_number(f.out, off);
+        cc_text(f.out, ",2);uint32_t g_coro_tag=g_coro_tag16;\n");
+    }
+    cc_text(f.out, "if(g_coro_tag==1u)gs_abort(GS_E_CORODONE,"); cc_location(p, f, f.function); cc_text(f.out, ");\n");
+    cc_text(f.out, "if(g_coro_tag==2u||g_coro_tag>="); cc_number(f.out, CORO_TAG_YIELD + total_yields);
+    cc_text(f.out, "u)gs_abort(GS_E_COROSTATE,"); cc_location(p, f, f.function); cc_text(f.out, ");\n");
+    if p.debug { cc_emit_coro_tag_write(p, f, frame_sym, inst_id, CORO_TAG_RUNNING); }
+    cc_text(f.out, "switch(g_coro_tag){\n");
+    cc_text(f.out, "case 0u:break;\n");
+    for yi in 0..total_yields {
+        cc_text(f.out, "case "); cc_number(f.out, CORO_TAG_YIELD + yi); cc_text(f.out, "u:goto "); cc_id(f.out, "g_coro_", yi); cc_text(f.out, ";\n");
+    }
+    cc_text(f.out, "default:gs_abort(GS_E_COROSTATE,"); cc_location(p, f, f.function); cc_text(f.out, ");\n}\n");
+    while child >= 0 {
+        let statement_mark = f.region_live;
+        cc_expr(p, f, child);
+        if p.nodes[child].kind != N_VARIABLE { cc_restore(f, statement_mark); f.region_live = statement_mark; }
+        child = p.nodes[child].next;
+    }
+    cc_text(f.out, "}\n");
+}
 recursive fn cc_return(p: Program&, f: CcBody&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    if (n.flags & F_CORO) != 0 && f.coro_inst >= 0 {
+        var st = n.first;
+        while st >= 0 {
+            cc_expr(p, f, st);
+            st = p.nodes[st].next;
+        }
+        let frame_sym = p.nodes[p.nodes[f.function].first].symbol as i64;
+        cc_emit_coro_tag_write(p, f, frame_sym, f.coro_inst, CORO_TAG_DONE);
+        let res_ty = cc_function_result(p, f.function);
+        if cc_tuple_channels(p, res_ty) {
+            let yty = p.coro.insts[f.coro_inst].yield_type as i64;
+            if yty >= 0 {
+                cc_text(f.out, "memset(g_address(g_into[0]),0,sizeof("); cc_type(f.out, yty); cc_text(f.out, "));\n");
+            }
+            cc_text(f.out, "*(uint8_t*)g_address(g_into[1])=0;\n");
+        } else if cc_kind(p, res_ty) == TY_TUPLE {
+            cc_text(f.out, "memset(&g_result,0,sizeof g_result);\n");
+        } else {
+            cc_text(f.out, "g_result=0;\n");
+        }
+        cc_text(f.out, "goto g_return;\n");
+        return;
+    }
     if f.self_build_depth > 0 { cc_fail(p, node, "c: return during self-image construction requires partial-destination handling"); return; }
-    let n: const Node& = p.nodes[node]; var target = f.function;
+    var target = f.function;
     if n.symbol >= 0 && n.symbol < p.symbols.len { target = p.symbols[n.symbol].node; }
     let type_id = cc_function_result(p, target); var receiver = -1;
     if cc_self_run(p, type_id) && target != f.function { cc_fail(p, node, "c: escaping run results require root capability recovery"); return; }
@@ -2762,6 +3050,7 @@ fn cc_emit_simple_while_cond(p: Program&, f: CcBody&, node: i64) {
 }
 recursive fn cc_loop(p: Program&, f: CcBody&, node: i64) -> i64 {
     let current: const Node& = p.nodes[node];
+    if current.kind == N_FOR && (current.flags & F_CORO) != 0 { return cc_coro_for(p, f, node); }
     if current.kind == N_FOR {
         var array: i64 = p.nodes[current.left].type_id; while cc_kind(p, array) == TY_REF { array = p.types[array].element; }
         if cc_self_run(p, array) { return cc_committed_run_loop(p, f, node, array); }
@@ -2853,7 +3142,7 @@ recursive fn cc_loop(p: Program&, f: CcBody&, node: i64) -> i64 {
         if base >= 0 { cc_id(f.out, "g_v", counter); cc_text(f.out, "++;\n"); }
         cc_text(f.out, "}\n");
     } else {
-        if n.kind == N_WHILE && cc_simple_while_cond(p, f, n.left) {
+        if n.kind == N_WHILE && !(f.coro_inst >= 0 && cc_has_yield(p, n.left)) && cc_simple_while_cond(p, f, n.left) {
             cc_text(f.out, "while("); cc_emit_simple_while_cond(p, f, n.left); cc_text(f.out, ") {\n");
         } else {
             cc_text(f.out, "for(;;) {\n");
@@ -2869,6 +3158,9 @@ fn cc_emit_call_invoke(p: Program&, f: CcBody&, node: i64, function: i64, callab
                        result: i64, natural_type: i64, args_start: i64, args_count: i64, authority: bool) {
     var result_channels = -1; if cc_tuple_channels(p, natural_type) { result_channels = cc_temporary_ref(f, result); }
     let cleanup = cc_cleanup_open(p, f, function);
+    if function >= 0 && (p.nodes[function].flags & F_CORO_RESUME_FN) != 0 {
+        cc_text(f.out, "GS_CORO_SCRIBBLE();\n");
+    }
     if result >= 0 && !cc_result_indirect(p, natural_type) { cc_set(f, result); }
     if function >= 0 { cc_id(f.out, "g_fn", function); }
     else { cc_text(f.out, "(("); cc_function_type(p, f.out, callable); cc_text(f.out, ")"); cc_id(f.out, "g_v", closure); cc_text(f.out, "->function)"); }
@@ -3705,6 +3997,32 @@ fn cc_direct_struct_field(p: Program&, f: CcBody&, mnode: const Node&, ftype: i6
 }
 recursive fn cc_assignment(p: Program&, f: CcBody&, node: i64) {
     let n: const Node& = p.nodes[node];
+    if f.coro_inst >= 0 && n.right >= 0 && cc_has_yield(p, n.right) {
+        if n.integer == T_ASSIGN || n.integer == T_DOTASSIGN {
+            var target_type: i64 = if n.integer == T_DOTASSIGN { cc_place_type(p, n.left) } else { p.nodes[n.left].type_id };
+            if n.integer == T_ASSIGN && cc_kind(p, target_type) == TY_REF { target_type = p.types[target_type].element; }
+            let value = cc_to(p, f, n.right, target_type, true);
+            if p.nodes[n.left].kind == N_NAME && cc_direct_symbol(p, f, p.nodes[n.left].symbol) &&
+               (n.integer == T_DOTASSIGN || cc_kind(p, p.symbols[p.nodes[n.left].symbol].type_id) != TY_REF) {
+                if value >= 0 { cc_id(f.out, "g_s", p.nodes[n.left].symbol); cc_text(f.out, "="); cc_id(f.out, "g_v", value); cc_text(f.out, ";\n"); }
+                return;
+            }
+            let place = cc_place_location(p, f, n.left); var ref = place.address; var nn = place.nonnull;
+            if n.integer != T_DOTASSIGN && cc_kind(p, p.nodes[n.left].type_id) == TY_REF { ref = cc_read(p, f, place, p.nodes[n.left].type_id, n.left); nn = false; }
+            if value >= 0 { cc_store(p, f, ref, value, target_type, node, nn); }
+            return;
+        }
+        // Compound assignment with yielding RHS: evaluate RHS first so LHS local is read AFTER resume.
+        if p.nodes[n.left].kind == N_NAME && cc_direct_symbol(p, f, p.nodes[n.left].symbol) {
+            let sym = p.nodes[n.left].symbol; let stype = p.symbols[sym].type_id;
+            var op = n.integer;
+            let right = cc_compound_rhs(p, f, n.right, n.integer, stype, op);
+            let old = cc_val_start(p, f, stype); cc_id(f.out, "g_s", sym); cc_text(f.out, ";\n");
+            let value = cc_binary_values(p, f, op, old, right, stype, stype, node);
+            if value >= 0 { cc_id(f.out, "g_s", sym); cc_text(f.out, "="); cc_id(f.out, "g_v", value); cc_text(f.out, ";\n"); }
+            return;
+        }
+    }
     if n.integer == T_DOTASSIGN && cc_run_reference(p, cc_place_type(p, n.left)) { cc_fail(p, node, "c: run reference rebinding requires capability adaptation"); return; }
     if n.integer == T_ASSIGN {
         var target_type: i64 = p.nodes[n.left].type_id; while cc_kind(p, target_type) == TY_REF { target_type = p.types[target_type].element; }
@@ -4722,6 +5040,7 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
     if n.kind == N_LOOP || n.kind == N_FOR || n.kind == N_WHILE { return cc_loop(p, f, node); }
     if n.kind == N_MATCH { return cc_match(p, f, node); }
     if n.kind == N_RETURN { cc_return(p, f, node); return -1; }
+    if n.kind == N_YIELD { return cc_coro_yield(p, f, node); }
     if n.kind == N_BREAK || n.kind == N_CONTINUE {
         var index = f.exits.len - 1;
         while index >= 0 && (n.symbol >= 0 && f.exits[index].node != n.symbol ||
@@ -5230,7 +5549,8 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
     let body: u8[>..]& = sc.body;
     let result_type = cc_function_result(p, function);
     var f = CcBody { out: body, exits: sc.exits, work: sc.work, function: function, natural_members: natural_members, has_self_runs: has_self_runs,
-        function_index: function_index, calls: calls, temp_regions: sc.temp_regions, destinations: sc.destinations, receiving: sc.receiving, fills: sc.fills, indirect: sc.indirect, channels: sc.channels, cursors: sc.cursors, slice_cursors: sc.slice_cursors, abandons: sc.abandons, self_images: self_images, defers: sc.defers, sites: sc.sites, stages: sc.stages, pub_stack: sc.pub_stack, layout: layout };
+        function_index: function_index, calls: calls, temp_regions: sc.temp_regions, destinations: sc.destinations, receiving: sc.receiving, fills: sc.fills, indirect: sc.indirect, channels: sc.channels, cursors: sc.cursors, slice_cursors: sc.slice_cursors, abandons: sc.abandons, self_images: self_images, defers: sc.defers, sites: sc.sites, stages: sc.stages, pub_stack: sc.pub_stack, layout: layout,
+        coro_inst: if (n.flags & F_CORO_RESUME_FN) != 0 { coro_fn_inst_get(p, function) } else { -1 } };
     let returns = cc_kind(p, result_type) != TY_VOID;
     let nonlocal = (n.flags & F_NONLOCAL) != 0; f.catches = nonlocal; var caught = -1;
     let deferred_result = !nonlocal && cc_kind(p, result_type) == TY_STRUCT && !cc_result_indirect(p, result_type) &&
@@ -5286,19 +5606,23 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
         else if cc_indirect(p, symbol.type_id) { f.fixed_alloc_used = true; cc_fixed(body, symbol.type_id, "g_s", id); }
         else {
             cc_storage_type(p, body, symbol.type_id); cc_text(body, " "); cc_id(body, "g_s", id);
-            if !cc_local_initialized(p, f, id) { cc_text(body, "="); cc_zero_initializer(p, body, symbol.type_id); }
+            if f.coro_inst >= 0 || !cc_local_initialized(p, f, id) { cc_text(body, "="); cc_zero_initializer(p, body, symbol.type_id); }
             cc_text(body, ";\n");
         }
     }
     if n.right >= 0 {
-        var result = -1;
-        if result_ref >= 0 { result = cc_construct_into(p, f, n.right, result_type, result_ref); }
-        else { result = cc_expr(p, f, n.right); }
-        if returns && result >= 0 {
-            cc_return_store(p, f, result, result_type);
-        } else if deferred_result {
-            cc_text(body, "g_result=("); cc_type(body, result_type); cc_text(body, ")");
-            cc_zero_initializer(p, body, result_type); cc_text(body, ";\n");
+        if f.coro_inst >= 0 {
+            cc_coro_body(p, f, n.right, f.coro_inst);
+        } else {
+            var result = -1;
+            if result_ref >= 0 { result = cc_construct_into(p, f, n.right, result_type, result_ref); }
+            else { result = cc_expr(p, f, n.right); }
+            if returns && result >= 0 {
+                cc_return_store(p, f, result, result_type);
+            } else if deferred_result {
+                cc_text(body, "g_result=("); cc_type(body, result_type); cc_text(body, ")");
+                cc_zero_initializer(p, body, result_type); cc_text(body, ";\n");
+            }
         }
     } else { cc_fail(p, function, "c: non-extern function has no body"); }
     let needs_activation = nonlocal || f.cleanup_used || f.publications_used || f.fixed_alloc_used || (p.unwinding && (f.region_peak > 0 || f.indirect.len > 0));

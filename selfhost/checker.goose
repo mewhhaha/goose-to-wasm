@@ -21,6 +21,7 @@ struct CheckScope {
     has_fn_or_type: bool = false, has_namespace: bool = false,
     small_decls: i32[4] = [-1; 4], small_hashes: i32[4] = [0; 4],
     serial: i64 = 0, var_base: i64 = 0, linear_claims: bool = false,
+    has_defer: bool = false, defer_token: i64 = -1,
 }
 struct CheckPointee { type_id: i64, token: i64, chain: i64 }
 struct TypeBinding { parameter: i64, value: i64, next: i64 = -1, literal: bool = false }
@@ -39,6 +40,7 @@ struct CheckVariable {
     linear: bool = false, linear_borrow: bool = false, linear_alias: i64 = -1,
     lin_state: i8 = 0, lin_empty: u32 = 0, lin_claim: i64 = 0, lin_at: i64 = -1,
     lin_scope: i64 = -1,
+    coro_param: i32 = -1, coro_slot: i32 = -1,
 }
 struct CheckEnvironment {
     symbol: i64, assigned: bool, maybeassigned: bool, narrowed: i64, readonly: bool,
@@ -58,7 +60,9 @@ struct CheckReturnRoot { function_node: i64, index: i64, root: i64, kind: i64 = 
 struct CheckNeed { function_node: i64, target: i64 }
 struct CheckNeedFrame { function_node: i64, parent: i64 }
 struct CheckNeedEdge { function_node: i64, token: i64, path: i64 }
-struct CheckSpecialization { original: i64, symbol: i64, binding_start: i64, binding_count: i64, binding_hash: u64 = 0, next_spec: i64 = -1, next_hash: i64 = -1 }
+struct CheckSpecialization { original: i64, symbol: i64, binding_start: i64, binding_count: i64, binding_hash: u64 = 0, next_spec: i64 = -1, next_hash: i64 = -1, layout_only: bool = false }
+struct CoroPathEntry { node: i32 = -1, idx: i32 = -1, pos: i32 = 0, fn_node: i32 = -1 }
+struct CoroGlobalSave { sym: i32 = -1, vi: i32 = -1, type_id: i32 = -1, assigned: bool = false, maybeassigned: bool = false, global_initialized: bool = false, narrowed: i32 = -1 }
 struct CheckSpecializationRow { head: i64 = -1, tail: i64 = -1 }
 // A type a literal parameter adapted to inside its function (upstream §7.7):
 // each call's literal argument must fit it.
@@ -167,6 +171,22 @@ root struct Checker {
     eff_fn1: i64 = -1, eff_root1: i64 = -1, eff_kind1: i64 = -1,
     watch_inplace_target: i64 = -1, watch_inplace_w0_nodes: i64 = 0, watch_inplace_tainted: bool = false,
     declarations_count: i64 = 0,
+    // §7.16 coroutine typechecking state (zero overhead when cur_coro < 0).
+    cur_coro: i64 = -1, coro_layout_check: bool = false, layout_depth: i64 = 0,
+    coro_slot_count: i64 = 0, coro_ret_next: i64 = -1,
+    coro_pending: i32[>..] = [],
+    coro_path: CoroPathEntry[>..] = [],
+    coro_blk_nodes: i32[>..] = [], coro_blk_stmts: i32[>..] = [], coro_blk_scopes: i32[>..] = [],
+    coro_checked_yields: i32[>..] = [],
+    coro_glob_saves: CoroGlobalSave[>..] = [],
+    coro_save_checking: CheckActive[>..] = [],
+    coro_save_loops: CheckLoop[>..] = [],
+    coro_save_pointees: CheckPointee[>..] = [],
+    coro_save_cy: i32[>..] = [],
+    coro_save_nar_vi: i64[>..] = [],
+    coro_save_nar_ty: i64[>..] = [],
+    coro_read_after: i64[>..] = [],
+    coro_yield_seq: i64 = 0,
 }
 
 fn check_reset(c: Checker&) {
@@ -222,6 +242,17 @@ fn check_reset(c: Checker&) {
     c.eff_fn1 = -1; c.eff_root1 = -1; c.eff_kind1 = -1;
     c.watch_inplace_target = -1; c.watch_inplace_w0_nodes = 0; c.watch_inplace_tainted = false;
     c.declarations_count = 0;
+    c.cur_coro = -1; c.coro_layout_check = false; c.layout_depth = 0;
+    c.coro_slot_count = 0; c.coro_ret_next = -1;
+    c.coro_pending.clear(); c.coro_path.clear();
+    c.coro_blk_nodes.clear(); c.coro_blk_stmts.clear(); c.coro_blk_scopes.clear();
+    c.coro_checked_yields.clear();
+    c.coro_glob_saves.clear();
+    c.coro_save_checking.clear(); c.coro_save_loops.clear();
+    c.coro_save_pointees.clear(); c.coro_save_cy.clear();
+    c.coro_save_nar_vi.clear(); c.coro_save_nar_ty.clear();
+    c.coro_read_after.clear();
+    c.coro_yield_seq = 0;
 }
 
 fn check_push_loop(c: Checker&, value: CheckLoop) {
@@ -814,7 +845,9 @@ fn check_declare(p: Program&, c: Checker&, node: i64, scope: i64) -> i64 {
         let namespace_merge = n_kind == N_NAMESPACE && old_namespace;
         // A namespace and a declaration of its name do not collide (§11.1).
         let namespace_apart = (n_kind == N_NAMESPACE) != old_namespace;
-        let overload = (flags & S_FUNCTION) != 0 && (old.flags & S_FUNCTION) != 0;
+        let overload = (flags & S_FUNCTION) != 0 && (old.flags & S_FUNCTION) != 0 &&
+            ((n_flags & F_CORO) == 0 && !(old.node >= 0 && (p.nodes[old.node].flags & F_CORO) != 0) ||
+             (old.node >= 0 && library_node(p, old.node) != library_node(p, node)));
         let separate_global_roles = (scope == 0 || scope >= 0 && c.scopes[scope].namespace_node >= 0) &&
             (flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) != 0 && (old.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) != 0 &&
             (flags & (S_FUNCTION | S_TYPE)) != (old.flags & (S_FUNCTION | S_TYPE));
@@ -995,6 +1028,7 @@ fn check_type_property_scan(p: Program&, ty: i64, property: i64, complete: bool&
         if property == 0 && t.kind == TY_FN { complete = false; }
         if (t.kind == TY_ARRAY || t.kind == TY_REF || t.kind == TY_SLICE) && t.element < 0 { complete = false; }
         if t.kind == TY_STRUCT || t.kind == TY_ENUM {
+            if t.coro_inst >= 0 && p.coro.insts[t.coro_inst].layout_state != 2 { complete = false; }
             if t.declaration < 0 { complete = false; }
             else if p.nodes[t.declaration].kind == N_VARIANT { if t.size < 0 { complete = false; } }
             else if (p.nodes[t.declaration].flags & F_CHECKED) == 0 { complete = false; }
@@ -1197,6 +1231,7 @@ fn check_global_use(p: Program&, c: Checker&, symbol: i64, token: i64) -> bool {
     if symbol < 0 || (p.symbols[symbol].flags & S_GLOBAL) == 0 { return true; }
     let vi = check_variable_index(c, symbol);
     if vi >= 0 && c.variables[vi].global_initialized { return true; }
+    if c.layout_depth > 0 { return true; }
     // Only pending globals need a cached use obligation: initialization is
     // monotone, unlike a function's flow-assignment snapshots.
     check_note_effect(p, c, symbol, 7);
@@ -1598,7 +1633,9 @@ recursive fn check_clone(p: Program&, c: Checker&, node: i64, bindings: CheckLis
         }
     }
     let resolved_symbol = copy.symbol;
-    copy.symbol = -1; copy.scope = -1; copy.flags &= ~(F_CHECKED | F_REACHABLE | F_CAPTURE | F_RETURNS | F_DIVERGES | F_RETURN_MOVE | F_LINEAR_MOVE | F_POOL_CHECK | F_FILLS_LINEAR);
+    copy.symbol = -1; copy.scope = -1; copy.flags &= ~(F_CHECKED | F_REACHABLE | F_CAPTURE | F_RETURNS | F_DIVERGES | F_RETURN_MOVE | F_LINEAR_MOVE | F_POOL_CHECK | F_FILLS_LINEAR | F_CORO_SETTLED);
+    if copy.kind == N_FOR || copy.kind == N_RETURN { copy.flags &= ~F_CORO; }
+    if copy.kind == N_YIELD { copy.aux = -1; }
     if copy.kind == N_FUNCTION || copy.kind == N_FUNCTION_VALUE { copy.type_id = -1; }
     if copy.kind == N_RECORD && resolved_symbol >= 0 && resolved_symbol < p.nodes.len && p.nodes[resolved_symbol].kind == N_VARIANT { copy.symbol = resolved_symbol; }
     if copy.kind == N_CALL && resolved_symbol >= 0 && ((copy.flags & F_SYNTHETIC) != 0 || (p.symbols[resolved_symbol].flags & S_BUILTIN) != 0) { copy.symbol = resolved_symbol; copy.flags |= F_SYNTHETIC; }
@@ -2242,8 +2279,9 @@ recursive fn check_finish_record_layout(p: Program&, type_id: i64, first: i64, s
     p.types[type_id].size = size; p.types[type_id].align = 1; p.types[type_id].first = first;
     var scan_f = first;
     while scan_f >= 0 {
-        if (p.nodes[scan_f].flags & F_PAD) == 0 && p.nodes[scan_f].type_id >= 0 && type_holds_linear(p, p.nodes[scan_f].type_id) {
-            p.types[type_id].holds_linear = true; break;
+        if (p.nodes[scan_f].flags & F_PAD) == 0 && p.nodes[scan_f].type_id >= 0 {
+            if type_holds_linear(p, p.nodes[scan_f].type_id) { p.types[type_id].holds_linear = true; }
+            if coro_holds_frame(p, p.nodes[scan_f].type_id) { p.types[type_id].has_frame = true; }
         }
         scan_f = p.nodes[scan_f].next;
     }
@@ -2308,6 +2346,7 @@ recursive fn check_variable_enum_type(p: Program&, c: Checker&, base: i64) -> i6
 recursive fn check_layout_nominal(p: Program&, c: Checker&, type_id: i64) {
     if type_id < 0 { return; }
     let t = p.types[type_id]; let declaration = t.declaration;
+    if t.is_coro_state { return; }
     if t.kind == TY_ENUM && (t.flags & F_VARIABLE_MODE) != 0 {
         var plain = -1;
         for candidate, id in p.types { if candidate.kind == TY_ENUM && candidate.declaration == declaration && (candidate.flags & F_VARIABLE_MODE) == 0 { plain = id; break; } }
@@ -2328,21 +2367,41 @@ recursive fn check_layout_nominal(p: Program&, c: Checker&, type_id: i64) {
     check_enter(c, owner_fn); p.nodes[declaration].scope = c.scope as i32;
     check_ensure_generics(p, c, declaration);
     if t.kind == TY_STRUCT {
-        var size = check_layout_fields(p, c, p.nodes[declaration].first, declaration);
-        // Ordinary structs occupy at least one byte, even with no fields.
-        if size == 0 && !root_struct_type(p, type_id) { size = 1; }
-        check_finish_record_layout(p, type_id, p.nodes[declaration].first, size);
-        if p.types[type_id].holds_linear && !root_struct_type(p, type_id) {
-            if check_size_class(p, type_id, 0) != 0 {
-                diagnose(p, p.nodes[declaration].token, "struct holds linear values, so it must be fixed-size: keep its variable-size fields in a struct of their own");
+        if (p.nodes[declaration].flags & F_CORO) != 0 {
+            if p.nodes[declaration].third >= 0 {
+                // Generic coroutine frame template (used by check_infer_record_type):
+                // resolve only parameter field types without settling a concrete instance.
+                var fld = p.nodes[declaration].first;
+                while fld >= 0 {
+                    if (p.nodes[fld].flags & (F_PAD | F_HIDDEN)) == 0 {
+                        let fty = check_resolve_type(p, c, p.nodes[fld].left);
+                        p.nodes[fld].type_id = fty as i32;
+                    }
+                    fld = p.nodes[fld].next;
+                }
+                p.types[type_id].size = 1; p.types[type_id].align = 1; p.types[type_id].first = p.nodes[declaration].first;
+                p.types[type_id].has_frame = true;
+            } else {
+                coro_layout_frame(p, c, type_id, declaration);
             }
-            lin_leaf_mask(p, type_id, p.nodes[declaration].token);
+        } else {
+            var size = check_layout_fields(p, c, p.nodes[declaration].first, declaration);
+            // Ordinary structs occupy at least one byte, even with no fields.
+            if size == 0 && !root_struct_type(p, type_id) { size = 1; }
+            check_finish_record_layout(p, type_id, p.nodes[declaration].first, size);
+            if p.types[type_id].holds_linear && !root_struct_type(p, type_id) {
+                if check_size_class(p, type_id, 0) != 0 {
+                    diagnose(p, p.nodes[declaration].token, "struct holds linear values, so it must be fixed-size: keep its variable-size fields in a struct of their own");
+                }
+                lin_leaf_mask(p, type_id, p.nodes[declaration].token);
+            }
         }
     } else {
         check_prepare_variants(p, type_id);
         var variant = p.nodes[declaration].first; var maximum = 0; var maximum_class = 0;
         while variant >= 0 {
             let payload = p.nodes[variant].type_id; check_layout_variant(p, c, payload);
+            if coro_holds_frame(p, payload) { p.types[type_id].has_frame = true; }
             if p.types[payload].size > maximum { maximum = p.types[payload].size; }
             let payload_class = check_size_class(p, payload, 0); if payload_class > maximum_class { maximum_class = payload_class; }
             variant = p.nodes[variant].next;
@@ -4163,11 +4222,13 @@ recursive fn check_array(p: Program&, c: Checker&, node: i64, expected: i64) -> 
     if !c.literal_comparison && expected >= 0 && p.types[expected].kind == TY_SLICE && element >= 0 && check_size_class(p, element, 0) > 0 && (n_first >= 0 || p.types[element].storage != 1) {
         diagnose(p, n_tok, "variable-size array elements require a construction context before viewing");
     }
-    var child = n_first;
+    var child = n_first; var elem_idx = 0;
     while child >= 0 {
+        let cp = coro_path_push(c, node, elem_idx, elem_idx);
         let ty = check_index_value(p, child, check_value(p, c, child, element)); check_slot_value(p, c, child, element, true);
+        coro_path_pop(c, cp);
         if element < 0 { element = ty; }
-        check_copy_roots(c, node, child); child = p.nodes[child].next;
+        check_copy_roots(c, node, child); child = p.nodes[child].next; elem_idx += 1;
     }
     if n_right >= 0 {
         check_constant_names(p, c, n_right);
@@ -4218,7 +4279,7 @@ recursive fn check_infer_record_type(p: Program&, c: Checker&, declaration: i64,
             field = p.nodes[declaration].first;
             while field >= 0 { if same_name(p, p.nodes[field].token, binding.token) { break; } field = p.nodes[field].next; }
         } else {
-            while field >= 0 && (p.nodes[field].flags & F_PAD) != 0 { field = p.nodes[field].next; }
+            while field >= 0 && (p.nodes[field].flags & (F_PAD | F_HIDDEN)) != 0 { field = p.nodes[field].next; }
             if field >= 0 { positional = p.nodes[field].next; }
         }
         if field >= 0 && binding.right >= 0 {
@@ -4426,6 +4487,14 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
         diagnose(p, n_tok, "record literal requires a struct or enum variant type"); return -1;
     }
     check_layout_nominal(p, c, ty); let result_type = ty;
+    if p.types[ty].coro_inst >= 0 {
+        let ci_id = p.types[ty].coro_inst as i64;
+        coro_settle_frame(p, c, ci_id, n_tok);
+        let cdecl = p.coro.insts[ci_id].decl as i64;
+        if cdecl >= 0 && p.coro.decls[cdecl].deprecated {
+            check_warn_deprecated_fn(p, n_tok, p.coro.decls[cdecl].fn_node);
+        }
+    }
     if root_struct_type(p, ty) && node != c.root_record { diagnose(p, n_tok, "a root owner must be constructed directly at its declaration"); }
     if p.types[ty].kind == TY_ENUM {
         let cur_sym = p.nodes[node].symbol;
@@ -4452,9 +4521,13 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
         if b_tok >= 0 {
             if (b_flags & F_DEFAULT) == 0 { seen_named = true; }
             field, ord = check_find_member(p, first, b_tok, true);
+            if field >= 0 && (p.nodes[field].flags & F_HIDDEN) != 0 && (b_flags & F_DEFAULT) == 0 {
+                diagnose(p, b_tok, "coroutine state field cannot be initialized in a frame literal");
+                field = -1;
+            }
         } else {
             if (b_flags & F_DEFAULT) == 0 { seen_positional = true; }
-            while positional >= 0 && (p.nodes[positional].flags & F_PAD) != 0 { positional = p.nodes[positional].next; }
+            while positional >= 0 && (p.nodes[positional].flags & (F_PAD | F_HIDDEN)) != 0 { positional = p.nodes[positional].next; }
             field = positional; if positional >= 0 { positional = p.nodes[positional].next; }
         }
         if field < 0 {
@@ -4511,7 +4584,10 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
         }
         if (f_flags & F_PAD) == 0 {
             if init < 0 {
-                if f_right < 0 && (n_flags & F_DEFAULT) == 0 && !(f_type_id >= 0 && p.types[f_type_id].kind == TY_REF && (p.types[f_type_id].flags & TF_OPTIONAL) != 0) {
+                if (f_flags & F_HIDDEN) != 0 {
+                    init = new_node(p, N_BINDING, f_tok); p.nodes[init].symbol = field as i32; p.nodes[init].type_id = f_type_id;
+                    p.nodes[init].right = -1; p.nodes[init].flags |= F_DEFAULT | F_HIDDEN;
+                } else if f_right < 0 && (n_flags & F_DEFAULT) == 0 && !(f_type_id >= 0 && p.types[f_type_id].kind == TY_REF && (p.types[f_type_id].flags & TF_OPTIONAL) != 0) {
                     if missing_count < 8 { missing_toks[missing_count] = f_tok; }
                     missing_count += 1;
                 } else {
@@ -4546,15 +4622,18 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
     }
     if last >= 0 { p.nodes[last].next = -1; }
     p.nodes[node].first = ordered as i32; p.nodes[node].last = last as i32;
-    binding = ordered;
+    binding = ordered; var rec_idx = 0;
     while binding >= 0 {
         let field = p.nodes[binding].symbol; let value = p.nodes[binding].right;
         let b_tok = p.nodes[binding].token; let b_flags = p.nodes[binding].flags;
         let b_type_id = p.nodes[binding].type_id; let b_next = p.nodes[binding].next;
+        if (b_flags & F_HIDDEN) != 0 { binding = b_next; continue; }
+        let cp = coro_path_push(c, node, rec_idx, rec_idx);
         if value < 0 { diagnose(p, b_tok, "field initializer is missing"); }
         else if (b_flags & F_DEFAULT) != 0 { let def_val = check_field_default(p, c, field, n_tok, 0, self_type, value); p.nodes[binding].right = def_val as i32; }
         else if !check_self_init(p, c, value, field, self_type) { check_value(p, c, value, b_type_id); check_slot_value(p, c, value, b_type_id, true); }
-        check_copy_roots(c, node, p.nodes[binding].right); binding = b_next;
+        coro_path_pop(c, cp);
+        check_copy_roots(c, node, p.nodes[binding].right); binding = b_next; rec_idx += 1;
     }
     // Every inverted supplied pair also crosses omitted declaration-position
     // defaults between it. An unrelated effect outside these spans is allowed.
@@ -4620,6 +4699,7 @@ fn check_builtin_kind(p: Program&, token: i64) -> i64 {
     } else if first == 'r' {
         if same_bytes(name, "resize") { return 28; } if same_bytes(name, "realloc_slice") { return 34; }
         if same_bytes(name, "range_index") { return 38; } if same_bytes(name, "replace") { return 42; }
+        if same_bytes(name, "resume") { return 43; } if same_bytes(name, "result") { return 44; }
     } else if first == 's' {
         if same_bytes(name, "str") { return 1; } if same_bytes(name, "src_file") { return 36; }
         if same_bytes(name, "src_line") { return 37; }
@@ -5100,6 +5180,8 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
     if builtin == 40 { minimum = 2; maximum = 2; }
     if builtin == 41 { minimum = 1; maximum = 1; }
     if builtin == 42 { minimum = 2; maximum = 2; }
+    if builtin == 43 { minimum = 1; maximum = 2; }
+    if builtin == 44 { minimum = 1; maximum = 1; }
     if args.count < minimum || args.count > maximum {
         diagnose(p, n.token, "builtin argument count does not match its signature"); return -1;
     }
@@ -5202,6 +5284,8 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
                 diagnose(p, n.token, "from_bytes requires relative references to point at an element of the array or one of its variants");
             } else if destination.array_kind == A_GROWSHRINK && check_type_property(p, element, 3) != 0 {
                 diagnose(p, n.token, "from_bytes grow-shrink array cannot hold relative references: a shrink would free what they still name");
+            } else if coro_holds_frame(p, element) {
+                diagnose(p, n.token, "from_bytes cannot construct a coroutine frame: a suspended frame's state cannot be verified from raw bytes");
             }
             check_from_bytes_indices(p, c, element, n.token);
         }
@@ -5341,6 +5425,10 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
             result = check_loaded_type(p, t);
             check_copy_roots(c, node, arg0);
         }
+    } else if builtin == 43 {
+        return coro_check_resume(p, c, node, args);
+    } else if builtin == 44 {
+        return coro_check_result(p, c, node, args);
     } else {
         let write = builtin == 2 || builtin >= 24 && builtin <= 37;
         let receiver = check_array_receiver(p, c, check_list_at(c, args, 0), write);
@@ -5769,7 +5857,9 @@ fn check_mark_literal_binding(c: Checker&, bindings: CheckList&, parameter: i64,
 }
 recursive fn check_specialize_function(p: Program&, c: Checker&, original: i64, bindings: CheckList&, token: i64) -> i64 {
     if !check_function_reached(p, c, original, token) { return -1; }
-    if bindings.count == 0 && check_environment_same(p, c, original, token) {
+    let want_layout = c.layout_depth > 0;
+    let is_coro_resume = (p.nodes[original].flags & F_CORO_RESUME_FN) != 0;
+    if !want_layout && !is_coro_resume && bindings.count == 0 && check_environment_same(p, c, original, token) {
         if (p.nodes[original].flags & F_CHECKED) == 0 && !check_need_active(c, original) { return p.nodes[original].symbol; }
         if check_reuse_needs(p, c, original, token) { return p.nodes[original].symbol; }
     }
@@ -5777,7 +5867,7 @@ recursive fn check_specialize_function(p: Program&, c: Checker&, original: i64, 
     var spec_id = check_spec_hash_head(c, bh);
     while spec_id >= 0 {
         let spec: const CheckSpecialization& = c.specializations[spec_id]; spec_id = spec.next_hash;
-        if spec.original != original || spec.binding_hash != bh || spec.binding_count != bindings.count { continue; }
+        if spec.layout_only != want_layout || spec.original != original || spec.binding_hash != bh || spec.binding_count != bindings.count { continue; }
         var equal = true; var item = bindings.first;
         for i in 0..bindings.count {
             let b = c.binding_work[item]; item = b.next;
@@ -5827,18 +5917,25 @@ recursive fn check_specialize_function(p: Program&, c: Checker&, original: i64, 
         let binding = c.binding_work[item]; item = binding.next;
         c.bindings.push(binding);
     }
-    check_add_specialization(c, CheckSpecialization { original: original, symbol: symbol, binding_start: start, binding_count: bindings.count, binding_hash: bh });
+    check_add_specialization(c, CheckSpecialization { original: original, symbol: symbol, binding_start: start, binding_count: bindings.count, binding_hash: bh, layout_only: want_layout });
     if watch_active { wchk_record_spec_bind_hash(p, c, copy, bindings); }
-    let saved = c.scope; c.scope = c.scopes[p.nodes[original].scope].parent;
+    let saved = c.scope;
+    let orig_scope = p.nodes[original].scope;
+    c.scope = if orig_scope >= 0 && orig_scope < c.scopes.len && (p.nodes[original].flags & F_CORO_RESUME_FN) == 0 && p.nodes[original].type_id >= 0 { c.scopes[orig_scope].parent } else if orig_scope >= 0 { orig_scope } else { 0 };
     check_enter(c, copy);
     for b_index in 0..bindings.count { let b = check_binding_at(c, bindings, b_index);
         if p.nodes[b.parameter].token < 0 || p.nodes[original].kind == N_FUNCTION_VALUE && b.parameter == original { continue; }
+        if is_coro_resume && p.nodes[b.parameter].kind != N_TYPE_PARAM { continue; }
         let binding = new_node(p, N_TYPE_PARAM, p.nodes[b.parameter].token); p.nodes[binding].type_id = b.value as i32;
         check_declare(p, c, binding, c.scope);
     }
     p.nodes[copy].scope = c.scope as i32;
     push_instantiation(p, original, token);
-    check_prepare_function(p, c, copy); check_mark_literal_parameters(p, c, original, copy, bindings); check_function(p, c, copy);
+    if is_coro_resume {
+        coro_check_resume_copy(p, c, copy, token);
+    } else {
+        check_prepare_function(p, c, copy); check_mark_literal_parameters(p, c, original, copy, bindings); check_function(p, c, copy);
+    }
     pop_instantiation(p);
     p.nodes[original].flags |= p.nodes[copy].flags & (F_CAPTURE | F_NONLOCAL);
     if node_captures(p, original) < 0 { set_node_captures(p, original, node_captures(p, copy)); }
@@ -6928,12 +7025,27 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
             return check_builtin(p, c, node, builtin);
         }
     }
-    var args = CheckList {}; var argument = n_first;
+    if (n_flags & F_SYNTHETIC) == 0 {
+        var coro_cand = -1;
+        if member { coro_cand = member_symbol; }
+        else if callee_kind == N_NAME { coro_cand = check_lookup_name(p, c, callee_node, S_FUNCTION); }
+        if coro_cand >= 0 && (p.symbols[coro_cand].flags & S_FUNCTION) != 0 && (p.symbols[coro_cand].flags & S_BUILTIN) == 0 &&
+           p.symbols[coro_cand].node >= 0 && (p.nodes[p.symbols[coro_cand].node].flags & F_CORO) != 0 {
+            return coro_check_call(p, c, node, callee_node, coro_cand, expected);
+        }
+    }
+    var args = CheckList {}; var argument = n_first; var arg_pos = 0;
     while argument >= 0 {
-        check_single_expression(p, c, argument); check_list_push(c, args, argument); argument = p.nodes[argument].next;
+        let cp = coro_path_push(c, node, arg_pos, arg_pos);
+        check_single_expression(p, c, argument);
+        coro_path_pop(c, cp);
+        check_list_push(c, args, argument); argument = p.nodes[argument].next; arg_pos += 1;
     }
     if n_third >= 0 {
-        check_expression(p, c, n_third, -1); check_list_push(c, args, n_third);
+        let cp = coro_path_push(c, node, arg_pos, arg_pos);
+        check_expression(p, c, n_third, -1);
+        coro_path_pop(c, cp);
+        check_list_push(c, args, n_third);
     }
     var first = -1; var bound_function = false; var via_value = false;
     if (n_flags & F_SYNTHETIC) != 0 && n_sym >= 0 { first = n_sym; bound_function = true; }
@@ -6982,6 +7094,13 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
                 if !arg0_lin { allow_builtin = false; }
             }
         }
+        if !allow_builtin && (builtin == 43 || builtin == 44) && args.count >= 1 {
+            var a0t: i64 = p.nodes[check_list_at(c, args, 0)].type_id;
+            if a0t >= 0 && p.types[a0t].kind == TY_REF && (p.types[a0t].flags & TF_OPTIONAL) == 0 { a0t = p.types[a0t].element; }
+            if a0t >= 0 && (p.types[a0t].coro_inst >= 0 || (p.types[a0t].kind == TY_STRUCT && p.types[a0t].declaration >= 0 && (p.nodes[p.types[a0t].declaration].flags & F_CORO) != 0)) {
+                allow_builtin = true;
+            }
+        }
         if allow_builtin {
             if member && (builtin == 21 || builtin == 22) { diagnose(p, callee_tok, "a property is not callable"); return -1; }
             return check_builtin(p, c, node, builtin);
@@ -7027,6 +7146,7 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
         if value >= 0 {
             let saved_render_reference = c.render_reference;
             c.render_reference = (p.nodes[function_node].flags & F_FORMAT_RAW) != 0;
+            let cp_arg = coro_path_push(c, node, index, index);
             if p.nodes[original].kind == N_FUNCTION_VALUE && p.nodes[formal].left < 0 { check_funval_copy(p, c, value, p.nodes[formal].type_id); }
             check_value(p, c, value, p.nodes[formal].type_id);
             // A named function's argument is never the returned value, so a
@@ -7036,6 +7156,7 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
             let returning = c.returning;
             if p.nodes[original].kind != N_FUNCTION_VALUE { c.returning = false; }
             check_slot_value(p, c, value, p.nodes[formal].type_id);
+            coro_path_pop(c, cp_arg);
             c.returning = returning; c.render_reference = saved_render_reference;
             if value == n_third {
                 if last < 0 { p.nodes[node].first = value as i32; } else { p.nodes[last].next = value as i32; }
@@ -7342,8 +7463,8 @@ fn lin_validate_type(p: Program&, ty: i64, tok: i64) {
     }
     diag_type_err(p, tok, "linear cannot qualify type `", ty, "`");
 }
-recursive fn lin_collect_leaves(p: Program&, struct_ty: i64, prefix: u8[>..]&, path_buf: u8[>..]&, starts: i64[>..]&, lens: i64[>..]&) {
-    if struct_ty < 0 { return; }
+recursive fn lin_collect_leaves(p: Program&, struct_ty: i64, prefix: u8[>..]&, path_buf: u8[>..]&, starts: i64[>..]&, lens: i64[>..]&, depth: i64 = 0) {
+    if struct_ty < 0 || depth > 64 { return; }
     var field = p.types[struct_ty].first;
     while field >= 0 {
         let f = p.nodes[field];
@@ -7355,15 +7476,15 @@ recursive fn lin_collect_leaves(p: Program&, struct_ty: i64, prefix: u8[>..]&, p
                 starts.push(path_buf.len); lens.push(prefix.len);
                 path_buf.append(prefix[..]);
             } else if ft >= 0 && p.types[ft].kind == TY_STRUCT && type_linear_pointee(p, ft) >= 0 {
-                lin_collect_leaves(p, ft, prefix, path_buf, starts, lens);
+                lin_collect_leaves(p, ft, prefix, path_buf, starts, lens, depth + 1);
             }
             if prefix.len > base { prefix.resize(base); }
         }
         field = f.next;
     }
 }
-recursive fn lin_leaf_count(p: Program&, struct_ty: i64) -> i64 {
-    if struct_ty < 0 { return 0; }
+recursive fn lin_leaf_count(p: Program&, struct_ty: i64, depth: i64 = 0) -> i64 {
+    if struct_ty < 0 || depth > 64 { return 0; }
     var count: i64 = 0;
     var field = p.types[struct_ty].first;
     while field >= 0 {
@@ -7372,7 +7493,7 @@ recursive fn lin_leaf_count(p: Program&, struct_ty: i64) -> i64 {
             let ft = f.type_id as i64;
             if type_is_linear(p, ft) { count += 1; }
             else if ft >= 0 && p.types[ft].kind == TY_STRUCT && type_linear_pointee(p, ft) >= 0 {
-                count += lin_leaf_count(p, ft);
+                count += lin_leaf_count(p, ft, depth + 1);
             }
         }
         field = f.next;
@@ -8152,6 +8273,13 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
         check_push_loop(c, CheckLoop { node: node, scope: c.scope, function_node: c.function_node, expected: expected, returning: c.returning, mark: mark }); early = true;
     }
     check_predeclare(p, c, n_first);
+    let coro_blk_depth = c.coro_blk_nodes.len;
+    let cp_blk = coro_path_push(c, node, -1, 0);
+    if c.cur_coro >= 0 {
+        c.coro_blk_nodes.push(node as i32);
+        c.coro_blk_stmts.push(-1);
+        c.coro_blk_scopes.push(c.scope as i32);
+    }
     var child = n_first; var result = TYPE_VOID; var previous_child = -1;
     while child >= 0 {
         if !c.reachable {
@@ -8161,6 +8289,10 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
         let item_kind = p.nodes[child].kind; let item_flags = p.nodes[child].flags; let item_next = p.nodes[child].next;
         let fresh_base = c.linear_fresh.len;
         c.block_stmt = child;
+        if c.cur_coro >= 0 && coro_blk_depth < c.coro_blk_stmts.len {
+            c.coro_blk_stmts[coro_blk_depth] = child as i32;
+            c.coro_blk_scopes[coro_blk_depth] = c.scope as i32;
+        }
         if item_kind == N_VARIABLE {
             let previous = c.scope; check_enter(c, c.function_node);
             c.scopes[c.scope].depth = c.scopes[previous].depth;
@@ -8199,6 +8331,12 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
         }
         previous_child = child; child = p.nodes[child].next;
     }
+    coro_path_pop(c, cp_blk);
+    if c.coro_blk_nodes.len > coro_blk_depth {
+        c.coro_blk_nodes.resize(coro_blk_depth, -1);
+        c.coro_blk_stmts.resize(coro_blk_depth, -1);
+        c.coro_blk_scopes.resize(coro_blk_depth, -1);
+    }
     if (p.nodes[node].flags & F_TAIL) == 0 && expected >= 0 && expected != TYPE_VOID && c.reachable {
         diagnose(p, n_tok, "value-producing block must end with an expression");
     }
@@ -8230,11 +8368,15 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
 }
 recursive fn check_if(p: Program&, c: Checker&, node: i64, expected: i64) -> i64 {
     let n_left = p.nodes[node].left; let n_right = p.nodes[node].right; let n_third = p.nodes[node].third; let n_tok = p.nodes[node].token;
+    let cp_cond = coro_path_push(c, node, -1, 0);
     check_condition(p, c, n_left);
+    coro_path_pop(c, cp_cond);
     var mark = check_flow_mark(c);
     let reachable = c.reachable;
     check_narrow_condition(p, c, n_left, true);
+    let cp_then = coro_path_push(c, node, -1, 1);
     let left = check_expression(p, c, n_right, expected); let left_reachable = c.reachable;
+    coro_path_pop(c, cp_then);
     if c.linear_used && expected != TYPE_VOID && left_reachable && left >= 0 && type_holds_linear(p, left) && !lin_holds_nothing(p, n_right) {
         lin_consume(p, c, n_right, false);
     }
@@ -8242,8 +8384,10 @@ recursive fn check_if(p: Program&, c: Checker&, node: i64, expected: i64) -> i64
     check_flow_undo(c, mark); c.reachable = reachable;
     check_narrow_condition(p, c, n_left, false);
     var right = TYPE_VOID;
+    let cp_else = coro_path_push(c, node, -1, 1);
     if n_third >= 0 { right = check_expression(p, c, n_third, expected); }
     else if expected >= 0 && expected != TYPE_VOID { diagnose(p, n_tok, "if used as a value requires an else branch"); }
+    coro_path_pop(c, cp_else);
     let right_reachable = c.reachable;
     if c.linear_used && expected != TYPE_VOID && right_reachable && n_third >= 0 && right >= 0 && type_holds_linear(p, right) && !lin_holds_nothing(p, n_third) {
         lin_consume(p, c, n_third, false);
@@ -8473,7 +8617,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
         if node_expansion_binding(p, node) == -2 { diagnose(p, tok, "const for binding is not a value or callable function"); }
         else if p.tokens[tok].kind == T_SELF { diagnose(p, tok, "self requires a relative reference field initializer"); }
         else {
-            let symbol = check_lookup_name(p, c, node);
+            let symbol = if n_sym >= 0 { n_sym } else { check_lookup_name(p, c, node) };
             if symbol < 0 {
                 var msg: u8[>..] = []; msg.append("unknown name `"); msg.append(token_text(p, tok)); msg.push('`');
                 diag_suggest_name(p, c, token_text(p, tok), c.scope, 0, msg);
@@ -8510,7 +8654,13 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
                     }
                 } else {
                     if !check_global_use(p, c, symbol, tok) { return -1; }
-                    if (sflags & S_GLOBAL) != 0 && snode >= 0 && (p.nodes[snode].flags & F_CHECKED) == 0 { check_variable(p, c, snode); }
+                    if (sflags & S_GLOBAL) != 0 && snode >= 0 {
+                        if c.layout_depth > 0 {
+                            if p.symbols[symbol].type_id < 0 { coro_layout_resolve_global(p, c, symbol, tok); }
+                        } else if (p.nodes[snode].flags & F_CHECKED) == 0 {
+                            check_variable(p, c, snode);
+                        }
+                    }
                     result = p.symbols[symbol].type_id;
                     let vi = check_variable_index(c, symbol); check_environment_note(p, c, symbol);
                     if vi >= 0 && c.variables[vi].narrowed >= 0 { result = c.variables[vi].narrowed; }
@@ -8524,6 +8674,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
             }
         }
     } else if kind == N_UNARY {
+        let cp_un = coro_path_push(c, node, 0, 0);
         if integer == T_BITAND {
             let ty = check_single_expression(p, c, left);
             if !check_addressable(p, left) && !(ty >= 0 && p.types[ty].kind == TY_REF) { diagnose(p, tok, "reference requires addressable storage"); }
@@ -8574,14 +8725,19 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
                 }
             }
         }
+        coro_path_pop(c, cp_un);
     } else if kind == N_BINARY {
         let op = integer;
         if op == T_ANDAND || op == T_OROR {
+            let cp_bl = coro_path_push(c, node, 0, 0);
             check_condition(p, c, left);
+            coro_path_pop(c, cp_bl);
             var mark = check_flow_mark(c);
             let reachable = c.reachable; check_narrow_condition(p, c, left, op == T_ANDAND);
             var narrowed = CheckList {}; check_logical_capture(c, narrowed);
+            let cp_br = coro_path_push(c, node, 1, 1);
             check_condition(p, c, right); check_logical_record(c, node, narrowed);
+            coro_path_pop(c, cp_br);
             var after = CheckSpan {}; check_flow_delta(c, mark, after); let right_reachable = c.reachable;
             // The state before the right operand meets the state after it;
             // optional globals keep their state from before the operator.
@@ -8605,7 +8761,8 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
             let identity = op == T_DOTEQ || op == T_DOTNEQ;
             let null_comparison = (op == T_EQ || op == T_NEQ) && (p.nodes[left].kind == N_NULL || p.nodes[right].kind == N_NULL);
             if identity {
-                lt = check_identity_operand(p, c, left); rt = check_identity_operand(p, c, right);
+                let cp_l = coro_path_push(c, node, 0, 0); lt = check_identity_operand(p, c, left); coro_path_pop(c, cp_l);
+                let cp_r = coro_path_push(c, node, 1, 1); rt = check_identity_operand(p, c, right); coro_path_pop(c, cp_r);
                 result = TYPE_BOOL; p.nodes[node].aux = -1;
                 if lt >= 0 && rt >= 0 && !check_bottom(p, left) && !check_bottom(p, right) {
                     if p.types[lt].kind != TY_REF || p.types[rt].kind != TY_REF {
@@ -8616,8 +8773,12 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
                     }
                 }
             } else if null_comparison {
-                lt = check_expression(p, c, left, -1); rt = check_expression(p, c, right, -1);
-            } else { lt = check_value(p, c, left, -1); rt = check_value(p, c, right, -1); }
+                let cp_l = coro_path_push(c, node, 0, 0); lt = check_expression(p, c, left, -1); coro_path_pop(c, cp_l);
+                let cp_r = coro_path_push(c, node, 1, 1); rt = check_expression(p, c, right, -1); coro_path_pop(c, cp_r);
+            } else {
+                let cp_l = coro_path_push(c, node, 0, 0); lt = check_value(p, c, left, -1); coro_path_pop(c, cp_l);
+                let cp_r = coro_path_push(c, node, 1, 1); rt = check_value(p, c, right, -1); coro_path_pop(c, cp_r);
+            }
             if !identity {
                 if lt >= 0 && type_is_linear(p, lt) { lt = type_borrowed_of(p, lt); }
                 if rt >= 0 && type_is_linear(p, rt) { rt = type_borrowed_of(p, rt); }
@@ -8715,7 +8876,9 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
                 diag_missing_member(p, tok, "unknown enum variant: `", enum_type, "variant", tok, p.types[enum_type].first, "variants");
             }
         } else {
+            let cp_mem = coro_path_push(c, node, 0, 0);
             c.path_base = path_base; let ty = check_unwrap_ref(p, left, check_single_expression(p, c, left));
+            coro_path_pop(c, cp_mem);
             let n_aux = p.nodes[node].aux;
             if n_aux >= 0 && !check_operation_same(p, ty, n_aux) { diagnose(p, tok, "const for field accessor belongs to a different aggregate type"); }
             var builtin = -1;
@@ -8736,14 +8899,16 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
             }
         }
     } else if kind == N_INDEX || kind == N_SLICE {
+        let cp_idx0 = coro_path_push(c, node, 0, 0);
         c.path_base = true; let ty = check_unwrap_ref(p, left, check_single_expression(p, c, left));
+        coro_path_pop(c, cp_idx0);
         if ty < 0 || p.types[ty].kind != TY_ARRAY && p.types[ty].kind != TY_SLICE {
             diag_type_err(p, tok, "index or slice requires an array or slice: got `", ty);
         } else {
             let arr_elem = p.types[ty].element; let arr_count = p.types[ty].count;
             let arr_kind = p.types[ty].array_kind; let arr_flags = p.types[ty].flags;
-            if right >= 0 { let it = check_value(p, c, right, -1); if c.reachable && !check_integer(it) { diagnose(p, tok, "array index must be an integer"); } }
-            if third >= 0 { let it = check_value(p, c, third, -1); if c.reachable && !check_integer(it) { diagnose(p, tok, "slice bound must be an integer"); } }
+            if right >= 0 { let cp_idx1 = coro_path_push(c, node, 1, 1); let it = check_value(p, c, right, -1); coro_path_pop(c, cp_idx1); if c.reachable && !check_integer(it) { diagnose(p, tok, "array index must be an integer"); } }
+            if third >= 0 { let cp_idx2 = coro_path_push(c, node, 2, 2); let it = check_value(p, c, third, -1); coro_path_pop(c, cp_idx2); if c.reachable && !check_integer(it) { diagnose(p, tok, "slice bound must be an integer"); } }
             let start = check_constant(p, c, right, 0); let end = check_constant(p, c, third, 0);
             if start.valid && start.value < 0 { diagnose(p, tok, "array index must be nonnegative"); }
             if kind == N_INDEX {
@@ -8772,9 +8937,11 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
     else if kind == N_RECORD { result = check_record(p, c, node, expected); }
     else if kind == N_CAST {
         let destination = check_resolve_type(p, c, right); var source = -1;
+        let cp_cast = coro_path_push(c, node, 0, 0);
         if (flags & (F_SYNTHETIC | F_UNSIGNED)) == (F_SYNTHETIC | F_UNSIGNED) && destination >= 0 && p.types[destination].kind == TY_REF {
             source = check_expression(p, c, left, -1);
         } else { source = check_value(p, c, left, -1); }
+        coro_path_pop(c, cp_cast);
         if source >= 0 && destination >= 0 {
             let sk = p.types[source].kind; let dk = p.types[destination].kind;
             if p.types[destination].index_type >= 0 && p.types[destination].pool >= 0 {
@@ -8840,6 +9007,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
         while child >= 0 { check_value(p, c, child, -1); child = p.nodes[child].next; }
         result = check_tuple(p, n_first);
     } else if kind == N_CONST_FOR || kind == N_CONST_IF || kind == N_CONST_ASSERT { result = check_const_for(p, c, node, expected); }
+    else if kind == N_YIELD { result = coro_check_yield(p, c, node); }
     else if kind == N_DEFER { check_defer(p, c, node); result = TYPE_VOID; }
     else if kind == N_EMPTY { result = TYPE_VOID; }
     else if kind == N_EXPR_STMT { check_expression(p, c, left, TYPE_VOID); result = TYPE_VOID; }
@@ -9037,11 +9205,16 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
     if n_kind == N_WHILE { check_push_loop(c, CheckLoop { node: node, scope: c.scope, function_node: c.function_node, expected: expected, returning: c.returning, mark: mark }); }
     if n_kind == N_WHILE {
         if c.linear_used || c.narrowed_count > 0 { var lb = CheckList {}; pre_left = check_clone(p, c, n_left, lb); }
+        let cp_wc = coro_path_push(c, node, -1, 0);
         check_condition(p, c, n_left);
+        coro_path_pop(c, cp_wc);
     }
     var sequence = false;
     if n_kind == N_FOR {
-        let source = check_single_expression(p, c, n_left); var element = TYPE_I64; var sequence_type = -1;
+        let cp_fi = coro_path_push(c, node, 0, 0);
+        let source = check_single_expression(p, c, n_left);
+        coro_path_pop(c, cp_fi);
+        var element = TYPE_I64; var sequence_type = -1;
         if source >= 0 {
             var ty = source;
             while ty >= 0 && p.types[ty].kind == TY_REF {
@@ -9119,6 +9292,7 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
             }
             index += 1; binding = p.nodes[binding].next;
         }
+        if c.cur_coro >= 0 { coro_for_vars(p, c, node, sequence, element); }
         mark = check_flow_mark(c);
     }
     if n_kind != N_WHILE { check_push_loop(c, CheckLoop { node: node, scope: c.scope, function_node: c.function_node, expected: expected, returning: c.returning, mark: mark }); }
@@ -9127,7 +9301,10 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
     var pre_right: i64 = -1;
     if c.linear_used || c.narrowed_count > 0 { var rb = CheckList {}; pre_right = check_clone(p, c, n_right, rb); }
     let returning = c.returning; c.returning = false;
-    check_expression(p, c, n_right, TYPE_VOID); c.returning = returning;
+    let cp_lb = coro_path_push(c, node, -1, if n_kind == N_LOOP { 0 } else { 1 });
+    check_expression(p, c, n_right, TYPE_VOID);
+    coro_path_pop(c, cp_lb);
+    c.returning = returning;
     if c.reachable { check_flow_exit(c, node, mark, true); }
     var weakened = CheckList {};
     let lw_base = c.lin_weak_stack.len;
@@ -9151,7 +9328,9 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
         if n_kind == N_WHILE {
             let condition = if pre_left >= 0 { pre_left } else { check_clone(p, c, n_left, bindings) };
             p.nodes[node].left = condition as i32;
+            let cp_wc2 = coro_path_push(c, node, -1, 0);
             check_condition(p, c, condition);
+            coro_path_pop(c, cp_wc2);
         } else if n_kind == N_FOR && sequence {
             var base = n_left;
             while base >= 0 && (p.nodes[base].kind == N_UNARY || p.nodes[base].kind == N_MEMBER || p.nodes[base].kind == N_INDEX || p.nodes[base].kind == N_SLICE || p.nodes[base].kind == N_CAST) {
@@ -9171,7 +9350,9 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
         if n_kind == N_WHILE { check_narrow_condition(p, c, p.nodes[node].left, true); }
         let body = if pre_right >= 0 { pre_right } else { check_clone(p, c, n_right, bindings) };
         p.nodes[node].right = body as i32;
+        let cp_lb2 = coro_path_push(c, node, -1, if n_kind == N_LOOP { 0 } else { 1 });
         c.returning = false; check_expression(p, c, body, TYPE_VOID); c.returning = returning;
+        coro_path_pop(c, cp_lb2);
     }
     let loop_state = c.loop_stack[li]; c.loop_count -= 1;
     check_flow_undo(c, entry); check_flow_close(c, entry);
@@ -9224,7 +9405,9 @@ recursive fn check_jump(p: Program&, c: Checker&, node: i64) {
             if expected < 0 && target.result >= 0 &&
                p.types[target.result].kind != TY_ARRAY && p.types[target.result].kind != TY_SLICE { expected = target.result; }
             let returning = c.returning; c.returning = target.returning;
+            let cp_brk = coro_path_push(c, node, 0, 0);
             ty = check_value(p, c, n.left, expected, c.tuple_context); c.returning = returning;
+            coro_path_pop(c, cp_brk);
             if expected < 0 { ty = check_index_value(p, n.left, ty); }
             if c.linear_used && expected < 0 && c.reachable && ty >= 0 && type_holds_linear(p, ty) && !lin_holds_nothing(p, n.left) {
                 lin_consume(p, c, n.left, false);
@@ -9334,7 +9517,9 @@ recursive fn check_valueless_tail(p: Program&, node: i64) -> bool {
 }
 recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> i64 {
     let n = p.nodes[node]; let returning = c.returning; c.returning = false;
+    let cp_ms = coro_path_push(c, node, -1, 0);
     var source = check_value(p, c, n.left, -1); c.returning = returning;
+    coro_path_pop(c, cp_ms);
     if source >= 0 && p.types[source].kind == TY_REF && (p.types[source].flags & TF_OPTIONAL) != 0 { diagnose(p, n.token, "optional reference must be narrowed before matching"); }
     while source >= 0 && p.types[source].kind == TY_REF { source = p.types[source].element; }
     p.nodes[node].aux = source as i32;
@@ -9452,11 +9637,13 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
         }
         if a.third >= 0 { check_condition(p, c, a.third); }
         var ty = TYPE_VOID;
+        let cp_ma = coro_path_push(c, node, -1, 1);
         if statement { check_expression(p, c, a.right, TYPE_VOID); }
         else {
             ty = check_value(p, c, a.right, arm_expected, c.tuple_context);
             if !c.reachable && ty < 0 && p.nodes[a.right].type_id >= 0 { ty = p.nodes[a.right].type_id; }
         }
+        coro_path_pop(c, cp_ma);
         if c.reachable {
             if c.linear_used && !statement && arm_expected < 0 && ty >= 0 && type_holds_linear(p, ty) && !lin_holds_nothing(p, a.right) {
                 lin_consume(p, c, a.right, false);
@@ -9474,11 +9661,44 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
         c.scope = saved; arm = a.next;
     }
     var exhaustive = wildcard;
-    if enum_match && tags.count == p.types[source].count { exhaustive = true; }
+    var oneof_start: i64 = -1; var oneof_len: i64 = 0;
+    if enum_match && !wildcard {
+        var scr = n.left;
+        while scr >= 0 && p.nodes[scr].kind == N_UNARY && p.nodes[scr].integer == T_MUL { scr = p.nodes[scr].left; }
+        if scr >= 0 && p.nodes[scr].kind == N_YIELD && p.nodes[scr].aux >= 0 {
+            let cy = p.coro.yields[p.nodes[scr].aux];
+            if cy.accepts_len > 1 { oneof_start = cy.accepts_start; oneof_len = cy.accepts_len; }
+        } else if scr >= 0 && p.nodes[scr].kind == N_NAME && p.nodes[scr].symbol >= 0 {
+            let oi = coro_oneof_find(p, p.nodes[scr].symbol);
+            if oi >= 0 { oneof_start = p.coro.oneofs[oi].accepts_start; oneof_len = p.coro.oneofs[oi].accepts_len; }
+        }
+    }
+    if enum_match && oneof_start >= 0 {
+        exhaustive = true;
+        for ai in 0..oneof_len {
+            let want_tag = p.coro.accepts[oneof_start + ai] as i64;
+            var covered = false;
+            for ti in 0..tags.count {
+                if check_list_at(c, tags, ti) == want_tag { covered = true; break; }
+            }
+            if !covered {
+                exhaustive = false;
+                var vn: i64 = -1;
+                var vcur = p.types[source].first;
+                while vcur >= 0 { if p.nodes[vcur].integer == want_tag { vn = vcur; break; } vcur = p.nodes[vcur].next; }
+                var omsg: u8[>..] = [];
+                omsg.append("match does not cover variant ");
+                diag_append_type(p, source, omsg);
+                if vn >= 0 { omsg.push('.'); omsg.append(token_text(p, p.nodes[vn].token)); }
+                diagnose(p, n.token, omsg);
+                break;
+            }
+        }
+    } else if enum_match && tags.count == p.types[source].count { exhaustive = true; }
     // Integer patterns always retain an explicit default arm, including a
     // complete finite-width partition. Enum wildcards may be empty after
     // specialization and remain valid generic code.
-    if !exhaustive {
+    if !exhaustive && oneof_start < 0 {
         var msg: u8[>..] = [];
         msg.append("match does not cover every possible value");
         if enum_match {
@@ -9576,6 +9796,10 @@ recursive fn check_return_value(p: Program&, c: Checker&, node: i64) {
         }
         if target < 0 { diagnose(p, n_tok, "nonlocal return does not name an active enclosing function"); return; }
         if target != c.function_node { p.nodes[c.function_node].flags |= F_NONLOCAL; }
+    }
+    if target >= 0 && (p.nodes[target].flags & F_CORO_RESUME_FN) != 0 {
+        coro_check_return(p, c, node, target);
+        return;
     }
     let symbol = p.nodes[target].symbol; p.nodes[node].symbol = symbol;
     if target != c.function_node {
@@ -9695,7 +9919,9 @@ recursive fn check_variable(p: Program&, c: Checker&, node: i64) {
     var tuple = -1;
     if values.count == 1 && names.count > 1 {
         let saved_md = c.multidest_node; c.multidest_node = check_list_at(c, values, 0);
+        let cp_v = coro_path_push(c, node, 0, 0);
         tuple = check_value(p, c, check_list_at(c, values, 0), -1, true);
+        coro_path_pop(c, cp_v);
         c.multidest_node = saved_md;
         if tuple < 0 && !c.reachable { tuple = p.nodes[check_list_at(c, values, 0)].type_id; }
         if tuple < 0 || p.types[tuple].kind != TY_TUPLE || p.types[tuple].count != names.count {
@@ -9718,6 +9944,7 @@ recursive fn check_variable(p: Program&, c: Checker&, node: i64) {
         }
         else if index < values.count {
             init = check_list_at(c, values, index);
+            let cp_vi = coro_path_push(c, node, index, index);
             if (n_flags & F_REFERENCE) != 0 && annotation < 0 {
                 ty = check_read_value_type(p, c, init, check_single_expression(p, c, init));
                 if ty >= 0 && type_is_linear(p, ty) { ty = type_borrowed_of(p, ty); }
@@ -9758,6 +9985,7 @@ recursive fn check_variable(p: Program&, c: Checker&, node: i64) {
                 }
             }
             if annotation >= 0 { check_slot_value(p, c, init, annotation); ty = annotation; }
+            coro_path_pop(c, cp_vi);
             if p.nodes[init].kind == N_NULL && annotation < 0 { diagnose(p, n_tok, "null binding requires an optional type annotation"); }
             if ty >= 0 && p.types[ty].kind == TY_ARRAY && p.types[ty].element < 0 {
                 if (n_flags & F_VAR) == 0 || p.nodes[init].kind != N_ARRAY {
@@ -9781,8 +10009,20 @@ recursive fn check_variable(p: Program&, c: Checker&, node: i64) {
         }
         if (p.symbols[symbol].flags & S_GLOBAL) != 0 && ty >= 0 && p.types[ty].kind == TY_REF && (p.types[ty].flags & TF_OPTIONAL) != 0 { c.optional_globals = true; }
         if index == 0 { p.nodes[node].symbol = symbol as i32; p.nodes[node].type_id = ty as i32; }
+        if (n_flags & (F_SYNTHETIC | F_CORO)) == (F_SYNTHETIC | F_CORO) {
+            p.symbols[symbol].flags |= S_CORO_PARAM;
+        }
+        if !global && names.count == 1 && values.count == 1 && init >= 0 && p.nodes[init].kind == N_YIELD && p.nodes[init].aux >= 0 {
+            let cy = p.coro.yields[p.nodes[init].aux];
+            if cy.accepts_len > 1 {
+                p.coro.oneofs.push(CoroOneOf { sym: symbol as i32, accepts_start: cy.accepts_start, accepts_len: cy.accepts_len });
+            }
+        }
         let vi = check_variable_index(c, symbol);
         if vi >= 0 {
+            if (n_flags & (F_SYNTHETIC | F_CORO)) == (F_SYNTHETIC | F_CORO) {
+                c.variables[vi].coro_param = p.nodes[node].aux;
+            }
             check_set_assigned(c, vi, init >= 0, init >= 0);
             lin_track(p, c, vi);
             if c.variables[vi].linear && init >= 0 && tuple < 0 {
@@ -9904,10 +10144,19 @@ recursive fn check_assignment(p: Program&, c: Checker&, node: i64) {
         let symbol = check_lookup_name(p, c, n_left);
         if symbol >= 0 {
             if !check_global_use(p, c, symbol, target_tok) { return; }
+            if (p.symbols[symbol].flags & S_GLOBAL) != 0 && c.layout_depth > 0 &&
+               p.symbols[symbol].node >= 0 && (p.nodes[p.symbols[symbol].node].flags & F_CHECKED) == 0 {
+                coro_layout_resolve_global(p, c, symbol, target_tok);
+                if p.symbols[symbol].type_id < 0 { return; }
+            }
             check_environment_note(p, c, symbol); p.nodes[n_left].symbol = symbol as i32; ty = p.symbols[symbol].type_id; p.nodes[n_left].type_id = ty as i32;
         }
         else { diagnose(p, target_tok, "assignment target is unknown"); }
-    } else { c.path_base = true; ty = check_expression(p, c, n_left, -1); }
+    } else {
+        let cp_al = coro_path_push(c, node, 0, 0);
+        c.path_base = true; ty = check_expression(p, c, n_left, -1);
+        coro_path_pop(c, cp_al);
+    }
     if ty < 0 { return; }
     let rebind = n_int == T_DOTASSIGN;
     // The binding keeps the kind it carried before evaluating the RHS.
@@ -9931,6 +10180,7 @@ recursive fn check_assignment(p: Program&, c: Checker&, node: i64) {
         check_compound_aggregate(p, c, node, value_type); return;
     }
     if n_right >= 0 {
+        let cp_ar = coro_path_push(c, node, 1, 1);
         if n_int == T_ASSIGN && p.types[value_type].kind == TY_ARRAY && p.types[value_type].element < 0 {
             let source = check_array_receiver(p, c, n_right, false);
             if source >= 0 { check_complete_pending(p, c, n_left, value_type, p.types[source].element, n_tok); }
@@ -9948,6 +10198,7 @@ recursive fn check_assignment(p: Program&, c: Checker&, node: i64) {
             }
             check_value(p, c, n_right, context);
         }
+        coro_path_pop(c, cp_ar);
         if prior_pool != 0 && prior_pool != check_pool_flags(p, c, n_right, true) {
             diagnose(p, n_tok, "rebinding a pool reference requires another pool of the same kind");
         }
@@ -13893,7 +14144,7 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
             return;
         }
     }
-    p.nodes[function_node].flags |= F_REACHABLE;
+    if c.layout_depth == 0 { p.nodes[function_node].flags |= F_REACHABLE; }
     if watch_chk_rec_active && watch_chk_rec_frames.len > 0 && n_sym >= 0 && n_sym < watch_chk_decls &&
        watch_chk_rec_frames[watch_chk_rec_frames.len - 1].fn_node != function_node {
         watch_chk_note_call(n_sym, -1);
@@ -13974,6 +14225,10 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     let saved_comparison = c.literal_comparison; c.literal_comparison = false;
     let saved_default_body = c.default_body; c.default_body = false;
     let saved_render_reference = c.render_reference; c.render_reference = false;
+    let saved_cur_coro = c.cur_coro; let saved_coro_yield_seq = c.coro_yield_seq;
+    let is_coro_res = (n_flags & F_CORO_RESUME_FN) != 0;
+    if !is_coro_res { c.cur_coro = -1; }
+    else { c.coro_yield_seq = 0; }
     let saved_parameter_function = c.parameter_default_function; let saved_parameter_floor = c.parameter_default_floor;
     c.parameter_default_function = -1; c.parameter_default_floor = -1;
     if c.parameter_default_contexts.len > 0 {
@@ -14033,7 +14288,7 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
             check_copy_roots(c, value, tail);
             check_return(p, c, tail); p.nodes[tail].type_id = TYPE_VOID as i32; p.nodes[tail].flags |= F_CHECKED;
         }
-    } else if c.reachable && c.result_type >= 0 && c.result_type != TYPE_VOID {
+    } else if c.reachable && !is_coro_res && c.result_type >= 0 && c.result_type != TYPE_VOID {
         diagnose(p, n_tok, "function can reach its end without returning every result");
     }
     if c.reachable { check_flow_exit(c, function_node, mark); }
@@ -14146,6 +14401,11 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
         }
         if c.flow_join.len > ljoin_start { let extra = c.flow_join.len - ljoin_start; c.flow_join.pop_n(extra); }
     }
+    if is_coro_res && c.result_type < 0 {
+        let ci_id = coro_fn_inst_get(p, function_node);
+        if ci_id >= 0 { c.result_type = coro_resume_return_type(p, p.coro.insts[ci_id].yield_type, n_tok); }
+        else { c.result_type = TYPE_BOOL; }
+    }
     if c.result_type < 0 && p.types[n_ty].element >= 0 { c.result_type = p.types[n_ty].element; }
     if c.result_type < 0 { c.result_type = TYPE_VOID; }
     if c.result_type >= 0 && p.types[c.result_type].kind == TY_ARRAY && p.types[c.result_type].element < 0 { diagnose(p, n_tok, "cannot infer a result element type from an empty array"); }
@@ -14157,6 +14417,7 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     c.next_slot = saved_slot; c.reachable = saved_reachable; c.returns = saved_returns; c.default_fields = saved_defaults; c.returning = saved_returning;
     c.parameter_default_function = saved_parameter_function; c.parameter_default_floor = saved_parameter_floor;
     c.render_reference = saved_render_reference;
+    c.cur_coro = saved_cur_coro; c.coro_yield_seq = saved_coro_yield_seq;
     c.literal_comparison = saved_comparison; c.default_body = saved_default_body;
     if wchk_pushed {
         let my_depth = watch_chk_rec_frames.len - 1;
@@ -14262,6 +14523,8 @@ recursive fn check_defer(p: Program&, c: Checker&, node: i64) {
     }
     let ps_end = c.lin_defer_states.len;
     let defer_parent = c.scope;
+    c.scopes[defer_parent].has_defer = true;
+    if c.scopes[defer_parent].defer_token < 0 { c.scopes[defer_parent].defer_token = n.token; }
     check_enter(c, c.function_node);
     let defer_scope = c.scope;
     let saved_defer_scope = c.in_defer_scope_depth;
@@ -15050,6 +15313,1935 @@ fn check_namespace_scope(p: Program&, c: Checker&, token: i64) -> i64 {
     c.scope = saved_scope; c.function_node = saved_function;
     return result;
 }
+// =========================================================================
+// §7.16 Stackless coroutines (coro fn, yield, resume, result; upstream v2026.6)
+// =========================================================================
+
+inline fn coro_path_push(c: Checker&, node: i64, idx: i64, pos: i64) -> i64 {
+    if c.cur_coro < 0 { return -1; }
+    let saved = c.coro_path.len;
+    c.coro_path.push(CoroPathEntry { node: node as i32, idx: idx as i32, pos: pos as i32, fn_node: c.function_node as i32 });
+    return saved;
+}
+inline fn coro_path_pop(c: Checker&, saved: i64) {
+    if saved >= 0 && c.coro_path.len > saved { c.coro_path.resize(saved, CoroPathEntry {}); }
+}
+
+recursive fn coro_holds_frame_walk(p: Program&, ty: i64, stamp: i64) -> bool {
+    if ty < 0 { return false; }
+    if p.type_scan_marks[ty] == stamp { return false; }
+    p.type_scan_marks[ty] = stamp;
+    let kind = p.types[ty].kind;
+    if p.types[ty].coro_inst >= 0 || p.types[ty].has_frame { return true; }
+    if kind == TY_ARRAY { return coro_holds_frame_walk(p, p.types[ty].element, stamp); }
+    if kind == TY_STRUCT || kind == TY_ENUM {
+        let decl = p.types[ty].declaration;
+        if decl >= 0 && p.nodes[decl].kind == N_STRUCT && (p.nodes[decl].flags & F_CORO) != 0 { return true; }
+        var part = p.types[ty].first;
+        while part >= 0 {
+            if (p.nodes[part].flags & F_PAD) == 0 && coro_holds_frame_walk(p, p.nodes[part].type_id, stamp) { return true; }
+            part = p.nodes[part].next;
+        }
+    }
+    return false;
+}
+fn coro_holds_frame(p: Program&, ty: i64) -> bool {
+    if ty < 0 { return false; }
+    if p.types[ty].coro_inst >= 0 || p.types[ty].has_frame { return true; }
+    let kind = p.types[ty].kind;
+    if kind != TY_ARRAY && kind != TY_STRUCT && kind != TY_ENUM { return false; }
+    p.type_scan_stamp += 1; let stamp = p.type_scan_stamp;
+    if p.type_scan_marks.len < p.types.len { p.type_scan_marks.resize(p.types.len, 0); }
+    return coro_holds_frame_walk(p, ty, stamp);
+}
+
+fn coro_invalidate_type_props(p: Program&, ty: i64) {
+    if ty < 0 { return; }
+    let base = ty * 8;
+    if base + 8 <= p.type_properties.len {
+        for k in 0..8 { p.type_properties[base + k] = 0; }
+    }
+    p.types[ty].codegen_memo = 0;
+}
+
+recursive fn coro_clone_syntax(p: Program&, node: i64) -> i64 {
+    if node < 0 { return -1; }
+    let orig = p.nodes[node];
+    let id = p.nodes.len;
+    p.nodes.push(Node {
+        integer: orig.integer,
+        flags: orig.flags & ~(F_CHECKED | F_REACHABLE | F_HAS_EXTRA | F_CORO_SETTLED),
+        kind: orig.kind, token: orig.token,
+        type_id: -1, symbol: -1,
+        scope: -1, aux: if orig.kind == N_YIELD { -1 } else { orig.aux },
+    });
+    var ch = orig.first as i64;
+    while ch >= 0 {
+        append_child(p, id, coro_clone_syntax(p, ch));
+        ch = p.nodes[ch].next as i64;
+    }
+    if orig.left >= 0 {
+        let nl = coro_clone_syntax(p, orig.left);
+        p.nodes[id].left = nl as i32;
+        if orig.kind == N_FUNCTION || orig.kind == N_FUNCTION_VALUE || orig.kind == N_TYPE_FN || orig.kind == N_CONST_FOR {
+            var old = p.nodes[orig.left].next as i64; var prev = nl;
+            while old >= 0 {
+                let cp = coro_clone_syntax(p, old); p.nodes[prev].next = cp as i32; prev = cp;
+                old = p.nodes[old].next as i64;
+            }
+        }
+    }
+    if orig.right >= 0 {
+        let nr = coro_clone_syntax(p, orig.right);
+        p.nodes[id].right = nr as i32;
+        if orig.kind == N_VARIABLE {
+            var old = p.nodes[orig.right].next as i64; var prev = nr;
+            while old >= 0 {
+                let cp = coro_clone_syntax(p, old); p.nodes[prev].next = cp as i32; prev = cp;
+                old = p.nodes[old].next as i64;
+            }
+        }
+    }
+    if orig.third >= 0 {
+        let nt = coro_clone_syntax(p, orig.third);
+        p.nodes[id].third = nt as i32;
+        if orig.kind == N_FUNCTION || orig.kind == N_STRUCT || orig.kind == N_ENUM || orig.kind == N_ALIAS {
+            var old = p.nodes[orig.third].next as i64; var prev = nt;
+            while old >= 0 {
+                let cp = coro_clone_syntax(p, old); p.nodes[prev].next = cp as i32; prev = cp;
+                old = p.nodes[old].next as i64;
+            }
+        }
+    }
+    return id;
+}
+
+fn coro_ident(p: Program&, tok: i64, sym: i64) -> i64 {
+    let id = new_node(p, N_NAME, tok);
+    p.nodes[id].symbol = sym as i32;
+    p.nodes[id].aux = 1;
+    p.nodes[id].integer = tok;
+    return id;
+}
+fn coro_state_field(p: Program&, tok: i64, frame_sym: i64, field_name: const u8[:]) -> i64 {
+    let ftok = p.symbols[frame_sym].name_token;
+    let fid = coro_ident(p, ftok, frame_sym);
+    let ctok = coro_synth_ident(p, tok, "coro#");
+    let m1 = new_node(p, N_MEMBER, ctok); p.nodes[m1].left = fid as i32;
+    let stok = coro_synth_ident(p, tok, field_name);
+    let m2 = new_node(p, N_MEMBER, stok); p.nodes[m2].left = m1 as i32;
+    return m2;
+}
+fn coro_frame_field(p: Program&, tok: i64, frame_sym: i64, field_tok: i64) -> i64 {
+    let ftok = p.symbols[frame_sym].name_token;
+    let fid = coro_ident(p, ftok, frame_sym);
+    let m = new_node(p, N_MEMBER, field_tok); p.nodes[m].left = fid as i32;
+    return m;
+}
+fn coro_resume_return_type(p: Program&, yield_ty: i64, tok: i64) -> i64 {
+    if yield_ty < 0 { return TYPE_BOOL; }
+    let a0 = new_node(p, N_TYPE_ARG, tok); p.nodes[a0].type_id = yield_ty as i32;
+    let a1 = new_node(p, N_TYPE_ARG, tok); p.nodes[a1].type_id = TYPE_BOOL as i32;
+    p.nodes[a0].next = a1 as i32;
+    return check_tuple(p, a0);
+}
+
+fn coro_add_state_field(p: Program&, inst_id: i64, name: const u8[:], field_ty: i64) -> i64 {
+    let state_struct = p.coro.insts[inst_id].state_struct as i64;
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let base_tok = p.nodes[p.coro.decls[decl_id].fn_node].token as i64;
+    let ftok = coro_synth_ident(p, base_tok, name);
+    let fld = new_node(p, N_FIELD, ftok);
+    p.nodes[fld].type_id = field_ty as i32;
+    var idx = 0; var cur = p.nodes[state_struct].first;
+    while cur >= 0 { idx += 1; cur = p.nodes[cur].next; }
+    append_child(p, state_struct, fld);
+    let st_ty = p.coro.insts[inst_id].state_type as i64;
+    p.types[st_ty].first = p.nodes[state_struct].first;
+    return idx;
+}
+
+recursive fn coro_layout_resolve_global(p: Program&, c: Checker&, sym: i64, use_tok: i64) {
+    let s = p.symbols[sym];
+    if s.node < 0 || p.nodes[s.node].kind != N_VARIABLE { return; }
+    if s.type_id >= 0 { return; }
+    let gnode = s.node;
+    if p.nodes[gnode].left < 0 {
+        var gmsg: u8[>..] = [];
+        gmsg.append("global `"); gmsg.append(token_text(p, use_tok));
+        gmsg.append("` has no type annotation yet (which is before the declaration of ");
+        gmsg.append(token_text(p, use_tok)); gmsg.append("): give it a type annotation");
+        diagnose(p, use_tok, gmsg);
+        return;
+    }
+    let vi = check_variable_index(c, sym);
+    var old_a = false; var old_ma = false; var old_gi = false; var old_nar: i64 = -1;
+    if vi >= 0 {
+        old_a = c.variables[vi].assigned; old_ma = c.variables[vi].maybeassigned;
+        old_gi = c.variables[vi].global_initialized; old_nar = c.variables[vi].narrowed;
+    }
+    c.coro_glob_saves.push(CoroGlobalSave {
+        sym: sym as i32, vi: vi as i32, type_id: s.type_id as i32,
+        assigned: old_a, maybeassigned: old_ma, global_initialized: old_gi, narrowed: old_nar as i32,
+    });
+    let saved_scope = c.scope; let saved_fn = c.function_node;
+    c.scope = s.scope; c.function_node = -1;
+    let syn_copy = coro_clone_syntax(p, p.nodes[gnode].left);
+    var gty = check_value_annotation(p, c, syn_copy, check_resolve_type(p, c, syn_copy));
+    if (p.nodes[gnode].flags & F_CONST) != 0 && gty >= 0 { gty = check_const_type(p, gty); }
+    c.scope = saved_scope; c.function_node = saved_fn;
+    p.symbols[sym].type_id = gty;
+    if vi >= 0 && gty >= 0 {
+        c.variables[vi].assigned = true; c.variables[vi].maybeassigned = true;
+        c.variables[vi].global_initialized = true; c.variables[vi].narrowed = -1;
+    }
+}
+
+fn coro_begin_frame_inst(p: Program&, c: Checker&, frame_ty: i64, declaration: i64) -> i64 {
+    let existing = p.types[frame_ty].coro_inst as i64;
+    if existing >= 0 { return existing; }
+    let decl_id = p.nodes[declaration].aux as i64;
+    let base_tok = p.nodes[declaration].token as i64;
+    var sname: u8[>..] = []; sname.append(token_text(p, base_tok)); sname.append("#state");
+    let st_tok = coro_synth_ident(p, base_tok, sname[..]);
+    let state_struct = new_node(p, N_STRUCT, st_tok);
+    p.nodes[state_struct].scope = p.nodes[declaration].scope;
+    let inst_id = p.coro.insts.len;
+    let state_ty = add_type(p, Type {
+        kind: TY_STRUCT, declaration: state_struct, first: -1,
+        name_token: st_tok, size: 1, align: 1,
+        coro_inst: inst_id as i32, is_coro_state: true,
+    });
+    p.nodes[state_struct].type_id = state_ty as i32;
+    let st_sym = p.symbols.len;
+    p.symbols.push(Symbol { name_token: st_tok, type_id: state_ty, node: state_struct, scope: -2, flags: S_TYPE, owner: -1 });
+    p.nodes[state_struct].symbol = st_sym as i32;
+
+    p.coro.insts.push(CoroInst {
+        decl: decl_id as i32,
+        frame_type: frame_ty as i32,
+        state_type: state_ty as i32,
+        state_struct: state_struct as i32,
+        layout_state: 0,
+    });
+    p.types[frame_ty].coro_inst = inst_id as i32;
+    p.types[frame_ty].has_frame = true;
+    coro_add_state_field(p, inst_id, "tag#", TYPE_U8);
+    c.coro_pending.push(inst_id as i32);
+    return inst_id;
+}
+
+fn coro_validate_header_type(p: Program&, fn_tok: i64, ty: i64, what: const u8[:], param_tok: i64 = -1) {
+    if ty < 0 { return; }
+    let at_tok = if param_tok >= 0 { param_tok } else { fn_tok };
+    if p.types[ty].kind == TY_VOID {
+        diagnose(p, at_tok, "coroutine signature type cannot be void");
+        return;
+    }
+    if p.types[ty].kind == TY_REF && p.types[ty].length_storage >= 0 && p.types[ty].pool < 0 {
+        var msg: u8[>..] = [];
+        msg.append("coro fn "); msg.append(token_text(p, fn_tok));
+        msg.append("'s "); msg.append(what);
+        msg.append(" cannot be a self-relative reference: it is a value, which is never relative (§3.9)");
+        diagnose(p, at_tok, msg);
+    }
+    if check_size_class(p, ty, 0) != 0 {
+        var msg: u8[>..] = [];
+        if param_tok >= 0 {
+            msg.append("parameter "); msg.append(token_text(p, param_tok));
+            msg.append(" of coro fn "); msg.append(token_text(p, fn_tok));
+            msg.append(" is "); diag_append_type(p, ty, msg);
+            msg.append(", which is not fixed-size: a coroutine's frame holds its parameters");
+        } else {
+            msg.append("coro fn "); msg.append(token_text(p, fn_tok));
+            msg.append("'s "); msg.append(what); msg.append(" is "); diag_append_type(p, ty, msg);
+            msg.append(", which is not fixed-size: a coroutine hands over and keeps fixed-size values only");
+        }
+        diagnose(p, at_tok, msg);
+    }
+    if type_holds_linear(p, ty) {
+        var msg: u8[>..] = [];
+        if param_tok >= 0 {
+            msg.append("parameter "); msg.append(token_text(p, param_tok));
+            msg.append(" of coro fn "); msg.append(token_text(p, fn_tok));
+            msg.append(" holds a linear value: a coroutine's frame cannot hold an obligation");
+        } else {
+            msg.append("coro fn "); msg.append(token_text(p, fn_tok));
+            msg.append("'s "); msg.append(what); msg.append(" "); diag_append_type(p, ty, msg);
+            msg.append(" holds a linear value, which a coroutine does not pass");
+        }
+        diagnose(p, at_tok, msg);
+    }
+    if check_type_property(p, ty, 6) != 0 {
+        var msg: u8[>..] = [];
+        msg.append("coro fn "); msg.append(token_text(p, fn_tok));
+        msg.append("'s "); msg.append(what); msg.append(" "); diag_append_type(p, ty, msg);
+        msg.append(" holds self-relative references, which a copy does not keep (§3.9)");
+        diagnose(p, at_tok, msg);
+    }
+}
+
+recursive fn coro_signature(p: Program&, c: Checker&, inst_id: i64) {
+    if p.coro.insts[inst_id].sig_known { return; }
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let decl = p.coro.decls[decl_id];
+    let fn_node = decl.fn_node as i64;
+    let fn_tok = p.nodes[fn_node].token as i64;
+    let frame_ty = p.coro.insts[inst_id].frame_type as i64;
+    let frame_decl = p.types[frame_ty].declaration;
+    let saved_scope = c.scope; let saved_fn = c.function_node;
+    c.scope = p.nodes[frame_decl].scope; c.function_node = -1;
+    if decl.yield_type_node >= 0 {
+        let yc = coro_clone_syntax(p, decl.yield_type_node);
+        let yty = check_resolve_type(p, c, yc);
+        coro_validate_header_type(p, fn_tok, yty, "yield type");
+        p.coro.insts[inst_id].yield_type = yty as i32;
+    }
+    if decl.resume_type_node >= 0 {
+        let rc = coro_clone_syntax(p, decl.resume_type_node);
+        let rty = check_resolve_type(p, c, rc);
+        coro_validate_header_type(p, fn_tok, rty, "resume type");
+        p.coro.insts[inst_id].resume_type = rty as i32;
+    }
+    let rstart = p.coro.results.len;
+    var rlen = 0;
+    var rt = p.nodes[fn_node].left as i64;
+    while rt >= 0 {
+        let rtc = coro_clone_syntax(p, rt);
+        let rty = check_resolve_type(p, c, rtc);
+        coro_validate_header_type(p, fn_tok, rty, "result");
+        p.coro.results.push(rty as i32);
+        rlen += 1;
+        rt = p.nodes[rt].next as i64;
+    }
+    p.coro.insts[inst_id].results_start = rstart as i32;
+    p.coro.insts[inst_id].results_len = rlen as i32;
+    p.coro.insts[inst_id].sig_known = true;
+    c.scope = saved_scope; c.function_node = saved_fn;
+}
+
+recursive fn coro_layout_frame(p: Program&, c: Checker&, type_id: i64, declaration: i64) {
+    let inst_id = coro_begin_frame_inst(p, c, type_id, declaration);
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let fn_tok = p.nodes[p.coro.decls[decl_id].fn_node].token as i64;
+    let state_ty = p.coro.insts[inst_id].state_type as i64;
+    let parent_scope = c.scope;
+    var owner_fn = -1;
+    if parent_scope >= 0 { owner_fn = c.scopes[parent_scope].function_node; }
+    check_enter(c, owner_fn);
+    let field_scope = c.scope;
+    c.scope = parent_scope;
+    var field = p.nodes[declaration].first;
+    var size: i64 = 0;
+    var index: i64 = 0;
+    while field >= 0 {
+        let fn_n = p.nodes[field];
+        if (fn_n.flags & F_HIDDEN) != 0 {
+            p.nodes[field].type_id = state_ty as i32;
+            p.nodes[field].integer = size;
+            let fsym = check_declare(p, c, field, field_scope);
+            p.nodes[field].scope = parent_scope as i32;
+            p.symbols[fsym].type_id = state_ty; p.symbols[fsym].owner = declaration;
+            p.symbols[fsym].offset = size; p.symbols[fsym].index = index;
+            index += 1;
+        } else {
+            let ty = check_resolve_type(p, c, fn_n.left);
+            p.nodes[field].type_id = ty as i32;
+            if ty >= 0 && (p.types[ty].kind == TY_STRUCT || p.types[ty].kind == TY_ENUM) {
+                check_layout_nominal(p, c, ty);
+            }
+            if ty >= 0 && p.types[ty].kind == TY_ARRAY && p.types[ty].size < 0 {
+                check_layout_deferred_array(p, c, ty, fn_n.token);
+            }
+            coro_validate_header_type(p, fn_tok, ty, "parameter", fn_n.token);
+            p.nodes[field].integer = size;
+            let fsym = check_declare(p, c, field, field_scope);
+            p.nodes[field].scope = parent_scope as i32;
+            p.symbols[fsym].type_id = ty; p.symbols[fsym].owner = declaration;
+            p.symbols[fsym].offset = size; p.symbols[fsym].index = index;
+            if ty >= 0 && p.types[ty].size > 0 { size += p.types[ty].size; }
+            index += 1;
+        }
+        field = fn_n.next;
+    }
+    p.types[type_id].first = p.nodes[declaration].first;
+    p.types[type_id].size = if size == 0 { 1 } else { size };
+    p.types[type_id].align = 1;
+    p.types[type_id].has_frame = true;
+    // Mark frame struct F_CHECKED before settling so frame#.param and frame#.coro#
+    // resolve cleanly during SettleFrame; final frame size is updated once settled.
+    p.nodes[declaration].flags |= F_CHECKED;
+    coro_settle_frame(p, c, inst_id, fn_tok);
+}
+
+fn coro_build_prologue(p: Program&, c: Checker&, resume_copy: i64, inst_id: i64) {
+    let body = p.nodes[resume_copy].right as i64;
+    if body < 0 { return; }
+    let frame_ty = p.coro.insts[inst_id].frame_type as i64;
+    let frame_decl = p.types[frame_ty].declaration;
+    let base_tok = p.nodes[resume_copy].token as i64;
+    let frame_param = p.nodes[resume_copy].first as i64;
+    let frame_tok = p.nodes[frame_param].token as i64;
+    let orig_first = p.nodes[body].first as i64;
+    let orig_last = p.nodes[body].last as i64;
+    let orig_tail = (p.nodes[body].flags & F_TAIL) != 0;
+    var pfirst: i64 = -1; var plast: i64 = -1;
+    var pcount: i64 = 0;
+    var fld = p.nodes[frame_decl].first as i64;
+    while fld >= 0 {
+        let fn_n = p.nodes[fld];
+        if (fn_n.flags & (F_PAD | F_HIDDEN)) == 0 {
+            let vd = new_node(p, N_VARIABLE, fn_n.token);
+            let is_var = (fn_n.flags & F_CONST) == 0;
+            p.nodes[vd].flags = F_SYNTHETIC | F_CORO | (if is_var { F_VAR } else { 0 });
+            p.nodes[vd].aux = pcount as i32;
+            let loaded_ty = check_loaded_type(p, fn_n.type_id);
+            if loaded_ty >= 0 { p.nodes[vd].left = operation_type(p, loaded_ty, fn_n.token) as i32; }
+            let fref = new_node(p, N_NAME, frame_tok); p.nodes[fref].integer = frame_tok; p.nodes[fref].aux = 1;
+            let mem = new_node(p, N_MEMBER, fn_n.token); p.nodes[mem].left = fref as i32;
+            p.nodes[vd].right = mem as i32;
+            if pfirst < 0 { pfirst = vd; } else { p.nodes[plast].next = vd as i32; }
+            plast = vd;
+            pcount += 1;
+        }
+        fld = fn_n.next as i64;
+    }
+    p.coro.insts[inst_id].prologue_stmts = pcount as i32;
+    if pfirst >= 0 {
+        p.nodes[plast].next = orig_first as i32;
+        p.nodes[body].first = pfirst as i32;
+        if orig_last < 0 { p.nodes[body].last = plast as i32; }
+    }
+    // Convert non-valueless tail expression into explicit return when coroutine declares results.
+    if orig_tail && orig_last >= 0 {
+        p.nodes[body].flags &= ~F_TAIL;
+        p.nodes[orig_last].flags &= ~F_TAIL;
+        let lk = p.nodes[orig_last].kind;
+        if p.coro.insts[inst_id].results_len > 0 && lk != N_RETURN && lk != N_BREAK && lk != N_CONTINUE && lk != N_FOR && lk != N_WHILE && !(lk == N_IF && p.nodes[orig_last].third < 0) {
+            let tail_copy = p.nodes.len;
+            var tc = p.nodes[orig_last]; tc.next = -1;
+            p.nodes.push(tc);
+            node_copy_extra(p, tail_copy, orig_last, tc.flags);
+            p.nodes[orig_last] = Node {
+                kind: N_RETURN as i32, token: tc.token,
+                first: tail_copy as i32, last: tail_copy as i32,
+            };
+        }
+    }
+    // Append implicit trailing return so falling off the end finishes the coroutine
+    // (or diagnoses missing result when results_len > 0).
+    let end_ret = new_node(p, N_RETURN, base_tok);
+    p.nodes[end_ret].flags = F_IMPLICIT_RETURN;
+    append_child(p, body, end_ret);
+}
+
+fn coro_finalize_state_layout(p: Program&, c: Checker&, inst_id: i64) {
+    let state_struct = p.coro.insts[inst_id].state_struct as i64;
+    let state_ty = p.coro.insts[inst_id].state_type as i64;
+    let frame_ty = p.coro.insts[inst_id].frame_type as i64;
+    let frame_decl = p.types[frame_ty].declaration;
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let fn_tok = p.nodes[p.coro.decls[decl_id].fn_node].token as i64;
+    let ycount = p.coro.insts[inst_id].yield_count as i64;
+    if ycount + CORO_TAG_YIELD > 255 {
+        let tag_fld = p.nodes[state_struct].first;
+        if tag_fld >= 0 { p.nodes[tag_fld].type_id = TYPE_U16 as i32; }
+        if ycount + CORO_TAG_YIELD > 65535 {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, fn_tok));
+            msg.append(" has more yields than its frame's tag counts");
+            diagnose(p, fn_tok, msg);
+        }
+    }
+    let saved_scope = c.scope;
+    c.scope = p.nodes[frame_decl].scope;
+    check_enter(c, -1);
+    let field_scope = c.scope;
+    c.scope = saved_scope;
+    var fld = p.nodes[state_struct].first;
+    var offset: i64 = 0; var idx: i64 = 0;
+    var has_f = false;
+    while fld >= 0 {
+        let fty = p.nodes[fld].type_id as i64;
+        p.nodes[fld].integer = offset;
+        let sym = if p.nodes[fld].symbol >= 0 { p.nodes[fld].symbol as i64 } else { check_declare(p, c, fld, field_scope) };
+        p.symbols[sym].type_id = fty; p.symbols[sym].owner = state_struct;
+        p.symbols[sym].offset = offset; p.symbols[sym].index = idx;
+        if fty >= 0 {
+            if coro_holds_frame(p, fty) { has_f = true; }
+            if p.types[fty].size > 0 { offset += p.types[fty].size; }
+        }
+        idx += 1;
+        fld = p.nodes[fld].next;
+    }
+    if offset == 0 { offset = 1; }
+    p.types[state_ty].first = p.nodes[state_struct].first;
+    p.types[state_ty].size = offset;
+    p.types[state_ty].align = 1;
+    p.types[state_ty].has_frame = has_f;
+    p.nodes[state_struct].flags |= F_CHECKED;
+    // Update frame_type total size = param_bytes + state_size.
+    var param_bytes: i64 = 0;
+    var ff = p.nodes[frame_decl].first;
+    while ff >= 0 {
+        if (p.nodes[ff].flags & F_HIDDEN) != 0 {
+            param_bytes = p.nodes[ff].integer;
+            break;
+        }
+        ff = p.nodes[ff].next;
+    }
+    var total = param_bytes + offset;
+    if total == 0 { total = 1; }
+    p.types[frame_ty].size = total;
+    p.types[frame_ty].align = 1;
+    coro_invalidate_type_props(p, state_ty);
+    coro_invalidate_type_props(p, frame_ty);
+}
+
+recursive fn coro_settle_frame(p: Program&, c: Checker&, inst_id: i64, at_tok: i64) {
+    let st = p.coro.insts[inst_id].layout_state;
+    if st == 2 || st == 1 || st == 3 { return; }
+    p.coro.insts[inst_id].layout_state = 1;
+    if at_tok >= 0 { p.coro.insts[inst_id].need_token = at_tok as i32; }
+
+    // Save LayoutRoot state.
+    let saved_scope = c.scope; let saved_fn = c.function_node; let saved_res = c.result_type;
+    let saved_slot = c.next_slot; let saved_reach = c.reachable; let saved_rets = c.returns;
+    let saved_retg = c.returning; let saved_tup = c.tuple_context; let saved_defb = c.default_body;
+    let saved_db = c.defer_bodies; let saved_dsd = c.in_defer_scope_depth;
+    let saved_bn = c.block_node; let saved_bs = c.block_stmt; let saved_md = c.multidest_node;
+    let saved_rr = c.root_record; let saved_pb = c.path_base; let saved_ig = c.initializing_globals;
+    let saved_tbd = c.type_build_depth; let saved_tc = c.type_chain; let saved_ti = c.type_indirections;
+    let saved_its = c.implicit_type_scope; let saved_df = c.default_fields;
+    let saved_lc = c.literal_comparison; let saved_rref = c.render_reference;
+    let saved_cur_coro = c.cur_coro; let saved_clc = c.coro_layout_check;
+    let saved_csc = c.coro_slot_count; let saved_crn = c.coro_ret_next;
+    let saved_cys = c.coro_yield_seq;
+    let saved_cp_len = c.coro_path.len;
+    let saved_cb_len = c.coro_blk_nodes.len;
+    let saved_gs_len = c.coro_glob_saves.len;
+    let saved_fs = c.flow_stamp;
+    let saved_checking_count = c.checking_count;
+    let sc_base = c.coro_save_checking.len;
+    for i in 0..saved_checking_count { c.coro_save_checking.push(c.checking[i]); }
+    let saved_loop_count = c.loop_count;
+    let sl_base = c.coro_save_loops.len;
+    for i in 0..saved_loop_count { c.coro_save_loops.push(c.loop_stack[i]); }
+    let sp_base = c.coro_save_pointees.len;
+    for pt in c.pointees { c.coro_save_pointees.push(pt); }
+    let scy_base = c.coro_save_cy.len;
+    for cy in c.coro_checked_yields { c.coro_save_cy.push(cy); }
+    // Save narrowed variables and clear them in LayoutRoot so globals aren't prematurely narrowed.
+    let sn_base = c.coro_save_nar_vi.len;
+    for ni in 0..c.narrowed_count {
+        let vi = c.narrowed_variables[ni];
+        if c.variables[vi].narrowed >= 0 {
+            c.coro_save_nar_vi.push(vi); c.coro_save_nar_ty.push(c.variables[vi].narrowed);
+            c.variables[vi].narrowed = -1;
+        }
+    }
+    let saved_nar_cnt = c.narrowed_count;
+
+    c.layout_depth += 1;
+    c.function_node = -1; c.result_type = -1; c.next_slot = 0; c.reachable = true; c.returns = false;
+    c.returning = false; c.tuple_context = false; c.default_body = false;
+    c.defer_bodies = 0; c.in_defer_scope_depth = -1;
+    c.block_node = -1; c.block_stmt = -1; c.multidest_node = -1;
+    c.root_record = -1; c.path_base = false; c.initializing_globals = false;
+    c.type_build_depth = 0; c.type_chain = -1; c.type_indirections = 0;
+    c.implicit_type_scope = -1; c.default_fields = CheckList {};
+    c.literal_comparison = false; c.render_reference = false;
+    c.checking_count = 0; c.loop_count = 0; c.flow_stamp = -1; c.narrowed_count = 0;
+    c.pointees.clear(); c.coro_checked_yields.clear(); c.coro_ret_next = -1;
+
+    coro_signature(p, c, inst_id);
+    let rstart = p.coro.insts[inst_id].results_start as i64;
+    let rlen = p.coro.insts[inst_id].results_len as i64;
+    for ri in 0..rlen {
+        var rname: u8[>..] = []; rname.append("result#"); rname.format(ri);
+        coro_add_state_field(p, inst_id, rname[..], p.coro.results[rstart + ri] as i64);
+    }
+    p.coro.insts[inst_id].first_slot = (1 + rlen) as i32;
+
+    // Declare initial state fields (tag#, result#i) so frame#.coro#.result#i resolves during layout check.
+    let state_struct = p.coro.insts[inst_id].state_struct as i64;
+    let frame_ty = p.coro.insts[inst_id].frame_type as i64;
+    let frame_decl = p.types[frame_ty].declaration;
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let resume_orig = p.coro.decls[decl_id].resume_fn as i64;
+    let fn_tok = p.nodes[p.coro.decls[decl_id].fn_node].token as i64;
+    let frame_ref_ty = check_type(p, TY_REF, frame_ty, 0, -1, 0);
+
+    // Clone resume_fn for standalone layout check.
+    let copy = coro_clone_syntax(p, resume_orig);
+    p.nodes[copy].third = -1;
+    p.nodes[copy].flags &= ~F_GENERIC;
+    p.nodes[copy].flags |= F_CORO_RESUME_FN;
+    set_node_origin(p, copy, resume_orig);
+    let rsym = p.symbols.len;
+    p.symbols.push(Symbol { name_token: p.nodes[copy].token, node: copy, scope: -2, flags: S_FUNCTION, owner: -1 });
+    p.nodes[copy].symbol = rsym as i32;
+
+    // Set concrete parameter types on copy (frame#: F&, optional resumed#: X).
+    let fp = p.nodes[copy].first as i64;
+    if fp >= 0 {
+        p.nodes[fp].type_id = frame_ref_ty as i32;
+        let rp = p.nodes[fp].next as i64;
+        if rp >= 0 && p.coro.insts[inst_id].resume_type >= 0 {
+            p.nodes[rp].type_id = p.coro.insts[inst_id].resume_type;
+        }
+    }
+    // Scope for copy inherits frame_decl's scope (which already has generic T -> concrete bindings!).
+    c.scope = p.nodes[frame_decl].scope;
+    check_enter(c, copy);
+    p.nodes[copy].scope = c.scope as i32;
+
+    coro_fn_inst_set(p, copy, inst_id);
+    coro_build_prologue(p, c, copy, inst_id);
+    check_prepare_function(p, c, copy);
+    if p.coro.insts[inst_id].yield_type >= 0 {
+        let rty = coro_resume_return_type(p, p.coro.insts[inst_id].yield_type as i64, fn_tok);
+        p.types[p.nodes[copy].type_id].element = rty;
+        type_reindex(p, p.nodes[copy].type_id);
+    }
+
+    c.cur_coro = inst_id;
+    c.coro_layout_check = true;
+    c.coro_slot_count = 0;
+    c.coro_yield_seq = 0;
+    let diag_before = p.diagnostics.len;
+    check_function(p, c, copy);
+    p.nodes[copy].flags |= F_CORO_SETTLED;
+    p.coro.insts[inst_id].resume_node = copy as i32;
+
+    // Restore LayoutRoot state.
+    while c.coro_glob_saves.len > saved_gs_len {
+        let gs = c.coro_glob_saves.pop();
+        p.symbols[gs.sym].type_id = gs.type_id as i64;
+        if gs.vi >= 0 {
+            c.variables[gs.vi].assigned = gs.assigned;
+            c.variables[gs.vi].maybeassigned = gs.maybeassigned;
+            c.variables[gs.vi].global_initialized = gs.global_initialized;
+            c.variables[gs.vi].narrowed = gs.narrowed as i64;
+        }
+    }
+    c.layout_depth -= 1;
+    c.narrowed_count = saved_nar_cnt;
+    for i in sn_base..c.coro_save_nar_vi.len { c.variables[c.coro_save_nar_vi[i]].narrowed = c.coro_save_nar_ty[i]; }
+    c.coro_save_nar_vi.resize(sn_base); c.coro_save_nar_ty.resize(sn_base);
+    c.coro_checked_yields.clear();
+    for i in scy_base..c.coro_save_cy.len { c.coro_checked_yields.push(c.coro_save_cy[i]); }
+    c.coro_save_cy.resize(scy_base);
+    c.pointees.clear();
+    for i in sp_base..c.coro_save_pointees.len { c.pointees.push(c.coro_save_pointees[i]); }
+    c.coro_save_pointees.resize(sp_base);
+    c.checking_count = saved_checking_count;
+    for i in 0..saved_checking_count { c.checking[i] = c.coro_save_checking[sc_base + i]; }
+    c.coro_save_checking.resize(sc_base);
+    c.loop_count = saved_loop_count;
+    for i in 0..saved_loop_count { c.loop_stack[i] = c.coro_save_loops[sl_base + i]; }
+    c.coro_save_loops.resize(sl_base);
+    if c.coro_path.len > saved_cp_len { c.coro_path.resize(saved_cp_len, CoroPathEntry {}); }
+    if c.coro_blk_nodes.len > saved_cb_len {
+        c.coro_blk_nodes.resize(saved_cb_len, -1);
+        c.coro_blk_stmts.resize(saved_cb_len, -1);
+        c.coro_blk_scopes.resize(saved_cb_len, -1);
+    }
+    c.scope = saved_scope; c.function_node = saved_fn; c.result_type = saved_res;
+    c.next_slot = saved_slot; c.reachable = saved_reach; c.returns = saved_rets;
+    c.returning = saved_retg; c.tuple_context = saved_tup; c.default_body = saved_defb;
+    c.defer_bodies = saved_db; c.in_defer_scope_depth = saved_dsd;
+    c.block_node = saved_bn; c.block_stmt = saved_bs; c.multidest_node = saved_md;
+    c.root_record = saved_rr; c.path_base = saved_pb; c.initializing_globals = saved_ig;
+    c.type_build_depth = saved_tbd; c.type_chain = saved_tc; c.type_indirections = saved_ti;
+    c.implicit_type_scope = saved_its; c.default_fields = saved_df;
+    c.literal_comparison = saved_lc; c.render_reference = saved_rref;
+    c.cur_coro = saved_cur_coro; c.coro_layout_check = saved_clc;
+    c.coro_slot_count = saved_csc; c.coro_ret_next = saved_crn;
+    c.coro_yield_seq = saved_cys; c.flow_stamp = saved_fs;
+
+    coro_finalize_state_layout(p, c, inst_id);
+    if p.diagnostics.len > diag_before {
+        p.coro.insts[inst_id].layout_state = 3;
+    } else {
+        p.coro.insts[inst_id].layout_state = 2;
+    }
+}
+
+fn coro_settle_pending(p: Program&, c: Checker&) {
+    while c.coro_pending.len > 0 {
+        let inst_id = c.coro_pending.pop() as i64;
+        if p.coro.insts[inst_id].layout_state == 0 {
+            coro_settle_frame(p, c, inst_id, -1);
+        }
+    }
+}
+
+fn coro_finish_frames(p: Program&, c: Checker&, declarations: i64) {
+    coro_settle_pending(p, c);
+    // Ensure non-generic user coroutines are checked even if main never instantiates them.
+    for di in 0..p.coro.decls.len {
+        let decl = p.coro.decls[di];
+        let fn_node = decl.fn_node as i64;
+        let fst = decl.frame_struct as i64;
+        if fn_node < 0 || fst < 0 || library_node(p, fn_node) { continue; }
+        if p.nodes[fst].third >= 0 { continue; }
+        let fty = p.nodes[fst].type_id as i64;
+        if fty >= 0 && (p.nodes[fst].flags & F_CHECKED) == 0 {
+            let saved = c.scope; c.scope = p.nodes[fst].scope;
+            check_layout_nominal(p, c, fty);
+            c.scope = saved;
+        }
+    }
+    for i in 0..p.coro.insts.len {
+        if p.coro.insts[i].layout_state == 0 {
+            coro_settle_frame(p, c, i, -1);
+        }
+    }
+    // Re-invalidate cached type properties on any aggregate holding a coroutine frame
+    // so flatness/refs queries after settling reflect final kept slots.
+    for tid in 0..p.types.len {
+        if p.types[tid].has_frame || p.types[tid].is_coro_state {
+            coro_invalidate_type_props(p, tid);
+        }
+    }
+}
+
+recursive fn coro_check_resume_copy(p: Program&, c: Checker&, copy: i64, token: i64) {
+    let fp = p.nodes[copy].first as i64;
+    if fp < 0 || p.nodes[fp].type_id < 0 { return; }
+    let fref = p.nodes[fp].type_id as i64;
+    let fty = if p.types[fref].kind == TY_REF { p.types[fref].element } else { fref };
+    let inst_id = p.types[fty].coro_inst as i64;
+    if inst_id < 0 { return; }
+    coro_fn_inst_set(p, copy, inst_id);
+    coro_build_prologue(p, c, copy, inst_id);
+    check_prepare_function(p, c, copy);
+    let rty = coro_resume_return_type(p, p.coro.insts[inst_id].yield_type as i64, token);
+    p.types[p.nodes[copy].type_id].element = rty;
+    type_reindex(p, p.nodes[copy].type_id);
+    let saved_cc = c.cur_coro; let saved_clc = c.coro_layout_check; let saved_csc = c.coro_slot_count;
+    let saved_cys = c.coro_yield_seq;
+    c.cur_coro = inst_id; c.coro_layout_check = false; c.coro_slot_count = 0; c.coro_yield_seq = 0;
+    check_function(p, c, copy);
+    c.cur_coro = saved_cc; c.coro_layout_check = saved_clc; c.coro_slot_count = saved_csc;
+    c.coro_yield_seq = saved_cys;
+}
+
+fn coro_slot_type(p: Program&, ty: i64) -> i64 {
+    if ty < 0 { return ty; }
+    let k = p.types[ty].kind;
+    if k == TY_REF || k == TY_SLICE { return check_const_type(p, ty); }
+    return check_plain_value_type(p, ty);
+}
+
+fn coro_alloc_slot(p: Program&, c: Checker&, inst_id: i64, vi: i64, at_tok: i64) -> i64 {
+    if c.variables[vi].coro_slot >= 0 { return c.variables[vi].coro_slot as i64; }
+    let sym = c.variables[vi].symbol;
+    let st = coro_slot_type(p, p.symbols[sym].type_id);
+    let k = (p.coro.insts[inst_id].first_slot as i64) + c.coro_slot_count;
+    c.coro_slot_count += 1;
+    let state_struct = p.coro.insts[inst_id].state_struct as i64;
+    if c.coro_layout_check {
+        let base_name = token_text(p, p.symbols[sym].name_token);
+        var cand: u8[>..] = []; cand.append(base_name);
+        var suffix: i64 = 2;
+        loop {
+            var taken = false;
+            var fld = p.nodes[state_struct].first;
+            while fld >= 0 {
+                if same_bytes(token_text(p, p.nodes[fld].token), cand[..]) { taken = true; break; }
+                fld = p.nodes[fld].next;
+            }
+            if !taken { break; }
+            cand.clear(); cand.append(base_name); cand.push('#'); cand.format(suffix);
+            suffix += 1;
+        }
+        let idx = coro_add_state_field(p, inst_id, cand[..], st);
+        c.variables[vi].coro_slot = idx as i32;
+        return idx;
+    }
+    var cur = p.nodes[state_struct].first; var idx: i64 = 0;
+    while cur >= 0 && idx < k { cur = p.nodes[cur].next; idx += 1; }
+    if cur < 0 {
+        // If layout check failed earlier, avoid cascading internal errors.
+        if p.diagnostics.len == 0 {
+            diagnose(p, at_tok, "internal: coroutine frame was laid out without a slot for this kept local");
+        }
+        return -1;
+    }
+    c.variables[vi].coro_slot = k as i32;
+    return k;
+}
+
+fn coro_slot_field_name(p: Program&, inst_id: i64, slot_idx: i64) -> const u8[:] {
+    let state_struct = p.coro.insts[inst_id].state_struct as i64;
+    var cur = p.nodes[state_struct].first; var idx: i64 = 0;
+    while cur >= 0 && idx < slot_idx { cur = p.nodes[cur].next; idx += 1; }
+    if cur < 0 { return "tag#"; }
+    return token_text(p, p.nodes[cur].token);
+}
+
+recursive fn coro_find_temp(p: Program&, node: i64, self_ok: bool = true) -> i64 {
+    if node < 0 { return -1; }
+    let n: const Node& = p.nodes[node];
+    if self_ok && n.type_id >= 0 && p.types[n.type_id].kind != TY_REF &&
+       check_size_class(p, n.type_id, 0) > 0 && !check_addressable(p, node) {
+        return node;
+    }
+    if n.kind == N_IF { return coro_find_temp(p, n.left, true); }
+    if n.kind == N_MATCH { return coro_find_temp(p, n.left, true); }
+    if n.kind == N_BLOCK || n.kind == N_LOOP || n.kind == N_WHILE || n.kind == N_FOR || n.kind == N_FUNCTION_VALUE { return -1; }
+    if n.kind == N_BINARY && (n.integer == T_ANDAND || n.integer == T_OROR) { return coro_find_temp(p, n.left, true); }
+    var ch = n.first;
+    while ch >= 0 {
+        let f = coro_find_temp(p, ch, true);
+        if f >= 0 { return f; }
+        ch = p.nodes[ch].next;
+    }
+    let fl = coro_find_temp(p, n.left, true); if fl >= 0 { return fl; }
+    let fr = coro_find_temp(p, n.right, true); if fr >= 0 { return fr; }
+    if n.kind != N_CALL {
+        let ft = coro_find_temp(p, n.third, true); if ft >= 0 { return ft; }
+    }
+    return -1;
+}
+
+recursive fn coro_mentions_name(p: Program&, node: i64, name_tok: i64, depth: i64 = 0) -> bool {
+    if node < 0 || depth > 96 { return false; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_IMPORT || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS { return false; }
+    if n.kind == N_NAME && same_name(p, n.token, name_tok) { return true; }
+    var ch = n.first;
+    while ch >= 0 {
+        if coro_mentions_name(p, ch, name_tok, depth + 1) { return true; }
+        ch = p.nodes[ch].next;
+    }
+    if coro_mentions_name(p, n.left, name_tok, depth + 1) { return true; }
+    if coro_mentions_name(p, n.right, name_tok, depth + 1) { return true; }
+    if n.kind != N_FUNCTION && n.kind != N_STRUCT && n.kind != N_ENUM {
+        if coro_mentions_name(p, n.third, name_tok, depth + 1) { return true; }
+    }
+    return false;
+}
+
+fn coro_scope_is_inside(c: Checker&, inner: i64, outer: i64) -> bool {
+    var sc = inner;
+    while sc >= 0 {
+        if sc == outer { return true; }
+        sc = c.scopes[sc].parent;
+    }
+    return false;
+}
+
+fn coro_used_after(p: Program&, c: Checker&, sym: i64, fn_node: i64) -> bool {
+    let v_scope = p.symbols[sym].scope;
+    let name_tok = p.symbols[sym].name_token;
+    // 1. Enclosing loops in this coroutine: `for` synthetic ctr/end are always kept,
+    // and any variable declared outside/at an enclosing loop used anywhere in the loop is kept.
+    var li = c.loop_count - 1;
+    while li >= 0 {
+        let lp = c.loop_stack[li]; li -= 1;
+        if lp.function_node != fn_node { break; }
+        if p.nodes[lp.node].kind == N_FOR {
+            let fi = coro_for_find(p, lp.node);
+            if fi >= 0 {
+                let info = p.coro.for_loops[fi];
+                if sym == (info.ctr_sym as i64) || sym == (info.end_sym as i64) { return true; }
+            }
+        }
+        if coro_scope_is_inside(c, lp.scope, v_scope) {
+            if p.nodes[lp.node].kind == N_FOR {
+                let fn_n = p.nodes[lp.node];
+                if coro_mentions_name(p, fn_n.left, name_tok) || coro_mentions_name(p, fn_n.right, name_tok) { return true; }
+            } else if p.nodes[lp.node].kind == N_WHILE || p.nodes[lp.node].kind == N_LOOP {
+                let wn = p.nodes[lp.node];
+                if coro_mentions_name(p, wn.left, name_tok) || coro_mentions_name(p, wn.right, name_tok) { return true; }
+            }
+        }
+    }
+    // 2. Later operands along the active evaluation path in this coroutine.
+    for pi in 0..c.coro_path.len {
+        let pe = c.coro_path[pi];
+        if (pe.fn_node as i64) != fn_node { continue; }
+        let pn = p.nodes[pe.node];
+        if pn.kind == N_BINARY && pe.idx == 0 {
+            if coro_mentions_name(p, pn.right, name_tok) { return true; }
+        } else if pn.kind == N_IF && pe.pos == 0 {
+            if coro_mentions_name(p, pn.right, name_tok) || coro_mentions_name(p, pn.third, name_tok) { return true; }
+        } else if pn.kind == N_MATCH && pe.pos == 0 {
+            var arm = pn.first;
+            while arm >= 0 {
+                if coro_mentions_name(p, p.nodes[arm].right, name_tok) { return true; }
+                arm = p.nodes[arm].next;
+            }
+        } else if pn.kind == N_WHILE && pe.pos == 0 {
+            if coro_mentions_name(p, pn.right, name_tok) { return true; }
+        }
+    }
+    // 3. Remaining return result stores after a yielding return expression (`return yield a, b;`).
+    var rn = c.coro_ret_next;
+    while rn >= 0 {
+        if coro_mentions_name(p, rn, name_tok) { return true; }
+        rn = p.nodes[rn].next;
+    }
+    // 4. Later statements in enclosing blocks of this coroutine whose scope is inside v's scope.
+    var bi = c.coro_blk_nodes.len;
+    while bi > 0 {
+        bi -= 1;
+        let bsc = c.coro_blk_scopes[bi] as i64;
+        if bsc < 0 || c.scopes[bsc].function_node != fn_node { break; }
+        if !coro_scope_is_inside(c, bsc, v_scope) { continue; }
+        let cur_stmt = c.coro_blk_stmts[bi] as i64;
+        if cur_stmt < 0 { continue; }
+        var st = p.nodes[cur_stmt].next as i64;
+        while st >= 0 {
+            if coro_mentions_name(p, st, name_tok) { return true; }
+            st = p.nodes[st].next as i64;
+        }
+    }
+    return false;
+}
+
+fn coro_for_vars(p: Program&, c: Checker&, for_node: i64, sequence: bool, elem_ty: i64) {
+    let tok = p.nodes[for_node].token as i64;
+    let ctr_ty = if !sequence && elem_ty == TYPE_U64 { TYPE_U64 } else { TYPE_I64 };
+    let ctok = coro_synth_ident(p, tok, "for#i");
+    let cnode = new_node(p, N_BINDING, ctok);
+    p.nodes[cnode].flags = F_VAR | F_SYNTHETIC;
+    p.nodes[cnode].type_id = ctr_ty as i32;
+    let ctr_sym = check_declare(p, c, cnode, c.scope);
+    p.symbols[ctr_sym].type_id = ctr_ty;
+    let cvi = check_variable_index(c, ctr_sym);
+    if cvi >= 0 { check_set_assigned(c, cvi, true, true); }
+    var end_sym: i64 = -1;
+    if !sequence {
+        let etok = coro_synth_ident(p, tok, "for#end");
+        let enode = new_node(p, N_BINDING, etok);
+        p.nodes[enode].flags = F_VAR | F_SYNTHETIC;
+        p.nodes[enode].type_id = ctr_ty as i32;
+        end_sym = check_declare(p, c, enode, c.scope);
+        p.symbols[end_sym].type_id = ctr_ty;
+        let evi = check_variable_index(c, end_sym);
+        if evi >= 0 { check_set_assigned(c, evi, true, true); }
+    }
+    p.coro.for_loops.push(CoroForInfo {
+        for_node: for_node as i32, ctr_sym: ctr_sym as i32, end_sym: end_sym as i32,
+    });
+}
+
+fn coro_for_loop(p: Program&, c: Checker&, fl: i64, y_tok: i64) {
+    p.nodes[fl].flags |= F_CORO;
+    let iter = p.nodes[fl].left as i64;
+    if iter < 0 { return; }
+    var seq_ty = p.nodes[iter].type_id as i64;
+    while seq_ty >= 0 && p.types[seq_ty].kind == TY_REF { seq_ty = p.types[seq_ty].element; }
+    if seq_ty < 0 || (p.types[seq_ty].kind != TY_ARRAY && p.types[seq_ty].kind != TY_SLICE) { return; }
+    var path = iter;
+    if p.nodes[path].kind == N_UNARY && (p.nodes[path].integer == T_BITAND || p.nodes[path].integer == T_MUL) {
+        path = p.nodes[path].left;
+    }
+    while path >= 0 && p.nodes[path].kind == N_MEMBER {
+        path = p.nodes[path].left;
+        if path >= 0 && p.nodes[path].kind == N_UNARY && p.nodes[path].integer == T_MUL { path = p.nodes[path].left; }
+    }
+    if path < 0 || p.nodes[path].kind != N_NAME || p.nodes[path].symbol < 0 {
+        var msg: u8[>..] = [];
+        msg.append("this yield is in a for loop over ");
+        msg.append(token_text(p, p.nodes[iter].token));
+        msg.append(", which the loop evaluated once and would have to keep across the suspension (coroutines.md R8): bind the sequence to a `let` before the loop, which then walks it where it lies");
+        diagnose(p, y_tok, msg);
+    }
+    let elem = p.types[seq_ty].element;
+    if elem >= 0 && check_size_class(p, elem, 0) != 0 {
+        var msg: u8[>..] = [];
+        msg.append("this yield is in a for loop over elements that are not fixed-size (");
+        diag_append_type(p, elem, msg);
+        msg.append("), which the loop walks with a cursor it cannot keep across a suspension (coroutines.md R8)");
+        diagnose(p, y_tok, msg);
+    }
+}
+
+recursive fn coro_check_suspension(p: Program&, c: Checker&, y_node: i64, yi: i64, inst_id: i64) {
+    let fn_node = c.function_node;
+    let y_tok = p.nodes[y_node].token as i64;
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let coro_name_tok = p.nodes[p.coro.decls[decl_id].fn_node].token as i64;
+    let for_call_fn = p.coro.yields[yi].for_call_fn as i64;
+    let frame_sym = p.coro.yields[yi].frame_sym as i64;
+    let fn_scope = p.nodes[fn_node].scope as i64;
+
+    // R5: no pending defer in any enclosing scope of this coroutine.
+    var sc = c.scope;
+    while sc >= 0 && c.scopes[sc].function_node == fn_node {
+        if c.scopes[sc].has_defer {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+            if for_call_fn >= 0 { msg.append(" calls coro fn "); msg.append(token_text(p, p.nodes[for_call_fn].token)); msg.append(", which yields,"); }
+            else { msg.append(" yields"); }
+            msg.append(" while a defer is pending: the block it guards would end in a later resume, or never (coroutines.md R5)");
+            diagnose(p, y_tok, msg);
+            break;
+        }
+        if sc == fn_scope { break; }
+        sc = c.scopes[sc].parent;
+    }
+
+    // R1: no nonfixed local in scope, and no held linear local in scope.
+    let vbase = if fn_scope >= 0 { c.scopes[fn_scope].var_base } else { 0 };
+    for vi in vbase..c.variables.len {
+        let sym = c.variables[vi].symbol;
+        if sym < 0 || p.symbols[sym].owner != fn_node { continue; }
+        if !coro_scope_is_inside(c, c.scope, p.symbols[sym].scope) { continue; }
+        if (p.symbols[sym].flags & S_PARAMETER) != 0 { continue; }
+        let vty = p.symbols[sym].type_id;
+        if vty < 0 { continue; }
+        if check_size_class(p, vty, 0) != 0 {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+            msg.append(" yields while non-fixed-size local "); msg.append(token_text(p, p.symbols[sym].name_token));
+            msg.append(" is in scope: a suspended coroutine keeps no data stack (coroutines.md R1)");
+            diagnose(p, y_tok, msg);
+        }
+        if c.variables[vi].linear && c.variables[vi].lin_state != LS_CONSUMED && c.variables[vi].lin_state != LS_EMPTY {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+            if for_call_fn >= 0 { msg.append(" calls coro fn "); msg.append(token_text(p, p.nodes[for_call_fn].token)); msg.append(", which yields,"); }
+            else { msg.append(" yields"); }
+            msg.append(" while "); msg.append(token_text(p, p.symbols[sym].name_token));
+            msg.append(" holds a linear value: a suspended coroutine may be dropped or copied, so it cannot hold an obligation (coroutines.md R1)");
+            diagnose(p, y_tok, msg);
+        }
+    }
+
+    // R2 and R8: walk active AST evaluation path in this coroutine.
+    let ra_base = c.coro_read_after.len;
+    for k in 0..c.coro_path.len {
+        let pe = c.coro_path[k];
+        if (pe.fn_node as i64) != fn_node { continue; }
+        let pn_id = pe.node as i64;
+        let pn = p.nodes[pn_id];
+        if pn.kind == N_FOR {
+            if pe.idx == 0 {
+                diagnose(p, y_tok, "a for loop's sequence or bounds cannot yield: bind the value to a `let` before the loop");
+                continue;
+            }
+            coro_for_loop(p, c, pn_id, y_tok);
+            continue;
+        }
+        // R2: nonfixed temporary left live in condition/scrutinee or earlier operands.
+        var temp: i64 = -1;
+        if pn.kind == N_IF && pe.pos > 0 { temp = coro_find_temp(p, pn.left, true); }
+        else if pn.kind == N_MATCH && pe.pos > 0 { temp = coro_find_temp(p, pn.left, true); }
+        else if pn.kind == N_WHILE && pe.pos > 0 { temp = coro_find_temp(p, pn.left, true); }
+        else if pn.kind == N_BINARY && pe.pos > 0 { temp = coro_find_temp(p, pn.left, true); }
+        else if (pn.kind == N_CALL || pn.kind == N_ARRAY || pn.kind == N_RECORD) && pe.pos > 0 {
+            var ch = pn.first; var ci_i: i64 = 0;
+            while ch >= 0 && ci_i < (pe.pos as i64) && temp < 0 {
+                let target = if pn.kind == N_RECORD { p.nodes[ch].right as i64 } else { ch as i64 };
+                temp = coro_find_temp(p, target, true);
+                ch = p.nodes[ch].next; ci_i += 1;
+            }
+        }
+        if temp >= 0 {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+            msg.append(" yields while the non-fixed-size temporary ");
+            msg.append(token_text(p, p.nodes[temp].token));
+            msg.append(" is live: a temporary lives to the end of its statement, on a data stack a suspended coroutine does not keep (coroutines.md R2)");
+            diagnose(p, y_tok, msg);
+        }
+        if pe.idx < 0 { continue; }
+        let idx = pe.idx as i64;
+        var ok = false;
+        if pn.kind == N_VARIABLE {
+            ok = pn.first < 0 && (pn.right < 0 || p.nodes[pn.right].next < 0);
+        } else if pn.kind == N_ASSIGN {
+            let lv = pn.left as i64;
+            if idx == 1 && lv >= 0 && p.nodes[lv].kind == N_NAME && p.nodes[lv].symbol >= 0 {
+                let lsym = p.nodes[lv].symbol as i64;
+                let lty = p.symbols[lsym].type_id;
+                ok = (p.symbols[lsym].flags & S_GLOBAL) == 0 && lty >= 0 && p.types[lty].kind != TY_REF;
+                if ok && pn.integer != T_ASSIGN {
+                    let lvi = check_variable_index(c, lsym);
+                    ok = lvi >= 0 && c.variables[lvi].coro_param < 0;
+                    c.coro_read_after.push(lsym);
+                }
+            }
+            // Also allow `frame#.coro#.result#i = ...` synthesized by CoroReturn.
+            if !ok && idx == 1 && lv >= 0 {
+                var base = lv;
+                while base >= 0 && (p.nodes[base].kind == N_MEMBER || (p.nodes[base].kind == N_UNARY && p.nodes[base].integer == T_MUL)) {
+                    base = p.nodes[base].left;
+                }
+                if base >= 0 && p.nodes[base].kind == N_NAME && p.nodes[base].symbol == frame_sym { ok = true; }
+            }
+        } else if pn.kind == N_RETURN {
+            ok = pn.first >= 0 && p.nodes[pn.first].next < 0;
+        } else if pn.kind == N_BINARY {
+            ok = idx == 0 || pn.integer == T_ANDAND || pn.integer == T_OROR;
+        } else if pn.kind == N_UNARY {
+            ok = pn.integer != T_BITAND;
+        } else if pn.kind == N_CAST || pn.kind == N_BREAK || pn.kind == N_MEMBER {
+            ok = true;
+        }
+        if ok { continue; }
+        var where: const u8[:] = "an expression";
+        if pn.kind == N_CALL { where = "an argument of a call"; }
+        else if pn.kind == N_RECORD || pn.kind == N_ARRAY || pn.kind == N_FILL { where = "a literal"; }
+        else if pn.kind == N_INDEX || pn.kind == N_SLICE { where = "an index or slice"; }
+        else if pn.kind == N_BINARY { where = "the right operand of an operator"; }
+        else if pn.kind == N_ASSIGN { where = "an assignment to storage, or a compound one to a parameter"; }
+        var msg: u8[>..] = [];
+        if for_call_fn >= 0 {
+            msg.append("this call of coro fn "); msg.append(token_text(p, p.nodes[for_call_fn].token)); msg.append(", which yields,");
+        } else {
+            msg.append("this yield");
+        }
+        msg.append(" stands in "); msg.append(where);
+        msg.append(", whose evaluation it would interrupt: what a statement has evaluated is not kept across a suspension, only variables are (coroutines.md R8)");
+        diagnose(p, y_tok, msg);
+    }
+
+    // R3 & R4: keep every live local (and every `var` parameter) in the frame.
+    let kept_start = p.coro.kept.len;
+    var kept_count: i64 = 0;
+    for vi in vbase..c.variables.len {
+        let sym = c.variables[vi].symbol;
+        if sym < 0 || p.symbols[sym].owner != fn_node { continue; }
+        if !coro_scope_is_inside(c, c.scope, p.symbols[sym].scope) { continue; }
+        if (p.symbols[sym].flags & S_PARAMETER) != 0 { continue; }
+        let vty = p.symbols[sym].type_id;
+        if vty < 0 || vty == TYPE_VOID { continue; }
+        if c.variables[vi].coro_param >= 0 {
+            // A `var` parameter is written back into the frame on every yield.
+            if (p.symbols[sym].flags & S_MUTABLE) != 0 {
+                let id = coro_ident(p, y_tok, sym);
+                let slot = coro_frame_field(p, y_tok, frame_sym, p.symbols[sym].name_token);
+                let asn = new_node(p, N_ASSIGN, y_tok);
+                p.nodes[asn].integer = if p.types[vty].kind == TY_REF { T_DOTASSIGN } else { T_ASSIGN };
+                p.nodes[asn].left = slot as i32; p.nodes[asn].right = id as i32;
+                p.coro.kept.push(CoroKept { sym: sym as i32, store_node: asn as i32, load_node: -1 });
+                kept_count += 1;
+            }
+            continue;
+        }
+        if !c.variables[vi].assigned { continue; }
+        var in_ra = false;
+        for ri in ra_base..c.coro_read_after.len { if c.coro_read_after[ri] == sym { in_ra = true; break; } }
+        if !in_ra && !coro_used_after(p, c, sym, fn_node) { continue; }
+        if p.types[vty].kind == TY_VOID { continue; }
+        // A frame keeps no variable whose type holds linear values, even if currently empty.
+        if type_holds_linear(p, vty) {
+            var msg: u8[>..] = [];
+            msg.append(token_text(p, p.symbols[sym].name_token));
+            msg.append(" is named again after this yield, and a variable of type ");
+            diag_append_type(p, vty, msg);
+            msg.append(" is not kept across one, whether or not it holds a value now: a suspended coroutine may be dropped or copied (coroutines.md R1)");
+            diagnose(p, y_tok, msg);
+            continue;
+        }
+        if (p.types[vty].kind == TY_REF && p.types[vty].length_storage >= 0 && p.types[vty].pool < 0) || check_type_property(p, vty, 6) != 0 {
+            var msg: u8[>..] = [];
+            msg.append(token_text(p, p.symbols[sym].name_token));
+            msg.append(" lives across this yield and holds a self-relative reference, which a frame cannot keep");
+            diagnose(p, y_tok, msg);
+            continue;
+        }
+        // R4: reject references/slices/holders rooted in this coroutine's own locals, by-value params, or temps.
+        if check_contains_refs(p, vty, 0) {
+            var rat = check_root_head(c, -sym - 10);
+            while rat >= 0 {
+                let r = c.roots[rat]; rat = r.next;
+                if r.root == -2 {
+                    var msg: u8[>..] = [];
+                    msg.append(token_text(p, p.symbols[sym].name_token));
+                    msg.append(" lives across this yield and refers to a temporary (coroutines.md R4)");
+                    diagnose(p, y_tok, msg);
+                    break;
+                }
+                if r.root >= 0 && p.symbols[r.root].owner == fn_node && (p.symbols[r.root].flags & S_PARAMETER) == 0 {
+                    let rvi = check_variable_index(c, r.root);
+                    let is_cp = rvi >= 0 && c.variables[rvi].coro_param >= 0;
+                    let r_ty = p.symbols[r.root].type_id;
+                    let is_indirect_cp = is_cp && r_ty >= 0 && (
+                        p.types[r_ty].kind == TY_REF ||
+                        (p.types[r_ty].kind == TY_SLICE && !(p.types[vty].kind == TY_REF && check_same_type(p, p.types[vty].element, r_ty)))
+                    );
+                    if is_indirect_cp { continue; }
+                    var msg: u8[>..] = [];
+                    msg.append(token_text(p, p.symbols[sym].name_token));
+                    msg.append(" lives across this yield and refers to ");
+                    msg.append(token_text(p, p.symbols[r.root].name_token));
+                    msg.append(", a ");
+                    msg.append(if is_cp { "parameter" } else { "local" });
+                    msg.append(" of the coroutine: the coroutine's own variables are loaded afresh by each resume, so no reference to one outlasts a yield (coroutines.md R4)");
+                    diagnose(p, y_tok, msg);
+                    break;
+                }
+            }
+        }
+        let slot_idx = coro_alloc_slot(p, c, inst_id, vi, y_tok);
+        if slot_idx < 0 { continue; }
+        let sname = coro_slot_field_name(p, inst_id, slot_idx);
+        let id = coro_ident(p, y_tok, sym);
+        let slot_dst = coro_state_field(p, y_tok, frame_sym, sname);
+        let asn = new_node(p, N_ASSIGN, y_tok);
+        p.nodes[asn].integer = if p.types[vty].kind == TY_REF { T_DOTASSIGN } else { T_ASSIGN };
+        p.nodes[asn].left = slot_dst as i32; p.nodes[asn].right = id as i32;
+        let load = coro_state_field(p, y_tok, frame_sym, sname);
+        p.coro.kept.push(CoroKept { sym: sym as i32, store_node: asn as i32, load_node: load as i32 });
+        kept_count += 1;
+    }
+    c.coro_read_after.resize(ra_base);
+    p.coro.yields[yi].kept_start = kept_start as i32;
+    p.coro.yields[yi].kept_len = kept_count as i32;
+
+    // Typecheck every synthetic kept store and load cleanly (outside coro_path).
+    let saved_cc = c.cur_coro; c.cur_coro = -1;
+    for ki in kept_start..kept_start + kept_count {
+        let kp = p.coro.kept[ki];
+        check_statement(p, c, kp.store_node);
+        if kp.load_node >= 0 {
+            let vty = p.symbols[kp.sym].type_id;
+            check_value(p, c, kp.load_node, coro_slot_type(p, vty));
+        }
+    }
+    c.cur_coro = saved_cc;
+
+    // R6: clear narrowing on parameters and globals (local optional narrowing survives);
+    // clear tracked linear empties (external code may refill parked fields while suspended).
+    for vi in vbase..c.variables.len {
+        if c.variables[vi].coro_param >= 0 && c.variables[vi].narrowed >= 0 {
+            check_set_narrowed(c, vi, -1);
+        }
+    }
+    for ni in 0..c.narrowed_count {
+        let vi = c.narrowed_variables[ni];
+        if c.variables[vi].narrowed >= 0 && (p.symbols[c.variables[vi].symbol].flags & S_GLOBAL) != 0 {
+            check_set_narrowed(c, vi, -1);
+        }
+    }
+    if c.linear_used { lin_clear_empties(c); }
+}
+
+recursive fn coro_check_yield(p: Program&, c: Checker&, node: i64) -> i64 {
+    let n = p.nodes[node];
+    let tok = n.token as i64;
+    if c.default_body {
+        diagnose(p, tok, "a default value cannot yield: it has no frame to suspend (coroutines.md R7)");
+        return -1;
+    }
+    if c.defer_bodies > 0 && check_in_defer_body(p, c) {
+        diagnose(p, tok, "a defer body cannot yield: it runs as a block is left (coroutines.md R7)");
+        return -1;
+    }
+    if c.function_node >= 0 && p.nodes[c.function_node].kind == N_FUNCTION_VALUE {
+        diagnose(p, tok, "a block cannot yield in this implementation: the function it is passed to would be suspended with it, and its variables are not the frame's (coroutines.md 4.6)");
+        return -1;
+    }
+    if c.cur_coro < 0 || c.function_node < 0 || (p.nodes[c.function_node].flags & F_CORO_RESUME_FN) == 0 {
+        diagnose(p, tok, "yield outside the body of a coro fn: a nested function cannot suspend the coroutine it is declared in (coroutines.md R7)");
+        return -1;
+    }
+    let inst_id = c.cur_coro;
+    let fn_node = c.function_node;
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let coro_name_tok = p.nodes[p.coro.decls[decl_id].fn_node].token as i64;
+    let frame_param = p.nodes[fn_node].first as i64;
+    let frame_sym = p.nodes[frame_param].symbol as i64;
+    let resumed_param = p.nodes[frame_param].next as i64;
+    let resumed_sym = if resumed_param >= 0 { p.nodes[resumed_param].symbol as i64 } else { -1 };
+
+    var yi = p.nodes[node].aux as i64;
+    if yi < 0 {
+        yi = p.coro.yields.len;
+        p.coro.yields.push(CoroYield {});
+        p.nodes[node].aux = yi as i32;
+    }
+    p.coro.yields[yi].frame_sym = frame_sym as i32;
+    p.coro.yields[yi].resumed_sym = resumed_sym as i32;
+    p.coro.yields[yi].tag = (CORO_TAG_YIELD + c.coro_yield_seq) as i32;
+    c.coro_yield_seq += 1;
+    let for_call_fn = p.coro.yields[yi].for_call_fn as i64;
+    let for_call_inst = p.coro.yields[yi].for_call_inst as i64;
+
+    // 1. Check yielded value (n.left).
+    if n.left >= 0 {
+        let cp_yv = coro_path_push(c, node, 0, 0);
+        if c.result_type >= 0 && p.coro.insts[inst_id].yield_type < 0 {
+            var msg: u8[>..] = [];
+            if for_call_fn >= 0 {
+                msg.append("coro fn "); msg.append(token_text(p, p.nodes[for_call_fn].token));
+                msg.append(" yields values, and coro fn "); msg.append(token_text(p, coro_name_tok));
+                msg.append(", which calls it, yields none");
+            } else {
+                msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+                msg.append(" yields no value here: an earlier yield gave none, and it declares no yield type");
+            }
+            diagnose(p, tok, msg);
+        }
+        var yty: i64 = p.coro.insts[inst_id].yield_type as i64;
+        if yty < 0 {
+            var inferred = check_value(p, c, n.left, -1);
+            if p.nodes[n.left].kind == N_NULL { diagnose(p, p.nodes[n.left].token, "null needs a declared yield type"); }
+            if inferred >= 0 && p.types[inferred].kind == TY_ARRAY && p.types[inferred].element < 0 {
+                diagnose(p, p.nodes[n.left].token, "empty array needs a declared yield type");
+            }
+            if inferred >= 0 && p.types[inferred].kind == TY_STRUCT && p.types[inferred].pool >= 0 &&
+               p.types[p.types[inferred].pool].kind == TY_ENUM {
+                inferred = p.types[inferred].pool;
+            }
+            if inferred == TYPE_VOID || inferred < 0 { diagnose(p, p.nodes[n.left].token, "this yield's value has no type"); }
+            else if p.types[inferred].kind == TY_FN { diagnose(p, p.nodes[n.left].token, "a function value cannot be yielded (§7.6)"); }
+            else if check_size_class(p, inferred, 0) != 0 || type_holds_linear(p, inferred) || check_type_property(p, inferred, 6) != 0 {
+                var msg: u8[>..] = [];
+                msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+                msg.append(" cannot yield a "); diag_append_type(p, inferred, msg);
+                msg.append(": a yield hands over a fixed-size value that holds no linear value");
+                diagnose(p, p.nodes[n.left].token, msg);
+            } else {
+                yty = check_plain_value_type(p, inferred);
+                p.coro.insts[inst_id].yield_type = yty as i32;
+                let rty = coro_resume_return_type(p, yty, tok);
+                c.result_type = rty;
+                p.types[p.nodes[fn_node].type_id].element = rty;
+                type_reindex(p, p.nodes[fn_node].type_id);
+            }
+        }
+        if yty >= 0 {
+            let actual = check_value(p, c, n.left, yty);
+            check_slot_value(p, c, n.left, yty);
+            if for_call_fn >= 0 && actual >= 0 && !check_same_type(p, check_plain_value_type(p, actual), yty) {
+                var msg: u8[>..] = [];
+                msg.append("coro fn "); msg.append(token_text(p, p.nodes[for_call_fn].token));
+                msg.append(" yields "); diag_append_type(p, actual, msg);
+                msg.append(", and coro fn "); msg.append(token_text(p, coro_name_tok));
+                msg.append(", which calls it, yields "); diag_append_type(p, yty, msg);
+                diagnose(p, tok, msg);
+            }
+            // R4: yielded reference/slice/holder may not point into this coroutine's activation.
+            if check_contains_refs(p, yty, 0) {
+                var rat = check_root_head(c, n.left);
+                while rat >= 0 {
+                    let r = c.roots[rat]; rat = r.next;
+                    if r.root == -2 || (r.root >= 0 && p.symbols[r.root].owner == fn_node && (p.symbols[r.root].flags & S_PARAMETER) == 0) {
+                        var is_indirect_cp = false;
+                        if r.root >= 0 {
+                            let rvi = check_variable_index(c, r.root);
+                            let r_ty = p.symbols[r.root].type_id;
+                            is_indirect_cp = rvi >= 0 && c.variables[rvi].coro_param >= 0 && r_ty >= 0 && (
+                                p.types[r_ty].kind == TY_REF ||
+                                (p.types[r_ty].kind == TY_SLICE && !(p.types[yty].kind == TY_REF && check_same_type(p, p.types[yty].element, r_ty)))
+                            );
+                        }
+                        if !is_indirect_cp {
+                            diagnose(p, tok, "yielding a reference rooted in the coroutine's own variable or temporary, which suspension does not keep (coroutines.md R4)");
+                            break;
+                        }
+                    }
+                    check_push_return_root(c, CheckReturnRoot { function_node: fn_node, index: 0, root: r.root, kind: r.kind });
+                }
+            }
+        }
+        coro_path_pop(c, cp_yv);
+    } else {
+        let yty = p.coro.insts[inst_id].yield_type as i64;
+        if yty >= 0 {
+            var msg: u8[>..] = [];
+            if for_call_fn >= 0 {
+                msg.append("coro fn "); msg.append(token_text(p, p.nodes[for_call_fn].token));
+                msg.append(" yields no value, and coro fn "); msg.append(token_text(p, coro_name_tok));
+                msg.append(", which calls it, yields "); diag_append_type(p, yty, msg);
+            } else {
+                msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+                msg.append(" yields a "); diag_append_type(p, yty, msg);
+                msg.append(": this yield needs a value");
+            }
+            diagnose(p, tok, msg);
+        }
+        if c.result_type < 0 {
+            c.result_type = TYPE_BOOL;
+            p.types[p.nodes[fn_node].type_id].element = TYPE_BOOL;
+            type_reindex(p, p.nodes[fn_node].type_id);
+        }
+    }
+
+    // 2. Check `as V` / `as (V1, V2)` accepted resume variants.
+    let rt = p.coro.insts[inst_id].resume_type as i64;
+    let astart = p.coro.accepts.len;
+    var alen: i64 = 0;
+    let has_as = n.first >= 0;
+    p.coro.yields[yi].has_as = has_as;
+    if has_as {
+        if rt < 0 {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+            msg.append(" declares no resume type, so its yields have no value to narrow with `as`");
+            diagnose(p, tok, msg);
+        } else if p.types[rt].kind != TY_ENUM {
+            var msg: u8[>..] = [];
+            msg.append("`as` names variants of the resume type, and ");
+            diag_append_type(p, rt, msg);
+            msg.append(" is not an enum");
+            diagnose(p, tok, msg);
+        } else {
+            check_layout_nominal(p, c, rt);
+            let vcount = p.types[rt].count;
+            var named: bool[>..] = []; named.resize(vcount, false);
+            var item = n.first as i64;
+            while item >= 0 {
+                let itok = p.nodes[item].token as i64;
+                let vnode, _ = check_find_member(p, p.types[rt].first, itok);
+                if vnode < 0 {
+                    var msg: u8[>..] = [];
+                    msg.append("enum "); diag_append_type(p, rt, msg);
+                    msg.append(" has no variant "); msg.append(token_text(p, itok));
+                    diagnose(p, itok, msg);
+                } else {
+                    let tag = p.nodes[vnode].integer;
+                    if tag >= 0 && tag < vcount {
+                        if named[tag] {
+                            var msg: u8[>..] = [];
+                            msg.append("variant "); msg.append(token_text(p, itok)); msg.append(" is named twice");
+                            diagnose(p, itok, msg);
+                        }
+                        named[tag] = true;
+                    }
+                }
+                item = p.nodes[item].next as i64;
+            }
+            for tag in 0..vcount {
+                if named[tag] { p.coro.accepts.push(tag as i32); alen += 1; }
+            }
+        }
+    }
+    p.coro.yields[yi].accepts_start = astart as i32;
+    p.coro.yields[yi].accepts_len = alen as i32;
+
+    if rt >= 0 && p.types[rt].kind == TY_ENUM {
+        check_layout_nominal(p, c, rt);
+        let vcount = p.types[rt].count;
+        if p.coro.insts[inst_id].accepts_len < (vcount as i32) {
+            let fstart = p.coro.accepted_flags.len;
+            for _ in 0..vcount { p.coro.accepted_flags.push(false); }
+            p.coro.insts[inst_id].accepts_start = fstart as i32;
+            p.coro.insts[inst_id].accepts_len = vcount as i32;
+        }
+        let fstart = p.coro.insts[inst_id].accepts_start as i64;
+        if for_call_fn >= 0 {
+            if for_call_inst < 0 || p.coro.insts[for_call_inst].accepts_all || p.coro.insts[for_call_inst].resume_type < 0 {
+                p.coro.insts[inst_id].accepts_all = true;
+            } else {
+                let sfstart = p.coro.insts[for_call_inst].accepts_start as i64;
+                let sflen = p.coro.insts[for_call_inst].accepts_len as i64;
+                for vi in 0..vcount {
+                    if vi < sflen && p.coro.accepted_flags[sfstart + vi] { p.coro.accepted_flags[fstart + vi] = true; }
+                }
+            }
+        } else if !has_as {
+            p.coro.insts[inst_id].accepts_all = true;
+        } else {
+            for ai in 0..alen {
+                let tag = p.coro.accepts[astart + ai] as i64;
+                if tag >= 0 && tag < vcount { p.coro.accepted_flags[fstart + tag] = true; }
+            }
+        }
+    }
+
+    // Count distinct yield sites during layout check.
+    if c.coro_layout_check {
+        var seen = false;
+        for cy in c.coro_checked_yields { if (cy as i64) == node { seen = true; break; } }
+        if !seen {
+            c.coro_checked_yields.push(node as i32);
+            p.coro.insts[inst_id].yield_count += 1;
+        }
+    }
+
+    // 3. Suspension rules (R1..R8), kept slots, and narrowing/linear updates.
+    coro_check_suspension(p, c, node, yi, inst_id);
+
+    // 4. Record suspension as a resume-function exit.
+    var active = false; let fm = check_function_mark(c, fn_node, active);
+    if active { check_flow_exit(c, fn_node, fm); }
+    p.nodes[fn_node].flags |= F_RETURNS; p.nodes[fn_node].flags &= ~F_DIVERGES;
+
+    // 5. Return type of the yield expression itself (resumed value).
+    if rt < 0 { return TYPE_VOID; }
+    if resumed_sym >= 0 { check_copy_roots(c, node, -resumed_sym - 10); }
+    if alen == 1 {
+        let want_tag = p.coro.accepts[astart] as i64;
+        var vcur = p.types[rt].first;
+        while vcur >= 0 {
+            if p.nodes[vcur].integer == want_tag { return p.nodes[vcur].type_id; }
+            vcur = p.nodes[vcur].next;
+        }
+    }
+    return rt;
+}
+
+recursive fn coro_check_return(p: Program&, c: Checker&, node: i64, target: i64) {
+    let n = p.nodes[node];
+    let tok = n.token as i64;
+    let inst_id = coro_fn_inst_get(p, target);
+    if inst_id < 0 { diagnose(p, tok, "internal: missing coroutine instance on return"); return; }
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let coro_name_tok = p.nodes[p.coro.decls[decl_id].fn_node].token as i64;
+    if n.left >= 0 {
+        diagnose(p, tok, "`return ... from` a coro fn is not supported yet: a coroutine's return finishes its frame");
+        return;
+    }
+    if target != c.function_node {
+        diagnose(p, tok, "a return in a block, which would finish a coro fn from inside the function running the block, is not supported yet");
+        return;
+    }
+    p.nodes[node].symbol = p.nodes[target].symbol;
+    let frame_sym = p.nodes[p.nodes[target].first].symbol as i64;
+    let rstart = p.coro.insts[inst_id].results_start as i64;
+    let rlen = p.coro.insts[inst_id].results_len as i64;
+
+    if (n.flags & F_CORO) == 0 {
+        if (n.flags & F_IMPLICIT_RETURN) != 0 && rlen > 0 {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, coro_name_tok));
+            msg.append(" can finish without its result: its body can end without a return");
+            diagnose(p, coro_name_tok, msg);
+        }
+        var val_count: i64 = 0; var vcur = n.first as i64;
+        while vcur >= 0 { val_count += 1; vcur = p.nodes[vcur].next as i64; }
+        if (n.flags & F_IMPLICIT_RETURN) == 0 && val_count != rlen {
+            var msg: u8[>..] = [];
+            msg.append("returning "); msg.format(val_count);
+            msg.append(" value(s), coro fn "); msg.append(token_text(p, coro_name_tok));
+            msg.append(" has "); msg.format(rlen); msg.append(" result(s)");
+            diagnose(p, tok, msg);
+        }
+        var sfirst: i64 = -1; var slast: i64 = -1;
+        vcur = n.first as i64; var ri: i64 = 0;
+        while vcur >= 0 && ri < rlen {
+            let vnext = p.nodes[vcur].next as i64;
+            p.nodes[vcur].next = -1;
+            var rname: u8[>..] = []; rname.append("result#"); rname.format(ri);
+            let slot = coro_state_field(p, p.nodes[vcur].token, frame_sym, rname[..]);
+            let rty = p.coro.results[rstart + ri] as i64;
+            let asn = new_node(p, N_ASSIGN, p.nodes[vcur].token);
+            p.nodes[asn].integer = if rty >= 0 && p.types[rty].kind == TY_REF { T_DOTASSIGN } else { T_ASSIGN };
+            p.nodes[asn].left = slot as i32; p.nodes[asn].right = vcur as i32;
+            if sfirst < 0 { sfirst = asn; } else { p.nodes[slast].next = asn as i32; }
+            slast = asn;
+            vcur = vnext; ri += 1;
+        }
+        // Write back `var` parameters into the frame so the owner sees their final values.
+        let fn_scope = p.nodes[target].scope as i64;
+        let vbase = if fn_scope >= 0 { c.scopes[fn_scope].var_base } else { 0 };
+        for vi in vbase..c.variables.len {
+            let sym = c.variables[vi].symbol;
+            if sym < 0 || p.symbols[sym].owner != target { continue; }
+            if c.variables[vi].coro_param < 0 || (p.symbols[sym].flags & S_MUTABLE) == 0 { continue; }
+            let vty = p.symbols[sym].type_id;
+            let id = coro_ident(p, tok, sym);
+            let slot = coro_frame_field(p, tok, frame_sym, p.symbols[sym].name_token);
+            let asn = new_node(p, N_ASSIGN, tok);
+            p.nodes[asn].integer = if vty >= 0 && p.types[vty].kind == TY_REF { T_DOTASSIGN } else { T_ASSIGN };
+            p.nodes[asn].left = slot as i32; p.nodes[asn].right = id as i32;
+            if sfirst < 0 { sfirst = asn; } else { p.nodes[slast].next = asn as i32; }
+            slast = asn;
+        }
+        p.nodes[node].first = sfirst as i32;
+        p.nodes[node].last = slast as i32;
+        p.nodes[node].flags |= F_CORO;
+    }
+
+    let saved_rn = c.coro_ret_next;
+    var st = p.nodes[node].first as i64;
+    while st >= 0 {
+        c.coro_ret_next = p.nodes[st].next as i64;
+        check_statement(p, c, st);
+        st = p.nodes[st].next as i64;
+    }
+    c.coro_ret_next = saved_rn;
+
+    if c.linear_used && c.reachable {
+        let t_scope: i64 = p.nodes[target].scope;
+        let stop_sc = if t_scope >= 0 { c.scopes[t_scope].parent } else { -1 };
+        lin_exit_scopes(p, c, c.scope, stop_sc, tok, "this return", target);
+    }
+    var target_active = false; let target_mark = check_function_mark(c, target, target_active);
+    if target_active { check_flow_exit(c, target, target_mark); }
+    p.nodes[target].flags |= F_RETURNS; p.nodes[target].flags &= ~F_DIVERGES;
+    c.reachable = false;
+}
+
+recursive fn coro_check_resume(p: Program&, c: Checker&, node: i64, args: CheckList&) -> i64 {
+    let tok = p.nodes[node].token as i64;
+    let arg0 = check_list_at(c, args, 0);
+    let a0_ty = check_single_expression(p, c, arg0);
+    if a0_ty < 0 { return -1; }
+    var ft = a0_ty;
+    if p.types[ft].kind == TY_REF && (p.types[ft].flags & TF_OPTIONAL) == 0 { ft = p.types[ft].element; }
+    if ft < 0 || p.types[ft].kind != TY_STRUCT || p.types[ft].declaration < 0 || (p.nodes[p.types[ft].declaration].flags & F_CORO) == 0 {
+        var msg: u8[>..] = [];
+        msg.append("resume takes a coroutine's frame, which a coro fn's literal makes, not a ");
+        diag_append_type(p, ft, msg);
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    check_layout_nominal(p, c, ft);
+    let inst_id = p.types[ft].coro_inst as i64;
+    if inst_id < 0 { return -1; }
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let decl = p.coro.decls[decl_id];
+    let cname_tok = p.nodes[decl.fn_node].token as i64;
+    coro_settle_frame(p, c, inst_id, tok);
+    if p.coro.insts[inst_id].layout_state == 1 {
+        var msg: u8[>..] = [];
+        msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+        msg.append(" is resumed from its own body, directly or through what that calls and resumes: a resume is a call of the coroutine, which cannot be recursive");
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    if p.coro.insts[inst_id].layout_state == 3 { return -1; }
+    if !check_addressable(p, arg0) && p.types[a0_ty].kind != TY_REF {
+        var msg: u8[>..] = [];
+        msg.append("resume takes a frame in storage (a variable, field or element), which it runs and updates, not a temporary ");
+        msg.append(token_text(p, cname_tok));
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    let is_ro = if p.types[a0_ty].kind == TY_REF { (p.types[a0_ty].flags & TF_CONST) != 0 } else { check_borrow_readonly(p, c, arg0) };
+    if is_ro {
+        var msg: u8[>..] = [];
+        msg.append("resume runs the frame it is given and stores into it: this ");
+        msg.append(token_text(p, cname_tok)); msg.append(" is read-only");
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    let rt = p.coro.insts[inst_id].resume_type as i64;
+    let want: i64 = if rt >= 0 { 2 } else { 1 };
+    if args.count != want {
+        var msg: u8[>..] = [];
+        if rt >= 0 {
+            msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+            msg.append(" declares `resume "); diag_append_type(p, rt, msg);
+            msg.append("`: resume(frame, value) passes it one");
+        } else {
+            msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+            msg.append(" declares no resume type: resume(frame) takes no value");
+        }
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    // Reject literal enum variant never accepted by any yield of the coroutine.
+    if args.count == 2 && rt >= 0 && p.types[rt].kind == TY_ENUM && !p.coro.insts[inst_id].accepts_all {
+        let arg1 = check_list_at(c, args, 1);
+        check_single_expression(p, c, arg1);
+        var vnode: i64 = -1;
+        if p.nodes[arg1].kind == N_RECORD && p.nodes[arg1].symbol >= 0 && p.nodes[p.nodes[arg1].symbol].kind == N_VARIANT {
+            vnode = p.nodes[arg1].symbol as i64;
+        }
+        if vnode >= 0 {
+            let vtag = p.nodes[vnode].integer;
+            let fstart = p.coro.insts[inst_id].accepts_start as i64;
+            let flen = p.coro.insts[inst_id].accepts_len as i64;
+            if vtag < 0 || vtag >= flen || !p.coro.accepted_flags[fstart + vtag] {
+                var msg: u8[>..] = [];
+                msg.append("no yield of coro fn "); msg.append(token_text(p, cname_tok));
+                msg.append(" accepts "); diag_append_type(p, rt, msg);
+                msg.push('.'); msg.append(token_text(p, p.nodes[vnode].token));
+                msg.append(": its yields accept ");
+                var any = false; var vcur = p.types[rt].first;
+                while vcur >= 0 {
+                    let t = p.nodes[vcur].integer;
+                    if t >= 0 && t < flen && p.coro.accepted_flags[fstart + t] {
+                        if any { msg.append(", "); }
+                        msg.append(token_text(p, p.nodes[vcur].token));
+                        any = true;
+                    }
+                    vcur = p.nodes[vcur].next;
+                }
+                if !any { msg.append("nothing"); }
+                diagnose(p, p.nodes[arg1].token, msg);
+            }
+        }
+    }
+    // Specialize and call decl.resume_fn.
+    let resume_orig = decl.resume_fn as i64;
+    let frame_ref_ty = check_type(p, TY_REF, ft, 0, -1, 0);
+    var bindings = CheckList {};
+    var gp = p.nodes[resume_orig].third as i64;
+    var ga = p.types[ft].arguments;
+    while gp >= 0 && ga >= 0 {
+        check_binding_push(c, bindings, TypeBinding { parameter: gp, value: p.nodes[ga].type_id as i64 });
+        gp = p.nodes[gp].next as i64; ga = p.nodes[ga].next as i64;
+    }
+    let fp = p.nodes[resume_orig].first as i64;
+    if fp >= 0 {
+        check_binding_push(c, bindings, TypeBinding { parameter: fp, value: frame_ref_ty });
+        let rp = p.nodes[fp].next as i64;
+        if rp >= 0 && rt >= 0 {
+            check_binding_push(c, bindings, TypeBinding { parameter: rp, value: rt });
+        }
+    }
+    let rsym = check_specialize_function(p, c, resume_orig, bindings, tok);
+    if rsym < 0 { return -1; }
+    let rfn = p.symbols[rsym].node;
+    if c.layout_depth == 0 { p.coro.insts[inst_id].resume_sym = rsym as i32; }
+    p.nodes[node].symbol = rsym as i32;
+    p.nodes[p.nodes[node].left].symbol = rsym as i32;
+    check_value(p, c, arg0, frame_ref_ty);
+    check_slot_value(p, c, arg0, frame_ref_ty);
+    if args.count == 2 {
+        let arg1 = check_list_at(c, args, 1);
+        check_value(p, c, arg1, rt);
+        check_slot_value(p, c, arg1, rt);
+    }
+    if c.linear_used && (p.nodes[rfn].flags & F_FILLS_LINEAR) != 0 { lin_note_fill(p, c); }
+    check_apply_call_effects(p, c, node, rfn, args);
+    if c.linear_used { lin_call_may_propagate(p, c, node, rfn); }
+    return p.types[p.symbols[rsym].type_id].element;
+}
+
+recursive fn coro_check_result(p: Program&, c: Checker&, node: i64, args: CheckList&) -> i64 {
+    let tok = p.nodes[node].token as i64;
+    let arg0 = check_list_at(c, args, 0);
+    let a0_ty = check_single_expression(p, c, arg0);
+    if a0_ty < 0 { return -1; }
+    var ft = a0_ty;
+    if p.types[ft].kind == TY_REF && (p.types[ft].flags & TF_OPTIONAL) == 0 { ft = p.types[ft].element; }
+    if ft < 0 || p.types[ft].kind != TY_STRUCT || p.types[ft].declaration < 0 || (p.nodes[p.types[ft].declaration].flags & F_CORO) == 0 {
+        var msg: u8[>..] = [];
+        msg.append("result takes a coroutine's frame, not a ");
+        diag_append_type(p, ft, msg);
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    check_layout_nominal(p, c, ft);
+    let inst_id = p.types[ft].coro_inst as i64;
+    if inst_id < 0 { return -1; }
+    let decl_id = p.coro.insts[inst_id].decl as i64;
+    let decl = p.coro.decls[decl_id];
+    let cname_tok = p.nodes[decl.fn_node].token as i64;
+    if decl.result_fn < 0 {
+        var msg: u8[>..] = [];
+        msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+        msg.append(" has no result: it declares none after `->`");
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    coro_settle_frame(p, c, inst_id, tok);
+    if p.coro.insts[inst_id].layout_state == 3 { return -1; }
+    let result_orig = decl.result_fn as i64;
+    let is_ro = if p.types[a0_ty].kind == TY_REF { (p.types[a0_ty].flags & TF_CONST) != 0 } else { check_borrow_readonly(p, c, arg0) };
+    let frame_ref_ty = check_type(p, TY_REF, ft, 0, -1, if is_ro { TF_CONST } else { 0 });
+    var bindings = CheckList {};
+    var gp = p.nodes[result_orig].third as i64;
+    var ga = p.types[ft].arguments;
+    while gp >= 0 && ga >= 0 {
+        check_binding_push(c, bindings, TypeBinding { parameter: gp, value: p.nodes[ga].type_id as i64 });
+        gp = p.nodes[gp].next as i64; ga = p.nodes[ga].next as i64;
+    }
+    let fp = p.nodes[result_orig].first as i64;
+    if fp >= 0 {
+        check_binding_push(c, bindings, TypeBinding { parameter: fp, value: frame_ref_ty });
+    }
+    let xsym = check_specialize_function(p, c, result_orig, bindings, tok);
+    if xsym < 0 { return -1; }
+    let xfn = p.symbols[xsym].node;
+    if c.layout_depth == 0 { p.coro.insts[inst_id].result_sym = xsym as i32; }
+    p.nodes[node].symbol = xsym as i32;
+    p.nodes[p.nodes[node].left].symbol = xsym as i32;
+    check_value(p, c, arg0, frame_ref_ty);
+    check_slot_value(p, c, arg0, frame_ref_ty);
+    check_apply_call_effects(p, c, node, xfn, args);
+    return p.types[p.symbols[xsym].type_id].element;
+}
+
+recursive fn coro_check_call(p: Program&, c: Checker&, node: i64, callee_node: i64, coro_sym: i64, expected: i64) -> i64 {
+    let n = p.nodes[node];
+    let tok = n.token as i64;
+    let sf = p.symbols[coro_sym].node;
+    let cname_tok = p.nodes[sf].token as i64;
+    if c.cur_coro < 0 {
+        var msg: u8[>..] = [];
+        msg.append(token_text(p, cname_tok));
+        msg.append(" is a coro fn, which only another coro fn's body calls: start one with the literal ");
+        msg.append(token_text(p, cname_tok)); msg.append(" { ... } and run it with resume");
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    if n.third >= 0 {
+        var msg: u8[>..] = [];
+        msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+        msg.append(" takes no function value");
+        diagnose(p, tok, msg);
+        return -1;
+    }
+    let caller_inst = c.cur_coro;
+    let caller_decl = p.coro.insts[caller_inst].decl as i64;
+    let caller_name_tok = p.nodes[p.coro.decls[caller_decl].fn_node].token as i64;
+    let cdecl_id = p.nodes[sf].aux as i64;
+    let frame_struct = p.coro.decls[cdecl_id].frame_struct as i64;
+    let orig_next = n.next;
+    let orig_tail = n.flags & F_TAIL;
+    let orig_scope = n.scope;
+
+    // Build `{ var sub# = callee<T...> { args... }; ... }` in-place on `node` (N_BLOCK).
+    let tn = new_node(p, N_TYPE_NAME, cname_tok);
+    p.nodes[tn].scope = p.nodes[frame_struct].scope;
+    p.nodes[tn].integer = cname_tok;
+    p.nodes[tn].aux = 1;
+    var targ = p.nodes[callee_node].first as i64;
+    while targ >= 0 {
+        append_child(p, tn, coro_clone_syntax(p, targ));
+        targ = p.nodes[targ].next as i64;
+    }
+    let lit = new_node(p, N_RECORD, tok);
+    p.nodes[lit].left = tn as i32;
+    var arg = n.first as i64;
+    while arg >= 0 {
+        let anext = p.nodes[arg].next as i64;
+        p.nodes[arg].next = -1;
+        let bnd = new_node(p, N_BINDING, -1);
+        p.nodes[bnd].right = arg as i32;
+        append_child(p, lit, bnd);
+        arg = anext;
+    }
+    let sub_tok = coro_synth_ident(p, tok, "sub#");
+    let sub_var = new_node(p, N_VARIABLE, sub_tok);
+    p.nodes[sub_var].flags = F_VAR | F_SYNTHETIC;
+    p.nodes[sub_var].right = lit as i32;
+
+    // Rewrite `node` into N_BLOCK and check `var sub# = ...` first to discover the concrete frame instance!
+    p.nodes[node] = Node {
+        flags: orig_tail,
+        kind: N_BLOCK as i32, token: tok as i32,
+        next: orig_next, scope: orig_scope,
+    };
+    append_child(p, node, sub_var);
+
+    let saved_scope = check_enter(c, c.function_node);
+    let blk_scope = c.scope;
+    p.nodes[node].scope = blk_scope as i32;
+    let coro_blk_depth = c.coro_blk_nodes.len;
+    let cp_blk = coro_path_push(c, node, -1, 0);
+    c.coro_blk_nodes.push(node as i32);
+    c.coro_blk_stmts.push(sub_var as i32);
+    c.coro_blk_scopes.push(blk_scope as i32);
+
+    check_variable(p, c, sub_var);
+    let sub_ty = p.nodes[sub_var].type_id as i64;
+    var result_ty: i64 = TYPE_VOID;
+    if sub_ty >= 0 && p.types[sub_ty].coro_inst >= 0 {
+        let sci = p.types[sub_ty].coro_inst as i64;
+        coro_settle_frame(p, c, sci, tok);
+        if p.coro.insts[sci].layout_state == 1 {
+            var msg: u8[>..] = [];
+            msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+            msg.append(" is called while its own frame is being laid out: a coroutine's frame holds those of the coroutines it calls, so a coroutine cannot call itself, directly or through another");
+            diagnose(p, tok, msg);
+        } else if p.coro.insts[sci].layout_state == 2 {
+            let sub_rt = p.coro.insts[sci].resume_type as i64;
+            let cur_rt = p.coro.insts[caller_inst].resume_type as i64;
+            if sub_rt >= 0 && (cur_rt < 0 || !check_same_type(p, sub_rt, cur_rt)) {
+                var msg: u8[>..] = [];
+                msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+                msg.append(" is resumed with a "); diag_append_type(p, sub_rt, msg);
+                msg.append(", and coro fn "); msg.append(token_text(p, caller_name_tok));
+                msg.append(", which calls it, ");
+                if cur_rt >= 0 { msg.append("with a "); diag_append_type(p, cur_rt, msg); }
+                else { msg.append("with nothing"); }
+                diagnose(p, tok, msg);
+            }
+            if p.coro.insts[sci].results_len > 1 {
+                var msg: u8[>..] = [];
+                msg.append("coro fn "); msg.append(token_text(p, cname_tok));
+                msg.append(" has "); msg.format(p.coro.insts[sci].results_len);
+                msg.append(" results, and a call of it gives the first alone in this implementation: start it as a frame and read them with result(frame)");
+                diagnose(p, tok, msg);
+            }
+            // Synthesize: loop { let [y#,] more# = resume(sub#[, resumed#]); if !more# { break; } yield [y#]; }
+            let sub_sym = p.nodes[sub_var].symbol as i64;
+            let res_tok = coro_synth_ident(p, tok, "resume");
+            let res_callee = new_node(p, N_NAME, res_tok);
+            p.nodes[res_callee].aux = 1; p.nodes[res_callee].integer = res_tok;
+            let res_call = new_node(p, N_CALL, tok);
+            p.nodes[res_call].left = res_callee as i32;
+            append_child(p, res_call, coro_ident(p, sub_tok, sub_sym));
+            if sub_rt >= 0 {
+                let rparam = p.nodes[p.nodes[c.function_node].first].next as i64;
+                if rparam >= 0 && p.nodes[rparam].symbol >= 0 {
+                    append_child(p, res_call, coro_ident(p, p.nodes[rparam].token, p.nodes[rparam].symbol));
+                }
+            }
+            let sub_yt = p.coro.insts[sci].yield_type as i64;
+            let y_tok = coro_synth_ident(p, tok, "y#");
+            let more_tok = coro_synth_ident(p, tok, "more#");
+            let step_var = new_node(p, N_VARIABLE, if sub_yt >= 0 { y_tok } else { more_tok });
+            p.nodes[step_var].right = res_call as i32;
+            if sub_yt >= 0 {
+                p.nodes[step_var].flags = F_MULTI | F_SYNTHETIC;
+                append_child(p, step_var, new_node(p, N_BINDING, y_tok));
+                append_child(p, step_var, new_node(p, N_BINDING, more_tok));
+            } else {
+                p.nodes[step_var].flags = F_SYNTHETIC;
+            }
+            let more_ref = new_node(p, N_NAME, more_tok); p.nodes[more_ref].aux = 1; p.nodes[more_ref].integer = more_tok;
+            let not_more = new_node(p, N_UNARY, tok); p.nodes[not_more].integer = T_NOT; p.nodes[not_more].left = more_ref as i32;
+            let brk_blk = new_node(p, N_BLOCK, tok); append_child(p, brk_blk, new_node(p, N_BREAK, tok));
+            let if_done = new_node(p, N_IF, tok); p.nodes[if_done].left = not_more as i32; p.nodes[if_done].right = brk_blk as i32;
+
+            let y_node = new_node(p, N_YIELD, tok);
+            if sub_yt >= 0 {
+                let y_ref = new_node(p, N_NAME, y_tok); p.nodes[y_ref].aux = 1; p.nodes[y_ref].integer = y_tok;
+                p.nodes[y_node].left = y_ref as i32;
+            }
+            let yi = p.coro.yields.len;
+            p.coro.yields.push(CoroYield { for_call_fn: sf as i32, for_call_inst: sci as i32 });
+            p.nodes[y_node].aux = yi as i32;
+
+            let loop_body = new_node(p, N_BLOCK, tok);
+            append_child(p, loop_body, step_var);
+            append_child(p, loop_body, if_done);
+            append_child(p, loop_body, y_node);
+            let lp_node = new_node(p, N_LOOP, tok);
+            p.nodes[lp_node].right = loop_body as i32;
+            append_child(p, node, lp_node);
+
+            var rc_node: i64 = -1;
+            if p.coro.insts[sci].results_len > 0 {
+                let x_tok = coro_synth_ident(p, tok, "result");
+                let x_callee = new_node(p, N_NAME, x_tok);
+                p.nodes[x_callee].aux = 1; p.nodes[x_callee].integer = x_tok;
+                rc_node = new_node(p, N_CALL, tok);
+                p.nodes[rc_node].left = x_callee as i32;
+                append_child(p, rc_node, coro_ident(p, sub_tok, sub_sym));
+                p.nodes[rc_node].flags |= F_TAIL;
+                p.nodes[node].flags |= F_TAIL;
+                append_child(p, node, rc_node);
+            }
+
+            c.coro_blk_stmts[coro_blk_depth] = lp_node as i32;
+            check_statement(p, c, lp_node);
+            if rc_node >= 0 && c.reachable {
+                c.coro_blk_stmts[coro_blk_depth] = rc_node as i32;
+                result_ty = check_value(p, c, rc_node, expected);
+                check_copy_roots(c, node, rc_node);
+            }
+        }
+    }
+    coro_path_pop(c, cp_blk);
+    if c.coro_blk_nodes.len > coro_blk_depth {
+        c.coro_blk_nodes.resize(coro_blk_depth, -1);
+        c.coro_blk_stmts.resize(coro_blk_depth, -1);
+        c.coro_blk_scopes.resize(coro_blk_depth, -1);
+    }
+    c.scope = saved_scope;
+    p.nodes[node].type_id = result_ty as i32;
+    p.nodes[node].flags |= F_CHECKED;
+    return result_ty;
+}
+
 recursive fn check_top_declarations(p: Program&, c: Checker&, first: i64) {
     var node = first;
     while node >= 0 {
@@ -15075,7 +17267,55 @@ recursive fn check_top_declarations(p: Program&, c: Checker&, first: i64) {
                 p.nodes[node].type_id = add_type(p, Type { kind: kind, declaration: node,
                     first: n.first, name_token: n.token }) as i32;
             }
-            check_declare(p, c, node, scope); c.scope = saved;
+            if n.kind == N_FUNCTION && (n.flags & F_CORO) != 0 {
+                if scope == 0 && token_is(p, n.token, "main") {
+                    diagnose(p, n.token, "fn main() takes no parameters and returns nothing: main cannot be a coro fn");
+                }
+                var existing = check_lookup_scope(p, c, n.token, scope);
+                while existing >= 0 {
+                    let old = p.symbols[existing];
+                    if (old.flags & S_FUNCTION) != 0 {
+                        if old.node < 0 || library_node(p, old.node) == library_node(p, node) {
+                            diagnose(p, n.token, "coro fn cannot be overloaded: a coroutine also declares its frame type, which shares its name");
+                            break;
+                        }
+                    }
+                    if (old.flags & S_TYPE) != 0 {
+                        diagnose(p, n.token, "coro fn shares its name with an existing type");
+                        break;
+                    }
+                    existing = old.next;
+                }
+                check_declare(p, c, node, scope);
+                let decl_id = n.aux as i64;
+                if decl_id >= 0 && decl_id < p.coro.decls.len {
+                    let fst = p.coro.decls[decl_id].frame_struct as i64;
+                    if fst >= 0 {
+                        p.nodes[fst].type_id = add_type(p, Type {
+                            kind: TY_STRUCT, declaration: fst, first: p.nodes[fst].first,
+                            name_token: p.nodes[fst].token, has_frame: true,
+                        }) as i32;
+                        check_declare(p, c, fst, scope);
+                    }
+                    let rfn = p.coro.decls[decl_id].resume_fn as i64;
+                    if rfn >= 0 {
+                        let rsym = p.symbols.len;
+                        p.symbols.push(Symbol { name_token: p.nodes[rfn].token, type_id: -1, node: rfn, scope: scope, slot: -1, flags: S_FUNCTION, owner: -1 });
+                        p.nodes[rfn].symbol = rsym as i32; p.nodes[rfn].scope = scope as i32;
+                        p.coro.decls[decl_id].resume_sym = rsym as i32;
+                    }
+                    let xfn = p.coro.decls[decl_id].result_fn as i64;
+                    if xfn >= 0 {
+                        let xsym = p.symbols.len;
+                        p.symbols.push(Symbol { name_token: p.nodes[xfn].token, type_id: -1, node: xfn, scope: scope, slot: -1, flags: S_FUNCTION, owner: -1 });
+                        p.nodes[xfn].symbol = xsym as i32; p.nodes[xfn].scope = scope as i32;
+                        p.coro.decls[decl_id].result_sym = xsym as i32;
+                    }
+                }
+            } else {
+                check_declare(p, c, node, scope);
+            }
+            c.scope = saved;
         }
         node = n.next;
     }
@@ -15148,7 +17388,7 @@ fn check_unreached(p: Program&, c: Checker&, declarations: i64) {
     for i in 0..declarations {
         let s_node = p.symbols[i].node; if s_node < 0 || p.symbols[i].owner >= 0 { continue; }
         let kind = p.nodes[s_node].kind; let right = p.nodes[s_node].right; let flags = p.nodes[s_node].flags;
-        if kind != N_FUNCTION || right < 0 || (flags & (F_GENERIC | F_THREAD | F_CHECKED)) != 0 { continue; }
+        if kind != N_FUNCTION || right < 0 || (flags & (F_GENERIC | F_THREAD | F_CHECKED | F_CORO | F_CORO_RESUME_FN)) != 0 { continue; }
         if library_node(p, s_node) { continue; }
         if (p.reachable_program || p.c_host) && (flags & F_EXPORT) == 0 { continue; }
         if check_specialization_head(c, s_node) >= 0 { continue; }
@@ -15238,8 +17478,8 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         let s = p.symbols[i]; if s.node < 0 { continue; }
         let n = p.nodes[s.node]; c.scope = s.scope;
         // Library signatures are prepared when a lookup or call first reaches them.
-        if n.kind == N_FUNCTION { if !library_node(p, s.node) { check_prepare_function(p, c, s.node); } }
-        else if (n.kind == N_STRUCT || n.kind == N_ENUM) && n.third < 0 { check_layout_nominal(p, c, s.type_id); }
+        if n.kind == N_FUNCTION { if !library_node(p, s.node) && (n.flags & F_CORO) == 0 { check_prepare_function(p, c, s.node); } }
+        else if (n.kind == N_STRUCT || n.kind == N_ENUM) && n.third < 0 && (n.flags & F_CORO) == 0 { check_layout_nominal(p, c, s.type_id); }
         else if n.kind == N_ALIAS { let aty = check_resolve_type(p, c, n.left); p.symbols[i].type_id = aty; }
     }
     c.scope = 0; c.initializing_globals = true; watch_chk_glob_embeds = 0;
@@ -15252,7 +17492,8 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         }
     }
     c.initializing_globals = false;
-    if watch_active { watch_chk_begin_build(p, c, declarations); }
+    coro_settle_pending(p, c);
+    if watch_active && p.coro.decls.len == 0 { watch_chk_begin_build(p, c, declarations); }
     var main_symbol = -1;
     for i in 0..declarations {
         let s = p.symbols[i];
@@ -15262,7 +17503,7 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
             if main_symbol >= 0 { diagnose(p, n.token, "main cannot be overloaded"); }
             main_symbol = i;
         }
-        if (n.flags & F_EXPORT) != 0 || p.library && !p.reachable_program && (n.flags & F_GENERIC) == 0 { check_function(p, c, s.node); }
+        if ((n.flags & F_EXPORT) != 0 || p.library && !p.reachable_program && (n.flags & F_GENERIC) == 0) && (n.flags & F_CORO) == 0 { check_function(p, c, s.node); }
     }
     if main_symbol < 0 {
         // Checking only, a program that declares no main anywhere is checked on its own.
@@ -15271,8 +17512,10 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         if !p.library && !p.c_host && !(p.check_only && !declares_main) { diagnose(p, -1, "program requires fn main()"); }
     } else {
         let main = p.symbols[main_symbol].node;
-        if p.nodes[main].first >= 0 || (p.nodes[main].flags & F_GENERIC) != 0 { diagnose(p, p.nodes[main].token, "main must be nongeneric and take no parameters"); }
-        check_function(p, c, main); p.entry = main;
+        if (p.nodes[main].flags & F_CORO) == 0 {
+            if p.nodes[main].first >= 0 || (p.nodes[main].flags & F_GENERIC) != 0 { diagnose(p, p.nodes[main].token, "main must be nongeneric and take no parameters"); }
+            check_function(p, c, main); p.entry = main;
+        }
     }
     // Workers are independent program roots, including workers not spawned by main.
     for i in 0..declarations {
@@ -15280,6 +17523,7 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         let n = p.nodes[symbol.node];
         if n.kind == N_FUNCTION && (n.flags & (F_THREAD | F_GENERIC)) == F_THREAD { check_function(p, c, symbol.node); }
     }
+    coro_finish_frames(p, c, declarations);
     if watch_active {
         if p.diagnostics.len > 0 {
             if watch_chk_was_priming { watch_chk_clear(); }

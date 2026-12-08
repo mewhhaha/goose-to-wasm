@@ -1340,6 +1340,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
     var node_extra_slots: i32[>..] = []; var node_extra_direct: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
     var token_columns: TokenColumn[>..] = [];
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
+    var coro_data = CoroData {};
     var p = Program {
         text: text, messages: messages, sources: sources, tokens: tokens,
         nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct, node_extras: node_extras,
@@ -1347,7 +1348,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
         type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks, type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
         inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile, ident_table: ident_table,
-        cache_probes: cache_probes, cache_probe_text: cache_probe_text,
+        cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     var ws_chk = Checker {};
     var ws = WatchSession {};

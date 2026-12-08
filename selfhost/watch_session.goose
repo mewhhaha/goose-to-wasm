@@ -37,6 +37,7 @@ fn ws_program_clear(p: Program&) {
     p.life_cache_hit = false; p.life_isl_hits = 0;
     p.life_cert_hex_start = 0; p.life_cert_hex_len = 0; p.life_cert_data_start = 0; p.life_cert_data_len = 0;
     p.life_isl_hex_start = 0; p.life_isl_hex_len = 0; p.life_isl_data_start = 0; p.life_isl_data_len = 0;
+    coro_reset(p.coro);
 }
 
 struct WsSkelFn {
@@ -609,6 +610,7 @@ fn ws_parse_skeleton(raw: const u8[:], out_tokens: Token[>..]&, out_lazy_idx: i3
     var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = [];
     var region_profile: i64[>..] = []; var ident_table: i32[>..] = [];
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
+    var coro_data = CoroData {};
     text.append(raw);
     sources.push(Source { path_start: 0, path_len: 0, text_start: 0, text_len: raw.len, library: true });
     var sp = Program {
@@ -620,12 +622,12 @@ fn ws_parse_skeleton(raw: const u8[:], out_tokens: Token[>..]&, out_lazy_idx: i3
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
         inline_sites: inline_sites, instantiation_stack: instantiation_stack,
         region_profile: region_profile, ident_table: ident_table,
-        cache_probes: cache_probes, cache_probe_text: cache_probe_text,
+        cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     lex_source(sp, 0, true, false);
     if sp.diagnostics.len > 0 || sp.warnings.len > 0 || sp.saw_inline_checkfree { return false; }
     let root, has_exp = parse_source(sp, 0, false);
-    if sp.diagnostics.len > 0 || sp.warnings.len > 0 || has_exp || root < 0 { return false; }
+    if sp.diagnostics.len > 0 || sp.warnings.len > 0 || has_exp || root < 0 || sp.coro.decls.len > 0 { return false; }
     var d = sp.nodes[root].first;
     while d >= 0 {
         let dn: const Node& = sp.nodes[d];

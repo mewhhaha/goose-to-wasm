@@ -133,6 +133,7 @@ struct CgHoist {
 let CG_HOIST_SLICE: u16 = 1;
 let CG_HOIST_LEN: u16 = 2;
 let CG_HOIST_ALIVE: u16 = 4;
+struct CgYieldSpan { node: i32, lo: i32, hi: i32 }
 struct CgBody {
     // User and start functions use wb_reuse_body. Scalar and hand-written
     // helper bodies use their own encoding paths.
@@ -141,6 +142,7 @@ struct CgBody {
     labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&, work: i64[>..]&, raw_slots: i64[>..]&, sequences: CgSequence[>..]&,
     constructions: CgConstruction[>..]&, construction_destinations: CgDestination[>..]&, receiving: CgReceiving[>..]&,
     hoists: CgHoist[>..]&,
+    coro_inst: i64 = -1, coro_state: i64 = -1, coro_yield_seq: i64 = 0,
     slot_base: i64 = -1, parallel: bool = false, failed: bool = false,
     function: i64 = -1, function_index: i64 = -1, params: i64 = 0, serial: i64 = 0,
     region_live: i64 = 0, region_peak: i64 = 0, acquisitions: i64 = 0, publishes: bool = false, region_mark: i64 = -1, publication_mark: i64 = -1,
@@ -158,6 +160,7 @@ struct CgBody {
     // Where a call's effect check sends a nonlocal return in flight while
     // defer bodies or whole assignments are active (cg_block_into, cg_assign).
     effect_landing: i64 = -1,
+    coro_spans: CgYieldSpan[>..] = [],
 }
 struct CgEmitScratch {
     events: WbEvent[>..]&,
@@ -1409,7 +1412,7 @@ fn cg_invert_comparison(op: i64) -> i64 {
     return 0;
 }
 recursive fn cg_branch_cond(p: Program&, m: CgModule&, f: CgBody&, node: i64, target: i64, jump_if_true: bool) {
-    if node < 0 || m.regions_enabled && cg_may_region(p, m, node) {
+    if node < 0 || cg_has_yield(f, node) || m.regions_enabled && cg_may_region(p, m, node) {
         cg_truth_scope(p, m, f, node);
         if cg_diverges(p, node) { return; }
         if !jump_if_true { wb_byte(f.code, 0x45); }
@@ -1461,6 +1464,33 @@ recursive fn cg_branch_cond(p: Program&, m: CgModule&, f: CgBody&, node: i64, ta
 recursive fn cg_binary(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let n: const Node& = p.nodes[node]; let op = n.integer;
     if op == T_ANDAND || op == T_OROR {
+        if cg_has_yield(f, n.right) {
+            let res = cg_local(f, 0x7f);
+            let done = cg_begin(f, 0x02, 0x40);
+            let rhs_entry = cg_begin(f, 0x02, 0x40);
+            let rlo, rhi = cg_yield_span(f, n.right);
+            cg_emit_in_span(f, rlo, rhi);
+            cg_branch(p, f, rhs_entry, true);
+            cg_truth_scope(p, m, f, n.left);
+            if !cg_diverges(p, n.left) {
+                if op == T_ANDAND {
+                    wb_byte(f.code, 0x45);
+                    cg_begin(f, 0x04, 0x40);
+                    wb_i32(f.code, 0); cg_set(f, res); cg_branch(p, f, done, false);
+                    cg_end(f);
+                } else {
+                    cg_begin(f, 0x04, 0x40);
+                    wb_i32(f.code, 1); cg_set(f, res); cg_branch(p, f, done, false);
+                    cg_end(f);
+                }
+            }
+            cg_end(f);
+            cg_truth(p, m, f, n.right);
+            if !cg_diverges(p, n.right) { cg_set(f, res); }
+            cg_end(f);
+            cg_get(f, res);
+            return;
+        }
         cg_truth_scope(p, m, f, n.left); if cg_diverges(p, n.left) { return; } cg_begin(f, 0x04, 0x7f);
         if op == T_ANDAND { cg_truth(p, m, f, n.right); } else { wb_i32(f.code, 1); }
         cg_control(f, 0x05);
@@ -1815,7 +1845,7 @@ fn cg_fresh_aggregate_expr(p: Program&, node: i64, id: i64) -> bool {
 fn cg_sroa_struct(p: Program&, id: i64) -> i64 {
     if id < 13 || id >= p.types.len { return 0; }
     let t: const Type& = p.types[id];
-    if t.kind != TY_STRUCT || t.size <= 0 || t.tail >= 0 || root_struct_type(p, id) || type_holds_linear(p, id) { return 0; }
+    if t.kind != TY_STRUCT || t.size <= 0 || t.tail >= 0 || root_struct_type(p, id) || type_holds_linear(p, id) || t.has_frame || t.is_coro_state { return 0; }
     if cg_byte_record(p, id) || cg_record_image(p, id) || cg_has_owner(p, id) || cg_fixed_relative(p, id) { return 0; }
     var count: i64 = 0;
     var field = t.first;
@@ -2449,7 +2479,7 @@ recursive fn cg_record_fields(p: Program&, m: CgModule&, f: CgBody&, id: i64, de
         if p.nodes[field].integer < 0 { cg_body_fail(p, f, binding, "wasm: byte-record construction requires sequential image packing"); return; }
         let field_type = p.nodes[field].type_id;
         let offset = payload_offset + p.nodes[field].integer;
-        if initializer >= 0 && fold_base && !cg_aggregate(p, field_type) && !cg_relative_type(p, field_type) &&
+        if initializer >= 0 && fold_base && !cg_has_yield(f, initializer) && !cg_aggregate(p, field_type) && !cg_relative_type(p, field_type) &&
            p.types[field_type].storage == 0 && offset >= 0 && (cg_wide || offset <= 4294967295 - p.maximum_pages * 65536) {
             cg_get(f, destination);
             if p.nodes[initializer].kind == N_SELF { cg_get(f, destination); wa_add(f.code, payload_offset); }
@@ -2808,7 +2838,23 @@ fn cg_effect_frame(p: Program&, m: CgModule&, f: CgBody&, target: i64, node: i64
     cg_get(f, frame); wa_load(f.code, 0); cg_set(f, frame); cg_branch(p, f, again, false); cg_end(f); cg_end(f); return frame;
 }
 recursive fn cg_emit_return(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
-    let n: const Node& = p.nodes[node]; var target = f.function;
+    let n: const Node& = p.nodes[node];
+    if (n.flags & F_CORO) != 0 && f.coro_inst >= 0 {
+        cg_coro_stmt_list(p, m, f, n.first, -1, TYPE_VOID, -1);
+        cg_emit_coro_tag_write(p, m, f, f.coro_inst, CORO_TAG_DONE, node);
+        let yield_ty = p.coro.insts[f.coro_inst].yield_type as i64;
+        if yield_ty >= 0 && f.results.len == 2 {
+            cg_zero(f.code, cg_wasm_type(p, yield_ty));
+            cg_set(f, f.results[0]);
+        }
+        if f.results.len > 0 {
+            wb_i32(f.code, 0);
+            cg_set(f, f.results[f.results.len - 1]);
+        }
+        cg_branch(p, f, f.done, false);
+        return;
+    }
+    var target = f.function;
     if n.symbol >= 0 && n.symbol < p.symbols.len && (p.symbols[n.symbol].flags & S_FUNCTION) != 0 { target = p.symbols[n.symbol].node; }
     if target == f.function {
         var first_slot = -1; if f.results.len > 0 { first_slot = f.results[0]; }
@@ -2923,6 +2969,57 @@ recursive fn cg_assign(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
                 if fi >= 0 { value = true; value_local = f.slots[cg_slot_at(f, msym)].local + fi; }
             }
         }
+    }
+    if n.right >= 0 && cg_has_yield(f, n.right) {
+        var lhs_ty = id;
+        if cg_type_kind(p, lhs_ty) == TY_REF && n.integer != T_DOTASSIGN { lhs_ty = p.types[lhs_ty].element; }
+        cg_to(p, m, f, n.right, lhs_ty);
+        if cg_diverges(p, n.right) { return; }
+        let rhs_val = cg_save(f, cg_wasm_type(p, lhs_ty));
+        if value {
+            if n.integer != T_ASSIGN && n.integer != T_DOTASSIGN {
+                cg_get(f, value_local);
+                cg_get(f, rhs_val);
+                cg_numeric(p, m, f, cg_assignment_operator(n.integer), lhs_ty, node);
+            } else {
+                cg_get(f, rhs_val);
+            }
+            cg_sroa_field_store(p, f, lhs_ty, value_local);
+            return;
+        }
+        var addr = -1; var moff = -1; var unforward = false;
+        if cg_type_kind(p, id) == TY_REF && n.integer != T_DOTASSIGN {
+            cg_expr(p, m, f, n.left);
+        } else {
+            unforward = cg_unforwarded_address(p, n.left);
+            if p.nodes[n.left].kind == N_MEMBER { moff = cg_member_memory_offset(p, m, n.left, lhs_ty); }
+            if moff > 0 { cg_member_object(p, m, f, n.left); }
+            else { cg_address(p, m, f, n.left); }
+        }
+        addr = cg_save(f, wa());
+        if (n.integer == T_ASSIGN || n.integer == T_DOTASSIGN) && cg_owner(p, lhs_ty) && p.types[lhs_ty].array_kind == A_LIMITED {
+            cg_get(f, rhs_val); cg_pack_view(p, m, f, lhs_ty, node); let view = cg_save(f, ws());
+            cg_get(f, view); ws_len(f.code); let count = cg_save(f, wa());
+            cg_get(f, count); cg_owner_read_capacity(p, m, f, addr); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded");
+            cg_owner_read_base(p, m, f, addr, node); cg_get(f, view); ws_ptr(f.code); cg_get(f, count); wa_const(f.code, cg_size(p, p.types[lhs_ty].element)); wa_op(f.code, 0x6c); wb_copy(f.code);
+            cg_owner_set_length(p, m, f, addr, count, node); return;
+        }
+        if n.integer != T_ASSIGN && n.integer != T_DOTASSIGN {
+            if moff > 0 { cg_get(f, addr); cg_load_fixed(p, f.code, lhs_ty, moff); }
+            else { cg_get(f, addr); cg_load_ex(p, m, f, lhs_ty, 0, !unforward); }
+            cg_get(f, rhs_val);
+            cg_numeric(p, m, f, cg_assignment_operator(n.integer), lhs_ty, node);
+        } else {
+            cg_get(f, rhs_val);
+        }
+        if moff > 0 {
+            let sv = cg_save(f, cg_wasm_type(p, lhs_ty));
+            cg_get(f, addr); cg_get(f, sv);
+            if !cg_store(p, f.code, lhs_ty, moff) { cg_body_fail(p, f, node, "wasm: unsupported stored value type"); }
+        } else {
+            cg_write_value_ex(p, m, f, lhs_ty, addr, node, !unforward);
+        }
+        return;
     }
     var address = -1; var member_offset = -1; var dest_unforwarded = false;
     if !value {
@@ -3404,6 +3501,13 @@ recursive fn cg_plain_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i
                         cg_to(p, m, f, initializer, tid); cg_scalar_slot_store(p, f, sym);
                     } else if sym >= 0 && f.slots[cg_slot_at(f, sym)].sroa_count > 0 {
                         cg_emit_into_sroa(p, m, f, initializer, tid, f.slots[cg_slot_at(f, sym)].local, f.slots[cg_slot_at(f, sym)].sroa_count, true);
+                    } else if cg_has_yield(f, initializer) {
+                        cg_to(p, m, f, initializer, tid);
+                        if !cg_diverges(p, initializer) {
+                            let val = cg_save(f, cg_wasm_type(p, tid));
+                            cg_symbol_address(p, m, f, sym, binding); let address = cg_save(f, wa());
+                            cg_get(f, val); cg_write_value_ex(p, m, f, tid, address, binding, false);
+                        }
                     } else {
                         cg_symbol_address(p, m, f, sym, binding); let address = cg_save(f, wa());
                         cg_to(p, m, f, initializer, tid); cg_write_value_ex(p, m, f, tid, address, binding, false);
@@ -3446,6 +3550,14 @@ recursive fn cg_plain_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i
     if f.slots[cg_slot_at(f, symbol)].value {
         if n.right < 0 { cg_zero(f.code, cg_wasm_type(p, n.type_id)); } else { cg_to(p, m, f, n.right, n.type_id); }
         cg_scalar_slot_store(p, f, symbol); return;
+    }
+    if n.right >= 0 && cg_has_yield(f, n.right) {
+        cg_to(p, m, f, n.right, n.type_id);
+        if cg_diverges(p, n.right) { return; }
+        let val = cg_save(f, cg_wasm_type(p, n.type_id));
+        cg_symbol_address(p, m, f, symbol, node); let address = cg_save(f, wa());
+        cg_get(f, val); cg_write_value_ex(p, m, f, n.type_id, address, node, false);
+        return;
     }
     if f.slots[cg_slot_at(f, symbol)].sroa_count > 0 {
         let sc: i64 = f.slots[cg_slot_at(f, symbol)].sroa_count;
@@ -3536,6 +3648,14 @@ recursive fn cg_block_into(p: Program&, m: CgModule&, f: CgBody&, node: i64, id:
     }
     let live = f.region_live; let acquisitions = f.acquisitions; var region_mark = -1;
     if m.regions_enabled && cg_may_region(p, m, node) { region_mark = cg_mark_regions(f); }
+    if f.coro_inst >= 0 && cg_has_yield(f, node) {
+        let defer_mark = f.defers.len;
+        let falls = cg_coro_stmt_list(p, m, f, child, n.right, id, result);
+        if f.defers.len > defer_mark { if falls { cg_run_defers(p, m, f, defer_mark); } f.defers.resize(defer_mark); }
+        if f.acquisitions != acquisitions { cg_restore_regions(f, region_mark); }
+        f.region_live = live;
+        return;
+    }
     let defer_mark = f.defers.len; var falls = true;
     while child >= 0 {
         let item: const Node& = p.nodes[child];
@@ -4089,12 +4209,21 @@ recursive fn cg_loop(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if cg_may_print(p, m, node) { cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
     var regions = -1; var publication = -1;
     if m.regions_enabled && cg_may_region(p, m, node) { regions = cg_mark_regions(f); publication = cg_mark_publications(m, f); }
-    let hoist_mark = cg_hoist_enter_loop(p, m, f, node);
+    let hoist_mark = if f.coro_inst >= 0 { f.hoists.len } else { cg_hoist_enter_loop(p, m, f, node) };
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
     f.exits.push(CgExit { label: done, again: again, node: node, result: result, type_id: type_id, scratch: scratch, regions: regions, publication: publication, defers: f.defers.len, abandons: f.abandons.len });
     if n.kind == N_WHILE {
-        cg_branch_cond(p, m, f, n.left, done, false);
-        if cg_diverges(p, n.left) { f.exits.pop(); cg_end(f); cg_end(f); f.hoists.resize(hoist_mark); return; }
+        if cg_has_yield(f, n.right) {
+            let body_entry = cg_begin(f, 0x02, 0x40);
+            let blo, bhi = cg_yield_span(f, n.right);
+            cg_emit_in_span(f, blo, bhi);
+            cg_branch(p, f, body_entry, true);
+            cg_branch_cond(p, m, f, n.left, done, false);
+            cg_end(f);
+        } else {
+            cg_branch_cond(p, m, f, n.left, done, false);
+            if cg_diverges(p, n.left) { f.exits.pop(); cg_end(f); cg_end(f); f.hoists.resize(hoist_mark); return; }
+        }
     }
     cg_block_into(p, m, f, n.right, TYPE_VOID, -1); f.exits.pop(); cg_branch(p, f, again, false);
     cg_end(f); cg_end(f); f.hoists.resize(hoist_mark); cg_control_get(p, f, type_id, result);
@@ -4264,7 +4393,9 @@ fn cg_varint_cursor(p: Program&, function: i64, node: i64) -> bool {
     return statement == node && cg_stable_scan_body(p, function, loop_node.right);
 }
 recursive fn cg_for(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
-    let n: const Node& = p.nodes[node]; let iterable: const Node& = p.nodes[n.left]; var type_id: i64 = iterable.type_id;
+    let n: const Node& = p.nodes[node];
+    if (n.flags & F_CORO) != 0 && f.coro_inst >= 0 { cg_coro_for(p, m, f, node); return; }
+    let iterable: const Node& = p.nodes[n.left]; var type_id: i64 = iterable.type_id;
     if iterable.kind == N_RANGE {
         if cg_diverges(p, iterable.left) { cg_expr(p, m, f, iterable.left); return; }
         if cg_diverges(p, iterable.right) { cg_discard(p, m, f, iterable.left); cg_expr(p, m, f, iterable.right); return; }
@@ -4306,7 +4437,7 @@ recursive fn cg_for(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     var hoisted_base = -1;
     var hoist_mark = f.hoists.len;
     var done = -1;
-    if p.optimization >= 2 && m.resolver < 0 {
+    if p.optimization >= 2 && m.resolver < 0 && f.coro_inst < 0 {
         cg_hoist_enter_for(p, m, f, node, element_binding, ordinal_binding, sequence, stable_view, view, cursor, hoisted_base, counter, limit, counter_type, done, hoist_mark);
     } else {
         if stable_view && cursor < 0 { cg_get(f, view); ws_ptr(f.code); hoisted_base = cg_save(f, wa()); }
@@ -4392,6 +4523,7 @@ recursive fn cg_pattern(p: Program&, m: CgModule&, f: CgBody&, pattern: i64, typ
     cg_get(f, value); cg_to(p, m, f, pattern, type_id); wb_byte(f.code, cg_numeric_opcode(T_EQ, cg_wasm_type(p, type_id), false));
 }
 recursive fn cg_match(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
+    if cg_has_yield(f, node) { cg_coro_match(p, m, f, node); return; }
     let n: const Node& = p.nodes[node]; let type_id = cg_emit_type(p, node); var id: i64 = p.nodes[n.left].type_id; cg_expr(p, m, f, n.left); if cg_diverges(p, n.left) { return; }
     if cg_type_kind(p, id) == TY_REF { id = p.types[id].element; cg_load(p, m, f, id, 0); }
     var base = -1;
@@ -6774,7 +6906,17 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
         if n.integer == T_MINUS && (w == 0x7d || w == 0x7c) {
             cg_to(p, m, f, n.left, type_id); var opcode = 0x8c; if w == 0x7c { opcode = 0x9a; } wb_byte(f.code, opcode); return;
         }
-        if n.integer == T_MINUS { cg_zero(f.code, w); cg_to(p, m, f, n.left, type_id); cg_numeric(p, m, f, T_MINUS, type_id, node); return; }
+        if n.integer == T_MINUS {
+            if cg_has_yield(f, n.left) {
+                cg_to(p, m, f, n.left, type_id);
+                let tmp = cg_save(f, w);
+                cg_zero(f.code, w);
+                cg_get(f, tmp);
+                cg_numeric(p, m, f, T_MINUS, type_id, node);
+                return;
+            }
+            cg_zero(f.code, w); cg_to(p, m, f, n.left, type_id); cg_numeric(p, m, f, T_MINUS, type_id, node); return;
+        }
         if n.integer == T_BITNOT { cg_to(p, m, f, n.left, type_id); if w == 0x7e { wb_i64(f.code, -1); } else { wb_i32(f.code, -1); } wb_byte(f.code, cg_numeric_opcode(T_XOR, w, false)); cg_normalize(p, f.code, type_id); return; }
         cg_body_fail(p, f, node, "wasm: unsupported unary operation"); return;
     }
@@ -6916,6 +7058,43 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
     if n.kind == N_IF || n.kind == N_GUARD {
         let result = cg_control_slots(p, f, type_id, node);
         if cg_diverges(p, n.left) { cg_truth_scope(p, m, f, n.left); return; }
+        if cg_has_yield(f, node) {
+            if n.third < 0 {
+                let done = cg_begin(f, 0x02, 0x40);
+                let then_entry = cg_begin(f, 0x02, 0x40);
+                if cg_has_yield(f, n.right) {
+                    let tlo, thi = cg_yield_span(f, n.right);
+                    cg_emit_in_span(f, tlo, thi);
+                    cg_branch(p, f, then_entry, true);
+                }
+                cg_branch_cond(p, m, f, n.left, done, false);
+                cg_end(f);
+                cg_block_into(p, m, f, n.right, type_id, result);
+                cg_end(f);
+            } else {
+                let done = cg_begin(f, 0x02, 0x40);
+                let else_entry = cg_begin(f, 0x02, 0x40);
+                let then_entry = cg_begin(f, 0x02, 0x40);
+                if cg_has_yield(f, n.right) {
+                    let tlo, thi = cg_yield_span(f, n.right);
+                    cg_emit_in_span(f, tlo, thi);
+                    cg_branch(p, f, then_entry, true);
+                }
+                if cg_has_yield(f, n.third) {
+                    let elo, ehi = cg_yield_span(f, n.third);
+                    cg_emit_in_span(f, elo, ehi);
+                    cg_branch(p, f, else_entry, true);
+                }
+                cg_branch_cond(p, m, f, n.left, else_entry, false);
+                cg_end(f);
+                cg_block_into(p, m, f, n.right, type_id, result);
+                cg_branch(p, f, done, false);
+                cg_end(f);
+                cg_block_into(p, m, f, n.third, type_id, result);
+                cg_end(f);
+            }
+            cg_control_get(p, f, type_id, result); return;
+        }
         if type_id == TYPE_VOID {
             if n.third < 0 {
                 let target = cg_clean_branch_target(p, m, f, n.right);
@@ -6954,6 +7133,7 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
     if n.kind == N_FOR { cg_for(p, m, f, node); return; }
     if n.kind == N_MATCH { cg_match(p, m, f, node); return; }
     if n.kind == N_RETURN || n.kind == N_BREAK || n.kind == N_CONTINUE || n.kind == N_ASSIGN || n.kind == N_VARIABLE || n.kind == N_EXPR_STMT { cg_statement(p, m, f, node); return; }
+    if n.kind == N_YIELD { cg_coro_yield(p, m, f, node); return; }
     if n.kind == N_EMPTY { return; }
     cg_body_fail(p, f, node, "wasm: checked AST node has no binary lowering");
 }
@@ -7026,7 +7206,548 @@ fn cg_slot_probe(f: CgBody&, symbol: i64) -> i64 {
     while f.slots[at].symbol >= 0 && f.slots[at].symbol != symbol { at = (at + 1) & mask; }
     return at;
 }
+fn cg_yield_span(f: CgBody&, node: i64) -> i64, i64 {
+    if f.coro_inst < 0 || node < 0 { return 1, 0; }
+    let key = node as i32;
+    for sp in f.coro_spans {
+        if sp.node == key { return sp.lo as i64, sp.hi as i64; }
+    }
+    return 1, 0;
+}
+fn cg_has_yield(f: CgBody&, node: i64) -> bool {
+    if f.coro_inst < 0 || node < 0 { return false; }
+    let lo, hi = cg_yield_span(f, node);
+    return lo <= hi;
+}
+fn cg_emit_in_span(f: CgBody&, lo: i64, hi: i64) {
+    cg_get(f, f.coro_state);
+    if lo == hi {
+        wb_i32(f.code, lo); wb_byte(f.code, 0x46);
+    } else {
+        wb_i32(f.code, lo); wb_byte(f.code, 0x6b);
+        wb_i32(f.code, hi - lo); wb_byte(f.code, 0x4d);
+    }
+}
+recursive fn cg_coro_index(p: Program&, f: CgBody&, node: i64) -> i64, i64 {
+    if node < 0 { return 1, 0; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_FUNCTION || k == N_FUNCTION_VALUE || k == N_STRUCT || k == N_ENUM || k == N_ALIAS || k == N_PATTERN || k == N_IMPORT || k == N_DEFER {
+        return 1, 0;
+    }
+    var lo: i64 = 1; var hi: i64 = 0;
+    if k == N_YIELD {
+        let llo, lhi = cg_coro_index(p, f, n.left);
+        let tag = CORO_TAG_YIELD + f.coro_yield_seq;
+        f.coro_yield_seq += 1;
+        lo = if llo <= lhi { llo } else { tag };
+        hi = tag;
+        f.coro_spans.push(CgYieldSpan { node: node as i32, lo: lo as i32, hi: hi as i32 });
+        return lo, hi;
+    }
+    if k == N_BLOCK {
+        var ch = n.first;
+        if (n.flags & F_EARLY) != 0 && node_origin(p, node) >= 0 {
+            while cg_inline_argument(p, ch) { ch = p.nodes[ch].next; }
+        }
+        var falls = true;
+        while ch >= 0 {
+            let clo, chi = cg_coro_index(p, f, ch);
+            if clo <= chi { if lo > hi { lo = clo; } hi = chi; }
+            if cg_terminal(p, ch) { falls = false; break; }
+            ch = p.nodes[ch].next;
+        }
+        if falls && n.right >= 0 {
+            let rlo, rhi = cg_coro_index(p, f, n.right);
+            if rlo <= rhi { if lo > hi { lo = rlo; } hi = rhi; }
+        }
+    } else if k == N_MATCH {
+        let llo, lhi = cg_coro_index(p, f, n.left);
+        if llo <= lhi { if lo > hi { lo = llo; } hi = lhi; }
+        var arm = n.first;
+        while arm >= 0 {
+            let an: const Node& = p.nodes[arm];
+            var alo: i64 = 1; var ahi: i64 = 0;
+            if an.third >= 0 {
+                let glo, ghi = cg_coro_index(p, f, an.third);
+                if glo <= ghi { alo = glo; ahi = ghi; }
+            }
+            let blo, bhi = cg_coro_index(p, f, an.right);
+            if blo <= bhi { if alo > ahi { alo = blo; } ahi = bhi; }
+            if alo <= ahi {
+                f.coro_spans.push(CgYieldSpan { node: arm as i32, lo: alo as i32, hi: ahi as i32 });
+                if lo > hi { lo = alo; } hi = ahi;
+            }
+            arm = an.next;
+        }
+    } else if k == N_VARIABLE {
+        var init = n.right;
+        while init >= 0 {
+            let ilo, ihi = cg_coro_index(p, f, init);
+            if ilo <= ihi { if lo > hi { lo = ilo; } hi = ihi; }
+            init = p.nodes[init].next;
+        }
+    } else if k == N_RECORD {
+        var bind = n.first;
+        while bind >= 0 {
+            let blo, bhi = cg_coro_index(p, f, p.nodes[bind].right);
+            if blo <= bhi { if lo > hi { lo = blo; } hi = bhi; }
+            bind = p.nodes[bind].next;
+        }
+    } else {
+        if n.left >= 0 {
+            let llo, lhi = cg_coro_index(p, f, n.left);
+            if llo <= lhi { if lo > hi { lo = llo; } hi = lhi; }
+        }
+        if n.right >= 0 {
+            let rlo, rhi = cg_coro_index(p, f, n.right);
+            if rlo <= rhi { if lo > hi { lo = rlo; } hi = rhi; }
+        }
+        if k != N_CALL && n.third >= 0 {
+            let tlo, thi = cg_coro_index(p, f, n.third);
+            if tlo <= thi { if lo > hi { lo = tlo; } hi = thi; }
+        }
+        var ch = n.first;
+        while ch >= 0 {
+            let clo, chi = cg_coro_index(p, f, ch);
+            if clo <= chi { if lo > hi { lo = clo; } hi = chi; }
+            ch = p.nodes[ch].next;
+        }
+    }
+    if lo <= hi {
+        f.coro_spans.push(CgYieldSpan { node: node as i32, lo: lo as i32, hi: hi as i32 });
+    }
+    return lo, hi;
+}
+fn cg_coro_tag_info(p: Program&, inst_id: i64) -> i64, i64 {
+    let frame_ty = p.coro.insts[inst_id].frame_type as i64;
+    var off: i64 = 0;
+    var fld = p.types[frame_ty].first;
+    while fld >= 0 {
+        if (p.nodes[fld].flags & F_HIDDEN) != 0 {
+            off = p.nodes[fld].integer;
+            break;
+        }
+        fld = p.nodes[fld].next;
+    }
+    let state_ty = p.coro.insts[inst_id].state_type as i64;
+    let tag_fld = p.types[state_ty].first;
+    var tag_bytes: i64 = 1;
+    if tag_fld >= 0 && p.nodes[tag_fld].type_id == TYPE_U16 { tag_bytes = 2; }
+    return off, tag_bytes;
+}
+fn cg_emit_coro_frame_ptr(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
+    let frame_sym = p.nodes[p.nodes[f.function].first].symbol as i64;
+    let sl: const CgSlot& = f.slots[cg_slot_at(f, frame_sym)];
+    if sl.value { cg_get(f, sl.local); }
+    else { cg_symbol_address(p, m, f, frame_sym, node); wa_load(f.code, 0); }
+    cg_resolve_pointer(m, f);
+}
+fn cg_emit_coro_tag_read(p: Program&, m: CgModule&, f: CgBody&, inst_id: i64, node: i64) {
+    let off, tag_bytes = cg_coro_tag_info(p, inst_id);
+    cg_emit_coro_frame_ptr(p, m, f, node);
+    wa_add(f.code, off);
+    if tag_bytes == 2 { wb_mem(f.code, 0x2f, 0, 0); }
+    else { wb_mem(f.code, 0x2d, 0, 0); }
+}
+fn cg_emit_coro_tag_write(p: Program&, m: CgModule&, f: CgBody&, inst_id: i64, val: i64, node: i64) {
+    let off, tag_bytes = cg_coro_tag_info(p, inst_id);
+    cg_emit_coro_frame_ptr(p, m, f, node);
+    wa_add(f.code, off);
+    wb_i32(f.code, val);
+    if tag_bytes == 2 { wb_mem(f.code, 0x3b, 0, 0); }
+    else { wb_mem(f.code, 0x3a, 0, 0); }
+}
+fn cg_coro_load_sym(p: Program&, m: CgModule&, f: CgBody&, sym: i64, node: i64) {
+    let sl: const CgSlot& = f.slots[cg_slot_at(f, sym)];
+    if sl.value { cg_get(f, sl.local); return; }
+    let sty = p.symbols[sym].type_id;
+    cg_symbol_address(p, m, f, sym, node);
+    if sty >= 0 && p.types[sty].kind == TY_INT && p.types[sty].storage == 1 {
+        cg_load_fixed(p, f.code, TYPE_I64, 0); return;
+    }
+    if !cg_load_ex(p, m, f, sty, 0, false) { cg_body_fail(p, f, node, "wasm: coroutine symbol load failed"); }
+}
+fn cg_coro_store_sym(p: Program&, m: CgModule&, f: CgBody&, sym: i64, node: i64) {
+    let sty = p.symbols[sym].type_id;
+    if f.slots[cg_slot_at(f, sym)].value { cg_scalar_slot_store(p, f, sym); return; }
+    let val = cg_save(f, cg_wasm_type(p, sty));
+    cg_symbol_address(p, m, f, sym, node);
+    let dst = cg_save(f, wa());
+    cg_get(f, val);
+    cg_write_value_ex(p, m, f, sty, dst, node, false);
+}
+recursive fn cg_coro_yield(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    let inst_id = f.coro_inst;
+    if inst_id < 0 || n.aux < 0 || n.aux >= p.coro.yields.len {
+        cg_body_fail(p, f, node, "wasm: yield outside coroutine resume function"); return;
+    }
+    let _, tag = cg_yield_span(f, node);
+    if tag < CORO_TAG_YIELD {
+        cg_body_fail(p, f, node, "wasm: unindexed yield in coroutine resume function"); return;
+    }
+    let cy = p.coro.yields[n.aux];
+    let yield_ty = p.coro.insts[inst_id].yield_type as i64;
+    cg_get(f, f.coro_state); wb_i32(f.code, tag); wb_byte(f.code, 0x47);
+    cg_begin(f, 0x04, 0x40);
+    if n.left >= 0 && yield_ty >= 0 {
+        cg_to(p, m, f, n.left, yield_ty);
+        if !cg_diverges(p, n.left) { cg_set(f, f.results[0]); }
+    }
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+        let kp = p.coro.kept[ki];
+        if kp.store_node >= 0 { cg_statement(p, m, f, kp.store_node); }
+    }
+    cg_emit_coro_tag_write(p, m, f, inst_id, tag, node);
+    if f.results.len > 0 {
+        wb_i32(f.code, 1);
+        cg_set(f, f.results[f.results.len - 1]);
+    }
+    cg_branch(p, f, f.done, false);
+    cg_end(f);
+    // Resume landing: clear dispatch state and reload kept locals.
+    wb_i32(f.code, 0); cg_set(f, f.coro_state);
+    for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+        let kp = p.coro.kept[ki];
+        if kp.load_node < 0 { continue; }
+        let sym = kp.sym as i64;
+        let sty = p.symbols[sym].type_id;
+        cg_to(p, m, f, kp.load_node, sty);
+        cg_coro_store_sym(p, m, f, sym, node);
+    }
+    let rt = p.coro.insts[inst_id].resume_type as i64;
+    if rt < 0 || cy.resumed_sym < 0 { return; }
+    let rsym = p.nodes[p.nodes[p.nodes[f.function].first].next].symbol as i64;
+    if cy.accepts_len > 0 {
+        cg_symbol_address(p, m, f, rsym, node);
+        let raddr = cg_save(f, wa());
+        cg_get(f, raddr);
+        if cg_enum_image(p, rt) { wa_load(f.code, 0); }
+        if p.types[rt].length_storage == 2 { wb_mem(f.code, 0x2f, 0, 0); }
+        else { wb_mem(f.code, 0x2d, 0, 0); }
+        let etag = cg_save(f, 0x7f);
+        for ai in 0..(cy.accepts_len as i64) {
+            cg_get(f, etag);
+            wb_i32(f.code, p.coro.accepts[(cy.accepts_start as i64) + ai] as i64);
+            wb_byte(f.code, 0x47);
+            if ai > 0 { wb_byte(f.code, 0x71); }
+        }
+        cg_trap_if(p, m, f, node, "a coroutine was resumed with an answer its yield does not accept");
+        if cy.accepts_len == 1 {
+            let variant = p.types[n.type_id].declaration;
+            if variant >= 0 && p.nodes[variant].first < 0 {
+                let dest = cg_temporary(p, f, n.type_id);
+                cg_get(f, dest); cg_clear_bytes(p, f, cg_size(p, n.type_id));
+                cg_get(f, dest);
+            } else {
+                let payload = cg_enum_payload(p, m, f, rt, raddr, variant, node);
+                cg_get(f, payload);
+            }
+            return;
+        }
+    }
+    cg_coro_load_sym(p, m, f, rsym, node);
+}
+recursive fn cg_coro_stmt_list(p: Program&, m: CgModule&, f: CgBody&, first_stmt: i64, tail_expr: i64, id: i64, result: i64) -> bool {
+    let mark = f.work.len;
+    var scan = first_stmt;
+    var scan_falls = true;
+    while scan >= 0 {
+        if cg_has_yield(f, scan) { f.work.push(scan); }
+        if cg_terminal(p, scan) { scan_falls = false; break; }
+        scan = p.nodes[scan].next;
+    }
+    if scan_falls && tail_expr >= 0 && cg_has_yield(f, tail_expr) {
+        f.work.push(tail_expr);
+    }
+    let ycount = f.work.len - mark;
+    let labels_base = f.work.len;
+    if ycount > 0 {
+        for _ in 0..ycount { f.work.push(-1); }
+        var ri = ycount - 1;
+        while ri >= 0 {
+            f.work[labels_base + ri] = cg_begin(f, 0x02, 0x40);
+            ri -= 1;
+        }
+        cg_get(f, f.coro_state);
+        cg_begin(f, 0x04, 0x40);
+        for k in 0..ycount {
+            let ynode = f.work[mark + k];
+            let lo, hi = cg_yield_span(f, ynode);
+            cg_emit_in_span(f, lo, hi);
+            cg_branch(p, f, f.work[labels_base + k], true);
+        }
+        cg_end(f);
+    }
+    var next_y: i64 = 0;
+    var cur = first_stmt;
+    var falls = true;
+    while cur >= 0 {
+        let item: const Node& = p.nodes[cur];
+        if next_y < ycount && f.work[mark + next_y] == cur {
+            cg_end(f);
+            next_y += 1;
+        }
+        if item.kind == N_DEFER { f.defers.push(cur); cur = item.next; continue; }
+        if item.kind == N_EXPR_STMT && (item.flags & (F_TAIL | F_IMPLICIT_RETURN)) != 0 {
+            if id == TYPE_VOID { cg_discard(p, m, f, item.left); }
+            else { cg_set_values(p, m, f, item.left, id, result, cur); }
+        } else if item.next < 0 && (item.flags & F_TAIL) != 0 && item.kind != N_RETURN && item.kind != N_BREAK && item.kind != N_CONTINUE {
+            if id == TYPE_VOID { cg_discard(p, m, f, cur); } else { cg_set_values(p, m, f, cur, id, result, cur); }
+        } else { cg_statement(p, m, f, cur); }
+        if f.failed { f.work.resize(mark); return false; }
+        if cg_terminal(p, cur) { falls = false; break; }
+        cur = item.next;
+    }
+    if falls && tail_expr >= 0 {
+        if next_y < ycount && f.work[mark + next_y] == tail_expr {
+            cg_end(f);
+            next_y += 1;
+        }
+        if id == TYPE_VOID { cg_discard(p, m, f, tail_expr); }
+        else { cg_set_values(p, m, f, tail_expr, id, result, tail_expr); }
+    }
+    while next_y < ycount { cg_end(f); next_y += 1; }
+    f.work.resize(mark);
+    return falls;
+}
+recursive fn cg_coro_for(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    let fi = coro_for_find(p, node);
+    if fi < 0 { cg_body_fail(p, f, node, "wasm: coroutine for loop lacks counter symbols"); return; }
+    let info = p.coro.for_loops[fi];
+    let ctr_sym = info.ctr_sym as i64;
+    let end_sym = info.end_sym as i64;
+    let ctr_ty = p.symbols[ctr_sym].type_id;
+    let ctr_w = cg_wasm_type(p, ctr_ty);
+    let iterable: const Node& = p.nodes[n.left];
+    var type_id: i64 = iterable.type_id;
+    while cg_type_kind(p, type_id) == TY_REF { type_id = p.types[type_id].element; }
+    let sequence = cg_type_kind(p, type_id) == TY_ARRAY || cg_type_kind(p, type_id) == TY_SLICE;
+    var binding = n.first;
+    if binding < 0 { cg_body_fail(p, f, node, "wasm: for loop has no binding"); return; }
+    let element_binding = p.nodes[binding].symbol;
+    binding = p.nodes[binding].next;
+    var ordinal_binding: i64 = -1;
+    if binding >= 0 { ordinal_binding = p.nodes[binding].symbol; }
+    var scratch = -1;
+    if cg_may_print(p, m, n.right) { cg_record(f, 0x23, 0); wb_op(f.code, 0x23, 0); scratch = cg_save(f, wa()); }
+    let body_yields = cg_has_yield(f, n.right);
+    let blo, bhi = cg_yield_span(f, n.right);
+    let done = cg_begin(f, 0x02, 0x40);
+    let loop_enter = cg_begin(f, 0x02, 0x40);
+    if body_yields { cg_emit_in_span(f, blo, bhi); cg_branch(p, f, loop_enter, true); }
+    if sequence {
+        cg_zero(f.code, ctr_w); cg_coro_store_sym(p, m, f, ctr_sym, node);
+    } else if iterable.kind == N_RANGE {
+        cg_to(p, m, f, iterable.left, ctr_ty); cg_coro_store_sym(p, m, f, ctr_sym, node);
+        cg_to(p, m, f, iterable.right, ctr_ty); cg_coro_store_sym(p, m, f, end_sym, node);
+        if ordinal_binding >= 0 {
+            let oty = p.symbols[ordinal_binding].type_id;
+            cg_zero(f.code, cg_wasm_type(p, oty)); cg_coro_store_sym(p, m, f, ordinal_binding, node);
+        }
+    } else {
+        cg_zero(f.code, ctr_w); cg_coro_store_sym(p, m, f, ctr_sym, node);
+        cg_to(p, m, f, n.left, ctr_ty); cg_coro_store_sym(p, m, f, end_sym, node);
+        if ordinal_binding >= 0 {
+            let oty = p.symbols[ordinal_binding].type_id;
+            cg_zero(f.code, cg_wasm_type(p, oty)); cg_coro_store_sym(p, m, f, ordinal_binding, node);
+        }
+    }
+    cg_end(f); // loop_enter
+    let again = cg_begin(f, 0x03, 0x40);
+    let step = cg_begin(f, 0x02, 0x40);
+    let body_entry = cg_begin(f, 0x02, 0x40);
+    if body_yields { cg_emit_in_span(f, blo, bhi); cg_branch(p, f, body_entry, true); }
+    var view = -1;
+    if sequence {
+        cg_expr(p, m, f, n.left); cg_pack_view(p, m, f, iterable.type_id, node);
+        view = cg_save(f, ws());
+        cg_coro_load_sym(p, m, f, ctr_sym, node);
+        cg_get(f, view); ws_count(f.code);
+        wb_byte(f.code, cg_numeric_opcode(T_GTEQ, 0x7e, true));
+        cg_branch(p, f, done, true);
+    } else {
+        cg_coro_load_sym(p, m, f, ctr_sym, node);
+        cg_coro_load_sym(p, m, f, end_sym, node);
+        var cmp = T_GTEQ;
+        if iterable.kind == N_RANGE && (iterable.flags & F_INCLUSIVE) != 0 { cmp = T_GT; }
+        wb_byte(f.code, cg_numeric_opcode(cmp, ctr_w, cg_unsigned(p, ctr_ty)));
+        cg_branch(p, f, done, true);
+    }
+    let binding_type = p.symbols[element_binding].type_id;
+    let elem_value = element_binding >= 0 && f.slots[cg_slot_at(f, element_binding)].value;
+    var place = -1;
+    if !elem_value { cg_symbol_address(p, m, f, element_binding, node); place = cg_save(f, wa()); }
+    if sequence {
+        let element = p.types[type_id].element;
+        cg_get(f, view); ws_ptr(f.code);
+        cg_coro_load_sym(p, m, f, ctr_sym, node); wa_wrap(f.code);
+        wa_const(f.code, cg_size(p, element)); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a);
+        if cg_type_kind(p, binding_type) != TY_REF || cg_type_kind(p, element) == TY_REF {
+            cg_load(p, m, f, element, 0); cg_convert(p, m, f, element, binding_type, node);
+        }
+    } else {
+        cg_coro_load_sym(p, m, f, ctr_sym, node);
+        cg_convert(p, m, f, ctr_ty, binding_type, node);
+    }
+    if elem_value { cg_scalar_slot_store(p, f, element_binding); }
+    else { cg_write_value(p, m, f, binding_type, place, node); }
+    if sequence && ordinal_binding >= 0 {
+        let oty = p.symbols[ordinal_binding].type_id;
+        cg_coro_load_sym(p, m, f, ctr_sym, node);
+        cg_convert(p, m, f, ctr_ty, oty, node);
+        cg_coro_store_sym(p, m, f, ordinal_binding, node);
+    }
+    cg_end(f); // body_entry
+    f.exits.push(CgExit { label: done, again: step, node: node, scratch: scratch, regions: -1, publication: -1, defers: f.defers.len, abandons: f.abandons.len });
+    cg_block_into(p, m, f, n.right, TYPE_VOID, -1);
+    f.exits.pop();
+    cg_end(f); // step
+    if !sequence && iterable.kind == N_RANGE && (iterable.flags & F_INCLUSIVE) != 0 {
+        cg_coro_load_sym(p, m, f, ctr_sym, node);
+        cg_coro_load_sym(p, m, f, end_sym, node);
+        wb_byte(f.code, cg_numeric_opcode(T_EQ, ctr_w, false));
+        cg_branch(p, f, done, true);
+    }
+    cg_coro_load_sym(p, m, f, ctr_sym, node);
+    if ctr_w == 0x7e { wb_i64(f.code, 1); } else { wb_i32(f.code, 1); }
+    wb_byte(f.code, cg_numeric_opcode(T_PLUS, ctr_w, false));
+    cg_normalize(p, f.code, ctr_ty);
+    cg_coro_store_sym(p, m, f, ctr_sym, node);
+    if !sequence && ordinal_binding >= 0 {
+        let oty = p.symbols[ordinal_binding].type_id;
+        let ow = cg_wasm_type(p, oty);
+        cg_coro_load_sym(p, m, f, ordinal_binding, node);
+        if ow == 0x7e { wb_i64(f.code, 1); } else { wb_i32(f.code, 1); }
+        wb_byte(f.code, cg_numeric_opcode(T_PLUS, ow, false));
+        cg_normalize(p, f.code, oty);
+        cg_coro_store_sym(p, m, f, ordinal_binding, node);
+    }
+    cg_branch(p, f, again, false);
+    cg_end(f); // again
+    cg_end(f); // done
+}
+recursive fn cg_coro_match(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    let type_id = cg_emit_type(p, node);
+    let result = cg_control_slots(p, f, type_id, node);
+    let mark = f.work.len;
+    var arm = n.first;
+    while arm >= 0 { f.work.push(arm); arm = p.nodes[arm].next; }
+    let arm_count = f.work.len - mark;
+    let labels_base = f.work.len;
+    for _ in 0..arm_count { f.work.push(-1); }
+    let done = cg_begin(f, 0x02, 0x40);
+    var ri = arm_count - 1;
+    while ri >= 0 {
+        f.work[labels_base + ri] = cg_begin(f, 0x02, 0x40);
+        ri -= 1;
+    }
+    // Resume-dispatch into any arm body that contains a yield.
+    for k in 0..arm_count {
+        let arm_node = f.work[mark + k];
+        let body = p.nodes[arm_node].right;
+        if cg_has_yield(f, body) {
+            let alo, ahi = cg_yield_span(f, body);
+            cg_emit_in_span(f, alo, ahi);
+            cg_branch(p, f, f.work[labels_base + k], true);
+        }
+    }
+    // Evaluate scrutinee (may itself yield!).
+    var id: i64 = p.nodes[n.left].type_id;
+    cg_expr(p, m, f, n.left);
+    if !cg_diverges(p, n.left) {
+        if cg_type_kind(p, id) == TY_REF { id = p.types[id].element; cg_load(p, m, f, id, 0); }
+        var base = -1;
+        if cg_type_kind(p, id) == TY_ENUM {
+            base = cg_save(f, wa()); cg_get(f, base);
+            if cg_enum_image(p, id) { wa_load(f.code, 0); }
+            if p.types[id].length_storage == 2 { wb_mem(f.code, 0x2f, 0, 0); } else { wb_mem(f.code, 0x2d, 0, 0); }
+            id = TYPE_U32;
+        }
+        let value = cg_save(f, cg_wasm_type(p, id));
+        for k in 0..arm_count {
+            let arm_node = f.work[mark + k];
+            let item: const Node& = p.nodes[arm_node];
+            cg_pattern(p, m, f, item.left, id, value);
+            cg_begin(f, 0x04, 0x40);
+            var binder = -1;
+            if p.nodes[item.left].kind == N_PATTERN { binder = p.nodes[item.left].left; }
+            if binder >= 0 && base >= 0 {
+                let symbol = p.nodes[binder].symbol;
+                var enum_id: i64 = p.nodes[n.left].type_id;
+                if cg_type_kind(p, enum_id) == TY_REF { enum_id = p.types[enum_id].element; }
+                var payload_type = p.symbols[symbol].type_id;
+                if cg_type_kind(p, payload_type) == TY_REF { payload_type = p.types[payload_type].element; }
+                let variant = p.types[payload_type].declaration;
+                let payload = cg_enum_payload(p, m, f, enum_id, base, variant, arm_node);
+                if symbol >= 0 && f.slots[cg_slot_at(f, symbol)].value {
+                    cg_get(f, payload); cg_scalar_slot_store(p, f, symbol);
+                } else {
+                    cg_symbol_address(p, m, f, symbol, arm_node); let address = cg_save(f, wa());
+                    cg_get(f, payload); cg_write_value(p, m, f, p.symbols[symbol].type_id, address, arm_node);
+                }
+            }
+            if item.third >= 0 {
+                cg_truth(p, m, f, item.third);
+                cg_branch(p, f, f.work[labels_base + k], true);
+            } else {
+                cg_branch(p, f, f.work[labels_base + k], false);
+            }
+            cg_end(f);
+        }
+        cg_abort(p, m, f, node, "non-exhaustive match");
+    }
+    for k in 0..arm_count {
+        cg_end(f); // $arm_k
+        let arm_node = f.work[mark + k];
+        cg_block_into(p, m, f, p.nodes[arm_node].right, type_id, result);
+        cg_branch(p, f, done, false);
+    }
+    cg_end(f); // done
+    f.work.resize(mark);
+    cg_control_get(p, f, type_id, result);
+}
+fn cg_coro_body(p: Program&, m: CgModule&, f: CgBody&, body_node: i64, inst_id: i64) {
+    let n: const Node& = p.nodes[body_node];
+    let prologue_n = p.coro.insts[inst_id].prologue_stmts as i64;
+    var child = n.first;
+    var emitted: i64 = 0;
+    while child >= 0 && emitted < prologue_n {
+        cg_statement(p, m, f, child);
+        if f.failed { return; }
+        child = p.nodes[child].next;
+        emitted += 1;
+    }
+    f.coro_yield_seq = 0;
+    f.coro_spans.clear();
+    var scan = child;
+    var scan_falls = true;
+    while scan >= 0 {
+        cg_coro_index(p, f, scan);
+        if cg_terminal(p, scan) { scan_falls = false; break; }
+        scan = p.nodes[scan].next;
+    }
+    if scan_falls && n.right >= 0 { cg_coro_index(p, f, n.right); }
+    let total_yields = f.coro_yield_seq;
+    // Load and validate coroutine frame tag.
+    cg_emit_coro_tag_read(p, m, f, inst_id, f.function);
+    cg_set(f, f.coro_state);
+    cg_get(f, f.coro_state); wb_i32(f.code, CORO_TAG_DONE); wb_byte(f.code, 0x46);
+    cg_trap_if(p, m, f, f.function, "resume of a coroutine that has finished");
+    cg_get(f, f.coro_state); wb_i32(f.code, CORO_TAG_RUNNING); wb_byte(f.code, 0x46);
+    cg_get(f, f.coro_state); wb_i32(f.code, CORO_TAG_YIELD + total_yields); wb_byte(f.code, 0x4f);
+    wb_byte(f.code, 0x72);
+    cg_trap_if(p, m, f, f.function, "resume of a coroutine that is running, or whose frame is corrupt");
+    if p.debug { cg_emit_coro_tag_write(p, m, f, inst_id, CORO_TAG_RUNNING, f.function); }
+    cg_coro_stmt_list(p, m, f, child, n.right, TYPE_VOID, -1);
+}
 fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
+    if function >= 0 && (p.nodes[function].flags & F_CORO_RESUME_FN) != 0 {
+        f.coro_inst = coro_fn_inst_get(p, function);
+    }
     var param = -1; if function >= 0 { param = p.nodes[function].first; }
     while param >= 0 { f.params++; param = p.nodes[param].next; }
     f.params += cg_capture_count(m, function);
@@ -7041,6 +7762,7 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
     }
     if function >= 0 && (p.nodes[function].flags & F_LOCATED) != 0 { f.at = f.params; f.params++; }
     f.frame = cg_local(f, wa());
+    if f.coro_inst >= 0 { f.coro_state = cg_local(f, 0x7f); }
     if function >= 0 {
         let index = cg_function(m, p.nodes[function].symbol);
         if index >= 0 && m.functions[index].arena_local {
@@ -7084,7 +7806,7 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
             let bkind = p.nodes[symbol.node].kind;
             value = bkind == N_PARAM || bkind == N_BINDING || bkind == N_VARIABLE;
         }
-        if !value && p.optimization >= 2 && m.resolver < 0 && m.prefix_helper < 0 &&
+        if !value && f.coro_inst < 0 && p.optimization >= 2 && m.resolver < 0 && m.prefix_helper < 0 &&
            function >= 0 && symbol.node >= 0 && (symbol.flags & (CG_ADDRESS_TAKEN | CG_NO_SROA)) == 0 {
             let bkind = p.nodes[symbol.node].kind;
             if bkind == N_VARIABLE || bkind == N_BINDING {
@@ -7125,7 +7847,7 @@ fn cg_prepare_function(p: Program&, m: CgModule&, f: CgBody&, function: i64) {
                 destination += 1;
             } else { f.destinations.push(-1); }
         }
-        if function >= 0 && !m.nonlocal_returns && m.resolver < 0 && results.len == 1 && f.destinations[0] >= 0 &&
+        if function >= 0 && f.coro_inst < 0 && !m.nonlocal_returns && m.resolver < 0 && results.len == 1 && f.destinations[0] >= 0 &&
            cg_plain_fixed_aggregate(p, results[0]) {
             f.direct_return = true;
         }
@@ -7157,6 +7879,9 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
             cg_trap_if(p, m, f, f.function, "activation stack exhausted");
             if !fixed { cg_ensure_memory(p, m, f, top, f.function); }
             cg_get(f, top); wb_op(f.code, 0x24, 0);
+            if p.debug && f.coro_inst >= 0 {
+                cg_get(f, f.frame); wb_i32(f.code, 0xa5); wa_const(f.code, bytes); wb_fill(f.code);
+            }
         }
     }
     if f.region_mark >= 0 { wb_op(f.code, 0x23, 3); cg_set(f, f.region_mark); }
@@ -7198,7 +7923,7 @@ fn cg_parameter_copies(p: Program&, m: CgModule&, f: CgBody&) {
         if f.slots[cg_slot_at(f, symbol)].value { cg_get(f, index); cg_scalar_slot_store(p, f, symbol); }
         else if m.regions_enabled && cg_region_value(p, id) { cg_get(f, f.slots[cg_slot_at(f, symbol)].local); cg_get(f, index); wa_const(f.code, cg_size(p, id)); wb_copy(f.code); }
         else { cg_get(f, index); cg_write_value_ex(p, m, f, id, f.slots[cg_slot_at(f, symbol)].local, param, false); }
-        if !f.slots[cg_slot_at(f, symbol)].value && m.prefix_helper < 0 && m.resolver < 0 && cg_type_kind(p, id) == TY_REF && !cg_relative_type(p, id) {
+        if f.coro_inst < 0 && !f.slots[cg_slot_at(f, symbol)].value && m.prefix_helper < 0 && m.resolver < 0 && cg_type_kind(p, id) == TY_REF && !cg_relative_type(p, id) {
             f.slots[cg_slot_at(f, symbol)].incoming = index;
             cg_push_parameter_use(m, CgParameterUse { symbol: symbol, start: start, end: f.code.len, initial: true });
         }
@@ -7247,7 +7972,16 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
             if f.direct_return && i == 0 { cg_get(f, f.destinations[0]); cg_set(f, f.results[0]); continue; }
             if m.regions_enabled && cg_region_value(p, id) { cg_get(f, f.destinations[i]); cg_set(f, f.results[i]); continue; }
             let saved_raw = f.raw_node; if f.elements && i == 0 { f.raw_node = f.function; }
-            cg_copy(p, m, f, id, f.destinations[i], f.results[i], f.function); f.raw_node = saved_raw; cg_get(f, f.destinations[i]); cg_set(f, f.results[i]); }
+            if f.coro_inst >= 0 && i == 0 && results.len == 2 {
+                cg_get(f, f.results[1]); cg_begin(f, 0x04, 0x40);
+                cg_copy(p, m, f, id, f.destinations[i], f.results[i], f.function);
+                cg_control(f, 0x05);
+                cg_get(f, f.destinations[i]); cg_clear_bytes(p, f, cg_size(p, id));
+                cg_end(f);
+            } else {
+                cg_copy(p, m, f, id, f.destinations[i], f.results[i], f.function);
+            }
+            f.raw_node = saved_raw; cg_get(f, f.destinations[i]); cg_set(f, f.results[i]); }
     }
     if m.nonlocal_returns { cg_end(f); }
     // The prelude is written after the body. Only save globals this body can change.
@@ -7323,8 +8057,12 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     f.done = cg_begin(f, 0x02, 0x40);
     if function >= 0 {
         if !f.failed { cg_parameter_copies(p, m, f); }
-        let id = cg_result_type(p, function); var first = -1; if f.results.len > 0 { first = f.results[0]; }
-        if !f.failed { cg_block_into(p, m, f, p.nodes[function].right, id, first); }
+        if !f.failed && f.coro_inst >= 0 {
+            cg_coro_body(p, m, f, p.nodes[function].right, f.coro_inst);
+        } else {
+            let id = cg_result_type(p, function); var first = -1; if f.results.len > 0 { first = f.results[0]; }
+            if !f.failed { cg_block_into(p, m, f, p.nodes[function].right, id, first); }
+        }
     } else {
         for index in m.global_symbols {
             let symbol: const Symbol& = p.symbols[index];
@@ -8496,7 +9234,7 @@ recursive fn cg_unforwarded_body(p: Program&, function: i64, node: i64) -> bool 
     if node < 0 { return true; } let n: const Node& = p.nodes[node];
     if n.kind == N_PATTERN || n.kind == N_STRUCT || n.kind == N_ENUM || n.kind == N_ALIAS || n.kind == N_IMPORT { return true; }
     if n.kind == N_FUNCTION && node != function { return true; }
-    if n.kind == N_FUNCTION_VALUE { return false; }
+    if n.kind == N_FUNCTION_VALUE || n.kind == N_YIELD { return false; }
     if n.type_id >= 0 && !cg_unforwarded_type(p, n.type_id) {
         if cg_type_kind(p, n.type_id) != TY_FN || n.symbol < 0 || (p.symbols[n.symbol].flags & (S_FUNCTION | S_BUILTIN)) == 0 { return false; }
     }
@@ -8951,6 +9689,16 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
         if ps.cur_fn_idx >= 0 && cg_record_has_extern(p, node) { ps.cur_no_sroa = true; }
     } else if kind == N_SELF {
         if ps.cur_fn_idx >= 0 { ps.cur_no_sroa = true; }
+    } else if kind == N_YIELD {
+        if ps.cur_fn_idx >= 0 { ps.cur_no_sroa = true; ps.cur_arena_ok = false; }
+        if n.aux >= 0 && n.aux < p.coro.yields.len {
+            let cy = p.coro.yields[n.aux];
+            for ki in (cy.kept_start as i64)..(cy.kept_start as i64) + (cy.kept_len as i64) {
+                let kp = p.coro.kept[ki];
+                if kp.store_node >= 0 { ownership |= cg_prescan_node(p, m, ps, kp.store_node, mark_val, primary); }
+                if kp.load_node >= 0 { ownership |= cg_prescan_node(p, m, ps, kp.load_node, mark_val, primary); }
+            }
+        }
     }
     let is_direct_call = kind == N_CALL && n.symbol >= 0 && ((n.flags & F_DISPATCH) != 0 || (p.symbols[n.symbol].flags & (S_FUNCTION | S_BUILTIN)) == S_FUNCTION);
     let side_mark = mark_val && !is_direct_call;
@@ -8991,6 +9739,9 @@ fn cg_scan_function(p: Program&, m: CgModule&, ps: CgPrescan&, function: i64, in
     ps.cur_arrays = index >= 0; ps.cur_region = index >= 0 && check_regions;
     ps.cur_arena_ok = index >= 0 && m.functions[index].arena_local;
     ps.cur_no_sroa = false; ps.cur_reusable = false; ps.cur_print = false; ps.emit_nodes = 0;
+    if function >= 0 && (p.nodes[function].flags & F_CORO_RESUME_FN) != 0 {
+        ps.cur_no_sroa = true; ps.cur_arena_ok = false;
+    }
     ps.cur_has_val = false; ps.cur_has_pre_addr = false; ps.cur_has_pre_no_sroa = false;
     let patch_start = ps.patch_len;
     let ownership = cg_prescan_node(p, m, ps, p.nodes[function].right, true, true);
@@ -9249,6 +10000,7 @@ inline fn cg_binding_head(m: CgModule&, index: i64) -> i64 {
     return item.first_binding;
 }
 fn cg_check_region_inputs(p: Program&, m: CgModule&, ps: CgPrescan&) {
+    if p.coro.decls.len > 0 { ps.region_ok = false; return; }
     var any_owner = false;
     for id in 13..p.types.len {
         if cg_region_owned_result(p, id) { any_owner = true; break; }
@@ -9360,7 +10112,7 @@ fn cg_collect(p: Program&, m: CgModule&) {
     };
     for index in 0..ordinary_count {
         let fnode = m.functions[index].node;
-        m.functions[index].arena_local = cg_scalar_results(p, fnode) && (p.nodes[fnode].flags & F_NONLOCAL) == 0;
+        m.functions[index].arena_local = cg_scalar_results(p, fnode) && (p.nodes[fnode].flags & (F_NONLOCAL | F_CORO_RESUME_FN)) == 0;
     }
     let parallel = p.jobs > 1 && ordinary_count >= 64;
     if cg_ws_want_capture {
@@ -10444,8 +11196,12 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
             cg_prepare_function(p, m, f, item.node);
             f.done = cg_begin(f, 0x02, 0x40);
             if !f.failed { cg_parameter_copies(p, m, f); }
-            let id = cg_result_type(p, item.node); var first = -1; if f.results.len > 0 { first = f.results[0]; }
-            if !f.failed { cg_block_into(p, m, f, p.nodes[item.node].right, id, first); }
+            if !f.failed && f.coro_inst >= 0 {
+                cg_coro_body(p, m, f, p.nodes[item.node].right, f.coro_inst);
+            } else {
+                let id = cg_result_type(p, item.node); var first = -1; if f.results.len > 0 { first = f.results[0]; }
+                if !f.failed { cg_block_into(p, m, f, p.nodes[item.node].right, id, first); }
+            }
             if !f.failed {
                 cg_end(f); cg_emit_epilogue(p, m, f);
                 if !f.failed { cg_finish_body(p, m, f, emit_scratch); }
