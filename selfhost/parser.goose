@@ -1062,6 +1062,7 @@ fn parse_deferred_body(p: Program&, function_node: i64) {
     if function_node < 0 { return; }
     let body = p.nodes[function_node].right;
     if body < 0 || (p.nodes[body].flags & F_DEFERRED) == 0 { return; }
+    if p.par_active { p.par_bailed = true; return; }
     let open = p.nodes[body].token; let start = p.nodes[body].integer; let namespace_token = p.nodes[body].left;
     p.nodes[body].flags = 0; p.nodes[body].integer = 0; p.nodes[body].left = -1;
     parse_lex_block_body(p, open, start, namespace_token, function_node, body);

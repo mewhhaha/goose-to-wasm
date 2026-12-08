@@ -352,7 +352,6 @@ struct Symbol {
     scope: i64 = -1, slot: i64 = -1, flags: i64 = 0, next: i64 = -1,
     owner: i64 = -1, offset: i64 = 0, index: i64 = -1,
     provenance: i64 = -1,
-    name_next: i64 = -1,
     // A named array component (`owner.field` in an index or relative
     // reference type): the global root owner and, once resolved, its field
     // node (upstream NamedArrayComponent).
@@ -459,6 +458,117 @@ struct Program {
     life_isl_data_start: i64 = 0, life_isl_data_len: i64 = 0,
     life_cache_hit: bool = false,
     life_isl_hits: i64 = 0, life_isl_total: i64 = 0,
+    // Parallel body typechecking slab cursors (active only inside SPMD body waves).
+    par_active: bool = false,
+    par_bailed: bool = false,
+    par_base_nodes: i64 = 0,
+    par_base_syms: i64 = 0,
+    par_base_types: i64 = 0,
+    par_base_extras: i64 = 0,
+    par_base_toks: i64 = 0,
+    par_base_text: i64 = 0,
+    par_node_base: i64 = 0, par_node_cur: i64 = 0, par_node_end: i64 = 0,
+    par_sym_base: i64 = 0, par_sym_cur: i64 = 0, par_sym_end: i64 = 0,
+    par_type_base: i64 = 0, par_type_cur: i64 = 0, par_type_end: i64 = 0,
+    par_extra_base: i64 = 0, par_extra_cur: i64 = 0, par_extra_end: i64 = 0,
+    par_tok_base: i64 = 0, par_tok_cur: i64 = 0, par_tok_end: i64 = 0,
+    par_text_base: i64 = 0, par_text_cur: i64 = 0, par_text_end: i64 = 0,
+    par_fn_node_start: i64 = 0,
+    par_fn_type_start: i64 = 0,
+}
+inline fn prog_nodes_len(p: const Program&) -> i64 {
+    return if p.par_active { p.par_node_cur } else { p.nodes.len };
+}
+inline fn prog_syms_len(p: const Program&) -> i64 {
+    return if p.par_active { p.par_sym_cur } else { p.symbols.len };
+}
+inline fn prog_types_len(p: const Program&) -> i64 {
+    return if p.par_active { p.par_type_cur } else { p.types.len };
+}
+inline fn prog_toks_len(p: const Program&) -> i64 {
+    return if p.par_active { p.par_tok_cur } else { p.tokens.len };
+}
+inline fn prog_text_len(p: const Program&) -> i64 {
+    return if p.par_active { p.par_text_cur } else { p.text.len };
+}
+fn par_push_node(p: Program&, node: Node) -> i64 {
+    if !p.par_active {
+        let id = p.nodes.len; p.nodes.push(node); return id;
+    }
+    if p.par_node_cur >= p.par_node_end {
+        p.par_bailed = true;
+        return if p.par_node_end > p.par_node_base { p.par_node_end - 1 } else { 0 };
+    }
+    let id = p.par_node_cur;
+    p.par_node_cur += 1;
+    p.nodes[id] = node;
+    p.node_extra_direct[id] = 0;
+    return id;
+}
+fn par_push_sym(p: Program&, sym: Symbol) -> i64 {
+    if !p.par_active {
+        let id = p.symbols.len; p.symbols.push(sym); return id;
+    }
+    if p.par_sym_cur >= p.par_sym_end {
+        p.par_bailed = true;
+        return if p.par_sym_end > p.par_sym_base { p.par_sym_end - 1 } else { 0 };
+    }
+    let id = p.par_sym_cur;
+    p.par_sym_cur += 1;
+    p.symbols[id] = sym;
+    return id;
+}
+fn par_push_type(p: Program&, ty: Type) -> i64 {
+    if !p.par_active {
+        let id = p.types.len; p.types.push(ty); return id;
+    }
+    if p.par_type_cur >= p.par_type_end {
+        p.par_bailed = true;
+        return if p.par_type_end > p.par_type_base { p.par_type_end - 1 } else { 0 };
+    }
+    let id = p.par_type_cur;
+    p.par_type_cur += 1;
+    p.types[id] = ty;
+    return id;
+}
+fn par_push_extra(p: Program&, extra: NodeExtra) -> i64 {
+    if !p.par_active {
+        let id = p.node_extras.len; p.node_extras.push(extra); return id;
+    }
+    if p.par_extra_cur >= p.par_extra_end {
+        p.par_bailed = true;
+        return if p.par_extra_end > p.par_extra_base { p.par_extra_end - 1 } else { 0 };
+    }
+    let id = p.par_extra_cur;
+    p.par_extra_cur += 1;
+    p.node_extras[id] = extra;
+    return id;
+}
+fn par_push_tok(p: Program&, tok: Token) -> i64 {
+    if !p.par_active {
+        let id = p.tokens.len; p.tokens.push(tok); return id;
+    }
+    if p.par_tok_cur >= p.par_tok_end {
+        p.par_bailed = true;
+        return if p.par_tok_end > p.par_tok_base { p.par_tok_end - 1 } else { 0 };
+    }
+    let id = p.par_tok_cur;
+    p.par_tok_cur += 1;
+    p.tokens[id] = tok;
+    return id;
+}
+fn par_append_text(p: Program&, bytes: const u8[:]) -> i64 {
+    if !p.par_active {
+        let start = p.text.len; p.text.append(bytes); return start;
+    }
+    if p.par_text_cur + bytes.len > p.par_text_end {
+        p.par_bailed = true;
+        return p.par_text_base;
+    }
+    let start = p.par_text_cur;
+    for i in 0..bytes.len { p.text[start + i] = bytes[i]; }
+    p.par_text_cur += bytes.len;
+    return start;
 }
 fn program_note_cache_probe(p: Program&, kind: i64, path: const u8[:], data: const u8[:] = "") {
     if !p.record_cache_deps { return; }
@@ -478,6 +588,7 @@ fn bytes_hash(bytes: u8[:]) -> i64 {
     return hash as i64;
 }
 fn intern_ident(p: Program&, token_id: i64, hash: u32) {
+    if p.par_active { return; }
     let h = hash as i64;
     let tok: const Token& = p.tokens[token_id];
     let start = tok.start; let end = tok.end; let length = end - start;
@@ -486,8 +597,8 @@ fn intern_ident(p: Program&, token_id: i64, hash: u32) {
         if p.ident_table.len > 0 { new_size = p.ident_table.len * 2; }
         var old_reps: i32[>..] = [];
         for entry in p.ident_table { if entry > 0 { old_reps.push(entry); } }
-        p.ident_table.clear();
-        p.ident_table.resize(new_size, 0);
+        for i in 0..p.ident_table.len { p.ident_table[i] = 0; }
+        while p.ident_table.len < new_size { p.ident_table.push(0); }
         let new_mask = new_size - 1;
         for rep_plus_one in old_reps {
             let rep = (rep_plus_one as i64) - 1;
@@ -878,13 +989,27 @@ fn node_extra_get(p: const Program&, id: i64) -> const NodeExtra& {
         let entry = p.node_extra_direct[id];
         if entry != 0 { return p.node_extras[entry - 1]; }
     }
+    if p.par_bailed && p.node_extras.len > 0 { return p.node_extras[p.node_extras.len - 1]; }
     return p.node_extras[p.node_extra_slots[node_extra_slot(p, id)] - 1];
 }
 fn node_extra_index(p: Program&, id: i64) -> i64 {
     if id >= 0 {
         if id < p.node_extra_direct.len {
             let entry = p.node_extra_direct[id];
-            if entry != 0 { return entry - 1; }
+            if entry != 0 {
+                let existing = (entry - 1) as i64;
+                if !p.par_active || existing >= p.par_extra_base { return existing; }
+                // Copy-on-write: pre-wave NodeExtra (< par_extra_base) is copied into
+                // the worker's extra slab so shared pre-wave data is never mutated
+                // in-place and Step 2.4f rebases and installs the updated entry.
+                let copy = p.node_extras[existing];
+                let index = par_push_extra(p, copy);
+                if !p.par_bailed { p.node_extra_direct[id] = (index + 1) as i32; }
+                return index;
+            }
+        } else if p.par_active {
+            p.par_bailed = true;
+            return if p.par_extra_end > p.par_extra_base { p.par_extra_end - 1 } else { 0 };
         } else {
             var cap = p.nodes.len;
             if cap <= id { cap = id + 1; }
@@ -897,10 +1022,13 @@ fn node_extra_index(p: Program&, id: i64) -> i64 {
                 p.node_extra_direct.append(zeros[..chunk]);
             }
         }
-        let index = p.node_extras.len;
-        p.node_extra_direct[id] = (index + 1) as i32;
-        p.node_extras.push(NodeExtra { node: id as i32 });
+        let index = par_push_extra(p, NodeExtra { node: id as i32 });
+        if !p.par_bailed { p.node_extra_direct[id] = (index + 1) as i32; }
         return index;
+    }
+    if p.par_active {
+        p.par_bailed = true;
+        return if p.par_extra_end > p.par_extra_base { p.par_extra_end - 1 } else { 0 };
     }
     if p.node_extra_slots.len > 0 {
         let entry = p.node_extra_slots[node_extra_slot(p, id)];
@@ -1007,7 +1135,7 @@ inline fn set_node_layout_aux(p: Program&, id: i64, value: i64) {
 // Their legacy IR column is inherited from the token that they replace.
 fn remember_token_column(p: Program&, at: i64) {
     let column = token_column(p, at);
-    p.token_columns.push(TokenColumn { token: p.tokens.len as i32, column: column as i32 });
+    p.token_columns.push(TokenColumn { token: prog_toks_len(p) as i32, column: column as i32 });
 }
 fn token_column(p: const Program&, token: i64) -> i64 {
     let t: const Token& = p.tokens[token];
@@ -1029,9 +1157,7 @@ fn token_column(p: const Program&, token: i64) -> i64 {
 }
 
 fn new_node(p: Program&, kind: i64, token: i64) -> i64 {
-    let id = p.nodes.len;
-    p.nodes.push(Node { kind: kind as i32, token: token as i32 });
-    return id;
+    return par_push_node(p, Node { kind: kind as i32, token: token as i32 });
 }
 fn append_child(p: Program&, parent: i64, child: i64) {
     if child < 0 { return; }
@@ -1045,7 +1171,7 @@ fn append_child(p: Program&, parent: i64, child: i64) {
     pnode.last = last as i32;
 }
 fn add_type(p: Program&, ty: Type) -> i64 {
-    let id = p.types.len; p.types.push(ty); return id;
+    return par_push_type(p, ty);
 }
 // Type lookups find the lowest type ID whose fields match, as a scan of the
 // whole table would, through buckets hashed over kind, element, count, flags
@@ -1079,11 +1205,13 @@ fn type_link(p: Program&, id: i64) {
     if previous < 0 { p.type_buckets[bucket].head = id; } else { p.type_links[previous].next = id; }
 }
 fn type_index_sync(p: Program&) {
+    if p.par_active { return; }
     if p.type_indexed == p.types.len { return; }
     // At most one type per bucket on average.
     if p.type_buckets.len < p.types.len {
         var size: i64 = 1024; while size < 2 * p.types.len { size <<= 1; }
-        p.type_buckets.clear(); p.type_buckets.resize(size, TypeBucket {});
+        for i in 0..p.type_buckets.len { p.type_buckets[i] = TypeBucket {}; }
+        while p.type_buckets.len < size { p.type_buckets.push(TypeBucket {}); }
         for id in 0..p.type_indexed { type_link(p, id); }
     }
     while p.type_indexed < p.types.len {
@@ -1111,9 +1239,23 @@ fn intern_type(p: Program&, copy: Type) -> i64 {
            c.arguments == copy.arguments && c.length_explicit == copy.length_explicit { return id; }
         id = p.type_links[id].next;
     }
+    if p.par_active {
+        for lid in p.par_fn_type_start..p.par_type_cur {
+            let c: const Type& = p.types[lid];
+            if c.kind == copy.kind && c.element == copy.element && c.count == copy.count &&
+               c.declaration == copy.declaration && c.first == copy.first && c.flags == copy.flags &&
+               c.name_token == copy.name_token && c.size == copy.size && c.align == copy.align &&
+               c.array_kind == copy.array_kind && c.storage == copy.storage &&
+               c.length_storage == copy.length_storage && c.padding == copy.padding &&
+               c.pool == copy.pool && c.index_type == copy.index_type &&
+               c.prefix == copy.prefix && c.tail == copy.tail &&
+               c.arguments == copy.arguments && c.length_explicit == copy.length_explicit { return lid; }
+        }
+    }
     return add_type(p, copy);
 }
 fn type_reindex(p: Program&, id: i64) {
+    if p.par_active { return; }
     if id < 0 || id >= p.type_indexed { return; }
     let hash = type_hash_of(p, id);
     if hash == p.type_links[id].hash { return; }

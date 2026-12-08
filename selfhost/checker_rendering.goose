@@ -25,9 +25,10 @@ fn render_output_type(p: Program&) -> i64 {
 }
 fn render_literal(p: Program&, at: i64, text: const u8[:]) -> i64 {
     if p.dump_ir { remember_token_column(p, at); }
-    var token = p.tokens[at]; token.kind = T_STRLIT as u8; token.start = p.text.len as i32;
-    p.text.append(text); token.end = p.text.len as i32; token.text_start = token.start; token.text_len = text.len as i32;
-    let id = p.tokens.len; p.tokens.push(token); return new_node(p, N_STRING, id);
+    var token = p.tokens[at]; token.kind = T_STRLIT as u8;
+    let start = par_append_text(p, text);
+    token.start = start as i32; token.end = (start + text.len) as i32; token.text_start = token.start; token.text_len = text.len as i32;
+    let id = par_push_tok(p, token); return new_node(p, N_STRING, id);
 }
 fn render_call(p: Program&, body: i64, callee: i64, out: i64, value: i64, raw: bool = false, symbol: i64 = -1) {
     let call = new_node(p, N_CALL, callee); p.nodes[call].left = operation_ident(p, callee) as i32;
@@ -176,7 +177,7 @@ recursive fn render_function(p: Program&, cache: RenderKey[>..]&, hooks: const i
     let value = operation_name(p, token, "__goose_render_value");
     let function_node = new_node(p, N_FUNCTION, name); p.nodes[function_node].flags = F_SYNTHETIC | F_RECURSIVE;
     cache.push(RenderKey { type_id: type_id, parameter_type: parameter_type, quoted: quoted, variant: variant, helper: function_node });
-    let destination = new_node(p, N_PARAM, out); p.nodes[destination].type_id = render_output_type(p) as i32; append_child(p, function_node, destination);
+    let destination = new_node(p, N_PARAM, out); let out_ty = render_output_type(p); p.nodes[destination].type_id = out_ty as i32; append_child(p, function_node, destination);
     let source = new_node(p, N_PARAM, value); p.nodes[source].type_id = parameter_type as i32; append_child(p, function_node, source);
     p.nodes[function_node].left = operation_type(p, TYPE_VOID, token) as i32;
     let body = new_node(p, N_BLOCK, token); p.nodes[function_node].right = body as i32;

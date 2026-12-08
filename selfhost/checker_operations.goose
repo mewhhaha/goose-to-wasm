@@ -4,15 +4,18 @@ import model;
 // evaluation order, and the backends share the resulting scalar operations.
 fn operation_name(p: Program&, at: i64, prefix: u8[:], unique: bool = true) -> i64 {
     if p.dump_ir { remember_token_column(p, at); }
-    var token = p.tokens[at]; token.kind = T_IDENT as u8; token.start = p.text.len as i32;
-    for byte in prefix { p.text.push(byte); }
+    var buf: u8[>..] = [];
+    buf.append(prefix);
     if unique {
-        var value = p.nodes.len;
-        loop { p.text.push(('a' as i64 + value % 26) as u8); value /= 26; if value == 0 { break; } }
+        var value = if p.par_active { p.par_node_cur - p.par_fn_node_start + 1 } else { p.nodes.len };
+        loop { buf.push(('a' as i64 + value % 26) as u8); value /= 26; if value == 0 { break; } }
     }
-    token.end = p.text.len as i32; token.text_start = 0; token.text_len = token.end - token.start;
-    let result = p.tokens.len; p.tokens.push(token);
-    intern_ident_token(p, result);
+    var token = p.tokens[at]; token.kind = T_IDENT as u8;
+    let start = par_append_text(p, buf);
+    token.start = start as i32;
+    token.end = (start + buf.len) as i32; token.text_start = 0; token.text_len = buf.len as i32;
+    let result = par_push_tok(p, token);
+    if !p.par_active { intern_ident_token(p, result); }
     return result;
 }
 fn operation_type(p: Program&, type_id: i64, token: i64) -> i64 {
