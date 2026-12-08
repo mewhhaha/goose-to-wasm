@@ -20,6 +20,7 @@ struct DriverOptions {
     source_arg: i64 = -1, output_arg: i64 = -1, stdlib_arg: i64 = -1,
     stats_arg: i64 = -1, dependencies_arg: i64 = -1, cc_arg: i64 = -1, profile_arg: i64 = -1,
     emit_runtime_arg: i64 = -1, header_arg: i64 = -1,
+    c_split_dir_arg: i64 = -1, c_units: i64 = 0,
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
     region_stats: bool = false, bundled_host: bool = false,
     target: i64 = 0, target_set: bool = false, runner: i64 = 0, optimization: i64 = 0, jobs: i64 = 0, initial_pages: i64 = 16, maximum_pages: i64 = 256, memory64: bool = false,
@@ -215,13 +216,13 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                     o.cache_dir_arg = at - 1; o.cache_dir_eq = true; continue;
                 }
             } else {
-                let val_opts: const u8[:][19] = [
+                let val_opts: const u8[:][21] = [
                     "-o", "--stdlib", "--wasm-stats", "--wasm-region-profile", "--wasm-deps", "--cc",
                     "--emit-runtime", "--header", "--cache-dir", "--error-format", "--color", "--jobs",
                     "-j", "--target", "--runner", "--stack-reserve", "--expansion-node-limit",
-                    "--wasm-initial-pages", "--wasm-max-pages",
+                    "--wasm-initial-pages", "--wasm-max-pages", "--c-split-dir", "--c-units",
                 ];
-                for vi in 0..19 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
+                for vi in 0..21 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
             }
             if kind < 0 { driver_error("unknown compiler option"); write_stderr(a); write_stderr("\n"); o.bad = true; continue; }
             if at >= arguments.len { driver_error("missing option value"); o.bad = true; break; }
@@ -240,7 +241,12 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
             else if kind == 11 || kind == 12 { driver_set_jobs(o, v); }
             else if kind == 13 { driver_set_target(o, v); }
             else if kind == 14 { driver_set_runner(o, v); }
-            else if kind == 15 {
+            else if kind == 19 { o.c_split_dir_arg = at - 1; }
+            else if kind == 20 {
+                let number, ok = driver_number(v);
+                if !ok || number < 1 || number > 64 { driver_error("--c-units must be between 1 and 64"); o.bad = true; }
+                else { o.c_units = number; }
+            } else if kind == 15 {
                 let size, ok = driver_size(v);
                 if !ok || size < 65536 || size > 281474976710656 {
                     driver_error("--stack-reserve takes a size from 64 KB to 256 TB (2^48, goose_spec.md 10.4), with an optional K, M, G or T suffix"); o.bad = true;
@@ -747,6 +753,109 @@ fn driver_split_build(command: u8[>..]&, cc: const u8[:], source: const u8[:], b
     command.append(" -o "); driver_quote(command, binary);
     command.append("; s=$?; rm -f"); command.append(temp_files); command.append("; exit $s");
 }
+// Compile content-addressed split C units from `split_dir` with a persistent c-obj/ .o cache.
+fn driver_split_dir_build(command: u8[>..]&, cc: const u8[:], split_dir: const u8[:], binary: const u8[:],
+                          opt: i64, max_jobs: i64, cache_dir: const u8[:], mac: bool, use_lld: bool) -> bool {
+    var mpath: u8[>..] = [];
+    mpath.append(split_dir); mpath.append("/manifest.txt");
+    var manifest: u8[>..] = [];
+    if !read_file(mpath, manifest) || manifest.len == 0 { return false; }
+
+    var cc_resolved: u8[>..] = [];
+    var has_sep = false;
+    for ch in cc { if ch == '/' { has_sep = true; break; } }
+    if has_sep || !driver_find_in_path(cc_resolved, cc, false) { cc_resolved.append(cc); }
+
+    var obj_dir: u8[>..] = [];
+    if cache_dir.len > 0 {
+        make_dir(cache_dir);
+        obj_dir.append(cache_dir);
+        if obj_dir[obj_dir.len - 1] != '/' { obj_dir.push('/'); }
+        obj_dir.append("c-obj");
+    } else {
+        var tmp_env: u8[>..] = [];
+        if env("TMPDIR", tmp_env) && tmp_env.len > 0 {
+            obj_dir.append(tmp_env);
+            if obj_dir[obj_dir.len - 1] != '/' { obj_dir.push('/'); }
+            obj_dir.append("goosew-c-obj");
+        } else {
+            obj_dir.append("/tmp/goosew-c-obj");
+        }
+    }
+    let can_store = make_dir(obj_dir);
+    let jobs = if max_jobs > 0 { max_jobs } else { hardware_threads() };
+    let batch_lim = if jobs < 1 { 1 } else if jobs > 32 { 32 } else { jobs };
+
+    var link_objects: u8[>..] = [];
+    var store_cmds: u8[>..] = [];
+    var ubytes: u8[>..] = [];
+    var key_raw: u8[>..] = [];
+    var key_hex: u8[>..] = [];
+    var upath: u8[>..] = [];
+    var opath: u8[>..] = [];
+    var cpath: u8[>..] = [];
+
+    command.append("s=0; ");
+    var in_batch: i64 = 0;
+    var pos: i64 = 0;
+    while pos < manifest.len {
+        var end = pos;
+        while end < manifest.len && manifest[end] != 10 { end++; }
+        if end > pos {
+            let uname = manifest[pos..end];
+            upath.clear(); upath.append(split_dir); upath.push('/'); upath.append(uname);
+            ubytes.clear();
+            if !read_file(upath, ubytes) { return false; }
+            key_raw.clear();
+            key_raw.append("GOOSEW_COBJ_V1\n");
+            key_raw.append(cc_resolved); key_raw.push('\n');
+            key_raw.format(opt); key_raw.push('\n');
+            key_raw.append(ubytes);
+            key_hex.clear();
+            cache_sha256_hex(key_raw, key_hex);
+            cpath.clear(); cpath.append(obj_dir); cpath.push('/'); cpath.append(key_hex); cpath.append(".o");
+            if driver_has_file(cpath) {
+                link_objects.push(' '); driver_quote(link_objects, cpath);
+            } else {
+                opath.clear(); opath.append(upath); opath.append(".o");
+                link_objects.push(' '); driver_quote(link_objects, opath);
+                driver_quote(command, cc); command.append(" -std=gnu11"); driver_opt_flag(command, opt);
+                command.append(" -fno-strict-aliasing -ffp-contract=off -c ");
+                driver_quote(command, upath); command.append(" -o "); driver_quote(command, opath);
+                command.append(" & p"); command.format(in_batch); command.append("=$!; ");
+                in_batch += 1;
+                if can_store {
+                    store_cmds.append("cp -f "); driver_quote(store_cmds, opath);
+                    store_cmds.push(' '); driver_quote(store_cmds, cpath); store_cmds.append(".tmp.$$ && mv -f ");
+                    driver_quote(store_cmds, cpath); store_cmds.append(".tmp.$$ "); driver_quote(store_cmds, cpath);
+                    store_cmds.append(" 2>/dev/null || rm -f "); driver_quote(store_cmds, cpath); store_cmds.append(".tmp.$$; ");
+                }
+                if in_batch >= batch_lim {
+                    command.append("for p in");
+                    for pi in 0..in_batch { command.append(" $p"); command.format(pi); }
+                    command.append("; do wait $p || s=1; done; ");
+                    in_batch = 0;
+                }
+            }
+        }
+        pos = end + 1;
+    }
+    if in_batch > 0 {
+        command.append("for p in");
+        for pi in 0..in_batch { command.append(" $p"); command.format(pi); }
+        command.append("; do wait $p || s=1; done; ");
+    }
+    if store_cmds.len > 0 {
+        command.append("[ $s = 0 ] && { "); command.append(store_cmds); command.append("}; ");
+    }
+    command.append("[ $s = 0 ] && "); driver_quote(command, cc);
+    command.append(" -std=gnu11"); driver_opt_flag(command, opt);
+    if use_lld { command.append(" -fuse-ld=lld"); }
+    command.append(link_objects); driver_link_flags(command, false, mac);
+    command.append(" -o "); driver_quote(command, binary);
+    command.append("; s=$?; rm -rf "); driver_quote(command, split_dir); command.append("; exit $s");
+    return true;
+}
 fn driver_exec(command: u8[>..]&, win: bool = false) -> i64 {
     if win {
         // cmd.exe /c strips one leading and one trailing quote when the command starts with '"'.
@@ -1011,7 +1120,7 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
 }
 let GOOSE_TO_WASM_VERSION = "v2026.5-4";
 fn driver_help() {
-    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
+    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
 fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
 fn driver_main() -> i64 {
@@ -1153,7 +1262,7 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     var cache_key: u8[>..] = [];
     var compiler_hex: u8[>..] = [];
     if cache_end > cache_start && o.target <= 3 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
-       (!o.run || o.target == 0 || is_aot) &&
+       (!o.run || o.target == 0 || is_aot) && o.c_split_dir_arg < 0 &&
        !o.shared && o.header_arg < 0 && o.emit_runtime_arg < 0 && dependency_end == dependency_start {
         let argv0: const u8[:] = if arguments.len > 0 { arguments[0] } else { "" };
         if cache_compiler_identity(argv0, win, compiler_hex) {
@@ -1253,17 +1362,32 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     }
     optimize_program(p); let optimized = clock_ns();
     if p.diagnostics.len > 0 { driver_diagnostics(p, o); return 1; }
-    var output: u8[>..] = [];
-    if o.target == 1 { generate_c(p, output); } else { generate_wasm(p, output); }
-    let generated = clock_ns();
-    if p.diagnostics.len > 0 { driver_diagnostics(p, o); return 1; }
-    var c_path: u8[>..] = [];
-    if link_shared { c_path.append(paths[output_start..output_end]); c_path.append(".goose.c"); }
     var run_binary: u8[>..] = [];
     if o.run && !link_shared && o.target == 1 {
         run_binary.append(paths[output_start..output_end]);
         if win { run_binary.append(".exe"); } else { run_binary.append(".bin"); }
     }
+    var run_split_dir: u8[>..] = [];
+    let use_run_split = o.target == 1 && o.run && !link_shared && !win && !o.standalone && o.header_arg < 0 &&
+                        o.c_split_dir_arg < 0 && (o.output_arg < 0 || cache_end > cache_start || !ends_with(paths[output_start..output_end], ".c"));
+    if use_run_split {
+        run_split_dir.append(run_binary); run_split_dir.append(".units");
+    }
+    var output: u8[>..] = [];
+    var did_c_split = false;
+    if o.target == 1 {
+        if o.c_split_dir_arg >= 0 {
+            did_c_split = generate_c_split(p, output, arguments[o.c_split_dir_arg], o.c_units);
+        } else if use_run_split {
+            did_c_split = generate_c_split(p, output, run_split_dir, o.c_units);
+        } else {
+            generate_c(p, output);
+        }
+    } else { generate_wasm(p, output); }
+    let generated = clock_ns();
+    if p.diagnostics.len > 0 { driver_diagnostics(p, o); return 1; }
+    var c_path: u8[>..] = [];
+    if link_shared { c_path.append(paths[output_start..output_end]); c_path.append(".goose.c"); }
     if !driver_outputs_distinct(p, paths[output_start..output_end], paths[stats_start..stats_end], paths[dependency_start..dependency_end], paths[header_start..header_end], paths[runtime_start..runtime_end], c_path, run_binary, aot_wasm_path) { return 1; }
     if runtime_end > runtime_start {
         var runtime_out: u8[>..] = [];
@@ -1306,7 +1430,7 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     } else if is_aot {
         let code = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
         if code != 0 { return code; }
-    } else {
+    } else if !did_c_split {
         if !write_file(paths[output_start..output_end], output) { driver_error("cannot write output"); return 1; }
     }
     var stored_artifact = false;
@@ -1329,21 +1453,28 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     var command: u8[>..] = [];
     if o.target == 1 {
         let use_lld = driver_use_lld(paths[cc_start..cc_end], win, mac);
-        let runtime_end = if win { -1 } else { driver_find_runtime_end(output) };
-        if !win && runtime_end >= 0 {
-            var units = driver_units(output);
-            if units < 1 { units = 1; }
-            driver_split_build(command, paths[cc_start..cc_end], paths[output_start..output_end], run_binary,
-                               output, runtime_end, units, o.optimization, paths[cache_start..cache_end], mac, use_lld);
+        if did_c_split && use_run_split {
+            if !driver_split_dir_build(command, paths[cc_start..cc_end], run_split_dir, run_binary,
+                                       o.optimization, p.jobs, paths[cache_start..cache_end], mac, use_lld) {
+                driver_error("cannot build split C units"); return 1;
+            }
         } else {
-            driver_quote(command, paths[cc_start..cc_end], win);
-            command.append(" -std=gnu11"); driver_opt_flag(command, o.optimization);
-            command.append(" -fno-strict-aliasing -ffp-contract=off");
-            if use_lld { command.append(" -fuse-ld=lld"); }
-            command.append(" -x c ");
-            driver_quote(command, paths[output_start..output_end], win);
-            command.append(" -x none");
-            driver_link_flags(command, win, mac); command.append(" -o "); driver_quote(command, run_binary, win);
+            let runtime_end = if win { -1 } else { driver_find_runtime_end(output) };
+            if !win && runtime_end >= 0 {
+                var units = driver_units(output);
+                if units < 1 { units = 1; }
+                driver_split_build(command, paths[cc_start..cc_end], paths[output_start..output_end], run_binary,
+                                   output, runtime_end, units, o.optimization, paths[cache_start..cache_end], mac, use_lld);
+            } else {
+                driver_quote(command, paths[cc_start..cc_end], win);
+                command.append(" -std=gnu11"); driver_opt_flag(command, o.optimization);
+                command.append(" -fno-strict-aliasing -ffp-contract=off");
+                if use_lld { command.append(" -fuse-ld=lld"); }
+                command.append(" -x c ");
+                driver_quote(command, paths[output_start..output_end], win);
+                command.append(" -x none");
+                driver_link_flags(command, win, mac); command.append(" -o "); driver_quote(command, run_binary, win);
+            }
         }
         let code = driver_exec(command, win); if code != 0 { return code; }
         command.clear();

@@ -2479,6 +2479,102 @@ class IncrementalCache(unittest.TestCase):
         self.assertEqual(hdr[:4], b"\x7fELF")
         self.assertEqual(hdr[18:20], b"\xb7\x00")
 
+    def test_c_split_dir_determinism_and_object_cache(self):
+        """--c-split-dir emits --jobs-invariant units with stable IDs across edits and populates c-obj/."""
+        helper_a = self.work / "split_a.goose"
+        helper_b = self.work / "split_b.goose"
+        main_src = self.work / "split_main.goose"
+        helper_a.write_text(
+            "struct Point { x: i64, y: i64 }\n"
+            "fn eq_points(a: Point, b: Point) -> bool { return a == b; }\n"
+            "fn fmt_point(a: Point) { print(a); }\n"
+            "fn alpha(n: i64) -> i64 { return n + 10; }\n"
+        )
+        helper_b.write_text(
+            "fn beta(n: i64) -> i64 { return n * 3; }\n"
+            "fn gamma(n: i64) -> i64 { return beta(n) + 1; }\n"
+        )
+        main_src.write_text(
+            "import split_a;\n"
+            "import split_b;\n"
+            "fn main() {\n"
+            "    let p = Point { x: 1, y: 2 };\n"
+            "    let q = Point { x: 1, y: 2 };\n"
+            "    print(alpha(gamma(5)));\n"
+            "    if eq_points(p, q) { fmt_point(p); }\n"
+            "}\n"
+        )
+
+        # 1. --jobs 1 vs --jobs 4 bit-exact split output.
+        s_j1 = self.work / "split_j1"
+        s_j4 = self.work / "split_j4"
+        for jobs, out_dir in (("1", s_j1), ("4", s_j4)):
+            r = subprocess.run(
+                [COMPILER, "--jobs", jobs, "--stdlib", STDLIB, "--target", "c",
+                 "--c-split-dir", str(out_dir), "--c-units", "8", "-O0", str(main_src)],
+                capture_output=True, text=True, stdin=subprocess.DEVNULL,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+        files_j1 = sorted(p.name for p in s_j1.iterdir() if p.is_file())
+        files_j4 = sorted(p.name for p in s_j4.iterdir() if p.is_file())
+        self.assertEqual(files_j1, files_j4)
+        self.assertIn("runtime.c", files_j1)
+        self.assertIn("unit-entry.c", files_j1)
+        self.assertIn("manifest.txt", files_j1)
+        for name in files_j1:
+            self.assertEqual((s_j1 / name).read_bytes(), (s_j4 / name).read_bytes(), f"mismatch in {name}")
+
+        # 2. 1-fn edit in split_b.goose leaves unchanged buckets + runtime bit-exact.
+        helper_b.write_text(
+            "fn beta(n: i64) -> i64 { return n * 4; }\n"
+            "fn gamma(n: i64) -> i64 { return beta(n) + 1; }\n"
+        )
+        s_ed = self.work / "split_ed"
+        r_ed = subprocess.run(
+            [COMPILER, "--jobs", "4", "--stdlib", STDLIB, "--target", "c",
+             "--c-split-dir", str(s_ed), "--c-units", "8", "-O0", str(main_src)],
+            capture_output=True, text=True, stdin=subprocess.DEVNULL,
+        )
+        self.assertEqual(r_ed.returncode, 0, r_ed.stderr)
+        unit_files = [n for n in files_j1 if n.startswith("unit-")]
+        unchanged = sum(1 for n in unit_files if (s_j1 / n).read_bytes() == (s_ed / n).read_bytes())
+        self.assertGreaterEqual(unchanged, max(1, len(unit_files) - 1), f"expected stable units: {unit_files}")
+        self.assertEqual((s_j1 / "runtime.c").read_bytes(), (s_ed / "runtime.c").read_bytes())
+
+        # 3. --target c --run --cache-dir populates c-obj/ and executes accurately (cold + warm).
+        cdir = self.work / "split_run_cache"
+        for _ in range(2):
+            rr = subprocess.run(
+                [COMPILER, "--jobs", "4", "--stdlib", STDLIB, "--target", "c", "--run",
+                 "--cache-dir", str(cdir), "-O2", str(main_src)],
+                capture_output=True, text=True, stdin=subprocess.DEVNULL,
+            )
+            self.assertEqual(rr.returncode, 0, rr.stderr)
+            self.assertEqual(rr.stdout.strip().splitlines(), ["31", "Point { 1, 2 }"])
+        self.assertTrue((cdir / "c-obj").is_dir())
+        self.assertGreater(len(list((cdir / "c-obj").glob("*.o"))), 0)
+
+        # 4. scripts/goose_wasm.py --backend native --c-split populates c-obj/ and hits warm cache.
+        gw_bin = self.work / "gw_split_bin"
+        gw_cache = self.work / "gw_split_cache"
+        gw_stats1 = self.work / "gw_s1.json"
+        gw_stats2 = self.work / "gw_s2.json"
+        for st_path in (gw_stats1, gw_stats2):
+            rg = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/goose_wasm.py"), "build", str(main_src),
+                 "--backend", "native", "--c-split", "--jobs", "4",
+                 "--goose", COMPILER, "--stdlib", STDLIB,
+                 "--cache-dir", str(gw_cache), "--stats", str(st_path), "-o", str(gw_bin)],
+                capture_output=True, text=True, stdin=subprocess.DEVNULL,
+            )
+            self.assertEqual(rg.returncode, 0, rg.stderr)
+            out_g = subprocess.check_output([str(gw_bin)], text=True, stdin=subprocess.DEVNULL)
+            self.assertEqual(out_g.strip().splitlines(), ["31", "Point { 1, 2 }"])
+        s2 = json.loads(gw_stats2.read_text())
+        self.assertEqual(s2.get("split_mode"), "c-obj")
+        self.assertEqual(s2.get("c_obj_misses"), 0)
+        self.assertGreater(s2.get("c_obj_hits", 0), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

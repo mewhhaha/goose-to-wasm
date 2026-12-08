@@ -8,6 +8,8 @@ import region_plan;
 import codegen_c_storage;
 import codegen_c_images;
 import codegen_c_threads;
+import codegen_c_split;
+import os;
 
 // Native C lowering shares the checked ID-based IR with the direct Wasm path.
 // Runtime text contains storage/OS/formatting only; it never invokes a compiler.
@@ -5620,9 +5622,372 @@ fn cc_emit_init_chunk(p: Program&, mid_out: u8[>..]&, chunks_out: u8[>..]&, offs
     for id in cf.indirect { cc_undef(chunks_out, "g_v", id); }
     cc_text(chunks_out, "#endif\n");
 }
+fn cc_split_close_types(p: Program&, st: CcSplitUnitState&, packed_structs: const bool[:]) {
+    var ti: i64 = 0;
+    while ti < st.types.len {
+        let tid = st.types[ti]; ti++;
+        if tid < 0 || tid >= p.types.len || !cc_concrete(p, tid) { continue; }
+        let t: const Type& = p.types[tid];
+        if cc_relative_tail_struct(p, tid) {
+            let tail_ty = p.nodes[t.tail].type_id;
+            if tail_ty >= 0 && tail_ty < p.types.len { cc_split_intern_type(st, tail_ty); }
+        } else if packed_structs[tid] && t.declaration >= 0 {
+            var fld = p.nodes[t.declaration].first;
+            while fld >= 0 {
+                let fn_n: const Node& = p.nodes[fld];
+                if (fn_n.flags & F_PAD) == 0 && fn_n.type_id >= 0 && fn_n.type_id < p.types.len {
+                    cc_split_intern_type(st, fn_n.type_id);
+                }
+                fld = fn_n.next;
+            }
+        } else if t.kind == TY_TUPLE {
+            var fld = t.first;
+            while fld >= 0 {
+                let ft = p.nodes[fld].type_id;
+                if ft >= 0 && ft < p.types.len { cc_split_intern_type(st, ft); }
+                fld = p.nodes[fld].next;
+            }
+        }
+    }
+}
+
+fn cc_split_helper_allowed(p: Program&, used: const bool[:], id: i64, kind: i64, images: bool, physical: const bool[:]) -> bool {
+    if id < 0 || id >= used.len || !used[id] || !cc_concrete(p, id) || p.types[id].kind == TY_VOID { return false; }
+    if kind == CC_H_IMG_CODEC && !images { return false; }
+    if kind == CC_H_IMG_CHECK && (!images || !ci_verifiable(p, id)) { return false; }
+    if kind == CC_H_INIT && cc_region_width(p, id) == 0 { return false; }
+    if kind == CC_H_MAP && cc_region_width(p, id) == 0 && !cc_self_run(p, id) { return false; }
+    if kind == CC_H_PUB_CHAN && p.types[id].kind != TY_TUPLE { return false; }
+    if kind == CC_H_PHYS_LOAD && (!images || id >= physical.len || !physical[id]) { return false; }
+    if kind == CC_H_SELF_SKIP && !cc_self_relative_image(p, id) { return false; }
+    return true;
+}
+
+fn cc_split_emit_pool_origin(p: Program&, out: u8[>..]&, sym: i64, definition: bool) {
+    cc_id(out, "static GRef g_pool_origin_", sym); cc_text(out, "(void)");
+    if !definition { cc_text(out, ";\n"); return; }
+    cc_text(out, "{GRef base=g_ref(&"); cc_id(out, "g_s", sym); cc_text(out, ");\n");
+    var array = p.symbols[sym].type_id;
+    while cc_kind(p, array) == TY_REF { cc_text(out, "memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; }
+    cc_text(out, "return g_element(base,"); cc_array_args(p, out, array); cc_text(out, ",0,1)-(uintptr_t)1;}\n");
+}
+
+fn cc_split_emit_image_bound(p: Program&, out: u8[>..]&, sym: i64, definition: bool) {
+    out.format("static int64_t g_image_bound_", sym, "(void)");
+    if !definition { out.append(";\n"); return; }
+    out.format("{GRef base=g_ref(&g_s", sym, ");\n");
+    var array = p.symbols[sym].type_id; var direct = true;
+    while cc_kind(p, array) == TY_REF { out.append("memcpy(&base,g_address(base),sizeof base);\n"); array = p.types[array].element; direct = false; }
+    if direct && cc_image_type(p, array) { out.append("base=g_ref(((GImage*)g_address(base))->base);\n"); }
+    out.append("return g_len(base,"); ci_array_args(p, out, array); out.append(");}\n");
+}
+
+fn cc_split_assemble_unit(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&,
+                          used: const bool[:], packed_structs: const bool[:], needs_env: const bool[:],
+                          globals: const i32[:], physical: const bool[:], images: bool,
+                          need_threads: bool, parallel_pool: bool, is_entry: bool,
+                          init_chunk_count: i64, body_out: const u8[:],
+                          done_need: u16[>..]&, sort_tmp: i32[>..]&, unit_out: u8[>..]&) {
+    var protos_out: u8[>..] = []; var thunks_out: u8[>..] = [];
+    var hdecls_out: u8[>..] = []; var hdefs_out: u8[>..] = [];
+    var po_decls_out: u8[>..] = []; var po_defs_out: u8[>..] = [];
+    var ib_decls_out: u8[>..] = []; var ib_defs_out: u8[>..] = [];
+    var globs_out: u8[>..] = []; var typedefs_out: u8[>..] = [];
+    var raw: u8[>..] = []; var raw2: u8[>..] = [];
+
+    // 1. Prototypes & parallel thunks (sorted deterministically by stable fn ID).
+    cc_split_sort_by_u64(st.fns, tbl.fn_stable, sort_tmp);
+    for nid in st.fns {
+        raw.clear();
+        cc_emit_signature(p, raw, nid, needs_env);
+        cc_text(raw, ";\n");
+        cc_split_reset_locals(st);
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, protos_out, true);
+    }
+    cc_split_reset_locals(st);
+    cc_split_sort_by_u64(st.thunks, tbl.fn_stable, sort_tmp);
+    for target in st.thunks {
+        raw.clear();
+        cc_text(raw, "static void g_cpool_thunk_"); cc_number(raw, target);
+        cc_text(raw, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
+        cc_number(raw, target); cc_text(raw, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, thunks_out, false);
+    }
+
+    // 2. Transitive demanded helper closure (in deterministic unit type order).
+    var work: i64[>..] = [];
+    var changed = true;
+    while changed {
+        changed = false;
+        var ti: i64 = 0;
+        while ti < st.types.len {
+            let tid = st.types[ti]; ti++;
+            let pending = st.need[tid] & (~done_need[tid]);
+            if pending == 0 { continue; }
+            for kind in 0..15 {
+                let bit = (1 << kind) as u16;
+                if (pending & bit) == 0 { continue; }
+                done_need[tid] |= bit;
+                if cc_split_helper_allowed(p, used, tid, kind, images, physical) {
+                    work.push((tid << 4) | kind);
+                }
+            }
+        }
+        var wi: i64 = 0;
+        while wi < work.len {
+            let item = work[wi]; wi++;
+            raw.clear(); raw2.clear();
+            cc_emit_helper_item(p, raw, raw2, item >> 4, item & 15);
+            if raw.len > 0 { cc_split_rewrite(p, tbl, st, raw, 0, raw.len, hdecls_out, false); }
+            if raw2.len > 0 { cc_split_rewrite(p, tbl, st, raw2, 0, raw2.len, hdefs_out, false); }
+            changed = true;
+        }
+        work.clear();
+    }
+
+    // 3. Pool origins & image bounds (sorted by stable global ID).
+    cc_split_sort_by_u64(st.pool_origins, tbl.glob_stable, sort_tmp);
+    for sym in st.pool_origins {
+        raw.clear(); cc_split_emit_pool_origin(p, raw, sym, false);
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, po_decls_out, false);
+        raw.clear(); cc_split_emit_pool_origin(p, raw, sym, true);
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, po_defs_out, false);
+    }
+    cc_split_sort_by_u64(st.image_bounds, tbl.glob_stable, sort_tmp);
+    for sym in st.image_bounds {
+        raw.clear(); cc_split_emit_image_bound(p, raw, sym, false);
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, ib_decls_out, false);
+        raw.clear(); cc_split_emit_image_bound(p, raw, sym, true);
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, ib_defs_out, false);
+    }
+
+    // 4. Global declarations/definitions & component aliases.
+    if is_entry {
+        for sym in globals { cc_split_mark_glob(p, st, sym); }
+        if parallel_pool { st.has_cpool = true; }
+    }
+    cc_split_sort_by_u64(st.globs, tbl.glob_stable, sort_tmp);
+    for sym in st.globs {
+        let s: const Symbol& = p.symbols[sym];
+        if s.component_owner >= 0 || s.type_id < 0 || !cc_concrete(p, s.type_id) { continue; }
+        raw.clear();
+        cc_text(raw, "G_SHARED "); cc_storage_type(p, raw, s.type_id); cc_text(raw, " "); cc_id(raw, "g_s", sym); cc_text(raw, ";\n");
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, globs_out, false);
+    }
+    for sym in st.globs {
+        let s: const Symbol& = p.symbols[sym];
+        if s.component_owner < 0 || s.component < 0 { continue; }
+        raw.clear();
+        raw.format("#define g_s", sym, " (*(g_t", s.type_id, "*)((unsigned char*)&g_s", s.component_owner, "+", cc_field_offset(p, p.symbols[s.component_owner].type_id, s.component), "))\n");
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, globs_out, false);
+    }
+
+    // 5. Minimal typedefs for this unit only (after closing transitive struct/tuple fields).
+    cc_split_close_types(p, st, packed_structs);
+    raw.clear();
+    cc_emit_typedefs(p, raw, used, st.types, packed_structs);
+    cc_split_rewrite(p, tbl, st, raw, 0, raw.len, typedefs_out, false);
+
+    // 6. Assemble slim per-unit C source.
+    unit_out.clear();
+    cc_text(unit_out, "#ifndef _WIN32\n#define _GNU_SOURCE 1\n#endif\n#define G_EMBEDDED_STORAGE 1\n#define GS_SEPARATE_RUNTIME 1\n#define G_SPLIT 1\n#define G_IN_UNIT(s) 1\n#define G_FN __attribute__((visibility(\"hidden\")))\n");
+    if is_entry {
+        cc_text(unit_out, "#define G_SHARED __attribute__((visibility(\"hidden\")))\n#define G_INIT(value) =value\n");
+    } else {
+        cc_text(unit_out, "#define G_SHARED extern __attribute__((visibility(\"hidden\")))\n#define G_INIT(value)\n");
+    }
+    if p.stack_reserve > 0 { cc_text(unit_out, "#define GS_STACK_RESERVE "); cc_number(unit_out, p.stack_reserve); cc_text(unit_out, "ull\n"); }
+    if p.debug { cc_text(unit_out, "#define GS_DEBUG 1\n"); }
+    if st.has_dlopen { cc_text(unit_out, "#define GS_NEED_DLOPEN 1\n"); }
+    if p.unwinding { cc_text(unit_out, "#define GS_UNWINDING 1\n"); }
+    if need_threads { cc_text(unit_out, "#define GS_NEED_THREADS 1\n"); }
+    cc_text(unit_out, cc_runtime_header);
+    cc_text(unit_out, cc_runtime);
+    if st.has_relative { cc_text(unit_out, cc_runtime_relative); }
+    if st.has_pools { cc_text(unit_out, cc_runtime_pools); }
+    cc_text(unit_out, "\n");
+    if st.has_gloc || st.has_slice_pool {
+        cc_text(unit_out, "typedef struct { const char *file; int line; } GLoc;\n");
+        if st.has_slice_pool { cc_text(unit_out, cc_runtime_slice_pool); }
+    }
+    if st.has_images { cc_text(unit_out, cc_runtime_images); }
+    if st.has_runs { cc_text(unit_out, cc_runtime_runs); }
+    if need_threads { cc_text(unit_out, cc_runtime_workers); }
+    if st.has_cpool { cc_text(unit_out, cc_runtime_compiler_parallel); }
+    if st.has_editor { cc_text(unit_out, cc_runtime_compiler_editor); }
+    if st.has_sha { cc_text(unit_out, cc_runtime_compiler_sha); }
+    if st.has_watch { cc_text(unit_out, cc_runtime_compiler_watch); }
+    if st.has_wtime_aot { cc_text(unit_out, cc_runtime_compiler_wtime_aot); }
+    cc_text(unit_out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n");
+    if po_decls_out.len > 0 { unit_out.append(po_decls_out); }
+    if typedefs_out.len > 0 { unit_out.append(typedefs_out); }
+    if ib_decls_out.len > 0 { unit_out.append(ib_decls_out); }
+    if globs_out.len > 0 { unit_out.append(globs_out); }
+    if po_defs_out.len > 0 { unit_out.append(po_defs_out); }
+    if ib_defs_out.len > 0 { unit_out.append(ib_defs_out); }
+    if hdecls_out.len > 0 { unit_out.append(hdecls_out); }
+    if hdefs_out.len > 0 { unit_out.append(hdefs_out); }
+    if protos_out.len > 0 { unit_out.append(protos_out); }
+    if thunks_out.len > 0 { unit_out.append(thunks_out); }
+    if is_entry {
+        for ci in 0..init_chunk_count {
+            cc_id(unit_out, "G_FN void g_init_chunk_", ci); cc_text(unit_out, "(int64_t g_base);\n");
+        }
+    }
+    unit_out.append(body_out);
+
+    for tid in st.types { done_need[tid] = 0; }
+}
+
+fn cc_emit_split_units(p: Program&, split_dir: const u8[:], requested_units: i64,
+                       emittable: const i32[:], globals: const i32[:], used: const bool[:],
+                       used_types: const i32[:], packed_structs: const bool[:], needs_env: const bool[:],
+                       dispatched: bool, buckets: const CcEmitBucket[:], serial_or_retry: const u8[:],
+                       retries: const CcRetrySlice[:], guards: const CcGuard[:], tail_out: const u8[:],
+                       init_chunk_count: i64, images: bool, need_threads: bool, parallel_pool: bool) -> bool {
+    if !make_dir(split_dir) { return false; }
+
+    // Locate each emittable function's raw C slice (identical across --jobs 1 and --jobs N).
+    var fn_bidx: i32[>..] = []; fn_bidx.resize(emittable.len, -1);
+    var fn_start: i64[>..] = []; fn_start.resize(emittable.len, 0);
+    var fn_end: i64[>..] = []; fn_end.resize(emittable.len, 0);
+    var fn_bytes_total: i64 = 0;
+    if dispatched {
+        var retry_cursor: i64 = 0;
+        for bucket, bi in buckets {
+            var b_off: i64 = 0;
+            for result, i in bucket.results {
+                let idx = bucket.first + i;
+                if result.bytes == 0 {
+                    let r: const CcRetrySlice& = retries[retry_cursor]; retry_cursor++;
+                    fn_bidx[idx] = -1; fn_start[idx] = r.start; fn_end[idx] = r.start + r.len;
+                    fn_bytes_total += r.len;
+                } else {
+                    fn_bidx[idx] = bi as i32; fn_start[idx] = b_off; fn_end[idx] = b_off + result.bytes;
+                    b_off += result.bytes;
+                    fn_bytes_total += result.bytes;
+                }
+            }
+        }
+    } else {
+        for i in 0..emittable.len {
+            let s = guards[i].start;
+            let e = if i + 1 < emittable.len { guards[i + 1].start } else { serial_or_retry.len };
+            fn_bidx[i] = -1; fn_start[i] = s; fn_end[i] = e;
+            fn_bytes_total += e - s;
+        }
+    }
+
+    var tbl = CcSplitTable {};
+    cc_split_build_table(p, emittable, globals, needs_env, fn_bytes_total, requested_units, tbl);
+
+    var physical: bool[>..] = [];
+    if images {
+        physical.resize(p.types.len, false);
+        for id in used_types {
+            if !cc_bounded_relative_image(p, id) { continue; }
+            var field = p.nodes[p.types[id].declaration].first;
+            while field >= 0 { let n: const Node& = p.nodes[field]; if (n.flags & F_PAD) == 0 { physical[n.type_id] = true; } field = n.next; }
+        }
+    }
+
+    var path: u8[>..] = [];
+    var manifest: u8[>..] = [];
+    let dir_sep = split_dir.len > 0 && split_dir[split_dir.len - 1] != '/' && split_dir[split_dir.len - 1] != '\\';
+
+    // 1. Write runtime.c (G_RUNTIME_UNIT).
+    var rt_out: u8[>..] = [];
+    generate_c_runtime(rt_out);
+    path.clear(); path.append(split_dir); if dir_sep { path.push('/'); } path.append("runtime.c");
+    if !write_file(path, rt_out) { return false; }
+    manifest.append("runtime.c\n");
+
+    // 2. Group emittable functions into buckets, sorted by ascending stable fn ID.
+    let nb = tbl.num_buckets;
+    var bucket_counts: i32[>..] = []; bucket_counts.resize(nb, 0);
+    for bi in tbl.fn_bucket { bucket_counts[bi] += 1; }
+    var bucket_offs: i32[>..] = []; bucket_offs.resize(nb + 1, 0);
+    for b in 0..nb { bucket_offs[b + 1] = bucket_offs[b] + bucket_counts[b]; }
+    var bucket_cursor: i32[>..] = []; bucket_cursor.resize(nb, 0);
+    for b in 0..nb { bucket_cursor[b] = bucket_offs[b]; }
+    var bucket_items: i32[>..] = []; bucket_items.resize(emittable.len, 0);
+    for idx in 0..emittable.len {
+        let b = tbl.fn_bucket[idx];
+        let pos = bucket_cursor[b];
+        bucket_items[pos] = idx as i32;
+        bucket_cursor[b] = pos + 1;
+    }
+
+    var st = CcSplitUnitState {};
+    cc_split_unit_init(st, p.nodes.len, p.symbols.len, p.types.len);
+    var done_need: u16[>..] = []; done_need.resize(p.types.len, 0);
+    var sort_tmp: i32[>..] = [];
+    var body_out: u8[>..] = [];
+    var unit_out: u8[>..] = [];
+
+    // 3. Emit unit-entry.c (globals definition + g_initialize + init chunks + main/goose_init).
+    cc_split_unit_reset(st);
+    body_out.clear();
+    cc_split_rewrite(p, tbl, st, tail_out, 0, tail_out.len, body_out, true);
+    cc_split_assemble_unit(p, tbl, st, used, packed_structs, needs_env, globals, physical, images,
+                           need_threads, parallel_pool, true, init_chunk_count, body_out,
+                           done_need, sort_tmp, unit_out);
+    path.clear(); path.append(split_dir); if dir_sep { path.push('/'); } path.append("unit-entry.c");
+    if !write_file(path, unit_out) { return false; }
+    manifest.append("unit-entry.c\n");
+
+    // 4. Emit unit-00.c .. unit-{nb-1}.c.
+    var b_nodes: i32[>..] = [];
+    var node_to_em: i32[>..] = []; node_to_em.resize(p.nodes.len, -1);
+    for nid, idx in emittable { node_to_em[nid] = idx as i32; }
+    for b in 0..nb {
+        let bs = bucket_offs[b]; let be = bucket_offs[b + 1];
+        if bs >= be { continue; }
+        b_nodes.clear();
+        for k in bs..be { b_nodes.push(emittable[bucket_items[k]]); }
+        cc_split_sort_by_u64(b_nodes, tbl.fn_stable, sort_tmp);
+
+        cc_split_unit_reset(st);
+        body_out.clear();
+        for nid in b_nodes {
+            let em_idx = node_to_em[nid];
+            let bi = fn_bidx[em_idx];
+            var rs: i64 = 0; var re: i64 = 0;
+            cc_split_reset_locals(st);
+            if bi < 0 {
+                cc_split_strip_guard(serial_or_retry, fn_start[em_idx], fn_end[em_idx], rs, re);
+                cc_split_rewrite(p, tbl, st, serial_or_retry, rs, re, body_out, true);
+            } else {
+                cc_split_strip_guard(buckets[bi].bytes, fn_start[em_idx], fn_end[em_idx], rs, re);
+                cc_split_rewrite(p, tbl, st, buckets[bi].bytes, rs, re, body_out, true);
+            }
+        }
+        cc_split_assemble_unit(p, tbl, st, used, packed_structs, needs_env, globals, physical, images,
+                               need_threads, parallel_pool, false, 0, body_out,
+                               done_need, sort_tmp, unit_out);
+        var uname: u8[>..] = [];
+        uname.append("unit-");
+        if b < 10 { uname.push('0'); }
+        uname.format(b);
+        uname.append(".c");
+        path.clear(); path.append(split_dir); if dir_sep { path.push('/'); } path.append(uname);
+        if !write_file(path, unit_out) { return false; }
+        manifest.append(uname); manifest.push('\n');
+    }
+
+    path.clear(); path.append(split_dir); if dir_sep { path.push('/'); } path.append("manifest.txt");
+    return write_file(path, manifest);
+}
+
 fn generate_c(p: Program&, out: u8[>..]&) {
-    if p.diagnostics.len > 0 { return; }
-    if p.pointer_bytes != 8 { diagnose_at(p, 0, 0, 0, "c: native layouts require pointer_bytes = 8"); return; }
+    generate_c_impl(p, out, "", 0);
+}
+fn generate_c_split(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested_units: i64 = 0) -> bool {
+    return generate_c_impl(p, out, split_dir, requested_units);
+}
+fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested_units: i64) -> bool {
+    if p.diagnostics.len > 0 { return false; }
+    if p.pointer_bytes != 8 { diagnose_at(p, 0, 0, 0, "c: native layouts require pointer_bytes = 8"); return false; }
     cc_warm_concrete_all(p);
     var emittable: i32[>..] = []; var exports: i32[>..] = []; var checked_fns: i32[>..] = [];
     var used: bool[>..] = []; used.resize(p.types.len, false); var used_types: i32[>..] = [];
@@ -5726,7 +6091,9 @@ fn generate_c(p: Program&, out: u8[>..]&) {
         if en.aux >= 0 && en.aux < p.tokens.len && p.tokens[en.aux].kind == T_STRLIT { has_dlopen = true; }
         if (en.flags & F_LOCATED) != 0 { has_located_extern = true; }
     }
+    let use_split_emit = split_dir.len > 0 && !threads;
     let begin = out.len;
+    if !use_split_emit {
     cc_text(out, "#ifndef _WIN32\n#define _GNU_SOURCE 1\n#endif\n#define G_EMBEDDED_STORAGE 1\n");
     // --stack-reserve is written into the C itself, as upstream writes a -D:
     // a run and a build see the same source.
@@ -5762,6 +6129,7 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     cc_pool_origins(p, out, used_types); cc_emit_typedefs(p, out, used, used_types, packed_structs);
     cc_text(out, "/* GOOSE_C_HEADERS */\n");
     if images { cc_index_lengths(p, out, used_types); }
+    }
     var mid_out: u8[>..] = [];
     var links: CcLink[>..] = [];
     for node in emittable {
@@ -5998,7 +6366,19 @@ fn generate_c(p: Program&, out: u8[>..]&) {
             if (p.nodes[node].flags & F_NONLOCAL) != 0 { cc_fail(p, node, "c: self-image construction with nonlocal exits requires partial-destination handling"); }
         }
     }
-    if p.diagnostics.len > 0 { out.resize(begin); return; }
+    if p.diagnostics.len > 0 { out.resize(begin); return false; }
+    if use_split_emit {
+        if cc_emit_split_units(p, split_dir, requested_units, emittable, globals, used, used_types,
+                               packed_structs, needs_env, dispatched, buckets, serial_or_retry,
+                               retries, guards, tail_out, init_chunk_offsets.len, images,
+                               need_threads, parallel_pool) {
+            out.resize(begin);
+            return true;
+        }
+        diagnose_at(p, 0, 0, 0, "c: cannot write split C units");
+        out.resize(begin);
+        return false;
+    }
     var global_images_out: u8[>..] = [];
     if images && threads {
         var static_types: bool[>..] = []; cc_thread_static_types(p, static_types);
@@ -6080,6 +6460,7 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     }
     cc_number_units(out, guards, links, shared, functions, indices, names);
     cc_text(out, "#endif\n");
+    return false;
 }
 
 fn cc_literal_array_args(p: Program&, out: u8[>..]&, type_id: i64, width: bool = true) {

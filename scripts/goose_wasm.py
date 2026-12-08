@@ -113,6 +113,66 @@ def native_units(jobs, function_bytes):
     return max(1, min(os.process_cpu_count() or 1, function_bytes // UNIT_BYTES))
 
 
+def supports_c_split(compiler):
+    try:
+        res = subprocess.run([str(compiler), '--help'], stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+        return res.returncode == 0 and b'--c-split-dir' in res.stdout
+    except OSError:
+        return False
+
+
+def compile_native_split(args, cc, split_dir, artifact, stage, report):
+    """Compile content-addressed split C units with per-unit .o caching and lld."""
+    flags = ['-std=gnu11', args.optimization, '-fno-strict-aliasing', '-ffp-contract=off']
+    includes = [item for path in args.c_include_dir for item in ('-I', str(path.resolve()))]
+    lld = ['-fuse-ld=lld'] if sys.platform == 'linux' and shutil.which('ld.lld') and Path(cc).name != 'tcc' else []
+    version = subprocess.run([cc, '--version'], capture_output=True).stdout.decode(errors='replace')
+    cc_identity = json.dumps([str(Path(cc).resolve()), digest(cc), version, flags, includes]).encode()
+    obj_cache = None if args.no_cache else ((args.cache_dir / 'c-obj') if args.cache_dir else (args.build_dir / 'cache' / 'c-obj')).resolve()
+
+    unit_names = [line.strip() for line in (split_dir / 'manifest.txt').read_text().splitlines() if line.strip()]
+    started = time.perf_counter()
+    link_objects = []
+    compile_jobs = []
+    hits = 0
+    for uname in unit_names:
+        upath = split_dir / uname
+        raw = upath.read_bytes()
+        h = hashlib.sha256()
+        h.update(b'GOOSEW_SPLIT_OBJ_V1\n')
+        h.update(cc_identity)
+        h.update(b'\n')
+        h.update(raw)
+        key = h.hexdigest()
+        cached = (obj_cache / f'{key}.o') if obj_cache is not None else None
+        if cached is not None and cached.is_file():
+            link_objects.append(cached)
+            hits += 1
+        else:
+            out_o = stage / f'{uname}.o'
+            link_objects.append(out_o)
+            compile_jobs.append(([cc, *flags, '-c', upath, '-o', out_o, *includes], out_o, cached))
+
+    workers = args.jobs or (os.process_cpu_count() or 1)
+    if compile_jobs:
+        with ThreadPoolExecutor(min(len(compile_jobs), workers)) as pool:
+            list(pool.map(lambda item: invoke(item[0], args.verbose), compile_jobs))
+        if obj_cache is not None:
+            obj_cache.mkdir(parents=True, exist_ok=True)
+            for _, out_o, cached in compile_jobs:
+                pending = cached.with_name(f'.{cached.name}.{os.getpid()}.tmp')
+                shutil.copyfile(out_o, pending)
+                os.replace(pending, cached)
+    compiled = (time.perf_counter() - started) * 1000
+    tail = [*args.c_source, '-lm', '-ldl', '-pthread', '-o', artifact, *includes]
+    linked = invoke([cc, *flags, *lld, '-rdynamic', *link_objects, *tail], args.verbose)
+    report.update(native_units=max(1, len(unit_names) - 1), split_mode='c-obj',
+                  c_obj_hits=hits, c_obj_misses=len(compile_jobs),
+                  runtime_unit='cached' if (unit_names and hits > 0) else 'compiled',
+                  cc_compile_ms=compiled, cc_link_ms=linked)
+    return compiled + linked
+
+
 def runtime_key(cc, flags, source):
     """Names a runtime object by its source text, flags and C compiler."""
     version = subprocess.run([cc, '--version'], capture_output=True).stdout.decode(errors='replace')
@@ -214,9 +274,15 @@ def build(args):
             target = 'native'
             artifact = generated
         deps, stats = stage / 'dependencies.json', stage / 'stats.json'
+        split_dir = None
+        if (args.backend == 'native' and args.c_split and args.jobs != 1 and not args.emit_c
+                and not args.include and not sidecars and supports_c_split(compiler)):
+            split_dir = stage / 'units'
         command = [compiler, source, '--target', target, '--stdlib', library, args.optimization,
                    '-o', artifact, '--wasm-deps', deps, '--wasm-stats', stats,
                    '--wasm-initial-pages', str(args.initial_pages), '--wasm-max-pages', str(args.maximum_pages)]
+        if split_dir is not None:
+            command += ['--c-split-dir', str(split_dir)]
         if args.wasm_bundled_host:
             command.append('--wasm-bundled-host')
         if args.debug:
@@ -238,27 +304,32 @@ def build(args):
             cc = shutil.which(args.cc or os.environ.get('CC', 'gcc'))
             if not cc:
                 raise RuntimeError('native C compiler not found')
-            text = generated.read_text()
-            headers = [*args.include, *(h for package in sidecars for h in package["c_headers"])]
-            if headers:
-                names = [h.resolve().as_posix() for h in headers]
-                if any(any(char in name for char in ('"', '\r', '\n')) for name in names):
-                    raise ValueError("a C header path contains a quote or newline")
-                includes = ''.join(f'#include "{name}"\n' for name in names)
-                marker = '/* GOOSE_C_HEADERS */'
-                if marker in text:
-                    text = text.replace(marker, '#define GOOSE_C_HEADERS 1\n' + includes, 1)
-                elif any(package["c_headers"] for package in sidecars):
-                    raise ValueError("C header sidecars require a compiler with package header support")
-                else:
-                    text = includes + text
-                generated.write_text(text)
-            artifact = stage / 'program'
-            report['cc_ms'] = compile_native(args, cc, generated, text, artifact, stage, report, sidecars)
-            report.update(cc=str(Path(cc).resolve()), cc_sha256=digest(cc))
-            if args.emit_c:
-                args.emit_c.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(generated, args.emit_c)
+            if split_dir is not None and (split_dir / 'manifest.txt').is_file():
+                artifact = stage / 'program'
+                report['cc_ms'] = compile_native_split(args, cc, split_dir, artifact, stage, report)
+                report.update(cc=str(Path(cc).resolve()), cc_sha256=digest(cc))
+            else:
+                text = generated.read_text()
+                headers = [*args.include, *(h for package in sidecars for h in package["c_headers"])]
+                if headers:
+                    names = [h.resolve().as_posix() for h in headers]
+                    if any(any(char in name for char in ('"', '\r', '\n')) for name in names):
+                        raise ValueError("a C header path contains a quote or newline")
+                    includes = ''.join(f'#include "{name}"\n' for name in names)
+                    marker = '/* GOOSE_C_HEADERS */'
+                    if marker in text:
+                        text = text.replace(marker, '#define GOOSE_C_HEADERS 1\n' + includes, 1)
+                    elif any(package["c_headers"] for package in sidecars):
+                        raise ValueError("C header sidecars require a compiler with package header support")
+                    else:
+                        text = includes + text
+                    generated.write_text(text)
+                artifact = stage / 'program'
+                report['cc_ms'] = compile_native(args, cc, generated, text, artifact, stage, report, sidecars)
+                report.update(cc=str(Path(cc).resolve()), cc_sha256=digest(cc))
+                if args.emit_c:
+                    args.emit_c.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(generated, args.emit_c)
         report.update(output_bytes=artifact.stat().st_size, output_sha256=digest(artifact))
         if args.backend == 'direct':
             report['module_sha256'] = report['output_sha256']
@@ -297,6 +368,8 @@ def main():
                               '1 compiles one translation unit with the runtime embedded (default: auto, '
                               'by program size and CPUs)')
     command.add_argument('--cache-dir', type=Path, help='runtime objects (default: BUILD_DIR/cache/native-runtime)')
+    command.add_argument('--c-split', action='store_true',
+                         help='emit content-addressed split C units with per-unit .o caching')
     command.add_argument('--initial-pages', type=int, default=16)
     command.add_argument('--maximum-pages', type=int, default=256)
     levels = command.add_mutually_exclusive_group()
