@@ -2,9 +2,9 @@
   "schema": "goose-bootstrap-seed-v1",
   "language": "C11",
   "producer": "Goose-written compiler through C-only bootstrap",
-  "c_sha256": "d39acdcee63a5005838f324441d4f82e28362505ee5f1f8eb96dbc60e22a4892",
-  "compressed_sha256": "8ec9cd896e057d3af83324420b5bc6a83297195cf5efe7584394c380bc406478",
-  "source_bundle_sha256": "8f10c3d14c1d9b1b8a3c3a3a4920dea9f0984e657417b18fe53a5aab28cd99f9",
+  "c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3",
+  "compressed_sha256": "6c1602c49d67fbd11a80676b606945396e2d041cface4d25314427895219fb3c",
+  "source_bundle_sha256": "19e6e54cadb423e300ef6cdbd3ed6b0bd7ef6b2b06c7d84fe405da3ee674667c",
   "source_sha256": {
     "cache.goose": "15469bf26f54bcdf94b6cb9940e9f2e59522b836ffdc6048f52dde980b7f2c68",
     "checker.goose": "e9d88269cf888391f59794b8995a1c8b19913242c6ea8419ebd69929825a2373",
@@ -18,7 +18,7 @@
     "codegen_c_split.goose": "49319d8d52fbd412962b3cdd3e0f2cf6358def45b487a57dd864f5945df45f85",
     "codegen_c_storage.goose": "1226a76b714261025216d3edaacf43305cb84cda9db88e0a09bb31a3f48247ea",
     "codegen_c_threads.goose": "f5e396cd619ed60d2d964d0398865a7cfda80f09bbf3a1027d03410ae1cf95a3",
-    "driver.goose": "f2534b09e18a8edffe6e7a389f320fc2fc791b0889bf457d80b2558381a28111",
+    "driver.goose": "d196385dc5e53dc05c03985190b7ba95421f7784a2078acf494924db28dfda1d",
     "expansion_bind.goose": "62d8481e7843b17ec4faa595cc468edabf80aa1bd61f639eef7763ee3c52c8ca",
     "guide.goose": "02a1184d5fac0d9b8ecdb50276e2b7e33e121654e11ebb33efbeb73524d63308",
     "lexer.goose": "6e4e353527485f00865eeb5fc9c22d721fb199d07048ab532a57ab73ba43e780",
@@ -77,10 +77,9 @@
   "goose_optimization": 2,
   "proof": {
     "fixed_point": true,
-    "parent_seed_c_sha256": "73aba3bbfa775eeaeae78ecfb92022da868191d4e4f38177f8961edf3664a047",
-    "stage1_c_sha256": "c55667ce61c3808ad775993da95ec7e178780c5094b1b14c3527c61c4fdbb905",
-    "stage2_c_sha256": "d39acdcee63a5005838f324441d4f82e28362505ee5f1f8eb96dbc60e22a4892",
-    "stage3_c_sha256": "d39acdcee63a5005838f324441d4f82e28362505ee5f1f8eb96dbc60e22a4892"
+    "parent_seed_c_sha256": "d39acdcee63a5005838f324441d4f82e28362505ee5f1f8eb96dbc60e22a4892",
+    "stage1_c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3",
+    "stage2_c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3"
   },
   "note": "Final two C generations match. This seed is generated without a C++ compiler."
 }

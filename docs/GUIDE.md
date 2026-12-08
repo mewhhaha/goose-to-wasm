@@ -100,6 +100,25 @@ build/bin/goose-wasmtime build/squares.wasm
 
 See [host notes](../bench/wasmtime-host.md) for the legacy C++ host configuration and historical measurements.
 
+## Multi-instance Direct Wasm multithreading
+
+Programs using upstream Goose concurrency (`thread_fn`, `thread_spawn`, `thread_spawn_contained`, `thread_wait`, `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`) compile once to a standard `.wasm` module (`wasm32` or `--wasm-memory64`) with no Wasm Threads flag required. Every worker executes in its own fresh Wasm instance and private linear memory, and the host chooses concurrency at run time:
+
+```sh
+goosew jobs.goose -O2 -o build/jobs.wasm
+
+# Rust hosts (all support --threads N or GOOSE_THREADS=N)
+host/rust/target/release/goose-wasmtime --threads 4 build/jobs.wasm
+host/wtime-aot/target/release/goose-wtime-aot --threads 4 build/jobs.wasm
+host/wtime/target/release/goose-wtime --threads 4 build/jobs.wasm
+
+# Node worker_threads host (uses SharedArrayBuffer queue transport automatically)
+node scripts/run_wasm.mjs --threads 4 build/jobs.wasm
+GOOSE_SHARED_QUEUE=0 node scripts/run_wasm.mjs --threads 4 build/jobs.wasm   # force zero-copy transferable RPC fallback
+```
+
+In the browser ([`host/web/README.md`](../host/web/README.md)), `runGoose(source, { threads: 4 })` runs workers via Web Workers + WebAssembly JSPI, automatically enabling the `SharedArrayBuffer` queue transport on cross-origin-isolated (COOP/COEP) pages and falling back cleanly to bidirectional zero-copy `ArrayBuffer` transferable `postMessage` RPC on non-COOP/COEP pages (or when `{ sharedQueue: false }` is passed).
+
 ## Contracts and scope
 
 See [running the contracts](../tests/README.md) for the test commands and [upstream compatibility](FEATURES.md) for supported features and open gaps.

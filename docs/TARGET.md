@@ -434,7 +434,13 @@ node scripts/run_wasm.mjs build/goose-v8.wasm -- selfhost/main.goose --stdlib st
 - Relative references (`T&<uN>`, `T&<uN in pool>`), reusable `slot_pool` /
   `slice_pool` pools (inline B+ span-tree helpers with zero extra host imports),
   and multi-instance threads/queues (`thread_fn`, `thread_spawn`, `thread_wait`,
-  `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`).
+  `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`). Threaded modules emit
+  7 `"goose"` imports and 2 exports (`goose.packet_alloc`, `goose.worker`) with
+  0-byte overhead on single-threaded modules; workers run in isolated private
+  linear memories across `host/rust`, `host/wtime-aot`, `host/wtime`, Node, and
+  browser Web Workers (`host/web/threads.js`, with automatic `SharedArrayBuffer`
+  queue transport when available and bidirectional zero-copy `ArrayBuffer`
+  transferable RPC fallback otherwise).
 - Goose `v2026.6` features across both wasm32 and `--wasm-memory64`:
   - **Linear handles (§5.5):** `linear` types and `trusted fn` are checked and
     erased; `take`/`replace` lower as atomic read-and-zero / swap operations,
