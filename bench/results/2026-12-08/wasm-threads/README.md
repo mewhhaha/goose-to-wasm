@@ -4,7 +4,9 @@ Pinned evaluation of unmodified upstream Goose concurrency (`thread_fn`, `hardwa
 
 Each Wasm worker executes in its own private Wasm instance and linear memory, so spawning threads never shrinks per-thread stack or region partitions. The host decides concurrency at run time (`--threads N` / `GOOSE_THREADS` on Wasm hosts; `taskset` CPU affinity on Native C / upstream Goose) on the **exact same compiled binary**.
 
-![Direct Wasm Multi-Instance Threading Scaling vs Upstream Goose v2026.5](wasm_threads_scaling.svg)
+![Multithreaded Wasm speedup (1 to 16 threads)](wasm_threads_speedup.svg)
+
+![8-core wall time: Mandelbrot 1536x1536](wasm_threads_walltime.svg)
 
 ## Pinned Environment, Sources & Tools
 
@@ -95,7 +97,9 @@ All 8 workers allocate and grow a private `i64[>..]` array, then hold it live be
 | **Default `16 MiB`-max Wasm32** (`8 × 4 MiB` peak = **`32 MiB` live**) | `3.5 ms` | `4.4 ms` | **`5.0 ms`** | `7.5 ms` | `75.9 ms` | `112.4 ms` | `133.4 ms` |
 | **`256 MiB`-max Wasm32** (`8 × 64 MiB` peak = **`512 MiB` live**) | `14.5 ms` | `17.4 ms` | **`21.2 ms`** | `33.8 ms` | `94.0 ms` | `127.8 ms` | — |
 
-![Direct Wasm Multithreading Deep Dive](wasm_threads_details.svg)
+![Safe-Rust wtime interpreter scaling (Mandelbrot 256x256)](wasm_threads_wtime.svg)
+
+![Typed-queue IPC latency (10,000 x 1 KiB transfers at 4t)](wasm_threads_ipc.svg)
 
 ## Reproducing
 

@@ -59,7 +59,9 @@ Raw data: [`dev_and_runtime.json`](dev_and_runtime.json) · Script: [`measure_de
 
 ## Suite 2 — Production Runtime Speed (`6` Kernels at `-O2`, CPU 7, 5 Alternating Rounds)
 
-![Compiled program runtime at -O2: goosew vs upstream Goose v2026.5](runtime_speed.svg)
+![Example program runtime at -O2: goosew vs upstream Goose v2026.5](runtime_examples.svg)
+
+![Mandelbrot 2048x2048 runtime at -O2: goosew vs upstream Goose v2026.5](runtime_mandelbrot.svg)
 
 All native binaries compiled with `clang 23.1.5 -O2` (single-TU `goosew --target c -O2` and upstream `goose v2026.5` `build --cc clang -O2` / `--standalone`). Every engine verified 100% bit-exact (`examples/expected/*.out` and strict IEEE-754 Mandelbrot checksum `1038538536`).
 

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="276" viewBox="0 0 640 276" role="img" aria-label="Mandelbrot 2048x2048 runtime at -O2 (seconds): Upstream v2026.5, goosew Clang, wtime-aot x64, and Wasmtime.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+  .sublbl { font-size: 9px; fill: #64748b; }
+  .val { font-size: 9.8px; fill: #475569; }
+  .valb { font-size: 9.8px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.8px; font-weight: 700; fill: #0f766e; }
+  .valn { font-size: 9.8px; font-weight: 700; fill: #1e3a5f; }
+  .badge { font-size: 9.5px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 9.5px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+  .foot { font-size: 9px; fill: #64748b; }
+  .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
+  .callout-body { font-size: 9.6px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="640" height="276" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="28" class="title">Mandelbrot 2048&#xD7;2048 runtime at -O2 (seconds, lower is faster)</text>
+<line x1="56.0" y1="232.0" x2="616.0" y2="232.0" stroke="#94a3b8" stroke-width="1"/>
+<text x="48.0" y="235.5" text-anchor="end" class="tick">0.0</text>
+<line x1="56.0" y1="203.0" x2="616.0" y2="203.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="48.0" y="206.5" text-anchor="end" class="tick">0.5</text>
+<line x1="56.0" y1="174.0" x2="616.0" y2="174.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="48.0" y="177.5" text-anchor="end" class="tick">1.0</text>
+<line x1="56.0" y1="145.0" x2="616.0" y2="145.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="48.0" y="148.5" text-anchor="end" class="tick">1.5</text>
+<line x1="56.0" y1="116.0" x2="616.0" y2="116.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="48.0" y="119.5" text-anchor="end" class="tick">2.0</text>
+<line x1="56.0" y1="87.0" x2="616.0" y2="87.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="48.0" y="90.5" text-anchor="end" class="tick">2.5</text>
+<line x1="56.0" y1="58.0" x2="616.0" y2="58.0" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="48.0" y="61.5" text-anchor="end" class="tick">3.0</text>
+<rect x="94.0" y="73.7" width="64.0" height="158.3" rx="4" fill="#b4533c"/>
+<text x="126.0" y="66.7" text-anchor="middle" class="valb" style="font-size:11px; fill:#0f172a">2.73 s</text>
+<text x="126.0" y="253.0" text-anchor="middle" class="lbl" style="font-size:10.5px">Upstream v2026.5</text>
+<rect x="234.0" y="72.9" width="64.0" height="159.1" rx="4" fill="#1e3a5f"/>
+<text x="266.0" y="65.9" text-anchor="middle" class="valb" style="font-size:11px; fill:#0f172a">2.74 s</text>
+<text x="266.0" y="253.0" text-anchor="middle" class="lbl" style="font-size:10.5px">goosew Clang</text>
+<rect x="374.0" y="89.2" width="64.0" height="142.8" rx="4" fill="#0f766e"/>
+<text x="406.0" y="82.2" text-anchor="middle" class="valb" style="font-size:11px; fill:#0f766e">2.46 s</text>
+<text x="406.0" y="253.0" text-anchor="middle" class="lbl" style="font-size:10.5px">wtime-aot x64</text>
+<rect x="514.0" y="116.0" width="64.0" height="116.0" rx="4" fill="#64748b"/>
+<text x="546.0" y="109.0" text-anchor="middle" class="valb" style="font-size:11px; fill:#0f172a">2.00 s</text>
+<text x="546.0" y="253.0" text-anchor="middle" class="lbl" style="font-size:10.5px">Wasmtime</text>
+</svg>

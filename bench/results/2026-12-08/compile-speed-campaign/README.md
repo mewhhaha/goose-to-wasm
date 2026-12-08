@@ -111,4 +111,6 @@ On a quiet monolithic `-O2` comparison (`3B-MONO` vs `v2026.5-4`), the experimen
 
 ![Self-compiling the 75k-LOC compiler (-O2)](readme_overview.svg)
 
-![Large real-world Goose codebases: selfhost and squid-lang](large_codebases.svg)
+![Large codebase compile time (selfhost and squid-lang)](large_codebases_compile.svg)
+
+![Large codebase native binary builds (selfhost and squid-lang)](large_codebases_native.svg)

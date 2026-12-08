@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="248" viewBox="0 0 720 248" role="img" aria-label="Safe-Rust wtime interpreter multi-core scaling on Mandelbrot 256x256 from 1 to 16 threads.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 11px; font-weight: 600; fill: #1e293b; }
+  .val { font-size: 10.5px; fill: #475569; }
+  .valb { font-size: 10.5px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 10.5px; font-weight: 700; fill: #0f766e; }
+  .badge { font-size: 10px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 10px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="720" height="248" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="30" class="title">Safe-Rust wtime interpreter: Mandelbrot 256² (ms, lower is faster)</text>
+<line x1="92.0" y1="48" x2="92.0" y2="216" stroke="#94a3b8" stroke-width="1"/>
+<text x="92.0" y="233" text-anchor="middle" class="tick">0</text>
+<line x1="193.7" y1="48" x2="193.7" y2="216" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="193.7" y="233" text-anchor="middle" class="tick">100</text>
+<line x1="295.3" y1="48" x2="295.3" y2="216" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="295.3" y="233" text-anchor="middle" class="tick">200</text>
+<line x1="397.0" y1="48" x2="397.0" y2="216" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="397.0" y="233" text-anchor="middle" class="tick">300</text>
+<line x1="498.7" y1="48" x2="498.7" y2="216" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="498.7" y="233" text-anchor="middle" class="tick">400</text>
+<text x="80.0" y="70" text-anchor="end" class="lbl">1t</text>
+<rect x="92.0" y="54" width="451.2" height="22" rx="3.5" fill="#7c3aed"/>
+<text x="552.2" y="69.5" class="valb">443.8 ms</text>
+<text x="80.0" y="102" text-anchor="end" class="lbl">2t</text>
+<rect x="92.0" y="86" width="235.3" height="22" rx="3.5" fill="#7c3aed"/>
+<text x="336.3" y="101.5" class="valb">231.5 ms <tspan class="badge">(1.92×)</tspan></text>
+<text x="80.0" y="134" text-anchor="end" class="lbl">4t</text>
+<rect x="92.0" y="118" width="123.3" height="22" rx="3.5" fill="#7c3aed"/>
+<text x="224.3" y="133.5" class="valb">121.2 ms <tspan class="badge">(3.66×)</tspan></text>
+<text x="80.0" y="166" text-anchor="end" class="lbl">8t</text>
+<rect x="92.0" y="150" width="74.8" height="22" rx="3.5" fill="#7c3aed"/>
+<text x="175.8" y="165.5" class="valb">73.6 ms <tspan class="badge">(6.03×)</tspan></text>
+<text x="80.0" y="198" text-anchor="end" class="lbl">16t</text>
+<rect x="92.0" y="182" width="68.6" height="22" rx="3.5" fill="#7c3aed"/>
+<text x="169.6" y="197.5" class="valb">67.5 ms <tspan class="badge">(6.57×)</tspan></text>
+</svg>

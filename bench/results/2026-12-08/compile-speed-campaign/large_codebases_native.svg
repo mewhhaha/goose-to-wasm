@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="314" viewBox="0 0 760 314" role="img" aria-label="Large codebase native binary build times for selfhost and squid-lang: cold Clang vs warm --c-split-dir and zero-Clang wtime-aot.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+  .sublbl { font-size: 9px; fill: #64748b; }
+  .val { font-size: 9.8px; fill: #475569; }
+  .valb { font-size: 9.8px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.8px; font-weight: 700; fill: #0f766e; }
+  .valn { font-size: 9.8px; font-weight: 700; fill: #1e3a5f; }
+  .badge { font-size: 9.5px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 9.5px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+  .foot { font-size: 9px; fill: #64748b; }
+  .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
+  .callout-body { font-size: 9.6px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="760" height="314" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="30" class="title">Large codebase native binary builds (seconds, lower is faster)</text>
+<rect x="24" y="42" width="11" height="10" rx="2" fill="#94a3b8"/>
+<text x="40" y="51" class="leg">Cold Clang</text>
+<rect x="122" y="42" width="11" height="10" rx="2" fill="#4f46e5"/>
+<text x="138" y="51" class="leg">Warm --c-split-dir</text>
+<rect x="266" y="42" width="11" height="10" rx="2" fill="#0f766e"/>
+<text x="282" y="51" class="leg">Zero-Clang wtime-aot</text>
+<line x1="186.0" y1="66" x2="186.0" y2="282" stroke="#94a3b8" stroke-width="1"/>
+<text x="186.0" y="299" text-anchor="middle" class="tick">0</text>
+<line x1="302.0" y1="66" x2="302.0" y2="282" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="302.0" y="299" text-anchor="middle" class="tick">5 s</text>
+<line x1="418.0" y1="66" x2="418.0" y2="282" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="418.0" y="299" text-anchor="middle" class="tick">10 s</text>
+<line x1="534.0" y1="66" x2="534.0" y2="282" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="534.0" y="299" text-anchor="middle" class="tick">15 s</text>
+<line x1="650.0" y1="66" x2="650.0" y2="282" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="650.0" y="299" text-anchor="middle" class="tick">20 s</text>
+<text x="174.0" y="89.0" text-anchor="end" class="lbl" style="font-size:11px">selfhost wtime-aot -O2</text>
+<rect x="186.0" y="76" width="27.6" height="15" rx="3" fill="#0f766e"/>
+<text x="221.6" y="87.5" class="valb" style="font-size:10.5px">1.19 s</text>
+<text x="174.0" y="136.0" text-anchor="end" class="lbl" style="font-size:11px">selfhost Clang -O0</text>
+<rect x="186.0" y="114" width="36.8" height="15" rx="3" fill="#94a3b8"/>
+<text x="230.8" y="125.5" class="val" style="font-size:10.5px">1.59 s</text>
+<rect x="186.0" y="132" width="19.4" height="15" rx="3" fill="#4f46e5"/>
+<text x="213.4" y="143.5" class="valb" style="font-size:10.5px">0.84 s <tspan class="badge">(1.9×)</tspan></text>
+<text x="174.0" y="190.0" text-anchor="end" class="lbl" style="font-size:11px">selfhost Clang -O2</text>
+<rect x="186.0" y="168" width="187.2" height="15" rx="3" fill="#94a3b8"/>
+<text x="381.2" y="179.5" class="val" style="font-size:10.5px">8.07 s</text>
+<rect x="186.0" y="186" width="15.7" height="15" rx="3" fill="#4f46e5"/>
+<text x="209.7" y="197.5" class="valb" style="font-size:10.5px">0.68 s <tspan class="badge">(11.9×)</tspan></text>
+<text x="174.0" y="253.0" text-anchor="end" class="lbl" style="font-size:11px">squid-lang Clang -O2</text>
+<rect x="186.0" y="222" width="413.5" height="15" rx="3" fill="#94a3b8"/>
+<text x="607.5" y="233.5" class="val" style="font-size:10.5px">17.82 s</text>
+<rect x="186.0" y="240" width="118.9" height="15" rx="3" fill="#4f46e5"/>
+<text x="312.9" y="251.5" class="valb" style="font-size:10.5px">5.13 s <tspan class="badge">(3.5×)</tspan></text>
+<rect x="186.0" y="258" width="58.5" height="15" rx="3" fill="#2563eb"/>
+<text x="252.5" y="269.5" class="valb" style="font-size:10.5px">2.52 s <tspan class="badge">(7.1×)</tspan></text>
+</svg>

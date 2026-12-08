@@ -6,7 +6,9 @@ Write normal Goose code, compile directly to **WebAssembly in milliseconds** (no
 
 **[Download `v2026.5-4`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-4)** · **[Try 9 Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** · **[CLI Guide](docs/GUIDE.md)** · **[Compatibility Tracker](docs/FEATURES.md)**
 
-![Self-compiling the 75k-LOC Goose compiler (-O2): 0.55 s Direct Wasm64 (129× faster) with 5.3 ms --watch / 6.3 ms --daemon warm edits, 1.19 s zero-Clang wtime-aot x64 native ELF (60× faster, 27 ms warm), and 8.07 s split Clang 23 (0.68 s --c-split-dir warm) vs 71.44 s upstream Goose v2026.5 native Clang.](bench/results/2026-12-08/compile-speed-campaign/readme_overview.svg)
+![Self-compiling the 75k-LOC compiler (-O2)](bench/results/2026-12-08/compile-speed-campaign/readme_overview.svg)
+
+*End-to-end `-O2` self-compilation of `selfhost/main.goose` (`75.2k` LOC, `--jobs 8`, bit-exact): `0.55 s` Direct Wasm64 (`5.3 ms` `--watch` / `6.3 ms` `--daemon` warm), `1.19 s` zero-Clang `wtime-aot` ELF (`27 ms` warm `--cache-dir`), and `8.05 s` Split Clang (`0.68 s` warm `--c-split-dir`) vs `71.44 s` upstream Goose `v2026.5`.*
 
 ## Highlights (How to Use It)
 
@@ -158,14 +160,22 @@ console.log(instance.exports.compute(5n)); // 36n
 All charts come from dated, bit-exact runs against upstream Goose `v2026.5` on an AMD Ryzen 7 7800X3D (8C/16T) Linux host.
 
 ### Everyday dev loop
-Direct Wasm builds everyday `-O2` examples in **2.9–11.3 ms** (median **4.77 ms**, **18.9× faster** than upstream Goose `v2026.5` Clang `-O2`), and zero-Clang `wtime-aot` produces native Linux x64 binaries in **6.9–32.1 ms** (median **14.96 ms**, **6.0× faster**):
+Direct Wasm builds everyday `-O2` examples in **2.9–11.3 ms** (median **4.77 ms**, **18.9× faster** than upstream Goose `v2026.5` Clang `-O2`), and zero-Clang `wtime-aot` produces standalone native Linux x64 binaries in **6.9–32.1 ms** (median **14.96 ms**, **6.0× faster**):
 
-![Everyday dev loop: goosew wtime-aot x64 native ELF and Direct Wasm vs upstream Goose v2026.5](bench/results/2026-12-07/v2026.5-benchmarks/everyday_dev_loop.svg)
+![Everyday -O2 compile time across 8 Goose examples](bench/results/2026-12-07/v2026.5-benchmarks/everyday_dev_loop.svg)
+
+*8 official examples at `-O2` (CPU 7, 5 alternating rounds, warm upstream runtime, 100% bit-exact · [`2026-12-07` report](bench/results/2026-12-07/v2026.5-benchmarks/README.md)).*
 
 ### Large codebases & incremental rebuilds
-On the `75.2k`-LOC self-hosted compiler and `169.7k`-LOC `squid-lang`, cold Direct Wasm64 finishes in **0.47–1.98 s**, while `--watch` / `--daemon` cuts warm edits down to **5.3–11.2 ms** (**1.7–3.8 ms** on zero-edit checks):
+Cold Direct Wasm64 compiles the `75.2k`-LOC self-hosted compiler in **0.55 s** (`-O2`) and `169.7k`-LOC `squid-lang` in **1.98 s** (`-O0`), while `--watch` / `--daemon` cuts warm edits down to **5.3–11.2 ms** (**1.7–3.8 ms** on zero-edit checks):
 
-![Large real-world Goose codebases: selfhost and squid-lang (goosew vs upstream Goose v2026.5)](bench/results/2026-12-08/compile-speed-campaign/large_codebases.svg)
+![Large codebase compile time (selfhost and squid-lang)](bench/results/2026-12-08/compile-speed-campaign/large_codebases_compile.svg)
+
+For native binaries on the same codebases, zero-Clang `wtime-aot` builds `selfhost` in **1.19 s** (`-O2`, **27 ms** warm cache), and `--c-split-dir` accelerates incremental Clang builds **3.5×–11.9×**:
+
+![Large codebase native binary builds (selfhost and squid-lang)](bench/results/2026-12-08/compile-speed-campaign/large_codebases_native.svg)
+
+*Single-core `--check` CPU vs upstream Goose `v2026.5`: **0.49 s vs 36.99 s** (**75.3×**) on `selfhost` (`281 vs 613 MB` RSS) and **1.91 s vs 38.29 s** (**20.1×**) on `squid-lang` (`1,035 vs 2,074 MB` RSS · [`2026-12-08` campaign](bench/results/2026-12-08/compile-speed-campaign/README.md)).*
 
 <details><summary>Detailed compile-speed numbers &amp; report links</summary>
 
@@ -185,12 +195,20 @@ On the `75.2k`-LOC self-hosted compiler and `169.7k`-LOC `squid-lang`, cold Dire
 ### Single-threaded runtime speed
 Fast builds do not sacrifice runtime speed: across six `-O2` kernels ([`2026-12-07` report](bench/results/2026-12-07/v2026.5-benchmarks/README.md)), zero-Clang `wtime-aot x64` beats both native Clang `-O2` binaries on **4 of 6** kernels, and `goosew` Native C stays within **0.5%–6.7%** of upstream Goose `v2026.5`:
 
-![Compiled program runtime at -O2: goosew vs upstream Goose v2026.5](bench/results/2026-12-07/v2026.5-benchmarks/runtime_speed.svg)
+![Example program runtime at -O2](bench/results/2026-12-07/v2026.5-benchmarks/runtime_examples.svg)
+
+![Mandelbrot 2048x2048 runtime at -O2](bench/results/2026-12-07/v2026.5-benchmarks/runtime_mandelbrot.svg)
+
+*CPU 7, 5 alternating rounds, 100% bit-exact output (`Wasmtime` measured in-process with `.cwasm`; all others whole-process native binaries).*
 
 ### Multithreaded Direct Wasm scaling
-Running the **exact same 4.7 KiB `.wasm`** (`1536×1536` Mandelbrot + `4 MiB`/tile scratch, compiled in `3.4 ms` vs `69 ms` upstream Clang) across all hosts ([`2026-12-08` report](bench/results/2026-12-08/wasm-threads/README.md)), `goose-wtime-aot` reaches **87.9 ms** on 8 physical cores (**7.11×**, ahead of upstream Goose `v2026.5` at 91.0 ms) and **63.7 ms** at 16 threads (**9.82×** vs upstream 53.3 ms):
+Running the **exact same 4.7 KiB `.wasm`** (`1536×1536` Mandelbrot + `4 MiB`/tile scratch, compiled in `3.4 ms` vs `69 ms` upstream Clang) across all hosts ([`2026-12-08` report](bench/results/2026-12-08/wasm-threads/README.md)):
 
-![Direct Wasm multi-instance threading scaling vs upstream Goose v2026.5 across wtime-aot, wasmtime, wtime, Node, and host/web](bench/results/2026-12-08/wasm-threads/wasm_threads_scaling.svg)
+![Multithreaded Wasm speedup (1 to 16 threads)](bench/results/2026-12-08/wasm-threads/wasm_threads_speedup.svg)
+
+![8-core wall time: Mandelbrot 1536x1536](bench/results/2026-12-08/wasm-threads/wasm_threads_walltime.svg)
+
+*On 8 physical cores, `goose-wtime-aot` reaches **87.9 ms** (**7.11×**, ahead of upstream Goose `v2026.5` at 91.0 ms) and **63.7 ms** at 16 threads (**9.82×** vs upstream 53.3 ms); safe-Rust `goose-wtime` reaches **6.6×** on a paired `256²` run. Typed-queue IPC (`10,000 × 1 KiB` at 4t): **4.0 ms** upstream, **11.8 ms** `wtime-aot` (`848k/s`), **13.3 ms** `wasmtime`, **123 ms** Node. Private memory isolation (`8` simultaneous workers exceeding a `256 MiB`-max Wasm32 cap at `512 MiB` live): **21.2 ms** `wtime-aot` vs **14.5 ms** upstream.*
 
 <details><summary>Detailed multithreading numbers vs upstream Goose v2026.5 (2026-12-08)</summary>
 

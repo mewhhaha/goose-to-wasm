@@ -161,7 +161,7 @@ def gen_overview() -> None:
 
 
 # =============================================================================
-# 2. everyday_dev_loop.svg — 8 everyday Goose examples at -O2 (3 bars per group)
+# 2. everyday_dev_loop.svg — Clean single-focus grouped bar chart (no callout pills)
 # =============================================================================
 def gen_everyday() -> None:
     s1 = DEV_RT["suite1_examples_build"]
@@ -170,36 +170,31 @@ def gen_everyday() -> None:
     aot_ms = [s1[e]["goosew_unprof_aot_x64_o2"]["median_wall_s"] * 1000.0 for e in exs]
     gw_ms = [s1[e]["goosew_unprof_wasm_o2"]["median_wall_s"] * 1000.0 for e in exs]
 
-    w, h = 1040, 426
-    x0, x1 = 62, 1012
-    y0, y1 = 88, 354
-    max_y = max(225.0, math.ceil((max(up_ms) + 45.0) / 50.0) * 50.0)
+    w, h = 860, 310
+    x0, x1 = 56, 836
+    y0, y1 = 76, 272
+    max_y = 210.0
     yscale = (y1 - y0) / max_y
 
     b: list[str] = []
-    b.append('<text x="24" y="28" class="title">Everyday dev loop: compile to a runnable artifact (ms, lower is faster)</text>')
-    b.append('<text x="24" y="46" class="subtitle">8 Goose examples at -O2 &#xB7; zero-Clang native ELF (wtime-aot x64) &amp; Direct Wasm vs upstream Clang 23 &#xB7; CPU 7, 5 alt rounds (2026-12-07)</text>')
+    b.append('<text x="24" y="28" class="title">Everyday -O2 compile time (ms, lower is faster)</text>')
 
-    b.append('<rect x="24" y="59" width="11" height="10" rx="2" fill="#b4533c"/>')
-    b.append('<text x="40" y="68" class="leg">Upstream Goose v2026.5 (native Clang 23, warm runtime)</text>')
-    b.append('<rect x="372" y="59" width="11" height="10" rx="2" fill="#1e3a5f"/>')
-    b.append('<text x="388" y="68" class="leg">goosew (wtime-aot x64, standalone ELF)</text>')
-    b.append('<rect x="650" y="59" width="11" height="10" rx="2" fill="#0f766e"/>')
-    b.append('<text x="666" y="68" class="leg">goosew (Direct Wasm, unprofiled)</text>')
+    b.append('<rect x="24" y="42" width="11" height="10" rx="2" fill="#b4533c"/>')
+    b.append('<text x="40" y="51" class="leg">Upstream v2026.5</text>')
+    b.append('<rect x="164" y="42" width="11" height="10" rx="2" fill="#1e3a5f"/>')
+    b.append('<text x="180" y="51" class="leg">wtime-aot x64</text>')
+    b.append('<rect x="286" y="42" width="11" height="10" rx="2" fill="#0f766e"/>')
+    b.append('<text x="302" y="51" class="leg">Direct Wasm</text>')
 
-    tick_step = 50
-    for tick in range(0, int(max_y) + 1, tick_step):
-        if tick > max_y - 10:
-            continue
+    for tick in (0, 50, 100, 150, 200):
         ty = y1 - tick * yscale
         stroke = "#94a3b8" if tick == 0 else "#e2e8f0"
         dash = "" if tick == 0 else ' stroke-dasharray="2,3"'
         b.append(f'<line x1="{x0}" y1="{ty:.1f}" x2="{x1}" y2="{ty:.1f}" stroke="{stroke}"{dash} stroke-width="1"/>')
         b.append(f'<text x="{x0 - 8}" y="{ty + 3.5:.1f}" text-anchor="end" class="tick">{tick}</text>')
-    b.append(f'<text x="20" y="{(y0 + y1)/2:.1f}" text-anchor="middle" transform="rotate(-90 20 {(y0 + y1)/2:.1f})" class="sublbl" style="font-size:10px">Milliseconds</text>')
 
     slot = (x1 - x0) / len(exs)
-    bar_w = 24.0
+    bar_w = 22.0
     gap = 3.5
     group_w = 3 * bar_w + 2 * gap
     for i, ex in enumerate(exs):
@@ -216,32 +211,20 @@ def gen_everyday() -> None:
         ay = y1 - ah
         wy = y1 - wh
 
-        r_aot = up_ms[i] / aot_ms[i]
-        r_wasm = up_ms[i] / gw_ms[i]
-
         b.append(f'<rect x="{ux:.1f}" y="{uy:.1f}" width="{bar_w:.1f}" height="{uh:.1f}" rx="2.5" fill="#b4533c"/>')
-        b.append(f'<text x="{ux + bar_w/2:.1f}" y="{uy - 4:.1f}" text-anchor="middle" class="val" style="font-size:8.6px">{up_ms[i]:.0f}</text>')
+        b.append(f'<text x="{ux + bar_w/2:.1f}" y="{uy - 5:.1f}" text-anchor="middle" class="val" style="font-size:9px">{up_ms[i]:.0f}</text>')
 
-        b.append(f'<rect x="{ax:.1f}" y="{ay:.1f}" width="{bar_w:.1f}" height="{max(ah, 2.5):.1f}" rx="2.5" fill="#1e3a5f"/>')
-        b.append(f'<text x="{ax + bar_w/2:.1f}" y="{ay - 4:.1f}" text-anchor="middle" class="valn" style="font-size:8.6px">{aot_ms[i]:.1f}</text>')
+        b.append(f'<rect x="{ax:.1f}" y="{ay:.1f}" width="{bar_w:.1f}" height="{max(ah, 3.0):.1f}" rx="2.5" fill="#1e3a5f"/>')
+        b.append(f'<text x="{ax + bar_w/2:.1f}" y="{ay - 5:.1f}" text-anchor="middle" class="valn" style="font-size:9px">{aot_ms[i]:.1f}</text>')
 
-        b.append(f'<rect x="{wx:.1f}" y="{wy:.1f}" width="{bar_w:.1f}" height="{max(wh, 2.5):.1f}" rx="2.5" fill="#0f766e"/>')
-        b.append(f'<text x="{wx + bar_w/2:.1f}" y="{wy - 4:.1f}" text-anchor="middle" class="valt" style="font-size:8.6px">{gw_ms[i]:.1f}</text>')
+        b.append(f'<rect x="{wx:.1f}" y="{wy:.1f}" width="{bar_w:.1f}" height="{max(wh, 3.0):.1f}" rx="2.5" fill="#0f766e"/>')
+        b.append(f'<text x="{wx + bar_w/2:.1f}" y="{wy - 5:.1f}" text-anchor="middle" class="valt" style="font-size:9px">{gw_ms[i]:.1f}</text>')
 
-        by = max(y0 - 2.0, uy - 34.0)
-        pill_w = 108.0
-        b.append(f'<rect x="{cx - pill_w/2:.1f}" y="{by:.1f}" width="{pill_w:.1f}" height="17" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>')
-        b.append(
-            f'<text x="{cx:.1f}" y="{by + 11.8:.1f}" text-anchor="middle" class="valb" style="font-size:8.4px; fill:#1e3a5f">'
-            f'{r_aot:.1f}&#xD7; ELF &#xB7; <tspan fill="#0f766e">{r_wasm:.0f}&#xD7; Wasm</tspan></text>'
-        )
+        b.append(f'<text x="{cx:.1f}" y="{y1 + 20}" text-anchor="middle" class="lbl" style="font-size:11px">{ex}</text>')
 
-        b.append(f'<text x="{cx:.1f}" y="{y1 + 19}" text-anchor="middle" class="lbl" style="font-size:11px">{ex}</text>')
-
-    b.append('<text x="24" y="410" class="foot">Source: bench/results/2026-12-07/v2026.5-benchmarks/dev_and_runtime.json &#xB7; All 8 native ELFs &amp; Wasm outputs verified bit-exact (values in ms)</text>')
     write_svg(
         "everyday_dev_loop.svg", w, h,
-        "Everyday dev loop: goosew wtime-aot x64 native ELF and Direct Wasm vs upstream Goose v2026.5 build -O2 across 8 Goose examples.",
+        "Everyday -O2 compile time across 8 Goose examples: Direct Wasm and wtime-aot x64 vs Upstream Goose v2026.5.",
         b,
     )
 
@@ -486,97 +469,98 @@ def gen_large() -> None:
 
 
 # =============================================================================
-# 4. runtime_speed.svg — 6 production kernels vs upstream Goose v2026.5
+# 4A. runtime_examples.svg & 4B. runtime_mandelbrot.svg — Split single-focus runtime charts
 # =============================================================================
 def gen_runtime() -> None:
     s2 = DEV_RT["suite2_runtime"]
     exs = ["sorting", "life", "sudoku", "sieve", "maze"]
     series = [
-        ("upstream_v2026_5_native_o2", "Upstream v2026.5 · Native -O2", "#b4533c"),
-        ("goosew_native_o2", "goosew · Native Clang -O2", "#1e3a5f"),
-        ("goosew_wtime_aot_x64", "goosew · wtime-aot x64 (zero-Clang)", "#0f766e"),
-        ("goosew_wasmtime_cwasm", "goosew · Wasmtime (.cwasm)*", "#64748b"),
+        ("upstream_v2026_5_native_o2", "Upstream v2026.5", "#b4533c"),
+        ("goosew_native_o2", "goosew Clang", "#1e3a5f"),
+        ("goosew_wtime_aot_x64", "wtime-aot x64", "#0f766e"),
+        ("goosew_wasmtime_cwasm", "Wasmtime", "#64748b"),
     ]
 
+    # 4A: 5 Example programs (ms)
     all_ms = [s2[ex][k]["median_wall_s"] * 1000.0 for ex in exs for k, _, _ in series]
     max_ms = max(60.0, math.ceil((max(all_ms) + 8.0) / 15.0) * 15.0)
-
-    w, h = 1040, 424
+    w, h = 760, 300
     b: list[str] = []
-    b.append('<text x="24" y="28" class="title">Compiled program runtime at -O2: goosew vs upstream Goose v2026.5</text>')
-    b.append('<text x="24" y="46" class="subtitle">CPU 7, 5 alternating rounds, 100% bit-exact output &#xB7; lower is faster (*Wasmtime in-process, others whole-process ELF &#xB7; 2026-12-07)</text>')
+    b.append('<text x="24" y="28" class="title">Example program runtime at -O2 (ms, lower is faster)</text>')
 
-    leg_pos = [(24, 62), (280, 62), (510, 62), (790, 62)]
-    for (lx, ly), (_, label, col) in zip(leg_pos, series):
-        b.append(f'<rect x="{lx}" y="{ly - 8}" width="10" height="9" rx="2" fill="{col}"/>')
-        b.append(f'<text x="{lx + 14}" y="{ly}" class="leg" style="font-size:9.6px">{esc(label)}</text>')
+    lx = 24
+    for _, label, col in series:
+        b.append(f'<rect x="{lx}" y="42" width="11" height="10" rx="2" fill="{col}"/>')
+        b.append(f'<text x="{lx + 15}" y="51" class="leg">{esc(label)}</text>')
+        lx += 16 + len(label) * 7 + 22
 
-    lx0, lx1 = 62.0, 680.0
-    y0, y1 = 104.0, 356.0
+    x0, x1 = 56.0, 736.0
+    y0, y1 = 76.0, 262.0
     yscale = (y1 - y0) / max_ms
-    b.append('<text x="24" y="90" class="panel">5 Example programs (ms)</text>')
-
     tstep = int(max_ms // 4)
     for tick in range(0, int(max_ms) + 1, tstep):
         ty = y1 - tick * yscale
         stroke = "#94a3b8" if tick == 0 else "#e2e8f0"
         dash = "" if tick == 0 else ' stroke-dasharray="2,3"'
-        b.append(f'<line x1="{lx0:.1f}" y1="{ty:.1f}" x2="{lx1:.1f}" y2="{ty:.1f}" stroke="{stroke}"{dash} stroke-width="1"/>')
-        b.append(f'<text x="{lx0 - 8:.1f}" y="{ty + 3.5:.1f}" text-anchor="end" class="tick">{tick}</text>')
-    b.append(f'<text x="20" y="{(y0+y1)/2:.1f}" text-anchor="middle" transform="rotate(-90 20 {(y0+y1)/2:.1f})" class="sublbl">Milliseconds</text>')
+        b.append(f'<line x1="{x0:.1f}" y1="{ty:.1f}" x2="{x1:.1f}" y2="{ty:.1f}" stroke="{stroke}"{dash} stroke-width="1"/>')
+        b.append(f'<text x="{x0 - 8:.1f}" y="{ty + 3.5:.1f}" text-anchor="end" class="tick">{tick}</text>')
 
-    slot = (lx1 - lx0) / len(exs)
-    bw = 21.0
-    bgap = 3.0
+    slot = (x1 - x0) / len(exs)
+    bw = 23.0
+    bgap = 4.0
     group_w = 4 * bw + 3 * bgap
     for i, ex in enumerate(exs):
-        gx0 = lx0 + i * slot + (slot - group_w) / 2
+        gx0 = x0 + i * slot + (slot - group_w) / 2
         for j, (key, _, col) in enumerate(series):
             val = s2[ex][key]["median_wall_s"] * 1000.0
             bh = val * yscale
             bx = gx0 + j * (bw + bgap)
             by = y1 - bh
-            b.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{max(bh, 2.0):.1f}" rx="2" fill="{col}"/>')
+            b.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{max(bh, 2.5):.1f}" rx="2.5" fill="{col}"/>')
             lbl_cls = "valb" if j in (1, 2) else "val"
-            b.append(f'<text x="{bx + bw/2:.1f}" y="{by - 4:.1f}" text-anchor="middle" class="{lbl_cls}" style="font-size:8.4px; fill:{col if j==2 else ("#0f172a" if j==1 else "#475569")}">{val:.1f}</text>')
-        b.append(f'<text x="{gx0 + group_w/2:.1f}" y="{y1 + 18}" text-anchor="middle" class="lbl" style="font-size:11px">{ex}</text>')
+            b.append(f'<text x="{bx + bw/2:.1f}" y="{by - 5:.1f}" text-anchor="middle" class="{lbl_cls}" style="font-size:8.8px; fill:{col if j==2 else ("#0f172a" if j==1 else "#475569")}">{val:.1f}</text>')
+        b.append(f'<text x="{gx0 + group_w/2:.1f}" y="{y1 + 20}" text-anchor="middle" class="lbl" style="font-size:11px">{ex}</text>')
 
-    b.append('<line x1="704" y1="78" x2="704" y2="388" stroke="#e2e8f0" stroke-width="1"/>')
-    rx0, rx1 = 758.0, 1018.0
+    write_svg(
+        "runtime_examples.svg", w, h,
+        "Example program runtime at -O2 (ms): goosew Clang, wtime-aot x64, and Wasmtime vs Upstream Goose v2026.5.",
+        b,
+    )
+
+    # 4B: Mandelbrot 2048x2048 (seconds)
     mb = s2["mandelbrot"]
-    max_s = max(3.0, math.ceil(max(mb[k]["median_wall_s"] for k, _, _ in series) * 2.0) / 2.0)
-    rscale = (y1 - y0) / max_s
-    b.append('<text x="720" y="90" class="panel">Mandelbrot 2048&#xD7;2048 (kernel clock, s)</text>')
+    max_s = 3.0
+    mw, mh = 640, 276
+    mb_b: list[str] = []
+    mb_b.append('<text x="24" y="28" class="title">Mandelbrot 2048&#xD7;2048 runtime at -O2 (seconds, lower is faster)</text>')
 
-    for idx in range(0, int(max_s * 2) + 1):
+    mx0, mx1 = 56.0, 616.0
+    my0, my1 = 58.0, 232.0
+    mscale = (my1 - my0) / max_s
+    for idx in range(0, 7):
         tick = idx * 0.5
-        ty = y1 - tick * rscale
+        ty = my1 - tick * mscale
         stroke = "#94a3b8" if tick == 0 else "#e2e8f0"
         dash = "" if tick == 0 else ' stroke-dasharray="2,3"'
-        b.append(f'<line x1="{rx0:.1f}" y1="{ty:.1f}" x2="{rx1:.1f}" y2="{ty:.1f}" stroke="{stroke}"{dash} stroke-width="1"/>')
-        b.append(f'<text x="{rx0 - 8:.1f}" y="{ty + 3.5:.1f}" text-anchor="end" class="tick">{tick:.1f}</text>')
-    b.append(f'<text x="722" y="{(y0+y1)/2:.1f}" text-anchor="middle" transform="rotate(-90 722 {(y0+y1)/2:.1f})" class="sublbl">Seconds</text>')
+        mb_b.append(f'<line x1="{mx0:.1f}" y1="{ty:.1f}" x2="{mx1:.1f}" y2="{ty:.1f}" stroke="{stroke}"{dash} stroke-width="1"/>')
+        mb_b.append(f'<text x="{mx0 - 8:.1f}" y="{ty + 3.5:.1f}" text-anchor="end" class="tick">{tick:.1f}</text>')
 
-    mb_labels = ["Upstream\nv2026.5", "goosew\nClang -O2", "goosew\nwtime x64", "goosew\nWasmtime"]
-    mslot = (rx1 - rx0) / 4
-    mbw = 40.0
-    for j, ((key, _, col), mlbl) in enumerate(zip(series, mb_labels)):
+    mslot = (mx1 - mx0) / 4
+    mbw = 64.0
+    for j, (key, label, col) in enumerate(series):
         val = mb[key]["median_wall_s"]
-        bh = val * rscale
-        cx = rx0 + (j + 0.5) * mslot
+        bh = val * mscale
+        cx = mx0 + (j + 0.5) * mslot
         bx = cx - mbw / 2
-        by = y1 - bh
-        b.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{mbw:.1f}" height="{bh:.1f}" rx="2.5" fill="{col}"/>')
-        b.append(f'<text x="{cx:.1f}" y="{by - 6:.1f}" text-anchor="middle" class="valb" style="font-size:9.5px; fill:{col if j==2 else "#0f172a"}">{val:.2f} s</text>')
-        l1, l2 = mlbl.split("\n")
-        b.append(f'<text x="{cx:.1f}" y="{y1 + 15}" text-anchor="middle" class="lbl" style="font-size:9.3px">{esc(l1)}</text>')
-        b.append(f'<text x="{cx:.1f}" y="{y1 + 27}" text-anchor="middle" class="sublbl" style="font-size:8.8px">{esc(l2)}</text>')
+        by = my1 - bh
+        mb_b.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{mbw:.1f}" height="{bh:.1f}" rx="4" fill="{col}"/>')
+        mb_b.append(f'<text x="{cx:.1f}" y="{by - 7:.1f}" text-anchor="middle" class="valb" style="font-size:11px; fill:{col if j==2 else "#0f172a"}">{val:.2f} s</text>')
+        mb_b.append(f'<text x="{cx:.1f}" y="{my1 + 21}" text-anchor="middle" class="lbl" style="font-size:10.5px">{esc(label)}</text>')
 
-    b.append('<text x="24" y="408" class="foot">Source: bench/results/2026-12-07/v2026.5-benchmarks/dev_and_runtime.json &#xB7; Mandelbrot strict IEEE-754 checksum 1038538536</text>')
     write_svg(
-        "runtime_speed.svg", w, h,
-        "Compiled program runtime at -O2: goosew Native Clang -O2, wtime-aot x64, and Wasmtime vs upstream Goose v2026.5 Native -O2 across 6 benchmarks.",
-        b,
+        "runtime_mandelbrot.svg", mw, mh,
+        "Mandelbrot 2048x2048 runtime at -O2 (seconds): Upstream v2026.5, goosew Clang, wtime-aot x64, and Wasmtime.",
+        mb_b,
     )
 
 

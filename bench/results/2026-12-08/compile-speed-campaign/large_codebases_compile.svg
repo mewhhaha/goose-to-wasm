@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="294" viewBox="0 0 760 294" role="img" aria-label="Large codebase compile time for selfhost (75k LOC) and squid-lang (170k LOC): warm --watch/--daemon vs cold Wasm64 and C emit.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+  .sublbl { font-size: 9px; fill: #64748b; }
+  .val { font-size: 9.8px; fill: #475569; }
+  .valb { font-size: 9.8px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.8px; font-weight: 700; fill: #0f766e; }
+  .valn { font-size: 9.8px; font-weight: 700; fill: #1e3a5f; }
+  .badge { font-size: 9.5px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 9.5px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+  .foot { font-size: 9px; fill: #64748b; }
+  .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
+  .callout-body { font-size: 9.6px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="760" height="294" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="30" class="title">Large codebase compile time (seconds, lower is faster)</text>
+<line x1="186.0" y1="48" x2="186.0" y2="262" stroke="#94a3b8" stroke-width="1"/>
+<text x="186.0" y="279" text-anchor="middle" class="tick">0</text>
+<line x1="278.8" y1="48" x2="278.8" y2="262" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="278.8" y="279" text-anchor="middle" class="tick">0.5 s</text>
+<line x1="371.6" y1="48" x2="371.6" y2="262" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="371.6" y="279" text-anchor="middle" class="tick">1 s</text>
+<line x1="464.4" y1="48" x2="464.4" y2="262" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="464.4" y="279" text-anchor="middle" class="tick">1.5 s</text>
+<line x1="557.2" y1="48" x2="557.2" y2="262" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="557.2" y="279" text-anchor="middle" class="tick">2 s</text>
+<line x1="650.0" y1="48" x2="650.0" y2="262" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="650.0" y="279" text-anchor="middle" class="tick">2.5 s</text>
+<text x="174.0" y="70" text-anchor="end" class="lbl" style="font-size:11px">selfhost --watch</text>
+<rect x="186.0" y="54" width="5.0" height="22" rx="3.5" fill="#10b981"/>
+<text x="200.0" y="69.5" class="valb" style="font-size:11px; fill:#10b981">5.3 ms</text>
+<text x="174.0" y="104" text-anchor="end" class="lbl" style="font-size:11px">squid-lang --daemon</text>
+<rect x="186.0" y="88" width="5.0" height="22" rx="3.5" fill="#10b981"/>
+<text x="200.0" y="103.5" class="valb" style="font-size:11px; fill:#10b981">11.2 ms</text>
+<text x="174.0" y="138" text-anchor="end" class="lbl" style="font-size:11px">selfhost Wasm64 -O2</text>
+<rect x="186.0" y="122" width="102.6" height="22" rx="3.5" fill="#0f766e"/>
+<text x="297.6" y="137.5" class="valb" style="font-size:11px; fill:#0f766e">0.55 s</text>
+<text x="174.0" y="172" text-anchor="end" class="lbl" style="font-size:11px">selfhost C emit -O2</text>
+<rect x="186.0" y="156" width="103.2" height="22" rx="3.5" fill="#4f46e5"/>
+<text x="298.2" y="171.5" class="valb" style="font-size:11px; fill:#4f46e5">0.56 s</text>
+<text x="174.0" y="206" text-anchor="end" class="lbl" style="font-size:11px">squid-lang Wasm64 -O0</text>
+<rect x="186.0" y="190" width="367.4" height="22" rx="3.5" fill="#0f766e"/>
+<text x="562.4" y="205.5" class="valb" style="font-size:11px; fill:#0f766e">1.98 s</text>
+<text x="174.0" y="240" text-anchor="end" class="lbl" style="font-size:11px">squid-lang C emit -O2</text>
+<rect x="186.0" y="224" width="414.7" height="22" rx="3.5" fill="#4f46e5"/>
+<text x="609.7" y="239.5" class="valb" style="font-size:11px; fill:#4f46e5">2.23 s</text>
+</svg>
