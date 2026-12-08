@@ -120,7 +120,7 @@ See [docs/GUIDE.md](docs/GUIDE.md) for `--cache-dir`, `--jobs`, `--wasm-memory64
 | **Build time (examples)** | **`2.9–11.3 ms`** (no C compiler needed) | **`6.9–32.1 ms`** (`wtime-aot`, zero LLVM/Clang) | `69–123 ms` (`-O0`) / `81–402 ms` (`-O2`, cached runtime + Clang) |
 | **Build time (`selfhost`, `75.2k` LOC)** | **`0.47 s`** (`-O0`) / **`0.55 s`** (`-O2`) cold · **`5.3–6.3 ms`** `--watch`/`--daemon` | **`0.71 s`** (`-O0`) / **`1.19 s`** (`-O2`) cold · **`19–27 ms`** warm `--cache-dir` | **`0.48–0.56 s`** C emit · **`0.84 s`** 1-fn `-O0` / **`0.68 s`** 0-edit `-O2` (`--c-split-dir`) · **`8.07 s`** 8u `-O2` cold |
 | **Runtime** | Near-native in Wasmtime (`host/rust`), `goose-wtime-aot`, safe-Rust `wtime`, or browsers | Zero-`libc` static ELF (beats Clang `-O2` on `sorting`, `sieve`, `maze`, `mandelbrot`) | Within `0.5%–6.7%` of upstream Goose `v2026.5` `-O2` across all 6 kernels (`sorting` `+1.2%`, `life` `+3.7%`, `mandelbrot` `+0.5%`) |
-| **Features** | Core language, root structs, `reusable[]` slice pools, `defer`, `const if`, `env.*` imports, memory32 & memory64 | Standalone Wasm32/Wasm64 + Goose OS/JSON imports (`--allow-files`), plus C-host projects via `host/wtime-aot` | Everything in Direct Wasm plus threads, stdlib `slice_pool` C externs, `--header`, `--shared` |
+| **Features** | Core language, multi-instance threads & typed queues (no `SharedArrayBuffer`), root structs, `reusable[]` slice pools, `defer`, `const if`, `env.*` imports, memory32 & memory64 | Standalone Wasm32/Wasm64 + Goose OS/JSON imports (`--allow-files`), plus C-host projects via `host/wtime-aot` | Everything in Direct Wasm plus native `pthread` runtime, stdlib `slice_pool` C externs, `--header`, `--shared` |
 
 ---
 
@@ -162,6 +162,25 @@ Skipping Clang and the system linker turns `-O2` builds on everyday Goose progra
 Fast dev builds do not trade away production speed. Across six `-O2` kernels on CPU 7 (100% bit-exact output; see the [2026-12-07 `v2026.5` report](bench/results/2026-12-07/v2026.5-benchmarks/README.md)), zero-LLVM [`wtime-aot`](https://github.com/mewhhaha/wtime) `x64` (`6.9–32.1 ms` builds) beats **both** native Clang `-O2` binaries on **4 of 6** kernels (`sorting`, `sieve`, `maze`, and strict IEEE-754 `mandelbrot`), while `goosew` native Clang `-O2` stays within **`0.5%–6.7%`** of upstream Goose **`v2026.5`** across all six kernels (`sorting` `+1.2%`, `life` `+3.7%`, `mandelbrot` `+0.5%`):
 
 ![Compiled program runtime at -O2: goosew vs upstream Goose v2026.5](bench/results/2026-12-07/v2026.5-benchmarks/runtime_speed.svg)
+
+### 4. Multi-instance Direct Wasm multithreading
+
+Unmodified Goose concurrency (`thread_fn`, `hardware_threads()`, `thread_spawn`, `thread_spawn_contained`, `thread_wait`, `qput`, `qget`, `qpoll`, `qlimit`) compiles directly to **Wasm32 and Wasm64** without Wasm Threads or `SharedArrayBuffer` linear memory — every worker runs in its own private Wasm instance and linear memory so per-thread stacks and regions never shrink, while the host chooses concurrency (`--threads N` / `GOOSE_THREADS`) on the **exact same `.wasm` binary** across `goose-wtime-aot`, `goose-wasmtime`, safe-Rust `goose-wtime`, Node (`worker_threads`), and browsers (`host/web` Web Workers + JSPI). On the exact same `1536×1536` Mandelbrot + `4 MiB`/tile scratch program (`4.8 KiB` `.wasm` built in `3.1 ms` vs `190 ms` Clang; see the [2026-12-08 Direct Wasm threading report](bench/results/2026-12-08/wasm-threads/README.md)), `goose-wtime-aot` on Direct Wasm64 reaches **`87.7 ms`** at 8 physical cores (**`7.09×`**, edging out Native Clang `-O2 -pthread` at `90.3 ms`) and **`61.9 ms`** at 16 threads (**`10.05×`** vs Native `59.4 ms`), while `goose-wasmtime` reaches **`94.1 ms`** (`6.98×`) / **`67.5 ms`** (`9.72×`):
+
+![Direct Wasm multi-instance threading scaling across Native C, wtime-aot, wasmtime, wtime, Node, and host/web](bench/results/2026-12-08/wasm-threads/wasm_threads_scaling.svg)
+
+<details><summary>Multithreading numbers &amp; source links (2026-12-08)</summary>
+
+| Benchmark (`2026-12-08`, Ryzen 7 7800X3D 8C/16T, bit-exact checksums) | Native C (`clang -O2`) | `goose-wtime-aot` (W64 / W32) | `goose-wasmtime` (W32 / W64) | Node / `host/web` (`--no-liftoff`) | Safe-Rust `goose-wtime` |
+|---|---:|---:|---:|---:|---:|
+| **Mandelbrot `1536²` + `4 MiB`/tile** (`1t → 8t → 16t`) | `629.4 → 90.3 → 59.4 ms` (`10.60×`) | **`621.8 → 87.7 → 61.9 ms`** (`10.05×`) · `92.0 / 66.6 ms` | `656.3 → 94.1 → 67.5 ms` (`9.72×`) · `97.1 / 69.3 ms` | `814.6 → 169.6 → 147.4 ms` (`5.53×`) · `202.8 / 183.2 ms` | — |
+| **Mandelbrot `256²` (`1t → 8t → 16t`, interpreter scale)** | `7.5 → 2.3 → 2.4 ms` | `10.3 → 4.2 → 4.5 ms` (W32) | `12.5 → 5.8 → 6.3 ms` (W32) | — | **`444.1 → 70.8 → 62.8 ms`** (**`7.07×`** W32 / `6.98×` W64) |
+| **Typed-queue IPC (`10,000 × 1 KiB` transfers, `4t`)** | `4.5 ms` (`2,201k/s`) | **`12.1 ms`** (`826k/s`) · `12.2 ms` | `13.3 ms` (`753k/s`) · `15.8 ms` | `123.1 ms` · `164.8 ms` (`postMessage` + JSPI) | `255.8 ms` (`8t`, `6.01×` vs `1t`) |
+| **Memory isolation (`8` concurrent workers > module cap)** | `4.0 ms` (`32M`) · `43.7 ms` (`512M`) | **`5.1 ms`** (`32M > 16M cap`) · **`48.2 ms`** (`512M > 256M cap`) | `7.4 ms` · `58.1 ms` | `79.0 / 115.2 ms` · `125.5 / 161.3 ms` | `142.7 ms` (`32M > 16M cap`) |
+
+*Full raw samples, artifact SHA-256s, and V8 default Liftoff+JSPI vs `--no-liftoff` analysis: [`bench/results/2026-12-08/wasm-threads/README.md`](bench/results/2026-12-08/wasm-threads/README.md).*
+
+</details>
 
 ---
 
