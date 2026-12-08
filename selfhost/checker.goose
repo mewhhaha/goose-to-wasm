@@ -126,6 +126,56 @@ root struct Checker {
     in_unreached: bool = false, unreached_marked: i64[>..] = [],
     eff_fn0: i64 = -1, eff_root0: i64 = -1, eff_kind0: i64 = -1,
     eff_fn1: i64 = -1, eff_root1: i64 = -1, eff_kind1: i64 = -1,
+    watch_inplace_target: i64 = -1, watch_inplace_w0_nodes: i64 = 0, watch_inplace_tainted: bool = false,
+    declarations_count: i64 = 0,
+}
+
+fn check_reset(c: Checker&) {
+    c.backedges.clear(); c.namespace_aliases.clear();
+    c.literal_comparison = false; c.default_body = false; c.render_reference = false;
+    c.format_scan_end = 0; c.has_format_hooks = false;
+    c.scopes.clear(); c.variables.clear(); c.variable_lookup.clear();
+    c.roots.clear(); c.root_nodes.clear(); c.root_symbols.clear();
+    c.effects.clear(); c.effect_lists.clear(); c.effect_table.clear(); c.effect_table_used = 0;
+    c.name_table.clear(); c.link_scopes.clear(); c.name_hashes.clear(); c.linked.clear();
+    c.environments.clear(); c.environment_heads.clear();
+    c.outer_exits.clear();
+    c.syntax_nodes.clear(); c.syntax_lookup.clear(); c.syntax_work.clear();
+    c.reparse_body_tok.clear(); c.reparse_body_node.clear();
+    c.reparse_nodes.clear(); c.reparse_extra_slots.clear(); c.reparse_extra_direct.clear(); c.reparse_extras.clear();
+    c.node_nonnegative.clear();
+    c.clone_syntax = false; c.clone_reparse = false; c.syntax_reparse = false;
+    c.syntax_body = -1; c.syntax_function = -1; c.optional_globals = false;
+    c.return_roots.clear(); c.return_root_lists.clear();
+    c.specializations.clear(); c.specialization_rows.clear(); c.spec_hash_table.clear(); c.bindings.clear();
+    c.choice_args.clear();
+    c.needs.clear(); c.need_frames.clear(); c.need_edges.clear(); c.need_path = -1;
+    c.contextual_floats.clear(); c.contextual_lookup.clear();
+    c.checking.clear(); c.loop_stack.clear();
+    c.integer_work.clear(); c.binding_work.clear(); c.flow_work.clear(); c.flow_trail.clear();
+    c.flow_join.clear(); c.narrowed_variables.clear(); c.outer_flows.clear();
+    c.format_symbols.clear(); c.operation_functions.clear(); c.component_symbols.clear();
+    c.exit_work.clear(); c.interval_work.clear(); c.render_cache.clear(); c.render_hooks.clear();
+    c.scope = 0; c.function_node = -1; c.result_type = -1;
+    c.next_slot = 0; c.reachable = true; c.tuple_context = false; c.returning = false;
+    c.parameter_default_contexts.clear(); c.logical_kills.clear(); c.literal_uses.clear();
+    c.implicit_type_scope = -1; c.implicit_types = CheckList {};
+    c.type_build_depth = 0; c.pointees.clear();
+    c.parameter_default_function = -1; c.parameter_default_floor = -1;
+    c.call_location = -1; c.call_location_function = -1;
+    c.flow_clock = 0; c.flow_stamp = -1; c.format_symbol_scan = 0; c.narrowed_count = 0;
+    c.path_base = false; c.root_record = -1;
+    c.list_first = -1; c.list_index = -1; c.list_item = -1;
+    c.list_other_first = -1; c.list_other_index = -1; c.list_other_item = -1;
+    c.returns = false; c.initializing_globals = false; c.expanding = false; c.expansion_nodes = 0;
+    c.inference_depth = 0; c.type_indirections = 0; c.checking_count = 0; c.loop_count = 0;
+    c.default_fields = CheckList {}; c.type_chain = -1;
+    c.defer_bodies = 0; c.defers = CheckList {}; c.defer_mentions = CheckList {};
+    c.in_unreached = false; c.unreached_marked.clear();
+    c.eff_fn0 = -1; c.eff_root0 = -1; c.eff_kind0 = -1;
+    c.eff_fn1 = -1; c.eff_root1 = -1; c.eff_kind1 = -1;
+    c.watch_inplace_target = -1; c.watch_inplace_w0_nodes = 0; c.watch_inplace_tainted = false;
+    c.declarations_count = 0;
 }
 
 fn check_push_loop(c: Checker&, value: CheckLoop) {
@@ -2720,6 +2770,11 @@ recursive fn check_float_constant_tree(p: Program&, node: i64, depth: i64) -> bo
     return false;
 }
 fn wchk_note_glob_use(p: Program&, c: Checker&, var_index: i64, sym: i64, kind: u8, tok: i64) {
+    if c.watch_inplace_target >= 0 && (p.symbols[c.variables[var_index].symbol].flags & S_GLOBAL) != 0 {
+        if kind <= 1 && c.variables[var_index].literal_use < 0 { c.watch_inplace_tainted = true; }
+        else if kind == 2 && c.variables[var_index].nonnegative_use < 0 { c.watch_inplace_tainted = true; }
+        else if kind == 3 && c.variables[var_index].writable_use < 0 { c.watch_inplace_tainted = true; }
+    }
     if watch_chk_rec_active && (p.symbols[c.variables[var_index].symbol].flags & S_GLOBAL) != 0 {
         if watch_chk_rec_frames.len > 0 && sym < watch_chk_decls {
             watch_chk_rec_guses.push(WatchChkRecGlobUse { sym: sym as i32, kind: kind, call_at: watch_chk_rec_calls.len as i32, tok: tok as i32 });
@@ -2737,7 +2792,7 @@ recursive fn check_rely_named(p: Program&, c: Checker&, node: i64, depth: i64 = 
         if index >= 0 {
             wchk_note_glob_use(p, c, index, n.symbol as i64, 0, n.token as i64);
             if c.variables[index].writable_use >= 0 { diagnose(p, n.token, "use as a literal depends on a named constant bound to a writable reference"); }
-            if c.variables[index].literal_use < 0 {
+            if c.variables[index].literal_use < 0 && (c.watch_inplace_target < 0 || (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) == 0) {
                 c.variables[index].literal_use = n.token;
             }
         }
@@ -2766,7 +2821,7 @@ recursive fn check_constant_names(p: Program&, c: Checker&, node: i64, depth: i6
         if index >= 0 {
             wchk_note_glob_use(p, c, index, symbol, 1, n.token as i64);
             if c.variables[index].writable_use >= 0 { diagnose(p, n.token, "compile-time constant depends on a binding taken by writable reference"); }
-            if c.variables[index].literal_use < 0 {
+            if c.variables[index].literal_use < 0 && (c.watch_inplace_target < 0 || (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) == 0) {
                 c.variables[index].literal_use = n.token;
             }
         }
@@ -2809,7 +2864,7 @@ fn check_nonnegative_rely(p: Program&, c: Checker&, proof: i64, token: i64) {
         let value = c.variables[index];
         wchk_note_glob_use(p, c, index, symbol, 2, token);
         if value.writable_use >= 0 { diagnose(p, token, "comparison relies on a non-negative binding already exposed through a writable reference"); }
-        if value.nonnegative_use < 0 {
+        if value.nonnegative_use < 0 && (c.watch_inplace_target < 0 || (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) == 0) {
             c.variables[index].nonnegative_use = token;
         }
         symbol = value.nonnegative;
@@ -2847,7 +2902,7 @@ fn check_named_writable(p: Program&, c: Checker&, root: i64, token: i64) {
     wchk_note_glob_use(p, c, index, root, 3, token);
     if c.variables[index].nonnegative_use >= 0 { diagnose(p, token, "writable reference may invalidate a comparison that relies on a non-negative binding"); }
     if c.variables[index].literal_use >= 0 { diagnose(p, token, "named constant is bound to a writable reference after a use depends on its initializer value"); }
-    if c.variables[index].writable_use < 0 {
+    if c.variables[index].writable_use < 0 && (c.watch_inplace_target < 0 || (p.symbols[c.variables[index].symbol].flags & S_GLOBAL) == 0) {
         c.variables[index].writable_use = token;
     }
 }
@@ -12520,6 +12575,12 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     let n_kind = p.nodes[function_node].kind; let n_scope = p.nodes[function_node].scope;
     let n_first = p.nodes[function_node].first; let n_sym = p.nodes[function_node].symbol;
     if c.in_unreached && (n_flags & F_REACHABLE) == 0 { c.unreached_marked.push(function_node); }
+    if c.watch_inplace_target >= 0 && function_node != c.watch_inplace_target && function_node < c.watch_inplace_w0_nodes {
+        if (n_flags & F_REACHABLE) == 0 || (n_flags & F_CHECKED) == 0 {
+            c.watch_inplace_tainted = true;
+            return;
+        }
+    }
     p.nodes[function_node].flags |= F_REACHABLE;
     if watch_chk_rec_active && watch_chk_rec_frames.len > 0 && n_sym >= 0 && n_sym < watch_chk_decls &&
        watch_chk_rec_frames[watch_chk_rec_frames.len - 1].fn_node != function_node {
@@ -13677,17 +13738,40 @@ fn check_unreached(p: Program&, c: Checker&, declarations: i64) {
     c.unreached_marked.clear();
 }
 
+fn check_unlink_symbols_since(p: Program&, c: Checker&, w0_linked: i64, w0_name_table_len: i64) {
+    if c.linked.len <= w0_linked { return; }
+    if c.name_table.len == w0_name_table_len && c.name_table.len > 0 {
+        var i = c.linked.len;
+        while i > w0_linked {
+            i -= 1;
+            let sym = c.linked[i];
+            let bucket = check_name_bucket(c, c.name_hashes[sym], c.link_scopes[sym]);
+            c.name_table[bucket] = p.symbols[sym].name_next as i32;
+        }
+        c.linked.resize(w0_linked, 0);
+        return;
+    }
+    // Name table grew during the edit: rebuild cleanly from c.linked[0..w0_linked].
+    c.linked.resize(w0_linked, 0);
+    for slot in 0..c.name_table.len { c.name_table[slot] = -1; }
+    for idx in 0..c.linked.len {
+        let old = c.linked[idx];
+        let bucket = check_name_bucket(c, c.name_hashes[old], c.link_scopes[old]);
+        p.symbols[old].name_next = c.name_table[bucket];
+        c.name_table[bucket] = old as i32;
+    }
+}
+
 // Type checking, with its work tables. They are released before lifetime
 // analysis runs, which then reuses their storage.
-fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
-                       scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
+fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
+                            scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
     if p.types.len == 0 { initialize_types(p); }
     for i in TYPE_I8..TYPE_STRING {
         if p.types[i].size > 0 { p.types[i].align = p.types[i].size; }
     }
     p.types[TYPE_STRING].size = 2 * p.pointer_bytes;
     p.types[TYPE_STRING].align = 2 * p.pointer_bytes;
-    var c = Checker {};
     c.effect_table.resize(CHECK_INITIAL_BUCKETS, 0);
     c.scopes.push(CheckScope { parent: -1, function_node: -1 });
     var source_id = p.first_decl_source;
@@ -13706,6 +13790,7 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
         }
     }
     let declarations = p.symbols.len;
+    c.declarations_count = declarations;
     if declarations_only {
         let parsed_nodes = p.nodes.len;
         for i in 0..parsed_nodes { if p.nodes[i].kind == N_FUNCTION { parse_deferred_body(p, i); } }
@@ -13807,6 +13892,11 @@ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[
         }
     }
     return true;
+}
+fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
+                       scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
+    var c = Checker {};
+    return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references);
 }
 fn check_program(p: Program&, declarations_only: bool = false) {
     var scope_parents: i64[>..] = []; var scope_depths: i64[>..] = []; var scope_functions: i64[>..] = [];

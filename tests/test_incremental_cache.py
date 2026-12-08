@@ -108,7 +108,14 @@ class IncrementalCache(unittest.TestCase):
         with COMPILER.open("rb") as binary:
             if binary.read(4) != b"\x7fELF":
                 self.skipTest("requires a native Linux compiler")
-        source = self.work / "helper.goose"
+        sub = self.work / "sub"
+        sub.mkdir(exist_ok=True)
+        source = sub / "helper.goose"
+        source.write_text("namespace helper;\nfn val() -> i64 { return 42; }\n")
+        (self.work / "main.goose").write_text(
+            "import sub.helper;\n"
+            "fn main() { print(helper::val()); }\n"
+        )
         libc = ctypes.CDLL(None)
         probe = libc.inotify_init1(os.O_CLOEXEC)
         if probe < 0:
@@ -121,7 +128,8 @@ class IncrementalCache(unittest.TestCase):
         command = [COMPILER, "main.goose", "--stdlib", STDLIB, "--watch", "-o", "out.wasm"]
         with subprocess.Popen(command, cwd=self.work, stderr=subprocess.DEVNULL) as watcher:
             try:
-                expected = f"ino:{source.stat().st_ino:x}"
+                expected_file = f"ino:{source.stat().st_ino:x}"
+                expected_dir = f"ino:{sub.stat().st_ino:x}"
                 deadline = time.monotonic() + 10
                 while time.monotonic() < deadline:
                     self.assertIsNone(watcher.poll(), "watch process exited")
@@ -130,7 +138,11 @@ class IncrementalCache(unittest.TestCase):
                             lines = f.read_text().splitlines()
                         except FileNotFoundError:
                             continue
-                        if any(line.startswith("inotify wd:") and expected in line.split() for line in lines):
+                        if any(
+                            line.startswith("inotify wd:")
+                            and (expected_file in line.split() or expected_dir in line.split())
+                            for line in lines
+                        ):
                             return
                     time.sleep(.02)
                 self.fail("watch did not subscribe to the imported source")
@@ -2574,6 +2586,112 @@ class IncrementalCache(unittest.TestCase):
         self.assertEqual(s2.get("split_mode"), "c-obj")
         self.assertEqual(s2.get("c_obj_misses"), 0)
         self.assertGreater(s2.get("c_obj_hits", 0), 0)
+
+    def test_watch_session_inplace_soundness_and_bit_exactness(self):
+        """Persistent WatchSession stays SHA-256 bit-exact across edits, shifts, src_line, reachability, globals, and error rollbacks."""
+        mod_a = self.work / "ws_a.goose"
+        mod_b = self.work / "ws_b.goose"
+        main_src = self.work / "ws_main.goose"
+        base_a = (
+            "var g_const: i64 = 10;\n"
+            "fn helper_only(x: i64) -> i64 { return x + 7; }\n"
+            "fn work_a(x: i64) -> i64 { return helper_only(x) + g_const; }\n"
+            "fn line_after() -> i64 { return src_line(); }\n"
+        )
+        base_b = (
+            "fn work_b(x: i64) -> i64 { return x * 2; }\n"
+            "fn borrow_no_new_local(a: i64[>..]& ) -> i64 { let r: const i64& = a[0]; return r; }\n"
+        )
+        main_src.write_text(
+            "import ws_a;\n"
+            "import ws_b;\n"
+            "fn main() { var v: i64[>..] = [7, 8]; print(work_a(3) + work_b(4) + borrow_no_new_local(v) + line_after()); }\n"
+        )
+        mod_a.write_text(base_a)
+        mod_b.write_text(base_b)
+        out_w = self.work / "ws_watch.wasm"
+        out_c = self.work / "ws_cold.wasm"
+        cdir = self.work / "ws_cache"
+
+        proc = subprocess.Popen(
+            [COMPILER, str(main_src), "--stdlib", STDLIB, "--watch", "--reachable-program",
+             "--cache-dir", str(cdir), "-O0", "-o", str(out_w)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        try:
+            def wait_ready():
+                buf = []
+                while True:
+                    line = proc.stderr.readline()
+                    if not line:
+                        raise AssertionError("watch exited early: " + "".join(buf))
+                    buf.append(line)
+                    if "watching for changes" in line:
+                        return "".join(buf)
+
+            def save_atomic(path, text):
+                tmp = path.with_suffix(".goose.tmp")
+                tmp.write_text(text)
+                os.replace(tmp, path)
+                return wait_ready()
+
+            def assert_bit_exact(tag):
+                rc = subprocess.run(
+                    [COMPILER, str(main_src), "--stdlib", STDLIB, "--reachable-program",
+                     "-O0", "-o", str(out_c)],
+                    capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                )
+                self.assertEqual(rc.returncode, 0, f"{tag}: {rc.stderr}")
+                self.assertEqual(out_w.read_bytes(), out_c.read_bytes(), f"{tag}: watch != cold SHA-256")
+
+            wait_ready()
+            assert_bit_exact("cold")
+
+            # 1. Scalar same-line edit
+            save_atomic(mod_a, base_a.replace("return helper_only(x) + g_const;", "var k: i64 = 2; k += 1; return helper_only(x) + g_const + k;"))
+            assert_bit_exact("scalar_sameline")
+
+            # 2. Multi-line edit ABOVE a function calling src_line() -> must keep src_line() bit-exact!
+            save_atomic(mod_a, base_a.replace("return helper_only(x) + g_const;", "\n    var k: i64 = 4;\n    return helper_only(x) + g_const + k;\n"))
+            assert_bit_exact("multiline_src_line")
+
+            # 3. Structural growable array edit -> invalid borrow-across-pop error -> clean fix rollback!
+            save_atomic(mod_a, base_a.replace("return helper_only(x) + g_const;", "var a: i64[>..<] = [1, 2]; a.push(3); a.pop(); return helper_only(x) + g_const + a[0];"))
+            assert_bit_exact("structural_ok")
+            bad_life = base_a.replace("return helper_only(x) + g_const;", "var a: i64[>..<] = [1, 2]; let r: i64& = a[0]; a.pop(); return helper_only(x) + r;")
+            err_life = save_atomic(mod_a, bad_life)
+            self.assertIn("error:", err_life, "dangling ref after pop must be diagnosed")
+            save_atomic(mod_a, base_a)
+            assert_bit_exact("after_life_rollback")
+
+            # 4. Syntax error -> type error -> fix -> rotate to mod_b!
+            err_syn = save_atomic(mod_a, base_a.replace("return helper_only(x) + g_const;", "let broken = ; return x;"))
+            self.assertIn("error:", err_syn)
+            err_ty = save_atomic(mod_a, base_a.replace("return helper_only(x) + g_const;", "let wrong: i64 = \"str\"; return wrong;"))
+            self.assertIn("error:", err_ty)
+            save_atomic(mod_a, base_a)
+            assert_bit_exact("after_err_fix")
+            save_atomic(mod_b, base_b.replace("return x * 2;", "return x * 5;"))
+            assert_bit_exact("rotate_mod_b")
+
+            # 4b. Zero-new-local structural lifetime violation (must NOT hit stale watch_lfp!)
+            err_znl = save_atomic(mod_b, base_b.replace("let r: const i64& = a[0]; return r;", "let r: const i64& = a[0]; a.pop(); return r;"))
+            self.assertIn("error:", err_znl, "zero-new-local dangling ref after pop must be diagnosed")
+            save_atomic(mod_b, base_b)
+            assert_bit_exact("after_znl_rollback")
+
+            # 5. Delete the ONLY call to helper_only under --reachable-program -> reachability guard must match cold!
+            save_atomic(mod_a, base_a.replace("return helper_only(x) + g_const;", "return x + g_const;"))
+            assert_bit_exact("removed_sole_callee")
+
+            # 6. Mutate previously unwritten literal-initialized global `g_const` -> opt-fact guard must match cold!
+            save_atomic(mod_a, base_a.replace("return helper_only(x) + g_const;", "g_const = 99; return helper_only(x) + g_const;"))
+            assert_bit_exact("mutated_literal_global")
+        finally:
+            proc.terminate()
+            proc.wait(timeout=5)
+            proc.stdout.close()
+            proc.stderr.close()
 
 
 if __name__ == "__main__":

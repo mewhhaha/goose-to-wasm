@@ -1,4 +1,5 @@
 import model;
+import watch;
 import checker;
 import checker_lifetimes;
 
@@ -163,10 +164,102 @@ fn opt_invalidate_dependencies(o: Optimizer&, node: i64) {
         watch = entry.next;
     }
 }
+var opt_ws_recording = false;
+var opt_ws_valid = false;
+var opt_ws_can_flip = false;
+var opt_ws_is_pre = false;
+var opt_ws_decls: i64 = 0;
+var opt_ws_facts: OptFact[>..] = [];
+var opt_ws_glob_is_lit: bool[>..] = [];
+var opt_ws_ids: i32[>..] = [];
+var opt_ws_pre: Node[>..] = [];
+var opt_ws_post: Node[>..] = [];
+var opt_ws_extra_ids: i32[>..] = [];
+var opt_ws_extra_pre: NodeExtra[>..] = [];
+var opt_ws_extra_post: NodeExtra[>..] = [];
+
+fn opt_ws_clear() {
+    opt_ws_recording = false; opt_ws_valid = false; opt_ws_can_flip = false; opt_ws_is_pre = false;
+    opt_ws_decls = 0;
+    opt_ws_facts.clear(); opt_ws_glob_is_lit.clear();
+    opt_ws_ids.clear(); opt_ws_pre.clear(); opt_ws_post.clear();
+    opt_ws_extra_ids.clear(); opt_ws_extra_pre.clear(); opt_ws_extra_post.clear();
+}
+fn opt_ws_note_node(p: const Program&, node: i64) {
+    if !opt_ws_recording { return; }
+    opt_ws_ids.push(node as i32);
+    opt_ws_pre.push(p.nodes[node]);
+}
+fn opt_ws_flip_to_pre(p: Program&) -> bool {
+    if !opt_ws_valid || !opt_ws_can_flip { return false; }
+    if opt_ws_is_pre { return true; }
+    var i = opt_ws_ids.len;
+    while i > 0 {
+        i -= 1;
+        p.nodes[opt_ws_ids[i]] = opt_ws_pre[i];
+    }
+    var j = opt_ws_extra_ids.len;
+    while j > 0 {
+        j -= 1;
+        node_extra_put(p, opt_ws_extra_ids[j], opt_ws_extra_pre[j]);
+    }
+    opt_ws_is_pre = true;
+    return true;
+}
+fn opt_ws_flip_to_post(p: Program&) {
+    if !opt_ws_valid || !opt_ws_can_flip || !opt_ws_is_pre { return; }
+    for i in 0..opt_ws_ids.len {
+        p.nodes[opt_ws_ids[i]] = opt_ws_post[i];
+    }
+    for j in 0..opt_ws_extra_ids.len {
+        node_extra_put(p, opt_ws_extra_ids[j], opt_ws_extra_post[j]);
+    }
+    opt_ws_is_pre = false;
+}
+
+recursive fn opt_ws_note_retarget_walk(p: const Program&, node: i64, previous: i64) {
+    if node < 0 { return; }
+    let n: const Node& = p.nodes[node];
+    let kind = n.kind;
+    if kind >= N_INTEGER && kind <= N_NAME || kind == N_EMPTY || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
+    if (kind == N_BREAK || kind == N_CONTINUE) && n.symbol == previous { opt_ws_note_node(p, node); }
+    var child = n.first;
+    while child >= 0 {
+        let ck = p.nodes[child].kind;
+        if ck < N_INTEGER || ck > N_NAME { opt_ws_note_retarget_walk(p, child, previous); }
+        child = p.nodes[child].next;
+    }
+    if kind == N_BREAK {
+        child = n.left;
+        while child >= 0 {
+            let ck = p.nodes[child].kind;
+            if ck < N_INTEGER || ck > N_NAME { opt_ws_note_retarget_walk(p, child, previous); }
+            child = p.nodes[child].next;
+        }
+    }
+    if n.left >= 0 && kind != N_BREAK && kind != N_RECORD && kind != N_VARIABLE && kind != N_PARAM && kind != N_FIELD {
+        let lk = p.nodes[n.left].kind;
+        if lk < N_INTEGER || lk > N_NAME { opt_ws_note_retarget_walk(p, n.left, previous); }
+    }
+    if n.right >= 0 {
+        let rk = p.nodes[n.right].kind;
+        if rk < N_INTEGER || rk > N_NAME { opt_ws_note_retarget_walk(p, n.right, previous); }
+    }
+    if n.third >= 0 && kind != N_CALL {
+        let tk = p.nodes[n.third].kind;
+        if tk < N_INTEGER || tk > N_NAME { opt_ws_note_retarget_walk(p, n.third, previous); }
+    }
+}
+
 fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preserve_type: bool = false) {
+    opt_ws_note_node(p, destination);
     let old: const Node& = p.nodes[destination];
     var replacement = p.nodes[source];
     if destination != source && ((replacement.flags | old.flags) & F_HAS_EXTRA) != 0 {
+        if opt_ws_recording && (old.flags & F_HAS_EXTRA) != 0 {
+            opt_ws_extra_ids.push(destination as i32);
+            opt_ws_extra_pre.push(node_extra_get(p, destination));
+        }
         let coerced = node_coerced_type(p, destination);
         if (replacement.flags & F_HAS_EXTRA) != 0 {
             var extra = node_extra_get(p, source);
@@ -179,6 +272,7 @@ fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preser
     }
     let retarget = destination != source && (replacement.kind == N_BLOCK && (replacement.flags & F_EARLY) != 0 ||
                    replacement.kind == N_LOOP || replacement.kind == N_FOR || replacement.kind == N_WHILE);
+    if opt_ws_recording && retarget { opt_ws_note_retarget_walk(p, source, source); }
     let inlined = replacement.kind == N_BLOCK && (replacement.flags & F_EARLY) != 0 && node_origin(p, source) >= 0;
     let source_type = replacement.type_id;
     replacement.next = old.next; replacement.token = old.token;
@@ -200,6 +294,7 @@ fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preser
     }
 }
 fn opt_set_integer(p: Program&, o: Optimizer&, node: i64, value: i64, kind: i64) {
+    opt_ws_note_node(p, node);
     let old: const Node& = p.nodes[node];
     opt_invalidate_dependencies(o, node);
     p.nodes[node] = Node { integer: value, flags: (old.flags & ~F_HAS_EXTRA) | F_CHECKED, kind: kind as i32, token: old.token, next: old.next,
@@ -210,6 +305,7 @@ fn opt_float_value(p: Program&, type_id: i64, value: f64) -> f64 {
     return value;
 }
 fn opt_set_float(p: Program&, o: Optimizer&, node: i64, value: f64) {
+    opt_ws_note_node(p, node);
     let old: const Node& = p.nodes[node];
     opt_invalidate_dependencies(o, node);
     var replacement = Node { flags: (old.flags & ~F_HAS_EXTRA) | F_CHECKED,
@@ -218,6 +314,7 @@ fn opt_set_float(p: Program&, o: Optimizer&, node: i64, value: f64) {
     p.nodes[node] = replacement;
 }
 fn opt_empty(p: Program&, o: Optimizer&, node: i64) {
+    opt_ws_note_node(p, node);
     let old: const Node& = p.nodes[node];
     opt_invalidate_dependencies(o, node);
     p.nodes[node] = Node { flags: F_CHECKED, kind: N_EMPTY as i32, token: old.token, next: old.next,
@@ -1310,6 +1407,7 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
     if kind == N_INTEGER || kind >= N_STRING && kind <= N_NULL || kind == N_EMPTY || kind == N_CONTINUE ||
        kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { return; }
     if kind == N_FLOAT {
+        opt_ws_note_node(p, node);
         set_node_float(p.nodes[node], opt_float_value(p, entry.type_id, node_float(entry)));
         return;
     }
@@ -4326,9 +4424,126 @@ fn optimize_program(p: Program&) {
         opt_precompute_inline_deps(p, o, reachable[..], fn_to_idx[..], collector.dep_edges_vec[..],
                                    edge_first[..], edge_count[..], fn_flags[..], count);
     }
+    let record_ws = watch_active && p.optimization == 0 && !inline_calls && !o.track_bounds;
+    if record_ws {
+        opt_ws_clear();
+        opt_ws_recording = true;
+        opt_ws_can_flip = true;
+    }
     for node in globals { opt_node(p, o, node, 0); }
     for node in reachable { opt_function(p, o, node); }
+    if record_ws {
+        opt_ws_recording = false;
+        opt_ws_valid = true;
+        opt_ws_is_pre = false;
+        opt_ws_decls = count;
+        opt_ws_facts.append(o.facts);
+        opt_ws_glob_is_lit.resize(count, false);
+        for gnode in globals {
+            let gn: const Node& = p.nodes[gnode];
+            if gn.kind == N_VARIABLE && gn.symbol >= 0 && gn.symbol < count && gn.first < 0 && opt_literal(p, gn.right) {
+                opt_ws_glob_is_lit[gn.symbol] = true;
+            }
+        }
+        opt_ws_post.resize(opt_ws_ids.len, Node {});
+        for i in 0..opt_ws_ids.len { opt_ws_post[i] = p.nodes[opt_ws_ids[i]]; }
+        opt_ws_extra_post.resize(opt_ws_extra_ids.len, NodeExtra {});
+        for j in 0..opt_ws_extra_ids.len { opt_ws_extra_post[j] = node_extra_get(p, opt_ws_extra_ids[j]); }
+    }
     if p.has_checked_checkfree && inline_calls { opt_remove_inlined_checkfree(p, count); }
     if p.optimization >= 2 || p.has_checked_checkfree { opt_prove_bounds_program(p, o, count); }
     life_refresh_named_results_for(p, o.inlined_blocks[..]);
+}
+
+fn opt_ws_collect_tree_sparse(p: Program&, root: i64, entries: OptFactDelta[>..]&, used: i64&) -> bool {
+    entries.resize(1024, OptFactDelta {});
+    var slots: i32[>..] = []; slots.resize(2048, -1);
+    var empty_facts: OptFact[0] = [];
+    var empty_i32: i32[0] = [];
+    var dep_vec: i32[>..] = [];
+    var c = OptCollector { track_bounds: false, count_calls: false, track_deps: false,
+                           facts: empty_facts[..], nodes: p.nodes[..],
+                           entries: entries[..], slots: slots[..],
+                           fn_to_idx: empty_i32[..], dep_edges: empty_i32[..], dep_edges_vec: dep_vec };
+    opt_collect(p, c, root);
+    if c.overflow { return false; }
+    used = c.used;
+    return true;
+}
+
+fn opt_ws_try_single_fn(p: Program&, fn_node: i64, old_body: i64, new_body: i64, w0_nodes: i64, w0_syms: i64) -> bool {
+    if !opt_ws_valid || p.optimization != 0 || p.saw_inline_checkfree || p.has_checked_checkfree { return false; }
+    var old_entries: OptFactDelta[>..] = []; var old_used: i64 = 0;
+    if !opt_ws_collect_tree_sparse(p, old_body, old_entries, old_used) { return false; }
+    // Also collect any nested reachable functions in old_body (if any existed, guard conservatively).
+    var new_entries: OptFactDelta[>..] = []; var new_used: i64 = 0;
+    if !opt_ws_collect_tree_sparse(p, new_body, new_entries, new_used) { return false; }
+    // Collect any nested functions newly created inside [w0_nodes..p.nodes.len).
+    var nested_fns: i64[>..] = [];
+    for nid in w0_nodes..p.nodes.len {
+        let nn: const Node& = p.nodes[nid];
+        if (nn.kind == N_FUNCTION || nn.kind == N_FUNCTION_VALUE) && (nn.flags & F_REACHABLE) != 0 && nn.right >= 0 {
+            nested_fns.push(nid);
+            var ne: OptFactDelta[>..] = []; var nu: i64 = 0;
+            if !opt_ws_collect_tree_sparse(p, nn.right, ne, nu) { return false; }
+            for i in 0..nu {
+                if new_used >= new_entries.len { return false; }
+                new_entries[new_used] = ne[i]; new_used += 1;
+            }
+        }
+    }
+    let mask = OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED;
+    for i in 0..new_used {
+        let e = new_entries[i];
+        if (e.flags & mask) != 0 && e.symbol >= 0 && e.symbol < opt_ws_decls && opt_ws_glob_is_lit[e.symbol] {
+            if (opt_ws_facts[e.symbol].flags & mask) == 0 { return false; }
+        }
+    }
+    for i in 0..old_used {
+        let e = old_entries[i];
+        if (e.flags & mask) != 0 && e.symbol >= 0 && e.symbol < opt_ws_decls && opt_ws_glob_is_lit[e.symbol] {
+            var still = false;
+            for j in 0..new_used {
+                if new_entries[j].symbol == e.symbol && (new_entries[j].flags & mask) != 0 { still = true; break; }
+            }
+            if !still { return false; }
+        }
+    }
+    // Prepare opt_ws_facts for the newly created local symbols [w0_syms..p.symbols.len).
+    if opt_ws_facts.len > w0_syms { opt_ws_facts.resize(w0_syms, OptFact {}); }
+    opt_ws_facts.resize(p.symbols.len, OptFact {});
+    for i in 0..new_used {
+        let e = new_entries[i];
+        if e.symbol >= w0_syms && e.symbol < opt_ws_facts.len {
+            opt_ws_facts[e.symbol].flags |= e.flags;
+        }
+    }
+    var empty_slots: i64[0] = [];
+    var empty_states: u8[>..] = [];
+    var empty_cost: i16[>..] = [];
+    var empty_maps: OptMap[>..] = []; var empty_nmaps: OptNodeMap[>..] = [];
+    var empty_deps: u32[>..] = []; var empty_po: i64[>..] = []; var empty_pn: i64[>..] = [];
+    var empty_inl: i64[>..] = [];
+    var dep_cache = OptDependencyCache {};
+    var o = Optimizer {
+        first_free_slots: empty_slots[..], inline_calls: false, track_bounds: false,
+        facts: opt_ws_facts, function_states: empty_states, fn_inline_cost: empty_cost, maps: empty_maps,
+        node_maps: empty_nmaps, dependency_seen: empty_deps, proof_old: empty_po, proof_new: empty_pn,
+        inlined_blocks: empty_inl, dependency_cache: dep_cache,
+    };
+    let rec_start = opt_ws_ids.len;
+    let extra_start = opt_ws_extra_ids.len;
+    opt_ws_recording = true;
+    o.current_function = fn_node;
+    opt_node(p, o, new_body, 0);
+    for nf in nested_fns {
+        o.current_function = nf;
+        opt_node(p, o, p.nodes[nf].right, 0);
+    }
+    opt_ws_recording = false;
+    opt_ws_post.resize(opt_ws_ids.len, Node {});
+    for i in rec_start..opt_ws_ids.len { opt_ws_post[i] = p.nodes[opt_ws_ids[i]]; }
+    opt_ws_extra_post.resize(opt_ws_extra_ids.len, NodeExtra {});
+    for j in extra_start..opt_ws_extra_ids.len { opt_ws_extra_post[j] = node_extra_get(p, opt_ws_extra_ids[j]); }
+    return true;
 }

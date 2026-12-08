@@ -651,10 +651,10 @@ fn validation_checkfree(p: Program&, function: i64) -> bool {
     return false;
 }
 
-fn check_validate_prepare_types(p: Program&, elem_bad: bool[>..]&, has_optional: bool&, has_index_owners: bool&) {
+fn check_validate_prepare_types_range(p: Program&, first_type: i64, elem_bad: bool[>..]&, has_optional: bool&, has_index_owners: bool&) {
     let type_count = p.types.len;
     elem_bad.resize(type_count, false);
-    for tid in 0..type_count {
+    for tid in first_type..type_count {
         let t: const Type& = p.types[tid];
         if t.kind == TY_REF && (t.flags & TF_OPTIONAL) != 0 { has_optional = true; }
         if t.kind == TY_INT && t.index_type >= 0 && t.pool >= 0 { has_index_owners = true; }
@@ -665,6 +665,9 @@ fn check_validate_prepare_types(p: Program&, elem_bad: bool[>..]&, has_optional:
             }
         }
     }
+}
+fn check_validate_prepare_types(p: Program&, elem_bad: bool[>..]&, has_optional: bool&, has_index_owners: bool&) {
+    check_validate_prepare_types_range(p, 0, elem_bad, has_optional, has_index_owners);
 }
 
 fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const bool[:], has_optional: bool, stop_on_diag: bool, has_export: bool&) -> bool {

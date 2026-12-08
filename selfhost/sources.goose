@@ -1000,6 +1000,7 @@ fn load_sources(p: Program&, root: const u8[:], stdlib: const u8[:], tokens_only
         p.text.append(contents);
         p.sources.push(Source { path_start: request.start, path_len: request.length,
                                text_start: start, text_len: contents.len, library: request.library });
+        if watch_active { watch_set_last_probe_sid(source_id); }
         var module: i64 = -1; var has_expansion = false;
         if watch_active && !tokens_only { module, has_expansion = watch_parse(p, source_id); }
         else {

@@ -8718,7 +8718,7 @@ fn cg_watch_wasm_compact() {
     var live: i64 = 0;
     for i in 0..watch_wasm_fns.len {
         let ent: CgWatchWasmFn& = watch_wasm_fns[i];
-        if ent.replay_key < 0 { continue; }
+        if ent.replay_key == -1 { continue; }
         let r = ent.result;
         let bo = n_body.len;
         if r.body_len > 0 { n_body.append(watch_wasm_body[ent.body_off..ent.body_off + r.body_len]); }
@@ -9269,7 +9269,7 @@ fn cg_plan_wasm_batches(p: Program&, m: CgModule&, plan: WasmBatchPlan[>..]&, to
         var w = max(16, item.emit_nodes);
         if use_watch_cache && item.capture_count == 0 && item.node >= 0 && item.node < watch_fn_replay_key.len {
             let rk = watch_fn_replay_key[item.node];
-            if rk >= 0 && idx < watch_wasm_fns.len && watch_wasm_fns[idx].replay_key == rk &&
+            if rk != -1 && idx < watch_wasm_fns.len && watch_wasm_fns[idx].replay_key == rk &&
                cg_watch_fn_prov_hash(p, m, item) == watch_wasm_fns[idx].prov_h {
                 predicted_hit[idx] = 1;
                 w = 2;
@@ -9402,9 +9402,9 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64) -
                     let item = m.functions[index];
                     if item.capture_count == 0 && item.node >= 0 && item.node < watch_fn_replay_key.len {
                         let rk = watch_fn_replay_key[item.node];
-                        if rk >= 0 {
+                        if rk != -1 {
                             var mb: i32 = -1; var me: i32 = -1;
-                            if rk < 1000000 {
+                            if rk >= 0 && rk < 1000000 {
                                 let ftok = p.nodes[item.node].token as i64;
                                 if ftok >= 0 && ftok < p.tokens.len {
                                     let sid = p.tokens[ftok].source as i64;
@@ -9415,7 +9415,7 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64) -
                                     }
                                 }
                             }
-                            if use_watch_cache && watch_wasm_fns[index].replay_key >= 0 {
+                            if use_watch_cache && watch_wasm_fns[index].replay_key != -1 {
                                 watch_wasm_live_bytes -= watch_wasm_fns[index].result.body_len;
                             }
                             let bo = watch_wasm_body.len;

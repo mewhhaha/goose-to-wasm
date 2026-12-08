@@ -7,16 +7,43 @@ import expansion_bind;
 import os;
 
 var watch_active = false;
-struct WatchProbe { path: i64, length: i64, kind: i64, present: bool, data: i64, size: i64 }
+struct WatchProbe { path: i64, length: i64, kind: i64, present: bool, data: i64, size: i64, source_id: i32 = -1 }
 var watch_probes: WatchProbe[>..] = [];
 var watch_probe_bytes: u8[>..] = [];
+var watch_probe_base_bytes: i64 = 0;
 
 fn watch_note(path: const u8[:], kind: i64, present: bool, bytes: const u8[:]) {
     let start = watch_probe_bytes.len;
     watch_probe_bytes.append(path);
     let data = watch_probe_bytes.len;
     watch_probe_bytes.append(bytes);
-    watch_probes.push(WatchProbe { path: start, length: path.len, kind: kind, present: present, data: data, size: bytes.len });
+    watch_probes.push(WatchProbe { path: start, length: path.len, kind: kind, present: present, data: data, size: bytes.len, source_id: -1 });
+}
+fn watch_set_last_probe_sid(source_id: i64) {
+    if watch_probes.len > 0 { watch_probes[watch_probes.len - 1].source_id = source_id as i32; }
+}
+fn watch_update_probe_bytes(probe_idx: i64, present: bool, bytes: const u8[:]) {
+    if probe_idx < 0 || probe_idx >= watch_probes.len { return; }
+    watch_probes[probe_idx].present = present;
+    let data = watch_probe_bytes.len;
+    watch_probe_bytes.append(bytes);
+    watch_probes[probe_idx].data = data;
+    watch_probes[probe_idx].size = bytes.len;
+    if watch_probe_bytes.len > watch_probe_base_bytes * 2 + 1048576 {
+        var next_bytes: u8[>..] = [];
+        for i in 0..watch_probes.len {
+            let pr = watch_probes[i];
+            let np = next_bytes.len;
+            next_bytes.append(watch_probe_bytes[pr.path..pr.path + pr.length]);
+            let nd = next_bytes.len;
+            next_bytes.append(watch_probe_bytes[pr.data..pr.data + pr.size]);
+            watch_probes[i].path = np;
+            watch_probes[i].data = nd;
+        }
+        watch_probe_bytes.clear();
+        watch_probe_bytes.append(next_bytes);
+        watch_probe_base_bytes = watch_probe_bytes.len;
+    }
 }
 fn watch_read(path: const u8[:], bytes: u8[>..]&) -> bool {
     let start = bytes.len;
@@ -30,7 +57,32 @@ fn watch_exists(path: const u8[:], directory: bool = false) -> bool {
     return ok;
 }
 fn gp_watch_probe_events(paths: const u8[:], setup: bool) -> bool { return false; }
-fn watch_wait() {
+fn watch_scan_probes(events: bool, dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirty_starts: i64[>..]&, dirty_lens: i64[>..]& ) {
+    var buf: u8[>..] = [];
+    for probe, idx in watch_probes {
+        let path = watch_probe_bytes[probe.path..probe.path + probe.length];
+        if events && !gp_watch_probe_events(path, false) { continue; }
+        if probe.kind == 0 {
+            buf.clear();
+            let present = read_file(path, buf);
+            if present != probe.present || !same_bytes(buf, watch_probe_bytes[probe.data..probe.data + probe.size]) {
+                dirty_probes.push(idx as i32);
+                dirty_starts.push(dirty_bytes.len);
+                if present { dirty_bytes.append(buf); dirty_lens.push(buf.len); }
+                else { dirty_lens.push(-1); }
+            }
+        } else {
+            let present = if probe.kind == 2 { is_dir(path) } else { file_exists(path) };
+            if present != probe.present {
+                dirty_probes.push(idx as i32);
+                dirty_starts.push(dirty_bytes.len);
+                dirty_lens.push(if present { 0 } else { -1 });
+            }
+        }
+    }
+}
+fn watch_arm_probes(dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirty_starts: i64[>..]&, dirty_lens: i64[>..]& ) -> bool {
+    dirty_probes.clear(); dirty_bytes.clear(); dirty_starts.clear(); dirty_lens.clear();
     var paths: u8[>..] = [];
     var valid_paths = true;
     for probe in watch_probes {
@@ -39,24 +91,21 @@ fn watch_wait() {
         for b in path { if b == 0 { valid = false; break; } }
         if valid && path.len > 0 { paths.append(path); paths.push(0); } else { valid_paths = false; }
     }
-    // Subscribe before comparing bytes so a save during setup is visible.
+    // Subscribe before comparing bytes so a save during setup or build is visible.
     let events = valid_paths && paths.len > 0 && gp_watch_probe_events(paths, true);
-    var buf: u8[>..] = [];
-    loop {
-        for probe in watch_probes {
-            let path = watch_probe_bytes[probe.path..probe.path + probe.length];
-            if events && !gp_watch_probe_events(path, false) { continue; }
-            if probe.kind == 0 {
-                buf.clear();
-                let present = read_file(path, buf);
-                if present != probe.present || !same_bytes(buf, watch_probe_bytes[probe.data..probe.data + probe.size]) { return; }
-            } else {
-                let present = if probe.kind == 2 { is_dir(path) } else { file_exists(path) };
-                if present != probe.present { return; }
-            }
-        }
+    watch_scan_probes(events, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
+    return events;
+}
+fn watch_wait_dirty(events: bool, dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirty_starts: i64[>..]&, dirty_lens: i64[>..]& ) {
+    while dirty_probes.len == 0 {
         if !events || !gp_watch_probe_events("", false) { sleep_ms(100); }
+        watch_scan_probes(events, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
     }
+}
+fn watch_wait() {
+    var dp: i32[>..] = []; var db: u8[>..] = []; var ds: i64[>..] = []; var dl: i64[>..] = [];
+    let events = watch_arm_probes(dp, db, ds, dl);
+    watch_wait_dirty(events, dp, db, ds, dl);
 }
 
 struct WatchModule {
