@@ -2433,6 +2433,52 @@ class IncrementalCache(unittest.TestCase):
         self.assertEqual(r5.returncode, 0, r5.stderr)
         self.assertEqual(len(log_file.read_text().strip().splitlines()), 3)
 
+    def test_in_process_wtime_aot_ffi_elf_and_cache(self):
+        """In-process libgoose_wtime_aot.so emits executable x64 (-O0/-O2) and AArch64 ELFs with x64-inc caching."""
+        lib = ROOT / "host/wtime-aot-ffi/target/release/libgoose_wtime_aot.so"
+        if not lib.is_file():
+            self.skipTest("host/wtime-aot-ffi/target/release/libgoose_wtime_aot.so not built")
+        src = self.work / "ffi_aot.goose"
+        src.write_text("fn helper(x: i64) -> i64 { return x * 2; }\nfn main() { print(helper(21)); }\n")
+        cdir = self.work / "ffi_cache"
+        env = {k: v for k, v in os.environ.items() if k != "WTIME_AOT_BIN"}
+        env["GOOSEW_WTIME_AOT_LIB"] = str(lib)
+
+        for opt in ("-O0", "-O2"):
+            out = self.work / f"ffi_x64_{opt[1:]}"
+            r = subprocess.run(
+                [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64", opt,
+                 "--cache-dir", str(cdir), "-o", str(out)],
+                capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertFalse(Path(str(out) + ".goose.wasm").exists())
+            run_out = subprocess.check_output([str(out)], stdin=subprocess.DEVNULL, text=True)
+            self.assertEqual(run_out.strip(), "42")
+
+        # Edit 1 function and rebuild with warm x64-inc cache.
+        src.write_text("fn helper(x: i64) -> i64 { return x * 3; }\nfn main() { print(helper(21)); }\n")
+        out_ed = self.work / "ffi_x64_ed"
+        r_ed = subprocess.run(
+            [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64", "-O2",
+             "--cache-dir", str(cdir), "-o", str(out_ed)],
+            capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL,
+        )
+        self.assertEqual(r_ed.returncode, 0, r_ed.stderr)
+        self.assertEqual(subprocess.check_output([str(out_ed)], stdin=subprocess.DEVNULL, text=True).strip(), "63")
+        self.assertTrue((cdir / "wtime-aot" / "x64-inc").is_dir())
+
+        # Cross-compile AArch64 ELF64 header check.
+        arm_out = self.work / "ffi_a64"
+        r_arm = subprocess.run(
+            [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-aarch64", "-O0", "-o", str(arm_out)],
+            capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL,
+        )
+        self.assertEqual(r_arm.returncode, 0, r_arm.stderr)
+        hdr = arm_out.read_bytes()[:20]
+        self.assertEqual(hdr[:4], b"\x7fELF")
+        self.assertEqual(hdr[18:20], b"\xb7\x00")
+
 
 if __name__ == "__main__":
     unittest.main()

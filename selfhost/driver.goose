@@ -887,17 +887,80 @@ fn driver_run_wasm(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: co
     }
     return driver_exec(command, win);
 }
-fn driver_aot_build(o: const DriverOptions&, aot_wasm_path: const u8[:], output_path: const u8[:], cache_dir: const u8[:], win: bool) -> i64 {
+fn gp_wtime_aot_emit(arch: i64, opt_level: i64, jobs: i64, cache_dir: const u8[:], wasm: const u8[:], out_path: const u8[:]) -> i64 { return -1; }
+fn driver_aot_cache_copy(src: const u8[:], dst: const u8[:], make_exec: bool, win: bool) -> bool {
+    if win {
+        var bytes: u8[>..] = [];
+        return read_file(src, bytes) && bytes.len > 0 && write_file_atomic(dst, bytes);
+    }
+    var cmd: u8[>..] = [];
+    cmd.append("cp -f "); driver_quote(cmd, src);
+    cmd.push(' '); driver_quote(cmd, dst); cmd.append(".tmp.$$ && ");
+    if make_exec { cmd.append("chmod +x "); driver_quote(cmd, dst); cmd.append(".tmp.$$ && "); }
+    cmd.append("mv -f "); driver_quote(cmd, dst); cmd.append(".tmp.$$ "); driver_quote(cmd, dst);
+    cmd.append(" || { s=$?; rm -f "); driver_quote(cmd, dst); cmd.append(".tmp.$$; exit $s; }");
+    return driver_exec(cmd, false) == 0;
+}
+fn driver_aot_cache_path(cache_dir: const u8[:], tag: const u8[:], opt: i64, target: i64, wasm_bytes: const u8[:], win: bool, aot_cache_dir: u8[>..]&, cached_elf: u8[>..]&) {
+    var wasm_hex: u8[>..] = []; cache_sponge_hex(wasm_bytes, wasm_hex);
+    var key_raw: u8[>..] = [];
+    key_raw.append("GOOSEW_AOT_ELF_V2\n");
+    key_raw.append(tag); key_raw.push('\n');
+    key_raw.format(opt); key_raw.push('\n');
+    key_raw.format(target); key_raw.push('\n');
+    key_raw.append(wasm_hex);
+    var elf_hex: u8[>..] = []; cache_sha256_hex(key_raw, elf_hex);
+    aot_cache_dir.clear();
+    aot_cache_dir.append(cache_dir);
+    if aot_cache_dir[aot_cache_dir.len - 1] != '/' && (!win || aot_cache_dir[aot_cache_dir.len - 1] != '\\') {
+        aot_cache_dir.push('/');
+    }
+    aot_cache_dir.append("aot-elf");
+    cached_elf.clear();
+    cached_elf.append(aot_cache_dir); cached_elf.push('/'); cached_elf.append(elf_hex);
+    if win { cached_elf.append(".exe"); } else { cached_elf.append(".bin"); }
+}
+fn driver_aot_build(o: const DriverOptions&, wasm_bytes_in: const u8[:], aot_wasm_path: const u8[:], output_path: const u8[:], cache_dir: const u8[:], win: bool) -> i64 {
+    var loaded_wasm: u8[>..] = [];
+    if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 {
+        read_file(aot_wasm_path, loaded_wasm);
+    }
+    let wasm_bytes: const u8[:] = if wasm_bytes_in.len > 0 { wasm_bytes_in } else { loaded_wasm[..] };
+    // 1. Try in-process libgoose_wtime_aot (WtimeAotSession) unless WTIME_AOT_BIN is explicitly set.
+    var env_aot_bin: u8[>..] = [];
+    let has_env_bin = env("WTIME_AOT_BIN", env_aot_bin) && env_aot_bin.len > 0;
+    if !has_env_bin && wasm_bytes.len > 0 {
+        var ffi_dir: u8[>..] = []; var ffi_cached: u8[>..] = [];
+        let can_cache_ffi = cache_dir.len > 0 && !o.watch;
+        if can_cache_ffi {
+            driver_aot_cache_path(cache_dir, "ffi-v1:dd42e745", o.optimization, o.target, wasm_bytes, win, ffi_dir, ffi_cached);
+            if driver_has_file(ffi_cached) && driver_aot_cache_copy(ffi_cached, output_path, true, win) {
+                if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
+                return 0;
+            }
+        }
+        let arch: i64 = if o.target == 3 { 1 } else { 0 };
+        let ffi_rc = gp_wtime_aot_emit(arch, o.optimization, o.jobs, cache_dir, wasm_bytes, output_path);
+        if ffi_rc >= 0 {
+            if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
+            if ffi_rc == 0 && can_cache_ffi {
+                make_dir(cache_dir);
+                if make_dir(ffi_dir) { driver_aot_cache_copy(output_path, ffi_cached, false, win); }
+            }
+            return ffi_rc;
+        }
+    }
+    // 2. Fallback to wtime-aot CLI subprocess (with content-addressed aot-elf cache).
     var aot_bin: u8[>..] = [];
     if !driver_find_tool(aot_bin, "WTIME_AOT_BIN", "wtime-aot", "../wtime/tools/wtime-aot/target/release/wtime-aot", win) {
-        delete_file(aot_wasm_path);
+        if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
         driver_error("wtime-aot not found; install wtime-aot, set WTIME_AOT_BIN, or place it beside goosew");
         return 1;
     }
     var aot_cache_dir: u8[>..] = [];
     var cached_elf: u8[>..] = [];
     var can_cache_elf = false;
-    if cache_dir.len > 0 {
+    if cache_dir.len > 0 && wasm_bytes.len > 0 {
         var bin_bytes: u8[>..] = [];
         var bin_ok = read_file(aot_bin, bin_bytes) && bin_bytes.len > 0;
         if !bin_ok {
@@ -907,44 +970,19 @@ fn driver_aot_build(o: const DriverOptions&, aot_wasm_path: const u8[:], output_
                 bin_ok = read_file(resolved_bin, bin_bytes) && bin_bytes.len > 0;
             }
         }
-        var wasm_bytes: u8[>..] = [];
-        if bin_ok && read_file(aot_wasm_path, wasm_bytes) && wasm_bytes.len > 0 {
+        if bin_ok {
             var bin_hex: u8[>..] = []; cache_sponge_hex(bin_bytes, bin_hex);
-            var wasm_hex: u8[>..] = []; cache_sponge_hex(wasm_bytes, wasm_hex);
-            var key_raw: u8[>..] = [];
-            key_raw.append("GOOSEW_AOT_ELF_V1\n");
-            key_raw.append(bin_hex); key_raw.push('\n');
-            key_raw.format(o.target); key_raw.push('\n');
-            key_raw.append(wasm_hex);
-            var elf_hex: u8[>..] = []; cache_sha256_hex(key_raw, elf_hex);
-            aot_cache_dir.append(cache_dir);
-            if aot_cache_dir[aot_cache_dir.len - 1] != '/' && (!win || aot_cache_dir[aot_cache_dir.len - 1] != '\\') {
-                aot_cache_dir.push('/');
-            }
-            aot_cache_dir.append("aot-elf");
-            cached_elf.append(aot_cache_dir); cached_elf.push('/'); cached_elf.append(elf_hex);
-            if win { cached_elf.append(".exe"); } else { cached_elf.append(".bin"); }
+            driver_aot_cache_path(cache_dir, bin_hex, o.optimization, o.target, wasm_bytes, win, aot_cache_dir, cached_elf);
             can_cache_elf = true;
-            if driver_has_file(cached_elf) {
-                var hit_ok = false;
-                if win {
-                    var elf_bytes: u8[>..] = [];
-                    hit_ok = read_file(cached_elf, elf_bytes) && elf_bytes.len > 0 && write_file_atomic(output_path, elf_bytes);
-                } else {
-                    var cp_cmd: u8[>..] = [];
-                    cp_cmd.append("cp -f "); driver_quote(cp_cmd, cached_elf);
-                    cp_cmd.push(' '); driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$ && chmod +x ");
-                    driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$ && mv -f ");
-                    driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$ "); driver_quote(cp_cmd, output_path);
-                    cp_cmd.append(" || { s=$?; rm -f "); driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$; exit $s; }");
-                    hit_ok = driver_exec(cp_cmd, false) == 0;
-                }
-                if hit_ok {
-                    delete_file(aot_wasm_path);
-                    return 0;
-                }
+            if driver_has_file(cached_elf) && driver_aot_cache_copy(cached_elf, output_path, true, win) {
+                if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
+                return 0;
             }
         }
+    }
+    if wasm_bytes_in.len > 0 && !write_file(aot_wasm_path, wasm_bytes_in) {
+        driver_error("cannot write temporary Wasm output");
+        return 1;
     }
     var aot_cmd: u8[>..] = [];
     driver_quote(aot_cmd, aot_bin, win);
@@ -957,19 +995,7 @@ fn driver_aot_build(o: const DriverOptions&, aot_wasm_path: const u8[:], output_
     delete_file(aot_wasm_path);
     if code == 0 && can_cache_elf {
         make_dir(cache_dir);
-        if make_dir(aot_cache_dir) {
-            if win {
-                var elf_bytes: u8[>..] = [];
-                if read_file(output_path, elf_bytes) && elf_bytes.len > 0 { write_file_atomic(cached_elf, elf_bytes); }
-            } else {
-                var st_cmd: u8[>..] = [];
-                st_cmd.append("cp -f "); driver_quote(st_cmd, output_path);
-                st_cmd.push(' '); driver_quote(st_cmd, cached_elf); st_cmd.append(".tmp.$$ && mv -f ");
-                driver_quote(st_cmd, cached_elf); st_cmd.append(".tmp.$$ "); driver_quote(st_cmd, cached_elf);
-                st_cmd.append(" 2>/dev/null || rm -f "); driver_quote(st_cmd, cached_elf); st_cmd.append(".tmp.$$");
-                driver_exec(st_cmd, false);
-            }
-        }
+        if make_dir(aot_cache_dir) { driver_aot_cache_copy(output_path, cached_elf, false, win); }
     }
     return code;
 }
@@ -1146,7 +1172,7 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
             }
             if hit == 1 {
                 if is_aot {
-                    let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                    let code = driver_aot_build(o, "", aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
                     if code != 0 { return code; }
                     if o.run { return driver_run_aot(o, paths[output_start..output_end], win); }
                     return 0;
@@ -1278,8 +1304,7 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
         delete_file(c_path);
         if code != 0 { return code; }
     } else if is_aot {
-        if !write_file(aot_wasm_path, output) { driver_error("cannot write temporary Wasm output"); return 1; }
-        let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+        let code = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
         if code != 0 { return code; }
     } else {
         if !write_file(paths[output_start..output_end], output) { driver_error("cannot write output"); return 1; }

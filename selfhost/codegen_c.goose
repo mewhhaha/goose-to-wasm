@@ -23,6 +23,7 @@ let cc_runtime_images = embed_file("../native/images.h");
 let cc_runtime_runs = embed_file("../native/runs.h");
 let cc_runtime_workers = embed_file("../native/threads.h");
 let cc_runtime_compiler_watch = embed_file("../native/compiler_watch.h");
+let cc_runtime_compiler_wtime_aot = embed_file("../native/compiler_wtime_aot.h");
 let cc_runtime_compiler_sha = embed_file("../native/compiler_sha.h");
 let cc_runtime_compiler_editor = embed_file("../native/compiler_editor.h");
 let cc_runtime_compiler_parallel = embed_file("../native/compiler_parallel.h");
@@ -4926,6 +4927,21 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
                cc_kind(p, b) == TY_SLICE && p.types[b].element == TYPE_U8 { return 8; }
         }
     }
+    if result == TYPE_I64 && same_bytes(name, "gp_wtime_aot_emit") {
+        var arg = n.first;
+        var ok = true;
+        for ai in 0..6 {
+            if arg < 0 { ok = false; break; }
+            let ty = p.nodes[arg].type_id;
+            if ai < 3 {
+                if ty != TYPE_I64 { ok = false; break; }
+            } else {
+                if cc_kind(p, ty) != TY_SLICE || p.types[ty].element != TYPE_U8 { ok = false; break; }
+            }
+            arg = p.nodes[arg].next;
+        }
+        if ok && arg < 0 { return 9; }
+    }
     if result == TYPE_BOOL && same_bytes(name, "gp_sha256_blocks") {
         var arg = n.first;
         for want in [TYPE_U8, TYPE_U32, TYPE_U32] {
@@ -5036,8 +5052,8 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             }
             else if pb == 5 { cc_text(out, "return g_editor_tool();"); }
             else {
-                let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else { "g_os_write_atomic" };
-                let argc = if pb == 6 { 3 } else { 2 };
+                let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else { "g_os_write_atomic" };
+                let argc = if pb == 6 { 3 } else if pb == 9 { 6 } else { 2 };
                 cc_text(out, "return "); cc_text(out, cname); cc_text(out, "(");
                 for ai in 0..argc { if ai > 0 { cc_text(out, ","); } cc_param(p, out, function, ai); }
                 cc_text(out, ");");
@@ -5741,7 +5757,7 @@ fn generate_c(p: Program&, out: u8[>..]&) {
     if images { cc_text(out, cc_runtime_images); }
     if has_self_runs { cc_text(out, cc_runtime_runs); }
     if need_threads { cc_text(out, cc_runtime_workers); }
-    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); cc_text(out, cc_runtime_compiler_watch); }
+    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); cc_text(out, cc_runtime_compiler_watch); cc_text(out, cc_runtime_compiler_wtime_aot); }
     cc_text(out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n");
     cc_pool_origins(p, out, used_types); cc_emit_typedefs(p, out, used, used_types, packed_structs);
     cc_text(out, "/* GOOSE_C_HEADERS */\n");

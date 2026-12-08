@@ -1,0 +1,12 @@
+[package]
+name = "goose-wtime-aot-ffi"
+version = "0.1.0"
+edition = "2024"
+description = "In-process C-FFI cdylib wrapper over wtime-aot WtimeAotSession for zero-subprocess native ELF emission"
+
+[lib]
+name = "goose_wtime_aot"
+crate-type = ["cdylib"]
+
+[dependencies]
+wtime-aot = { git = "https://github.com/mewhhaha/wtime", rev = "dd42e745d32f1d63ec9139d58401c9d80f8826b3" }
