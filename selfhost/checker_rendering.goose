@@ -69,6 +69,7 @@ fn render_storage_name(p: Program&, symbol: i64, out: u8[>..]&) {
 recursive fn render_type_name(p: Program&, type_id: i64, out: u8[>..]&, depth: i64 = 0, top_const: bool = true) {
     if type_id < 0 || depth > 128 { return; }
     let t = p.types[type_id];
+    if (t.flags & TF_LINEAR) != 0 { out.append("linear "); }
     if top_const && (t.flags & TF_CONST) != 0 { out.append("const "); }
     if t.kind == TY_INT {
         if t.storage == 1 { out.append("varint"); }

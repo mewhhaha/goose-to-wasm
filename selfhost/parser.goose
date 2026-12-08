@@ -117,6 +117,17 @@ fn parse_checkfree(p: Program&, c: ParseCursor&) -> bool {
     let next = parse_ahead(c);
     return parse_word(p, c, "checkfree") && (next == T_FN || next == T_RECURSIVE || next == T_THREADFN || next == T_SIMD || next == T_EXTERN || next == T_IDENT);
 }
+fn parse_trusted(p: Program&, c: ParseCursor&) -> bool {
+    if !parse_word(p, c, "trusted") { return false; }
+    let next = parse_ahead(c);
+    if next == T_FN || next == T_RECURSIVE || next == T_THREADFN || next == T_SIMD || next == T_EXTERN || next == T_EXPORT { return true; }
+    return next == T_IDENT && (token_is(p, c.at + 1, "inline") || token_is(p, c.at + 1, "checkfree") || token_is(p, c.at + 1, "trusted") || token_is(p, c.at + 1, "deprecated"));
+}
+fn parse_linear_qual(p: Program&, c: ParseCursor&) -> bool {
+    if !parse_word(p, c, "linear") { return false; }
+    let next = parse_ahead(c);
+    return next == T_IDENT || next == T_CONST || next == T_COLONCOLON || (next >= T_TBOOL && next <= T_TF64);
+}
 fn parse_deprecated(p: Program&, c: ParseCursor&) -> bool {
     if !parse_word(p, c, "deprecated") { return false; }
     var at = c.at + 1;
@@ -128,7 +139,7 @@ fn parse_deprecated(p: Program&, c: ParseCursor&) -> bool {
     if at >= c.end { return false; }
     let kind = p.tokens[at].kind;
     if kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_SIMD || kind == T_EXTERN || kind == T_EXPORT { return true; }
-    return kind == T_IDENT && (token_is(p, at, "inline") || token_is(p, at, "checkfree"));
+    return kind == T_IDENT && (token_is(p, at, "inline") || token_is(p, at, "checkfree") || token_is(p, at, "trusted"));
 }
 fn parse_find_ns_alias(p: Program&, c: ParseCursor&, token: i64) -> i64 {
     if !c.has_ns_alias || c.root < 0 { return -1; }
@@ -217,6 +228,8 @@ fn parse_resync(p: Program&, c: ParseCursor&, declaration: bool) {
 }
 recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
     let token = c.at;
+    var linear_q = parse_linear_qual(p, c);
+    if linear_q { parse_next(c); }
     var constant = parse_accept(c, T_CONST);
     var id: i64 = -1;
     let kind = parse_kind(c);
@@ -265,6 +278,7 @@ recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
                 parse_error(p, c, "an index type takes no postfix; parenthesize the index type");
             }
             if constant { p.nodes[id].flags |= TF_CONST; }
+            if linear_q { p.nodes[id].flags |= F_LINEAR; }
             return id;
         }
     } else {
@@ -280,6 +294,7 @@ recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
             if parse_accept(c, T_COLON) {
                 p.nodes[array].integer = A_SLICE;
                 if constant { p.nodes[array].flags |= TF_CONST; constant = false; }
+                if linear_q { p.nodes[array].flags |= F_LINEAR; linear_q = false; }
             } else if parse_kind(c) == T_RBRACKET { p.nodes[array].integer = A_VAR; }
             else if parse_accept(c, T_GT) {
                 parse_expect(p, c, T_DOTDOT, "expected .. in growable array type");
@@ -310,6 +325,7 @@ recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
             } else {
                 let reference = parse_node(p, N_TYPE_REF, at); p.nodes[reference].left = id as i32;
                 if constant { p.nodes[reference].flags |= TF_CONST; constant = false; }
+                if linear_q { p.nodes[reference].flags |= F_LINEAR; linear_q = false; }
                 if postfix == T_QUESTION { p.nodes[reference].flags |= TF_OPTIONAL; }
                 if postfix == T_BITAND && parse_accept(c, T_LT) {
                     let storage_kind = parse_kind(c);
@@ -336,6 +352,7 @@ recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
         } else { break; }
     }
     if constant { p.nodes[id].flags |= TF_CONST; }
+    if linear_q { p.nodes[id].flags |= F_LINEAR; }
     return id;
 }
 recursive fn parse_type_list(p: Program&, c: ParseCursor&, closing: i64) -> i64 {
@@ -871,6 +888,7 @@ recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherite
         parse_next(c);
         parse_accept(c, T_STRLIT);
     }
+    if parse_trusted(p, c) { flags |= F_TRUSTED; parse_next(c); }
     if parse_checkfree(p, c) { flags |= F_CHECKFREE; parse_next(c); }
     if parse_accept(c, T_EXPORT) {
         flags |= F_EXPORT;
@@ -881,7 +899,15 @@ recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherite
         flags |= F_EXTERN;
         if parse_kind(c) == T_STRLIT { symbol = parse_next(c); }
     }
+    if parse_trusted(p, c) {
+        if (flags & F_TRUSTED) != 0 { parse_error(p, c, "trusted repeated in a function declaration"); }
+        flags |= F_TRUSTED; parse_next(c);
+    }
     if parse_checkfree(p, c) { flags |= F_CHECKFREE; parse_next(c); }
+    if parse_trusted(p, c) {
+        if (flags & F_TRUSTED) != 0 { parse_error(p, c, "trusted repeated in a function declaration"); }
+        flags |= F_TRUSTED; parse_next(c);
+    }
     if parse_accept(c, T_SIMD) { flags |= F_SIMD; }
     if parse_inline(p, c) {
         flags |= F_INLINE; parse_next(c);
@@ -924,6 +950,8 @@ recursive fn parse_function(p: Program&, c: ParseCursor&, nested: bool, inherite
         p.nodes[id].right = body as i32;
     }
     if (flags & F_EXPORT) != 0 && (flags & F_EXTERN) != 0 { parse_error(p, c, "export fn cannot be extern"); }
+    if (flags & F_TRUSTED) != 0 && (flags & F_EXTERN) != 0 { parse_error(p, c, "extern fn cannot be trusted: its linear parameters and results are C's to account for already"); }
+    if (flags & F_TRUSTED) != 0 && (flags & F_THREAD) != 0 { parse_error(p, c, "thread_fn cannot be trusted"); }
     if nested && (flags & (F_EXTERN | F_EXPORT | F_THREAD)) != 0 { parse_error(p, c, "extern, export and thread_fn declarations require top level"); }
     if (flags & F_EXTERN) != 0 && (flags & (F_CHECKFREE | F_SIMD | F_INLINE)) != 0 { parse_error(p, c, "extern functions cannot be checkfree, simd or inline"); }
     if (flags & F_INLINE) != 0 && (flags & (F_EXPORT | F_SIMD | F_RECURSIVE | F_THREAD)) != 0 { parse_error(p, c, "inline conflicts with export, simd, recursive or thread_fn"); }
@@ -1025,7 +1053,7 @@ fn parse_assignment(kind: i64) -> bool {
 }
 fn parse_function_start(p: Program&, c: ParseCursor&) -> bool {
     let kind = parse_kind(c);
-    return kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_EXTERN || kind == T_EXPORT || kind == T_SIMD || parse_inline(p, c) || parse_checkfree(p, c) || parse_deprecated(p, c);
+    return kind == T_FN || kind == T_RECURSIVE || kind == T_THREADFN || kind == T_EXTERN || kind == T_EXPORT || kind == T_SIMD || parse_inline(p, c) || parse_checkfree(p, c) || parse_trusted(p, c) || parse_deprecated(p, c);
 }
 // A library function body is skipped to its matching brace and kept as a
 // placeholder block; parse_deferred_body parses it when the checker needs it.

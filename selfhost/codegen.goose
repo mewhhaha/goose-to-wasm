@@ -1815,7 +1815,7 @@ fn cg_fresh_aggregate_expr(p: Program&, node: i64, id: i64) -> bool {
 fn cg_sroa_struct(p: Program&, id: i64) -> i64 {
     if id < 13 || id >= p.types.len { return 0; }
     let t: const Type& = p.types[id];
-    if t.kind != TY_STRUCT || t.size <= 0 || t.tail >= 0 || root_struct_type(p, id) { return 0; }
+    if t.kind != TY_STRUCT || t.size <= 0 || t.tail >= 0 || root_struct_type(p, id) || type_holds_linear(p, id) { return 0; }
     if cg_byte_record(p, id) || cg_record_image(p, id) || cg_has_owner(p, id) || cg_fixed_relative(p, id) { return 0; }
     var count: i64 = 0;
     var field = t.first;
@@ -2326,7 +2326,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
 }
 recursive fn cg_array_literal(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     let n: const Node& = p.nodes[node]; let id = n.type_id; let element = p.types[id].element;
-    if cg_type_kind(p, id) == TY_SLICE && (n.flags & F_DEFAULT) != 0 && n.first < 0 { cg_zero(f.code, ws()); return; }
+    if cg_type_kind(p, id) == TY_SLICE && n.first < 0 && n.right < 0 && n.third < 0 { cg_zero(f.code, ws()); return; }
     if m.regions_enabled && cg_region_value(p, id) {
         var receiving = -1;
         if f.active_node == node && f.active_destination >= 0 { receiving = f.active_destination; }
@@ -6337,6 +6337,36 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     wb_u(bodies, out.len); wb_raw(bodies, out);
 }
 
+recursive fn cg_emit_linear_empty(p: Program&, m: CgModule&, f: CgBody&, addr_local: i64, type_id: i64, resolved: bool = false) {
+    if type_id < 0 || !type_holds_linear(p, type_id) { return; }
+    let base = if resolved { addr_local } else { cg_resolve_location(m, f, addr_local) };
+    if type_is_linear(p, type_id) {
+        if cg_relative_type(p, type_id) {
+            let w = p.types[type_id].length_storage;
+            cg_get(f, base); cg_canonical_address(m, f, w);
+            if w == 8 { wb_i64(f.code, 0); wb_mem(f.code, 0x37, 0, 0); }
+            else if w == 4 { wb_i32(f.code, 0); wb_mem(f.code, 0x36, 0, 0); }
+            else if w == 2 { wb_i32(f.code, 0); wb_mem(f.code, 0x3b, 0, 0); }
+            else { wb_i32(f.code, 0); wb_mem(f.code, 0x3a, 0, 0); }
+        } else {
+            cg_get(f, base); cg_clear_bytes(p, f, cg_size(p, type_id));
+        }
+        return;
+    }
+    if cg_type_kind(p, type_id) == TY_STRUCT {
+        var field = p.types[type_id].first;
+        while field >= 0 {
+            let fn_n: const Node& = p.nodes[field];
+            if (fn_n.flags & F_PAD) == 0 && fn_n.type_id >= 0 && type_holds_linear(p, fn_n.type_id) {
+                cg_get(f, base);
+                if fn_n.integer > 0 { wa_const(f.code, fn_n.integer); wa_op(f.code, 0x6a); }
+                let fa = cg_save(f, wa());
+                cg_emit_linear_empty(p, m, f, fa, fn_n.type_id, true);
+            }
+            field = fn_n.next;
+        }
+    }
+}
 recursive fn cg_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, builtin: i64) {
     let n: const Node& = p.nodes[node]; let type_id = cg_emit_type(p, node); let arg = n.first;
     if builtin == 1 || builtin == 2 { cg_format_builtin(p, m, f, node, builtin); return; }
@@ -6389,6 +6419,54 @@ recursive fn cg_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, builti
     if builtin == 15 {
         cg_to(p, m, f, arg, type_id);
         if cg_aggregate(p, type_id) { let source = cg_save(f, wa()); let destination = cg_temporary(p, f, type_id); cg_copy(p, m, f, type_id, destination, source, node); cg_get(f, destination); }
+        return;
+    }
+    if builtin == 41 || builtin == 42 {
+        let a0_ty: i64 = p.nodes[arg].type_id;
+        let deref = !type_holds_linear(p, a0_ty) && cg_type_kind(p, a0_ty) == TY_REF;
+        let stored_ty = if deref { p.types[a0_ty].element } else { a0_ty };
+        if deref { cg_expr(p, m, f, arg); } else { cg_address(p, m, f, arg); }
+        if cg_diverges(p, arg) { return; }
+        let place_addr = cg_save(f, wa());
+        let agg = cg_aggregate(p, stored_ty);
+        if builtin == 41 {
+            var old_local: i64 = -1;
+            if agg {
+                old_local = cg_temporary(p, f, stored_ty);
+                cg_copy_ex(p, m, f, stored_ty, old_local, place_addr, node, false, true);
+            } else {
+                cg_get(f, place_addr);
+                if !cg_load_ex(p, m, f, stored_ty, 0, true) { cg_body_fail(p, f, node, "wasm: unsupported take load type"); return; }
+                old_local = cg_save(f, cg_wasm_type(p, type_id));
+            }
+            cg_emit_linear_empty(p, m, f, place_addr, stored_ty, false);
+            cg_get(f, old_local);
+            return;
+        }
+        let arg1 = p.nodes[arg].next;
+        let nv_ty = if cg_relative_type(p, stored_ty) { type_id } else { stored_ty };
+        cg_to(p, m, f, arg1, nv_ty);
+        if cg_diverges(p, arg1) { return; }
+        var new_val_local: i64 = -1;
+        if agg {
+            let src = cg_save(f, wa());
+            new_val_local = cg_temporary(p, f, stored_ty);
+            cg_copy_ex(p, m, f, stored_ty, new_val_local, src, node, false, true);
+        } else {
+            new_val_local = cg_save(f, cg_wasm_type(p, nv_ty));
+        }
+        var old_local: i64 = -1;
+        if agg {
+            old_local = cg_temporary(p, f, stored_ty);
+            cg_copy_ex(p, m, f, stored_ty, old_local, place_addr, node, false, true);
+        } else {
+            cg_get(f, place_addr);
+            if !cg_load_ex(p, m, f, stored_ty, 0, true) { cg_body_fail(p, f, node, "wasm: unsupported replace load type"); return; }
+            old_local = cg_save(f, cg_wasm_type(p, type_id));
+        }
+        cg_get(f, new_val_local);
+        cg_write_value(p, m, f, stored_ty, place_addr, node);
+        cg_get(f, old_local);
         return;
     }
     if builtin == 21 {
@@ -6602,6 +6680,16 @@ recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type
             }
         }
         if sym < 0 { cg_body_fail(p, f, node, "wasm: unresolved name symbol"); return; }
+        if (n.flags & F_LINEAR_MOVE) != 0 {
+            let stored = p.symbols[sym].type_id;
+            cg_symbol_address(p, m, f, sym, node);
+            let addr = cg_save(f, wa());
+            let snap = cg_temporary(p, f, stored);
+            cg_copy_ex(p, m, f, stored, snap, addr, node, false, true);
+            cg_emit_linear_empty(p, m, f, addr, stored, false);
+            cg_get(f, snap);
+            return;
+        }
         cg_symbol_address(p, m, f, sym, node);
         let stored = p.symbols[sym].type_id;
         if stored >= 0 && p.types[stored].kind == TY_INT && p.types[stored].storage == 1 { cg_load_fixed(p, f.code, TYPE_I64, 0); return; }
@@ -8660,6 +8748,9 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
                 else { cg_capture_add(m, ps.cur_fn_node, sym); }
             }
             let coerced = node_coerced_type(p, node);
+            if (s.flags & CG_ADDRESS_TAKEN) == 0 && (n.flags & F_LINEAR_MOVE) != 0 {
+                cg_scan_symbol_flag(p, ps, sym, CG_SCAN_ADDRESS, CG_ADDRESS_TAKEN);
+            }
             if (s.flags & CG_ADDRESS_TAKEN) == 0 &&
                ((n.flags & F_REFERENCE_CONTEXT) != 0 || n.type_id >= 13 && cg_type_kind(p, n.type_id) == TY_REF || coerced >= 13 && cg_type_kind(p, coerced) == TY_REF) {
                 let sk = cg_type_kind(p, s.type_id);
@@ -8737,6 +8828,9 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
         } else {
             if builtin_call {
                 let builtin = p.symbols[csym].index;
+                if (builtin == 41 || builtin == 42) && n.first >= 0 && p.nodes[n.first].kind == N_NAME && p.nodes[n.first].symbol >= 0 && type_holds_linear(p, p.nodes[n.first].type_id) {
+                    cg_scan_symbol_flag(p, ps, p.nodes[n.first].symbol, CG_SCAN_ADDRESS, CG_ADDRESS_TAKEN);
+                }
                 if primary && ps.cur_helpers {
                     if builtin >= 7 && builtin <= 13 { ps.helpers.threads = true; }
                     if builtin >= 30 && builtin <= 35 { ps.helpers.pool = true; }

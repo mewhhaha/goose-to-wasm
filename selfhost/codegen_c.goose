@@ -4191,11 +4191,53 @@ fn cc_push_grow_slot(p: Program&, f: CcBody&, base: i64, type_id: i64, out_len: 
     cc_text(f.out, "g_slot("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ","); cc_id(f.out, "g_v", length); cc_text(f.out, ");\n");
     out_len = length; return slot;
 }
+recursive fn cc_emit_linear_empty(p: Program&, f: CcBody&, addr: i64, type_id: i64) {
+    if type_id < 0 || !type_holds_linear(p, type_id) { return; }
+    if type_is_linear(p, type_id) {
+        let bytes = if cc_relative_cell(p, type_id) { p.types[type_id].length_storage } else { cc_frame_size(p, type_id) };
+        if bytes > 0 {
+            cc_text(f.out, "memset(g_address("); cc_id(f.out, "g_v", addr); cc_text(f.out, "),0,"); cc_number(f.out, bytes); cc_text(f.out, ");\n");
+        }
+        return;
+    }
+    if cc_kind(p, type_id) == TY_STRUCT {
+        var field = p.types[type_id].first;
+        while field >= 0 {
+            let fn_n: const Node& = p.nodes[field];
+            if (fn_n.flags & F_PAD) == 0 && fn_n.type_id >= 0 && type_holds_linear(p, fn_n.type_id) {
+                let off = cc_field_offset(p, type_id, field);
+                let ref = cc_ref_start(f);
+                cc_text(f.out, "g_offset("); cc_id(f.out, "g_v", addr); cc_text(f.out, ","); cc_number(f.out, off); cc_text(f.out, ");\n");
+                cc_emit_linear_empty(p, f, ref, fn_n.type_id);
+            }
+            field = fn_n.next;
+        }
+    }
+}
 recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64 {
     let n: const Node& = p.nodes[node]; let args_start = f.work.len; var args_count = 0; var arg = n.first;
     while arg >= 0 { f.work.push(CcScratchWord { value: arg }); args_count++; arg = p.nodes[arg].next; }
     if builtin == 14 { return cc_default(p, f, n.type_id); }
     if builtin == 15 { return cc_to(p, f, f.work[args_start + 0].value, n.type_id, true); }
+    if builtin == 41 || builtin == 42 {
+        let arg0 = f.work[args_start + 0].value;
+        let a0_ty: i64 = p.nodes[arg0].type_id;
+        let deref = !type_holds_linear(p, a0_ty) && cc_kind(p, a0_ty) == TY_REF;
+        let place = if deref { cc_base_place(p, f, arg0) } else { cc_place_location(p, f, arg0) };
+        if place.address < 0 { return -1; }
+        if builtin == 41 {
+            let old = cc_read(p, f, place, n.type_id, node);
+            cc_emit_linear_empty(p, f, place.address, place.type_id);
+            return old;
+        }
+        let arg1 = f.work[args_start + 1].value;
+        let nv_ty = if cc_relative_cell(p, place.type_id) { n.type_id } else { place.type_id };
+        let nv = cc_to(p, f, arg1, nv_ty, true);
+        if nv < 0 { return -1; }
+        let old = cc_read(p, f, place, n.type_id, node);
+        cc_write(p, f, place, nv, node);
+        return old;
+    }
     if builtin == 0 || builtin == 1 || builtin == 2 {
         var output = -1; var start = 0; var builder = -1; var limited = -1;
         let raw = f.serial; f.serial++;
@@ -4509,10 +4551,20 @@ recursive fn cc_expr(p: Program&, f: CcBody&, node: i64) -> i64 {
         if n.symbol >= 0 && (p.symbols[n.symbol].flags & S_FUNCTION) != 0 { return cc_closure_value(p, f, node, p.symbols[n.symbol].node, n.type_id); }
         if cc_direct_symbol(p, f, n.symbol) && p.symbols[n.symbol].type_id == n.type_id {
             let result = cc_val_start(p, f, n.type_id); if result < 0 { return -1; }
-            cc_id(f.out, "g_s", n.symbol); cc_text(f.out, ";\n"); return result;
+            cc_id(f.out, "g_s", n.symbol); cc_text(f.out, ";\n");
+            if (n.flags & F_LINEAR_MOVE) != 0 {
+                let ref = cc_symbol_ref(p, f, n.symbol, node);
+                cc_emit_linear_empty(p, f, ref, p.symbols[n.symbol].type_id);
+            }
+            return result;
         }
         let nn = n.symbol >= 0 && n.symbol < p.symbols.len && (p.symbols[n.symbol].owner == f.function || (p.symbols[n.symbol].flags & S_GLOBAL) != 0);
-        let ref = cc_symbol_ref(p, f, n.symbol, node); return cc_read(p, f, CcPlace { type_id: cc_place_type(p, node), address: ref, nonnull: nn }, n.type_id, node);
+        let ref = cc_symbol_ref(p, f, n.symbol, node);
+        let result = cc_read(p, f, CcPlace { type_id: cc_place_type(p, node), address: ref, nonnull: nn }, n.type_id, node);
+        if (n.flags & F_LINEAR_MOVE) != 0 {
+            cc_emit_linear_empty(p, f, ref, cc_place_type(p, node));
+        }
+        return result;
     }
     if n.kind == N_MEMBER && f.natural_members && n.left >= 0 && n.symbol >= 0 && n.symbol < p.nodes.len && p.nodes[n.symbol].kind == N_FIELD {
         let ftype = p.nodes[n.symbol].type_id;

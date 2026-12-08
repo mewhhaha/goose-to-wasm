@@ -423,12 +423,19 @@ fn opt_mark_inline_index_vars(p: Program&, o: Optimizer&, node: i64) {
                                    fn_to_idx: empty_i32[..], dep_edges: empty_i32[..], dep_edges_vec: empty_dep_vec };
     opt_mark_index_vars(collector, node);
 }
+inline fn opt_collect_name(p: Program&, c: OptCollector&, node: i64, deps_only: bool) {
+    let n: const Node& = c.nodes[node];
+    if c.track_deps || deps_only { opt_collect_name_owner(p, c, n.symbol); }
+    if !deps_only && (n.flags & F_LINEAR_MOVE) != 0 && n.symbol >= 0 {
+        opt_collect_fact(c, n.symbol, OPT_FACT_WRITTEN | OPT_FACT_DIRECT_WRITTEN, 0);
+    }
+}
 recursive fn opt_collect(p: Program&, c: OptCollector&, node: i64, deps_only: bool = false) {
     if node < 0 { return; }
     let n: const Node& = c.nodes[node];
     let kind = n.kind;
     if kind == N_NAME {
-        if c.track_deps || deps_only { opt_collect_name_owner(p, c, n.symbol); }
+        opt_collect_name(p, c, node, deps_only);
         return;
     }
     if kind >= N_INTEGER && kind <= N_NULL || kind == N_EMPTY || kind == N_CONTINUE ||
@@ -524,23 +531,23 @@ recursive fn opt_collect(p: Program&, c: OptCollector&, node: i64, deps_only: bo
     var child = n.first;
     while child >= 0 {
         let ck = c.nodes[child].kind;
-        if ck == N_NAME { if c.track_deps || deps_only { opt_collect_name_owner(p, c, c.nodes[child].symbol); } }
+        if ck == N_NAME { opt_collect_name(p, c, child, deps_only); }
         else if ck < N_INTEGER || ck > N_NAME { opt_collect(p, c, child, deps_only); }
         child = c.nodes[child].next;
     }
     if n.left >= 0 && kind != N_RECORD && kind != N_VARIABLE && kind != N_PARAM && kind != N_FIELD {
         let lk = c.nodes[n.left].kind;
-        if lk == N_NAME { if c.track_deps || deps_only { opt_collect_name_owner(p, c, c.nodes[n.left].symbol); } }
+        if lk == N_NAME { opt_collect_name(p, c, n.left, deps_only); }
         else if lk < N_INTEGER || lk > N_NAME { opt_collect(p, c, n.left, deps_only); }
     }
     if n.right >= 0 {
         let rk = c.nodes[n.right].kind;
-        if rk == N_NAME { if c.track_deps || deps_only { opt_collect_name_owner(p, c, c.nodes[n.right].symbol); } }
+        if rk == N_NAME { opt_collect_name(p, c, n.right, deps_only); }
         else if rk < N_INTEGER || rk > N_NAME { opt_collect(p, c, n.right, deps_only); }
     }
     if n.third >= 0 && (deps_only || kind != N_CALL) {
         let tk = c.nodes[n.third].kind;
-        if tk == N_NAME { if c.track_deps || deps_only { opt_collect_name_owner(p, c, c.nodes[n.third].symbol); } }
+        if tk == N_NAME { opt_collect_name(p, c, n.third, deps_only); }
         else if tk < N_INTEGER || tk > N_NAME { opt_collect(p, c, n.third, deps_only); }
     }
 }
@@ -1200,7 +1207,8 @@ recursive fn opt_tree_rec_pure(p: Program&, node: i64, owner_sym: i64) -> bool {
     if node < 0 { return true; }
     let n: const Node& = p.nodes[node];
     let k = n.kind;
-    if k >= N_INTEGER && k <= N_NULL || k == N_NAME || k == N_EMPTY || k == N_CONTINUE { return true; }
+    if k >= N_INTEGER && k <= N_NULL || k == N_EMPTY || k == N_CONTINUE { return true; }
+    if k == N_NAME { return (n.flags & F_LINEAR_MOVE) == 0; }
     if k == N_DEFER || k == N_FUNCTION || k == N_FUNCTION_VALUE || k == N_ARRAY || k == N_RECORD || k == N_STRING || k == N_MATCH { return false; }
     if k == N_RETURN && n.symbol != owner_sym { return false; }
     if k == N_VARIABLE || k == N_PARAM || k == N_CALL || k == N_IF || k == N_BLOCK || k == N_CAST {
@@ -2416,6 +2424,7 @@ fn opt_invalidate_call(p: Program&, bs: OptBoundState&, node: i64) {
         }
         opt_kill_mutable_arrays(bs);
         if p.nodes[node].first >= 0 {
+            if b == 41 || b == 42 { opt_invalidate_assign_target(p, bs, p.nodes[node].first); }
             let root = check_place_root(p, p.nodes[node].first);
             if root >= 0 { opt_kill_sym(bs, root); }
         }
@@ -2443,7 +2452,14 @@ recursive fn opt_invalidate_subtree(p: Program&, o: const OptBoundsFacts&, bs: O
     if bs.scan_budget <= 0 { opt_kill_mutable_all(o, bs); return; }
     bs.scan_budget--;
     let kind = p.nodes[node].kind;
-    if kind == N_NAME || kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING ||
+    if kind == N_NAME {
+        if (p.nodes[node].flags & F_LINEAR_MOVE) != 0 && p.nodes[node].symbol >= 0 {
+            opt_kill_sym(bs, p.nodes[node].symbol);
+            opt_kill_mutable_arrays(bs);
+        }
+        return;
+    }
+    if kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING ||
        kind == N_EMPTY || kind == N_CONTINUE || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
     let first = p.nodes[node].first; let left = p.nodes[node].left;
     let right = p.nodes[node].right; let third = p.nodes[node].third;

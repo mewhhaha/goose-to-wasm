@@ -259,9 +259,16 @@ let F_ARRAY_JOIN: i64 = 17592186044416;
 let F_HAS_EXTRA: i64 = 140737488355328;
 // A `deprecated` function declaration (spec §7.15).
 let F_DEPRECATED: i64 = 281474976710656;
+// §5.5 linear types & trusted functions (upstream v2026.6).
+let F_TRUSTED: i64 = 562949953421312;
+let F_LINEAR: i64 = 1125899906842624;
+let F_LINEAR_MOVE: i64 = 2251799813685248;
+let F_POOL_CHECK: i64 = 4503599627370496;
+let F_FILLS_LINEAR: i64 = 9007199254740992;
 let TF_UNSIGNED: i64 = 1;
 let TF_OPTIONAL: i64 = 2;
 let TF_CONST: i64 = 4;
+let TF_LINEAR: i64 = 8;
 let A_FIXED: i64 = 0;
 let A_VAR: i64 = 1;
 let A_LIMITED: i64 = 2;
@@ -340,6 +347,7 @@ struct Type {
     pool: i64 = -1, index_type: i64 = -1, prefix: i64 = -1, tail: i64 = -1,
     arguments: i64 = -1,
     length_explicit: bool = false,
+    holds_linear: bool = false,
     // Wasm emission's memoized layout predicates, keyed by this type's own ID so a
     // copied type never inherits them: (id + 1) << 16 | known/value bit pairs.
     codegen_memo: i64 = 0,
@@ -1048,6 +1056,56 @@ fn append_child(p: Program&, parent: i64, child: i64) {
 }
 fn add_type(p: Program&, ty: Type) -> i64 {
     let id = p.types.len; p.types.push(ty); return id;
+}
+inline fn type_is_linear(p: const Program&, ty: i64) -> bool {
+    return ty >= 0 && ty < p.types.len && (p.types[ty].flags & TF_LINEAR) != 0;
+}
+recursive fn type_holds_linear(p: const Program&, ty: i64) -> bool {
+    if ty < 0 || ty >= p.types.len { return false; }
+    let t: const Type& = p.types[ty];
+    if (t.flags & TF_LINEAR) != 0 { return true; }
+    if t.kind == TY_STRUCT {
+        if t.holds_linear { return true; }
+        if t.declaration >= 0 && t.declaration < p.nodes.len {
+            let canonical = p.nodes[t.declaration].type_id as i64;
+            if canonical >= 0 && canonical < p.types.len && p.types[canonical].holds_linear { return true; }
+        }
+        return false;
+    }
+    if t.kind == TY_ARRAY { return t.element >= 0 && type_holds_linear(p, t.element); }
+    return false;
+}
+fn type_linear_tracked(p: const Program&, ty: i64) -> bool {
+    if ty < 0 || ty >= p.types.len { return false; }
+    let t: const Type& = p.types[ty];
+    if (t.flags & TF_LINEAR) != 0 { return true; }
+    return t.kind == TY_STRUCT && !root_struct_type(p, ty) && type_holds_linear(p, ty);
+}
+fn type_linear_emptyable(p: const Program&, ty: i64) -> bool {
+    if ty < 0 || ty >= p.types.len { return false; }
+    let t: const Type& = p.types[ty];
+    if (t.flags & TF_LINEAR) != 0 {
+        return t.kind == TY_SLICE || (t.kind == TY_REF && (t.flags & TF_OPTIONAL) != 0);
+    }
+    return t.kind == TY_STRUCT && !root_struct_type(p, ty) && type_holds_linear(p, ty);
+}
+fn type_linear_pointee(p: const Program&, ty: i64) -> i64 {
+    if ty < 0 || ty >= p.types.len { return -1; }
+    var cur = ty;
+    if p.types[cur].kind == TY_REF && p.types[cur].length_storage < 0 { cur = p.types[cur].element; }
+    if cur < 0 || cur >= p.types.len || p.types[cur].kind != TY_STRUCT || root_struct_type(p, cur) { return -1; }
+    if type_holds_linear(p, cur) { return cur; }
+    return -1;
+}
+fn type_set_linear(p: Program&, ty: i64, on: bool) -> i64 {
+    if ty < 0 || ty >= p.types.len { return ty; }
+    let target = if on { p.types[ty].flags | TF_LINEAR } else { p.types[ty].flags & ~TF_LINEAR };
+    if p.types[ty].flags == target { return ty; }
+    var copy = p.types[ty]; copy.flags = target;
+    return intern_type(p, copy);
+}
+inline fn type_borrowed_of(p: Program&, ty: i64) -> i64 {
+    return type_set_linear(p, ty, false);
 }
 // Type lookups find the lowest type ID whose fields match, as a scan of the
 // whole table would, through buckets hashed over kind, element, count, flags

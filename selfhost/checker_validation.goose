@@ -474,6 +474,9 @@ fn validation_function(p: Program&, node: i64) {
         let param: const Node& = p.nodes[parameter];
         validation_value_type(p, param.type_id, param.token);
         validation_root_placement(p, param.type_id, param.token, "parameter");
+        if param.type_id >= 0 && p.types[param.type_id].kind == TY_ARRAY && type_holds_linear(p, p.types[param.type_id].element) {
+            diagnose(p, param.token, "an array of linear-holding elements cannot pass by value; pass it by reference (&)");
+        }
         if external {
             let reason = validation_c_param_reason(p, param.type_id);
             if param.left < 0 { validation_extern_diagnostic(p, node, parameter, "parameter needs a type"); }
@@ -490,6 +493,9 @@ fn validation_function(p: Program&, node: i64) {
         let type_id = p.nodes[result].type_id;
         validation_value_type(p, type_id, p.nodes[result].token);
         validation_root_placement(p, type_id, p.nodes[result].token, "result");
+        if type_id >= 0 && p.types[type_id].kind == TY_ARRAY && type_holds_linear(p, p.types[type_id].element) {
+            diagnose(p, p.nodes[result].token, "an array of linear-holding elements cannot be returned by value");
+        }
         if external {
             let reason = validation_c_value_reason(p, type_id);
             if reason.len > 0 { validation_extern_diagnostic(p, node, -1, reason); }
@@ -550,7 +556,7 @@ fn validation_thread_signature(p: Program&, node: i64) {
         if param.left < 0 || param.type_id < 0 { diagnose(p, param.token, "thread_fn needs fully typed parameters"); }
         else {
             let properties = validation_c_properties(p, param.type_id);
-            if (properties & V_REFERENCE) != 0 { diagnose(p, param.token, "thread_fn parameters must be flat"); }
+            if (properties & V_REFERENCE) != 0 || type_holds_linear(p, param.type_id) { diagnose(p, param.token, "thread_fn parameters must be flat"); }
             if (properties & V_UNKNOWN) != 0 { diagnose(p, param.token, "thread_fn parameters need concrete stored value types"); }
         }
         parameter = param.next;
@@ -611,8 +617,8 @@ fn check_validate_thread_globals(p: Program&) {
                 diagnose(p, global.name_token, message); continue;
             }
             let properties = validation_c_properties(p, global.type_id);
-            if (properties & V_REFERENCE) == 0 { continue; }
-            if (global.flags & S_MUTABLE) == 0 && global.provenance == -2 && (properties & V_RELATIVE) == 0 { continue; }
+            if (properties & V_REFERENCE) == 0 && !type_holds_linear(p, global.type_id) { continue; }
+            if !type_holds_linear(p, global.type_id) && (global.flags & S_MUTABLE) == 0 && global.provenance == -2 && (properties & V_RELATIVE) == 0 { continue; }
             var message: u8[>..] = []; message.append("thread programs may access only flat globals, and let globals whose references lead only to static data: ");
             message.append(token_text(p, global.name_token)); message.append(" holds references");
             if (global.flags & S_MUTABLE) != 0 { message.append(" and is a var"); }
