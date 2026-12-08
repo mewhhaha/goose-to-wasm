@@ -8,19 +8,49 @@ Write normal Goose code, compile directly to **WebAssembly in milliseconds** (no
 
 ![Self-compiling the 75k-LOC Goose compiler (-O2): 0.55 s Direct Wasm64 (129× faster) with 5.3 ms --watch / 6.3 ms --daemon warm edits, 1.19 s zero-Clang wtime-aot x64 native ELF (60× faster, 27 ms warm), and 8.07 s split Clang 23 (0.68 s --c-split-dir warm) vs 71.44 s upstream Goose v2026.5 native Clang.](bench/results/2026-12-08/compile-speed-campaign/readme_overview.svg)
 
-## Highlights
+## Highlights (How to Use It)
 
-- **Millisecond dev loop:** Compile everyday Goose programs to Wasm in **3–11 ms** without invoking Clang, and get **5–11 ms** incremental rebuilds on large codebases (`75k–170k` LOC) with `--watch` or `--daemon`.
-- **Native speed when you ship:** Build zero-Clang native Linux binaries (`--target aot-x64` / `aot-aarch64`) or C/Clang binaries (`--target c`) that match upstream Goose `-O2` runtime speed.
-- **Multithreaded Wasm without `SharedArrayBuffer`:** Compile standard Goose `thread_fn` and typed queues once to `.wasm`, then let the host choose thread count (`--threads N`) across Wasmtime, `wtime-aot`, `wtime`, Node, and browsers.
-- **Browser-ready:** Includes a zero-dependency browser host ([`host/web`](host/web/README.md)) and drop-in [`stdlib-web`](stdlib-web/README.md) with WebGL2, Web Audio, virtual filesystems, and Web Workers.
-- **Plain upstream Goose:** Strictly tracks upstream [Goose](https://github.com/aardappel/goose) (`v2026.5`) with no language dialect fork.
+Plain upstream [Goose](https://github.com/aardappel/goose) (`v2026.5`) — no dialect fork, same code everywhere:
+
+- **Compile & run via Direct Wasm (`3–11 ms`, no C compiler):**
+  ```sh
+  goosew examples/squares.goose -O2 -o squares.wasm --run
+  ```
+- **Sub-10 ms incremental rebuilds (`--watch` or `--daemon`):**
+  ```sh
+  goosew main.goose --watch -O0 -o build/main.wasm     # auto-rebuild on save
+  goosew main.goose --daemon -O0 -o build/main.wasm    # fast one-shot CLI builds
+  ```
+- **Compile for the browser ([`stdlib-web`](stdlib-web/README.md) + [`host/web`](host/web/README.md): WebGL2, Web Audio, Web Workers):**
+  ```sh
+  goosew app.goose --stdlib stdlib-web -O2 -o app.wasm
+  # then in JS: import { runGoose } from "./host/web/index.js"; await runGoose("./app.wasm");
+  ```
+- **Build a standalone native binary without Clang (`7–32 ms` via `wtime-aot`):**
+  ```sh
+  goosew examples/squares.goose --target aot-x64 -O2 -o squares --run   # or --target aot-aarch64
+  ```
+- **Compile to native C / Clang (or emit a C library + header):**
+  ```sh
+  goosew examples/squares.goose --target c -O2 --run
+  goosew app.goose --header app.h -O2 -o app.c                          # embed in C / C++ / Rust
+  ```
+- **Run multithreaded Wasm (host chooses thread count, no `SharedArrayBuffer`):**
+  ```sh
+  goosew jobs.goose -O2 -o jobs.wasm
+  host/rust/target/release/goose-wasmtime --threads 4 jobs.wasm         # also wtime-aot, wtime, Node, browser
+  ```
+- **Fast type & lifetime check + built-in cheatsheet:**
+  ```sh
+  goosew --check examples/sorting.goose
+  goosew guide --cheatsheet
+  ```
+
+See [docs/GUIDE.md](docs/GUIDE.md) for `--runner`, `--wasm-memory64`, `--c-split-dir`, `--cache-dir`, and sidecar `.build` files.
 
 ---
 
-## Quick Start
-
-### 1. Install
+## Install
 
 **Option A — Prebuilt release (easiest):** download an archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-4) (`linux-x64`, `macos-arm64`, `macos-x64`, or `windows-x64`; each includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`):
 
@@ -44,37 +74,6 @@ goosew --version
 python3 scripts/bootstrap.py --verify
 export PATH="$PWD/build/bin:$PATH"
 ```
-
-### 2. Compile and run
-
-```sh
-# Compile and run via Direct Wasm (fast dev default — no C compiler needed)
-goosew examples/squares.goose -O2 -o squares.wasm --run
-
-# Fast type & lifetime check
-goosew --check examples/sorting.goose
-
-# Auto-rebuild in milliseconds as you save files (or use --daemon for fast one-shot CLI builds)
-goosew main.goose --watch -O0 -o build/main.wasm
-goosew main.goose --daemon -O0 -o build/main.wasm
-
-# Build a standalone native binary (zero-Clang AOT, or via C/Clang)
-goosew examples/squares.goose --target aot-x64 -O2 -o squares --run
-goosew examples/squares.goose --target c -O2 --run
-
-# Built-in language & CLI cheatsheet
-goosew guide --cheatsheet
-```
-
-### 3. Pick a target
-
-| Target | Command | Best for | Typical example build |
-|---|---|---|---|
-| **Direct Wasm** *(default)* | `goosew app.goose -O2 -o app.wasm` | Instant dev loops, browsers, sandboxes, portable `.wasm` | **`3–11 ms`** |
-| **Native AOT** | `goosew app.goose --target aot-x64 -O2 -o app` | Fast zero-Clang standalone Linux `x64`/`aarch64` binaries | **`7–32 ms`** |
-| **Native C** | `goosew app.goose --target c -O2 --run` | Maximum native tuning, C interop (`--header`, `--shared`) | `80–400 ms` |
-
-See [docs/GUIDE.md](docs/GUIDE.md) for `--runner`, `--wasm-memory64`, `--c-split-dir`, `--cache-dir`, sidecar `.build` files, and embedding C headers.
 
 ---
 
