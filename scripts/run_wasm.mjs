@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import v8 from "node:v8";
-import { GooseThreadCoordinator, createWorkerRpcClient, createThreadImports, normalizeWorkerTrap } from "../host/web/threads.js";
+import { GooseThreadCoordinator, createWorkerRpcClient, createThreadImports, ensureOwnedBytes, normalizeWorkerTrap, transferListFor } from "../host/web/threads.js";
 
 // 64-bit memories (--wasm-memory64 modules, and the C oracle's standalone
 // profile) are behind a flag before V8 13.3. It has to be set before the
@@ -626,8 +626,16 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       if (!threadClient) {
         const defaultThreads = typeof availableParallelism === "function" ? availableParallelism() : 1;
         const requested = options.threads ?? (process.env.GOOSE_THREADS ? Number.parseInt(process.env.GOOSE_THREADS, 10) : defaultThreads);
+        const sharedQueueOpt = options.sharedQueue ?? (
+          process.env.GOOSE_SHARED_QUEUE === "0" || process.env.GOOSE_SHARED_QUEUE === "false" ? false : undefined
+        );
+        const sharedQueueSlotsOpt = options.sharedQueueSlots ?? (
+          process.env.GOOSE_SHARED_QUEUE_SLOTS ? Number.parseInt(process.env.GOOSE_SHARED_QUEUE_SLOTS, 10) : undefined
+        );
         coordinator = new GooseThreadCoordinator({
           threads: requested,
+          sharedQueue: sharedQueueOpt,
+          sharedQueueSlots: sharedQueueSlotsOpt,
           onStdout: (chunk) => chunks.push(Buffer.from(chunk)),
           onStderr: (chunk) => errors.push(Buffer.from(chunk)),
           createWorker: (onMessage, onError) => {
@@ -635,6 +643,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
               workerData: {
                 gooseThreadWorker: true,
                 module: compiledModule,
+                sabBuffer: coordinator.sabBuffer,
                 programArguments,
                 resourceDir,
                 hardwareThreads: coordinator.hardwareThreads,
@@ -646,11 +655,15 @@ export async function runModule(bytes, input = "", programArguments = ["program"
               currentRunId: null,
               currentContained: false,
               run(runId, workerId, payload, workerContained) {
-                const copy = new Uint8Array(payload);
-                worker.postMessage({ type: "run_worker", runId, workerId, packet: copy, contained: workerContained }, [copy.buffer]);
+                const owned = ensureOwnedBytes(payload);
+                const xfer = transferListFor(owned);
+                const msg = { type: "run_worker", runId, workerId, packet: owned, contained: workerContained };
+                if (xfer.length > 0) worker.postMessage(msg, xfer);
+                else worker.postMessage(msg);
               },
-              reply(msg) {
-                worker.postMessage(msg);
+              reply(msg, transfers) {
+                if (transfers && transfers.length > 0) worker.postMessage(msg, transfers);
+                else worker.postMessage(msg);
               },
               terminate() {
                 worker.terminate();
@@ -805,9 +818,10 @@ async function main() {
 if (!isMainThread && workerData && workerData.gooseThreadWorker) {
   const listeners = new Set();
   const rpcClient = createWorkerRpcClient(
-    (msg, transfers) => parentPort.postMessage(msg, transfers),
+    (msg, transfers) => (transfers && transfers.length > 0 ? parentPort.postMessage(msg, transfers) : parentPort.postMessage(msg)),
     (fn) => listeners.add(fn),
     workerData.hardwareThreads,
+    { sabBuffer: workerData.sabBuffer },
   );
   parentPort.on("message", (msg) => {
     for (const fn of listeners) fn(msg);
@@ -818,8 +832,10 @@ if (!isMainThread && workerData && workerData.gooseThreadWorker) {
         contained: msg.contained,
         workerCall: { runId: msg.runId, workerId: msg.workerId, packet },
         onStdout: (chunk) => {
-          const copy = new Uint8Array(chunk);
-          parentPort.postMessage({ type: "stdout", chunk: copy }, [copy.buffer]);
+          const owned = ensureOwnedBytes(chunk);
+          const xfer = transferListFor(owned);
+          if (xfer.length > 0) parentPort.postMessage({ type: "stdout", chunk: owned }, xfer);
+          else parentPort.postMessage({ type: "stdout", chunk: owned });
         },
       }).then((res) => {
         if (res.exitCode === 0) {

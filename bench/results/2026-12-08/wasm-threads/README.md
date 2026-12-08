@@ -86,6 +86,23 @@ Measures cross-instance serialization (`struct Packet { id, seq, payload: i64[>.
 | **Direct Wasm32 / `host/web` (`--no-liftoff`)** | `235.0 ms` | `177.1 ms` | `171.2 ms` (`1.37×`) | **`169.8 ms`** | `59k pkt/s` (Web Worker + JSPI) |
 | **Direct Wasm32 / `goose-wtime` (safe-Rust)** | `1,647.1 ms` | `835.4 ms` | `418.6 ms` (`3.94×`) | **`247.7 ms`** (`6.65×`) | `40k pkt/s` (8t) |
 
+#### Separate follow-up reference run: JS `SharedArrayBuffer` queue transport & zero-copy transferables (`2026-12-08`)
+
+Re-measuring the **exact same frozen [`queue_pipeline.goose`](workloads/queue_pipeline.goose)** (compiled with `build/bin/goosew` v2026.6, `-O2`, 1 warmup + 3 measured end-to-end process runs, `packets=5000 total=364429820`, Node `v26.13.1`, same Ryzen 7 7800X3D host) after upgrading `host/web/threads.js`, `host/web/thread_worker.js`, `host/web/index.js`, and `scripts/run_wasm.mjs` with automatic `SharedArrayBuffer` queue transport (`Atomics.wait` on workers, `Atomics.waitAsync` on main, direct Wasm-memory ↔ SAB copy) and bidirectional zero-copy `ArrayBuffer` transfers on the non-SAB fallback path (same `.wasm` binary, zero Wasm ABI changes):
+
+| JS Host / Transport (`queue_pipeline.goose`, `10,000 × 1 KiB`) | 1t | 2t | 4t | 8t | 4t Wall Speedup vs Original |
+|---|---:|---:|---:|---:|---:|
+| **Node SAB queue (default V8)** | `84.6 ms` | `73.3 ms` | **`70.2 ms`** | `79.3 ms` | **`1.75×`** (vs `123.0 ms` baseline; ~`30 ms` Node boot + worker spawn) |
+| **Node SAB queue (`--no-liftoff`)** | `88.5 ms` | `81.0 ms` | **`82.6 ms`** | `93.4 ms` | **`1.49×`** (1t `208.4 → 88.5 ms`, **`2.35×`**) |
+| Node transferable fallback (`GOOSE_SHARED_QUEUE=0`, `--no-liftoff`) | `197.9 ms` | `133.9 ms` | `132.7 ms` | `134.0 ms` | Fallback for non-COOP/COEP pages |
+| **`host/web` Web Worker SAB (default V8)** | `105.1 ms` | `95.4 ms` | **`92.3 ms`** | `100.7 ms` | **`1.85×`** (vs `171.2 ms` baseline) |
+| **`host/web` Web Worker SAB (`--no-liftoff`)** | `128.8 ms` | `122.4 ms` | **`121.5 ms`** | `133.1 ms` | **`1.41×`** (1t `235.0 → 128.8 ms`, **`1.82×`**) |
+| `host/web` transferable fallback (`sharedQueue: false`, `--no-liftoff`) | `244.4 ms` | `183.6 ms` | `178.6 ms` | `195.8 ms` | Fallback for non-COOP/COEP pages |
+
+To isolate steady-state IPC from Node + worker startup (~`55 ms`), two additional paired probes on the same host (default Node `v26.13.1`) show:
+- **`50,000 × 1 KiB` transfers (`25,000` round-trips, `GOOSE_SHARED_QUEUE_SLOTS=65536`):** Node 4t drops from **`439.8 ms`** (transferable `postMessage`) to **`122.3 ms`** (SAB, **`3.60×`** end-to-end; ~`5.7×` pure IPC, ~`750k pkt/s` / `~750 MB/s` steady state), and 1t drops from **`909.0 ms`** to **`199.6 ms`** (**`4.55×`**).
+- **Large buffers (`200 × 256 KiB` round-trips = `100 MiB` moved, 1t):** **`48.3 ms`** (SAB) and **`62.2 ms`** (transferable fallback, zero-copy `ArrayBuffer` transfers in both directions).
+
 ---
 
 ## 4. Barrier-Synchronized Private Memory Isolation (`8` concurrent workers)

@@ -9,7 +9,7 @@ import { MAX_SOUNDS, MAX_VOICES, GooseAudioMixer, createAudioImports } from "./a
 import { createGfxImports } from "./gfx.js";
 import { createUiImports } from "./ui.js";
 import { createPhysicsImports } from "./physics.js";
-import { GooseThreadCoordinator, createThreadImports, normalizeWorkerTrap } from "./threads.js";
+import { GooseThreadCoordinator, createThreadImports, ensureOwnedBytes, normalizeWorkerTrap, transferListFor } from "./threads.js";
 
 export function supportsJspi() {
   return typeof WebAssembly !== "undefined"
@@ -202,33 +202,41 @@ export async function loadGoose(source, options = {}) {
       };
       threadCoordinator = new GooseThreadCoordinator({
         threads: options.threads,
+        sharedQueue: options.sharedQueue,
+        sharedQueueSlots: options.sharedQueueSlots,
+        sharedQueueSlotBytes: options.sharedQueueSlotBytes,
         onStdout: (chunk) => host?.writeStdout?.(chunk),
         onStderr: (chunk) => host?.writeStderr?.(chunk),
         createWorker: useBrowserWorkers ? (onMessage, onError) => {
           const worker = new Worker(new URL("./thread_worker.js", import.meta.url), { type: "module" });
-          let sentModule = false;
+          let sentInit = false;
           worker.addEventListener("message", ({ data }) => onMessage(data));
           worker.addEventListener("error", (ev) => onError(ev.error ?? new Error(ev.message || "worker failed")));
           return {
             currentRunId: null,
             currentContained: false,
             run(runId, workerId, payload, contained) {
-              const copy = new Uint8Array(payload);
-              worker.postMessage({
+              const owned = ensureOwnedBytes(payload);
+              const xfer = transferListFor(owned);
+              const msg = {
                 type: "run_worker",
                 runId,
-                module: sentModule ? null : module,
+                module: sentInit ? null : module,
+                sabBuffer: sentInit ? null : threadCoordinator.sabBuffer,
                 memory64,
                 workerId,
-                packet: copy,
+                packet: owned,
                 contained,
                 hardwareThreads: threadCoordinator.hardwareThreads,
                 hostOptions: workerHostOptions,
-              }, [copy.buffer]);
-              sentModule = true;
+              };
+              if (xfer.length > 0) worker.postMessage(msg, xfer);
+              else worker.postMessage(msg);
+              sentInit = true;
             },
-            reply(msg) {
-              worker.postMessage(msg);
+            reply(msg, transfers) {
+              if (transfers && transfers.length > 0) worker.postMessage(msg, transfers);
+              else worker.postMessage(msg);
             },
             terminate() {
               worker.terminate();

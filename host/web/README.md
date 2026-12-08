@@ -84,6 +84,29 @@ browser contexts use the host's bounded synchronous fallback.
 In a runtime that lacks the Web Worker constructor, pass a compatible worker
 as `createGooseWorker({ worker })`. The direct host also runs without a worker.
 
+### Multi-instance Goose threads (`thread_fn`, `qput`, `qget`)
+
+Threaded Wasm modules compiled with `goosew --target wasm-direct` run each
+`thread_fn` worker in its own private `WebAssembly.Instance` and linear memory
+using WebAssembly JSPI (`WebAssembly.Suspending` / `WebAssembly.promising`),
+with no Wasm shared-memory flag or separate `.wasm` binary required.
+
+Queue transport between workers and the main thread is selected automatically:
+
+- **Shared queue fast path (default when `SharedArrayBuffer`, `Atomics.wait`,
+  and `Atomics.waitAsync` are available — always on in Node `worker_threads`
+  and in cross-origin-isolated COOP/COEP browser pages):** uses a lazy-paged
+  `SharedArrayBuffer` slab pool with direct Wasm-memory ↔ SAB copies. Workers
+  execute `qput`/`qget`/`qpoll`/`qlimit` synchronously via `Atomics.wait` /
+  `Atomics.notify`; the main thread takes non-blocking fast paths synchronously
+  and suspends via `Atomics.waitAsync` only when waiting on an empty queue. Any
+  queue exceeding SAB capacity spills atomically in strict FIFO order to the
+  coordinator RPC queue.
+- **Zero-copy transferable fallback (automatic on non-COOP/COEP pages, or when
+  `sharedQueue: false` is passed to `loadGoose`/`runGoose`):** routes queue
+  operations over `postMessage` RPC transferring owned `ArrayBuffer`s in both
+  directions (request and reply) without extra copies.
+
 ## Standard library compatibility
 
 | Module | Drop-in compatibility with `stdlib-web` |

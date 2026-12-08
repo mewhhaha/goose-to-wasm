@@ -208,7 +208,7 @@ Running the **exact same 4.7 KiB `.wasm`** (`1536×1536` Mandelbrot + `4 MiB`/ti
 
 ![8-core wall time: Mandelbrot 1536x1536](bench/results/2026-12-08/wasm-threads/wasm_threads_walltime.svg)
 
-*On 8 physical cores, `goose-wtime-aot` reaches **87.9 ms** (**7.11×**, ahead of upstream Goose `v2026.5` at 91.0 ms) and **63.7 ms** at 16 threads (**9.82×** vs upstream 53.3 ms); safe-Rust `goose-wtime` reaches **6.6×** on a paired `256²` run. Typed-queue IPC (`10,000 × 1 KiB` at 4t): **4.0 ms** upstream, **11.8 ms** `wtime-aot` (`848k/s`), **13.3 ms** `wasmtime`, **123 ms** Node. Private memory isolation (`8` simultaneous workers exceeding a `256 MiB`-max Wasm32 cap at `512 MiB` live): **21.2 ms** `wtime-aot` vs **14.5 ms** upstream.*
+*On 8 physical cores, `goose-wtime-aot` reaches **87.9 ms** (**7.11×**, ahead of upstream Goose `v2026.5` at 91.0 ms) and **63.7 ms** at 16 threads (**9.82×** vs upstream 53.3 ms); safe-Rust `goose-wtime` reaches **6.6×** on a paired `256²` run. Typed-queue IPC (`10,000 × 1 KiB` at 4t): **4.0 ms** upstream, **11.8 ms** `wtime-aot` (`848k/s`), **13.3 ms** `wasmtime`, **70.2 ms** Node SAB follow-up (**82.6 ms** `--no-liftoff` vs **123 ms** prior `postMessage` baseline; `50k`-transfer steady state reaches ~`750k/s`). Private memory isolation (`8` simultaneous workers exceeding a `256 MiB`-max Wasm32 cap at `512 MiB` live): **21.2 ms** `wtime-aot` vs **14.5 ms** upstream.*
 
 <details><summary>Detailed multithreading numbers vs upstream Goose v2026.5 (2026-12-08)</summary>
 
@@ -216,7 +216,7 @@ Running the **exact same 4.7 KiB `.wasm`** (`1536×1536` Mandelbrot + `4 MiB`/ti
 |---|---:|---:|---:|---:|---:|---:|
 | **Mandelbrot `1536²` + `4 MiB`/tile** (`1t → 8t → 16t`) | `607.1 → 91.0 → 53.3 ms` (`11.38×`) | `631.0 → 89.2 → 56.6 ms` (`11.16×`) | **`625.7 → 87.9 → 63.7 ms`** (`9.82×`) · `90.5 / 67.2 ms` | `661.2 → 97.5 → 72.5 ms` (`9.12×`) · `99.7 / 74.3 ms` | `828.0 → 172.2 → 147.6 ms` (`5.61×`) · `206.5 / 195.7 ms` | — |
 | **Mandelbrot `256²` (`1t → 8t → 16t`, interpreter scale)** | `7.1 → 2.6 → 1.8 ms` | `7.5 → 2.6 → 2.6 ms` | `10.4 → 4.3 → 5.4 ms` (W32) | `12.2 → 5.8 → 6.1 ms` (W32) | — | **`443.8 → 73.6 → 67.5 ms`** (**`6.57×`** W32 / `6.70×` W64) |
-| **Typed-queue IPC (`10,000 × 1 KiB` transfers, `4t`)** | `4.0 ms` (`2,469k/s`) | `4.9 ms` (`2,044k/s`) | `13.0 ms` · **`11.8 ms`** (`848k/s`) | `13.3 ms` (`751k/s`) · `16.7 ms` | `123.0 ms` · `171.2 ms` | `247.7 ms` (`8t`, `6.65×`) |
+| **Typed-queue IPC (`10,000 × 1 KiB` transfers, `4t`)** | `4.0 ms` (`2,469k/s`) | `4.9 ms` (`2,044k/s`) | `13.0 ms` · **`11.8 ms`** (`848k/s`) | `13.3 ms` (`751k/s`) · `16.7 ms` | `82.6 ms` (`70.2 ms` def.) · `121.5 ms` (`92.3 ms` def.) SAB follow-up (baseline `123.0` · `171.2 ms`) | `247.7 ms` (`8t`, `6.65×`) |
 | **Memory isolation (`8` concurrent workers > module cap)** | `3.5 ms` (`32M`) · `14.5 ms` (`512M`) | `4.4 ms` · `17.4 ms` | **`5.0 ms`** (`32M`) · **`21.2 ms`** (`512M`) | `7.5 ms` · `33.8 ms` | `75.9 / 112.4 ms` · `94.0 / 127.8 ms` | `133.4 ms` (`32M`) |
 
 </details>

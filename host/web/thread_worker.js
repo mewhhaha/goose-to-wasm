@@ -3,7 +3,7 @@
 // in its own fresh WebAssembly.Instance + private linear memory.
 
 import { createGooseHost, GooseExitError, GooseAbortError } from "./index.js";
-import { createWorkerRpcClient, createThreadImports, normalizeWorkerTrap } from "./threads.js";
+import { createWorkerRpcClient, createThreadImports, ensureOwnedBytes, normalizeWorkerTrap, transferListFor } from "./threads.js";
 
 const listeners = new Set();
 self.addEventListener("message", ({ data }) => {
@@ -14,15 +14,18 @@ self.addEventListener("message", ({ data }) => {
 });
 
 let cachedModule = null;
+let cachedSabBuffer = null;
 let rpcClient = null;
 
-async function runWorker({ runId, module, memory64, workerId, packet, contained, hardwareThreads, hostOptions }) {
+async function runWorker({ runId, module, sabBuffer, memory64, workerId, packet, contained, hardwareThreads, hostOptions }) {
   if (module) cachedModule = module;
+  if (sabBuffer !== undefined && sabBuffer !== null) cachedSabBuffer = sabBuffer;
   if (!rpcClient) {
     rpcClient = createWorkerRpcClient(
-      (msg, transfers) => self.postMessage(msg, transfers),
+      (msg, transfers) => (transfers && transfers.length > 0 ? self.postMessage(msg, transfers) : self.postMessage(msg)),
       (fn) => listeners.add(fn),
       hardwareThreads,
+      { sabBuffer: cachedSabBuffer },
     );
   } else {
     rpcClient.hardwareThreads = hardwareThreads;
@@ -44,12 +47,16 @@ async function runWorker({ runId, module, memory64, workerId, packet, contained,
     contained,
     captureOutput: false,
     onStdout: (chunk) => {
-      const copy = new Uint8Array(chunk);
-      self.postMessage({ type: "stdout", chunk: copy }, [copy.buffer]);
+      const owned = ensureOwnedBytes(chunk);
+      const xfer = transferListFor(owned);
+      if (xfer.length > 0) self.postMessage({ type: "stdout", chunk: owned }, xfer);
+      else self.postMessage({ type: "stdout", chunk: owned });
     },
     onStderr: (chunk) => {
-      const copy = new Uint8Array(chunk);
-      self.postMessage({ type: "stderr", chunk: copy }, [copy.buffer]);
+      const owned = ensureOwnedBytes(chunk);
+      const xfer = transferListFor(owned);
+      if (xfer.length > 0) self.postMessage({ type: "stderr", chunk: owned }, xfer);
+      else self.postMessage({ type: "stderr", chunk: owned });
     },
     imports: {
       goose: threadImports,
