@@ -5,8 +5,11 @@
 #include <unistd.h>
 #include <time.h>
 #include <poll.h>
+#include <fcntl.h>
+#include <errno.h>
 #include <sys/stat.h>
 #include <sys/inotify.h>
+#include <sys/uio.h>
 #include <sys/vfs.h>
 #include <linux/magic.h>
 
@@ -276,4 +279,181 @@ static int g_watch_events(GSlice paths, int setup) {
     }
 #endif
     (void)paths; (void)setup; return 0;
+}
+
+#if defined(__linux__)
+typedef struct {
+    char *path;
+    size_t path_len;
+    dev_t dev;
+    ino_t ino;
+    off_t size;
+    int64_t mtime_sec;
+    int64_t mtime_nsec;
+    int valid;
+} GWatchLastOut;
+
+static GWatchLastOut g_watch_last_out = {0};
+
+static void g_watch_record_last_out(const char *path, size_t len, const struct stat *st) {
+    if (!g_watch_last_out.path || g_watch_last_out.path_len != len || memcmp(g_watch_last_out.path, path, len) != 0) {
+        char *copy = (char *)malloc(len + 1);
+        if (!copy) { g_watch_last_out.valid = 0; return; }
+        memcpy(copy, path, len + 1);
+        free(g_watch_last_out.path);
+        g_watch_last_out.path = copy;
+        g_watch_last_out.path_len = len;
+    }
+    g_watch_last_out.dev = st->st_dev;
+    g_watch_last_out.ino = st->st_ino;
+    g_watch_last_out.size = st->st_size;
+    g_watch_last_out.mtime_sec = (int64_t)st->st_mtim.tv_sec;
+    g_watch_last_out.mtime_nsec = (int64_t)st->st_mtim.tv_nsec;
+    g_watch_last_out.valid = 1;
+}
+
+static int g_watch_writev_all(int fd, struct iovec *iovs, int count) {
+    int idx = 0;
+    while (idx < count) {
+        ssize_t n = writev(fd, iovs + idx, count - idx);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return 0;
+        }
+        if (n == 0) return 0;
+        size_t rem = (size_t)n;
+        while (idx < count && rem > 0) {
+            if (rem >= iovs[idx].iov_len) {
+                rem -= iovs[idx].iov_len;
+                idx++;
+            } else {
+                iovs[idx].iov_base = (uint8_t *)iovs[idx].iov_base + rem;
+                iovs[idx].iov_len -= rem;
+                rem = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+static int g_watch_pwrite_all(int fd, const uint8_t *ptr, size_t len, off_t off) {
+    size_t done = 0;
+    while (done < len) {
+        ssize_t n = pwrite(fd, ptr + done, len - done, off + (off_t)done);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return 0;
+        }
+        if (n == 0) return 0;
+        done += (size_t)n;
+    }
+    return 1;
+}
+#endif
+
+static int g_watch_write_spliced(GSlice path, GSlice base, GSlice hdr, GSlice patch,
+                                 GSlice kinds, GSlice offs, GSlice lens, int pwrite_ok) {
+    if (path.len <= 0 || kinds.len != offs.len || kinds.len != lens.len) return 0;
+    const uint8_t *k_arr = (const uint8_t *)g_address(kinds.base);
+    const int64_t *o_arr = (const int64_t *)g_address(offs.base);
+    const int64_t *l_arr = (const int64_t *)g_address(lens.base);
+    int64_t count = kinds.len;
+    const uint8_t *srcs[3] = {
+        (const uint8_t *)g_address(base.base),
+        (const uint8_t *)g_address(hdr.base),
+        (const uint8_t *)g_address(patch.base)
+    };
+    int64_t src_lens[3] = { base.len, hdr.len, patch.len };
+    for (int64_t i = 0; i < count; ++i) {
+        uint8_t k = k_arr[i];
+        int64_t o = o_arr[i], l = l_arr[i];
+        if (k > 2 || o < 0 || l < 0 || o + l > src_lens[k]) return 0;
+    }
+    char stack_path[512];
+    char *cpath = stack_path;
+    size_t plen = (size_t)path.len;
+    if (plen >= sizeof(stack_path)) {
+        cpath = (char *)malloc(plen + 1);
+        if (!cpath) return 0;
+    }
+    memcpy(cpath, (const void *)g_address(path.base), plen);
+    cpath[plen] = 0;
+#if defined(__linux__)
+
+    if (pwrite_ok && g_watch_last_out.valid && g_watch_last_out.path_len == plen &&
+        memcmp(g_watch_last_out.path, cpath, plen) == 0) {
+        struct stat st;
+        if (stat(cpath, &st) == 0 && S_ISREG(st.st_mode) &&
+            st.st_dev == g_watch_last_out.dev && st.st_ino == g_watch_last_out.ino &&
+            st.st_size == g_watch_last_out.size &&
+            (int64_t)st.st_mtim.tv_sec == g_watch_last_out.mtime_sec &&
+            (int64_t)st.st_mtim.tv_nsec == g_watch_last_out.mtime_nsec) {
+            int fd = open(cpath, O_WRONLY | O_CLOEXEC);
+            if (fd >= 0) {
+                off_t file_off = 0;
+                int ok = 1;
+                for (int64_t i = 0; i < count; ++i) {
+                    int64_t l = l_arr[i];
+                    if (k_arr[i] != 0 && l > 0) {
+                        if (!g_watch_pwrite_all(fd, srcs[k_arr[i]] + o_arr[i], (size_t)l, file_off)) {
+                            ok = 0; break;
+                        }
+                    }
+                    file_off += (off_t)l;
+                }
+                if (ok && file_off == st.st_size && fstat(fd, &st) == 0) {
+                    g_watch_record_last_out(cpath, plen, &st);
+                    close(fd);
+                    if (cpath != stack_path) free(cpath);
+                    return 1;
+                }
+                close(fd);
+                g_watch_last_out.valid = 0;
+            }
+        }
+    }
+
+    int fd = open(cpath, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    if (fd < 0) {
+        if (cpath != stack_path) free(cpath);
+        return 0;
+    }
+    struct iovec iovs[1024];
+    int n_iov = 0;
+    int ok = 1;
+    for (int64_t i = 0; i < count; ++i) {
+        int64_t l = l_arr[i];
+        if (l == 0) continue;
+        iovs[n_iov].iov_base = (void *)(srcs[k_arr[i]] + o_arr[i]);
+        iovs[n_iov].iov_len = (size_t)l;
+        n_iov++;
+        if (n_iov == 1024) {
+            if (!g_watch_writev_all(fd, iovs, n_iov)) { ok = 0; break; }
+            n_iov = 0;
+        }
+    }
+    if (ok && n_iov > 0) {
+        if (!g_watch_writev_all(fd, iovs, n_iov)) ok = 0;
+    }
+    struct stat st;
+    if (ok && fstat(fd, &st) == 0) g_watch_record_last_out(cpath, plen, &st);
+    else g_watch_last_out.valid = 0;
+    if (close(fd) != 0) ok = 0;
+    if (cpath != stack_path) free(cpath);
+    return ok;
+#else
+    (void)pwrite_ok;
+    FILE *fp = fopen(cpath, "wb");
+    if (cpath != stack_path) free(cpath);
+    if (!fp) return 0;
+    int ok = 1;
+    for (int64_t i = 0; i < count; ++i) {
+        int64_t l = l_arr[i];
+        if (l > 0 && fwrite(srcs[k_arr[i]] + o_arr[i], 1, (size_t)l, fp) != (size_t)l) {
+            ok = 0; break;
+        }
+    }
+    if (fclose(fp) != 0) ok = 0;
+    return ok;
+#endif
 }

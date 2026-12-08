@@ -553,11 +553,29 @@ fn driver_ir(p: Program&) {
     }
     out.append("]}\n"); write_stdout(out);
 }
+struct WsStatsFn { sym_id: i32, base_line: i32, line_off: i32, line_len: u8 }
+var ws_stats_valid: bool = false;
+var ws_stats_functions: i64 = 0;
+var ws_stats_fn_json: u8[>..] = [];
+var ws_stats_entries: WsStatsFn[>..] = [];
+
+fn driver_stats_clear() {
+    ws_stats_valid = false;
+    ws_stats_functions = 0;
+    ws_stats_fn_json.clear();
+    ws_stats_entries.clear();
+}
+
 fn driver_stats(p: Program&, path: const u8[:], bytes: i64, parsing: i64, checking: i64, optimizing: i64, backend: i64,
-                cache_complete: bool = false, cache_hit: bool = false) -> bool {
+                cache_complete: bool = false, cache_hit: bool = false, use_ws_cache: bool = false) -> bool {
     var out: u8[>..] = []; var functions = 0;
-    for symbol in p.symbols {
-        if (symbol.flags & S_FUNCTION) != 0 && symbol.node >= 0 && (p.nodes[symbol.node].flags & F_REACHABLE) != 0 { functions++; }
+    let hit_cache = use_ws_cache && ws_stats_valid;
+    if hit_cache {
+        functions = ws_stats_functions;
+    } else {
+        for symbol in p.symbols {
+            if (symbol.flags & S_FUNCTION) != 0 && symbol.node >= 0 && (p.nodes[symbol.node].flags & F_REACHABLE) != 0 { functions++; }
+        }
     }
     out.append("{\"implementation\":\"goose\",\"backend\":");
     if p.pointer_bytes == 8 && !p.wide { driver_json(out, "native"); } else { driver_json(out, "direct"); }
@@ -578,15 +596,48 @@ fn driver_stats(p: Program&, path: const u8[:], bytes: i64, parsing: i64, checki
     out.append(",\"backend_ns\":"); out.format(backend);
     // Each reached function's node ID (the N of native g_fnN), name and
     // declaration site, so a profile of emitted code can be read by name.
-    out.append(",\"function_info\":[],\"function_names\":["); var first = true;
-    for symbol in p.symbols {
-        if (symbol.flags & S_FUNCTION) == 0 || symbol.node < 0 || (p.nodes[symbol.node].flags & F_REACHABLE) == 0 || symbol.name_token < 0 { continue; }
-        let t = p.tokens[symbol.name_token]; let s = p.sources[t.source];
-        if !first { out.push(','); } first = false;
-        out.append("{\"id\":"); out.format(symbol.node);
-        out.append(",\"name\":"); driver_json(out, p.text[t.start..t.end]);
-        out.append(",\"source\":"); driver_json(out, p.text[s.path_start..s.path_start + s.path_len]);
-        out.append(",\"line\":"); out.format(t.line); out.push('}');
+    out.append(",\"function_info\":[],\"function_names\":[");
+    if hit_cache {
+        var cur: i64 = 0;
+        for e in ws_stats_entries {
+            let cur_line = p.tokens[p.symbols[e.sym_id].name_token].line;
+            if cur_line != e.base_line {
+                let lo = e.line_off as i64;
+                if lo > cur { out.append(ws_stats_fn_json[cur..lo]); }
+                out.format(cur_line);
+                cur = lo + e.line_len;
+            }
+        }
+        if cur < ws_stats_fn_json.len { out.append(ws_stats_fn_json[cur..ws_stats_fn_json.len]); }
+    } else {
+        let capture_cache = watch_active;
+        if capture_cache {
+            ws_stats_fn_json.clear();
+            ws_stats_entries.clear();
+            ws_stats_functions = functions;
+        }
+        let fn_start = out.len;
+        var first = true;
+        for symbol, sym_i in p.symbols {
+            if (symbol.flags & S_FUNCTION) == 0 || symbol.node < 0 || (p.nodes[symbol.node].flags & F_REACHABLE) == 0 || symbol.name_token < 0 { continue; }
+            let t = p.tokens[symbol.name_token]; let s = p.sources[t.source];
+            if !first { out.push(','); } first = false;
+            out.append("{\"id\":"); out.format(symbol.node);
+            out.append(",\"name\":"); driver_json(out, p.text[t.start..t.end]);
+            out.append(",\"source\":"); driver_json(out, p.text[s.path_start..s.path_start + s.path_len]);
+            out.append(",\"line\":");
+            let lo = out.len - fn_start;
+            out.format(t.line);
+            let ll = (out.len - fn_start) - lo;
+            if capture_cache {
+                ws_stats_entries.push(WsStatsFn { sym_id: sym_i as i32, base_line: t.line, line_off: lo as i32, line_len: ll as u8 });
+            }
+            out.push('}');
+        }
+        if capture_cache {
+            ws_stats_fn_json.append(out[fn_start..out.len]);
+            ws_stats_valid = true;
+        }
     }
     if cache_complete {
         out.append("],\"cache_complete\":true,\"cache_hit\":");
@@ -1183,6 +1234,7 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     };
     var ws_chk = Checker {};
     var ws = WatchSession {};
+    var cg_store = CgWsModuleStore {};
     var dirty_probes: i32[>..] = [];
     var dirty_bytes: u8[>..] = [];
     var dirty_starts: i64[>..] = [];
@@ -1237,11 +1289,11 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
 
                         var parse_ns: i64 = 0;
                         var tc_ns: i64 = 0;
-                        let status = ws_try_apply_edit(p, ws_chk, ws, pi, sid, dirty_bytes, ns, nlen, parse_ns, tc_ns);
+                        let status = ws_try_apply_edit(p, ws_chk, ws, cg_store, pi, sid, dirty_bytes, ns, nlen, parse_ns, tc_ns);
                         if status < 0 { break; }
                         if status == 0 {
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, false);
                             ran_fast = true; code = 1; break;
                         }
 
@@ -1251,19 +1303,25 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                         var sd_local: i64[>..] = []; sd_local.append(ws_scope_depths);
                         var sf_local: i64[>..] = []; sf_local.append(ws_scope_functions);
                         var pr_local: i64[>..] = []; pr_local.append(ws_pool_references);
-                        check_lifetimes(p, sp_local, sd_local, sf_local, pr_local);
+                        let fast_life = ws_life_try_fast(p, sp_local, sd_local, sf_local, ws.pending_fn_nodes[..],
+                                                         ws.w0_types, ws.w0_nodes, ws.w0_symbols, ws.w0_scope_parents);
+                        if fast_life < 0 {
+                            check_lifetimes(p, sp_local, sd_local, sf_local, pr_local);
+                            ws_life_dirty_base_prov = true;
+                            if p.diagnostics.len == 0 { ws_life_maybe_admit_pending(p, ws.w0_symbols); }
+                        }
                         p.lifetime_ns = clock_ns() - life_t0;
                         if p.diagnostics.len > 0 {
                             p.cache_probe_text.resize(cpt0, 0);
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, false);
                             ran_fast = true; code = 1; break;
                         }
                         check_validate_thread_globals(p);
                         if p.diagnostics.len > 0 {
                             p.cache_probe_text.resize(cpt0, 0);
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, false);
                             ran_fast = true; code = 1; break;
                         }
                         let total_tc_ns = tc_ns + p.lifetime_ns;
@@ -1278,9 +1336,9 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                         }
                         p.cache_probe_text.resize(cpt0, 0);
                         if o.check {
-                            if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], 0, parse_ns, total_tc_ns, 0, 0, false, false) {
+                            if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], 0, parse_ns, total_tc_ns, 0, 0, false, false, true) {
                                 driver_error("cannot write statistics");
-                                ws_rollback(p, ws_chk, ws, false);
+                                ws_rollback(p, ws_chk, ws, cg_store, false);
                                 ran_fast = true; code = 1; break;
                             }
                             if p.warnings.len > 0 { driver_diagnostics(p, o); }
@@ -1294,7 +1352,7 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                             if (p.nodes[fn_node].flags & F_REACHABLE) == 0 { continue; }
                             if !opt_ws_try_single_fn(p, fn_node, ws.pending_old_bodies[ei], ws.pending_new_bodies[ei],
                                                      ws.pending_w0_nodes_fn[ei], ws.pending_w0_syms_fn[ei]) {
-                                ws_rollback(p, ws_chk, ws, true);
+                                ws_rollback(p, ws_chk, ws, cg_store, true);
                                 opt_ok = false; break;
                             }
                         }
@@ -1322,26 +1380,81 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
 
                         let gen_t0 = clock_ns();
                         var output: u8[>..] = [];
-                        let prev_replaying = watch_chk_was_replaying;
-                        watch_chk_was_replaying = true;
-                        generate_wasm(p, output);
-                        watch_chk_was_replaying = prev_replaying;
-                        let gen_ns = clock_ns() - gen_t0;
-                        if p.diagnostics.len > 0 {
+                        var out_bytes: i64 = 0;
+                        ws_apply_post_cg_flags(p, ws);
+                        let sp_res = cg_ws_try_splice(p, cg_store, ws.pending_fn_nodes[..], sid, ws.last_any_line_shift,
+                                                      ws.w0_types, ws.w0_nodes, ws.w0_symbols,
+                                                      paths[output_start..output_end], is_aot, output);
+                        var gen_ns: i64 = 0;
+                        if sp_res == -2 {
+                            gen_ns = clock_ns() - gen_t0;
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, false);
                             ran_fast = true; code = 1; break;
-                        }
-                        if is_aot {
-                            let acode = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
-                            if acode != 0 { ran_fast = true; code = acode; break; }
+                        } else if sp_res == -3 {
+                            gen_ns = clock_ns() - gen_t0;
+                            driver_error("cannot write output");
+                            ws_rollback(p, ws_chk, ws, cg_store, false);
+                            ran_fast = true; code = 1; break;
+                        } else if sp_res >= 0 {
+                            gen_ns = clock_ns() - gen_t0;
+                            out_bytes = sp_res;
+                            ws.cg_fallback_used = false;
+                            if is_aot {
+                                let acode = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                                if acode != 0 { ran_fast = true; code = acode; break; }
+                            }
                         } else {
-                            if !write_file(paths[output_start..output_end], output) {
-                                driver_error("cannot write output");
+                            ws_restore_pre_cg_flags(p, ws);
+                            var pre_fb_syms: i64[>..] = []; pre_fb_syms.resize(p.symbols.len, 0);
+                            for i in 0..p.symbols.len { pre_fb_syms[i] = p.symbols[i].flags; }
+                            var pre_fb_nodes: i64[>..] = []; pre_fb_nodes.resize(p.nodes.len, 0);
+                            for i in 0..p.nodes.len { pre_fb_nodes[i] = p.nodes[i].flags; }
+                            let prev_replaying = watch_chk_was_replaying;
+                            watch_chk_was_replaying = true;
+                            cg_ws_want_capture = true;
+                            generate_wasm(p, output, cg_store);
+                            cg_ws_want_capture = false;
+                            watch_chk_was_replaying = prev_replaying;
+                            ws.undo_cg_fb_sym_ids.clear(); ws.undo_cg_fb_sym_pre.clear(); ws.undo_cg_fb_sym_post.clear();
+                            for i in 0..pre_fb_syms.len {
+                                if p.symbols[i].flags != pre_fb_syms[i] {
+                                    ws.undo_cg_fb_sym_ids.push(i as i32);
+                                    ws.undo_cg_fb_sym_pre.push(pre_fb_syms[i]);
+                                    ws.undo_cg_fb_sym_post.push(p.symbols[i].flags);
+                                }
+                            }
+                            ws.undo_cg_fb_node_ids.clear(); ws.undo_cg_fb_node_pre.clear(); ws.undo_cg_fb_node_post.clear();
+                            for i in 0..pre_fb_nodes.len {
+                                if p.nodes[i].flags != pre_fb_nodes[i] {
+                                    ws.undo_cg_fb_node_ids.push(i as i32);
+                                    ws.undo_cg_fb_node_pre.push(pre_fb_nodes[i]);
+                                    ws.undo_cg_fb_node_post.push(p.nodes[i].flags);
+                                }
+                            }
+                            ws.cg_fallback_used = true;
+                            gen_ns = clock_ns() - gen_t0;
+                            if p.diagnostics.len > 0 {
+                                driver_diagnostics(p, o);
+                                ws_rollback(p, ws_chk, ws, cg_store, false);
                                 ran_fast = true; code = 1; break;
                             }
+                            out_bytes = output.len;
+                            if is_aot {
+                                let acode = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                                if acode != 0 { ran_fast = true; code = acode; break; }
+                            } else {
+                                cg_ws_disk_base_layout = true;
+                                cg_ws_last_spliced_idxs.clear();
+                                var empty_b: u8[0] = [];
+                                var k1: u8[1] = [0]; var o1: i64[1] = [0]; var l1: i64[1] = [output.len];
+                                if !gp_watch_write_spliced(paths[output_start..output_end], output[..], empty_b[..], empty_b[..], k1[..], o1[..], l1[..], false) {
+                                    driver_error("cannot write output");
+                                    ran_fast = true; code = 1; break;
+                                }
+                            }
                         }
-                        if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], output.len, parse_ns, total_tc_ns, opt_ns, gen_ns, false, false) {
+                        if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], out_bytes, parse_ns, total_tc_ns, opt_ns, gen_ns, false, false, true) {
                             driver_error("cannot write statistics");
                             ran_fast = true; code = 1; break;
                         }
@@ -1363,7 +1476,8 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                 watch_probes.clear(); watch_probe_bytes.clear(); watch_source_modules.clear();
                 ws_program_clear(p);
                 check_reset(ws_chk);
-                ws_reset(ws);
+                ws_reset(ws, cg_store);
+                driver_stats_clear();
                 ws_scope_parents.clear(); ws_scope_depths.clear(); ws_scope_functions.clear(); ws_pool_references.clear();
             }
             force_full = false;
@@ -1508,7 +1622,9 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                         var sd_local: i64[>..] = []; sd_local.append(ws_scope_depths);
                         var sf_local: i64[>..] = []; sf_local.append(ws_scope_functions);
                         var pr_local: i64[>..] = []; pr_local.append(ws_pool_references);
+                        ws_life_want_capture = true;
                         check_lifetimes(p, sp_local, sd_local, sf_local, pr_local);
+                        ws_life_want_capture = false;
                         p.lifetime_ns = clock_ns() - lifetimes_started;
                         if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
                         if watch_active && p.diagnostics.len > 0 {
@@ -1584,7 +1700,13 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                     } else {
                         generate_c(p, output);
                     }
-                } else { generate_wasm(p, output); }
+                } else {
+                    if seed_ws && p.optimization == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree {
+                        cg_ws_want_capture = true;
+                    }
+                    generate_wasm(p, output, cg_store);
+                    cg_ws_want_capture = false;
+                }
                 let generated = clock_ns();
                 if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
                 var c_path: u8[>..] = [];
@@ -1632,7 +1754,15 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                     let acode = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
                     if acode != 0 { code = acode; break; }
                 } else if !did_c_split {
-                    if !write_file(paths[output_start..output_end], output) { driver_error("cannot write output"); code = 1; break; }
+                    if seed_ws && o.target == 0 && output.len > 0 {
+                        var empty_b: u8[0] = [];
+                        var k1: u8[1] = [0]; var o1: i64[1] = [0]; var l1: i64[1] = [output.len];
+                        if !gp_watch_write_spliced(paths[output_start..output_end], output[..], empty_b[..], empty_b[..], k1[..], o1[..], l1[..], false) {
+                            driver_error("cannot write output"); code = 1; break;
+                        }
+                    } else {
+                        if !write_file(paths[output_start..output_end], output) { driver_error("cannot write output"); code = 1; break; }
+                    }
                 }
                 var stored_artifact = false;
                 if cache_active {

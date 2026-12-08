@@ -2693,6 +2693,136 @@ class IncrementalCache(unittest.TestCase):
             proc.stdout.close()
             proc.stderr.close()
 
+    def test_watch_hot_splice_soundness_and_bit_exactness(self):
+        """Batch 1B: CgWatchImage pwrite/writev hot-splice, CG_ENC_LINE, external default lines,
+        resource first_fn order-invariance, file rotation commits, and cached stats line numbers."""
+        mod_a = self.work / "hs_a.goose"
+        mod_b = self.work / "hs_b.goose"
+        main_src = self.work / "hs_main.goose"
+        base_a = (
+            "fn above_struct(x: i64) -> i64 { return x + 1; }\n"
+            "struct Box { arr: u32[4] = [0; 4], tag: i64 = 0 }\n"
+            "fn first_str(x: i64) -> const u8[:] { if x == 0 { return \"shared_alpha\"; } return \"shared_beta\"; }\n"
+            "fn edit_a(x: i64) -> i64 { return x + 1; }\n"
+            "fn edit_b(x: i64) -> i64 { return x + 2; }\n"
+            "fn below_with_box(x: i64) -> i64 { assert(x >= 0); var b = Box {..}; return b.tag + x; }\n"
+            "fn second_str(x: i64) -> const u8[:] { if x == 0 { return \"shared_alpha\"; } return \"shared_gamma\"; }\n"
+        )
+        base_b = (
+            "fn helper_b(x: i64) -> i64 { assert(x >= 0); return x * 3; }\n"
+        )
+        main_src.write_text(
+            "import hs_a;\n"
+            "import hs_b;\n"
+            "fn main() {\n"
+            "    let s1 = first_str(0); let s2 = second_str(1);\n"
+            "    print(above_struct(1) + edit_a(2) + edit_b(3) + below_with_box(4) + helper_b(5) + s1.len + s2.len);\n"
+            "}\n"
+        )
+        mod_a.write_text(base_a)
+        mod_b.write_text(base_b)
+        out_w = self.work / "hs_watch.wasm"
+        out_c = self.work / "hs_cold.wasm"
+        st_w = self.work / "hs_watch.stats.json"
+        st_c = self.work / "hs_cold.stats.json"
+        cdir = self.work / "hs_cache"
+
+        proc = subprocess.Popen(
+            [COMPILER, str(main_src), "--stdlib", STDLIB, "--watch",
+             "--cache-dir", str(cdir), "-O0", "-o", str(out_w), "--wasm-stats", str(st_w)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        try:
+            def wait_ready():
+                buf = []
+                while True:
+                    line = proc.stderr.readline()
+                    if not line:
+                        raise AssertionError("watch exited early: " + "".join(buf))
+                    buf.append(line)
+                    if "watching for changes" in line:
+                        return "".join(buf)
+
+            def save_atomic(path, text):
+                tmp = path.with_suffix(".goose.tmp")
+                tmp.write_text(text)
+                os.replace(tmp, path)
+                return wait_ready()
+
+            def assert_bit_exact(tag, check_stats=True):
+                rc = subprocess.run(
+                    [COMPILER, str(main_src), "--stdlib", STDLIB, "-O0",
+                     "-o", str(out_c), "--wasm-stats", str(st_c)],
+                    capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                )
+                self.assertEqual(rc.returncode, 0, f"{tag}: {rc.stderr}")
+                self.assertEqual(out_w.read_bytes(), out_c.read_bytes(), f"{tag}: watch != cold SHA-256")
+                if check_stats:
+                    jw = json.loads(st_w.read_text())
+                    jc = json.loads(st_c.read_text())
+                    self.assertEqual(jw["module_bytes"], jc["module_bytes"], f"{tag}: module_bytes mismatch")
+                    w_lines = {(e["name"], e["source"]): e["line"] for e in jw["function_names"]}
+                    c_lines = {(e["name"], e["source"]): e["line"] for e in jc["function_names"]}
+                    self.assertEqual(w_lines, c_lines, f"{tag}: stats function_names lines mismatch")
+
+            wait_ready()
+            assert_bit_exact("baseline")
+
+            # 1. Same-length pwrite on edit_a, then revert edit_a & pwrite edit_b (tests last_spliced restore!)
+            save_atomic(mod_a, base_a.replace("fn edit_a(x: i64) -> i64 { return x + 1; }",
+                                              "fn edit_a(x: i64) -> i64 { return x + 9; }"))
+            assert_bit_exact("pwrite_edit_a")
+            save_atomic(mod_a, base_a.replace("fn edit_b(x: i64) -> i64 { return x + 2; }",
+                                              "fn edit_b(x: i64) -> i64 { return x + 8; }"))
+            assert_bit_exact("pwrite_switch_to_edit_b")
+
+            # 2. Size-growing writev, then shrink back to baseline size
+            save_atomic(mod_a, base_a.replace("fn edit_a(x: i64) -> i64 { return x + 1; }",
+                                              "fn edit_a(x: i64) -> i64 { var s: i64 = x + 100; s += x * 3; return s + 7; }"))
+            assert_bit_exact("writev_grow")
+            save_atomic(mod_a, base_a.replace("fn edit_a(x: i64) -> i64 { return x + 1; }",
+                                              "fn edit_a(x: i64) -> i64 { return x + 5; }"))
+            assert_bit_exact("writev_shrink_back")
+
+            # 3. Multiline edit BELOW `struct Box` (line 2) & ABOVE `below_with_box` (line 6):
+            #    CG_ENC_LINE must shift assert() inside below_with_box WITHOUT shifting Box's [0; 4] on line 2!
+            save_atomic(mod_a, base_a.replace("fn edit_a(x: i64) -> i64 { return x + 1; }",
+                                              "fn edit_a(x: i64) -> i64 {\n    return x + 1;\n}"))
+            assert_bit_exact("multiline_below_struct_box")
+
+            # 4. Multiline edit ABOVE `struct Box` (shifts line 2 -> line 4 -> ext_line guard must keep bit-exact!)
+            save_atomic(mod_a, base_a.replace("fn above_struct(x: i64) -> i64 { return x + 1; }",
+                                              "fn above_struct(x: i64) -> i64 {\n    return x + 1;\n}"))
+            assert_bit_exact("multiline_above_struct_box")
+
+            # 5. Remove FIRST occurrence of shared string literal (Condition 2: first_fn == idx -> bailout)
+            save_atomic(mod_a, base_a.replace("return \"shared_alpha\"; } return \"shared_beta\";",
+                                              "return \"shared_beta\"; } return \"shared_beta\";"))
+            assert_bit_exact("remove_first_shared_str")
+
+            # 6. Move shared_gamma EARLIER than second_str (Condition 3: first_fn >= idx -> bailout)
+            save_atomic(mod_a, base_a.replace("return \"shared_alpha\"; } return \"shared_beta\";",
+                                              "return \"shared_gamma\"; } return \"shared_beta\";"))
+            assert_bit_exact("move_shared_str_earlier")
+
+            # 7. Brand-new string literal in mod_a, then rotate to mod_b (commit fallback!) and hot-splice mod_b!
+            new_a = base_a.replace("return \"shared_beta\";", "return \"brand_new_literal_12345\";")
+            save_atomic(mod_a, new_a)
+            assert_bit_exact("brand_new_str_mod_a")
+            save_atomic(mod_b, base_b.replace("return x * 3;", "return x * 7;"))
+            assert_bit_exact("rotate_to_mod_b_after_fallback")
+            save_atomic(mod_b, base_b.replace("return x * 3;", "\n    var t: i64 = x * 7;\n    return t + 1;\n"))
+            assert_bit_exact("mod_b_multiline_grow")
+            # Rotate back to mod_a (commits mod_b's size-growing splice into cg_ws_wasm!)
+            save_atomic(mod_a, new_a.replace("fn edit_a(x: i64) -> i64 { return x + 1; }",
+                                             "fn edit_a(x: i64) -> i64 { return x + 4; }"))
+            assert_bit_exact("rotate_back_mod_a_after_grow_commit")
+        finally:
+            proc.terminate()
+            proc.wait(timeout=5)
+            proc.stdout.close()
+            proc.stderr.close()
+
 
 if __name__ == "__main__":
     unittest.main()

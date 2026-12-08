@@ -9307,7 +9307,7 @@ fn watch_chk_save_replay_marks() {
     watch_chk_mark_req_tys = watch_chk_req_tys.len;
 }
 
-fn wchk_undo_slots(added: WatchChkSlotUndo[>..]&, table: i32[>..]&) {
+fn wchk_undo_slots(added: WatchChkFnSlotUndo[>..]&, table: i32[>..]&) {
     var ui = added.len;
     while ui > 0 {
         ui -= 1;

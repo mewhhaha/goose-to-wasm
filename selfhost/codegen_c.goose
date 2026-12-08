@@ -4921,6 +4921,23 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if second >= 0 && p.nodes[second].next < 0 && p.nodes[second].type_id == TYPE_BOOL &&
            cc_kind(p, paths) == TY_SLICE && p.types[paths].element == TYPE_U8 { return 7; }
     }
+    if result == TYPE_BOOL && same_bytes(name, "gp_watch_write_spliced") {
+        var arg = n.first;
+        var ok = true;
+        for ai in 0..8 {
+            if arg < 0 { ok = false; break; }
+            let ty = p.nodes[arg].type_id;
+            if ai < 5 {
+                if cc_kind(p, ty) != TY_SLICE || p.types[ty].element != TYPE_U8 { ok = false; break; }
+            } else if ai < 7 {
+                if cc_kind(p, ty) != TY_SLICE || p.types[ty].element != TYPE_I64 { ok = false; break; }
+            } else {
+                if ty != TYPE_BOOL { ok = false; break; }
+            }
+            arg = p.nodes[arg].next;
+        }
+        if ok && arg < 0 { return 10; }
+    }
     if result == TYPE_BOOL && same_bytes(name, "gp_publish_island_cache") {
         let second = p.nodes[n.first].next;
         if second >= 0 && p.nodes[second].next < 0 {
@@ -5054,8 +5071,8 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             }
             else if pb == 5 { cc_text(out, "return g_editor_tool();"); }
             else {
-                let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else { "g_os_write_atomic" };
-                let argc = if pb == 6 { 3 } else if pb == 9 { 6 } else { 2 };
+                let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else if pb == 10 { "g_watch_write_spliced" } else { "g_os_write_atomic" };
+                let argc = if pb == 6 { 3 } else if pb == 9 { 6 } else if pb == 10 { 8 } else { 2 };
                 cc_text(out, "return "); cc_text(out, cname); cc_text(out, "(");
                 for ai in 0..argc { if ai > 0 { cc_text(out, ","); } cc_param(p, out, function, ai); }
                 cc_text(out, ");");

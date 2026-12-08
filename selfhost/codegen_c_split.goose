@@ -745,7 +745,7 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
             if cc_split_match(buf, p2, to, "sha256_blocks(") { st.has_sha = true; i++; continue; }
             if cc_split_match(buf, p2, to, "slice_pool_") { st.has_slice_pool = true; st.has_gloc = true; i++; continue; }
         } else if c2 == 'w' {
-            if cc_split_match(buf, p2, to, "watch_events(") { st.has_watch = true; i++; continue; }
+            if cc_split_match(buf, p2, to, "watch_events(") || cc_split_match(buf, p2, to, "watch_write_spliced(") { st.has_watch = true; i++; continue; }
             if cc_split_match(buf, p2, to, "wtime_aot_emit(") { st.has_wtime_aot = true; i++; continue; }
         }
 

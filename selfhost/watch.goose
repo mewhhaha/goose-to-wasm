@@ -57,6 +57,20 @@ fn watch_exists(path: const u8[:], directory: bool = false) -> bool {
     return ok;
 }
 fn gp_watch_probe_events(paths: const u8[:], setup: bool) -> bool { return false; }
+fn gp_watch_write_spliced(path: const u8[:], base: const u8[:], hdr: const u8[:], patch: const u8[:],
+                          kinds: const u8[:], offs: const i64[:], lens: const i64[:], pwrite_ok: bool) -> bool {
+    var buf: u8[>..] = [];
+    for i in 0..kinds.len {
+        let k = kinds[i];
+        let o = offs[i];
+        let l = lens[i];
+        if l <= 0 { continue; }
+        if k == 0 { buf.append(base[o..o + l]); }
+        else if k == 1 { buf.append(hdr[o..o + l]); }
+        else { buf.append(patch[o..o + l]); }
+    }
+    return write_file(path, buf);
+}
 fn watch_scan_probes(events: bool, dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirty_starts: i64[>..]&, dirty_lens: i64[>..]& ) {
     var buf: u8[>..] = [];
     for probe, idx in watch_probes {
