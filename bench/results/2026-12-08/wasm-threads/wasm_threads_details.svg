@@ -1,109 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="390" viewBox="0 0 940 390" role="img" aria-label="Direct Wasm multithreading deep dive: V8 tiering, safe-Rust wtime interpreter scaling, and typed-queue throughput">
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="396" viewBox="0 0 940 396" role="img" aria-label="Direct Wasm multithreading deep dive: V8 tiering, safe-Rust wtime interpreter scaling, and typed-queue throughput">
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
   .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
   .subtitle { font-size: 11px; fill: #475569; }
   .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
-  .lbl { font-size: 10.2px; font-weight: 600; fill: #1e293b; }
+  .lbl { font-size: 10px; font-weight: 600; fill: #1e293b; }
   .sublbl { font-size: 9px; fill: #64748b; }
-  .val { font-size: 9.6px; fill: #475569; }
-  .valb { font-size: 9.6px; font-weight: 700; fill: #0f172a; }
-  .valt { font-size: 9.6px; font-weight: 700; fill: #0f766e; }
+  .val { font-size: 9.5px; fill: #475569; }
+  .valb { font-size: 9.5px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.5px; font-weight: 700; fill: #0f766e; }
   .badge { font-size: 9.2px; font-weight: 700; fill: #047857; }
   .tick { font-size: 9.2px; fill: #64748b; }
-  .leg { font-size: 9.6px; fill: #334155; }
+  .leg { font-size: 9.5px; fill: #334155; }
   .foot { font-size: 8.8px; fill: #64748b; }
   .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
   .callout-body { font-size: 9.3px; fill: #334155; }
 </style>
-<rect x="0" y="0" width="940" height="390" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="0" y="0" width="940" height="396" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
 <text x="20" y="28" class="title">Direct Wasm Multithreading Deep Dive: Safe-Rust wtime, V8 Tiering &amp; Queue IPC</text>
-<text x="20" y="45" class="subtitle">Exact pinned measurements from results.json (AMD Ryzen 7 7800X3D, median of 5 samples after 1 warmup)</text>
-<rect x="20" y="62" width="448" height="296" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="20" y="45" class="subtitle">Exact pinned measurements from results.json (AMD Ryzen 7 7800X3D, median of 3 samples after 1 warmup)</text>
+<rect x="20" y="62" width="448" height="302" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
 <text x="34" y="84" class="panel">A. V8 JSPI + Liftoff tiering vs --no-liftoff (Mandelbrot 1536²)</text>
 <text x="34" y="98" class="sublbl">Wall time (ms, lower is faster): Liftoff stalls at 2–4t until TurboFan finishes</text>
-<line x1="68" y1="288.0" x2="442" y2="288.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="62" y="291.5" text-anchor="end" class="tick">0</text>
-<line x1="68" y1="246.6" x2="442" y2="246.6" stroke="#e2e8f0" stroke-width="1"/>
-<text x="62" y="250.1" text-anchor="end" class="tick">500</text>
-<line x1="68" y1="205.1" x2="442" y2="205.1" stroke="#e2e8f0" stroke-width="1"/>
-<text x="62" y="208.6" text-anchor="end" class="tick">1000</text>
-<line x1="68" y1="163.7" x2="442" y2="163.7" stroke="#e2e8f0" stroke-width="1"/>
-<text x="62" y="167.2" text-anchor="end" class="tick">1500</text>
-<line x1="68" y1="122.3" x2="442" y2="122.3" stroke="#e2e8f0" stroke-width="1"/>
-<text x="62" y="125.8" text-anchor="end" class="tick">2000</text>
-<text x="68.0" y="303" text-anchor="middle" class="tick">1t</text>
-<text x="161.5" y="303" text-anchor="middle" class="tick">2t</text>
-<text x="255.0" y="303" text-anchor="middle" class="tick">4t</text>
-<text x="348.5" y="303" text-anchor="middle" class="tick">8t</text>
-<text x="442.0" y="303" text-anchor="middle" class="tick">16t</text>
-<polyline fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="4,3" points="68.0,163.2 161.5,150.6 255.0,162.1 348.5,254.1 442.0,263.5"/>
-<circle cx="68.0" cy="163.2" r="3" fill="#dc2626"/>
-<circle cx="161.5" cy="150.6" r="3" fill="#dc2626"/>
-<circle cx="255.0" cy="162.1" r="3" fill="#dc2626"/>
-<circle cx="348.5" cy="254.1" r="3" fill="#dc2626"/>
-<circle cx="442.0" cy="263.5" r="3" fill="#dc2626"/>
-<polyline fill="none" stroke="#f97316" stroke-width="2.1" stroke-dasharray="4,3" points="68.0,173.4 161.5,128.4 255.0,136.1 348.5,255.9 442.0,258.2"/>
-<circle cx="68.0" cy="173.4" r="3" fill="#f97316"/>
-<circle cx="161.5" cy="128.4" r="3" fill="#f97316"/>
-<circle cx="255.0" cy="136.1" r="3" fill="#f97316"/>
-<circle cx="348.5" cy="255.9" r="3" fill="#f97316"/>
-<circle cx="442.0" cy="258.2" r="3" fill="#f97316"/>
-<polyline fill="none" stroke="#d97706" stroke-width="2.1" points="68.0,220.5 161.5,252.2 255.0,267.3 348.5,273.9 442.0,275.8"/>
-<circle cx="68.0" cy="220.5" r="3" fill="#d97706"/>
-<circle cx="161.5" cy="252.2" r="3" fill="#d97706"/>
-<circle cx="255.0" cy="267.3" r="3" fill="#d97706"/>
-<circle cx="348.5" cy="273.9" r="3" fill="#d97706"/>
-<circle cx="442.0" cy="275.8" r="3" fill="#d97706"/>
-<polyline fill="none" stroke="#0284c7" stroke-width="2.1" points="68.0,215.8 161.5,248.6 255.0,264.2 348.5,271.2 442.0,272.8"/>
-<circle cx="68.0" cy="215.8" r="3" fill="#0284c7"/>
-<circle cx="161.5" cy="248.6" r="3" fill="#0284c7"/>
-<circle cx="255.0" cy="264.2" r="3" fill="#0284c7"/>
-<circle cx="348.5" cy="271.2" r="3" fill="#0284c7"/>
-<circle cx="442.0" cy="272.8" r="3" fill="#0284c7"/>
-<polyline fill="none" stroke="#0f766e" stroke-width="2.1" points="68.0,236.5 161.5,262.2 255.0,274.7 348.5,280.7 442.0,282.9"/>
-<circle cx="68.0" cy="236.5" r="3" fill="#0f766e"/>
-<circle cx="161.5" cy="262.2" r="3" fill="#0f766e"/>
-<circle cx="255.0" cy="274.7" r="3" fill="#0f766e"/>
-<circle cx="348.5" cy="280.7" r="3" fill="#0f766e"/>
-<circle cx="442.0" cy="282.9" r="3" fill="#0f766e"/>
-<line x1="34" y1="318" x2="48" y2="318" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="4,3"/>
-<text x="52" y="321" class="leg">Node default V8 (Liftoff+JSPI)</text>
-<line x1="34" y1="333" x2="48" y2="333" stroke="#f97316" stroke-width="2.1" stroke-dasharray="4,3"/>
-<text x="52" y="336" class="leg">host/web default V8 (Liftoff+JSPI)</text>
-<line x1="34" y1="348" x2="48" y2="348" stroke="#d97706" stroke-width="2.1"/>
-<text x="52" y="351" class="leg">Node --no-liftoff (TurboFan)</text>
-<line x1="252" y1="318" x2="266" y2="318" stroke="#0284c7" stroke-width="2.1"/>
-<text x="270" y="321" class="leg">host/web --no-liftoff (TurboFan)</text>
-<line x1="252" y1="333" x2="266" y2="333" stroke="#0f766e" stroke-width="2.1"/>
-<text x="270" y="336" class="leg">wtime-aot Wasm64 (reference)</text>
-<rect x="482" y="62" width="438" height="296" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+<line x1="68" y1="292.0" x2="442" y2="292.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="295.5" text-anchor="end" class="tick">0</text>
+<line x1="68" y1="247.5" x2="442" y2="247.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="251.0" text-anchor="end" class="tick">500</text>
+<line x1="68" y1="203.0" x2="442" y2="203.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="206.5" text-anchor="end" class="tick">1000</text>
+<line x1="68" y1="158.5" x2="442" y2="158.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="162.0" text-anchor="end" class="tick">1500</text>
+<line x1="68" y1="114.0" x2="442" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="62" y="117.5" text-anchor="end" class="tick">2000</text>
+<text x="68.0" y="307" text-anchor="middle" class="tick">1t</text>
+<text x="161.5" y="307" text-anchor="middle" class="tick">2t</text>
+<text x="255.0" y="307" text-anchor="middle" class="tick">4t</text>
+<text x="348.5" y="307" text-anchor="middle" class="tick">8t</text>
+<text x="442.0" y="307" text-anchor="middle" class="tick">16t</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="4,3" points="68.0,171.2 161.5,157.8 255.0,154.8 348.5,256.9 442.0,266.5"/>
+<circle cx="68.0" cy="171.2" r="3" fill="#dc2626"/>
+<circle cx="161.5" cy="157.8" r="3" fill="#dc2626"/>
+<circle cx="255.0" cy="154.8" r="3" fill="#dc2626"/>
+<circle cx="348.5" cy="256.9" r="3" fill="#dc2626"/>
+<circle cx="442.0" cy="266.5" r="3" fill="#dc2626"/>
+<polyline fill="none" stroke="#f97316" stroke-width="2.1" stroke-dasharray="4,3" points="68.0,163.8 161.5,131.5 255.0,237.1 348.5,263.1 442.0,261.3"/>
+<circle cx="68.0" cy="163.8" r="3" fill="#f97316"/>
+<circle cx="161.5" cy="131.5" r="3" fill="#f97316"/>
+<circle cx="255.0" cy="237.1" r="3" fill="#f97316"/>
+<circle cx="348.5" cy="263.1" r="3" fill="#f97316"/>
+<circle cx="442.0" cy="261.3" r="3" fill="#f97316"/>
+<polyline fill="none" stroke="#d97706" stroke-width="2.1" points="68.0,218.3 161.5,253.1 255.0,269.3 348.5,276.7 442.0,278.9"/>
+<circle cx="68.0" cy="218.3" r="3" fill="#d97706"/>
+<circle cx="161.5" cy="253.1" r="3" fill="#d97706"/>
+<circle cx="255.0" cy="269.3" r="3" fill="#d97706"/>
+<circle cx="348.5" cy="276.7" r="3" fill="#d97706"/>
+<circle cx="442.0" cy="278.9" r="3" fill="#d97706"/>
+<polyline fill="none" stroke="#0284c7" stroke-width="2.1" points="68.0,215.5 161.5,249.8 255.0,265.5 348.5,273.6 442.0,274.6"/>
+<circle cx="68.0" cy="215.5" r="3" fill="#0284c7"/>
+<circle cx="161.5" cy="249.8" r="3" fill="#0284c7"/>
+<circle cx="255.0" cy="265.5" r="3" fill="#0284c7"/>
+<circle cx="348.5" cy="273.6" r="3" fill="#0284c7"/>
+<circle cx="442.0" cy="274.6" r="3" fill="#0284c7"/>
+<polyline fill="none" stroke="#334155" stroke-width="2.1" points="68.0,238.0 161.5,263.8 255.0,276.4 348.5,283.9 442.0,287.3"/>
+<circle cx="68.0" cy="238.0" r="3" fill="#334155"/>
+<circle cx="161.5" cy="263.8" r="3" fill="#334155"/>
+<circle cx="255.0" cy="276.4" r="3" fill="#334155"/>
+<circle cx="348.5" cy="283.9" r="3" fill="#334155"/>
+<circle cx="442.0" cy="287.3" r="3" fill="#334155"/>
+<line x1="34" y1="323" x2="48" y2="323" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="4,3"/>
+<text x="52" y="326" class="leg">Node default V8 (Liftoff+JSPI)</text>
+<line x1="34" y1="338" x2="48" y2="338" stroke="#f97316" stroke-width="2.1" stroke-dasharray="4,3"/>
+<text x="52" y="341" class="leg">host/web default V8 (Liftoff+JSPI)</text>
+<line x1="34" y1="353" x2="48" y2="353" stroke="#d97706" stroke-width="2.1"/>
+<text x="52" y="356" class="leg">Node --no-liftoff (TurboFan)</text>
+<line x1="252" y1="323" x2="266" y2="323" stroke="#0284c7" stroke-width="2.1"/>
+<text x="270" y="326" class="leg">host/web --no-liftoff (TurboFan)</text>
+<line x1="252" y1="338" x2="266" y2="338" stroke="#334155" stroke-width="2.1"/>
+<text x="270" y="341" class="leg">Upstream Goose v2026.5 (ref)</text>
+<rect x="482" y="62" width="438" height="302" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
 <text x="496" y="84" class="panel">B. Safe-Rust wtime interpreter (256×256)</text>
 <text x="496" y="98" class="sublbl">#![forbid(unsafe_code)] · wall time across --threads 1..16 on Wasm32 &amp; Wasm64</text>
 <text x="586" y="122" text-anchor="end" class="lbl">1t (W32 / W64)</text>
-<rect x="594" y="112" width="184.2" height="14" rx="3" fill="#7c3aed"/>
-<text x="784.2" y="122.5" class="valb">444.1 / 442.7 ms <tspan class="badge">1.00×</tspan></text>
+<rect x="594" y="112" width="184.1" height="14" rx="3" fill="#7c3aed"/>
+<text x="784.1" y="122.5" class="valb">443.8 / 445.2 ms <tspan class="badge">1.00×</tspan></text>
 <text x="586" y="146" text-anchor="end" class="lbl">2t (W32 / W64)</text>
-<rect x="594" y="136" width="95.2" height="14" rx="3" fill="#7c3aed"/>
-<text x="695.2" y="146.5" class="valb">229.5 / 226.2 ms <tspan class="badge">1.93×</tspan></text>
+<rect x="594" y="136" width="96.0" height="14" rx="3" fill="#7c3aed"/>
+<text x="696.0" y="146.5" class="valb">231.5 / 237.9 ms <tspan class="badge">1.92×</tspan></text>
 <text x="586" y="170" text-anchor="end" class="lbl">4t (W32 / W64)</text>
-<rect x="594" y="160" width="47.4" height="14" rx="3" fill="#7c3aed"/>
-<text x="647.4" y="170.5" class="valb">114.2 / 121.9 ms <tspan class="badge">3.89×</tspan></text>
+<rect x="594" y="160" width="50.3" height="14" rx="3" fill="#7c3aed"/>
+<text x="650.3" y="170.5" class="valb">121.2 / 119.3 ms <tspan class="badge">3.66×</tspan></text>
 <text x="586" y="194" text-anchor="end" class="lbl">8t (W32 / W64)</text>
-<rect x="594" y="184" width="29.4" height="14" rx="3" fill="#7c3aed"/>
-<text x="629.4" y="194.5" class="valb">70.8 / 69.3 ms <tspan class="badge">6.27×</tspan></text>
+<rect x="594" y="184" width="30.5" height="14" rx="3" fill="#7c3aed"/>
+<text x="630.5" y="194.5" class="valb">73.6 / 83.7 ms <tspan class="badge">6.03×</tspan></text>
 <text x="586" y="218" text-anchor="end" class="lbl">16t (W32 / W64)</text>
-<rect x="594" y="208" width="26.1" height="14" rx="3" fill="#7c3aed"/>
-<text x="626.1" y="218.5" class="valb">62.8 / 63.5 ms <tspan class="badge">7.07×</tspan></text>
+<rect x="594" y="208" width="28.0" height="14" rx="3" fill="#7c3aed"/>
+<text x="628.0" y="218.5" class="valb">67.5 / 66.4 ms <tspan class="badge">6.57×</tspan></text>
 <line x1="496" y1="238" x2="906" y2="238" stroke="#e2e8f0" stroke-width="1"/>
 <text x="496" y="256" class="panel">C. Structured Queue Pipeline (10,000 × 1 KiB transfers)</text>
-<text x="496" y="277" class="lbl">Native C (Clang -O2)</text>
-<text x="906" y="277" text-anchor="end" class="val">1t: 6.9 ms → 4t: <tspan font-weight="700" fill="#475569">4.5 ms</tspan> (2201k pkt/s)</text>
-<text x="496" y="296" class="lbl">Wasm64 / wtime-aot</text>
-<text x="906" y="296" text-anchor="end" class="val">1t: 26.3 ms → 4t: <tspan font-weight="700" fill="#0f766e">12.1 ms</tspan> (826k pkt/s)</text>
-<text x="496" y="315" class="lbl">Wasm32 / wasmtime</text>
-<text x="906" y="315" text-anchor="end" class="val">1t: 32.2 ms → 4t: <tspan font-weight="700" fill="#2563eb">13.3 ms</tspan> (753k pkt/s)</text>
-<text x="496" y="334" class="lbl">Node --no-liftoff</text>
-<text x="906" y="334" text-anchor="end" class="val">1t: 197.2 ms → 4t: <tspan font-weight="700" fill="#d97706">123.1 ms</tspan> (81k pkt/s)</text>
-<text x="20" y="378" class="foot">Every cell verified bit-exact on stdout checksums across 1–16 threads and all Wasm32/Wasm64/Native targets.</text>
+<text x="496" y="275" class="lbl">Upstream Goose v2026.5</text>
+<text x="906" y="275" text-anchor="end" class="val">1t: 5.4 ms → 4t: <tspan font-weight="700" fill="#334155">4.0 ms</tspan> (2469k pkt/s)</text>
+<text x="496" y="292" class="lbl">goosew Native C (-O2)</text>
+<text x="906" y="292" text-anchor="end" class="val">1t: 6.8 ms → 4t: <tspan font-weight="700" fill="#64748b">4.9 ms</tspan> (2044k pkt/s)</text>
+<text x="496" y="309" class="lbl">Wasm64 / wtime-aot</text>
+<text x="906" y="309" text-anchor="end" class="val">1t: 26.0 ms → 4t: <tspan font-weight="700" fill="#0f766e">11.8 ms</tspan> (848k pkt/s)</text>
+<text x="496" y="326" class="lbl">Wasm32 / wasmtime</text>
+<text x="906" y="326" text-anchor="end" class="val">1t: 30.6 ms → 4t: <tspan font-weight="700" fill="#2563eb">13.3 ms</tspan> (751k pkt/s)</text>
+<text x="496" y="343" class="lbl">Node --no-liftoff</text>
+<text x="906" y="343" text-anchor="end" class="val">1t: 208.4 ms → 4t: <tspan font-weight="700" fill="#d97706">123.0 ms</tspan> (81k pkt/s)</text>
+<text x="20" y="384" class="foot">Every cell verified bit-exact on stdout checksums across 1–16 threads and all Upstream/Native/Wasm targets.</text>
 </svg>

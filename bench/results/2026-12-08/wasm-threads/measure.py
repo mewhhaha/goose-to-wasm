@@ -31,6 +31,9 @@ ROOT = DIR.parents[3]
 WORKLOADS = DIR / "workloads"
 STDLIB = ROOT / "stdlib"
 COMPILER = ROOT / "build/bin/goosew"
+UP_DIR = ROOT / "build/upstream-v2026.5/goose-v2026.5-linux-x64"
+UP_GOOSE = UP_DIR / "goose"
+UP_STDLIB = UP_DIR / "stdlib"
 WASMTIME = ROOT / "host/rust/target/release/goose-wasmtime"
 WTIME_AOT = ROOT / "host/wtime-aot/target/release/goose-wtime-aot"
 WTIME = ROOT / "host/wtime/target/release/goose-wtime"
@@ -115,13 +118,34 @@ def summarize(samples_ms: list[float]) -> dict:
     }
 
 
-def compile_workload(name: str, src: Path, out_dir: Path, extra_wasm_flags: list[str] | None = None) -> dict:
+def compile_workload(
+    name: str,
+    src: Path,
+    out_dir: Path,
+    up_env: dict[str, str],
+    extra_wasm_flags: list[str] | None = None,
+) -> dict:
     extra = extra_wasm_flags or []
     info: dict = {
         "source": str(src.relative_to(ROOT)),
         "source_sha256": sha256_file(src),
         "source_loc": len(src.read_text(encoding="utf-8").splitlines()),
         "targets": {},
+    }
+
+    # 0. Upstream Goose v2026.5 native Clang -O2 (primary baseline, warm runtime cache)
+    up_bin = out_dir / f"{name}_upstream"
+    t0 = time.perf_counter()
+    subprocess.run(
+        [str(UP_GOOSE), "build", str(src), "--cc", "clang", "-O2", "--stdlib", str(UP_STDLIB), "-o", str(up_bin)],
+        cwd=ROOT, env=up_env, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True,
+    )
+    up_ms = (time.perf_counter() - t0) * 1000.0
+    info["targets"]["upstream_v2026_5"] = {
+        "path": str(up_bin),
+        "bytes": up_bin.stat().st_size,
+        "sha256": sha256_file(up_bin),
+        "compile_ms": round(up_ms, 2),
     }
 
     # 1. Direct Wasm32 -O2
@@ -214,7 +238,8 @@ def run_scaling_matrix(
     w32 = compiled["targets"]["wasm32"]["path"]
     w64 = compiled["targets"]["wasm64"]["path"]
     nat = compiled["targets"]["native_c"]["path"]
-    paths = {"wasm32": w32, "wasm64": w64, "native_c": nat}
+    up = compiled["targets"]["upstream_v2026_5"]["path"]
+    paths = {"wasm32": w32, "wasm64": w64, "native_c": nat, "upstream_v2026_5": up}
     expected_tail = None
     suite: dict = {"threads": thread_counts, "checksum_tail": None, "runners": {}}
     print(f"\n=== {label} ===")
@@ -255,14 +280,28 @@ def main() -> None:
     started_utc = datetime.now(timezone.utc).isoformat()
 
     try:
-        mandel_big = compile_workload("mandelbrot_tiles", WORKLOADS / "mandelbrot_tiles.goose", out_dir)
-        mandel_wtime = compile_workload("mandelbrot_wtime", WORKLOADS / "mandelbrot_wtime.goose", out_dir)
-        queue_pipe = compile_workload("queue_pipeline", WORKLOADS / "queue_pipeline.goose", out_dir)
-        mem_16m = compile_workload("memory_isolation_16m", WORKLOADS / "memory_isolation_16m.goose", out_dir)
+        assert UP_GOOSE.is_file(), f"missing upstream goose binary: {UP_GOOSE}"
+        goose_home = out_dir / "upstream_home"
+        goose_home.mkdir(parents=True, exist_ok=True)
+        up_env = os.environ.copy()
+        up_env["GOOSE_HOME"] = str(goose_home)
+        up_env["GOOSE_CC"] = "clang"
+        # Pre-warm upstream Goose v2026.5 clang runtime cache so build times reflect warm runtime.
+        subprocess.run(
+            [str(UP_GOOSE), "build", str(ROOT / "examples/squares.goose"), "--cc", "clang", "-O2",
+             "--stdlib", str(UP_STDLIB), "-o", str(out_dir / "warm_squares")],
+            cwd=ROOT, env=up_env, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True,
+        )
+
+        mandel_big = compile_workload("mandelbrot_tiles", WORKLOADS / "mandelbrot_tiles.goose", out_dir, up_env)
+        mandel_wtime = compile_workload("mandelbrot_wtime", WORKLOADS / "mandelbrot_wtime.goose", out_dir, up_env)
+        queue_pipe = compile_workload("queue_pipeline", WORKLOADS / "queue_pipeline.goose", out_dir, up_env)
+        mem_16m = compile_workload("memory_isolation_16m", WORKLOADS / "memory_isolation_16m.goose", out_dir, up_env)
         mem_256m = compile_workload(
             "memory_isolation_256m",
             WORKLOADS / "memory_isolation_256m.goose",
             out_dir,
+            up_env,
             extra_wasm_flags=["--wasm-max-pages", "4096"],
         )
 
@@ -281,7 +320,8 @@ def main() -> None:
             mandel_big,
             [1, 2, 4, 8, 16],
             [
-                ("native_clang_O2", "native_c", mk_native),
+                ("upstream_goose_v2026_5", "upstream_v2026_5", mk_native),
+                ("goosew_native_clang_O2", "native_c", mk_native),
                 ("wtime_aot_wasm32", "wasm32", mk_wtime_aot),
                 ("wtime_aot_wasm64", "wasm64", mk_wtime_aot),
                 ("wasmtime_wasm32", "wasm32", mk_wasmtime),
@@ -305,7 +345,8 @@ def main() -> None:
                 ("wtime_wasm64", "wasm64", mk_wtime),
                 ("wasmtime_wasm32", "wasm32", mk_wasmtime),
                 ("wtime_aot_wasm32", "wasm32", mk_wtime_aot),
-                ("native_clang_O2", "native_c", mk_native),
+                ("goosew_native_clang_O2", "native_c", mk_native),
+                ("upstream_goose_v2026_5", "upstream_v2026_5", mk_native),
             ],
             warmups=args.warmups,
             samples=args.samples,
@@ -316,7 +357,8 @@ def main() -> None:
             queue_pipe,
             [1, 2, 4, 8],
             [
-                ("native_clang_O2", "native_c", mk_native),
+                ("upstream_goose_v2026_5", "upstream_v2026_5", mk_native),
+                ("goosew_native_clang_O2", "native_c", mk_native),
                 ("wtime_aot_wasm32", "wasm32", mk_wtime_aot),
                 ("wtime_aot_wasm64", "wasm64", mk_wtime_aot),
                 ("wasmtime_wasm32", "wasm32", mk_wasmtime),
@@ -334,7 +376,8 @@ def main() -> None:
             mem_16m,
             [8],
             [
-                ("native_clang_O2", "native_c", mk_native),
+                ("upstream_goose_v2026_5", "upstream_v2026_5", mk_native),
+                ("goosew_native_clang_O2", "native_c", mk_native),
                 ("wtime_aot_wasm32", "wasm32", mk_wtime_aot),
                 ("wasmtime_wasm32", "wasm32", mk_wasmtime),
                 ("wtime_wasm32", "wasm32", mk_wtime),
@@ -350,7 +393,8 @@ def main() -> None:
             mem_256m,
             [8],
             [
-                ("native_clang_O2", "native_c", mk_native),
+                ("upstream_goose_v2026_5", "upstream_v2026_5", mk_native),
+                ("goosew_native_clang_O2", "native_c", mk_native),
                 ("wtime_aot_wasm32", "wasm32", mk_wtime_aot),
                 ("wasmtime_wasm32", "wasm32", mk_wasmtime),
                 ("node_noliftoff_wasm32", "wasm32", mk_node_nl),
@@ -388,6 +432,11 @@ def main() -> None:
                     "path": str(COMPILER.relative_to(ROOT)),
                     "version": cmd_output([str(COMPILER), "--version"]),
                     "sha256": sha256_file(COMPILER),
+                },
+                "upstream_goose": {
+                    "path": str(UP_GOOSE.relative_to(ROOT)),
+                    "version": cmd_output([str(UP_GOOSE), "--version"]),
+                    "sha256": sha256_file(UP_GOOSE),
                 },
                 "tools": {
                     "clang": cmd_output(["clang", "--version"]),

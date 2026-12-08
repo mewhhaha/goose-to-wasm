@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate crisp SVG charts for the 2026-12-08 Direct Wasm multithreading benchmark.
 
-All values are read verbatim from ./results.json.
+All values are read verbatim from ./results.json (baseline: upstream Goose v2026.5).
 """
 from __future__ import annotations
 
@@ -17,14 +17,14 @@ STYLE = """<style>
   .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
   .subtitle { font-size: 11px; fill: #475569; }
   .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
-  .lbl { font-size: 10.2px; font-weight: 600; fill: #1e293b; }
+  .lbl { font-size: 10px; font-weight: 600; fill: #1e293b; }
   .sublbl { font-size: 9px; fill: #64748b; }
-  .val { font-size: 9.6px; fill: #475569; }
-  .valb { font-size: 9.6px; font-weight: 700; fill: #0f172a; }
-  .valt { font-size: 9.6px; font-weight: 700; fill: #0f766e; }
+  .val { font-size: 9.5px; fill: #475569; }
+  .valb { font-size: 9.5px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.5px; font-weight: 700; fill: #0f766e; }
   .badge { font-size: 9.2px; font-weight: 700; fill: #047857; }
   .tick { font-size: 9.2px; fill: #64748b; }
-  .leg { font-size: 9.6px; fill: #334155; }
+  .leg { font-size: 9.5px; fill: #334155; }
   .foot { font-size: 8.8px; fill: #64748b; }
   .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
   .callout-body { font-size: 9.3px; fill: #334155; }
@@ -49,14 +49,6 @@ def write_svg(name: str, width: int, height: int, aria: str, body: list[str]) ->
     print(f"Wrote {out} ({width}x{height})")
 
 
-def fmt_ms(ms: float) -> str:
-    if ms < 10.0:
-        return f"{ms:.1f} ms"
-    if ms < 1000.0:
-        return f"{ms:.1f} ms"
-    return f"{ms / 1000.0:.2f} s"
-
-
 def gen_scaling_overview() -> None:
     m1 = DATA["suites"]["mandelbrot_tiles"]["runners"]
     m2 = DATA["suites"]["mandelbrot_wtime"]["runners"]
@@ -64,51 +56,49 @@ def gen_scaling_overview() -> None:
     mem16 = DATA["suites"]["memory_isolation_16m"]["runners"]
     mem256 = DATA["suites"]["memory_isolation_256m"]["runners"]
     wm = DATA["workloads"]["mandelbrot_tiles"]["targets"]
+    samples = DATA["config"]["samples"]
 
-    W, H = 940, 468
+    W, H = 940, 488
     body: list[str] = []
 
-    body.append('<text x="20" y="28" class="title">Direct Wasm Multi-Instance Threading: One Unmodified Goose Binary Across All Hosts</text>')
+    body.append('<text x="20" y="28" class="title">Direct Wasm Multi-Instance Threading vs Upstream Goose v2026.5</text>')
     body.append(
         f'<text x="20" y="45" class="subtitle">Unmodified Goose (1536×1536 Mandelbrot + 4 MiB/tile scratch; '
-        f'4.8 KiB .wasm in {wm["wasm64"]["compile_ms"]:.1f} ms vs Clang {wm["native_c"]["compile_ms"]:.0f} ms) · Ryzen 7 7800X3D (8C/16T), med. of 5</text>'
+        f'4.7 KiB .wasm in {wm["wasm32"]["compile_ms"]:.1f} ms vs upstream {wm["upstream_v2026_5"]["compile_ms"]:.0f} ms) · Ryzen 7 7800X3D, med. of {samples}</text>'
     )
 
     # ================= LEFT PANEL: Speedup curves 1..16 threads =================
-    lx, ly, lw, lh = 20, 62, 448, 368
+    lx, ly, lw, lh = 20, 62, 448, 388
     body.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>')
     body.append(f'<text x="{lx + 14}" y="{ly + 22}" class="panel">A. Multi-core speedup (same binary, --threads 1..16)</text>')
     body.append(f'<text x="{lx + 14}" y="{ly + 36}" class="sublbl">Speedup vs each runtime\'s own 1-thread baseline (identical checksum verified)</text>')
 
-    px0, py0, pw, ph = lx + 44, ly + 52, 378, 212
+    px0, py0, pw, ph = lx + 44, ly + 52, 378, 224
     threads = [1, 2, 4, 8, 16]
     xs = [px0 + i * (pw / (len(threads) - 1)) for i in range(len(threads))]
-    ymax = 11.5
+    ymax = 12.2
 
     def y_of(v: float) -> float:
         return py0 + ph - (v / ymax) * ph
 
-    # Grid & Y ticks
-    for tick in [1, 2, 4, 6, 8, 10]:
+    for tick in [1, 2, 4, 6, 8, 10, 12]:
         yy = y_of(tick)
         body.append(f'<line x1="{px0}" y1="{yy:.1f}" x2="{px0 + pw}" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         body.append(f'<text x="{px0 - 7}" y="{yy + 3.5:.1f}" text-anchor="end" class="tick">{tick}×</text>')
 
-    # X ticks & vertical guides
     for i, t in enumerate(threads):
         xx = xs[i]
         body.append(f'<line x1="{xx:.1f}" y1="{py0}" x2="{xx:.1f}" y2="{py0 + ph}" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="2,3"/>')
         lbl = f"{t}t" if t < 16 else "16t (SMT)"
         body.append(f'<text x="{xx:.1f}" y="{py0 + ph + 15}" text-anchor="middle" class="tick">{lbl}</text>')
 
-    # Ideal physical-core reference (1->2->4->8)
     ideal_pts = " ".join(f"{xs[i]:.1f},{y_of(t):.1f}" for i, t in enumerate([1, 2, 4, 8]))
     body.append(f'<polyline fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5,4" points="{ideal_pts}"/>')
     body.append(f'<text x="{xs[3] - 4:.1f}" y="{y_of(8.25):.1f}" text-anchor="end" class="sublbl">ideal 1–8 physical cores</text>')
 
     series = [
-        ("Native C (Clang -O2 -pthread)", m1["native_clang_O2"]["by_threads"], "#334155", "none", 2.1, "5,3"),
-        ("Direct Wasm64 / wtime-aot", m1["wtime_aot_wasm64"]["by_threads"], "#0f766e", "#0f766e", 2.6, ""),
+        ("Upstream Goose v2026.5 (-O2)", m1["upstream_goose_v2026_5"]["by_threads"], "#334155", "none", 2.1, "5,3"),
+        ("Direct Wasm32 / wtime-aot", m1["wtime_aot_wasm32"]["by_threads"], "#0f766e", "#0f766e", 2.5, ""),
         ("Direct Wasm32 / wasmtime", m1["wasmtime_wasm32"]["by_threads"], "#2563eb", "#2563eb", 2.2, ""),
         ("Safe-Rust wtime (256×256*)", m2["wtime_wasm32"]["by_threads"], "#7c3aed", "#7c3aed", 1.9, "2,2"),
         ("Node worker_threads (--no-liftoff)", m1["node_noliftoff_wasm32"]["by_threads"], "#d97706", "#d97706", 2.0, ""),
@@ -124,7 +114,6 @@ def gen_scaling_overview() -> None:
             dot_fill = "#ffffff" if fill_dot == "none" else fill_dot
             body.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.2" fill="{dot_fill}" stroke="{color}" stroke-width="1.6"/>')
 
-    # Compact legend under chart inside left panel (2 columns x 3 rows)
     leg_y0 = py0 + ph + 32
     for idx, (name, by_t, color, _, sw, dash) in enumerate(series):
         col = idx // 3
@@ -136,51 +125,50 @@ def gen_scaling_overview() -> None:
         s16 = by_t["16"]["speedup_vs_1t"]
         body.append(f'<text x="{gx + 21}" y="{gy}" class="leg">{esc(name)} <tspan font-weight="700" fill="{color}">{s16:.1f}×</tspan></text>')
 
-    body.append(f'<text x="{lx + 14}" y="{ly + lh - 8}" class="foot">*Safe-Rust wtime interpreter measured on paired 256×256 workload (444 ms → 62.8 ms).</text>')
+    body.append(f'<text x="{lx + 14}" y="{ly + lh - 10}" class="foot">*Safe-Rust wtime interpreter measured on paired 256×256 workload (444 ms → 67.5 ms).</text>')
 
     # ================= RIGHT PANEL: 8-core wall time + IPC & Memory Isolation =================
-    rx, ry, rw, rh = 482, 62, 438, 368
+    rx, ry, rw, rh = 482, 62, 438, 388
     body.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>')
     body.append(f'<text x="{rx + 14}" y="{ry + 22}" class="panel">B. 8-core wall time (lower is faster)</text>')
     body.append(f'<text x="{rx + 14}" y="{ry + 36}" class="sublbl">Mandelbrot 1536×1536 + 4 MiB/tile scratch at --threads 8 (16t in parentheses)</text>')
 
     bars = [
-        ("Wasm64 / wtime-aot", m1["wtime_aot_wasm64"]["by_threads"]["8"]["median_ms"], m1["wtime_aot_wasm64"]["by_threads"]["16"]["median_ms"], "#0f766e", True),
-        ("Native C (Clang -O2)", m1["native_clang_O2"]["by_threads"]["8"]["median_ms"], m1["native_clang_O2"]["by_threads"]["16"]["median_ms"], "#475569", False),
-        ("Wasm32 / wtime-aot", m1["wtime_aot_wasm32"]["by_threads"]["8"]["median_ms"], m1["wtime_aot_wasm32"]["by_threads"]["16"]["median_ms"], "#0d9488", False),
+        ("Wasm32 / wtime-aot", m1["wtime_aot_wasm32"]["by_threads"]["8"]["median_ms"], m1["wtime_aot_wasm32"]["by_threads"]["16"]["median_ms"], "#0f766e", True),
+        ("goosew Native C (-O2)", m1["goosew_native_clang_O2"]["by_threads"]["8"]["median_ms"], m1["goosew_native_clang_O2"]["by_threads"]["16"]["median_ms"], "#64748b", False),
+        ("Wasm64 / wtime-aot", m1["wtime_aot_wasm64"]["by_threads"]["8"]["median_ms"], m1["wtime_aot_wasm64"]["by_threads"]["16"]["median_ms"], "#0d9488", False),
+        ("Upstream v2026.5 (-O2)", m1["upstream_goose_v2026_5"]["by_threads"]["8"]["median_ms"], m1["upstream_goose_v2026_5"]["by_threads"]["16"]["median_ms"], "#334155", False),
         ("Wasm32 / wasmtime", m1["wasmtime_wasm32"]["by_threads"]["8"]["median_ms"], m1["wasmtime_wasm32"]["by_threads"]["16"]["median_ms"], "#2563eb", False),
         ("Wasm64 / wasmtime", m1["wasmtime_wasm64"]["by_threads"]["8"]["median_ms"], m1["wasmtime_wasm64"]["by_threads"]["16"]["median_ms"], "#3b82f6", False),
         ("Node (--no-liftoff)", m1["node_noliftoff_wasm32"]["by_threads"]["8"]["median_ms"], m1["node_noliftoff_wasm32"]["by_threads"]["16"]["median_ms"], "#d97706", False),
         ("host/web (--no-liftoff)", m1["web_worker_noliftoff_wasm32"]["by_threads"]["8"]["median_ms"], m1["web_worker_noliftoff_wasm32"]["by_threads"]["16"]["median_ms"], "#ea580c", False),
     ]
-    bx = rx + 142
-    max_bw = 186
+    bx = rx + 148
+    max_bw = 180
     max_ms = 225.0
     by0 = ry + 48
-    row_h = 24
+    row_h = 22
     for i, (lbl, ms8, ms16, color, bold) in enumerate(bars):
         yy = by0 + i * row_h
         bw = (ms8 / max_ms) * max_bw
-        body.append(f'<text x="{bx - 8}" y="{yy + 12}" text-anchor="end" class="lbl">{esc(lbl)}</text>')
-        body.append(f'<rect x="{bx}" y="{yy + 2}" width="{bw:.1f}" height="14" rx="3" fill="{color}"/>')
+        body.append(f'<text x="{bx - 8}" y="{yy + 11.5}" text-anchor="end" class="lbl">{esc(lbl)}</text>')
+        body.append(f'<rect x="{bx}" y="{yy + 2}" width="{bw:.1f}" height="13" rx="3" fill="{color}"/>')
         vcls = "valt" if bold else "valb"
-        body.append(f'<text x="{bx + bw + 6:.1f}" y="{yy + 12.5}" class="{vcls}">{ms8:.1f} ms <tspan class="val">({ms16:.1f})</tspan></text>')
+        body.append(f'<text x="{bx + bw + 6:.1f}" y="{yy + 12}" class="{vcls}">{ms8:.1f} ms <tspan class="val">({ms16:.1f})</tspan></text>')
 
-    # Divider
-    div_y = by0 + len(bars) * row_h + 10
+    div_y = by0 + len(bars) * row_h + 9
     body.append(f'<line x1="{rx + 14}" y1="{div_y}" x2="{rx + rw - 14}" y2="{div_y}" stroke="#e2e8f0" stroke-width="1"/>')
 
-    # Bottom callouts inside right panel: IPC throughput & Memory Isolation
     cy1 = div_y + 18
     body.append(f'<text x="{rx + 14}" y="{cy1}" class="callout-title">Typed-queue IPC (10,000 × 1 KiB structured transfers, 4t)</text>')
-    nat_q = q3["native_clang_O2"]["by_threads"]["4"]["median_ms"]
+    up_q = q3["upstream_goose_v2026_5"]["by_threads"]["4"]["median_ms"]
     aot_q = q3["wtime_aot_wasm64"]["by_threads"]["4"]["median_ms"]
     wt_q = q3["wasmtime_wasm32"]["by_threads"]["4"]["median_ms"]
     nd_q = q3["node_noliftoff_wasm32"]["by_threads"]["4"]["median_ms"]
     web_q = q3["web_worker_noliftoff_wasm32"]["by_threads"]["4"]["median_ms"]
     body.append(
         f'<text x="{rx + 14}" y="{cy1 + 15}" class="callout-body">'
-        f'Native C: <tspan font-weight="700">{nat_q:.1f} ms</tspan> · '
+        f'Upstream: <tspan font-weight="700">{up_q:.1f} ms</tspan> · '
         f'wtime-aot: <tspan font-weight="700" fill="#0f766e">{aot_q:.1f} ms</tspan> ({10000/(aot_q/1000)/1000:.0f}k/s) · '
         f'wasmtime: <tspan font-weight="700" fill="#2563eb">{wt_q:.1f} ms</tspan>'
         f'</text>'
@@ -200,7 +188,7 @@ def gen_scaling_overview() -> None:
         f'• 16M cap (8×4M = <tspan font-weight="700">32 MiB live</tspan>): '
         f'wtime-aot {mem16["wtime_aot_wasm32"]["by_threads"]["8"]["median_ms"]:.1f} · '
         f'wasmtime {mem16["wasmtime_wasm32"]["by_threads"]["8"]["median_ms"]:.1f} · '
-        f'C {mem16["native_clang_O2"]["by_threads"]["8"]["median_ms"]:.1f} ms'
+        f'Up {mem16["upstream_goose_v2026_5"]["by_threads"]["8"]["median_ms"]:.1f} ms'
         f'</text>'
     )
     body.append(
@@ -208,15 +196,14 @@ def gen_scaling_overview() -> None:
         f'• 256M cap (8×64M = <tspan font-weight="700">512 MiB live</tspan>): '
         f'wtime-aot {mem256["wtime_aot_wasm32"]["by_threads"]["8"]["median_ms"]:.1f} · '
         f'wasmtime {mem256["wasmtime_wasm32"]["by_threads"]["8"]["median_ms"]:.1f} · '
-        f'C {mem256["native_clang_O2"]["by_threads"]["8"]["median_ms"]:.1f} ms'
+        f'Up {mem256["upstream_goose_v2026_5"]["by_threads"]["8"]["median_ms"]:.1f} ms'
         f'</text>'
     )
 
     body.append(
         f'<text x="20" y="{H - 12}" class="foot">'
-        f'Pinned 2026-12-08 (commit {DATA["environment"]["git_head"][:7]}): {DATA["environment"]["tools"]["clang"]}, '
-        f'Node {DATA["environment"]["tools"]["node"]}, zero Wasm Threads / zero COOP+COEP. '
-        f'Default V8 Liftoff+JSPI stalls at 2–4t (409 ms at 8t) before TurboFan tier-up.'
+        f'Pinned 2026-12-08: upstream Goose v2026.5 ({DATA["environment"]["tools"]["clang"]}), Node {DATA["environment"]["tools"]["node"]}, '
+        f'zero Wasm Threads / zero COOP+COEP. Default V8 Liftoff+JSPI stalls at 2–4t (394 ms at 8t).'
         f'</text>'
     )
 
@@ -224,7 +211,7 @@ def gen_scaling_overview() -> None:
         "wasm_threads_scaling.svg",
         W,
         H,
-        "Direct Wasm multi-instance threading scaling across Native C, wtime-aot, wasmtime, wtime, Node, and host/web",
+        "Direct Wasm multi-instance threading scaling vs upstream Goose v2026.5 across wtime-aot, wasmtime, wtime, Node, and host/web",
         body,
     )
 
@@ -233,22 +220,22 @@ def gen_details_chart() -> None:
     m1 = DATA["suites"]["mandelbrot_tiles"]["runners"]
     m2 = DATA["suites"]["mandelbrot_wtime"]["runners"]
     q3 = DATA["suites"]["queue_pipeline"]["runners"]
+    samples = DATA["config"]["samples"]
 
-    W, H = 940, 390
+    W, H = 940, 396
     body: list[str] = []
     body.append('<text x="20" y="28" class="title">Direct Wasm Multithreading Deep Dive: Safe-Rust wtime, V8 Tiering &amp; Queue IPC</text>')
-    body.append('<text x="20" y="45" class="subtitle">Exact pinned measurements from results.json (AMD Ryzen 7 7800X3D, median of 5 samples after 1 warmup)</text>')
+    body.append(f'<text x="20" y="45" class="subtitle">Exact pinned measurements from results.json (AMD Ryzen 7 7800X3D, median of {samples} samples after 1 warmup)</text>')
 
-    # Left Panel: V8 Default Liftoff+JSPI vs --no-liftoff (1..16t)
-    lx, ly, lw, lh = 20, 62, 448, 296
+    lx, ly, lw, lh = 20, 62, 448, 302
     body.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>')
     body.append(f'<text x="{lx + 14}" y="{ly + 22}" class="panel">A. V8 JSPI + Liftoff tiering vs --no-liftoff (Mandelbrot 1536²)</text>')
     body.append(f'<text x="{lx + 14}" y="{ly + 36}" class="sublbl">Wall time (ms, lower is faster): Liftoff stalls at 2–4t until TurboFan finishes</text>')
 
-    px0, py0, pw, ph = lx + 48, ly + 52, 374, 174
+    px0, py0, pw, ph = lx + 48, ly + 52, 374, 178
     threads = [1, 2, 4, 8, 16]
     xs = [px0 + i * (pw / (len(threads) - 1)) for i in range(len(threads))]
-    ymax = 2100.0
+    ymax = 2000.0
 
     def y_ms(v: float) -> float:
         return py0 + ph - (v / ymax) * ph
@@ -265,7 +252,7 @@ def gen_details_chart() -> None:
         ("host/web default V8 (Liftoff+JSPI)", m1["web_worker_default_wasm32"]["by_threads"], "#f97316", "4,3"),
         ("Node --no-liftoff (TurboFan)", m1["node_noliftoff_wasm32"]["by_threads"], "#d97706", ""),
         ("host/web --no-liftoff (TurboFan)", m1["web_worker_noliftoff_wasm32"]["by_threads"], "#0284c7", ""),
-        ("wtime-aot Wasm64 (reference)", m1["wtime_aot_wasm64"]["by_threads"], "#0f766e", ""),
+        ("Upstream Goose v2026.5 (ref)", m1["upstream_goose_v2026_5"]["by_threads"], "#334155", ""),
     ]
     for name, by_t, color, dash in v8_series:
         pts = " ".join(f"{xs[i]:.1f},{y_ms(by_t[str(t)]['median_ms']):.1f}" for i, t in enumerate(threads))
@@ -279,13 +266,12 @@ def gen_details_chart() -> None:
         col = idx // 3
         row = idx % 3
         gx = lx + 14 + col * 218
-        gy = py0 + ph + 33 + row * 15
+        gy = py0 + ph + 34 + row * 15
         da = f' stroke-dasharray="{dash}"' if dash else ""
         body.append(f'<line x1="{gx}" y1="{gy - 3}" x2="{gx + 14}" y2="{gy - 3}" stroke="{color}" stroke-width="2.1"{da}/>')
         body.append(f'<text x="{gx + 18}" y="{gy}" class="leg">{esc(name)}</text>')
 
-    # Right Panel: Safe-Rust wtime (256x256) + Typed-queue pipeline (1..8t)
-    rx, ry, rw, rh = 482, 62, 438, 296
+    rx, ry, rw, rh = 482, 62, 438, 302
     body.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>')
     body.append(f'<text x="{rx + 14}" y="{ry + 22}" class="panel">B. Safe-Rust wtime interpreter (256×256)</text>')
     body.append(f'<text x="{rx + 14}" y="{ry + 36}" class="sublbl">#![forbid(unsafe_code)] · wall time across --threads 1..16 on Wasm32 &amp; Wasm64</text>')
@@ -312,14 +298,15 @@ def gen_details_chart() -> None:
     body.append(f'<line x1="{rx + 14}" y1="{div_y}" x2="{rx + rw - 14}" y2="{div_y}" stroke="#e2e8f0" stroke-width="1"/>')
     body.append(f'<text x="{rx + 14}" y="{div_y + 18}" class="panel">C. Structured Queue Pipeline (10,000 × 1 KiB transfers)</text>')
     q_rows = [
-        ("Native C (Clang -O2)", q3["native_clang_O2"]["by_threads"], "#475569"),
+        ("Upstream Goose v2026.5", q3["upstream_goose_v2026_5"]["by_threads"], "#334155"),
+        ("goosew Native C (-O2)", q3["goosew_native_clang_O2"]["by_threads"], "#64748b"),
         ("Wasm64 / wtime-aot", q3["wtime_aot_wasm64"]["by_threads"], "#0f766e"),
         ("Wasm32 / wasmtime", q3["wasmtime_wasm32"]["by_threads"], "#2563eb"),
         ("Node --no-liftoff", q3["node_noliftoff_wasm32"]["by_threads"], "#d97706"),
     ]
-    qy0 = div_y + 28
+    qy0 = div_y + 26
     for i, (lbl, bt, color) in enumerate(q_rows):
-        yy = qy0 + i * 19
+        yy = qy0 + i * 17
         t1, t4 = bt["1"]["median_ms"], bt["4"]["median_ms"]
         tps = 10000.0 / (t4 / 1000.0) / 1000.0
         body.append(f'<text x="{rx + 14}" y="{yy + 11}" class="lbl">{esc(lbl)}</text>')
@@ -329,7 +316,7 @@ def gen_details_chart() -> None:
             f'</text>'
         )
 
-    body.append(f'<text x="20" y="{H - 12}" class="foot">Every cell verified bit-exact on stdout checksums across 1–16 threads and all Wasm32/Wasm64/Native targets.</text>')
+    body.append(f'<text x="20" y="{H - 12}" class="foot">Every cell verified bit-exact on stdout checksums across 1–16 threads and all Upstream/Native/Wasm targets.</text>')
     write_svg(
         "wasm_threads_details.svg",
         W,
