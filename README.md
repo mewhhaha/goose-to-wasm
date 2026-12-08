@@ -4,7 +4,7 @@
 
 Write normal Goose code, compile directly to **WebAssembly in milliseconds** (no C compiler in your dev loop), and build the exact same code into **native binaries or C libraries** when you ship.
 
-**[Download `v2026.5-4`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-4)** · **[Try 9 Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** · **[CLI Guide](docs/GUIDE.md)** · **[Compatibility Tracker](docs/FEATURES.md)**
+**[Download `v2026.6-1`](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-1)** · **[Try 9 Goose examples in your browser](https://mewhhaha.github.io/goose-to-wasm/)** · **[CLI Guide](docs/GUIDE.md)** · **[Compatibility Tracker](docs/FEATURES.md)**
 
 ![Self-compiling the 75k-LOC compiler (-O2)](bench/results/2026-12-08/compile-speed-campaign/readme_overview.svg)
 
@@ -12,7 +12,7 @@ Write normal Goose code, compile directly to **WebAssembly in milliseconds** (no
 
 ## Highlights (How to Use It)
 
-Plain upstream [Goose](https://github.com/aardappel/goose) (`v2026.6` on `main`, incl. `coro fn` stackless coroutines, `linear` handles, `trusted fn`, `const assert`) — no dialect fork, same code everywhere:
+Plain upstream [Goose](https://github.com/aardappel/goose) (`v2026.6`, incl. `coro fn` stackless coroutines, `linear` handles, `trusted fn`, `const assert`) — no dialect fork, same code everywhere:
 
 - **Compile & run via Direct Wasm (`3–11 ms`, no C compiler):**
   ```sh
@@ -54,19 +54,19 @@ See [docs/GUIDE.md](docs/GUIDE.md) for `--runner`, `--wasm-memory64`, `--c-split
 
 ## Install
 
-**Option A — Prebuilt release (easiest):** download an archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.5-4) (`linux-x64`, `macos-arm64`, `macos-x64`, or `windows-x64`; each includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`):
+**Option A — Prebuilt release (easiest):** download an archive from [Releases](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-1) (`linux-x64`, `macos-arm64`, `macos-x64`, or `windows-x64`; each includes `goosew`, `stdlib`, `stdlib-web`, and `host/web`):
 
 ```sh
 # Linux / macOS
-tar -xzf goose-to-wasm-v2026.5-4-linux-x64.tar.gz
-export PATH="$PWD/goose-to-wasm-v2026.5-4-linux-x64/bin:$PATH"
+tar -xzf goose-to-wasm-v2026.6-1-linux-x64.tar.gz
+export PATH="$PWD/goose-to-wasm-v2026.6-1-linux-x64/bin:$PATH"
 goosew --version
 ```
 
 ```powershell
 # Windows (PowerShell)
-Expand-Archive goose-to-wasm-v2026.5-4-windows-x64.zip -DestinationPath .
-$env:PATH = "$PWD\goose-to-wasm-v2026.5-4-windows-x64\bin;$env:PATH"
+Expand-Archive goose-to-wasm-v2026.6-1-windows-x64.zip -DestinationPath .
+$env:PATH = "$PWD\goose-to-wasm-v2026.6-1-windows-x64\bin;$env:PATH"
 goosew --version
 ```
 
@@ -248,7 +248,7 @@ Compiling **8 full copies of the `78.1k`-LOC compiler itself** (`selfhost/main.g
 ## Appendix: Technical Notes & Caveats
 
 - **Binary name (`goosew`):** Named `goosew` so it does not collide with upstream C++ `goose` on your `PATH`. Symlink or rename it if you prefer `goose`. `goosew fmt` and `goosew lsp` delegate to upstream `goose` on `PATH` (or `GOOSE_UPSTREAM`).
-- **Portable Wasm64 compiler:** Releases also include `goosew-v2026.5-4-wasm64.wasm`, which runs anywhere Wasmtime runs (`python3 scripts/run_wasmtime.py goosew-v2026.5-4-wasm64.wasm -- --version`).
+- **Portable Wasm64 compiler:** Releases also include `goosew-v2026.6-1-wasm64.wasm`, which runs anywhere Wasmtime runs (`python3 scripts/run_wasmtime.py goosew-v2026.6-1-wasm64.wasm -- --version`).
 - **Diagnostics:** Includes source snippets, carets, typo suggestions, lifetime call stacks, `--error-format=text|json`, and `--color=auto|always|never`.
 - **Direct Wasm threading model & caveats:**
   - Every worker runs in its **own fresh Wasm instance and private linear memory** (no Wasm Threads or `SharedArrayBuffer`), so spawning threads never shrinks per-thread stacks or data regions.
@@ -256,10 +256,13 @@ Compiling **8 full copies of the `78.1k`-LOC compiler itself** (`selfhost/main.g
   - **Browser & Node JSPI requirement:** JS hosts require WebAssembly JSPI (`WebAssembly.Suspending` / `WebAssembly.promising`, enabled by default in modern Node/Chrome/V8).
   - **V8 Liftoff+JSPI tiering caveat:** On a `WebAssembly.Module` shared across workers whose main loop suspends in `qget`, default V8 Liftoff can stall TurboFan tier-up at 2–4 threads (`394 ms` at 8t on Mandelbrot `1536²`). Passing `--no-liftoff` to Node eliminates the stall (`172 ms` at 8t).
 - **Foreign function (`extern fn`) ABI types:** Supports numerics (`i8`–`i64`, `u8`–`u64`, `f32`, `f64`), `bool`, slices (`T[:]`), references (`T&` / `const T&`, including growable `u8[>..]&` via `goose.reserve`), and aggregates by `const T&`, `T[:]`, or out-reference `T&`.
-- **Upstream conformance & known gaps:** Releases are versioned `v<goose-version>-<n>`; `main` tracks upstream Goose `v2026.6` (`052dc6ff`, `11,717 / 11,719` conformance rows passing, `6,940 / 6,940` split-native passing, `3,961 / 3,961` upstream rows passing, `0` unexpected failures). Only 2 documented 32-bit pointer-aliasing rows remain open in [`tests/conformance/known-gaps.json`](tests/conformance/known-gaps.json); `--wasm-memory64` has 3 documented 32-bit-limit contract rows in [`tests/conformance/known-gaps-memory64.json`](tests/conformance/known-gaps-memory64.json).
+- **Upstream conformance & known gaps:** Releases are versioned `v<goose-version>-<n>` and track upstream Goose `v2026.6` (`052dc6ff`, `11,717 / 11,719` conformance rows passing, `6,940 / 6,940` split-native passing, `3,961 / 3,961` upstream rows passing, `0` unexpected failures). Only 2 documented 32-bit pointer-aliasing rows remain open in [`tests/conformance/known-gaps.json`](tests/conformance/known-gaps.json); `--wasm-memory64` has 3 documented 32-bit-limit contract rows in [`tests/conformance/known-gaps-memory64.json`](tests/conformance/known-gaps-memory64.json).
 - **Benchmark provenance:** All README figures come from dated reports on an AMD Ryzen 7 7800X3D (8C/16T) Linux host using unprofiled monolithic Clang-23 `-O2` builds of `goosew` against upstream Goose `v2026.5` (`clang -O2`, warm runtime cache); earlier PGO reference runs are labeled separately in the archive below.
 
 <details><summary>Full benchmark &amp; release evidence archive (<code>bench/results/</code> and <code>selfhost/results/</code>)</summary>
+
+- [Snapshot 90 (`v2026.6-1`) release qualification (Goose `v2026.6` coroutines & linear handles, Direct Wasm multithreading, `--watch`/`--daemon` speedups) (2026-12-08)](selfhost/results/2026-12-08/snapshot-90/README.md)
+- [Self-hosting multithreaded Direct Wasm benchmarks (`wtime-aot x64`: `4.79×` scaling, `2.34 s` vs `2.05 s` upstream) (2026-12-08)](bench/results/2026-12-08/selfhost-threads/README.md)
 
 - [Direct Wasm multi-instance threading vs upstream Goose `v2026.5`: scaling, typed-queue IPC & private memory isolation (2026-12-08)](bench/results/2026-12-08/wasm-threads/README.md)
 - [4-Pillar compilation-speed campaign (`v2026.5-4` → `b7da7ec`: `5–11 ms` hot-splice `--watch`/`--daemon`, cold lifetimes, `--c-split-dir` & preserved rejected parallel-TC study) (2026-12-08)](bench/results/2026-12-08/compile-speed-campaign/README.md)
