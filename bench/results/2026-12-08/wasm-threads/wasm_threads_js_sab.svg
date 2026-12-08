@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="314" viewBox="0 0 760 314" role="img" aria-label="Comparison of JS queue transport latency between bidirectional zero-copy transferable postMessage fallback and automatic SharedArrayBuffer queue transport across 10k and 50k 1 KiB transfer workloads in Node and host/web.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 11px; font-weight: 600; fill: #1e293b; }
+  .val { font-size: 10.5px; fill: #475569; }
+  .valb { font-size: 10.5px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 10.5px; font-weight: 700; fill: #0f766e; }
+  .badge { font-size: 10px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 10px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="760" height="314" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="30" class="title">JS Queue Transport: Transferable postMessage vs SharedArrayBuffer (ms)</text>
+<line x1="224.0" y1="48" x2="224.0" y2="256" stroke="#94a3b8" stroke-width="1"/>
+<text x="224.0" y="272" text-anchor="middle" class="tick">0</text>
+<line x1="311.9" y1="48" x2="311.9" y2="256" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="311.9" y="272" text-anchor="middle" class="tick">200</text>
+<line x1="399.8" y1="48" x2="399.8" y2="256" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="399.8" y="272" text-anchor="middle" class="tick">400</text>
+<line x1="487.8" y1="48" x2="487.8" y2="256" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="487.8" y="272" text-anchor="middle" class="tick">600</text>
+<line x1="575.7" y1="48" x2="575.7" y2="256" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="575.7" y="272" text-anchor="middle" class="tick">800</text>
+<text x="212.0" y="78" text-anchor="end" class="lbl">10k × 1 KiB (Node 4t, no-liftoff)</text>
+<rect x="224.0" y="56" width="58.3" height="16" rx="3" fill="#94a3b8"/>
+<text x="290.3" y="68" class="val">132.7 ms</text>
+<rect x="224.0" y="76" width="36.3" height="16" rx="3" fill="#059669"/>
+<text x="268.3" y="88" class="valt">82.6 ms <tspan class="badge">(1.61× faster)</tspan></text>
+<text x="212.0" y="128" text-anchor="end" class="lbl">10k × 1 KiB (web 4t, no-liftoff)</text>
+<rect x="224.0" y="106" width="78.5" height="16" rx="3" fill="#94a3b8"/>
+<text x="310.5" y="118" class="val">178.6 ms</text>
+<rect x="224.0" y="126" width="53.4" height="16" rx="3" fill="#059669"/>
+<text x="285.4" y="138" class="valt">121.5 ms <tspan class="badge">(1.47× faster)</tspan></text>
+<text x="212.0" y="178" text-anchor="end" class="lbl">50k × 1 KiB (Node 4t, default V8)</text>
+<rect x="224.0" y="156" width="193.3" height="16" rx="3" fill="#94a3b8"/>
+<text x="425.3" y="168" class="val">439.8 ms</text>
+<rect x="224.0" y="176" width="53.8" height="16" rx="3" fill="#059669"/>
+<text x="285.8" y="188" class="valt">122.3 ms <tspan class="badge">(3.60× faster)</tspan></text>
+<text x="212.0" y="228" text-anchor="end" class="lbl">50k × 1 KiB (Node 1t, default V8)</text>
+<rect x="224.0" y="206" width="399.6" height="16" rx="3" fill="#94a3b8"/>
+<text x="631.6" y="218" class="val">909.0 ms</text>
+<rect x="224.0" y="226" width="87.7" height="16" rx="3" fill="#059669"/>
+<text x="319.7" y="238" class="valt">199.6 ms <tspan class="badge">(4.55× faster)</tspan></text>
+<rect x="224" y="287" width="12" height="10" rx="2" fill="#94a3b8"/>
+<text x="242" y="296" class="leg">Transferable postMessage fallback</text>
+<rect x="444" y="287" width="12" height="10" rx="2" fill="#059669"/>
+<text x="462" y="296" class="leg">SharedArrayBuffer queue (automatic)</text>
+</svg>

@@ -12,6 +12,8 @@ from pathlib import Path
 
 DIR = Path(__file__).resolve().parent
 DATA = json.loads((DIR / "results.json").read_text(encoding="utf-8"))
+FOLLOWUP_PATH = DIR / "js_sab_followup.json"
+FOLLOWUP = json.loads(FOLLOWUP_PATH.read_text(encoding="utf-8")) if FOLLOWUP_PATH.is_file() else None
 
 STYLE = """<style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
@@ -189,38 +191,108 @@ def gen_wtime_interpreter() -> None:
 
 def gen_ipc() -> None:
     q3 = DATA["suites"]["queue_pipeline"]["runners"]
-    W, H = 720, 250
-    x0, x1 = 156.0, 586.0
-    max_ms = 180.0
+    f10 = FOLLOWUP["queue_pipeline_10k"]["runners"] if FOLLOWUP else None
+    W = 760
+    x0, x1 = 204.0, 620.0
+    max_ms = 145.0
     scale = (x1 - x0) / max_ms
+
+    rows: list[tuple[str, float, str, str]] = [
+        ("Upstream v2026.5", q3["upstream_goose_v2026_5"]["by_threads"]["4"]["median_ms"], "#334155", ""),
+        ("goosew Native C", q3["goosew_native_clang_O2"]["by_threads"]["4"]["median_ms"], "#64748b", ""),
+        ("Wasm64 / wtime-aot", q3["wtime_aot_wasm64"]["by_threads"]["4"]["median_ms"], "#0f766e", ""),
+        ("Wasm32 / wasmtime", q3["wasmtime_wasm32"]["by_threads"]["4"]["median_ms"], "#2563eb", ""),
+    ]
+    prior_node = q3["node_noliftoff_wasm32"]["by_threads"]["4"]["median_ms"]
+    prior_web = q3["web_worker_noliftoff_wasm32"]["by_threads"]["4"]["median_ms"]
+    if f10:
+        sab_node = f10["node_sab_default"]["by_threads"]["4"]["median_ms"]
+        sab_web = f10["web_sab_default"]["by_threads"]["4"]["median_ms"]
+        rows.append(("Node SAB (follow-up)", sab_node, "#059669", f"({prior_node / sab_node:.2f}× vs prior)"))
+        rows.append(("host/web SAB (follow-up)", sab_web, "#0d9488", f"({prior_web / sab_web:.2f}× vs prior)"))
+        rows.append(("Node postMessage (prior)", prior_node, "#cbd5e1", ""))
+    else:
+        rows.append(("Node (--no-liftoff)", prior_node, "#d97706", ""))
+
+    H = 92 + len(rows) * 32
+    y_bot = 50 + len(rows) * 32
 
     b: list[str] = []
     b.append('<text x="24" y="30" class="title">Typed-queue IPC: 10,000 × 1 KiB transfers at 4t (ms, lower is faster)</text>')
 
-    for tick in (0, 50, 100, 150):
+    for tick in (0, 25, 50, 75, 100, 125):
         tx = x0 + tick * scale
         stroke = "#94a3b8" if tick == 0 else "#e2e8f0"
         dash = "" if tick == 0 else ' stroke-dasharray="2,3"'
-        b.append(f'<line x1="{tx:.1f}" y1="48" x2="{tx:.1f}" y2="218" stroke="{stroke}"{dash} stroke-width="1"/>')
-        b.append(f'<text x="{tx:.1f}" y="235" text-anchor="middle" class="tick">{tick}</text>')
+        b.append(f'<line x1="{tx:.1f}" y1="48" x2="{tx:.1f}" y2="{y_bot}" stroke="{stroke}"{dash} stroke-width="1"/>')
+        b.append(f'<text x="{tx:.1f}" y="{y_bot + 17}" text-anchor="middle" class="tick">{tick}</text>')
 
-    rows = [
-        ("Upstream v2026.5", q3["upstream_goose_v2026_5"]["by_threads"]["4"]["median_ms"], "#334155"),
-        ("goosew Native C", q3["goosew_native_clang_O2"]["by_threads"]["4"]["median_ms"], "#64748b"),
-        ("Wasm64 / wtime-aot", q3["wtime_aot_wasm64"]["by_threads"]["4"]["median_ms"], "#0f766e"),
-        ("Wasm32 / wasmtime", q3["wasmtime_wasm32"]["by_threads"]["4"]["median_ms"], "#2563eb"),
-        ("Node (--no-liftoff)", q3["node_noliftoff_wasm32"]["by_threads"]["4"]["median_ms"], "#d97706"),
-    ]
-    for i, (lbl, ms, col) in enumerate(rows):
+    for i, (lbl, ms, col, badge) in enumerate(rows):
         by = 54 + i * 32
         bw = max(ms * scale, 5.0)
         b.append(f'<text x="{x0 - 12:.1f}" y="{by + 16}" text-anchor="end" class="lbl">{esc(lbl)}</text>')
         b.append(f'<rect x="{x0:.1f}" y="{by}" width="{bw:.1f}" height="22" rx="3.5" fill="{col}"/>')
-        b.append(f'<text x="{x0 + bw + 9:.1f}" y="{by + 15.5}" class="valb">{ms:.1f} ms</text>')
+        badge_svg = f' <tspan class="badge">{esc(badge)}</tspan>' if badge else ""
+        cls = "val" if col == "#cbd5e1" else "valb"
+        b.append(f'<text x="{x0 + bw + 9:.1f}" y="{by + 15.5}" class="{cls}">{ms:.1f} ms{badge_svg}</text>')
 
     write_svg(
         "wasm_threads_ipc.svg", W, H,
-        "Typed-queue structured IPC latency for 10,000 1 KiB transfers at 4 threads across Upstream v2026.5, goosew Native C, wtime-aot, wasmtime, and Node.",
+        "Typed-queue structured IPC latency for 10,000 1 KiB transfers at 4 threads across Upstream v2026.5, goosew Native C, wtime-aot, wasmtime, Node SAB follow-up, host/web SAB follow-up, and prior Node postMessage baseline.",
+        b,
+    )
+
+
+def gen_js_sab_followup() -> None:
+    if not FOLLOWUP:
+        return
+    f10 = FOLLOWUP["queue_pipeline_10k"]["runners"]
+    f50 = FOLLOWUP["steady_state_50k"]["node_default"]
+
+    # Strictly same-engine-mode paired comparisons in every row.
+    groups = [
+        ("10k × 1 KiB (Node 4t, no-liftoff)", f10["node_xfer_noliftoff"]["by_threads"]["4"]["median_ms"], f10["node_sab_noliftoff"]["by_threads"]["4"]["median_ms"]),
+        ("10k × 1 KiB (web 4t, no-liftoff)", f10["web_xfer_noliftoff"]["by_threads"]["4"]["median_ms"], f10["web_sab_noliftoff"]["by_threads"]["4"]["median_ms"]),
+        ("50k × 1 KiB (Node 4t, default V8)", f50["4t"]["xfer_ms"], f50["4t"]["sab_ms"]),
+        ("50k × 1 KiB (Node 1t, default V8)", f50["1t"]["xfer_ms"], f50["1t"]["sab_ms"]),
+    ]
+
+    W, H = 760, 314
+    x0, x1 = 224.0, 646.0
+    max_ms = 960.0
+    scale = (x1 - x0) / max_ms
+    y_bot = 256
+
+    b: list[str] = []
+    b.append('<text x="24" y="30" class="title">JS Queue Transport: Transferable postMessage vs SharedArrayBuffer (ms)</text>')
+
+    for tick in (0, 200, 400, 600, 800):
+        tx = x0 + tick * scale
+        stroke = "#94a3b8" if tick == 0 else "#e2e8f0"
+        dash = "" if tick == 0 else ' stroke-dasharray="2,3"'
+        b.append(f'<line x1="{tx:.1f}" y1="48" x2="{tx:.1f}" y2="{y_bot}" stroke="{stroke}"{dash} stroke-width="1"/>')
+        b.append(f'<text x="{tx:.1f}" y="{y_bot + 16}" text-anchor="middle" class="tick">{tick}</text>')
+
+    for i, (lbl, xfer_ms, sab_ms) in enumerate(groups):
+        gy = 56 + i * 50
+        b.append(f'<text x="{x0 - 12:.1f}" y="{gy + 22}" text-anchor="end" class="lbl">{esc(lbl)}</text>')
+        w_xfer = max(xfer_ms * scale, 5.0)
+        w_sab = max(sab_ms * scale, 5.0)
+        b.append(f'<rect x="{x0:.1f}" y="{gy}" width="{w_xfer:.1f}" height="16" rx="3" fill="#94a3b8"/>')
+        b.append(f'<text x="{x0 + w_xfer + 8:.1f}" y="{gy + 12}" class="val">{xfer_ms:.1f} ms</text>')
+        b.append(f'<rect x="{x0:.1f}" y="{gy + 20}" width="{w_sab:.1f}" height="16" rx="3" fill="#059669"/>')
+        sp = xfer_ms / sab_ms
+        b.append(f'<text x="{x0 + w_sab + 8:.1f}" y="{gy + 32}" class="valt">{sab_ms:.1f} ms <tspan class="badge">({sp:.2f}× faster)</tspan></text>')
+
+    ly = 296
+    b.append(f'<rect x="224" y="{ly - 9}" width="12" height="10" rx="2" fill="#94a3b8"/>')
+    b.append(f'<text x="242" y="{ly}" class="leg">Transferable postMessage fallback</text>')
+    b.append(f'<rect x="444" y="{ly - 9}" width="12" height="10" rx="2" fill="#059669"/>')
+    b.append(f'<text x="462" y="{ly}" class="leg">SharedArrayBuffer queue (automatic)</text>')
+
+    write_svg(
+        "wasm_threads_js_sab.svg", W, H,
+        "Comparison of JS queue transport latency between bidirectional zero-copy transferable postMessage fallback and automatic SharedArrayBuffer queue transport across 10k and 50k 1 KiB transfer workloads in Node and host/web.",
         b,
     )
 
@@ -230,3 +302,4 @@ if __name__ == "__main__":
     gen_walltime()
     gen_wtime_interpreter()
     gen_ipc()
+    gen_js_sab_followup()

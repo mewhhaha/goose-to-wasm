@@ -19,7 +19,7 @@ Each Wasm worker executes in its own private Wasm instance and linear memory, so
 | JavaScript runtime | Node `v26.13.1` (`worker_threads` + JSPI `WebAssembly.Suspending`/`WebAssembly.promising`) |
 | Rust hosts (SHA-256) | `goose-wtime-aot` `410c3206...` · `goose-wasmtime` `08c3e316...` · `goose-wtime` (`#![forbid(unsafe_code)]`) `9de61c65...` |
 | Methodology | 1 warmup + 3 measured end-to-end process wall runs per cell (median reported), 100% stdout checksum identity verified |
-| Raw data & scripts | [`results.json`](results.json) · [`measure.py`](measure.py) · [`plot.py`](plot.py) · [`workloads/`](workloads/) |
+| Raw data & scripts | [`results.json`](results.json) · [`js_sab_followup.json`](js_sab_followup.json) · [`measure.py`](measure.py) · [`plot.py`](plot.py) · [`workloads/`](workloads/) |
 
 ### Compiled Artifact Sizes & Build Times
 
@@ -102,6 +102,8 @@ Re-measuring the **exact same frozen [`queue_pipeline.goose`](workloads/queue_pi
 To isolate steady-state IPC from Node + worker startup (~`55 ms`), two additional paired probes on the same host (default Node `v26.13.1`) show:
 - **`50,000 × 1 KiB` transfers (`25,000` round-trips, `GOOSE_SHARED_QUEUE_SLOTS=65536`):** Node 4t drops from **`439.8 ms`** (transferable `postMessage`) to **`122.3 ms`** (SAB, **`3.60×`** end-to-end; ~`5.7×` pure IPC, ~`750k pkt/s` / `~750 MB/s` steady state), and 1t drops from **`909.0 ms`** to **`199.6 ms`** (**`4.55×`**).
 - **Large buffers (`200 × 256 KiB` round-trips = `100 MiB` moved, 1t):** **`48.3 ms`** (SAB) and **`62.2 ms`** (transferable fallback, zero-copy `ArrayBuffer` transfers in both directions).
+
+![JS Queue Transport: Transferable postMessage vs SharedArrayBuffer](wasm_threads_js_sab.svg)
 
 ---
 

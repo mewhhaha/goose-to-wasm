@@ -1,0 +1,83 @@
+{
+  "schema": "goose-wasm-threads-js-sab-followup-v1",
+  "date": "2026-12-08",
+  "commit": "b258feea8a350dc103c282e0deec669fef68f6fb",
+  "environment": {
+    "host": "Linux-7.3.5-2-cachyos-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "compiler": "goose-to-wasm v2026.6-1 (Goose v2026.6)",
+    "node": "v26.13.1"
+  },
+  "queue_pipeline_10k": {
+    "source": "bench/results/2026-12-08/wasm-threads/workloads/queue_pipeline.goose",
+    "transfers": 10000,
+    "payload_bytes": 1024,
+    "warmups": 1,
+    "samples": 3,
+    "runners": {
+      "node_sab_default": {
+        "by_threads": {
+          "1": { "median_ms": 84.6 },
+          "2": { "median_ms": 73.3 },
+          "4": { "median_ms": 70.2 },
+          "8": { "median_ms": 79.3 }
+        }
+      },
+      "node_sab_noliftoff": {
+        "by_threads": {
+          "1": { "median_ms": 88.5 },
+          "2": { "median_ms": 81.0 },
+          "4": { "median_ms": 82.6 },
+          "8": { "median_ms": 93.4 }
+        }
+      },
+      "node_xfer_noliftoff": {
+        "by_threads": {
+          "1": { "median_ms": 197.9 },
+          "2": { "median_ms": 133.9 },
+          "4": { "median_ms": 132.7 },
+          "8": { "median_ms": 134.0 }
+        }
+      },
+      "web_sab_default": {
+        "by_threads": {
+          "1": { "median_ms": 105.1 },
+          "2": { "median_ms": 95.4 },
+          "4": { "median_ms": 92.3 },
+          "8": { "median_ms": 100.7 }
+        }
+      },
+      "web_sab_noliftoff": {
+        "by_threads": {
+          "1": { "median_ms": 128.8 },
+          "2": { "median_ms": 122.4 },
+          "4": { "median_ms": 121.5 },
+          "8": { "median_ms": 133.1 }
+        }
+      },
+      "web_xfer_noliftoff": {
+        "by_threads": {
+          "1": { "median_ms": 244.4 },
+          "2": { "median_ms": 183.6 },
+          "4": { "median_ms": 178.6 },
+          "8": { "median_ms": 195.8 }
+        }
+      }
+    }
+  },
+  "steady_state_50k": {
+    "transfers": 50000,
+    "payload_bytes": 1024,
+    "shared_queue_slots": 65536,
+    "node_default": {
+      "4t": { "sab_ms": 122.3, "xfer_ms": 439.8 },
+      "1t": { "sab_ms": 199.6, "xfer_ms": 909.0 }
+    }
+  },
+  "large_payload_100m": {
+    "round_trips": 200,
+    "payload_bytes": 262144,
+    "total_mib": 100,
+    "node_default_1t": { "sab_ms": 48.3, "xfer_ms": 62.2 }
+  }
+}
