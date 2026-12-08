@@ -14,12 +14,13 @@ use std::process::exit;
 use goose_wasmtime::pytext::normalized_path;
 use goose_wasmtime::run::{bytes_of, os_error_text, path_of, read_file, run_module_entry_with_hosted_options, Outcome, HOSTED_STACK_BYTES};
 
-const USAGE: &str = "usage: goose-wasmtime module.wasm [--entry name] [--fast-jit] [--timing-json path] [--cache path | --no-cache] [-- program arguments]";
+const USAGE: &str = "usage: goose-wasmtime module.wasm [--entry name] [--fast-jit] [--threads N] [--timing-json path] [--cache path | --no-cache] [-- program arguments]";
 
 struct Options {
     module: PathBuf,
     entry: Option<String>,
     fast_jit: bool,
+    threads: Option<String>,
     timing_json: Option<PathBuf>,
     cache: Option<PathBuf>,
     /// What follows `--`: the program's arguments after its own name.
@@ -41,7 +42,7 @@ fn options() -> Options {
         own.pop();
         rest
     });
-    let (mut module, mut entry, mut timing_json, mut cache) = (None, None, None, None);
+    let (mut module, mut entry, mut threads_opt, mut timing_json, mut cache) = (None, None, None, None, None);
     let mut no_cache = false;
     let mut fast_jit = false;
     let mut unrecognized: Vec<String> = Vec::new();
@@ -75,6 +76,8 @@ fn options() -> Options {
         }
         let slot = if named(b"--entry") {
             &mut entry
+        } else if named(b"--threads") {
+            &mut threads_opt
         } else if named(b"--timing-json") {
             &mut timing_json
         } else if named(b"--cache") {
@@ -100,7 +103,8 @@ fn options() -> Options {
     }
     let path = |spelling: Vec<u8>| path_of(normalized_path(&spelling));
     let entry = entry.map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
-    Options { module: path(module), entry, fast_jit, timing_json: timing_json.map(path), cache: cache.map(path), arguments }
+    let threads = threads_opt.map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
+    Options { module: path(module), entry, fast_jit, threads, timing_json: timing_json.map(path), cache: cache.map(path), arguments }
 }
 
 fn read_stdin() -> Result<Vec<u8>, String> {
@@ -174,7 +178,12 @@ fn run(options: &Options) -> Result<i64, String> {
 }
 
 fn main() {
-    let code = run(&options()).unwrap_or_else(|error| {
+    let opts = options();
+    if let Some(t) = &opts.threads {
+        // SAFETY: called at startup before spawning any threads.
+        unsafe { std::env::set_var("GOOSE_THREADS", t); }
+    }
+    let code = run(&opts).unwrap_or_else(|error| {
         eprintln!("direct Wasmtime host: {error}");
         1
     });

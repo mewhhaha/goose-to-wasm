@@ -2,10 +2,12 @@
 // Minimal Node/V8 host for the direct compiler's documented scalar ABI.
 import { openSync, readSync, closeSync, readFileSync, writeFileSync, appendFileSync, statSync, unlinkSync, renameSync, realpathSync, mkdirSync, rmdirSync, readdirSync } from "node:fs";
 import { dirname, resolve as resolvePath, sep as pathSep } from "node:path";
+import { availableParallelism } from "node:os";
 import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import v8 from "node:v8";
+import { GooseThreadCoordinator, createWorkerRpcClient, createThreadImports, normalizeWorkerTrap } from "../host/web/threads.js";
 
 // 64-bit memories (--wasm-memory64 modules, and the C oracle's standalone
 // profile) are behind a flag before V8 13.3. It has to be set before the
@@ -166,7 +168,7 @@ class ProgramExit extends Error {
 // sees exactly those bytes. Scalar imports read tokens from a byte-for-byte
 // latin1 view, split on ASCII whitespace as the C++ host splits them.
 // `programArguments` are what the program's os.arg sees, the program first.
-export async function runModule(bytes, input = "", programArguments = ["program"], resourceDir = null) {
+export async function runModule(bytes, input = "", programArguments = ["program"], resourceDir = null, options = {}) {
   const stdin = Buffer.from(input);
   const tokens = stdin.toString("latin1").split(/[ \t\n\r\f\v]+/).filter(Boolean);
   let cursor = 0;
@@ -175,7 +177,16 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   const chunks = [];
   const errors = [];
   let stdinPosition = 0;
-  const append = (text) => chunks.push(Buffer.from(text));
+  const append = (text) => {
+    const buf = Buffer.from(text);
+    if (options.onStdout) options.onStdout(buf);
+    else chunks.push(buf);
+  };
+  const writeStdout = (buf) => {
+    if (options.onStdout) options.onStdout(buf);
+    else chunks.push(buf);
+  };
+  const contained = Boolean(options.contained);
   const token = () => {
     if (cursor >= tokens.length) throw new Error("host input exhausted");
     return tokens[cursor++];
@@ -257,7 +268,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   const byteSet = (pointer) => memoryView(pointer, 256);
   const imports = {
     goose: {
-      write: (pointer, length) => chunks.push(memoryBytes(pointer, length)),
+      write: (pointer, length) => writeStdout(memoryBytes(pointer, length)),
       print_i64: (value) => append(BigInt.asIntN(64, value).toString()),
       print_u64: (value) => append(BigInt.asUintN(64, value).toString()),
       print_f64: (value) => append(gooseFloat(value, 64)),
@@ -268,6 +279,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       newline: () => append("\n"),
       abort: (pointer, length, line) => {
         const message = memoryBytes(pointer, length).toString("utf8");
+        if (contained) throw new Error(`${message} (line ${line})`);
         throw new Error(`goose runtime error: ${message} (line ${line})`);
       },
       exit: (code) => { throw new ProgramExit(code); },
@@ -605,13 +617,65 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   let instantiated = started;
   let exitCode = 0;
   let error = "";
+  let coordinator = null;
   try {
-    const result = await WebAssembly.instantiate(bytes, imports);
-    if (bytes instanceof WebAssembly.Module) {
-      instance = result;
-    } else {
-      instance = result.instance;
+    const compiledModule = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
+    const hasThreads = WebAssembly.Module.exports(compiledModule).some((e) => e.name === "goose.worker");
+    if (hasThreads) {
+      let threadClient = options.rpcClient ?? null;
+      if (!threadClient) {
+        const defaultThreads = typeof availableParallelism === "function" ? availableParallelism() : 1;
+        const requested = options.threads ?? (process.env.GOOSE_THREADS ? Number.parseInt(process.env.GOOSE_THREADS, 10) : defaultThreads);
+        coordinator = new GooseThreadCoordinator({
+          threads: requested,
+          onStdout: (chunk) => chunks.push(Buffer.from(chunk)),
+          onStderr: (chunk) => errors.push(Buffer.from(chunk)),
+          createWorker: (onMessage, onError) => {
+            const worker = new Worker(new URL(import.meta.url), {
+              workerData: {
+                gooseThreadWorker: true,
+                module: compiledModule,
+                programArguments,
+                resourceDir,
+                hardwareThreads: coordinator.hardwareThreads,
+              },
+            });
+            worker.on("message", onMessage);
+            worker.on("error", onError);
+            return {
+              currentRunId: null,
+              currentContained: false,
+              run(runId, workerId, payload, workerContained) {
+                const copy = new Uint8Array(payload);
+                worker.postMessage({ type: "run_worker", runId, workerId, packet: copy, contained: workerContained }, [copy.buffer]);
+              },
+              reply(msg) {
+                worker.postMessage(msg);
+              },
+              terminate() {
+                worker.terminate();
+              },
+            };
+          },
+        });
+        threadClient = coordinator;
+      }
+      const threadImports = createThreadImports(threadClient, {
+        getMemory: () => instance.exports.memory,
+        getPacketAlloc: () => instance.exports["goose.packet_alloc"],
+        selfRunId: options.workerCall ? options.workerCall.runId : null,
+        onFatal: (fatal) => {
+          if (fatal.kind === "exit") throw new ProgramExit(fatal.code);
+          throw new Error(fatal.message);
+        },
+      });
+      Object.assign(imports.goose, threadImports);
+      imports.env.gs_os_sleep_ms = new WebAssembly.Suspending(async (ms) => {
+        const delay = Number(BigInt.asIntN(64, BigInt(ms)));
+        if (delay > 0) await new Promise((r) => setTimeout(r, delay));
+      });
     }
+    instance = await WebAssembly.instantiate(compiledModule, imports);
     if (typeof instance.exports.__set_stack_limits === "function") {
       instance.exports.emscripten_stack_init();
       instance.exports.__set_stack_limits(
@@ -619,14 +683,50 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       );
     }
     instantiated = process.hrtime.bigint();
-    if (typeof instance.exports._start !== "function") throw new Error("module does not export _start");
-    instance.exports._start();
+    if (options.workerCall) {
+      const { workerId, packet } = options.workerCall;
+      const workerFn = instance.exports["goose.worker"];
+      if (typeof workerFn !== "function") throw new Error("module does not export goose.worker");
+      const is64 = typeof instance.exports["goose.packet_alloc"](0) === "bigint";
+      let ptrVal = is64 ? 0n : 0;
+      if (packet.length > 0) {
+        ptrVal = instance.exports["goose.packet_alloc"](packet.length);
+        memoryView(ptrVal, packet.length).set(packet);
+      }
+      const invoke = WebAssembly.promising(workerFn);
+      await invoke(workerId, ptrVal, packet.length);
+    } else {
+      if (typeof instance.exports._start !== "function") throw new Error("module does not export _start");
+      if (hasThreads) {
+        const invoke = WebAssembly.promising(instance.exports._start);
+        await invoke();
+        if (coordinator) {
+          const fatal = await coordinator.joinAll();
+          if (fatal) {
+            if (fatal.kind === "exit") throw new ProgramExit(fatal.code);
+            if (fatal.kind === "abort") throw new Error(fatal.message);
+          }
+        }
+      } else {
+        instance.exports._start();
+      }
+    }
   } catch (failure) {
+    if (coordinator) {
+      coordinator.shutdownFatal(
+        failure instanceof ProgramExit
+          ? { kind: "exit", code: failure.code }
+          : { kind: "abort", message: failure instanceof Error ? failure.message : String(failure) },
+      );
+      await coordinator.joinAll();
+    }
     if (failure instanceof ProgramExit) exitCode = failure.code;
     else {
       exitCode = 1;
       error = failure instanceof Error ? failure.message : String(failure);
     }
+  } finally {
+    coordinator?.dispose();
   }
   const ended = process.hrtime.bigint();
   // A module built with --wasm-region-stats exports its region table and
@@ -663,23 +763,33 @@ export async function runModule(bytes, input = "", programArguments = ["program"
 async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args[0] === "--help") {
-    process.stdout.write("usage: node scripts/run_wasm.mjs module.wasm [--timing-json path] [-- program arguments]\nInput scalars are read from stdin.\n");
+    process.stdout.write("usage: node scripts/run_wasm.mjs module.wasm [--threads N] [--timing-json path] [-- program arguments]\nInput scalars are read from stdin.\n");
     return;
   }
-  const module = args.shift();
+  let module;
   let timingPath;
-  let programArguments = [module];
+  let threadsOpt;
   const separator = args.indexOf("--");
   const hosted = separator >= 0;
-  if (hosted) programArguments = [module, ...args.splice(separator).slice(1)];
-  if (args.length) {
-    if (args.length !== 2 || args[0] !== "--timing-json") throw new Error("unknown runner arguments");
-    timingPath = args[1];
+  const extraProgramArgs = hosted ? args.splice(separator).slice(1) : [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--timing-json" && i + 1 < args.length) {
+      timingPath = args[++i];
+    } else if (args[i] === "--threads" && i + 1 < args.length) {
+      threadsOpt = Number.parseInt(args[++i], 10);
+      if (!(threadsOpt >= 1)) throw new Error("invalid --threads value");
+    } else if (!args[i].startsWith("-") && !module) {
+      module = args[i];
+    } else {
+      throw new Error("unknown runner arguments");
+    }
   }
+  if (!module) throw new Error("missing module path");
+  const programArguments = [module, ...extraProgramArgs];
   const resourceDir = dirname(resolvePath(module));
-  const result = !hosted ? await runModule(readFileSync(module), readFileSync(0), programArguments, resourceDir) : await new Promise((resolve, reject) => {
+  const result = !hosted ? await runModule(readFileSync(module), readFileSync(0), programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), {
-      workerData: { module, input: readFileSync(0), programArguments, resourceDir },
+      workerData: { module, input: readFileSync(0), programArguments, resourceDir, threads: threadsOpt },
       resourceLimits: { stackSizeMb: STACK_MB },
     });
     worker.once("message", resolve);
@@ -692,8 +802,46 @@ async function main() {
   process.exitCode = result.exitCode;
 }
 
-if (!isMainThread && workerData && workerData.module) {
-  runModule(readFileSync(workerData.module), Buffer.from(workerData.input), workerData.programArguments, workerData.resourceDir)
+if (!isMainThread && workerData && workerData.gooseThreadWorker) {
+  const listeners = new Set();
+  const rpcClient = createWorkerRpcClient(
+    (msg, transfers) => parentPort.postMessage(msg, transfers),
+    (fn) => listeners.add(fn),
+    workerData.hardwareThreads,
+  );
+  parentPort.on("message", (msg) => {
+    for (const fn of listeners) fn(msg);
+    if (msg && msg.type === "run_worker") {
+      const packet = msg.packet instanceof Uint8Array ? msg.packet : new Uint8Array(msg.packet);
+      runModule(workerData.module, Buffer.alloc(0), workerData.programArguments, workerData.resourceDir, {
+        rpcClient,
+        contained: msg.contained,
+        workerCall: { runId: msg.runId, workerId: msg.workerId, packet },
+        onStdout: (chunk) => {
+          const copy = new Uint8Array(chunk);
+          parentPort.postMessage({ type: "stdout", chunk: copy }, [copy.buffer]);
+        },
+      }).then((res) => {
+        if (res.exitCode === 0) {
+          parentPort.postMessage({ type: "done", runId: msg.runId, contained: msg.contained, ok: true });
+        } else if (res.stderr) {
+          parentPort.postMessage({
+            type: "done",
+            runId: msg.runId,
+            contained: msg.contained,
+            ok: false,
+            error: normalizeWorkerTrap(new Error(res.stderr.trimEnd())),
+          });
+        } else {
+          parentPort.postMessage({ type: "done", runId: msg.runId, contained: msg.contained, ok: true, exitCode: res.exitCode });
+        }
+      }).catch((err) => {
+        parentPort.postMessage({ type: "done", runId: msg.runId, contained: msg.contained, ok: false, error: normalizeWorkerTrap(err) });
+      });
+    }
+  });
+} else if (!isMainThread && workerData && workerData.module) {
+  runModule(readFileSync(workerData.module), Buffer.from(workerData.input), workerData.programArguments, workerData.resourceDir, { threads: workerData.threads })
     .then((result) => parentPort.postMessage(result));
 } else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => { process.stderr.write(`direct Wasm host: ${error.message}\n`); process.exitCode = 1; });

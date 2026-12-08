@@ -9,6 +9,8 @@
 
 #[path = "../../file_range.rs"]
 mod file_range;
+#[path = "../../threads.rs"]
+mod threads;
 mod float;
 mod worker;
 
@@ -41,6 +43,7 @@ struct Options {
     module: PathBuf,
     entry: Option<String>,
     policy: ExecutionPolicy,
+    threads: Option<i64>,
     max_instructions: usize,
     max_memory_mb: u64,
     timing_json: Option<PathBuf>,
@@ -56,6 +59,10 @@ struct DirCursor {
 struct HostState {
     memory: Option<Memory>,
     reserve_fn: Option<Func>,
+    packet_alloc_fn: Option<Func>,
+    threads: Option<Arc<threads::ThreadRuntime>>,
+    self_thread_id: Option<i64>,
+    contained: bool,
     args: Vec<Vec<u8>>,
     resource_dir: Option<Vec<u8>>,
     start_instant: Instant,
@@ -67,7 +74,7 @@ struct HostState {
     last_errno: AtomicI32,
     exit_code: Option<i32>,
     abort_message: Option<String>,
-    captured: Option<CapturedOutput>,
+    captured: Option<Arc<Mutex<CapturedOutput>>>,
 }
 
 #[derive(Default)]
@@ -81,6 +88,10 @@ impl HostState {
         Self {
             memory: None,
             reserve_fn: None,
+            packet_alloc_fn: None,
+            threads: None,
+            self_thread_id: None,
+            contained: false,
             args,
             resource_dir,
             start_instant: Instant::now(),
@@ -97,9 +108,9 @@ impl HostState {
     }
 
     fn output(&mut self, stderr: bool, data: &[u8]) -> io::Result<usize> {
-        match (&mut self.captured, stderr) {
-            (Some(output), false) => output.stdout.write(data),
-            (Some(output), true) => output.stderr.write(data),
+        match (&self.captured, stderr) {
+            (Some(output), false) => output.lock().unwrap().stdout.write(data),
+            (Some(output), true) => output.lock().unwrap().stderr.write(data),
             (None, false) => io::stdout().write(data),
             (None, true) => io::stderr().write(data),
         }
@@ -281,6 +292,41 @@ fn reserve_and_append(
     caller.store().write_memory(mem, dst, bytes)
 }
 
+fn write_packet_meta(
+    caller: &mut Caller<'_>,
+    state: &Arc<Mutex<HostState>>,
+    meta_ptr: u64,
+    bytes: &[u8],
+    wide: bool,
+) -> Result<(), Error> {
+    let mem = mem_of(state)?;
+    let dst_ptr: u64 = if bytes.is_empty() {
+        0
+    } else {
+        let alloc = state
+            .lock()
+            .unwrap()
+            .packet_alloc_fn
+            .ok_or_else(|| host_err("module does not export goose.packet_alloc"))?;
+        let len_i32 = i32::try_from(bytes.len()).map_err(|_| host_err("packet exceeds 2 GiB"))?;
+        let dst = match caller.invoke(alloc, &[Value::I32(len_i32)])? {
+            RunOutcome::Returned(vals) => arg_u64(&vals, 0)?,
+            _ => return Err(host_err("goose.packet_alloc did not return normally")),
+        };
+        caller.store().write_memory(mem, dst, bytes)?;
+        dst
+    };
+    let len_bytes = (bytes.len() as u32).to_le_bytes();
+    if wide {
+        caller.store().write_memory(mem, meta_ptr, &dst_ptr.to_le_bytes())?;
+        caller.store().write_memory(mem, meta_ptr + 8, &len_bytes)?;
+    } else {
+        caller.store().write_memory(mem, meta_ptr, &(dst_ptr as u32).to_le_bytes())?;
+        caller.store().write_memory(mem, meta_ptr + 4, &len_bytes)?;
+    }
+    Ok(())
+}
+
 fn box_result(results: &[ValType], out: Out) -> Result<Vec<Value>, Error> {
     match (out, results) {
         (Out::Void, []) => Ok(vec![]),
@@ -375,17 +421,138 @@ fn dispatch_import(
             let len = arg_u64(args, 1)? as usize;
             let line = arg_i64(args, 2)?;
             let msg = caller.store().read_memory(mem, ptr, len)?;
-            let text = format!(
-                "goose runtime error: {} (line {line})",
-                String::from_utf8_lossy(&msg)
-            );
-            state.lock().unwrap().abort_message = Some(text.clone());
+            let raw = String::from_utf8_lossy(&msg);
+            let mut guard = state.lock().unwrap();
+            let text = if guard.contained {
+                format!("{raw} (line {line})")
+            } else {
+                format!("goose runtime error: {raw} (line {line})")
+            };
+            guard.abort_message = Some(text.clone());
             Err(host_err(text))
         }
         ("goose", "exit") => {
             let code = arg_i64(args, 0)? as i32;
             state.lock().unwrap().exit_code = Some(code);
             Err(exit_err(code))
+        }
+        ("goose", "hardware_threads") => {
+            let count = state
+                .lock()
+                .unwrap()
+                .threads
+                .as_ref()
+                .map_or(1, |rt| rt.hardware_threads());
+            Ok(Out::Int(count))
+        }
+        ("goose", "thread_spawn") => {
+            let mem = mem_of(state)?;
+            let worker_id = arg_i64(args, 0)? as i32;
+            let ptr = arg_u64(args, 1)?;
+            let len = arg_u64(args, 2)? as usize;
+            let contained = arg_i64(args, 3)? != 0;
+            let packet = if len > 0 { caller.store().read_memory(mem, ptr, len)? } else { Vec::new() };
+            let rt = state
+                .lock()
+                .unwrap()
+                .threads
+                .clone()
+                .ok_or_else(|| host_err("thread runtime not initialized"))?;
+            let id = rt.spawn(worker_id, packet, contained).map_err(host_err)?;
+            Ok(Out::Int(id))
+        }
+        ("goose", "thread_wait") => {
+            let id = arg_i64(args, 0)?;
+            let want_err = arg_i64(args, 1)? != 0;
+            let meta_ptr = arg_u64(args, 2)?;
+            let (rt, self_id) = {
+                let guard = state.lock().unwrap();
+                (
+                    guard.threads.clone().ok_or_else(|| host_err("thread runtime not initialized"))?,
+                    guard.self_thread_id,
+                )
+            };
+            match rt.wait(self_id, id, want_err) {
+                threads::WaitOutcome::Ok => Ok(Out::Int(1)),
+                threads::WaitOutcome::InvalidHandle => Ok(Out::Int(-1)),
+                threads::WaitOutcome::ContainedAbort(msg) => {
+                    if let Some(text) = msg {
+                        write_packet_meta(caller, state, meta_ptr, text.as_bytes(), header_wide)?;
+                    }
+                    Ok(Out::Int(0))
+                }
+            }
+        }
+        ("goose", "qput") => {
+            let mem = mem_of(state)?;
+            let qkey = arg_i64(args, 0)? as i32;
+            let ptr = arg_u64(args, 1)?;
+            let len = arg_u64(args, 2)? as usize;
+            let bytes = if len > 0 { caller.store().read_memory(mem, ptr, len)? } else { Vec::new() };
+            let rt = state
+                .lock()
+                .unwrap()
+                .threads
+                .clone()
+                .ok_or_else(|| host_err("thread runtime not initialized"))?;
+            Ok(Out::Int(i64::from(rt.qput(qkey, bytes))))
+        }
+        ("goose", "qget") => {
+            let qkey = arg_i64(args, 0)? as i32;
+            let has_timeout = arg_i64(args, 1)? != 0;
+            let timeout_ms = arg_i64(args, 2)?;
+            let meta_ptr = arg_u64(args, 3)?;
+            let rt = state
+                .lock()
+                .unwrap()
+                .threads
+                .clone()
+                .ok_or_else(|| host_err("thread runtime not initialized"))?;
+            let timeout = if has_timeout { Some(timeout_ms) } else { None };
+            match rt.qget(qkey, timeout) {
+                Ok(Some(bytes)) => {
+                    write_packet_meta(caller, state, meta_ptr, &bytes, header_wide)?;
+                    Ok(Out::Int(1))
+                }
+                Ok(None) => Ok(Out::Int(0)),
+                Err(threads::WorkerOutcome::Exit(code)) => {
+                    state.lock().unwrap().exit_code = Some(code);
+                    Err(exit_err(code))
+                }
+                Err(threads::WorkerOutcome::Abort(msg)) => {
+                    state.lock().unwrap().abort_message = Some(msg.clone());
+                    Err(host_err(msg))
+                }
+                Err(threads::WorkerOutcome::Ok) => Ok(Out::Int(0)),
+            }
+        }
+        ("goose", "qpoll") => {
+            let qkey = arg_i64(args, 0)? as i32;
+            let meta_ptr = arg_u64(args, 1)?;
+            let rt = state
+                .lock()
+                .unwrap()
+                .threads
+                .clone()
+                .ok_or_else(|| host_err("thread runtime not initialized"))?;
+            match rt.qpoll(qkey) {
+                Some(bytes) => {
+                    write_packet_meta(caller, state, meta_ptr, &bytes, header_wide)?;
+                    Ok(Out::Int(1))
+                }
+                None => Ok(Out::Int(0)),
+            }
+        }
+        ("goose", "qlimit") => {
+            let qkey = arg_i64(args, 0)? as i32;
+            let limit = arg_i64(args, 1)?;
+            let rt = state
+                .lock()
+                .unwrap()
+                .threads
+                .clone()
+                .ok_or_else(|| host_err("thread runtime not initialized"))?;
+            Ok(Out::Int(i64::from(rt.qlimit(qkey, limit))))
         }
 
         // --- Math imports ---
@@ -1383,6 +1550,7 @@ fn parse_args() -> Result<Options, String> {
     let mut module: Option<PathBuf> = None;
     let mut entry: Option<String> = None;
     let mut policy = ExecutionPolicy::Decoded;
+    let mut threads_opt: Option<i64> = None;
     let mut max_instructions: usize = 100_000_000;
     let mut max_memory_mb: u64 = 16_384;
     let mut timing_json: Option<PathBuf> = None;
@@ -1402,6 +1570,15 @@ fn parse_args() -> Result<Options, String> {
                 return Err("missing value for --entry".into());
             };
             entry = Some(String::from_utf8_lossy(v).into_owned());
+        } else if arg == "--threads" {
+            i += 1;
+            let Some(v) = own.get(i) else {
+                return Err("missing value for --threads".into());
+            };
+            let n: i64 = String::from_utf8_lossy(v)
+                .parse()
+                .map_err(|_| "invalid --threads value".to_string())?;
+            threads_opt = Some(n);
         } else if arg == "--execution" {
             i += 1;
             let Some(v) = own.get(i) else {
@@ -1456,6 +1633,7 @@ fn parse_args() -> Result<Options, String> {
         module,
         entry,
         policy,
+        threads: threads_opt,
         max_instructions,
         max_memory_mb,
         timing_json,
@@ -1469,6 +1647,7 @@ struct LoadedModule {
     module: Module,
     resource_dir: Option<Vec<u8>>,
     compile_ns: u64,
+    threads: Option<i64>,
 }
 
 fn load_module(opts: &Options) -> Result<LoadedModule, String> {
@@ -1521,14 +1700,14 @@ fn load_module(opts: &Options) -> Result<LoadedModule, String> {
         module,
         resource_dir,
         compile_ns,
+        threads: opts.threads,
     })
 }
 
-fn execute_module(
+fn instantiate_module(
     loaded: &LoadedModule,
-    entry: Option<&str>,
     state: &Arc<Mutex<HostState>>,
-) -> Result<(i32, u64, u64), String> {
+) -> Result<(Store, wtime_runtime::Instance, u64), String> {
     let mut store = Store::new(&loaded.engine);
     let mut linker = Linker::new(&loaded.engine);
 
@@ -1565,6 +1744,109 @@ fn execute_module(
     if let Ok(External::Func(res_fn)) = instance.export(&store, "goose.reserve") {
         state.lock().unwrap().reserve_fn = Some(res_fn);
     }
+    if let Ok(External::Func(alloc_fn)) = instance.export(&store, "goose.packet_alloc") {
+        state.lock().unwrap().packet_alloc_fn = Some(alloc_fn);
+    }
+    Ok((store, instance, instantiate_ns))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_worker_wtime(
+    loaded: &Arc<LoadedModule>,
+    rt: Arc<threads::ThreadRuntime>,
+    args: Vec<Vec<u8>>,
+    captured: Option<Arc<Mutex<CapturedOutput>>>,
+    run_id: i64,
+    worker_id: i32,
+    packet: Vec<u8>,
+    contained: bool,
+) -> threads::WorkerOutcome {
+    let mut host = HostState::new(args, loaded.resource_dir.clone());
+    host.threads = Some(rt);
+    host.self_thread_id = Some(run_id);
+    host.contained = contained;
+    host.captured = captured;
+    let state = Arc::new(Mutex::new(host));
+    let (mut store, instance, _) = match instantiate_module(loaded, &state) {
+        Ok(x) => x,
+        Err(e) => return threads::WorkerOutcome::Abort(format!("{e} (line 0)")),
+    };
+    let mem = match state.lock().unwrap().memory {
+        Some(m) => m,
+        None => return threads::WorkerOutcome::Abort("worker module missing memory export (line 0)".into()),
+    };
+    let Ok(External::Func(worker_fn)) = instance.export(&store, "goose.worker") else {
+        return threads::WorkerOutcome::Abort("worker module missing goose.worker export (line 0)".into());
+    };
+    let is_64 = loaded.module.function_imports().into_iter().any(|(m, n, _, ft)| {
+        m == "goose"
+            && ((n == "thread_spawn" && ft.params.get(1) == Some(&ValType::I64))
+                || (n == "write" && ft.params.first() == Some(&ValType::I64)))
+    });
+    let ptr_val = if packet.is_empty() {
+        if is_64 { Value::I64(0) } else { Value::I32(0) }
+    } else {
+        let Some(alloc_fn) = state.lock().unwrap().packet_alloc_fn else {
+            return threads::WorkerOutcome::Abort("worker module missing goose.packet_alloc export (line 0)".into());
+        };
+        let len_i32 = packet.len() as i32;
+        let ptr_val = match store.invoke(alloc_fn, &[Value::I32(len_i32)]) {
+            Ok(RunOutcome::Returned(vals)) if !vals.is_empty() => vals[0].clone(),
+            Ok(_) => return threads::WorkerOutcome::Abort("goose.packet_alloc did not return address (line 0)".into()),
+            Err(e) => return threads::WorkerOutcome::Abort(format!("{e} (line 0)")),
+        };
+        let ptr_u64 = match &ptr_val {
+            Value::I32(p) => u64::from(*p as u32),
+            Value::I64(p) => *p as u64,
+            _ => return threads::WorkerOutcome::Abort("goose.packet_alloc did not return address (line 0)".into()),
+        };
+        if let Err(e) = store.write_memory(mem, ptr_u64, &packet) {
+            return threads::WorkerOutcome::Abort(format!("{e} (line 0)"));
+        }
+        ptr_val
+    };
+    match store.invoke(worker_fn, &[Value::I32(worker_id), ptr_val, Value::I32(packet.len() as i32)]) {
+        Ok(RunOutcome::Returned(_)) => threads::WorkerOutcome::Ok,
+        Ok(other) => threads::WorkerOutcome::Abort(format!("unexpected worker outcome: {other:?} (line 0)")),
+        Err(err) => {
+            if let Some(code) = state.lock().unwrap().exit_code {
+                threads::WorkerOutcome::Exit(code)
+            } else if let Some(msg) = state.lock().unwrap().abort_message.clone() {
+                threads::WorkerOutcome::Abort(msg)
+            } else {
+                let text = format!("{err}");
+                if text.contains("divide by zero") || text.contains("division by zero") || text.contains("integer overflow") {
+                    threads::WorkerOutcome::Abort("division by zero (line 0)".to_string())
+                } else {
+                    threads::WorkerOutcome::Abort(format!("{text} (line 0)"))
+                }
+            }
+        }
+    }
+}
+
+fn execute_module(
+    loaded: &Arc<LoadedModule>,
+    entry: Option<&str>,
+    state: &Arc<Mutex<HostState>>,
+) -> Result<(i32, u64, u64), String> {
+    let (mut store, instance, instantiate_ns) = instantiate_module(loaded, state)?;
+    let thread_rt = if instance.export(&store, "goose.worker").is_ok() {
+        let rt = threads::ThreadRuntime::new(loaded.threads);
+        let loaded_c = Arc::clone(loaded);
+        let rt_c = Arc::clone(&rt);
+        let (args_c, cap_c) = {
+            let guard = state.lock().unwrap();
+            (guard.args.clone(), guard.captured.clone())
+        };
+        rt.set_runner(Arc::new(move |run_id, worker_id, packet, contained| {
+            run_worker_wtime(&loaded_c, Arc::clone(&rt_c), args_c.clone(), cap_c.clone(), run_id, worker_id, packet, contained)
+        }));
+        state.lock().unwrap().threads = Some(Arc::clone(&rt));
+        Some(rt)
+    } else {
+        None
+    };
 
     let t2 = Instant::now();
     let mut exit_code: i32 = 0;
@@ -1598,25 +1880,59 @@ fn execute_module(
         }
     };
 
+    let mut run_err: Option<String> = None;
     if instance.export(&store, "_start").is_ok() {
-        if let Some(code) = invoke_export(&mut store, "_start")? {
-            exit_code = code;
+        match invoke_export(&mut store, "_start") {
+            Ok(Some(code)) => exit_code = code,
+            Ok(None) => {}
+            Err(e) => run_err = Some(e),
         }
     }
-    if state.lock().unwrap().exit_code.is_none()
+    if run_err.is_none()
+        && state.lock().unwrap().exit_code.is_none()
         && state.lock().unwrap().abort_message.is_none()
         && let Some(entry_name) = entry
     {
-        if let Some(code) = invoke_export(&mut store, entry_name)? {
-            exit_code = code;
+        match invoke_export(&mut store, entry_name) {
+            Ok(Some(code)) => exit_code = code,
+            Ok(None) => {}
+            Err(e) => run_err = Some(e),
         }
+    }
+    if let Some(rt) = &thread_rt {
+        {
+            let guard = state.lock().unwrap();
+            if let Some(code) = guard.exit_code {
+                rt.shutdown_fatal(threads::WorkerOutcome::Exit(code));
+            } else if let Some(msg) = guard.abort_message.clone() {
+                rt.shutdown_fatal(threads::WorkerOutcome::Abort(msg));
+            } else if let Some(msg) = &run_err {
+                rt.shutdown_fatal(threads::WorkerOutcome::Abort(msg.clone()));
+            }
+        }
+        if let Some(fatal) = rt.join_all() {
+            match fatal {
+                threads::WorkerOutcome::Ok => {}
+                threads::WorkerOutcome::Exit(code) => exit_code = code,
+                threads::WorkerOutcome::Abort(msg) => {
+                    if run_err.is_none() {
+                        let message = format!("{msg}\n");
+                        state.lock().unwrap().output_all(true, message.as_bytes());
+                        exit_code = 1;
+                    }
+                }
+            }
+        }
+    }
+    if let Some(err) = run_err {
+        return Err(err);
     }
     let run_ns = t2.elapsed().as_nanos() as u64;
     Ok((exit_code, instantiate_ns, run_ns))
 }
 
 fn run_module(opts: &Options) -> Result<i32, String> {
-    let loaded = load_module(opts)?;
+    let loaded = Arc::new(load_module(opts)?);
     if opts.worker {
         return worker::serve(opts, &loaded)
             .map(|()| 0)

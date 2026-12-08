@@ -8,6 +8,8 @@
 
 #[path = "../../file_range.rs"]
 mod file_range;
+#[path = "../../threads.rs"]
+pub mod threads;
 
 use std::collections::HashSet;
 use std::ffi::OsStr;
@@ -17,6 +19,7 @@ use std::ops::Range;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use wasmtime::{Caller, Error, Extern, ExternType, Func, Linker, Memory, Module, Result, Val, ValType};
@@ -34,11 +37,18 @@ pub struct Host {
     input_position: usize,
     pub out: Vec<u8>,
     pub err: Vec<u8>,
+    pub(crate) shared_out: Option<Arc<Mutex<Vec<u8>>>>,
+    pub(crate) shared_err: Option<Arc<Mutex<Vec<u8>>>>,
+    pub(crate) threads: Option<Arc<threads::ThreadRuntime>>,
+    pub(crate) self_thread_id: Option<i64>,
+    pub(crate) contained: bool,
     pub(crate) arguments: Vec<Vec<u8>>,
     pub(crate) resource_dir: Option<Vec<u8>>,
     memory: Option<Memory>,
     /// The module's exported `goose.reserve`, once looked for.
     reserve: Option<Option<Func>>,
+    /// The module's exported `goose.packet_alloc`, once looked for.
+    packet_alloc: Option<Option<Func>>,
     pub(crate) squid: crate::squid::SquidState,
 }
 
@@ -50,11 +60,33 @@ impl Host {
             input_position: 0,
             out: Vec::new(),
             err: Vec::new(),
+            shared_out: None,
+            shared_err: None,
+            threads: None,
+            self_thread_id: None,
+            contained: false,
             arguments,
             resource_dir: None,
             memory: None,
             reserve: None,
+            packet_alloc: None,
             squid: crate::squid::SquidState::new(),
+        }
+    }
+
+    pub(crate) fn write_out(&mut self, bytes: &[u8]) {
+        if let Some(shared) = &self.shared_out {
+            shared.lock().unwrap().extend_from_slice(bytes);
+        } else {
+            self.out.extend_from_slice(bytes);
+        }
+    }
+
+    pub(crate) fn write_err(&mut self, bytes: &[u8]) {
+        if let Some(shared) = &self.shared_err {
+            shared.lock().unwrap().extend_from_slice(bytes);
+        } else {
+            self.err.extend_from_slice(bytes);
         }
     }
 
@@ -158,6 +190,13 @@ fn handler_for(module: &str, name: &str) -> Option<Handler> {
         ("goose", "newline") => |caller, _| print(caller, b"\n"),
         ("goose", "abort") => goose_abort,
         ("goose", "exit") | ("wasi_snapshot_preview1", "proc_exit") => |_, values| Err(Error::new(ProgramExit(integer(values, 0)?))),
+        ("goose", "hardware_threads") => goose_hardware_threads,
+        ("goose", "thread_spawn") => goose_thread_spawn,
+        ("goose", "thread_wait") => goose_thread_wait,
+        ("goose", "qput") => goose_qput,
+        ("goose", "qget") => goose_qget,
+        ("goose", "qpoll") => goose_qpoll,
+        ("goose", "qlimit") => goose_qlimit,
         ("env", "bench_input") => |caller, _| {
             let token = caller.data_mut().token()?;
             parse_int(token).map(Out::Integer).map_err(failure)
@@ -388,7 +427,7 @@ fn write64(caller: &mut Caller<'_, Host>, pointer: i64, value: i128) -> Result<(
 // The goose module.
 
 fn print(caller: &mut Caller<'_, Host>, text: &[u8]) -> Result<Out> {
-    caller.data_mut().out.extend_from_slice(text);
+    caller.data_mut().write_out(text);
     Ok(Out::Nothing)
 }
 
@@ -402,7 +441,12 @@ fn goose_write(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     } else {
         pointer.into()
     };
-    host.out.extend_from_slice(&data[span(data.len(), ptr, length.into())?]);
+    let slice = &data[span(data.len(), ptr, length.into())?];
+    if let Some(shared) = &host.shared_out {
+        shared.lock().unwrap().extend_from_slice(slice);
+    } else {
+        host.out.extend_from_slice(slice);
+    }
     Ok(Out::Nothing)
 }
 
@@ -420,7 +464,145 @@ fn format_float(caller: &mut Caller<'_, Host>, values: &[Val], text: String) -> 
 fn goose_abort(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
     let (pointer, length, line) = (integer(values, 0)?, integer(values, 1)?, integer(values, 2)?);
     let message = read_bytes(caller, pointer.into(), length.into())?;
-    Err(failure(format!("goose runtime error: {} (line {line})", String::from_utf8_lossy(&message))))
+    let text = String::from_utf8_lossy(&message);
+    if caller.data().contained {
+        Err(failure(format!("{text} (line {line})")))
+    } else {
+        Err(failure(format!("goose runtime error: {text} (line {line})")))
+    }
+}
+
+fn write_packet_meta(caller: &mut Caller<'_, Host>, meta_ptr: i64, bytes: &[u8]) -> Result<()> {
+    let mem = memory(caller)?;
+    let is_64 = mem.ty(&*caller).is_64();
+    let dst_ptr: i64 = if bytes.is_empty() {
+        0
+    } else {
+        let alloc = match caller.data().packet_alloc {
+            Some(found) => found,
+            None => {
+                let found = match caller.get_export("goose.packet_alloc") {
+                    Some(Extern::Func(function)) => Some(function),
+                    _ => None,
+                };
+                caller.data_mut().packet_alloc = Some(found);
+                found
+            }
+        };
+        let Some(alloc) = alloc else {
+            return Err(failure("module does not export goose.packet_alloc"));
+        };
+        let len_i32 = i32::try_from(bytes.len()).map_err(|_| failure("packet exceeds 2 GiB"))?;
+        let mut results = [Val::I64(0)];
+        alloc.call(&mut *caller, &[Val::I32(len_i32)], &mut results)?;
+        let ptr = match results[0] {
+            Val::I32(p) => i64::from(p as u32),
+            Val::I64(p) => p,
+            _ => return Err(failure("goose.packet_alloc did not return an address")),
+        };
+        write_bytes(caller, address(ptr), bytes)?;
+        ptr
+    };
+    let meta = address(meta_ptr);
+    let len_bytes = (bytes.len() as u32).to_le_bytes();
+    if is_64 {
+        write_bytes(caller, meta, &(dst_ptr as u64).to_le_bytes())?;
+        write_bytes(caller, meta + 8, &len_bytes)?;
+    } else {
+        write_bytes(caller, meta, &(dst_ptr as u32).to_le_bytes())?;
+        write_bytes(caller, meta + 4, &len_bytes)?;
+    }
+    Ok(())
+}
+
+fn thread_rt(caller: &Caller<'_, Host>) -> Result<Arc<threads::ThreadRuntime>> {
+    caller
+        .data()
+        .threads
+        .clone()
+        .ok_or_else(|| failure("thread runtime is not initialized"))
+}
+
+fn goose_hardware_threads(caller: &mut Caller<'_, Host>, _values: &[Val]) -> Result<Out> {
+    let count = caller.data().threads.as_ref().map_or(1, |rt| rt.hardware_threads());
+    Ok(Out::Integer(count))
+}
+
+fn goose_thread_spawn(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let worker_id = integer(values, 0)? as i32;
+    let ptr = integer(values, 1)?;
+    let len = integer(values, 2)?;
+    let contained = integer(values, 3)? != 0;
+    let packet = if len > 0 { read_bytes(caller, address(ptr), i128::from(len))? } else { Vec::new() };
+    let rt = thread_rt(caller)?;
+    let id = rt.spawn(worker_id, packet, contained).map_err(failure)?;
+    Ok(Out::Integer(id))
+}
+
+fn goose_thread_wait(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let id = integer(values, 0)?;
+    let want_err = integer(values, 1)? != 0;
+    let meta_ptr = integer(values, 2)?;
+    let rt = thread_rt(caller)?;
+    let self_id = caller.data().self_thread_id;
+    match rt.wait(self_id, id, want_err) {
+        threads::WaitOutcome::Ok => Ok(Out::Integer(1)),
+        threads::WaitOutcome::InvalidHandle => Ok(Out::Integer(-1)),
+        threads::WaitOutcome::ContainedAbort(msg) => {
+            if let Some(text) = msg {
+                write_packet_meta(caller, meta_ptr, text.as_bytes())?;
+            }
+            Ok(Out::Integer(0))
+        }
+    }
+}
+
+fn goose_qput(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let qkey = integer(values, 0)? as i32;
+    let ptr = integer(values, 1)?;
+    let len = integer(values, 2)?;
+    let bytes = if len > 0 { read_bytes(caller, address(ptr), i128::from(len))? } else { Vec::new() };
+    let rt = thread_rt(caller)?;
+    Ok(Out::Integer(i64::from(rt.qput(qkey, bytes))))
+}
+
+fn goose_qget(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let qkey = integer(values, 0)? as i32;
+    let has_timeout = integer(values, 1)? != 0;
+    let timeout_ms = integer(values, 2)?;
+    let meta_ptr = integer(values, 3)?;
+    let rt = thread_rt(caller)?;
+    let timeout = if has_timeout { Some(timeout_ms) } else { None };
+    match rt.qget(qkey, timeout) {
+        Ok(Some(bytes)) => {
+            write_packet_meta(caller, meta_ptr, &bytes)?;
+            Ok(Out::Integer(1))
+        }
+        Ok(None) => Ok(Out::Integer(0)),
+        Err(threads::WorkerOutcome::Exit(code)) => Err(Error::new(ProgramExit(i64::from(code)))),
+        Err(threads::WorkerOutcome::Abort(msg)) => Err(failure(msg)),
+        Err(threads::WorkerOutcome::Ok) => Ok(Out::Integer(0)),
+    }
+}
+
+fn goose_qpoll(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let qkey = integer(values, 0)? as i32;
+    let meta_ptr = integer(values, 1)?;
+    let rt = thread_rt(caller)?;
+    match rt.qpoll(qkey) {
+        Some(bytes) => {
+            write_packet_meta(caller, meta_ptr, &bytes)?;
+            Ok(Out::Integer(1))
+        }
+        None => Ok(Out::Integer(0)),
+    }
+}
+
+fn goose_qlimit(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let qkey = integer(values, 0)? as i32;
+    let limit = integer(values, 1)?;
+    let rt = thread_rt(caller)?;
+    Ok(Out::Integer(i64::from(rt.qlimit(qkey, limit))))
 }
 
 // The stdlib's os externs.
@@ -486,7 +668,11 @@ fn os_write(caller: &mut Caller<'_, Host>, values: &[Val], error: bool) -> Resul
     let (pointer, length) = Arguments::new(values, 1).slice()?;
     let (data, host) = memory(caller)?.data_and_store_mut(&mut *caller);
     let text = &data[span(data.len(), pointer, length)?];
-    if error { &mut host.err } else { &mut host.out }.extend_from_slice(text);
+    if error {
+        if let Some(shared) = &host.shared_err { shared.lock().unwrap().extend_from_slice(text); } else { host.err.extend_from_slice(text); }
+    } else {
+        if let Some(shared) = &host.shared_out { shared.lock().unwrap().extend_from_slice(text); } else { host.out.extend_from_slice(text); }
+    }
     Ok(Out::Nothing)
 }
 

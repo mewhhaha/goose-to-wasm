@@ -8,12 +8,13 @@ use std::fs;
 use std::io;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use sha2::{Digest, Sha256};
 use wasmtime::{Config, Engine, Error, Extern, Func, Instance, Linker, Module, OptLevel, RegallocAlgorithm, Result, Store, Strategy, Val};
 
-use crate::host::{define_imports, failure, Host, HostFailure, ProgramExit};
+use crate::host::{define_imports, failure, threads, Host, HostFailure, ProgramExit};
 use crate::pytext::{normalized_path, repr_str};
 
 /// A program given arguments (the compiler compiled to Wasm among them) may
@@ -184,11 +185,14 @@ fn run_module_entry_inner(
     resource_dir: Option<Vec<u8>>,
     fast_jit: bool,
 ) -> std::result::Result<Outcome, String> {
-    let mut initial = Host::new(stdin, arguments);
-    initial.resource_dir = resource_dir;
+    let mut initial = Host::new(stdin, arguments.clone());
+    initial.resource_dir = resource_dir.clone();
     let mut host = Some(initial);
     let mut store: Option<Store<Host>> = None;
     let mut instance: Option<Instance> = None;
+    let mut thread_rt: Option<Arc<threads::ThreadRuntime>> = None;
+    let mut shared_out: Option<Arc<Mutex<Vec<u8>>>> = None;
+    let mut shared_err: Option<Arc<Mutex<Vec<u8>>>> = None;
     let started = Instant::now();
     let mut instantiated = started;
     let mut return_code: i64 = 0;
@@ -196,7 +200,41 @@ fn run_module_entry_inner(
     let result = (|| -> Result<()> {
         let (engine, module, selected_opt) = load_engine_and_module(config, winch_config, data, cache, fast_jit)?;
         optimization = selected_opt;
-        let store = store.insert(Store::new(&engine, host.take().expect("the host state is unused")));
+        let mut h = host.take().expect("the host state is unused");
+        if module.get_export("goose.worker").is_some() {
+            let rt = threads::ThreadRuntime::new(None);
+            let s_out = Arc::new(Mutex::new(Vec::new()));
+            let s_err = Arc::new(Mutex::new(Vec::new()));
+            let eng_c = engine.clone();
+            let mod_c = module.clone();
+            let rt_c = Arc::clone(&rt);
+            let out_c = Arc::clone(&s_out);
+            let err_c = Arc::clone(&s_err);
+            let args_c = arguments.clone();
+            let rdir_c = resource_dir.clone();
+            rt.set_runner(Arc::new(move |run_id, worker_id, packet, contained| {
+                run_worker_wasmtime(
+                    &eng_c,
+                    &mod_c,
+                    Arc::clone(&rt_c),
+                    Arc::clone(&out_c),
+                    Arc::clone(&err_c),
+                    args_c.clone(),
+                    rdir_c.clone(),
+                    run_id,
+                    worker_id,
+                    packet,
+                    contained,
+                )
+            }));
+            h.threads = Some(Arc::clone(&rt));
+            h.shared_out = Some(Arc::clone(&s_out));
+            h.shared_err = Some(Arc::clone(&s_err));
+            thread_rt = Some(rt);
+            shared_out = Some(s_out);
+            shared_err = Some(s_err);
+        }
+        let store = store.insert(Store::new(&engine, h));
         let mut linker = Linker::new(&engine);
         define_imports(&mut linker, &module)?;
         let instance = *instance.insert(linker.instantiate(&mut *store, &module)?);
@@ -236,8 +274,28 @@ fn run_module_entry_inner(
             let start = export(store, "_start")?;
             call(store, start, &[])?;
         }
+        if let Some(rt) = &thread_rt {
+            if let Some(fatal) = rt.join_all() {
+                match fatal {
+                    threads::WorkerOutcome::Ok => {}
+                    threads::WorkerOutcome::Exit(code) => return Err(Error::new(ProgramExit(i64::from(code)))),
+                    threads::WorkerOutcome::Abort(msg) => return Err(failure(msg)),
+                }
+            }
+        }
         Ok(())
     })();
+    if let Some(rt) = &thread_rt {
+        if let Err(err) = &result {
+            let (code, text) = describe(err);
+            if err.is::<ProgramExit>() {
+                rt.shutdown_fatal(threads::WorkerOutcome::Exit(code as i32));
+            } else {
+                rt.shutdown_fatal(threads::WorkerOutcome::Abort(text));
+            }
+        }
+        let _ = rt.join_all();
+    }
     let ended = Instant::now();
     let (exit_code, error) = match result {
         Ok(()) => (return_code, String::new()),
@@ -247,11 +305,17 @@ fn run_module_entry_inner(
     if let Some(store) = &mut store {
         if let Some(instance) = instance {
             if let Some(line) = region_stats(store, instance)? {
-                store.data_mut().err.extend_from_slice(line.as_bytes());
+                store.data_mut().write_err(line.as_bytes());
             }
         }
         stdout = std::mem::take(&mut store.data_mut().out);
         errors = std::mem::take(&mut store.data_mut().err);
+    }
+    if let Some(s_out) = shared_out {
+        stdout.extend_from_slice(&s_out.lock().unwrap());
+    }
+    if let Some(s_err) = shared_err {
+        errors.extend_from_slice(&s_err.lock().unwrap());
     }
     Ok(Outcome {
         stdout,
@@ -283,6 +347,83 @@ fn call(store: &mut Store<Host>, function: Func, arguments: &[Val]) -> Result<Ve
     let mut results: Vec<Val> = function.ty(&*store).results().map(|_| Val::I32(0)).collect();
     function.call(&mut *store, arguments, &mut results)?;
     Ok(results)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_worker_wasmtime(
+    engine: &Engine,
+    module: &Module,
+    rt: Arc<threads::ThreadRuntime>,
+    shared_out: Arc<Mutex<Vec<u8>>>,
+    shared_err: Arc<Mutex<Vec<u8>>>,
+    arguments: Vec<Vec<u8>>,
+    resource_dir: Option<Vec<u8>>,
+    run_id: i64,
+    worker_id: i32,
+    packet: Vec<u8>,
+    contained: bool,
+) -> threads::WorkerOutcome {
+    let outcome = (|| -> Result<()> {
+        let mut h = Host::new(Vec::new(), arguments);
+        h.resource_dir = resource_dir;
+        h.threads = Some(rt);
+        h.self_thread_id = Some(run_id);
+        h.shared_out = Some(shared_out);
+        h.shared_err = Some(shared_err);
+        h.contained = contained;
+        let mut store = Store::new(engine, h);
+        let mut linker = Linker::new(engine);
+        define_imports(&mut linker, module)?;
+        let instance = linker.instantiate(&mut store, module)?;
+        let Some(Extern::Memory(mem)) = instance.get_export(&mut store, "memory") else {
+            return Err(failure("worker module missing memory export"));
+        };
+        let is_64 = mem.ty(&store).is_64();
+        let ptr_val = if packet.is_empty() {
+            if is_64 { Val::I64(0) } else { Val::I32(0) }
+        } else {
+            let Some(Extern::Func(alloc_fn)) = instance.get_export(&mut store, "goose.packet_alloc") else {
+                return Err(failure("worker module missing goose.packet_alloc export"));
+            };
+            let len_i32 = i32::try_from(packet.len()).map_err(|_| failure("worker packet exceeds 2 GiB"))?;
+            let res = call(&mut store, alloc_fn, &[Val::I32(len_i32)])?;
+            let ptr_usize = match res.first() {
+                Some(Val::I32(p)) => (*p as u32) as usize,
+                Some(Val::I64(p)) => usize::try_from(*p).map_err(|_| failure("invalid packet address"))?,
+                _ => return Err(failure("goose.packet_alloc did not return address")),
+            };
+            let data = mem.data_mut(&mut store);
+            let end = ptr_usize.checked_add(packet.len()).ok_or_else(|| failure("packet overflows memory"))?;
+            if end > data.len() {
+                return Err(failure("packet overflows worker memory"));
+            }
+            data[ptr_usize..end].copy_from_slice(&packet);
+            res[0]
+        };
+        let Some(Extern::Func(worker_fn)) = instance.get_export(&mut store, "goose.worker") else {
+            return Err(failure("worker module missing goose.worker export"));
+        };
+        let plen_i32 = i32::try_from(packet.len()).map_err(|_| failure("worker packet exceeds 2 GiB"))?;
+        call(&mut store, worker_fn, &[Val::I32(worker_id), ptr_val, Val::I32(plen_i32)])?;
+        Ok(())
+    })();
+    match outcome {
+        Ok(()) => threads::WorkerOutcome::Ok,
+        Err(error) => {
+            if let Some(ProgramExit(code)) = error.downcast_ref() {
+                threads::WorkerOutcome::Exit(*code as i32)
+            } else if let Some(HostFailure(text)) = error.downcast_ref() {
+                threads::WorkerOutcome::Abort(text.clone())
+            } else {
+                let text = format!("{error:?}");
+                if text.contains("integer divide by zero") || text.contains("integer overflow") {
+                    threads::WorkerOutcome::Abort("division by zero (line 0)".to_string())
+                } else {
+                    threads::WorkerOutcome::Abort(format!("{text} (line 0)"))
+                }
+            }
+        }
+    }
 }
 
 fn cache_stamp_path(cache: &Path) -> PathBuf {

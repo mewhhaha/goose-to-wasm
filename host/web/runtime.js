@@ -19,7 +19,8 @@ export class GooseAbortError extends Error {
   }
 }
 
-export function createGooseImports(mem, io) {
+export function createGooseImports(mem, io, options = {}) {
+  const contained = Boolean(options.contained);
   const print = (text) => io.writeStdout(utf8Encoder.encode(text));
 
   function format(ptr, value, bits) {
@@ -45,7 +46,7 @@ export function createGooseImports(mem, io) {
       const length = Number(len);
       const reason = length > 0 ? mem.readUtf8(mem.address(ptr), length) : "";
       const error = new GooseAbortError(reason, Number(line));
-      io.writeStderr(utf8Encoder.encode(error.message + "\n"));
+      if (!contained) io.writeStderr(utf8Encoder.encode(error.message + "\n"));
       throw error;
     },
     exit(code) {

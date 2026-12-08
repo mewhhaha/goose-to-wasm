@@ -9,6 +9,7 @@ import { MAX_SOUNDS, MAX_VOICES, GooseAudioMixer, createAudioImports } from "./a
 import { createGfxImports } from "./gfx.js";
 import { createUiImports } from "./ui.js";
 import { createPhysicsImports } from "./physics.js";
+import { GooseThreadCoordinator, createThreadImports, normalizeWorkerTrap } from "./threads.js";
 
 export function supportsJspi() {
   return typeof WebAssembly !== "undefined"
@@ -58,7 +59,7 @@ export function createGooseHost(options = {}) {
   const state = { memory: null, memory64: Boolean(options.memory64), reserve: null };
   const mem = createMemoryAccess(state);
   const io = { writeStdout: stdout.write, writeStderr: stderr.write };
-  const goose = createGooseImports(mem, io);
+  const goose = createGooseImports(mem, io, { contained: options.contained });
   const osHost = createOsImports(mem, {
     ...io,
     fs,
@@ -119,6 +120,8 @@ export function createGooseHost(options = {}) {
     stdoutText: stdout.text,
     stderrBytes: stderr.bytes,
     stderrText: stderr.text,
+    writeStdout: stdout.write,
+    writeStderr: stderr.write,
     resetOutput() {
       stdout.reset();
       stderr.reset();
@@ -169,21 +172,146 @@ export async function loadGoose(source, options = {}) {
   }
   memory64 ??= false;
 
-  const host = createGooseHost({ ...options, memory64 });
   let module;
   let instance;
+  let threadCoordinator = null;
+  let hasThreads = false;
+  let host = null;
   try {
     if (streaming) {
-      ({ module, instance } = await WebAssembly.instantiateStreaming(source, host.imports));
+      module = await WebAssembly.compileStreaming(source);
     } else if (source instanceof WebAssembly.Module) {
       module = source;
-      instance = await WebAssembly.instantiate(module, host.imports);
     } else {
-      ({ module, instance } = await WebAssembly.instantiate(source, host.imports));
+      module = await WebAssembly.compile(source);
     }
+    hasThreads = WebAssembly.Module.exports(module).some((e) => e.name === "goose.worker");
+    let extraImports = options.imports ?? {};
+    if (hasThreads) {
+      if (!supportsJspi()) {
+        throw new Error("threaded Goose Wasm modules require WebAssembly JSPI (WebAssembly.Suspending and WebAssembly.promising)");
+      }
+      const useBrowserWorkers = options.workers !== false && typeof Worker === "function";
+      const workerHostOptions = {
+        args: options.args,
+        env: options.env,
+        files: options.files,
+        dirs: options.dirs,
+        cwd: options.cwd,
+        resourceDir: options.resourceDir,
+      };
+      threadCoordinator = new GooseThreadCoordinator({
+        threads: options.threads,
+        onStdout: (chunk) => host?.writeStdout?.(chunk),
+        onStderr: (chunk) => host?.writeStderr?.(chunk),
+        createWorker: useBrowserWorkers ? (onMessage, onError) => {
+          const worker = new Worker(new URL("./thread_worker.js", import.meta.url), { type: "module" });
+          let sentModule = false;
+          worker.addEventListener("message", ({ data }) => onMessage(data));
+          worker.addEventListener("error", (ev) => onError(ev.error ?? new Error(ev.message || "worker failed")));
+          return {
+            currentRunId: null,
+            currentContained: false,
+            run(runId, workerId, payload, contained) {
+              const copy = new Uint8Array(payload);
+              worker.postMessage({
+                type: "run_worker",
+                runId,
+                module: sentModule ? null : module,
+                memory64,
+                workerId,
+                packet: copy,
+                contained,
+                hardwareThreads: threadCoordinator.hardwareThreads,
+                hostOptions: workerHostOptions,
+              }, [copy.buffer]);
+              sentModule = true;
+            },
+            reply(msg) {
+              worker.postMessage(msg);
+            },
+            terminate() {
+              worker.terminate();
+            },
+          };
+        } : null,
+        runLocalWorker: async (runId, workerId, payload, contained) => {
+          let wInst = null;
+          const wThreadImports = createThreadImports(threadCoordinator, {
+            getMemory: () => wInst.exports.memory,
+            getPacketAlloc: () => wInst.exports["goose.packet_alloc"],
+            selfRunId: runId,
+            onFatal: (fatal) => {
+              if (fatal.kind === "exit") throw new GooseExitError(fatal.code);
+              throw new GooseAbortError(fatal.message, 0);
+            },
+          });
+          const wHost = createGooseHost({
+            ...workerHostOptions,
+            memory64,
+            contained,
+            captureOutput: false,
+            onStdout: (chunk) => host?.writeStdout?.(chunk),
+            onStderr: (chunk) => host?.writeStderr?.(chunk),
+            imports: {
+              goose: wThreadImports,
+              env: {
+                gs_os_sleep_ms: new WebAssembly.Suspending(async (ms) => {
+                  const delay = Number(BigInt.asIntN(64, BigInt(ms)));
+                  if (delay > 0) await new Promise((r) => setTimeout(r, delay));
+                }),
+              },
+            },
+          });
+          try {
+            wInst = await WebAssembly.instantiate(module, wHost.imports);
+            wHost.bind(wInst, { memory64 });
+            let ptrVal = memory64 ? 0n : 0;
+            if (payload.length > 0) {
+              ptrVal = wInst.exports["goose.packet_alloc"](payload.length);
+              const dst = typeof ptrVal === "bigint" ? Number(BigInt.asUintN(64, ptrVal)) : (ptrVal >>> 0);
+              new Uint8Array(wInst.exports.memory.buffer, dst, payload.length).set(payload);
+            }
+            const invoke = WebAssembly.promising(wInst.exports["goose.worker"]);
+            await invoke(workerId, ptrVal, payload.length);
+            return { ok: true };
+          } catch (err) {
+            if (err instanceof GooseExitError) return { ok: true, exitCode: err.code };
+            if (err instanceof GooseAbortError) return { ok: false, error: `${err.reason} (line ${err.line})` };
+            const msg = normalizeWorkerTrap(err);
+            if (!contained) host?.writeStderr?.(new TextEncoder().encode(`${msg}\n`));
+            return { ok: false, error: msg };
+          } finally {
+            await wHost.dispose();
+          }
+        },
+      });
+      const mainThreadImports = createThreadImports(threadCoordinator, {
+        getMemory: () => instance.exports.memory,
+        getPacketAlloc: () => instance.exports["goose.packet_alloc"],
+        onFatal: (fatal) => {
+          if (fatal.kind === "exit") throw new GooseExitError(fatal.code);
+          throw new GooseAbortError(fatal.message, 0);
+        },
+      });
+      extraImports = {
+        ...extraImports,
+        goose: { ...mainThreadImports, ...(extraImports.goose ?? {}) },
+        env: {
+          gs_os_sleep_ms: new WebAssembly.Suspending(async (ms) => {
+            const delay = Number(BigInt.asIntN(64, BigInt(ms)));
+            if (delay > 0) await new Promise((r) => setTimeout(r, delay));
+          }),
+          ...(extraImports.env ?? {}),
+        },
+      };
+    }
+    host = createGooseHost({ ...options, memory64, imports: extraImports });
+    instance = await WebAssembly.instantiate(module, host.imports);
     host.bind(instance, { memory64 });
   } catch (error) {
-    await host.dispose();
+    threadCoordinator?.dispose();
+    if (host) await host.dispose();
     throw error;
   }
 
@@ -232,27 +360,50 @@ export async function loadGoose(source, options = {}) {
   async function runAsync(entry = "_start", ...args) {
     const callable = instance.exports[entry];
     if (typeof callable !== "function") throw new TypeError(`Wasm export "${entry}" is not a function`);
-    if (options.asyncFrame && !supportsJspi()) {
-      throw new Error("runAsync with asyncFrame requires WebAssembly JSPI");
+    const useJspi = Boolean(options.asyncFrame) || hasThreads;
+    if (useJspi && !supportsJspi()) {
+      throw new Error("runAsync requires WebAssembly JSPI");
     }
-    const invoke = options.asyncFrame ? WebAssembly.promising(callable) : callable;
+    const invoke = useJspi ? WebAssembly.promising(callable) : callable;
     const start = performance.now();
     const outcome = { exitCode: 0, aborted: false, abortReason: null, abortLine: null, returnValue: undefined };
     try {
       outcome.returnValue = await invoke(...args);
+      if (threadCoordinator) {
+        const fatal = await threadCoordinator.joinAll();
+        if (fatal) {
+          if (fatal.kind === "exit") throw new GooseExitError(fatal.code);
+          if (fatal.kind === "abort") throw new GooseAbortError(fatal.message, 0);
+        }
+      }
     } catch (error) {
+      if (threadCoordinator) {
+        threadCoordinator.shutdownFatal(
+          error instanceof GooseExitError
+            ? { kind: "exit", code: error.code }
+            : { kind: "abort", message: error instanceof Error ? error.message : String(error) },
+        );
+        await threadCoordinator.joinAll();
+      }
       handleRunError(error, outcome);
     }
     return finishRun(start, outcome);
   }
 
-  return { module, instance, exports: instance.exports, host, memory64, run, runAsync, dispose: host.dispose };
+  async function dispose() {
+    threadCoordinator?.dispose();
+    await host.dispose();
+  }
+
+  return { module, instance, exports: instance.exports, host, memory64, hasThreads, run, runAsync, dispose };
 }
 
 export async function runGoose(source, options = {}) {
   const loaded = await loadGoose(source, options);
   try {
-    const result = loaded.run(options.entry ?? "_start", ...(options.entryArgs ?? []));
+    const result = loaded.hasThreads
+      ? await loaded.runAsync(options.entry ?? "_start", ...(options.entryArgs ?? []))
+      : loaded.run(options.entry ?? "_start", ...(options.entryArgs ?? []));
     return { ...result, fs: loaded.host.fs };
   } finally {
     if (options.keepAlive !== true) await loaded.dispose();

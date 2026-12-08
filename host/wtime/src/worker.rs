@@ -33,7 +33,7 @@ fn write_bytes(output: &mut impl Write, bytes: &[u8]) -> io::Result<()> {
     output.write_all(bytes)
 }
 
-pub(super) fn serve(opts: &Options, loaded: &LoadedModule) -> io::Result<()> {
+pub(super) fn serve(opts: &Options, loaded: &Arc<LoadedModule>) -> io::Result<()> {
     let mut input = io::stdin().lock();
     let mut output = io::stdout().lock();
     while !input.fill_buf()?.is_empty() {
@@ -57,12 +57,13 @@ pub(super) fn serve(opts: &Options, loaded: &LoadedModule) -> io::Result<()> {
         }
 
         let mut host = HostState::new(args, loaded.resource_dir.clone());
-        host.captured = Some(CapturedOutput::default());
+        let cap_arc = Arc::new(Mutex::new(CapturedOutput::default()));
+        host.captured = Some(Arc::clone(&cap_arc));
         let state = Arc::new(Mutex::new(host));
         let result = std::env::set_current_dir(&cwd)
             .map_err(|err| format!("failed to enter {}: {err}", cwd.display()))
             .and_then(|()| execute_module(loaded, opts.entry.as_deref(), &state));
-        let mut captured = state.lock().unwrap().captured.take().unwrap();
+        let mut captured = cap_arc.lock().unwrap();
         let code = match result {
             Ok((code, _, _)) => (code & 0xff) as u32,
             Err(err) => {

@@ -10,62 +10,13 @@ fn cc_thread_function(p: Program&, node: i64) -> bool {
 }
 
 fn cc_queue_declaration(p: Program&, declaration: i64) -> i64 {
-    var node = declaration;
-    while node >= 0 && node_origin(p, node) >= 0 {
-        let original = node_origin(p, node);
-        if p.nodes[original].kind != p.nodes[node].kind { break; }
-        node = original;
-    }
-    return node;
+    return thread_queue_declaration(p, declaration);
 }
-
-// Queue identity follows concrete value layout, ignoring const and spelling.
-recursive fn cc_queue_same(p: Program&, left: i64, right: i64, depth: i64 = 0) -> bool {
-    if left == right { return true; }
-    if left < 0 || right < 0 || depth > 128 { return false; }
-    let a = p.types[left]; let b = p.types[right];
-    if a.kind != b.kind { return false; }
-    if a.kind == TY_INT {
-        return a.count == b.count && a.storage == b.storage && a.pool == b.pool &&
-            (a.index_type >= 0) == (b.index_type >= 0) &&
-            (a.flags & (TF_UNSIGNED | F_BOUND_TYPE)) == (b.flags & (TF_UNSIGNED | F_BOUND_TYPE));
-    }
-    if a.kind == TY_FLOAT { return a.count == b.count; }
-    if a.kind == TY_BOOL { return true; }
-    if a.kind == TY_ARRAY {
-        if a.array_kind != b.array_kind { return false; }
-        if (a.array_kind == A_FIXED || a.array_kind == A_LIMITED) && a.count != b.count { return false; }
-        if a.array_kind == A_VAR && a.length_storage != b.length_storage { return false; }
-        return cc_queue_same(p, a.element, b.element, depth + 1);
-    }
-    if a.kind == TY_REF {
-        if a.length_storage != b.length_storage || a.pool != b.pool ||
-           (a.flags & TF_OPTIONAL) != (b.flags & TF_OPTIONAL) { return false; }
-        return cc_queue_same(p, a.element, b.element, depth + 1);
-    }
-    if a.kind == TY_SLICE { return cc_queue_same(p, a.element, b.element, depth + 1); }
-    var ap = a.first; var bp = b.first;
-    if a.kind == TY_STRUCT || a.kind == TY_ENUM {
-        if a.kind == TY_ENUM && (a.flags & F_VARIABLE_MODE) != (b.flags & F_VARIABLE_MODE) { return false; }
-        if a.kind == TY_STRUCT && (a.pool >= 0 || b.pool >= 0) {
-            if a.pool < 0 || b.pool < 0 { return false; }
-            return p.nodes[a.declaration].integer == p.nodes[b.declaration].integer &&
-                cc_queue_same(p, a.pool, b.pool, depth + 1);
-        }
-        if cc_queue_declaration(p, a.declaration) != cc_queue_declaration(p, b.declaration) { return false; }
-        ap = a.arguments; bp = b.arguments;
-    } else if a.kind != TY_TUPLE { return false; }
-    while ap >= 0 && bp >= 0 {
-        if !cc_queue_same(p, p.nodes[ap].type_id, p.nodes[bp].type_id, depth + 1) { return false; }
-        ap = p.nodes[ap].next; bp = p.nodes[bp].next;
-    }
-    return ap < 0 && bp < 0;
+fn cc_queue_same(p: Program&, left: i64, right: i64, depth: i64 = 0) -> bool {
+    return thread_queue_same(p, left, right, depth);
 }
-
 fn cc_queue_key(p: Program&, type_id: i64) -> i64 {
-    if type_id < 0 { return -1; }
-    for candidate in 0..type_id { if cc_queue_same(p, candidate, type_id) { return candidate; } }
-    return type_id;
+    return thread_queue_key(p, type_id);
 }
 
 fn cc_queue_type(p: Program&, node: i64) -> i64 {
