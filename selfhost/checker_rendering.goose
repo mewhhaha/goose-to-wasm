@@ -113,6 +113,10 @@ recursive fn render_type_name(p: Program&, type_id: i64, out: u8[>..]&, depth: i
             if t.pool >= 0 && t.pool < p.symbols.len { out.append(" in "); render_storage_name(p, t.pool, out); }
             out.push('>'); if (t.flags & TF_OPTIONAL) != 0 { out.push('?'); }
         } else if (t.flags & TF_OPTIONAL) != 0 { out.push('?'); } else { out.push('&'); }
+    } else if t.kind == TY_GENERIC && t.declaration >= 0 {
+        out.append(token_text(p, p.nodes[t.declaration].token));
+    } else if t.kind == TY_NAME && t.declaration >= 0 {
+        render_type_name(p, t.element, out, depth + 1); out.push('.'); out.append(token_text(p, p.nodes[t.declaration].token));
     }
 }
 fn render_label(p: Program&, body: i64, out: i64, type_id: i64, token: i64) {

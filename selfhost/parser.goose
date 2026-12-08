@@ -53,9 +53,12 @@ inline fn parse_accept(c: ParseCursor&, kind: i64) -> bool {
     if parse_kind(c) != kind { return false; }
     parse_next(c); return true;
 }
+inline fn parse_at_fatal_eof(c: ParseCursor&) -> bool {
+    return c.at < c.end && c.tokens[c.at].kind == T_EOF && (c.tokens[c.at].flags & 1) != 0;
+}
 fn parse_error(p: Program&, c: ParseCursor&, message: const u8[:]) {
     c.failed = true;
-    if !c.tentative { diagnose(p, c.at, message); }
+    if !c.tentative && !parse_at_fatal_eof(c) { diagnose(p, c.at, message); }
 }
 fn parse_expect(p: Program&, c: ParseCursor&, kind: i64, message: const u8[:]) -> i64 {
     let token = c.at;
@@ -66,7 +69,7 @@ fn parse_expect_close(p: Program&, c: ParseCursor&, kind: i64, open_token: i64, 
     let token = c.at;
     if !parse_accept(c, kind) {
         c.failed = true;
-        if !c.tentative {
+        if !c.tentative && !parse_at_fatal_eof(c) {
             if open_token >= 0 && open_token < p.tokens.len && open_token != c.at {
                 var full: u8[>..] = [];
                 full.append(message);
@@ -510,15 +513,18 @@ recursive fn parse_postfix(p: Program&, c: ParseCursor&) -> i64 {
 }
 recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
     let kind = parse_kind(c); let token = c.at;
-    if c.const_condition && kind == T_IDENT && parse_ahead(c) == T_LT && (token_is(p, c.at, "has_default") || token_is(p, c.at, "same")) {
-        // has_default<A> of an accessor binding or same<T1, T2> of two types.
+    if c.const_condition && kind == T_IDENT && parse_ahead(c) == T_LT && (token_is(p, c.at, "has_default") || token_is(p, c.at, "same") || token_is(p, c.at, "holds_linear")) {
+        // has_default<A> of an accessor binding, same<T1, T2> of two types, or
+        // holds_linear<T> of one type.
         let same = token_is(p, c.at, "same");
+        let holds = token_is(p, c.at, "holds_linear");
         let id = parse_node(p, N_NAME, parse_next(c)); parse_next(c);
         let arguments = parse_type_list(p, c, T_GT); p.nodes[id].first = arguments as i32; parse_angle_end(p, c);
         var count = 0; var argument = arguments;
         while argument >= 0 { count++; argument = p.nodes[argument].next; }
         if same && count != 2 { parse_error(p, c, "same takes exactly two types"); }
-        if !same && count != 1 { parse_error(p, c, "has_default takes one accessor binding"); }
+        if holds && count != 1 { parse_error(p, c, "holds_linear takes exactly one type"); }
+        if !same && !holds && count != 1 { parse_error(p, c, "has_default takes one accessor binding"); }
         return id;
     }
     if kind == T_IDENT || kind == T_COLONCOLON {
@@ -1122,6 +1128,26 @@ recursive fn parse_block(p: Program&, c: ParseCursor&) -> i64 {
     if p.tokens[token].kind != T_LCURLY { return id; }
     parse_block_body(p, c, id); return id;
 }
+fn parse_at_const_assert(p: Program&, c: ParseCursor&) -> bool {
+    if parse_kind(c) != T_CONST || parse_ahead(c) != T_IDENT || !token_is(p, c.at + 1, "assert") { return false; }
+    let after = parse_ahead(c, 2);
+    return after != T_ASSIGN && after != T_COLON;
+}
+fn parse_const_assert(p: Program&, c: ParseCursor&) -> i64 {
+    c.has_expansion = true;
+    let token = parse_next(c); parse_next(c);
+    let saved_cond = c.const_condition; c.const_condition = true;
+    let condition = parse_subexpr(p, c, false);
+    c.const_condition = saved_cond;
+    parse_expect(p, c, T_COMMA, "expected ',' in const assert, which takes a message after its condition");
+    var message: i64 = -1;
+    if parse_kind(c) == T_STRLIT { message = parse_node(p, N_STRING, parse_next(c)); }
+    else { parse_error(p, c, "const assert takes a string literal as its message"); }
+    parse_expect(p, c, T_SEMI, "expected ; after const assert");
+    let node = parse_node(p, N_CONST_ASSERT, token);
+    p.nodes[node].left = condition as i32; p.nodes[node].right = message as i32;
+    return node;
+}
 recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
     let statement = c.statement; let ended = c.ended; let restricted = c.no_record;
     c.statement = false; c.ended = false; c.no_record = false;
@@ -1131,6 +1157,7 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
         let kind = parse_kind(c);
         if kind == T_CONST && parse_ahead(c) == T_FOR { node = parse_const_for(p, c, 0); }
         else if kind == T_CONST && parse_ahead(c) == T_IF { node = parse_const_if(p, c, 0); }
+        else if parse_at_const_assert(p, c) { node = parse_const_assert(p, c); }
         else if kind == T_DEFER { node = parse_defer(p, c); }
         else if kind == T_LET || kind == T_VAR || kind == T_CONST || kind == T_REUSABLE {
             node = parse_variable(p, c, false); parse_expect(p, c, T_SEMI, "expected ; after variable declaration");
@@ -1169,7 +1196,7 @@ recursive fn parse_block_body(p: Program&, c: ParseCursor&, body_node: i64) {
     let open_tok = p.nodes[body_node].token;
     if open_tok >= 0 && open_tok < p.tokens.len && p.tokens[open_tok].kind == T_LCURLY {
         c.failed = true;
-        if !c.tentative {
+        if !c.tentative && !parse_at_fatal_eof(c) {
             var full: u8[>..] = [];
             full.append("expected } before end of file\n  note: opening `{` at ");
             format_token_location(p, open_tok, full);

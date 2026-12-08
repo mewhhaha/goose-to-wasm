@@ -11009,8 +11009,9 @@ recursive fn life_call(p: const Program&, l: Lifetimes&, node: i64, n: const Nod
         life_store(p, l, n.aux, receiver.place, value, false, false, life_reached(p, n.first)); life_pop_holds(l, held);
     }
     if !l.discovery && builtin == 23 && receiver.type_id >= 0 {
+        let checked = n.first >= 0 && p.nodes[n.first].next >= 0 && p.nodes[p.nodes[n.first].next].next >= 0;
         let argument = arg1; var same = l.sets[receiver.place].count == 1 && l.sets[argument.refs].count == 1;
-        if same {
+        if !checked && same {
             let a = l.alts[l.sets[receiver.place].first]; let b = l.alts[l.sets[argument.refs].first];
             // A root owner's component is its own storage (upstream: index_of
             // must establish the particular array, not merely the owner).
@@ -11020,7 +11021,7 @@ recursive fn life_call(p: const Program&, l: Lifetimes&, node: i64, n: const Nod
             if same && a.component < 0 && l.roots[a.root].class_frame >= 0 { same = life_class_query(p, l, a.root, 2, p.types[receiver.type_id].element, false); }
             else if same { same = life_one_array(p, l, owner_type, p.types[receiver.type_id].element); }
         }
-        if argument.refs != 0 && receiver.place != 0 && !same { life_error(p, l, node, "index_of requires an exact element root containing one array of this element type"); }
+        if !checked && argument.refs != 0 && receiver.place != 0 && !same { life_error(p, l, node, "index_of requires an exact element root containing one array of this element type"); }
     }
     if builtin == 15 {
         out.contents = receiver.contents;

@@ -165,13 +165,15 @@ fn lex_skip_body(p: Program&, start: i64, end: i64) -> i64 {
     var depth = 1; var at = start;
     while at < end {
         let c = p.text[at];
+        if c == '\r' && !(at + 1 < end && p.text[at + 1] == '\n') { return -1; }
         if c == '{' { depth++; at++; }
         else if c == '}' { depth--; if depth == 0 { return at; } at++; }
         else if c == '/' && at + 1 < end && p.text[at + 1] == '/' {
-            while at < end && p.text[at] != '\n' { at++; }
+            while at < end && p.text[at] != '\n' && p.text[at] != '\r' { at++; }
         } else if c == '/' && at + 1 < end && p.text[at + 1] == '*' {
             var nested = 1; at += 2;
             while at < end && nested > 0 {
+                if p.text[at] == '\r' && !(at + 1 < end && p.text[at + 1] == '\n') { return -1; }
                 if p.text[at] == '/' && at + 1 < end && p.text[at + 1] == '*' { nested++; at += 2; }
                 else if p.text[at] == '*' && at + 1 < end && p.text[at + 1] == '/' { nested--; at += 2; }
                 else { at++; }
@@ -230,6 +232,16 @@ fn lex_skeleton(p: Program&, l: LexCursor&, token: i64) {
     else { l.declaration = false; }
 }
 
+// Past a lone CR, line numbers diverge from editors; emit a fatal EOF marker
+// (flags=1) so parser recovery stops without secondary errors (upstream #410).
+fn lex_bare_cr(p: Program&, l: LexCursor&, at: i64) {
+    let t = p.tokens.len;
+    p.tokens.push(Token { start: at as i32, end: (at + 1) as i32, line: l.line as i32,
+        source: l.source as u16, kind: T_EOF as u8, flags: 1 });
+    diagnose(p, t, "a carriage return without a line feed after it: line endings are LF or CRLF");
+    l.at = l.end;
+}
+
 // Lexes l's range, then appends its end-of-file token.
 fn lex_tokens(p: Program&, start: LexCursor) {
     var l = start;
@@ -245,15 +257,19 @@ fn lex_tokens(p: Program&, start: LexCursor) {
             return;
         }
         let c = raw[l.at];
-        if c == ' ' || c == '\t' || c == '\r' {
+        if c == ' ' || c == '\t' {
             var at = l.at + 1;
-            while at < raw.len { let d = raw[at]; if d != ' ' && d != '\t' && d != '\r' { break; } at++; }
+            while at < raw.len { let d = raw[at]; if d != ' ' && d != '\t' { break; } at++; }
             l.at = at; continue;
+        }
+        if c == '\r' {
+            if lex_peek(p, l, 1) != '\n' { lex_bare_cr(p, l, l.at); return; }
+            l.at++; continue;
         }
         if c == '\n' { l.at++; l.line++; continue; }
         if c == '/' && lex_peek(p, l, 1) == '/' {
             var at = l.at + 2;
-            while at < raw.len && raw[at] != '\n' { at++; }
+            while at < raw.len && raw[at] != '\n' && raw[at] != '\r' { at++; }
             l.at = at; continue;
         }
         if c == '/' && lex_peek(p, l, 1) == '*' {
@@ -261,7 +277,9 @@ fn lex_tokens(p: Program&, start: LexCursor) {
             lex_take(p, l); lex_take(p, l);
             var depth = 1;
             while l.at < raw.len && depth > 0 {
-                if lex_peek(p, l) == '/' && lex_peek(p, l, 1) == '*' {
+                if lex_peek(p, l) == '\r' && lex_peek(p, l, 1) != '\n' {
+                    lex_bare_cr(p, l, l.at); return;
+                } else if lex_peek(p, l) == '/' && lex_peek(p, l, 1) == '*' {
                     lex_take(p, l); lex_take(p, l); depth++;
                 } else if lex_peek(p, l) == '*' && lex_peek(p, l, 1) == '/' {
                     lex_take(p, l); lex_take(p, l); depth--;

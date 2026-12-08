@@ -175,6 +175,8 @@ let N_DEFER: i64 = 59;
 // (another N_CONST_IF for `else const if`); integer is the fragment context,
 // 0 statements, 1 initializers, 2 match arms (upstream e93d4fc).
 let N_CONST_IF: i64 = 60;
+// `const assert`: left condition, right N_STRING message (upstream a4ef6ca).
+let N_CONST_ASSERT: i64 = 61;
 
 let TY_UNKNOWN: i64 = 0;
 let TY_VOID: i64 = 1;

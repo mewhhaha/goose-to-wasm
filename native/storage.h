@@ -763,6 +763,68 @@ static GS_INLINE uint64_t g_rotr64(uint64_t x,int64_t n) { uint32_t k=(uint32_t)
 static GS_INLINE uint16_t g_byte_swap16(uint16_t x) { return __builtin_bswap16(x); }
 static GS_INLINE uint32_t g_byte_swap32(uint32_t x) { return __builtin_bswap32(x); }
 static GS_INLINE uint64_t g_byte_swap64(uint64_t x) { return __builtin_bswap64(x); }
+static GS_INLINE uint64_t g_mul_hi(uint64_t a,uint64_t b) {
+#if defined(__SIZEOF_INT128__)
+    return (uint64_t)(((unsigned __int128)a*(unsigned __int128)b)>>64);
+#else
+    uint64_t a0=a&0xFFFFFFFF,a1=a>>32,b0=b&0xFFFFFFFF,b1=b>>32;
+    uint64_t p00=a0*b0,p01=a0*b1,p10=a1*b0;
+    uint64_t mid=(p00>>32)+(p01&0xFFFFFFFF)+(p10&0xFFFFFFFF);
+    return a1*b1+(p01>>32)+(p10>>32)+(mid>>32);
+#endif
+}
+static GS_INLINE uint64_t g_mul_wide(uint64_t a,uint64_t b,GRef lo) {
+    uint64_t lv,hi;
+#if (defined(__clang__) || (defined(__GNUC__) && __GNUC__>=14)) && defined(__SIZEOF_INT128__)
+    unsigned __int128 prod=(unsigned __int128)a*b;
+    lv=(uint64_t)prod; hi=(uint64_t)(prod>>64);
+#elif defined(_MSC_VER) && _MSC_VER>=1920 && defined(_M_X64)
+    lv=_umul128(a,b,&hi);
+#else
+    lv=a*b; hi=g_mul_hi(a,b);
+#endif
+    memcpy(g_address(lo),&lv,8);
+    return hi;
+}
+#if defined(__has_builtin) && !defined(__TINYC__)
+#if __has_builtin(__builtin_addcll) && __has_builtin(__builtin_subcll)
+#define G_ADDC_BUILTIN 1
+#endif
+#endif
+#if !defined(G_ADDC_BUILTIN) && defined(_MSC_VER) && !defined(__clang__) && defined(_M_X64)
+#include <intrin.h>
+#define G_ADDC_MSVC 1
+#endif
+static GS_INLINE uint64_t g_add_carry(uint64_t a,uint64_t b,uint64_t c,GRef k) {
+    c=c!=0;
+    uint64_t s,kv;
+#if defined(G_ADDC_BUILTIN)
+    unsigned long long co;
+    s=__builtin_addcll(a,b,c,&co); kv=(uint64_t)co;
+#elif defined(G_ADDC_MSVC)
+    unsigned long long sv;
+    kv=(uint64_t)_addcarry_u64((unsigned char)c,a,b,&sv); s=(uint64_t)sv;
+#else
+    uint64_t ab=a+b; s=ab+c; kv=(uint64_t)(ab<a)|(uint64_t)(s<ab);
+#endif
+    memcpy(g_address(k),&kv,8);
+    return s;
+}
+static GS_INLINE uint64_t g_sub_borrow(uint64_t a,uint64_t b,uint64_t c,GRef k) {
+    c=c!=0;
+    uint64_t d,kv;
+#if defined(G_ADDC_BUILTIN)
+    unsigned long long bo;
+    d=__builtin_subcll(a,b,c,&bo); kv=(uint64_t)bo;
+#elif defined(G_ADDC_MSVC)
+    unsigned long long dv;
+    kv=(uint64_t)_subborrow_u64((unsigned char)c,a,b,&dv); d=(uint64_t)dv;
+#else
+    uint64_t ab=a-b; kv=(uint64_t)(a<b)|(uint64_t)(ab<c); d=ab-c;
+#endif
+    memcpy(g_address(k),&kv,8);
+    return d;
+}
 static GS_INLINE float g_f32_from_bits(uint32_t u) { float f; memcpy(&f,&u,4); return f; }
 static GS_INLINE double g_f64_from_bits(uint64_t u) { double f; memcpy(&f,&u,8); return f; }
 static GS_INLINE uint32_t g_f32_to_bits(float f) { uint32_t u; memcpy(&u,&f,4); return u; }

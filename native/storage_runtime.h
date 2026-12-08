@@ -445,7 +445,23 @@ GS_API void g_os_stdin(GRef out) { GArray a; memcpy(&a,g_rt_addr(out),sizeof a);
 GS_API void g_os_arg(int64_t i,GRef out) { if(i<0 || i>=g_argc) return; GArray a; memcpy(&a,g_rt_addr(out),sizeof a); g_rt_bytes(&a,g_argv[i],(int64_t)strlen(g_argv[i])); memcpy(g_rt_addr(out),&a,sizeof a); }
 GS_API int g_os_env(GSlice name,GRef out) { char n[4096]; const char *v=g_rt_path(name,n)?getenv(n):NULL; if(!v) return 0; GArray a; memcpy(&a,g_rt_addr(out),sizeof a); g_rt_bytes(&a,v,(int64_t)strlen(v)); memcpy(g_rt_addr(out),&a,sizeof a); return 1; }
 GS_API int64_t g_os_time(int monotonic) { struct timespec t; clockid_t c=CLOCK_REALTIME; if(monotonic) c=CLOCK_MONOTONIC; if(clock_gettime(c,&t)) return 0; return (int64_t)t.tv_sec*1000000000+t.tv_nsec; }
-GS_API void g_os_sleep(int64_t ms) { if(ms<0) return; struct timespec t={ms/1000,(ms%1000)*1000000}; while(nanosleep(&t,&t) && errno==EINTR) {} }
+GS_API void g_os_sleep(int64_t ms) {
+    if (ms <= 0) return;
+    struct timespec end, now, ts;
+    ts.tv_sec = (time_t)(ms / 1000);
+    ts.tv_nsec = (long)((ms % 1000) * 1000000);
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    end.tv_sec += ts.tv_sec;
+    end.tv_nsec += ts.tv_nsec;
+    if (end.tv_nsec >= 1000000000) { end.tv_sec++; end.tv_nsec -= 1000000000; }
+    while (nanosleep(&ts, NULL) != 0 && errno == EINTR) {
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        ts.tv_sec = end.tv_sec - now.tv_sec;
+        ts.tv_nsec = end.tv_nsec - now.tv_nsec;
+        if (ts.tv_nsec < 0) { ts.tv_sec--; ts.tv_nsec += 1000000000; }
+        if (ts.tv_sec < 0) break;
+    }
+}
 GS_API uint64_t g_os_random(void) { uint64_t n=0; FILE *f=fopen("/dev/urandom","rb"); if(f) { if(fread(&n,1,sizeof n,f)!=sizeof n) n=0; fclose(f); } if(!n) n=(uint64_t)g_os_time(0)^(uint64_t)(uintptr_t)&n; n^=n>>30; n*=UINT64_C(0xbf58476d1ce4e5b9); n^=n>>27; n*=UINT64_C(0x94d049bb133111eb); return n^(n>>31); }
 GS_API int g_os_list(GSlice path,GRef out) { char s[4096]; if(!g_rt_path(path,s)) return 0; DIR *d=opendir(s); if(!d) return 0; char **names=NULL; size_t n=0,cap=0; struct dirent *e; while((e=readdir(d))) { if(!strcmp(e->d_name,".") || !strcmp(e->d_name,"..") || strchr(e->d_name,10)) continue; if(n==cap) { cap=cap*2+16; names=realloc(names,cap*sizeof *names); if(!names) gs_panic("out of memory"); } names[n]=strdup(e->d_name); n++; } closedir(d); qsort(names,n,sizeof *names,g_rt_sort_names); GArray a; memcpy(&a,g_rt_addr(out),sizeof a); for(size_t i=0;i<n;i++) { g_rt_bytes(&a,names[i],(int64_t)strlen(names[i])); g_rt_bytes(&a,"\n",1); free(names[i]); } free(names); memcpy(g_rt_addr(out),&a,sizeof a); return 1; }
 GS_API int g_os_path_op(GSlice path,int op) { char s[4096]; if(!g_rt_path(path,s)) return 0; if(op==0) return unlink(s)==0; if(op==1) return rmdir(s)==0; if(mkdir(s,0777)==0) return 1; return errno==EEXIST && g_os_kind(path)==2; }

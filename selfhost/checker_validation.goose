@@ -171,6 +171,8 @@ fn validation_index_of(p: Program&, node: i64) {
     if receiver < 0 { return; }
     let argument = p.nodes[receiver].next;
     if argument < 0 { return; }
+    // Three-argument index_of(r, msg) checks membership at run time (upstream 892d6a1).
+    if p.nodes[argument].next >= 0 { return; }
     let array = validation_root(p, receiver); let owner = validation_element_owner(p, argument);
     if array.symbol >= 0 && owner.symbol >= 0 &&
        (array.symbol != owner.symbol || array.path != owner.path) {

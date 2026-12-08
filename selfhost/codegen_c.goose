@@ -4275,9 +4275,30 @@ recursive fn cc_builtin(p: Program&, f: CcBody&, node: i64, builtin: i64) -> i64
         cc_text(f.out, ");\n"); return result;
     }
     if builtin == 23 {
-        let value = cc_base(p, f, f.work[args_start + 1].value); let result = cc_temp(p, f, n.type_id); cc_set(f, result);
+        let value = cc_base(p, f, f.work[args_start + 1].value); let result = cc_temp(p, f, n.type_id);
+        let width = cc_frame_size(p, t.element);
+        if args_count > 2 {
+            let reason = f.work[args_start + 2].value;
+            let length = cc_temp(p, f, TYPE_I64); cc_set(f, length);
+            cc_text(f.out, "g_len("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id, false); cc_text(f.out, ");\n");
+            if width == 0 {
+                cc_text(f.out, "if((uintptr_t)"); cc_id(f.out, "g_v", value); cc_text(f.out, "!=(uintptr_t)g_element(");
+                cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ",0,1)||");
+                cc_id(f.out, "g_v", length); cc_text(f.out, "==0)");
+                cc_range_fail(p, f, node, reason, "slice not within this array");
+                cc_set(f, result); cc_text(f.out, "0;\n"); return result;
+            }
+            cc_text(f.out, "{\nuint64_t g_off=(uint64_t)((uintptr_t)"); cc_id(f.out, "g_v", value);
+            cc_text(f.out, "-(uintptr_t)g_element("); cc_id(f.out, "g_v", base); cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ",0,1));\n");
+            cc_text(f.out, "if(g_off%"); cc_number(f.out, width); cc_text(f.out, "||g_off/"); cc_number(f.out, width);
+            cc_text(f.out, ">=(uint64_t)"); cc_id(f.out, "g_v", length); cc_text(f.out, ")");
+            cc_range_fail(p, f, node, reason, "slice not within this array");
+            cc_set(f, result); cc_text(f.out, "(int64_t)(g_off/"); cc_number(f.out, width); cc_text(f.out, ");\n}\n");
+            return result;
+        }
+        cc_set(f, result);
         cc_text(f.out, "(int64_t)(((uintptr_t)"); cc_id(f.out, "g_v", value); cc_text(f.out, "-(uintptr_t)g_element("); cc_id(f.out, "g_v", base);
-        cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ",0,1))/"); cc_number(f.out, cc_frame_size(p, t.element)); cc_text(f.out, ");\n"); return result;
+        cc_text(f.out, ","); cc_array_args(p, f.out, type_id); cc_text(f.out, ",0,1))/"); cc_number(f.out, width); cc_text(f.out, ");\n"); return result;
     }
     if builtin >= 30 && builtin <= 35 { return cc_pool_builtin(p, f, node, builtin, args_start, base, type_id); }
     if (builtin == 24 || builtin == 25) && cc_size_class(p, t.element) == 1 {
@@ -4711,7 +4732,8 @@ fn cc_builtin_extern_kind(name: const u8[:]) -> i64 {
               "os_rename_file", "os_realpath", "os_read_line", "os_read_stdin", "os_resource_dir",
               "os_write_stdout", "os_write_stderr", "os_flush_stdout",
               "os_arg_count", "os_arg", "os_time_ns", "os_clock_ns", "os_sleep_ms",
-              "os_random_u64", "trim_memory", "clz", "ctz", "popcount"] {
+              "os_random_u64", "trim_memory", "clz", "ctz", "popcount",
+              "mul_hi", "mul_wide", "add_carry", "sub_borrow"] {
         if same_bytes(tail, s) { return 1; }
     }
     for m in ["sqrt", "sqrtf", "sin", "sinf", "cos", "cosf", "tan", "tanf",
@@ -6561,7 +6583,7 @@ fn cc_equal_fields(p: Program&, out: u8[>..]&, type_id: i64, first: i64) {
             let rel_pref = cc_relative_tail_struct(p, type_id) && field != p.types[type_id].tail;
             let fn_off = if rel_pref { "g_moving(" } else { "g_offset(" };
             let off_val = if rel_pref { n.integer } else { cc_field_offset(p, type_id, field) };
-            if cc_relative_cell(p, n.type_id) {
+            if cc_relative_cell(p, n.type_id) && p.types[n.type_id].pool >= 0 && p.types[n.type_id].length_storage > 0 {
                 cc_text(out, "if(memcmp(g_address("); cc_text(out, fn_off); cc_text(out, "g_ref(&a),"); cc_number(out, off_val);
                 cc_text(out, ")),g_address("); cc_text(out, fn_off); cc_text(out, "g_ref(&b),"); cc_number(out, off_val);
                 cc_text(out, ")),"); cc_number(out, p.types[n.type_id].length_storage); cc_text(out, "))return 0;\n");
@@ -6585,7 +6607,7 @@ fn cc_emit_equal(p: Program&, out: u8[>..]&, id: i64) {
             cc_helper_alias(p, out, id, "a", true); cc_helper_alias(p, out, id, "b", true); return;
         }
         cc_text(out, "for(int64_t i=0;i<n;i++){if(");
-        if cc_relative_cell(p, t.element) {
+        if cc_relative_cell(p, t.element) && p.types[t.element].pool >= 0 && p.types[t.element].length_storage > 0 {
             cc_text(out, "memcmp(g_address(g_element(ar,"); cc_array_args(p, out, id); cc_text(out, ",i,0)),g_address(g_element(br,");
             cc_array_args(p, out, id); cc_text(out, ",i,0)),"); cc_number(out, p.types[t.element].length_storage); cc_text(out, "))return 0;}return 1;\n");
             cc_text(out, "}\n"); cc_helper_alias(p, out, id, "a", true); cc_helper_alias(p, out, id, "b", true); return;

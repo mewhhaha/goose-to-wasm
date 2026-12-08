@@ -17,7 +17,7 @@
       "upstream_path": "src/runtime/runtime.h"
     },
     "runtime_ext.h": {
-      "sha256": "c23774b07a4d60bcfd9ff40fac667f03ea8909d0362da2ee7cd029aa95f43c9f",
+      "sha256": "72a35a7fbd8aa1c4497742854d603150bf8d1fe97ff90385363f1d0925116ea1",
       "upstream_path": "src/runtime/runtime_ext.h"
     },
     "runtime_impl.h": {
@@ -25,7 +25,7 @@
       "upstream_path": "src/runtime/runtime_impl.h"
     },
     "runtime_os.h": {
-      "sha256": "4a2518e2512620e86ba8295e19a54015327a128079c9e9634514911d4fee6fb9",
+      "sha256": "4edea1174d261c9f513f0eda53b7fd0eeea0e5a682786b5088d1887ac7b2ffc7",
       "upstream_path": "src/runtime/runtime_os.h"
     },
     "runtime_threads.h": {

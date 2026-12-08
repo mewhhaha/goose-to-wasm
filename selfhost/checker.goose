@@ -123,6 +123,7 @@ root struct Checker {
     // loop_stack), every checked statement with its function, and the locals
     // of that function each body names (pairs), for check_defers.
     defer_bodies: i64 = 0, defers: CheckList = CheckList {}, defer_mentions: CheckList = CheckList {},
+    in_const_assert: bool = false,
     in_unreached: bool = false, unreached_marked: i64[>..] = [],
     eff_fn0: i64 = -1, eff_root0: i64 = -1, eff_kind0: i64 = -1,
     eff_fn1: i64 = -1, eff_root1: i64 = -1, eff_kind1: i64 = -1,
@@ -171,6 +172,7 @@ fn check_reset(c: Checker&) {
     c.inference_depth = 0; c.type_indirections = 0; c.checking_count = 0; c.loop_count = 0;
     c.default_fields = CheckList {}; c.type_chain = -1;
     c.defer_bodies = 0; c.defers = CheckList {}; c.defer_mentions = CheckList {};
+    c.in_const_assert = false;
     c.in_unreached = false; c.unreached_marked.clear();
     c.eff_fn0 = -1; c.eff_root0 = -1; c.eff_kind0 = -1;
     c.eff_fn1 = -1; c.eff_root1 = -1; c.eff_kind1 = -1;
@@ -239,7 +241,10 @@ recursive fn check_type_hash(p: Program&, ty: i64) -> u64 {
     h = (h ^ (t.storage as! u64) ^ ((t.pool as! u64) << 16) ^ ((t.index_type as! u64) << 24)) * 1099511628211;
     if t.kind == TY_INT || t.kind == TY_FLOAT { h ^= (t.count as! u64) * 2654435761; }
     else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_GENERIC || t.kind == TY_FN { h ^= (t.declaration as! u64) * 2654435761; }
-    else if t.kind == TY_ARRAY || t.kind == TY_REF || t.kind == TY_SLICE {
+    else if t.kind == TY_NAME {
+        h = (h * 1099511628211) ^ check_type_hash(p, t.element);
+        if t.declaration >= 0 { h = (h * 1099511628211) ^ (bytes_hash(token_text(p, p.nodes[t.declaration].token)) as! u64); }
+    } else if t.kind == TY_ARRAY || t.kind == TY_REF || t.kind == TY_SLICE {
         h ^= (t.count as! u64) ^ ((t.array_kind as! u64) << 32) ^ ((t.length_storage as! u64) << 8);
         h = (h * 1099511628211) ^ check_type_hash(p, t.element);
     }
@@ -362,6 +367,11 @@ recursive fn check_same_type(p: Program&, a: i64, b: i64) -> bool {
     if at.kind == TY_INT || at.kind == TY_FLOAT { return at.count == bt.count; }
     if at.kind == TY_STRUCT || at.kind == TY_ENUM || at.kind == TY_GENERIC {
         return at.declaration == bt.declaration;
+    }
+    if at.kind == TY_NAME {
+        return check_same_type(p, at.element, bt.element) &&
+            at.declaration >= 0 && bt.declaration >= 0 &&
+            same_name(p, p.nodes[at.declaration].token, p.nodes[bt.declaration].token);
     }
     if at.kind == TY_ARRAY || at.kind == TY_REF || at.kind == TY_SLICE {
         return at.count == bt.count && at.array_kind == bt.array_kind &&
@@ -942,7 +952,7 @@ fn check_type_property_scan(p: Program&, ty: i64, property: i64, complete: bool&
             else if p.nodes[t.declaration].kind == N_VARIANT { if t.size < 0 { complete = false; } }
             else if (p.nodes[t.declaration].flags & F_CHECKED) == 0 { complete = false; }
         }
-        if property == 0 && t.kind == TY_GENERIC { return 1; }
+        if property == 0 && (t.kind == TY_GENERIC || t.kind == TY_NAME) { return 1; }
         if property == 1 && (t.kind == TY_REF || t.kind == TY_SLICE) { return 1; }
         if property == 3 && t.kind == TY_REF && t.length_storage >= 0 { return 1; }
         if property == 6 && t.kind == TY_REF && t.length_storage >= 0 && t.pool < 0 { return 1; }
@@ -1276,6 +1286,31 @@ recursive fn check_substitute(p: Program&, c: Checker&, ty: i64, bindings: Check
     if t.kind == TY_GENERIC {
         for b_index in 0..bindings.count { let b = check_binding_at(c, bindings, b_index); if b.parameter == t.declaration { return b.value; } }
         return ty;
+    }
+    if t.kind == TY_NAME {
+        let outer = check_substitute(p, c, t.element, bindings);
+        if outer == t.element && (outer < 0 || p.types[outer].kind != TY_ENUM) { return ty; }
+        let n_tok = p.nodes[t.declaration].token;
+        if outer < 0 || p.types[outer].kind != TY_ENUM {
+            var msg: u8[>..] = []; msg.append("variant type of non-ADT type `");
+            if outer >= 0 { diag_append_type(p, outer, msg); }
+            msg.push('`');
+            diagnose(p, n_tok, msg); return -1;
+        }
+        if p.types[outer].size == -1 { check_prepare_variants(p, outer); }
+        else if c.type_indirections > 0 && c.type_build_depth > 0 { check_prepare_variants(p, outer); }
+        else { check_layout_nominal(p, c, outer); }
+        let variant, _ = check_find_member(p, p.types[outer].first, n_tok);
+        if variant < 0 {
+            var msg: u8[>..] = []; msg.append("unknown enum variant type: `"); msg.append(token_text(p, n_tok)); msg.push('`');
+            msg.append(" on `"); diag_append_type(p, outer, msg); msg.push('`');
+            diag_suggest_member(p, p.types[outer].first, token_text(p, n_tok), "variants", msg);
+            diagnose(p, n_tok, msg); return -1;
+        }
+        var resolved: i64 = p.nodes[variant].type_id;
+        if c.type_indirections == 0 { check_layout_variant(p, c, resolved); }
+        if (t.flags & TF_CONST) != 0 { resolved = check_const_type(p, resolved); }
+        return resolved;
     }
     if t.kind == TY_ARRAY || t.kind == TY_SLICE || t.kind == TY_REF {
         let element = check_substitute(p, c, t.element, bindings);
@@ -1827,7 +1862,9 @@ recursive fn check_resolve_type(p: Program&, c: Checker&, syntax: i64) -> i64 {
     if n_kind == N_TYPE_NAME || n_kind == N_NAME {
         if n_left >= 0 {
             let outer = check_resolve_type(p, c, n_left);
-            if outer >= 0 && p.types[outer].kind == TY_ENUM {
+            if outer >= 0 && p.types[outer].kind != TY_ENUM && (p.types[outer].kind == TY_GENERIC || check_has_generic(p, outer, 0)) {
+                result = check_type(p, TY_NAME, outer, 0, syntax, n_flags & TF_CONST);
+            } else if outer >= 0 && p.types[outer].kind == TY_ENUM {
                 if p.types[outer].size == -1 { check_prepare_variants(p, outer); }
                 else if c.type_indirections > 0 && c.type_build_depth > 0 { check_prepare_variants(p, outer); }
                 else { check_layout_nominal(p, c, outer); }
@@ -4880,9 +4917,9 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
     if builtin == 11 { minimum = 0; maximum = 1; }
     if builtin == 7 || builtin == 8 || builtin == 19 { minimum = 1; maximum = 99; }
     if builtin == 9 || builtin == 16 { maximum = 2; }
-    if builtin == 23 || builtin == 24 || builtin == 25 || builtin == 27 || builtin == 30 || builtin == 31 ||
+    if builtin == 24 || builtin == 25 || builtin == 27 || builtin == 30 || builtin == 31 ||
        builtin == 32 || builtin == 33 || builtin == 35 { minimum = 2; maximum = 2; }
-    if builtin == 28 || builtin == 38 || builtin == 39 { minimum = 2; maximum = 3; }
+    if builtin == 23 || builtin == 28 || builtin == 38 || builtin == 39 { minimum = 2; maximum = 3; }
     if builtin == 34 { minimum = 3; maximum = 3; }
     if builtin == 40 { minimum = 2; maximum = 2; }
     if args.count < minimum || args.count > maximum {
@@ -5049,6 +5086,13 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
             }
             if actual < 0 || p.types[actual].kind != TY_REF || (p.types[actual].flags & TF_OPTIONAL) != 0 || p.types[actual].length_storage >= 0 || !check_same_type(p, p.types[actual].element, element) {
                 diagnose(p, n.token, "index_of requires a reference to an element of its array owner");
+            }
+            if args.count == 3 {
+                let reason = check_list_at(c, args, 2);
+                check_value(p, c, reason, TYPE_STRING);
+                if p.nodes[reason].kind != N_STRING {
+                    diagnose(p, p.nodes[reason].token, ".index_of takes its abort message as a string literal");
+                }
             }
         }
         if builtin >= 24 && builtin <= 37 {
@@ -7659,7 +7703,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
         var child = n_first;
         while child >= 0 { check_value(p, c, child, -1); child = p.nodes[child].next; }
         result = check_tuple(p, n_first);
-    } else if kind == N_CONST_FOR || kind == N_CONST_IF { result = check_const_for(p, c, node, expected); }
+    } else if kind == N_CONST_FOR || kind == N_CONST_IF || kind == N_CONST_ASSERT { result = check_const_for(p, c, node, expected); }
     else if kind == N_DEFER { check_defer(p, c, node); result = TYPE_VOID; }
     else if kind == N_EMPTY { result = TYPE_VOID; }
     else if kind == N_EXPR_STMT { check_expression(p, c, left, TYPE_VOID); result = TYPE_VOID; }
@@ -13242,9 +13286,16 @@ recursive fn check_expansion_constant(p: Program&, c: Checker&, node: i64, visit
         if !constant.literal { return check_expansion_fixed(p, value, constant.type_id, n.token); }
         return value;
     }
-    if condition { diagnose(p, n.token, "const if condition requires a scalar or string constant, or supported integer constant expression"); }
-    else { diagnose(p, n.token, "const for source requires a scalar or string constant or supported integer computation"); }
+    if condition {
+        var message: u8[>..] = []; message.append(check_const_what(c));
+        message.append(" requires a scalar or string constant, or supported integer constant expression");
+        diagnose(p, n.token, message);
+    } else { diagnose(p, n.token, "const for source requires a scalar or string constant or supported integer computation"); }
     return -1;
+}
+inline fn check_const_what(c: Checker&) -> const u8[:] {
+    if c.in_const_assert { return "const assert condition"; }
+    return "const if condition";
 }
 // The kind of a constant check_expansion_constant gives: 1 an integer, 2 a
 // float, 3 a bool, 4 a string.
@@ -13302,28 +13353,33 @@ recursive fn check_const_condition_names(p: Program&, c: Checker&, node: i64, de
         kind = "local variable";
     }
     if kind.len == 0 { return true; }
-    var message: u8[>..] = []; message.append("const if condition "); message.append(token_text(p, n.token));
+    var message: u8[>..] = []; message.append(check_const_what(c)); message.push(' '); message.append(token_text(p, n.token));
     message.append(" names a "); message.append(kind); message.append(", not a constant");
     diagnose(p, n.token, message); return false;
 }
-// A same<T1, T2> operand, resolved in this specialization and required to be
-// concrete; -1 once diagnosed.
-fn check_const_query_type(p: Program&, c: Checker&, query: i64, syntax: i64) -> i64 {
+// A same<T1, T2> or holds_linear<T> operand, resolved in this specialization
+// and required to be concrete; -1 once diagnosed.
+fn check_const_query_type(p: Program&, c: Checker&, query: i64, syntax: i64, what: const u8[:]) -> i64 {
     let errors = p.diagnostics.len; let type_id = check_resolve_type(p, c, syntax);
     if type_id < 0 {
-        if p.diagnostics.len == errors { diagnose(p, p.nodes[query].token, "same requires two valid types"); }
+        if p.diagnostics.len == errors {
+            var message: u8[>..] = []; message.append(what); message.append(" requires valid types");
+            diagnose(p, p.nodes[query].token, message);
+        }
         return -1;
     }
     if check_has_generic(p, type_id, 0) {
-        diag_type_err(p, p.nodes[query].token, "same requires concrete types, got ", type_id, "");
+        var prefix: u8[>..] = []; prefix.append(what); prefix.append(" requires concrete types, got ");
+        diag_type_err(p, p.nodes[query].token, prefix, type_id, "");
         return -1;
     }
     return type_id;
 }
 // A query's value (upstream ConstQueryValue): has_default<A> is whether A's
 // field declaration has a written default, which is not evaluated; same<T1,
-// T2> compares two types by the checker's type identity. 1 true, 0 false,
-// -1 once diagnosed.
+// T2> compares two types by the checker's type identity; holds_linear<T> is
+// whether T carries or contains a linear obligation. 1 true, 0 false, -1 once
+// diagnosed.
 fn check_const_query(p: Program&, c: Checker&, node: i64, query: i64) -> i64 {
     let argument = p.nodes[node].first; let a = p.nodes[argument];
     if query == 1 {
@@ -13339,8 +13395,13 @@ fn check_const_query(p: Program&, c: Checker&, node: i64, query: i64) -> i64 {
         }
         diagnose(p, a.token, "internal: has_default of an unknown field"); return -1;
     }
-    let left = check_const_query_type(p, c, node, argument); if left < 0 { return -1; }
-    let right = check_const_query_type(p, c, node, a.next); if right < 0 { return -1; }
+    if query == 3 {
+        let target = check_const_query_type(p, c, node, argument, "holds_linear"); if target < 0 { return -1; }
+        // Wired to check_holds_linear when linear types land in Batch 2.
+        return 0;
+    }
+    let left = check_const_query_type(p, c, node, argument, "same"); if left < 0 { return -1; }
+    let right = check_const_query_type(p, c, node, a.next, "same"); if right < 0 { return -1; }
     if check_same_type(p, left, right) { return 1; }
     return 0;
 }
@@ -13390,7 +13451,11 @@ fn check_const_comparison(p: Program&, c: Checker&, node: i64) -> i64 {
     var order = 0;
     if lk == 1 && rk == 1 {
         var a = check_constant(p, c, left, 0); var b = check_constant(p, c, right, 0);
-        if !a.valid || !b.valid { diagnose(p, n.token, "const if condition requires a scalar or string constant, or supported integer constant expression"); return -1; }
+        if !a.valid || !b.valid {
+            var message: u8[>..] = []; message.append(check_const_what(c));
+            message.append(" requires a scalar or string constant, or supported integer constant expression");
+            diagnose(p, n.token, message); return -1;
+        }
         let st, type_id = check_unify_const_int_pair(p, c, n.left, n.right, a, b, true);
         if st == -1 {
             diagnose(p, n.token, "constant operands have no common type (one is above i64.max, the other negative)"); return -1;
@@ -13410,7 +13475,7 @@ fn check_const_comparison(p: Program&, c: Checker&, node: i64) -> i64 {
     } else if lk == 2 || rk == 2 {
         if lk > 2 || rk > 2 {
             var other = lk; if lk == 2 { other = rk; }
-            var message: u8[>..] = []; message.append("const if condition compares a float with "); message.append(check_const_kind_name(other));
+            var message: u8[>..] = []; message.append(check_const_what(c)); message.append(" compares a float with "); message.append(check_const_kind_name(other));
             diagnose(p, n.token, message); return -1;
         }
         var x = check_const_float(p, c, left); var y = check_const_float(p, c, right);
@@ -13421,12 +13486,15 @@ fn check_const_comparison(p: Program&, c: Checker&, node: i64) -> i64 {
         if x < y { order = -1; } else if x > y { order = 1; }
     } else {
         if lk != rk {
-            var message: u8[>..] = []; message.append("const if condition compares "); message.append(check_const_kind_name(lk));
+            var message: u8[>..] = []; message.append(check_const_what(c)); message.append(" compares "); message.append(check_const_kind_name(lk));
             message.append(" with "); message.append(check_const_kind_name(rk)); diagnose(p, n.token, message); return -1;
         }
         if op != T_EQ && op != T_NEQ {
-            if lk == 3 { diagnose(p, n.token, "bool constants compare with == and != only in a const if condition"); }
-            else { diagnose(p, n.token, "string constants compare with == and != only in a const if condition"); }
+            var message: u8[>..] = [];
+            if lk == 3 { message.append("bool constants compare with == and != only in a "); }
+            else { message.append("string constants compare with == and != only in a "); }
+            message.append(check_const_what(c));
+            diagnose(p, n.token, message);
             return -1;
         }
         var equal = false;
@@ -13481,10 +13549,10 @@ recursive fn check_const_condition(p: Program&, c: Checker&, node: i64) -> i64 {
             if p.nodes[value].integer != 0 { return 1; }
             return 0;
         }
-        var message: u8[>..] = []; message.append("const if condition requires a bool, not "); message.append(check_const_kind_name(kind)); message.append(": ");
+        var message: u8[>..] = []; message.append(check_const_what(c)); message.append(" requires a bool, not "); message.append(check_const_kind_name(kind)); message.append(": ");
         check_const_condition_text(p, node, message); diagnose(p, n.token, message); return -1;
     }
-    var message: u8[>..] = []; message.append("const if condition requires a constant: "); check_const_condition_text(p, node, message); message.append(" is not one");
+    var message: u8[>..] = []; message.append(check_const_what(c)); message.append(" requires a constant: "); check_const_condition_text(p, node, message); message.append(" is not one");
     diagnose(p, n.token, message); return -1;
 }
 // The fragments a const if supplies in this specialization (upstream
@@ -13589,6 +13657,24 @@ recursive fn check_expand_children(p: Program&, c: Checker&, node: i64) {
 // in an if's branch. With no branch chosen nothing is supplied.
 recursive fn check_const_for(p: Program&, c: Checker&, node: i64, expected: i64) -> i64 {
     let next = p.nodes[node].next;
+    if p.nodes[node].kind == N_CONST_ASSERT {
+        let was_assert = c.in_const_assert;
+        c.in_const_assert = true;
+        let value = check_const_condition(p, c, p.nodes[node].left);
+        c.in_const_assert = was_assert;
+        if value == 0 {
+            let msg_node = p.nodes[node].right;
+            if msg_node >= 0 && p.nodes[msg_node].kind == N_STRING {
+                let tok = p.tokens[p.nodes[msg_node].token];
+                diagnose(p, p.nodes[node].token, p.text[tok.text_start..tok.text_start + tok.text_len]);
+            } else {
+                diagnose(p, p.nodes[node].token, "const assert failed");
+            }
+        }
+        p.nodes[node] = Node { kind: N_BLOCK as i32, token: p.nodes[node].token, next: next };
+        if value < 0 { return -1; }
+        return check_expression(p, c, node, expected);
+    }
     if p.nodes[node].kind == N_CONST_IF {
         let branch = check_const_select(p, c, node);
         if branch < 0 { p.nodes[node] = Node { kind: N_BLOCK as i32, token: p.nodes[node].token, next: next }; }

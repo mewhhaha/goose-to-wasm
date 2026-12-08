@@ -19,15 +19,17 @@ fn expansion_find(p: Program&, bindings: ExpansionBinding[:], token: i64, type_n
     return ExpansionBinding {};
 }
 
-// A query of a `const if` condition: 1 for has_default<A>, 2 for same<T1, T2>,
-// 0 for anything else. The parser gives a query's name node its type list;
-// an ordinary name's parse_qualified records its token span in aux instead.
+// A query of a `const if` or `const assert` condition: 1 for has_default<A>,
+// 2 for same<T1, T2>, 3 for holds_linear<T>, 0 for anything else. The parser
+// gives a query's name node its type list; an ordinary name's parse_qualified
+// records its token span in aux instead.
 fn expansion_query(p: Program&, node: i64) -> i64 {
     if node < 0 { return 0; }
     let n = p.nodes[node];
     if n.kind != N_NAME || n.first < 0 || n.aux >= 0 { return 0; }
     if token_is(p, n.token, "has_default") { return 1; }
     if token_is(p, n.token, "same") { return 2; }
+    if token_is(p, n.token, "holds_linear") { return 3; }
     return 0;
 }
 
@@ -169,7 +171,7 @@ recursive fn expansion_walk(p: Program&, node: i64, bindings: ExpansionBinding[>
         if lexical.accessor { set_node_expansion_binding(p, n.first, lexical.id); }
         return;
     }
-    if query == 2 { expansion_list(p, n.first, bindings); return; }
+    if query == 2 || query == 3 { expansion_list(p, n.first, bindings); return; }
     if n.kind == N_NAME { set_node_expansion_binding(p, node, expansion_find(p, bindings, n.token).id); }
     else if n.kind == N_MEMBER {
         if n.left < 0 || p.nodes[n.left].kind != N_TYPE_NAME {
