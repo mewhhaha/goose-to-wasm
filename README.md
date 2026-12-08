@@ -184,6 +184,65 @@ Unmodified Goose concurrency (`thread_fn`, `hardware_threads()`, `thread_spawn`,
 
 ---
 
+## Multithreaded Direct Wasm (Host-Controlled Threads)
+
+Write ordinary upstream Goose concurrency (`thread_fn`, `hardware_threads()`, `thread_spawn`, `thread_spawn_contained`, `thread_wait`, `qput`, `qget`, `qpoll`, `qlimit`) and compile **once** — no flags, no plugins, and no `SharedArrayBuffer` / COOP+COEP headers:
+
+```goose
+// jobs.goose — plain upstream Goose
+struct Job { n: i64 }
+struct Answer { sq: i64 }
+
+thread_fn worker() {
+    while true {
+        let job = qget<Job>();
+        if job.n < 0 { return; }
+        qput(Answer { sq: job.n * job.n });
+    }
+}
+
+fn main() {
+    let n = hardware_threads();
+    var handles: i64[>..] = [];
+    for _ in 0..n { handles.push(thread_spawn(worker)); }
+    for i in 1..101 { qput(Job { n: i }); }
+    for _ in 0..n { qput(Job { n: -1 }); }
+
+    var sum: i64 = 0;
+    for _ in 1..101 { sum += qget<Answer>().sq; }
+    for h in handles { thread_wait(h); }
+    print("threads=", n, " sum=", sum);
+}
+```
+
+Compile once and let any host choose the concurrency at run time (`--threads N` or `GOOSE_THREADS`) on the **exact same `.wasm` binary**:
+
+```sh
+# Compile once (Wasm32 default, or add --wasm-memory64)
+goosew jobs.goose -O2 -o jobs.wasm
+
+# Run the same jobs.wasm across Rust and Node hosts (1 thread or N threads)
+host/rust/target/release/goose-wasmtime --threads 1 jobs.wasm    # threads=1 sum=338350
+host/rust/target/release/goose-wasmtime --threads 4 jobs.wasm    # threads=4 sum=338350
+host/wtime-aot/target/release/goose-wtime-aot --threads 4 jobs.wasm
+host/wtime/target/release/goose-wtime --threads 4 jobs.wasm      # #![forbid(unsafe_code)]
+node scripts/run_wasm.mjs --threads 4 jobs.wasm                  # Node worker_threads + JSPI
+```
+
+In a browser (real Web Workers + WebAssembly JSPI, zero `SharedArrayBuffer` required):
+
+```js
+import { runGoose } from "./host/web/index.js";
+
+const bytes = await fetch("./jobs.wasm").then((r) => r.arrayBuffer());
+const res = await runGoose(bytes, { threads: 4 }); // or { threads: 4, workers: false } for in-process JSPI
+console.log(res.stdout); // threads=4 sum=338350
+```
+
+**How it works / embedding in your own host:** Threaded modules automatically emit 7 `"goose"` imports (`hardware_threads`, `thread_spawn`, `thread_wait`, `qput`, `qget`, `qpoll`, `qlimit`) and 2 exports (`goose.packet_alloc`, `goose.worker`); non-threaded modules emit none (0-byte overhead). Each worker runs in its own fresh Wasm instance with its own private linear memory so stacks and regions never shrink. Reuse [`host/threads.rs`](host/threads.rs) (pure Rust, zero `unsafe`) or [`host/web/threads.js`](host/web/threads.js) (pure JS + JSPI) to wire the same ABI into any custom host.
+
+---
+
 ## Foreign C Functions as Wasm Host Imports
 
 Goose `extern fn` declarations lower directly to standard WebAssembly imports in module **`"env"`** (`(import "env" "<name>" (func ...))`), so C-backed projects run in Wasm without changing Goose source:
