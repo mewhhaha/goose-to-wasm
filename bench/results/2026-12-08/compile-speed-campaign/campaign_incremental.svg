@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="468" viewBox="0 0 1100 468" role="img" aria-label="Edit-rebuild turnaround before (v2026.5-4) vs after (HEAD b7da7ec) across Wasm64 --watch/--daemon, native --c-split-dir Clang -O2, and zero-Clang wtime-aot.">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  .title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 11px; fill: #475569; }
+  .panel { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+  .sublbl { font-size: 9px; fill: #64748b; }
+  .val { font-size: 9.8px; fill: #475569; }
+  .valb { font-size: 9.8px; font-weight: 700; fill: #0f172a; }
+  .valt { font-size: 9.8px; font-weight: 700; fill: #0f766e; }
+  .valn { font-size: 9.8px; font-weight: 700; fill: #1e3a5f; }
+  .badge { font-size: 9.5px; font-weight: 700; fill: #047857; }
+  .tick { font-size: 9.5px; fill: #64748b; }
+  .leg { font-size: 10px; fill: #334155; }
+  .foot { font-size: 9px; fill: #64748b; }
+  .callout-title { font-size: 10px; font-weight: 700; fill: #0f172a; }
+  .callout-body { font-size: 9.6px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="1100" height="468" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="28" class="title">Edit-rebuild turnaround: v2026.5-4 vs HEAD (b7da7ec) across Wasm64, wtime-aot &amp; Clang -O2</text>
+<text x="24" y="46" class="subtitle">Bit-exact hot-splice --watch &amp; --daemon (Pillar 1) + content-addressed --c-split-dir &amp; AOT cache (Pillar 4) &#xB7; --jobs 8 &#xB7; lower is faster (2026-12-08)</text>
+<line x1="556" y1="60" x2="556" y2="438" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24" y="76" class="panel">Direct Wasm64 warm edits (-O0, SHA-256 bit-exact)</text>
+<line x1="186.0" y1="88" x2="186.0" y2="394" stroke="#94a3b8" stroke-width="1"/>
+<text x="186.0" y="408" text-anchor="middle" class="tick">0 ms</text>
+<line x1="272.0" y1="88" x2="272.0" y2="394" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="272.0" y="408" text-anchor="middle" class="tick">150 ms</text>
+<line x1="358.0" y1="88" x2="358.0" y2="394" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="358.0" y="408" text-anchor="middle" class="tick">300 ms</text>
+<line x1="444.0" y1="88" x2="444.0" y2="394" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="444.0" y="408" text-anchor="middle" class="tick">450 ms</text>
+<line x1="24" y1="220" x2="540" y2="220" stroke="#f1f5f9" stroke-width="1"/>
+<text x="178.0" y="116" text-anchor="end" class="lbl">selfhost (67–75k LOC)</text>
+<text x="178.0" y="128" text-anchor="end" class="sublbl">cold 472 ms</text>
+<rect x="186.0" y="104.0" width="58.7" height="15" rx="2.5" fill="#94a3b8"/>
+<text x="250.7" y="115.2" class="val">102.3 ms (v2026.5-4 --watch)</text>
+<rect x="186.0" y="125.0" width="3.0" height="15" rx="2.5" fill="#0f766e"/>
+<text x="195.0" y="136.2" class="valb">4.80 ms (HEAD --watch) <tspan class="badge">(21.3&#xD7;)</tspan></text>
+<rect x="186.0" y="146.0" width="3.6" height="15" rx="2.5" fill="#10b981"/>
+<text x="195.6" y="157.2" class="valb">6.27 ms (HEAD --daemon) <tspan class="badge">(75&#xD7; vs cold)</tspan></text>
+<rect x="186.0" y="167.0" width="3.0" height="15" rx="2.5" fill="#059669"/>
+<text x="195.0" y="178.2" class="valb">1.73 ms (--daemon 0-edit) <tspan class="badge">(273&#xD7;)</tspan></text>
+<text x="178.0" y="252" text-anchor="end" class="lbl">squid-lang (170k LOC)</text>
+<text x="178.0" y="264" text-anchor="end" class="sublbl">cold 1.98 s</text>
+<rect x="186.0" y="240.0" width="245.7" height="15" rx="2.5" fill="#94a3b8"/>
+<text x="437.7" y="251.2" class="val">428.6 ms (v2026.5-4 --watch)</text>
+<rect x="186.0" y="261.0" width="41.5" height="15" rx="2.5" fill="#0d9488"/>
+<text x="233.5" y="272.2" class="valb">72.4 ms (compile.goose cache) <tspan class="badge">(5.9&#xD7;)</tspan></text>
+<rect x="186.0" y="282.0" width="5.9" height="15" rx="2.5" fill="#0f766e"/>
+<text x="197.9" y="293.2" class="valb">10.2 ms (hot-splice --watch) <tspan class="badge">(42&#xD7;)</tspan></text>
+<rect x="186.0" y="303.0" width="6.4" height="15" rx="2.5" fill="#10b981"/>
+<text x="198.4" y="314.2" class="valb">11.2 ms (hot-splice --daemon) <tspan class="badge">(177&#xD7; vs cold)</tspan></text>
+<rect x="186.0" y="324.0" width="3.0" height="15" rx="2.5" fill="#059669"/>
+<text x="195.0" y="335.2" class="valb">3.34 ms (--daemon 0-edit) <tspan class="badge">(593&#xD7;)</tspan></text>
+<text x="576" y="76" class="panel">Native incremental builds (--c-split-dir &amp; wtime-aot)</text>
+<line x1="720.0" y1="88" x2="720.0" y2="394" stroke="#94a3b8" stroke-width="1"/>
+<text x="720.0" y="408" text-anchor="middle" class="tick">0</text>
+<line x1="780.5" y1="88" x2="780.5" y2="394" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="780.5" y="408" text-anchor="middle" class="tick">5s</text>
+<line x1="841.0" y1="88" x2="841.0" y2="394" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="841.0" y="408" text-anchor="middle" class="tick">10s</text>
+<line x1="901.5" y1="88" x2="901.5" y2="394" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="901.5" y="408" text-anchor="middle" class="tick">15s</text>
+<line x1="962.0" y1="88" x2="962.0" y2="394" stroke="#e2e8f0" stroke-dasharray="2,3" stroke-width="1"/>
+<text x="962.0" y="408" text-anchor="middle" class="tick">20s</text>
+<line x1="576" y1="196" x2="1076" y2="196" stroke="#f1f5f9" stroke-width="1"/>
+<line x1="576" y1="308" x2="1076" y2="308" stroke="#f1f5f9" stroke-width="1"/>
+<text x="712.0" y="116" text-anchor="end" class="lbl">selfhost Clang -O2</text>
+<text x="712.0" y="128" text-anchor="end" class="sublbl">8u vs --c-split-dir (58u)</text>
+<rect x="720.0" y="104.0" width="97.6" height="15" rx="2.5" fill="#94a3b8"/>
+<text x="823.6" y="115.2" class="val">8.07 s (v2026.5-4 8u)</text>
+<rect x="720.0" y="125.0" width="62.8" height="15" rx="2.5" fill="#4f46e5"/>
+<text x="788.8" y="136.2" class="valb">5.19 s (1-fn, 57/58 hits) <tspan class="badge">(1.6&#xD7;)</tspan></text>
+<rect x="720.0" y="146.0" width="8.2" height="15" rx="2.5" fill="#2563eb"/>
+<text x="734.2" y="157.2" class="valb">0.68 s (warm 0-edit) <tspan class="badge">(11.9&#xD7;)</tspan></text>
+<text x="712.0" y="228" text-anchor="end" class="lbl">squid-lang Clang -O2</text>
+<text x="712.0" y="240" text-anchor="end" class="sublbl">16u vs --c-split-dir (66u)</text>
+<rect x="720.0" y="216.0" width="215.6" height="15" rx="2.5" fill="#94a3b8"/>
+<text x="941.6" y="227.2" class="val">17.82 s (v2026.5-4 16u)</text>
+<rect x="720.0" y="237.0" width="62.0" height="15" rx="2.5" fill="#4f46e5"/>
+<text x="788.0" y="248.2" class="valb">5.13 s (1-fn, 64/66 hits) <tspan class="badge">(3.5&#xD7;)</tspan></text>
+<rect x="720.0" y="258.0" width="30.5" height="15" rx="2.5" fill="#2563eb"/>
+<text x="756.5" y="269.2" class="valb">2.52 s (warm 0-edit) <tspan class="badge">(7.1&#xD7;)</tspan></text>
+<text x="712.0" y="340" text-anchor="end" class="lbl">selfhost wtime-aot</text>
+<text x="712.0" y="352" text-anchor="end" class="sublbl">zero-Clang x64 -O0 ELF</text>
+<rect x="720.0" y="328.0" width="8.6" height="15" rx="2.5" fill="#1e3a5f"/>
+<text x="734.6" y="339.2" class="valb">0.71 s (cold ELF)</text>
+<rect x="720.0" y="349.0" width="3.0" height="15" rx="2.5" fill="#0f766e"/>
+<text x="729.0" y="360.2" class="valb">19.3 ms (--cache-dir) <tspan class="badge">(37&#xD7;)</tspan></text>
+<text x="24" y="452" class="foot">Source: bench/results/2026-12-08/compile-speed-campaign/results.json &#xB7; Unprofiled monolithic Clang-23 -O2 goosew &#xB7; All watch/daemon outputs SHA-256 bit-exact with cold builds</text>
+</svg>

@@ -42,7 +42,9 @@ goosew src/main.goose --target wasm-direct --wasm-memory64 --wasm-max-pages 6553
   --cache-dir build/goose-cache --jobs auto -O0 -o build/app.wasm
 ```
 
-- **`--jobs N|auto` (`-j N`):** Parallelizes source I/O, lex/parse, body typechecking, pure-function lifetimes, IR optimization, Direct Wasm emission, and Native C emission (`auto` by default) while guaranteeing SHA-256 bit-identical output across thread counts (`--jobs 1..N`).
+- **`--jobs N|auto` (`-j N`):** Parallelizes source I/O, lex/parse, lifetime validation, IR optimization, Direct Wasm emission, and Native C emission (`auto` by default) while guaranteeing SHA-256 bit-identical output across thread counts (`--jobs 1..N`).
+- **`--watch` & `--daemon` (`--daemon-status`, `--daemon-stop`, `GOOSEW_DAEMON=1|0`):** Keeps a persistent compiler session in memory (or behind a per-user `AF_UNIX` socket for ordinary one-shot CLI commands) with directory `inotify`, O(edited-fn) in-place frontend patching, Tier-1 incremental lifetimes, and bit-exact Wasm hot-splice (`1.7–6.3 ms` on `selfhost`, `3.3–11.2 ms` on `squid-lang`).
+- **`--c-split-dir DIR` & `--c-units N`:** Emits content-addressed split C translation units with stable symbol/bucket hashing so unchanged units hit `<cache-dir>/c-obj/<sha256>.o` across edits (and links with `lld` when available).
 - **`--cache-dir DIR`:** Content-addressed build cache (`selfhost/cache.goose`) with two layers:
   - **Whole-build cache:** SHA-256 keys compiler binary identity, target/opt/flags, entry + transitive imports, `embed_file`/`embed_shader` payloads, and shadowing probes — returning unchanged `--check` or `.wasm`/`.c` outputs in tens of milliseconds.
   - **Incremental lifetime certificates (`l_<fp>.life`):** On edited-file rebuilds whose canonical lifetime skeleton is unchanged (comments, formatting, literal values, pure scalar `let`/`var`/`if` body logic, inert helpers), `goosew` reuses the validated lifetime certificate instead of re-running the full lifetime fixed point, while automatically re-analyzing whenever reference flow, borrowing, mutation, or control flow changes.
