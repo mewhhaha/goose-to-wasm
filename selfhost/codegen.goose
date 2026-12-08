@@ -84,8 +84,12 @@ struct CgModule {
     ref_cast_scan: i64 = 0,
     global_regions: i64[>..]&, region_functions: RegionFunction[>..]&, region_calls: RegionCall[>..]&,
     region_memo: u8[>..]&, abort_helpers: CgAbortHelper[>..]&, thread_workers: i64[>..]&,
+    heap_symbols: u8[>..]&, fn_pin_ret: u8[>..]&,
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, abort_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
+    dynamic_heap: bool = false, heap_owner_count: i64 = 0,
+    heap_freelist_addr: i64 = 0, heap_base: i64 = 0, heap_limit: i64 = 0,
+    heap_alloc: i64 = -1, heap_free: i64 = -1, heap_grow: i64 = -1, heap_unwind: i64 = -1,
     nonlocal_returns: bool = false, ordinary_owners: bool = false, safe_refs: bool = false, omit_publications: bool = false,
     region_table_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
@@ -333,6 +337,9 @@ fn cg_set(f: CgBody&, slot: i64) {
 var cg_wide: bool = false;
 // --wasm-region-stats: every region keeps its high-water mark.
 var cg_region_stats: bool = false;
+// --wasm-dynamic-heap: lifetime-guided dynamic segregated heap for unborrowed growable arrays.
+var cg_dynamic_heap: bool = false;
+var cg_heap_unwind_fn: i64 = -1;
 var cg_type_memos_frozen: bool = false;
 // The value type of an address, and of a slice.
 inline fn wa() -> i64 { if cg_wide { return 0x7e; } return 0x7f; }
@@ -1656,6 +1663,22 @@ fn cg_run_abandons(p: Program&, m: CgModule&, f: CgBody&, mark: i64, effect_loca
         }
         var guarded = false;
         let lim = cg_region_cursor_slot(f, item.header);
+        if m.dynamic_heap {
+            cg_get(f, item.header); wc_load(f.code, 2); wa_const(f.code, 1); wa_op(f.code, 0x71); wa_truth(f.code);
+            cg_begin(f, 0x04, 0x40);
+            var hguarded = false;
+            for kl in kept_limits {
+                cg_get(f, lim); cg_get(f, kl); wa_op(f.code, 0x47);
+                if hguarded { wb_byte(f.code, 0x71); }
+                hguarded = true;
+            }
+            if hguarded { cg_begin(f, 0x04, 0x40); }
+            wa_const(f.code, 0); let hzero = cg_save(f, wa());
+            cg_owner_set_length(p, m, f, item.header, hzero, item.node);
+            cg_get(f, item.header); cg_get(f, item.header); wc_load(f.code, 0); wc_store(f.code, 3);
+            if hguarded { cg_end(f); }
+            cg_control(f, 0x05);
+        }
         if effect_local >= 0 {
             cg_get(f, lim); wa_load(f.code, ww(1)); cg_get(f, effect_local); wa_op(f.code, 0x47);
             guarded = true;
@@ -1671,6 +1694,7 @@ fn cg_run_abandons(p: Program&, m: CgModule&, f: CgBody&, mark: i64, effect_loca
         cg_owner_set_length(p, m, f, item.header, zero, item.node);
         cg_region_publish(f, item.header, item.base);
         if guarded { cg_end(f); }
+        if m.dynamic_heap { cg_end(f); }
     }
 }
 // One run of each `defer` body registered above mark, latest first (§6.6),
@@ -2164,7 +2188,7 @@ recursive fn cg_call(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     while param >= 0 && arg >= 0 {
         let id = p.nodes[param].type_id;
         if m.regions_enabled && cg_region_value(p, id) {
-            let receiving = cg_temporary_destination(p, m, f, id, arg); cg_construct_region(p, m, f, arg, receiving); if cg_diverges(p, arg) { return; } cg_get(f, f.construction_destinations[receiving].header);
+            let receiving = cg_temporary_destination(p, m, f, id, arg, false); cg_construct_region(p, m, f, arg, receiving); if cg_diverges(p, arg) { return; } cg_get(f, f.construction_destinations[receiving].header);
         } else {
             cg_to(p, m, f, arg, id); if cg_diverges(p, arg) { return; }
             if cg_aggregate(p, id) {
@@ -3198,8 +3222,23 @@ fn cg_prefix_mapping_body(out: u8[>..]&) {
     wb_op(out, 0x20, 2); wa_load(out, 0); wb_op(out, 0x21, 2); wb_op(out, 0x0c, 0);
     wb_byte(out, 0x0b); wb_byte(out, 0x0b); wb_byte(out, 0x0b); wb_op(out, 0x20, 0); wb_byte(out, 0x0b);
 }
-fn cg_mark_regions(f: CgBody&) -> i64 { cg_record(f, 0x23, 3); wb_op(f.code, 0x23, 3); return cg_save(f, 0x7f); }
-fn cg_restore_regions(f: CgBody&, mark: i64) { if mark >= 0 { cg_get(f, mark); cg_record(f, 0x24, 3); wb_op(f.code, 0x24, 3); } }
+fn cg_mark_regions(f: CgBody&) -> i64 {
+    cg_record(f, 0x23, 3); wb_op(f.code, 0x23, 3);
+    let mark = cg_save(f, 0x7f);
+    if cg_dynamic_heap { cg_record(f, 0x23, 13); wb_op(f.code, 0x23, 13); let _ = cg_save(f, wa()); }
+    return mark;
+}
+fn cg_restore_regions(f: CgBody&, mark: i64) {
+    if mark >= 0 {
+        cg_get(f, mark); cg_record(f, 0x24, 3); wb_op(f.code, 0x24, 3);
+        if cg_dynamic_heap {
+            cg_record(f, 0x23, 13); wb_op(f.code, 0x23, 13); cg_get(f, mark + 1); wa_op(f.code, 0x47);
+            cg_begin(f, 0x04, 0x40);
+            cg_get(f, mark + 1); wb_op(f.code, 0x10, cg_heap_unwind_fn);
+            cg_end(f);
+        }
+    }
+}
 fn cg_named_result(p: Program&, function: i64, ordinal: i64) -> i64 {
     if function < 0 || p.nodes[function].kind == N_FUNCTION_VALUE { return -1; } var binding = node_named_results(p, function);
     while binding >= 0 { if p.nodes[binding].integer == ordinal { return p.nodes[binding].symbol; } binding = p.nodes[binding].next; } return -1;
@@ -3270,6 +3309,16 @@ recursive fn cg_region_declaration(p: Program&, m: CgModule&, f: CgBody&, node: 
         cg_prepare_named_prefix(p, m, f, node, symbol, named);
         if (p.types[id].array_kind == A_VAR || p.types[id].array_kind == A_LIMITED || cg_image_owner(p, id) || cg_enum_image(p, id)) && !cg_nonlocal_target(p, f.function) {
             cg_get(f, target.header); cg_set(f, f.slots[cg_slot_at(f, symbol)].local); cg_get(f, target.header); cg_set(f, address);
+        } else if m.dynamic_heap && (p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK) && (target.type_id == id || target.elements) && !cg_nonlocal_target(p, f.function) {
+            cg_get(f, target.header); wc_load(f.code, 2); wa_const(f.code, 1); wa_op(f.code, 0x71); wa_truth(f.code);
+            cg_begin(f, 0x04, 0x40);
+            cg_get(f, target.header); cg_set(f, f.slots[cg_slot_at(f, symbol)].local); cg_get(f, target.header); cg_set(f, address);
+            cg_control(f, 0x05);
+            let source_header = cg_region_header(p, f, id, target.header); let header = cg_region_header(p, f, id, address); let cursor = cg_region_cursor(f, source_header);
+            cg_get(f, header); cg_clear_bytes(p, f, wc_bytes());
+            cg_get(f, header); cg_get(f, cursor); wc_store(f.code, 0);
+            cg_get(f, header); cg_get(f, source_header); wc_load(f.code, 2); wc_store(f.code, 2);
+            cg_end(f);
         } else {
             let source_header = cg_region_header(p, f, id, target.header); let header = cg_region_header(p, f, id, address); let cursor = cg_region_cursor(f, source_header);
             cg_get(f, header); cg_clear_bytes(p, f, wc_bytes());
@@ -3280,8 +3329,9 @@ recursive fn cg_region_declaration(p: Program&, m: CgModule&, f: CgBody&, node: 
         }
         receiving = cg_destination(f, id, address, target.lifetime, false, false, false, target.entry, target.construction);
     } else {
-        let header = cg_region_acquire(p, m, f, id, address, global, binding); let entry = cg_region_cursor(f, header);
-        var lifetime = CG_BLOCK_OWNER; if global >= 0 { lifetime = CG_STATIC; }
+        let use_heap = m.dynamic_heap && (global == -2 || (global == -1 && symbol >= 0 && symbol < m.heap_symbols.len && m.heap_symbols[symbol] != 0));
+        let header = cg_region_acquire(p, m, f, id, address, global, binding, use_heap); let entry = cg_region_cursor(f, header);
+        var lifetime = CG_BLOCK_OWNER; if global != -1 { lifetime = CG_STATIC; }
         receiving = cg_destination(f, id, address, lifetime, false, false, false, entry, -1);
     }
     let keep = f.region_live; let acq = f.acquisitions; let mark = cg_mark_regions(f);
@@ -3378,7 +3428,8 @@ recursive fn cg_region_multi_declaration(p: Program&, m: CgModule&, f: CgBody&, 
             if init >= 0 {
                 if cg_region_value(p, id) {
                     cg_symbol_address(p, m, f, sym, binding); let owner = cg_save(f, wa());
-                    let header = cg_region_acquire(p, m, f, id, owner, -1, binding);
+                    let use_heap = m.dynamic_heap && sym >= 0 && sym < m.heap_symbols.len && m.heap_symbols[sym] != 0;
+                    let header = cg_region_acquire(p, m, f, id, owner, -1, binding, use_heap);
                     let entry = cg_region_cursor(f, header);
                     let receiving = cg_destination(f, id, owner, CG_BLOCK_OWNER, false, false, false, entry, -1);
                     let live = f.region_live; let acq = f.acquisitions; let mark = cg_mark_regions(f);
@@ -3405,7 +3456,9 @@ recursive fn cg_region_multi_declaration(p: Program&, m: CgModule&, f: CgBody&, 
     while binding >= 0 {
         let id = p.nodes[binding].type_id;
         if cg_region_value(p, id) {
-            cg_symbol_address(p, m, f, p.nodes[binding].symbol, binding); let owner = cg_save(f, wa()); let header = cg_region_acquire(p, m, f, id, owner, -1, binding); let entry = cg_region_cursor(f, header);
+            let sym = p.nodes[binding].symbol;
+            let use_heap = m.dynamic_heap && sym >= 0 && sym < m.heap_symbols.len && m.heap_symbols[sym] != 0;
+            cg_symbol_address(p, m, f, sym, binding); let owner = cg_save(f, wa()); let header = cg_region_acquire(p, m, f, id, owner, -1, binding, use_heap); let entry = cg_region_cursor(f, header);
             let receiving = cg_destination(f, id, owner, CG_BLOCK_OWNER, false, false, false, entry, -1); f.receiving.push(CgReceiving { slot: first_slot, ordinal: ordinal, destination: receiving });
         }
         ordinal += 1; binding = p.nodes[binding].next;
@@ -6391,7 +6444,9 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
                 let slot = cg_temporary(p, f, fty);
                 var existing = false;
                 if m.regions_enabled && cg_region_value(p, fty) {
-                    cg_region_acquire(p, m, f, fty, slot, -1, fn_node);
+                    let fsym = p.nodes[formal].symbol;
+                    let use_heap = m.dynamic_heap && fsym >= 0 && fsym < m.heap_symbols.len && m.heap_symbols[fsym] != 0;
+                    cg_region_acquire(p, m, f, fty, slot, -1, fn_node, use_heap);
                     existing = true;
                 }
                 cg_wire_read(p, m, f, fty, slot, existing, cursor, fn_node);
@@ -6412,8 +6467,8 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
             let gty = p.symbols[sym].type_id;
             wa_const(f.code, m.globals[sym]); let gaddr = cg_save(f, wa());
             var existing = false;
-            if m.regions_enabled && sym < m.global_regions.len && m.global_regions[sym] >= 0 && cg_region_value(p, gty) {
-                cg_region_acquire(p, m, f, gty, gaddr, m.global_regions[sym], fn_node);
+            if m.regions_enabled && sym < m.global_regions.len && m.global_regions[sym] != -1 && cg_region_value(p, gty) {
+                cg_region_acquire(p, m, f, gty, gaddr, m.global_regions[sym], fn_node, m.global_regions[sym] == -2);
                 existing = true;
             }
             cg_wire_read(p, m, f, gty, gaddr, existing, cursor, fn_node);
@@ -7884,7 +7939,10 @@ fn cg_emit_prelude(p: Program&, m: CgModule&, f: CgBody&) {
             }
         }
     }
-    if f.region_mark >= 0 { wb_op(f.code, 0x23, 3); cg_set(f, f.region_mark); }
+    if f.region_mark >= 0 {
+        wb_op(f.code, 0x23, 3); cg_set(f, f.region_mark);
+        if cg_dynamic_heap { wb_op(f.code, 0x23, 13); cg_set(f, f.region_mark + 1); }
+    }
     if f.publication_mark >= 0 { wb_op(f.code, 0x23, 11); cg_set(f, f.publication_mark); }
     if f.heap_mark >= 0 { wb_op(f.code, 0x23, 1); cg_set(f, f.heap_mark); }
     if f.forward_mark >= 0 { wb_op(f.code, 0x23, 8); cg_set(f, f.forward_mark); }
@@ -7985,7 +8043,10 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
     }
     if m.nonlocal_returns { cg_end(f); }
     // The prelude is written after the body. Only save globals this body can change.
-    if f.acquisitions > 0 { f.region_mark = cg_local(f, 0x7f); }
+    if f.acquisitions > 0 {
+        f.region_mark = cg_local(f, 0x7f);
+        if cg_dynamic_heap { let _ = cg_local(f, wa()); }
+    }
     if f.publishes { f.publication_mark = cg_local(f, wa()); }
     cg_restore_regions(f, f.region_mark); cg_restore_publications(f, f.publication_mark);
     if f.forward_mark >= 0 {
@@ -8138,7 +8199,7 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
         }
     }
     scratch.code.append(scratch.body); scratch.body.clear();
-    wb_reuse_body(scratch.body, scratch.locals, scratch.code, f.params, scratch.events, body_event_count, prelude_bytes, m.regions_enabled && f.acquisitions == 0, scratch.reuse, m.batch.fixups[..m.batch.fixups_len]);
+    wb_reuse_body(scratch.body, scratch.locals, scratch.code, f.params, scratch.events, body_event_count, prelude_bytes, m.regions_enabled && !m.dynamic_heap && f.acquisitions == 0, scratch.reuse, m.batch.fixups[..m.batch.fixups_len]);
 }
 // Hand-assembled runtime helpers: array/host helpers plus the unified 512-byte
 // B+ max-augmented span tree (LEAF = 31, FAN = 20, DEPTH = 24) used both by
@@ -8966,7 +9027,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
     var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
     let params_sp: i64[11] = [1, 1, 6, 4, 6, 3, 3, 3, 3, 5, 5];
     let params_spc: i64[11] = [2, 3, 7, 6, 8, 5, 5, 5, 5, 7, 5];
-    var params: i64 = if kind < 11 { if checked { params_spc[kind] } else { params_sp[kind] } } else if kind == 12 { 2 } else { 4 };
+    var params: i64 = if kind < 11 { if checked { params_spc[kind] } else { params_sp[kind] } } else if kind == 12 || kind == 15 { 2 } else if kind == 13 || kind == 14 || kind == 16 { 1 } else { 4 };
     var diag: i64 = if kind < 11 && checked { params - 1 } else { -1 };
     if kind == 11 {
         if arg == m.update_length { params = 3; diag = 2; }
@@ -8989,7 +9050,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         if arg == m.update_length { cg_update_image_length(p, m, f, 0, 1, -1); }
         else if arg == m.owner_view { cg_owner_read_base(p, m, f, 0, -1); wa_extend(code); cg_owner_read_length(p, m, f, 0, -1); wa_extend(code); ws_pack(f); }
         else { cg_format_bytes_inline(p, m, f, m.raw_append_type, 0, 1, 2, -1); }
-    } else {
+    } else if kind == 12 {
         // goose.reserve(control, count) -> address, exported for a host.
         let id = m.host_reserve_type;
         cg_array_length(p, m, f, id, 0); let old = cg_save(f, wa());
@@ -8999,6 +9060,105 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         cg_get(f, 1); wa_extend(code); let bytes = cg_save(f, 0x7e); let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
         cg_region_publish_at(f, reserved.limit, reserved.top); cg_array_set_length(p, m, f, id, 0, count);
         cg_get(f, reserved.cursor);
+    } else if kind == 13 {
+        // $heap_alloc(cap: wa()) -> base: wa()
+        // Block layout: [cap, next_free] at base - 2*w, payload at base[0..cap].
+        let shift: i64 = if cg_wide { 3 } else { 2 };
+        cg_get(f, 0); wa_op(f.code, 0x68); wa_const(f.code, 6); wa_op(f.code, 0x6b); let c = cg_save(f, wa());
+        cg_get(f, c); wa_const(f.code, 32); wa_op(f.code, 0x49); cg_begin(f, 0x04, 0x40);
+        wa_const(f.code, m.heap_freelist_addr); cg_get(f, c); wa_const(f.code, shift); wa_op(f.code, 0x74); wa_op(f.code, 0x6a); let slot = cg_save(f, wa());
+        cg_get(f, slot); wa_load(f.code, 0); let blk = cg_save(f, wa());
+        cg_get(f, blk); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+        cg_get(f, slot); cg_get(f, blk); wa_const(f.code, ww(1)); wa_op(f.code, 0x6b); wa_load(f.code, 0); wa_store(f.code, 0);
+        cg_get(f, blk); wb_byte(f.code, 0x0f);
+        cg_end(f); cg_end(f);
+        wb_op(f.code, 0x23, 12); let raw = cg_save(f, wa());
+        cg_get(f, raw); wa_const(f.code, ww(2)); wa_op(f.code, 0x6a); let base = cg_save(f, wa());
+        cg_get(f, base); cg_get(f, 0); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
+        cg_get(f, base); cg_get(f, raw); wa_op(f.code, 0x49);
+        cg_get(f, top); cg_get(f, base); wa_op(f.code, 0x49); wb_byte(f.code, 0x72);
+        cg_get(f, top); wb_op(f.code, 0x23, 14); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
+        cg_trap_if(p, m, f, -1, "data region exhausted");
+        cg_ensure_memory(p, m, f, top, -1);
+        cg_get(f, top); wb_op(f.code, 0x24, 12);
+        cg_get(f, raw); cg_get(f, 0); wa_store(f.code, 0);
+        cg_get(f, raw); wa_const(f.code, 0); wa_store(f.code, ww(1));
+        cg_get(f, base);
+    } else if kind == 14 {
+        // $heap_free(base: wa()) -> void (writes only base[-1w], leaving payload intact!)
+        cg_get(f, 0); wa_op(f.code, 0x45); cg_begin(f, 0x04, 0x40); wb_byte(f.code, 0x0f); cg_end(f);
+        cg_get(f, 0); wa_const(f.code, ww(2)); wa_op(f.code, 0x6b); wa_load(f.code, 0); let cap = cg_save(f, wa());
+        // If this block sits at the heap bump frontier, reclaim it back to global 12 (never touches payload!).
+        cg_get(f, 0); cg_get(f, cap); wa_op(f.code, 0x6a); wb_op(f.code, 0x23, 12); wa_op(f.code, 0x46);
+        cg_begin(f, 0x04, 0x40);
+        cg_get(f, 0); wa_const(f.code, ww(2)); wa_op(f.code, 0x6b); wb_op(f.code, 0x24, 12); wb_byte(f.code, 0x0f);
+        cg_end(f);
+        cg_get(f, cap); wa_op(f.code, 0x68); wa_const(f.code, 6); wa_op(f.code, 0x6b); let c = cg_save(f, wa());
+        cg_get(f, c); wa_const(f.code, 32); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40); wb_byte(f.code, 0x0f); cg_end(f);
+        let shift: i64 = if cg_wide { 3 } else { 2 };
+        wa_const(f.code, m.heap_freelist_addr); cg_get(f, c); wa_const(f.code, shift); wa_op(f.code, 0x74); wa_op(f.code, 0x6a); let slot = cg_save(f, wa());
+        cg_get(f, 0); wa_const(f.code, ww(1)); wa_op(f.code, 0x6b); cg_get(f, slot); wa_load(f.code, 0); wa_store(f.code, 0);
+        cg_get(f, slot); cg_get(f, 0); wa_store(f.code, 0);
+    } else if kind == 15 {
+        // $heap_grow(header: wa(), add_bytes: i64) -> new_cursor: wa()
+        cg_get(f, 0); wc_load(f.code, 0); let old_base = cg_save(f, wa());
+        cg_get(f, 0); wc_load(f.code, 3); let old_cur = cg_save(f, wa());
+        cg_get(f, old_cur); cg_get(f, old_base); wa_op(f.code, 0x6b); let used = cg_save(f, wa());
+        cg_get(f, used); wa_extend(f.code); cg_get(f, 1); wb_byte(f.code, 0x7c); let need64 = cg_save(f, 0x7e);
+        cg_get(f, need64); cg_get(f, 1); wb_byte(f.code, 0x54);
+        cg_get(f, need64); wb_op(f.code, 0x23, 14); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
+        cg_trap_if(p, m, f, -1, "data region exhausted");
+        let cap64 = cg_local(f, 0x7e);
+        cg_get(f, need64); wb_i64(f.code, 64); wb_byte(f.code, 0x58); cg_begin(f, 0x04, 0x40);
+        wb_i64(f.code, 64); cg_set(f, cap64);
+        cg_control(f, 0x05);
+        wb_i64(f.code, 64); cg_get(f, need64); wb_i64(f.code, 1); wb_byte(f.code, 0x7d); wb_byte(f.code, 0x79); wb_byte(f.code, 0x7d);
+        let sh = cg_save(f, 0x7e);
+        let max_sh: i64 = if cg_wide { 38 } else { 32 };
+        cg_get(f, sh); wb_i64(f.code, max_sh); wb_byte(f.code, 0x5a); cg_trap_if(p, m, f, -1, "data region exhausted");
+        wb_i64(f.code, 1); cg_get(f, sh); wb_byte(f.code, 0x86); cg_set(f, cap64);
+        cg_end(f);
+        cg_get(f, cap64); wa_wrap(f.code); let cap = cg_save(f, wa());
+        // Zero-copy in-place extension when this block sits at the heap bump frontier (header[4] == global 12).
+        cg_get(f, old_base); wa_const(f.code, 0); wa_op(f.code, 0x47);
+        cg_get(f, 0); wc_load(f.code, 4); wb_op(f.code, 0x23, 12); wa_op(f.code, 0x46); wb_byte(f.code, 0x71);
+        cg_begin(f, 0x04, 0x40);
+        cg_get(f, old_base); cg_get(f, cap); wa_op(f.code, 0x6a); let ext_end = cg_save(f, wa());
+        cg_get(f, ext_end); cg_get(f, old_base); wa_op(f.code, 0x4f);
+        cg_get(f, ext_end); wb_op(f.code, 0x23, 14); wa_op(f.code, 0x4d); wb_byte(f.code, 0x71);
+        cg_begin(f, 0x04, 0x40);
+        cg_ensure_memory(p, m, f, ext_end, -1);
+        cg_get(f, ext_end); wb_op(f.code, 0x24, 12);
+        cg_get(f, old_base); wa_const(f.code, ww(2)); wa_op(f.code, 0x6b); cg_get(f, cap); wa_store(f.code, 0);
+        cg_get(f, 0); cg_get(f, ext_end); wc_store(f.code, 4);
+        cg_get(f, old_cur); wb_byte(f.code, 0x0f);
+        cg_end(f); cg_end(f);
+        cg_get(f, cap); wb_op(f.code, 0x10, m.heap_alloc); let new_base = cg_save(f, wa());
+        cg_get(f, used); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+        cg_get(f, new_base); cg_get(f, old_base); cg_get(f, used); wb_copy(f.code);
+        cg_end(f);
+        cg_get(f, old_base); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+        cg_get(f, old_base); wb_op(f.code, 0x10, m.heap_free);
+        cg_end(f);
+        cg_get(f, new_base); cg_get(f, used); wa_op(f.code, 0x6a); let new_cur = cg_save(f, wa());
+        cg_get(f, 0); cg_get(f, new_base); wc_store(f.code, 0);
+        cg_get(f, 0); cg_get(f, new_cur); wc_store(f.code, 3);
+        cg_get(f, 0); cg_get(f, new_base); cg_get(f, cap); wa_op(f.code, 0x6a); wc_store(f.code, 4);
+        cg_get(f, new_cur);
+    } else {
+        // $heap_unwind(target: wa()) -> void
+        wb_op(f.code, 0x23, 13); let cur = cg_save(f, wa());
+        let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
+        cg_get(f, cur); cg_get(f, 0); wa_op(f.code, 0x46);
+        cg_get(f, cur); wa_op(f.code, 0x45); wb_byte(f.code, 0x72);
+        cg_branch(p, f, done, true);
+        cg_get(f, cur); wc_load(f.code, 2); wa_const(f.code, -2); wa_op(f.code, 0x71); let next = cg_save(f, wa());
+        cg_get(f, cur); wc_load(f.code, 0); wb_op(f.code, 0x10, m.heap_free);
+        cg_get(f, cur); wa_const(f.code, 0); wc_store(f.code, 0);
+        cg_get(f, next); cg_set(f, cur);
+        cg_branch(p, f, again, false);
+        cg_end(f); cg_end(f);
+        cg_get(f, 0); wb_op(f.code, 0x24, 13);
     }
     out.clear(); wb_byte(code, 0x0b); wb_body(out, locals, code);
     wb_u(bodies, out.len); wb_raw(bodies, out);
@@ -10030,6 +10190,999 @@ fn cg_check_region_inputs(p: Program&, m: CgModule&, ps: CgPrescan&) {
     }
     m.region_memo.resize(p.nodes.len, 0);
 }
+// ============================================================================
+// Lifetime-Guided Dynamic Segregated Heap Planner (--wasm-dynamic-heap)
+// ============================================================================
+// Sound whole-program borrow-across-grow analysis. A growable array (T[>..] or
+// T[<>..] with fixed, owner-free, relative-free elements) is placed on the
+// dynamic segregated heap iff no element reference (T&) or slice (T[:]) derived
+// from it can remain alive across a grow/reallocation of that array. Any array
+// that may be borrowed across growth stays pinned in a fixed region.
+let HP_ELIGIBLE: u8 = 1;
+let HP_GROWN: u8 = 2;
+let HP_BORROWED: u8 = 4;
+let HP_PINNED: u8 = 8;
+let HP_ESCAPED: u8 = 16;
+
+struct CgHeapEdge { src_kind: i32, src_id: i32, dst_kind: i32, dst_id: i32 }
+struct CgHeapPlan {
+    sym_flags: u8[>..]&,
+    field_flags: u8[>..]&,
+    fn_pin_ret: u8[>..]&,
+    edges: CgHeapEdge[>..]&,
+}
+
+fn cg_heap_eligible_type(p: Program&, id: i64) -> bool {
+    if id < 0 || id >= p.types.len { return false; }
+    let t: const Type& = p.types[id];
+    if t.kind != TY_ARRAY || (t.array_kind != A_GROW && t.array_kind != A_GROWSHRINK) { return false; }
+    if t.size != wc_bytes() { return false; }
+    let elem = t.element;
+    if cg_encoded_scalar(p, elem) || cg_has_owner(p, elem) || cg_has_relative(p, elem) { return false; }
+    if cg_byte_record(p, elem) || cg_record_image(p, elem) || cg_enum_image(p, elem) { return false; }
+    return true;
+}
+
+fn cg_heap_eligible_container(p: Program&, id: i64) -> bool {
+    if id < 0 || id >= p.types.len { return false; }
+    if cg_heap_eligible_type(p, id) { return true; }
+    let t: const Type& = p.types[id];
+    return t.kind == TY_REF && cg_heap_eligible_type(p, t.element);
+}
+
+recursive fn cg_heap_type_has_ref_or_slice(p: Program&, id: i64, depth: i64 = 0) -> bool {
+    if id < 0 || id >= p.types.len { return false; }
+    if depth >= 12 { return true; }
+    let t: const Type& = p.types[id];
+    if t.kind == TY_VOID || t.kind == TY_BOOL || t.kind == TY_INT || t.kind == TY_FLOAT { return false; }
+    if t.kind == TY_REF || t.kind == TY_SLICE { return true; }
+    if t.kind == TY_ARRAY { return cg_heap_type_has_ref_or_slice(p, t.element, depth + 1); }
+    if t.kind == TY_STRUCT || t.kind == TY_TUPLE {
+        var f = t.first;
+        while f >= 0 {
+            if (p.nodes[f].flags & F_PAD) == 0 && cg_heap_type_has_ref_or_slice(p, p.nodes[f].type_id, depth + 1) { return true; }
+            f = p.nodes[f].next;
+        }
+        return false;
+    }
+    if t.kind == TY_ENUM {
+        var v = t.first;
+        while v >= 0 {
+            if p.nodes[v].type_id >= 0 && cg_heap_type_has_ref_or_slice(p, p.nodes[v].type_id, depth + 1) { return true; }
+            v = p.nodes[v].next;
+        }
+        return false;
+    }
+    return t.kind == TY_FN;
+}
+
+recursive fn cg_heap_type_can_grow(p: Program&, id: i64, depth: i64 = 0) -> bool {
+    if id < 0 || id >= p.types.len { return false; }
+    if depth >= 12 { return true; }
+    let t: const Type& = p.types[id];
+    if t.kind == TY_VOID || t.kind == TY_BOOL || t.kind == TY_INT || t.kind == TY_FLOAT { return false; }
+    if t.kind == TY_ARRAY {
+        if t.array_kind == A_GROW || t.array_kind == A_GROWSHRINK { return true; }
+        return cg_heap_type_can_grow(p, t.element, depth + 1);
+    }
+    if t.kind == TY_REF || t.kind == TY_SLICE { return cg_heap_type_can_grow(p, t.element, depth + 1); }
+    if t.kind == TY_STRUCT || t.kind == TY_TUPLE {
+        var f = t.first;
+        while f >= 0 {
+            if (p.nodes[f].flags & F_PAD) == 0 && cg_heap_type_can_grow(p, p.nodes[f].type_id, depth + 1) { return true; }
+            f = p.nodes[f].next;
+        }
+        return false;
+    }
+    if t.kind == TY_ENUM {
+        var v = t.first;
+        while v >= 0 {
+            if p.nodes[v].type_id >= 0 && cg_heap_type_can_grow(p, p.nodes[v].type_id, depth + 1) { return true; }
+            v = p.nodes[v].next;
+        }
+        return false;
+    }
+    return t.kind == TY_FN;
+}
+
+fn cg_temp_node_pins(p: Program&, m: CgModule&, node: i64) -> bool {
+    if node < 0 || node >= p.nodes.len { return false; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_CALL {
+        if (n.flags & F_DISPATCH) != 0 { return true; }
+        if n.symbol >= 0 && (p.symbols[n.symbol].flags & S_FUNCTION) != 0 {
+            let cidx = cg_function(m, n.symbol);
+            if cidx < 0 || cidx >= m.fn_pin_ret.len || m.fn_pin_ret[cidx] != 0 { return true; }
+        }
+    }
+    return false;
+}
+
+fn cg_heap_direct_container(p: Program&, node: i64, kind_out: i64&, id_out: i64&) -> bool {
+    var cur = node;
+    while cur >= 0 {
+        let n: const Node& = p.nodes[cur];
+        if n.kind == N_UNARY && (n.integer == T_BITAND || n.integer == T_MUL) { cur = n.left; continue; }
+        if n.kind == N_NAME {
+            let sym = n.symbol;
+            if sym >= 0 && sym < p.symbols.len && cg_heap_eligible_container(p, p.symbols[sym].type_id) {
+                kind_out = 0; id_out = sym; return true;
+            }
+            return false;
+        }
+        if n.kind == N_MEMBER && n.symbol >= 0 && n.symbol < p.nodes.len && p.nodes[n.symbol].kind == N_FIELD {
+            let fld = n.symbol;
+            if cg_heap_eligible_container(p, p.nodes[fld].type_id) {
+                kind_out = 1; id_out = fld; return true;
+            }
+            return false;
+        }
+        return false;
+    }
+    return false;
+}
+
+fn cg_heap_is_distinct_local_owner(p: Program&, node: i64, other_kind: i64, other_id: i64) -> bool {
+    var k: i64 = -1; var id: i64 = -1;
+    if !cg_heap_direct_container(p, node, k, id) { return false; }
+    if k != 0 { return false; }
+    let s: const Symbol& = p.symbols[id];
+    if (s.flags & (S_GLOBAL | S_CAPTURE)) != 0 { return false; }
+    if !cg_heap_eligible_type(p, s.type_id) { return false; } // must be owned value, not a ref param
+    return other_kind != 0 || other_id != id;
+}
+
+recursive fn cg_heap_mark_expr_roots(p: Program&, plan: CgHeapPlan&, node: i64, flag: u8, depth: i64 = 0) {
+    if node < 0 || depth > 24 { return; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_NAME {
+        let sym = n.symbol;
+        if sym >= 0 && sym < plan.sym_flags.len && cg_heap_eligible_container(p, p.symbols[sym].type_id) {
+            plan.sym_flags[sym] |= flag;
+        }
+        return;
+    }
+    if k == N_MEMBER {
+        if n.symbol >= 0 && n.symbol < plan.field_flags.len && p.nodes[n.symbol].kind == N_FIELD &&
+           cg_heap_eligible_container(p, p.nodes[n.symbol].type_id) {
+            plan.field_flags[n.symbol] |= flag;
+            return;
+        }
+        cg_heap_mark_expr_roots(p, plan, n.left, flag, depth + 1);
+        return;
+    }
+    if k == N_INDEX || k == N_SLICE || k == N_UNARY || k == N_CAST {
+        cg_heap_mark_expr_roots(p, plan, n.left, flag, depth + 1);
+        return;
+    }
+    if k == N_IF || k == N_GUARD {
+        cg_heap_mark_expr_roots(p, plan, n.right, flag, depth + 1);
+        cg_heap_mark_expr_roots(p, plan, n.third, flag, depth + 1);
+        return;
+    }
+    if k == N_BLOCK {
+        if n.right >= 0 { cg_heap_mark_expr_roots(p, plan, n.right, flag, depth + 1); }
+        var ch = n.first;
+        while ch >= 0 {
+            let cn: const Node& = p.nodes[ch];
+            if cn.kind == N_EXPR_STMT && (cn.flags & (F_TAIL | F_IMPLICIT_RETURN)) != 0 {
+                cg_heap_mark_expr_roots(p, plan, cn.left, flag, depth + 1);
+            } else if cn.next < 0 && (cn.flags & F_TAIL) != 0 {
+                cg_heap_mark_expr_roots(p, plan, ch, flag, depth + 1);
+            } else if cn.kind == N_BREAK && cn.left >= 0 {
+                cg_heap_mark_expr_roots(p, plan, cn.left, flag, depth + 1);
+            }
+            ch = cn.next;
+        }
+        return;
+    }
+    if k == N_MATCH {
+        var arm = n.first;
+        while arm >= 0 {
+            cg_heap_mark_expr_roots(p, plan, p.nodes[arm].right, flag, depth + 1);
+            arm = p.nodes[arm].next;
+        }
+        return;
+    }
+    if k == N_CALL {
+        var arg = n.first;
+        while arg >= 0 {
+            let aty = p.nodes[arg].type_id;
+            if cg_heap_eligible_container(p, aty) || cg_heap_type_has_ref_or_slice(p, aty) {
+                cg_heap_mark_expr_roots(p, plan, arg, flag, depth + 1);
+            }
+            arg = p.nodes[arg].next;
+        }
+        return;
+    }
+    if k == N_RECORD {
+        var b = n.first;
+        while b >= 0 {
+            cg_heap_mark_expr_roots(p, plan, p.nodes[b].right, flag, depth + 1);
+            b = p.nodes[b].next;
+        }
+        return;
+    }
+    if k == N_ARRAY || k == N_FILL || k == N_TUPLE {
+        var ch = n.first;
+        while ch >= 0 {
+            cg_heap_mark_expr_roots(p, plan, ch, flag, depth + 1);
+            ch = p.nodes[ch].next;
+        }
+    }
+}
+
+recursive fn cg_heap_connect_ret_calls(p: Program&, m: CgModule&, plan: CgHeapPlan&, dst_kind: i64, dst_id: i64, node: i64, expected_ty: i64, depth: i64 = 0) {
+    if node < 0 || depth > 24 { return; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_CALL {
+        if (n.flags & F_DISPATCH) != 0 {
+            if dst_kind == 0 { plan.sym_flags[dst_id] |= HP_PINNED; }
+            else { plan.field_flags[dst_id] |= HP_PINNED; }
+            return;
+        }
+        if n.symbol >= 0 && (p.symbols[n.symbol].flags & S_FUNCTION) != 0 {
+            let cidx = cg_function(m, n.symbol);
+            if cidx >= 0 { plan.edges.push(CgHeapEdge { src_kind: dst_kind as i32, src_id: dst_id as i32, dst_kind: 2, dst_id: cidx as i32 }); }
+        }
+        return;
+    }
+    if k == N_IF || k == N_GUARD {
+        cg_heap_connect_ret_calls(p, m, plan, dst_kind, dst_id, n.right, expected_ty, depth + 1);
+        cg_heap_connect_ret_calls(p, m, plan, dst_kind, dst_id, n.third, expected_ty, depth + 1);
+        return;
+    }
+    if k == N_BLOCK {
+        if n.right >= 0 { cg_heap_connect_ret_calls(p, m, plan, dst_kind, dst_id, n.right, expected_ty, depth + 1); }
+        var ch = n.first;
+        while ch >= 0 {
+            let cn: const Node& = p.nodes[ch];
+            if cn.kind == N_EXPR_STMT && (cn.flags & (F_TAIL | F_IMPLICIT_RETURN)) != 0 {
+                cg_heap_connect_ret_calls(p, m, plan, dst_kind, dst_id, cn.left, expected_ty, depth + 1);
+            } else if cn.next < 0 && (cn.flags & F_TAIL) != 0 {
+                cg_heap_connect_ret_calls(p, m, plan, dst_kind, dst_id, ch, expected_ty, depth + 1);
+            } else if cn.kind == N_BREAK && cn.left >= 0 {
+                cg_heap_connect_ret_calls(p, m, plan, dst_kind, dst_id, cn.left, expected_ty, depth + 1);
+            }
+            ch = cn.next;
+        }
+        return;
+    }
+    if k == N_MATCH {
+        var arm = n.first;
+        while arm >= 0 {
+            cg_heap_connect_ret_calls(p, m, plan, dst_kind, dst_id, p.nodes[arm].right, expected_ty, depth + 1);
+            arm = p.nodes[arm].next;
+        }
+    }
+}
+
+recursive fn cg_heap_expr_has_call_or_mut(p: Program&, node: i64, depth: i64 = 0) -> bool {
+    if node < 0 || depth > 24 { return true; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_INTEGER || k == N_FLOAT || k == N_STRING || k == N_BOOL || k == N_NULL || k == N_NAME || k == N_EMPTY { return false; }
+    if k == N_CALL {
+        if n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
+            let b = p.symbols[n.symbol].index;
+            if b == 0 || b == 3 || b == 4 || b == 5 || b == 6 || b == 14 || b == 15 || b == 17 || b == 21 || b == 22 || b == 38 || b == 39 {
+                var a = n.first;
+                while a >= 0 { if cg_heap_expr_has_call_or_mut(p, a, depth + 1) { return true; } a = p.nodes[a].next; }
+                return false;
+            }
+        }
+        return true;
+    }
+    if k == N_ASSIGN || k == N_MULTI_ASSIGN || k == N_LOOP || k == N_WHILE || k == N_FOR || k == N_DEFER { return true; }
+    if n.left >= 0 && cg_heap_expr_has_call_or_mut(p, n.left, depth + 1) { return true; }
+    if n.right >= 0 && cg_heap_expr_has_call_or_mut(p, n.right, depth + 1) { return true; }
+    if n.third >= 0 && cg_heap_expr_has_call_or_mut(p, n.third, depth + 1) { return true; }
+    var ch = n.first;
+    while ch >= 0 {
+        if cg_heap_expr_has_call_or_mut(p, ch, depth + 1) { return true; }
+        ch = p.nodes[ch].next;
+    }
+    return false;
+}
+
+recursive fn cg_heap_expr_mentions_global(p: Program&, node: i64, depth: i64 = 0) -> bool {
+    if node < 0 || depth > 24 { return true; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_NAME {
+        return n.symbol >= 0 && n.symbol < p.symbols.len && (p.symbols[n.symbol].flags & S_GLOBAL) != 0;
+    }
+    if k == N_INTEGER || k == N_FLOAT || k == N_STRING || k == N_BOOL || k == N_NULL || k == N_EMPTY { return false; }
+    if n.left >= 0 && cg_heap_expr_mentions_global(p, n.left, depth + 1) { return true; }
+    if n.right >= 0 && cg_heap_expr_mentions_global(p, n.right, depth + 1) { return true; }
+    if n.third >= 0 && cg_heap_expr_mentions_global(p, n.third, depth + 1) { return true; }
+    var ch = n.first;
+    while ch >= 0 {
+        if cg_heap_expr_mentions_global(p, ch, depth + 1) { return true; }
+        ch = p.nodes[ch].next;
+    }
+    return false;
+}
+
+recursive fn cg_heap_expr_mentions_sym(p: Program&, node: i64, sym: i64, depth: i64 = 0) -> bool {
+    if node < 0 || depth > 24 { return true; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_NAME { return n.symbol == sym; }
+    if k == N_INTEGER || k == N_FLOAT || k == N_STRING || k == N_BOOL || k == N_NULL || k == N_EMPTY { return false; }
+    if n.left >= 0 && cg_heap_expr_mentions_sym(p, n.left, sym, depth + 1) { return true; }
+    if n.right >= 0 && cg_heap_expr_mentions_sym(p, n.right, sym, depth + 1) { return true; }
+    if n.third >= 0 && cg_heap_expr_mentions_sym(p, n.third, sym, depth + 1) { return true; }
+    var ch = n.first;
+    while ch >= 0 {
+        if cg_heap_expr_mentions_sym(p, ch, sym, depth + 1) { return true; }
+        ch = p.nodes[ch].next;
+    }
+    return false;
+}
+
+recursive fn cg_heap_scan_escaped(p: Program&, plan: CgHeapPlan&, node: i64, has_container_dotassign: bool&) {
+    if node < 0 { return; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_STRUCT || k == N_ENUM || k == N_ALIAS || k == N_IMPORT || k == N_PATTERN || k == N_EMPTY ||
+       k == N_INTEGER || k == N_FLOAT || k == N_STRING || k == N_BOOL || k == N_NULL || k == N_NAME { return; }
+    if k == N_VARIABLE {
+        if n.first >= 0 {
+            var b = n.first; var init = n.right; let multi = init >= 0 && p.nodes[init].next >= 0;
+            while b >= 0 {
+                let sym = p.nodes[b].symbol; let src = if multi { init } else { n.right };
+                if sym >= 0 && src >= 0 && !cg_heap_eligible_type(p, p.symbols[sym].type_id) && cg_heap_eligible_container(p, p.symbols[sym].type_id) {
+                    cg_heap_mark_expr_roots(p, plan, src, HP_ESCAPED);
+                }
+                if multi && init >= 0 { init = p.nodes[init].next; }
+                b = p.nodes[b].next;
+            }
+        } else if n.symbol >= 0 && n.right >= 0 && !cg_heap_eligible_type(p, p.symbols[n.symbol].type_id) && cg_heap_eligible_container(p, p.symbols[n.symbol].type_id) {
+            cg_heap_mark_expr_roots(p, plan, n.right, HP_ESCAPED);
+        }
+    } else if k == N_ASSIGN && n.integer == T_DOTASSIGN {
+        if n.left >= 0 && cg_heap_eligible_container(p, p.nodes[n.left].type_id) {
+            has_container_dotassign = true;
+            cg_heap_mark_expr_roots(p, plan, n.left, HP_ESCAPED);
+            if n.right >= 0 { cg_heap_mark_expr_roots(p, plan, n.right, HP_ESCAPED); }
+        }
+    } else if k == N_RECORD {
+        var b = n.first;
+        while b >= 0 {
+            let fld = p.nodes[b].symbol; let init = p.nodes[b].right;
+            if fld >= 0 && fld < p.nodes.len && p.nodes[fld].kind == N_FIELD && init >= 0 && cg_heap_eligible_container(p, p.nodes[fld].type_id) {
+                cg_heap_mark_expr_roots(p, plan, init, HP_ESCAPED);
+            }
+            cg_heap_scan_escaped(p, plan, init, has_container_dotassign);
+            b = p.nodes[b].next;
+        }
+        return;
+    } else if k == N_CALL && (n.flags & F_DISPATCH) != 0 {
+        var a = n.first;
+        while a >= 0 {
+            if cg_heap_eligible_container(p, p.nodes[a].type_id) { cg_heap_mark_expr_roots(p, plan, a, HP_ESCAPED); }
+            a = p.nodes[a].next;
+        }
+    }
+    if n.left >= 0 { cg_heap_scan_escaped(p, plan, n.left, has_container_dotassign); }
+    if n.right >= 0 { cg_heap_scan_escaped(p, plan, n.right, has_container_dotassign); }
+    if n.third >= 0 { cg_heap_scan_escaped(p, plan, n.third, has_container_dotassign); }
+    var ch = n.first;
+    while ch >= 0 { cg_heap_scan_escaped(p, plan, ch, has_container_dotassign); ch = p.nodes[ch].next; }
+}
+
+recursive fn cg_heap_node_may_grow_or_escape(p: Program&, node: i64, src_global: bool, local_sym: i64, depth: i64 = 0) -> bool {
+    if node < 0 || depth > 32 { return true; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_INTEGER || k == N_FLOAT || k == N_STRING || k == N_BOOL || k == N_NULL || k == N_NAME || k == N_EMPTY ||
+       k == N_STRUCT || k == N_ENUM || k == N_ALIAS || k == N_IMPORT || k == N_PATTERN ||
+       k == N_FUNCTION || k == N_FUNCTION_VALUE { return false; }
+    if k == N_DEFER || k == N_YIELD { return true; }
+    if k == N_RETURN || k == N_BREAK {
+        var ch = if k == N_RETURN { n.first } else { n.left };
+        while ch >= 0 {
+            if cg_heap_type_has_ref_or_slice(p, p.nodes[ch].type_id) { return true; }
+            if cg_heap_node_may_grow_or_escape(p, ch, src_global, local_sym, depth + 1) { return true; }
+            ch = p.nodes[ch].next;
+        }
+        return false;
+    }
+    if k == N_ASSIGN {
+        if n.left >= 0 {
+            let lt = p.nodes[n.left].type_id;
+            if n.integer == T_DOTASSIGN { return true; }
+            if cg_heap_eligible_container(p, lt) {
+                if local_sym < 0 || cg_heap_expr_mentions_sym(p, n.left, local_sym) { return true; }
+            }
+            var ul: i64 = lt;
+            if cg_type_kind(p, ul) == TY_REF { ul = p.types[ul].element; }
+            if cg_heap_type_has_ref_or_slice(p, ul) { return true; }
+        }
+        if n.left >= 0 && cg_heap_node_may_grow_or_escape(p, n.left, src_global, local_sym, depth + 1) { return true; }
+        if n.right >= 0 && cg_heap_node_may_grow_or_escape(p, n.right, src_global, local_sym, depth + 1) { return true; }
+        return false;
+    }
+    if k == N_MULTI_ASSIGN { return true; }
+    if k == N_CALL {
+        if n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
+            let b = p.symbols[n.symbol].index;
+            if b == 24 || b == 25 || b == 28 || b == 2 {
+                if local_sym < 0 || n.first < 0 || cg_heap_expr_mentions_sym(p, n.first, local_sym) { return true; }
+            } else if b == 16 {
+                let recv = if n.first >= 0 { p.nodes[n.first].next } else { -1 };
+                if local_sym < 0 || recv < 0 || cg_heap_expr_mentions_sym(p, recv, local_sym) { return true; }
+            }
+        } else {
+            if src_global { return true; }
+            if local_sym >= 0 {
+                // Unescaped local array can only be grown by a call if passed as an argument.
+                var a0 = n.first;
+                while a0 >= 0 {
+                    if cg_heap_expr_mentions_sym(p, a0, local_sym) {
+                        if (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || (p.symbols[n.symbol].flags & S_FUNCTION) == 0 { return true; }
+                        let callee_node = p.symbols[n.symbol].node;
+                        var param = p.nodes[callee_node].first; var a1 = n.first;
+                        while a1 >= 0 && a1 != a0 { a1 = p.nodes[a1].next; if param >= 0 { param = p.nodes[param].next; } }
+                        if param < 0 || cg_heap_type_can_grow(p, p.nodes[param].type_id) { return true; }
+                    }
+                    a0 = p.nodes[a0].next;
+                }
+            } else {
+                if (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || (p.symbols[n.symbol].flags & S_FUNCTION) == 0 { return true; }
+                let callee_node = p.symbols[n.symbol].node;
+                var param = p.nodes[callee_node].first;
+                while param >= 0 {
+                    if cg_heap_type_can_grow(p, p.nodes[param].type_id) { return true; }
+                    param = p.nodes[param].next;
+                }
+            }
+        }
+        var a = n.first;
+        while a >= 0 {
+            if cg_heap_node_may_grow_or_escape(p, a, src_global, local_sym, depth + 1) { return true; }
+            a = p.nodes[a].next;
+        }
+        return n.left >= 0 && cg_heap_node_may_grow_or_escape(p, n.left, src_global, local_sym, depth + 1);
+    }
+    if n.left >= 0 && cg_heap_node_may_grow_or_escape(p, n.left, src_global, local_sym, depth + 1) { return true; }
+    if n.right >= 0 && cg_heap_node_may_grow_or_escape(p, n.right, src_global, local_sym, depth + 1) { return true; }
+    if n.third >= 0 && cg_heap_node_may_grow_or_escape(p, n.third, src_global, local_sym, depth + 1) { return true; }
+    var ch = n.first;
+    while ch >= 0 {
+        if cg_heap_node_may_grow_or_escape(p, ch, src_global, local_sym, depth + 1) { return true; }
+        ch = p.nodes[ch].next;
+    }
+    return false;
+}
+
+fn cg_heap_rest_may_grow_or_escape(p: Program&, first_stmt: i64, tail_expr: i64, src_global: bool, local_sym: i64) -> bool {
+    var st = first_stmt;
+    while st >= 0 {
+        if cg_heap_node_may_grow_or_escape(p, st, src_global, local_sym, 0) { return true; }
+        st = p.nodes[st].next;
+    }
+    if tail_expr >= 0 && cg_heap_node_may_grow_or_escape(p, tail_expr, src_global, local_sym, 0) { return true; }
+    return false;
+}
+
+recursive fn cg_heap_walk(p: Program&, m: CgModule&, plan: CgHeapPlan&, fn_idx: i64, node: i64, discarded: bool) {
+    if node < 0 { return; }
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_STRUCT || k == N_ENUM || k == N_ALIAS || k == N_IMPORT || k == N_PATTERN || k == N_EMPTY ||
+       k == N_INTEGER || k == N_FLOAT || k == N_STRING || k == N_BOOL || k == N_NULL || k == N_NAME { return; }
+    if (k == N_FUNCTION || k == N_FUNCTION_VALUE) && (fn_idx < 0 || node != m.functions[fn_idx].node) { return; }
+
+    if k == N_EXPR_STMT {
+        let stmt_disc = if (n.flags & (F_TAIL | F_IMPLICIT_RETURN)) != 0 { discarded } else { true };
+        cg_heap_walk(p, m, plan, fn_idx, n.left, stmt_disc);
+        return;
+    }
+    if k == N_BLOCK {
+        let block_escapes_ref = !discarded && cg_heap_type_has_ref_or_slice(p, n.type_id);
+        var ch = n.first;
+        while ch >= 0 {
+            let item: const Node& = p.nodes[ch];
+            let is_tail = (item.kind == N_EXPR_STMT && (item.flags & (F_TAIL | F_IMPLICIT_RETURN)) != 0) ||
+                          (item.next < 0 && (item.flags & F_TAIL) != 0 && item.kind != N_RETURN && item.kind != N_BREAK && item.kind != N_CONTINUE);
+            let stmt_disc = if is_tail { discarded } else { true };
+            if item.kind == N_VARIABLE && !block_escapes_ref &&
+               item.first < 0 && item.symbol >= 0 && item.symbol < plan.sym_flags.len && item.right >= 0 &&
+               !cg_heap_eligible_container(p, p.symbols[item.symbol].type_id) &&
+               cg_heap_type_has_ref_or_slice(p, p.symbols[item.symbol].type_id) &&
+               (p.symbols[item.symbol].flags & (S_GLOBAL | S_CAPTURE)) == 0 {
+                let src_global = cg_heap_expr_mentions_global(p, item.right);
+                var local_sym: i64 = -1;
+                var rk_init = item.right;
+                while rk_init >= 0 && (p.nodes[rk_init].kind == N_INDEX || p.nodes[rk_init].kind == N_SLICE || p.nodes[rk_init].kind == N_UNARY) { rk_init = p.nodes[rk_init].left; }
+                var sk0: i64 = -1; var sid0: i64 = -1;
+                if cg_heap_direct_container(p, rk_init, sk0, sid0) && sk0 == 0 && (plan.sym_flags[sid0] & HP_ESCAPED) == 0 {
+                    local_sym = sid0;
+                }
+                if cg_heap_rest_may_grow_or_escape(p, item.next, n.right, src_global, local_sym) {
+                    cg_heap_mark_expr_roots(p, plan, item.right, HP_BORROWED);
+                }
+                var init_ch = item.right;
+                while init_ch >= 0 { cg_heap_walk(p, m, plan, fn_idx, init_ch, false); init_ch = p.nodes[init_ch].next; }
+                ch = item.next; continue;
+            }
+            cg_heap_walk(p, m, plan, fn_idx, ch, stmt_disc);
+            ch = item.next;
+        }
+        if n.right >= 0 { cg_heap_walk(p, m, plan, fn_idx, n.right, discarded); }
+        return;
+    }
+    if k == N_VARIABLE {
+        if n.first >= 0 {
+            var b = n.first; var init = n.right;
+            let multi_init = init >= 0 && p.nodes[init].next >= 0;
+            while b >= 0 {
+                let sym = p.nodes[b].symbol;
+                if sym >= 0 && sym < plan.sym_flags.len {
+                    let st = p.symbols[sym].type_id;
+                    let src = if multi_init { init } else { n.right };
+                    if src >= 0 {
+                        if cg_heap_eligible_type(p, st) {
+                            if !multi_init { plan.sym_flags[sym] |= HP_PINNED; }
+                            else { cg_heap_connect_ret_calls(p, m, plan, 0, sym, src, st); }
+                        } else if cg_heap_eligible_container(p, st) {
+                            var sk: i64 = -1; var sid: i64 = -1;
+                            if cg_heap_direct_container(p, src, sk, sid) {
+                                plan.edges.push(CgHeapEdge { src_kind: sk as i32, src_id: sid as i32, dst_kind: 0, dst_id: sym as i32 });
+                                plan.edges.push(CgHeapEdge { src_kind: 0, src_id: sym as i32, dst_kind: sk as i32, dst_id: sid as i32 });
+                            } else {
+                                cg_heap_mark_expr_roots(p, plan, src, HP_PINNED);
+                                plan.sym_flags[sym] |= HP_PINNED;
+                            }
+                        } else if cg_heap_type_has_ref_or_slice(p, st) {
+                            cg_heap_mark_expr_roots(p, plan, src, HP_BORROWED);
+                        }
+                    }
+                }
+                if multi_init && init >= 0 { init = p.nodes[init].next; }
+                b = p.nodes[b].next;
+            }
+        } else if n.symbol >= 0 && n.symbol < plan.sym_flags.len && n.right >= 0 {
+            let sym = n.symbol; let st = p.symbols[sym].type_id;
+            if cg_heap_eligible_type(p, st) {
+                cg_heap_connect_ret_calls(p, m, plan, 0, sym, n.right, st);
+            } else if cg_heap_eligible_container(p, st) {
+                var sk: i64 = -1; var sid: i64 = -1;
+                if cg_heap_direct_container(p, n.right, sk, sid) {
+                    plan.edges.push(CgHeapEdge { src_kind: sk as i32, src_id: sid as i32, dst_kind: 0, dst_id: sym as i32 });
+                    plan.edges.push(CgHeapEdge { src_kind: 0, src_id: sym as i32, dst_kind: sk as i32, dst_id: sid as i32 });
+                } else {
+                    cg_heap_mark_expr_roots(p, plan, n.right, HP_PINNED);
+                    plan.sym_flags[sym] |= HP_PINNED;
+                }
+            } else if cg_heap_type_has_ref_or_slice(p, st) {
+                cg_heap_mark_expr_roots(p, plan, n.right, HP_BORROWED);
+            }
+        }
+        var init_ch = n.right;
+        while init_ch >= 0 { cg_heap_walk(p, m, plan, fn_idx, init_ch, false); init_ch = p.nodes[init_ch].next; }
+        return;
+    }
+    if k == N_ASSIGN {
+        if n.left >= 0 {
+            let lhs: const Node& = p.nodes[n.left];
+            var lk: i64 = -1; var lid: i64 = -1;
+            if cg_heap_direct_container(p, n.left, lk, lid) && n.integer != T_DOTASSIGN {
+                if lk == 0 { plan.sym_flags[lid] |= HP_GROWN; } else { plan.field_flags[lid] |= HP_GROWN; }
+                if n.right >= 0 { cg_heap_connect_ret_calls(p, m, plan, lk, lid, n.right, lhs.type_id); }
+            } else {
+                if n.right >= 0 && cg_heap_expr_has_call_or_mut(p, n.right) {
+                    cg_heap_mark_expr_roots(p, plan, n.left, HP_BORROWED);
+                }
+            }
+            if n.right >= 0 {
+                if n.integer == T_DOTASSIGN && cg_heap_eligible_container(p, lhs.type_id) {
+                    var rk: i64 = -1; var rid: i64 = -1;
+                    if cg_heap_direct_container(p, n.left, lk, lid) && cg_heap_direct_container(p, n.right, rk, rid) {
+                        plan.edges.push(CgHeapEdge { src_kind: rk as i32, src_id: rid as i32, dst_kind: lk as i32, dst_id: lid as i32 });
+                        plan.edges.push(CgHeapEdge { src_kind: lk as i32, src_id: lid as i32, dst_kind: rk as i32, dst_id: rid as i32 });
+                    } else {
+                        cg_heap_mark_expr_roots(p, plan, n.left, HP_PINNED);
+                        cg_heap_mark_expr_roots(p, plan, n.right, HP_PINNED);
+                    }
+                } else if n.integer == T_DOTASSIGN || cg_heap_type_has_ref_or_slice(p, lhs.type_id) {
+                    var lt: i64 = lhs.type_id;
+                    if n.integer != T_DOTASSIGN && cg_type_kind(p, lt) == TY_REF { lt = p.types[lt].element; }
+                    if n.integer == T_DOTASSIGN || cg_heap_type_has_ref_or_slice(p, lt) {
+                        cg_heap_mark_expr_roots(p, plan, n.right, HP_BORROWED);
+                    }
+                }
+            }
+        }
+        cg_heap_walk(p, m, plan, fn_idx, n.left, false);
+        cg_heap_walk(p, m, plan, fn_idx, n.right, false);
+        return;
+    }
+    if k == N_MULTI_ASSIGN {
+        var lhs_it = n.first;
+        let rhs_eff = n.right >= 0 && cg_heap_expr_has_call_or_mut(p, n.right);
+        while lhs_it >= 0 {
+            var lk: i64 = -1; var lid: i64 = -1;
+            if cg_heap_direct_container(p, lhs_it, lk, lid) {
+                if lk == 0 { plan.sym_flags[lid] |= HP_GROWN | HP_PINNED; } else { plan.field_flags[lid] |= HP_GROWN | HP_PINNED; }
+            } else if rhs_eff {
+                cg_heap_mark_expr_roots(p, plan, lhs_it, HP_BORROWED);
+            }
+            if cg_heap_type_has_ref_or_slice(p, p.nodes[lhs_it].type_id) && n.right >= 0 {
+                cg_heap_mark_expr_roots(p, plan, n.right, HP_BORROWED);
+            }
+            cg_heap_walk(p, m, plan, fn_idx, lhs_it, false);
+            lhs_it = p.nodes[lhs_it].next;
+        }
+        var rhs_it = n.right;
+        while rhs_it >= 0 { cg_heap_walk(p, m, plan, fn_idx, rhs_it, false); rhs_it = p.nodes[rhs_it].next; }
+        return;
+    }
+    if k == N_INDEX || k == N_SLICE {
+        if (n.right >= 0 && cg_heap_expr_has_call_or_mut(p, n.right)) || (n.third >= 0 && cg_heap_expr_has_call_or_mut(p, n.third)) {
+            cg_heap_mark_expr_roots(p, plan, n.left, HP_BORROWED);
+        }
+        cg_heap_walk(p, m, plan, fn_idx, n.left, false);
+        cg_heap_walk(p, m, plan, fn_idx, n.right, false);
+        cg_heap_walk(p, m, plan, fn_idx, n.third, false);
+        return;
+    }
+    if k == N_CAST {
+        if (n.flags & F_UNSIGNED) != 0 && cg_heap_type_has_ref_or_slice(p, n.type_id) {
+            cg_heap_mark_expr_roots(p, plan, n.left, HP_PINNED);
+        }
+        cg_heap_walk(p, m, plan, fn_idx, n.left, false);
+        return;
+    }
+    if k == N_RECORD {
+        var b = n.first;
+        while b >= 0 {
+            let fld = p.nodes[b].symbol; let init = p.nodes[b].right;
+            if fld >= 0 && fld < plan.field_flags.len && p.nodes[fld].kind == N_FIELD && init >= 0 {
+                let fty = p.nodes[fld].type_id;
+                if cg_heap_eligible_container(p, fty) {
+                    var sk: i64 = -1; var sid: i64 = -1;
+                    if cg_heap_direct_container(p, init, sk, sid) {
+                        plan.edges.push(CgHeapEdge { src_kind: sk as i32, src_id: sid as i32, dst_kind: 1, dst_id: fld as i32 });
+                    } else {
+                        cg_heap_mark_expr_roots(p, plan, init, HP_PINNED);
+                        plan.field_flags[fld] |= HP_PINNED;
+                    }
+                } else if cg_heap_type_has_ref_or_slice(p, fty) {
+                    cg_heap_mark_expr_roots(p, plan, init, HP_BORROWED);
+                }
+            }
+            cg_heap_walk(p, m, plan, fn_idx, init, false);
+            b = p.nodes[b].next;
+        }
+        return;
+    }
+    if k == N_ARRAY || k == N_FILL || k == N_TUPLE {
+        let store_ref = cg_heap_type_has_ref_or_slice(p, n.type_id);
+        var ch = n.first;
+        while ch >= 0 {
+            if store_ref { cg_heap_mark_expr_roots(p, plan, ch, HP_BORROWED); }
+            cg_heap_walk(p, m, plan, fn_idx, ch, false);
+            ch = p.nodes[ch].next;
+        }
+        cg_heap_walk(p, m, plan, fn_idx, n.right, false);
+        cg_heap_walk(p, m, plan, fn_idx, n.third, false);
+        return;
+    }
+    if k == N_FOR {
+        if n.first >= 0 {
+            let eb = p.nodes[n.first].symbol;
+            if eb >= 0 && eb < p.symbols.len && cg_heap_type_has_ref_or_slice(p, p.symbols[eb].type_id) {
+                cg_heap_mark_expr_roots(p, plan, n.left, HP_BORROWED);
+            }
+        }
+        cg_heap_walk(p, m, plan, fn_idx, n.left, false);
+        cg_heap_walk(p, m, plan, fn_idx, n.right, false);
+        return;
+    }
+    if k == N_MATCH {
+        cg_heap_walk(p, m, plan, fn_idx, n.left, false);
+        var arm = n.first;
+        while arm >= 0 {
+            let an: const Node& = p.nodes[arm];
+            if an.left >= 0 && p.nodes[an.left].kind == N_PATTERN && p.nodes[an.left].left >= 0 {
+                let bs = p.nodes[p.nodes[an.left].left].symbol;
+                if bs >= 0 && bs < p.symbols.len && cg_heap_type_has_ref_or_slice(p, p.symbols[bs].type_id) {
+                    cg_heap_mark_expr_roots(p, plan, n.left, HP_BORROWED);
+                }
+            }
+            cg_heap_walk(p, m, plan, fn_idx, an.third, false);
+            cg_heap_walk(p, m, plan, fn_idx, an.right, false);
+            arm = an.next;
+        }
+        return;
+    }
+    if k == N_RETURN {
+        var ch = n.first;
+        while ch >= 0 {
+            if cg_heap_type_has_ref_or_slice(p, p.nodes[ch].type_id) {
+                cg_heap_mark_expr_roots(p, plan, ch, HP_BORROWED);
+            }
+            cg_heap_walk(p, m, plan, fn_idx, ch, false);
+            ch = p.nodes[ch].next;
+        }
+        return;
+    }
+    if k == N_CALL {
+        if n.symbol >= 0 && (p.symbols[n.symbol].flags & S_BUILTIN) != 0 {
+            let b = p.symbols[n.symbol].index;
+            if b == 24 {
+                // push: grows receiver; if result (TY_REF) is not discarded, receiver is borrowed!
+                if n.first >= 0 {
+                    cg_heap_mark_expr_roots(p, plan, n.first, HP_GROWN);
+                    if !discarded && cg_type_kind(p, n.type_id) == TY_REF { cg_heap_mark_expr_roots(p, plan, n.first, HP_BORROWED); }
+                    let arg = p.nodes[n.first].next;
+                    if arg >= 0 && cg_type_kind(p, p.nodes[arg].type_id) == TY_REF && cg_heap_expr_has_call_or_mut(p, arg) {
+                        cg_heap_mark_expr_roots(p, plan, n.first, HP_BORROWED);
+                    }
+                }
+            } else if b == 25 || b == 28 || b == 2 {
+                if n.first >= 0 { cg_heap_mark_expr_roots(p, plan, n.first, HP_GROWN); }
+            } else if b == 16 {
+                if n.first >= 0 && p.nodes[n.first].next >= 0 { cg_heap_mark_expr_roots(p, plan, p.nodes[n.first].next, HP_GROWN); }
+            } else if b == 17 {
+                if n.first >= 0 { cg_heap_mark_expr_roots(p, plan, n.first, HP_BORROWED); }
+            } else if b == 23 {
+                if n.first >= 0 { cg_heap_mark_expr_roots(p, plan, n.first, HP_PINNED); }
+            }
+            var a = n.first;
+            while a >= 0 { cg_heap_walk(p, m, plan, fn_idx, a, false); a = p.nodes[a].next; }
+            return;
+        }
+        let is_dispatch = (n.flags & F_DISPATCH) != 0 || n.symbol < 0 || (p.symbols[n.symbol].flags & S_FUNCTION) == 0;
+        var callee_node = -1; var is_extern = false;
+        if !is_dispatch {
+            callee_node = p.symbols[n.symbol].node;
+            is_extern = (p.nodes[callee_node].flags & F_EXTERN) != 0;
+        }
+        let ret_borrows = cg_heap_type_has_ref_or_slice(p, n.type_id);
+        var arg_count = 0; var any_arg_eff = false;
+        var a0 = n.first;
+        while a0 >= 0 {
+            arg_count += 1;
+            if cg_heap_expr_has_call_or_mut(p, a0) { any_arg_eff = true; }
+            a0 = p.nodes[a0].next;
+        }
+        var arg = n.first;
+        var param = if callee_node >= 0 { p.nodes[callee_node].first } else { -1 };
+        while arg >= 0 {
+            let aty = p.nodes[arg].type_id;
+            let pty = if param >= 0 { p.nodes[param].type_id } else { aty };
+            let psym = if param >= 0 { p.nodes[param].symbol } else { -1 };
+            let is_container_param = cg_heap_eligible_container(p, pty);
+            if ret_borrows && (cg_heap_eligible_container(p, aty) || cg_heap_type_has_ref_or_slice(p, aty) || cg_heap_type_has_ref_or_slice(p, pty)) {
+                cg_heap_mark_expr_roots(p, plan, arg, HP_BORROWED);
+            }
+            if arg_count > 1 && any_arg_eff && !is_container_param &&
+               (cg_heap_type_has_ref_or_slice(p, pty) || cg_heap_type_has_ref_or_slice(p, aty) || cg_aggregate(p, aty)) {
+                // Check if some OTHER arg has a call/mut (which might grow `arg`'s array before call).
+                var other = n.first;
+                while other >= 0 {
+                    if other != arg && cg_heap_expr_has_call_or_mut(p, other) {
+                        cg_heap_mark_expr_roots(p, plan, arg, HP_BORROWED); break;
+                    }
+                    other = p.nodes[other].next;
+                }
+            }
+            if is_container_param {
+                if is_dispatch {
+                    cg_heap_mark_expr_roots(p, plan, arg, HP_PINNED);
+                } else if is_extern {
+                    cg_heap_mark_expr_roots(p, plan, arg, HP_GROWN);
+                } else if psym >= 0 && psym < plan.sym_flags.len {
+                    var ak: i64 = -1; var aid: i64 = -1;
+                    if cg_heap_direct_container(p, arg, ak, aid) {
+                        plan.edges.push(CgHeapEdge { src_kind: ak as i32, src_id: aid as i32, dst_kind: 0, dst_id: psym as i32 });
+                    } else {
+                        cg_heap_mark_expr_roots(p, plan, arg, HP_PINNED);
+                        plan.sym_flags[psym] |= HP_PINNED;
+                    }
+                }
+            } else if cg_heap_type_has_ref_or_slice(p, pty) || cg_heap_type_has_ref_or_slice(p, aty) {
+                var ak: i64 = -1; var aid: i64 = -1;
+                let has_direct = cg_heap_direct_container(p, arg, ak, aid);
+                // If passing a slice/ref of a global to any call, mark borrowed (callee may grow the global).
+                if has_direct && ak == 0 && (p.symbols[aid].flags & S_GLOBAL) != 0 {
+                    plan.sym_flags[aid] |= HP_BORROWED;
+                } else if !has_direct {
+                    // Check if arg is an index/slice of a global (e.g. g[0..k] or g[0]).
+                    var cur = arg;
+                    while cur >= 0 {
+                        let cn: const Node& = p.nodes[cur];
+                        if cn.kind == N_INDEX || cn.kind == N_SLICE || cn.kind == N_MEMBER || cn.kind == N_UNARY { cur = cn.left; continue; }
+                        if cn.kind == N_NAME && cn.symbol >= 0 && (p.symbols[cn.symbol].flags & S_GLOBAL) != 0 {
+                            cg_heap_mark_expr_roots(p, plan, arg, HP_BORROWED);
+                        }
+                        break;
+                    }
+                }
+                // If another argument in the SAME call can grow a container and is not provably a distinct local owner, pin!
+                var other = n.first;
+                var oparam = if callee_node >= 0 { p.nodes[callee_node].first } else { -1 };
+                while other >= 0 {
+                    if other != arg {
+                        let oty = if oparam >= 0 { p.nodes[oparam].type_id } else { p.nodes[other].type_id };
+                        if cg_heap_type_can_grow(p, oty) {
+                            var ok_distinct = false;
+                            if has_direct {
+                                ok_distinct = cg_heap_is_distinct_local_owner(p, other, ak, aid) ||
+                                    (ak == 0 && (plan.sym_flags[aid] & HP_ESCAPED) == 0 && !cg_heap_expr_mentions_sym(p, other, aid));
+                            } else {
+                                // Unwrap arg to check if its base is a distinct container from a local owner `other`.
+                                var cur = arg;
+                                while cur >= 0 && (p.nodes[cur].kind == N_INDEX || p.nodes[cur].kind == N_SLICE || p.nodes[cur].kind == N_UNARY) { cur = p.nodes[cur].left; }
+                                var bk: i64 = -1; var bid: i64 = -1;
+                                if cg_heap_direct_container(p, cur, bk, bid) {
+                                    ok_distinct = cg_heap_is_distinct_local_owner(p, other, bk, bid) ||
+                                        (bk == 0 && (plan.sym_flags[bid] & HP_ESCAPED) == 0 && !cg_heap_expr_mentions_sym(p, other, bid));
+                                }
+                            }
+                            if !ok_distinct {
+                                cg_heap_mark_expr_roots(p, plan, arg, HP_PINNED);
+                                break;
+                            }
+                        }
+                    }
+                    other = p.nodes[other].next;
+                    if oparam >= 0 { oparam = p.nodes[oparam].next; }
+                }
+            }
+            cg_heap_walk(p, m, plan, fn_idx, arg, false);
+            arg = p.nodes[arg].next;
+            if param >= 0 { param = p.nodes[param].next; }
+        }
+        cg_heap_walk(p, m, plan, fn_idx, n.left, false);
+        return;
+    }
+
+    if n.left >= 0 { cg_heap_walk(p, m, plan, fn_idx, n.left, false); }
+    if n.right >= 0 { cg_heap_walk(p, m, plan, fn_idx, n.right, false); }
+    if n.third >= 0 { cg_heap_walk(p, m, plan, fn_idx, n.third, false); }
+    var ch = n.first;
+    while ch >= 0 { cg_heap_walk(p, m, plan, fn_idx, ch, false); ch = p.nodes[ch].next; }
+}
+
+fn cg_plan_heap_owners(p: Program&, m: CgModule&) {
+    m.heap_symbols.clear(); m.fn_pin_ret.clear();
+    m.dynamic_heap = false; m.heap_owner_count = 0;
+    if !p.dynamic_heap || !m.regions_enabled { return; }
+    m.dynamic_heap = true;
+    m.heap_symbols.resize(p.symbols.len, 0);
+    m.fn_pin_ret.resize(m.functions.len, 0);
+    var sym_flags: u8[>..] = []; sym_flags.resize(p.symbols.len, 0);
+    var field_flags: u8[>..] = []; field_flags.resize(p.nodes.len, 0);
+    var edges: CgHeapEdge[>..] = [];
+    var plan = CgHeapPlan { sym_flags: sym_flags, field_flags: field_flags, fn_pin_ret: m.fn_pin_ret, edges: edges };
+
+    // 1. Mark eligible symbols and structural disqualifiers.
+    for i in 0..p.symbols.len {
+        let s: const Symbol& = p.symbols[i];
+        if (s.flags & (S_FUNCTION | S_TYPE | S_BUILTIN)) != 0 || s.type_id < 0 { continue; }
+        if cg_heap_eligible_type(p, s.type_id) {
+            sym_flags[i] |= HP_ELIGIBLE;
+            if (s.flags & (S_GLOBAL | S_CAPTURE)) != 0 || s.component_owner >= 0 { sym_flags[i] |= HP_ESCAPED; }
+            if (s.flags & S_CAPTURE) != 0 || s.component_owner >= 0 { sym_flags[i] |= HP_PINNED; }
+            if s.owner >= 0 && s.owner < p.nodes.len {
+                let of = p.nodes[s.owner].flags;
+                if (of & (F_CORO | F_CORO_RESUME_FN)) != 0 || cg_nonlocal_target(p, s.owner) { sym_flags[i] |= HP_PINNED; }
+            }
+        } else {
+            sym_flags[i] |= HP_ESCAPED;
+        }
+    }
+    for cap in m.captures {
+        if cap.symbol >= 0 && cap.symbol < sym_flags.len { sym_flags[cap.symbol] |= HP_PINNED | HP_ESCAPED; }
+    }
+    var has_container_dotassign = false;
+    for fi in 0..m.functions.len {
+        if m.functions[fi].elements { continue; }
+        cg_heap_scan_escaped(p, plan, p.nodes[m.functions[fi].node].right, has_container_dotassign);
+    }
+    for gsym in m.global_symbols {
+        let gnode = p.symbols[gsym].node;
+        if gnode >= 0 { cg_heap_scan_escaped(p, plan, gnode, has_container_dotassign); }
+    }
+    if has_container_dotassign {
+        for i in 0..sym_flags.len { sym_flags[i] |= HP_ESCAPED; }
+    }
+    for fi in 0..m.functions.len {
+        let fnode = m.functions[fi].node;
+        if (p.nodes[fnode].flags & (F_CORO | F_CORO_RESUME_FN)) != 0 || cg_nonlocal_target(p, fnode) ||
+           cg_result_count(p, cg_result_type(p, fnode)) > 1 {
+            m.fn_pin_ret[fi] = 1;
+        }
+    }
+
+    // 2. Walk every reachable non-elements function and global initializer.
+    for fi in 0..m.functions.len {
+        if m.functions[fi].elements { continue; }
+        let fnode = m.functions[fi].node;
+        cg_heap_walk(p, m, plan, fi, p.nodes[fnode].right, false);
+    }
+    for gsym in m.global_symbols {
+        let gnode = p.symbols[gsym].node;
+        if gnode >= 0 { cg_heap_walk(p, m, plan, -1, gnode, false); }
+    }
+
+    // 3. Propagate GROWN/BORROWED/PINNED to fixed point across edges and named results.
+    loop {
+        var changed = false;
+        for i in 0..sym_flags.len {
+            if (sym_flags[i] & (HP_GROWN | HP_BORROWED)) == (HP_GROWN | HP_BORROWED) && (sym_flags[i] & HP_PINNED) == 0 {
+                sym_flags[i] |= HP_PINNED; changed = true;
+            }
+        }
+        for i in 0..field_flags.len {
+            if (field_flags[i] & (HP_GROWN | HP_BORROWED)) == (HP_GROWN | HP_BORROWED) && (field_flags[i] & HP_PINNED) == 0 {
+                field_flags[i] |= HP_PINNED; changed = true;
+            }
+        }
+        for fi in 0..m.functions.len {
+            if m.functions[fi].elements || m.fn_pin_ret[fi] != 0 { continue; }
+            let fnode = m.functions[fi].node;
+            let res_ty = cg_result_type(p, fnode);
+            let rcnt = cg_result_count(p, res_ty);
+            for ord in 0..rcnt {
+                let nsym = cg_named_result(p, fnode, ord);
+                if nsym >= 0 && nsym < sym_flags.len && (sym_flags[nsym] & HP_PINNED) != 0 {
+                    m.fn_pin_ret[fi] = 1; changed = true; break;
+                }
+            }
+        }
+        for e in edges {
+            let sk = e.src_kind as i64; let sid = e.src_id as i64;
+            let dk = e.dst_kind as i64; let did = e.dst_id as i64;
+            if dk == 2 {
+                if did >= 0 && did < m.fn_pin_ret.len && m.fn_pin_ret[did] != 0 {
+                    if sk == 0 && (sym_flags[sid] & HP_PINNED) == 0 { sym_flags[sid] |= HP_PINNED; changed = true; }
+                    else if sk == 1 && (field_flags[sid] & HP_PINNED) == 0 { field_flags[sid] |= HP_PINNED; changed = true; }
+                }
+                continue;
+            }
+            let sf = if sk == 0 { sym_flags[sid] } else { field_flags[sid] };
+            let df = if dk == 0 { sym_flags[did] } else { field_flags[did] };
+            var nsf = sf;
+            if (df & HP_GROWN) != 0 { nsf |= HP_GROWN; }
+            if (df & HP_BORROWED) != 0 { nsf |= HP_BORROWED; }
+            if (df & HP_PINNED) != 0 { nsf |= HP_PINNED; }
+            if nsf != sf {
+                if sk == 0 { sym_flags[sid] = nsf; } else { field_flags[sid] = nsf; }
+                changed = true;
+            }
+        }
+        if !changed { break; }
+    }
+
+    // 4. Finalize heap_symbols and reassign global_regions so heap globals use sentinel -2.
+    for i in 0..p.symbols.len {
+        if (sym_flags[i] & (HP_ELIGIBLE | HP_PINNED)) == HP_ELIGIBLE {
+            m.heap_symbols[i] = 1;
+            m.heap_owner_count += 1;
+        }
+    }
+    m.global_region_count = 0;
+    for i in 0..p.symbols.len {
+        let symbol: const Symbol& = p.symbols[i];
+        m.global_regions[i] = -1;
+        if (symbol.flags & S_GLOBAL) != 0 && symbol.type_id >= 0 && symbol.component_owner < 0 {
+            if m.heap_symbols[i] != 0 {
+                m.global_regions[i] = -2;
+            } else if cg_has_owner(p, symbol.type_id) {
+                m.global_regions[i] = m.global_region_count;
+                m.global_region_count += cg_region_width(p, symbol.type_id);
+            }
+        }
+    }
+}
 fn cg_collect(p: Program&, m: CgModule&) {
     cg_root_layouts(p);
     for host in 0..9 { m.imports.push(CgImport { signature: cg_host_signature(m, host), host: host }); }
@@ -10335,9 +11488,22 @@ fn cg_collect(p: Program&, m: CgModule&) {
         m.packet_alloc = next_extra; next_extra++;
         m.worker_entry = next_extra; next_extra++;
     }
+    cg_plan_heap_owners(p, m);
+    if m.dynamic_heap {
+        m.next_data = cg_align(m.next_data, wa_bytes());
+        m.heap_freelist_addr = m.next_data;
+        m.next_data += ww(32);
+        m.heap_alloc = next_extra; next_extra++;
+        m.heap_free = next_extra; next_extra++;
+        m.heap_grow = next_extra; next_extra++;
+        m.heap_unwind = next_extra; next_extra++;
+    }
+    cg_dynamic_heap = m.dynamic_heap;
+    cg_heap_unwind_fn = m.heap_unwind;
 }
 fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
     var count = 5; if m.resolver >= 0 { count = 9; } if m.regions_enabled { count = 12; }
+    if m.dynamic_heap { count = 15; }
     if m.pool_global >= 0 { count += 1; } wb_u(out, count);
     for index in 0..count {
         // Every global is an address or an address-sized number but the
@@ -10351,6 +11517,11 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
             if index == 6 || index == 10 { initial = m.stack_limit; }
             if index == 8 { initial = m.region_count; }
             if index == 9 { initial = m.region_table_address; }
+            if m.dynamic_heap {
+                if index == 12 { initial = m.heap_base; }
+                if index == 13 { initial = 0; }
+                if index == 14 { initial = m.heap_limit; }
+            }
         } else if index == 7 { initial = -1; }
         if global_type == 0x7e { wb_i64(out, initial); } else { wb_i32(out, initial); } wb_byte(out, 0x0b);
     }
@@ -10367,16 +11538,74 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
     m.next_data = cg_align(m.next_data, wa_bytes()); let table = m.next_data;
     let stack_base = cg_align(table + ww(m.region_count + 1), 16); let bytes = p.maximum_pages * 65536;
     if stack_base >= bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
-    let share = ((bytes - stack_base) / (m.region_count + 1)) & -8;
-    if m.region_count > 0 && share < ww(4) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
-    var stack_bytes = bytes - stack_base - m.region_count * share;
-    if m.has_threads && m.region_count > 0 {
-        let want = ((bytes - stack_base) / 16) & -8;
-        let max_stack = (bytes - stack_base) - m.region_count * (ww(4) + 8);
-        if want > stack_bytes && want <= max_stack { stack_bytes = want; }
+    var region_bytes: i64 = 0;
+    var region_end: i64 = bytes;
+    if m.dynamic_heap {
+        let avail = bytes - stack_base;
+        var stack_cap: i64 = 524288;
+        if bytes > 67108864 { stack_cap = 4194304; }
+        var stack_bytes = (avail / 4) & -8;
+        if stack_bytes > stack_cap { stack_bytes = stack_cap; }
+        if m.has_threads && avail >= 1048576 && stack_bytes < 524288 { stack_bytes = 524288; }
+        if stack_bytes < 4096 && avail >= 8192 { stack_bytes = 4096; }
+        let min_pinned = m.region_count * (ww(4) + 8);
+        if stack_bytes + min_pinned > avail {
+            if min_pinned >= avail { cg_fail(p, -1, "data regions have no available storage"); return; }
+            stack_bytes = (avail - min_pinned) & -8;
+        }
+        m.stack_limit = (stack_base + stack_bytes) & -8;
+        let rem = bytes - m.stack_limit;
+        var pinned_bytes: i64 = 0;
+        var heap_first = false;
+        if m.region_count > 0 {
+            var want = ((rem / (m.region_count + 1)) * m.region_count) & -8;
+            if m.region_count > 16 {
+                // Many pinned regions: reserve 1/8 for the shared dynamic heap and give 7/8 to
+                // pinned regions so each pinned region gets MORE headroom than fixed partitions.
+                let max_pinned = ((rem * 7) / 8) & -8;
+                if want > max_pinned { want = max_pinned; }
+                heap_first = true;
+            } else {
+                let half = (rem / 2) & -8;
+                if want > half { want = half; }
+                if p.region_profile.len == 0 && bytes > 268435456 {
+                    let per_cap: i64 = 16777216;
+                    if m.region_count * per_cap < want { want = (m.region_count * per_cap) & -8; }
+                }
+                if m.region_count <= 2 && bytes <= 67108864 && (rem - want) >= 65536 {
+                    let cap_small = (rem / 4) & -8;
+                    if want > cap_small && cap_small >= min_pinned { want = cap_small; }
+                    heap_first = true;
+                }
+            }
+            if want < min_pinned { want = min_pinned; }
+            if want > rem { cg_fail(p, -1, "data regions have no available storage"); return; }
+            pinned_bytes = want & -8;
+        }
+        region_bytes = pinned_bytes;
+        if heap_first {
+            m.heap_base = cg_align(m.stack_limit, 16);
+            m.heap_limit = (bytes - pinned_bytes) & -8;
+            region_end = bytes;
+        } else {
+            region_end = m.stack_limit + pinned_bytes;
+            m.heap_base = cg_align(region_end, 16);
+            if m.heap_base > bytes { m.heap_base = bytes & -8; }
+            m.heap_limit = bytes;
+        }
+    } else {
+        let share = ((bytes - stack_base) / (m.region_count + 1)) & -8;
+        if m.region_count > 0 && share < ww(4) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
+        var stack_bytes = bytes - stack_base - m.region_count * share;
+        if m.has_threads && m.region_count > 0 {
+            let want = ((bytes - stack_base) / 16) & -8;
+            let max_stack = (bytes - stack_base) - m.region_count * (ww(4) + 8);
+            if want > stack_bytes && want <= max_stack { stack_bytes = want; }
+        }
+        m.stack_limit = stack_base + stack_bytes;
+        region_bytes = bytes - m.stack_limit;
+        region_end = bytes;
     }
-    m.stack_limit = stack_base + stack_bytes;
-    let region_bytes = bytes - m.stack_limit;
     var profiled: i64 = 0; var known = p.region_profile.len; if known > m.region_count { known = m.region_count; }
     for index in 0..known { profiled += p.region_profile[index]; }
     var floor: i64 = 1; if m.region_count > 0 && profiled / m.region_count > 0 { floor = profiled / m.region_count; }
@@ -10389,7 +11618,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         weight >>= scale; if weight < 1 { weight = 1; } weights += weight;
     }
     var unit: i64 = 0; if weights > 0 { unit = region_bytes / weights; }
-    var encoded: u8[>..] = []; var base = m.stack_limit;
+    var encoded: u8[>..] = []; var base = region_end - region_bytes;
     for index in 0..m.region_count {
         for part in 0..wa_bytes() { wb_byte(encoded, base >> (part * 8)); }
         var weight = floor; if index < known { weight += p.region_profile[index]; }
@@ -10398,7 +11627,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         if size < ww(4) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
         base += size;
     }
-    for part in 0..wa_bytes() { wb_byte(encoded, bytes >> (part * 8)); }
+    for part in 0..wa_bytes() { wb_byte(encoded, region_end >> (part * 8)); }
     // Placed by hand at the address reserved above: cg_data would share an
     // equal run of bytes elsewhere.
     let at = m.data.len; m.data.append(encoded);
@@ -10793,7 +12022,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if p.reachable_program { 4 } else { 0 }) | (if m.regions_enabled { 8 } else { 0 }) |
                      (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
                      (if m.safe_refs { 64 } else { 0 }) | (if m.omit_publications { 128 } else { 0 }) |
-                     (if p.region_stats { 256 } else { 0 }));
+                     (if p.region_stats { 256 } else { 0 }) | (if p.dynamic_heap { 512 } else { 0 }));
     cache_sp_i64(sp, p.initial_pages);
     cache_sp_i64(sp, p.maximum_pages);
     cache_sp_i64(sp, m.stack_limit); cache_sp_i64(sp, m.thunk_count); cache_sp_i64(sp, m.abort_base);
@@ -11511,6 +12740,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
     // The checked layout decides the memory: 8-byte pointers are 64-bit
     // memory. Set before anything is collected, laid out or emitted.
     cg_wide = p.pointer_bytes == 8; cg_region_stats = p.region_stats;
+    cg_dynamic_heap = false; cg_heap_unwind_fn = -1;
     watch_reused_wasm_bodies = 0;
     if p.diagnostics.len > 0 { return; }
     if cg_wide {
@@ -11529,6 +12759,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         var segments: CgSegment[>..] = []; var segment_slots: i64[>..] = []; var data: u8[>..] = []; var globals: i64[>..] = []; var global_symbols: i64[>..] = []; var global_regions: i64[>..] = []; var region_functions: RegionFunction[>..] = []; var region_calls: RegionCall[>..] = [];
         var region_memo: u8[>..] = []; var abort_helpers: CgAbortHelper[>..] = [];
         var thread_workers: i64[>..] = [];
+        var heap_symbols: u8[>..] = []; var fn_pin_ret: u8[>..] = [];
         var binding_next: i64[>..] = [];
         var parameter_uses: CgParameterUse[>..] = [];
         var reqs: CgDeferredReq[>..] = []; var payload: u8[>..] = []; var fixups: CgFixup[>..] = []; var calls: RegionCall[>..] = [];
@@ -11536,11 +12767,11 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         var m = CgModule { batch: batch, functions: functions, functions_by_symbol: functions_by_symbol, captures: captures, imports: imports,
             capture_rows: capture_rows, capture_row_by_node: capture_row_by_node, capture_pair_slots: capture_pair_slots,
             signatures: signatures, signature_bytes: signature_bytes, signature_slots: signature_slots, segments: segments, segment_slots: segment_slots, data: data, globals: globals, global_symbols: global_symbols, symbol_next: binding_next, global_regions: global_regions, region_functions: region_functions, region_calls: region_calls, region_memo: region_memo, abort_helpers: abort_helpers,
-            thread_workers: thread_workers,
+            thread_workers: thread_workers, heap_symbols: heap_symbols, fn_pin_ret: fn_pin_ret,
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
         cg_collect(p, m); if p.diagnostics.len > 0 { return; }
         cg_compute_header_pure(p, m);
-        var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; } if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; }
+        var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; } if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; } if m.dynamic_heap { body_count += 4; }
         m.abort_base = m.imports.len + body_count;
         if (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1) {
             if cg_emit_parallel(p, m, out, body_count, ws_store) && attempt == 0 {
@@ -11609,6 +12840,12 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
             cg_emit_packet_alloc(p, m, bodies, body);
             cg_emit_worker_entry(p, m, bodies, body);
         }
+        if m.dynamic_heap {
+            cg_emit_helper(p, m, bodies, body, 13, false);
+            cg_emit_helper(p, m, bodies, body, 14, false);
+            cg_emit_helper(p, m, bodies, body, 15, false);
+            cg_emit_helper(p, m, bodies, body, 16, false);
+        }
         m.abort_base = saved_abort;
     for ah in m.abort_helpers {
         body.clear(); wb_u(body, 0); wa_const(body, ah.address); wb_i32(body, ah.length);
@@ -11646,6 +12883,8 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     let reserve_signature = if m.host_reserve >= 0 { cg_sig_str(m, "aa>a") } else { -1 };
     let packet_alloc_signature = if m.has_threads { cg_sig_str(m, "i>a") } else { -1 };
     let worker_entry_signature = if m.has_threads { cg_sig_str(m, "iai>") } else { -1 };
+    let heap_void_sig = if m.dynamic_heap { cg_sig_str(m, "a>") } else { -1 };
+    let heap_grow_sig = if m.dynamic_heap { cg_sig_str(m, "a6>a") } else { -1 };
     let resolve_slice_signature = if m.resolve_slice_helper >= 0 { cg_sig_str(m, "s>s") } else { -1 };
     let abort_signature = if m.abort_helpers.len > 0 { cg_sig_str(m, "i>") } else { -1 };
     let out_mark = out.len;
@@ -11661,7 +12900,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     wb_section(out, 2, section); section.clear();
     wb_u(section, total_bodies); for item in m.functions { wb_u(section, item.signature); }
     wb_u(section, start_signature);
-    wb_u(section, allocator_signature); wb_u(section, wrap_signature); if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); } if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); } for _ in m.abort_helpers { wb_u(section, abort_signature); }
+    wb_u(section, allocator_signature); wb_u(section, wrap_signature); if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); } if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); } if m.dynamic_heap { wb_u(section, allocator_signature); wb_u(section, heap_void_sig); wb_u(section, heap_grow_sig); wb_u(section, heap_void_sig); } for _ in m.abort_helpers { wb_u(section, abort_signature); }
     wb_section(out, 3, section); section.clear();
     wb_u(section, 1); wb_byte(section, 0x70); wb_byte(section, 0); wb_u(section, m.thunk_count); wb_section(out, 4, section); section.clear();
     var initial_pages = p.initial_pages; let static_pages = (m.next_data + 65535) / 65536;
@@ -11713,13 +12952,19 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     }
     wb_section(out, 11, section); section.clear();
     if p.debug {
-        var name_count = m.imports.len + m.functions.len + 3; if m.host_reserve >= 0 { name_count++; } if m.has_threads { name_count += 2; }
+        var name_count = m.imports.len + m.functions.len + 3; if m.host_reserve >= 0 { name_count++; } if m.has_threads { name_count += 2; } if m.dynamic_heap { name_count += 4; }
         wb_name(section, "name"); var names: u8[>..] = []; wb_u(names, name_count);
         for item, i in m.imports { wb_u(names, i); if item.host >= 0 { wb_name(names, cg_host_name(item.host)); } else { wb_name(names, external_name(p, p.symbols[item.symbol].node)); } }
         for item in m.functions { wb_u(names, item.index); wb_name(names, token_text(p, p.nodes[item.node].token)); }
         wb_u(names, m.start); wb_name(names, "_start"); wb_u(names, m.allocator); wb_name(names, "goose.allocate"); wb_u(names, m.float_wrap); wb_name(names, "goose.float_wrap");
         if m.host_reserve >= 0 { wb_u(names, m.host_reserve); wb_name(names, "goose.reserve"); }
         if m.has_threads { wb_u(names, m.packet_alloc); wb_name(names, "goose.packet_alloc"); wb_u(names, m.worker_entry); wb_name(names, "goose.worker"); }
+        if m.dynamic_heap {
+            wb_u(names, m.heap_alloc); wb_name(names, "goose.heap_alloc");
+            wb_u(names, m.heap_free); wb_name(names, "goose.heap_free");
+            wb_u(names, m.heap_grow); wb_name(names, "goose.heap_grow");
+            wb_u(names, m.heap_unwind); wb_name(names, "goose.heap_unwind");
+        }
         wb_byte(section, 1); wb_u(section, names.len); wb_raw(section, names); wb_section(out, 0, section);
     }
     if p.diagnostics.len > 0 { out.resize(out_mark, 0); }
@@ -11775,6 +13020,7 @@ var cg_ws_want_capture: bool = false;
 var cg_ws_valid: bool = false;
 var cg_ws_wide: bool = false;
 var cg_ws_region_stats: bool = false;
+var cg_ws_dynamic_heap: bool = false;
 var cg_ws_prescan_batch: bool = false;
 var cg_ws_region_ok_initial: bool = false;
 var cg_ws_disk_base_layout: bool = false;
@@ -12022,6 +13268,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_clear_pending();
     cg_ws_wide = cg_wide;
     cg_ws_region_stats = cg_region_stats;
+    cg_ws_dynamic_heap = cg_dynamic_heap;
     cg_ws_meta.start_binding = m.start_binding; cg_ws_meta.start_binding_count = m.start_binding_count;
     cg_ws_meta.ref_cast_scan = m.ref_cast_scan;
     cg_ws_meta.next_data = m.next_data; cg_ws_meta.stack_limit = m.stack_limit;
@@ -12463,6 +13710,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
     if cg_ws_meta.regions_enabled { while l_region_memo.len < p.nodes.len { l_region_memo.push(0); } }
     var l_abort_helpers: CgAbortHelper[>..] = [];
     var l_thread_workers: i64[>..] = [];
+    var l_heap_symbols: u8[>..] = []; var l_fn_pin_ret: u8[>..] = [];
     var l_type_reg: u8[>..] = []; l_type_reg.append(store.type_reg);
     var m = CgModule {
         batch: batch,
@@ -12473,6 +13721,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         globals: l_globals, global_symbols: l_global_symbols, symbol_next: l_symbol_next,
         global_regions: l_global_regions, region_functions: l_region_functions, region_calls: l_region_calls,
         region_memo: l_region_memo, abort_helpers: l_abort_helpers, thread_workers: l_thread_workers,
+        heap_symbols: l_heap_symbols, fn_pin_ret: l_fn_pin_ret,
         start_binding: cg_ws_meta.start_binding, start_binding_count: cg_ws_meta.start_binding_count,
         ref_cast_scan: cg_ws_meta.ref_cast_scan,
         next_data: cg_ws_meta.next_data, stack_limit: cg_ws_meta.stack_limit, thunk_count: cg_ws_meta.thunk_count,
@@ -12797,7 +14046,7 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
                     w0_types: i64, w0_nodes: i64, w0_syms: i64,
                     out_path: const u8[:], is_aot: bool, out_buf: u8[>..]&) -> i64 {
     if !cg_ws_valid || p.diagnostics.len > 0 || p.optimization != 0 { return -1; }
-    if (p.pointer_bytes == 8) != cg_ws_wide || p.region_stats != cg_ws_region_stats { return -1; }
+    if (p.pointer_bytes == 8) != cg_ws_wide || p.region_stats != cg_ws_region_stats || p.dynamic_heap || cg_ws_dynamic_heap { return -1; }
     if any_line_shift {
         if cg_ws_ext_overflow || (sid >= 0 && sid < cg_ws_src_ext_ovf.len && cg_ws_src_ext_ovf[sid] != 0) { return -1; }
         for ext in cg_ws_ext_lines {
@@ -13399,8 +14648,10 @@ fn cg_receiving(f: CgBody&, slot: i64, ordinal: i64) -> i64 {
     while at > 0 { at -= 1; let item = f.receiving[at]; if item.slot == slot && item.ordinal == ordinal { return item.destination; } }
     return -1;
 }
-fn cg_temporary_destination(p: Program&, m: CgModule&, f: CgBody&, id: i64, node: i64) -> i64 {
-    let owner = cg_temporary(p, f, id); let header = cg_region_acquire(p, m, f, id, owner, -1, node); let entry = cg_region_cursor(f, header);
+fn cg_temporary_destination(p: Program&, m: CgModule&, f: CgBody&, id: i64, node: i64, allow_heap: bool = true) -> i64 {
+    let owner = cg_temporary(p, f, id);
+    let use_heap = allow_heap && m.dynamic_heap && cg_heap_eligible_type(p, id) && !cg_nonlocal_target(p, f.function) && f.coro_inst < 0 && !cg_temp_node_pins(p, m, node);
+    let header = cg_region_acquire(p, m, f, id, owner, -1, node, use_heap); let entry = cg_region_cursor(f, header);
     return cg_destination(f, id, owner, CG_TEMPORARY, false, false, false, entry, -1);
 }
 fn cg_share_destination(p: Program&, m: CgModule&, f: CgBody&, source: i64, id: i64, elements: bool, normal: bool, escape: bool, node: i64) -> i64 {
@@ -13454,7 +14705,9 @@ fn cg_value_array_receiver(p: Program&, f: CgBody&, node: i64, destination: i64)
     if n.kind != N_CALL || n.symbol < 0 || (p.symbols[n.symbol].flags & S_FUNCTION) == 0 { return false; }
     let function = p.symbols[n.symbol].node; let natural = cg_result_type(p, function);
     if !cg_owner(p, natural) || p.types[natural].array_kind != A_VAR || !cg_nonlocal_target(p, function) { return false; }
-    let to: const Type& = p.types[target.type_id]; return target.elements || to.array_kind == A_GROW || to.array_kind == A_GROWSHRINK || to.array_kind == A_VAR && to.length_storage != p.types[natural].length_storage;
+    let to: const Type& = p.types[target.type_id];
+    if cg_dynamic_heap && (to.array_kind == A_GROW || to.array_kind == A_GROWSHRINK) { return false; }
+    return target.elements || to.array_kind == A_GROW || to.array_kind == A_GROWSHRINK || to.array_kind == A_VAR && to.length_storage != p.types[natural].length_storage;
 }
 fn cg_finish_value_array(p: Program&, m: CgModule&, f: CgBody&, source: i64, destination: i64, node: i64) {
     let target = f.construction_destinations[destination]; let header = target.header; let id = target.type_id;
@@ -13676,7 +14929,9 @@ fn cg_inline_array_receiver(p: Program&, natural: i64, destination: const CgDest
 }
 fn cg_value_array_adaptation(p: Program&, natural: i64, destination: const CgDestination&) -> bool {
     if !cg_owner(p, natural) || !cg_owner(p, destination.type_id) || p.types[natural].array_kind != A_VAR { return false; }
-    let receiving: const Type& = p.types[destination.type_id]; return destination.elements || receiving.array_kind == A_GROW || receiving.array_kind == A_GROWSHRINK || receiving.array_kind == A_VAR && receiving.length_storage != p.types[natural].length_storage;
+    let receiving: const Type& = p.types[destination.type_id];
+    if cg_dynamic_heap && (receiving.array_kind == A_GROW || receiving.array_kind == A_GROWSHRINK) { return false; }
+    return destination.elements || receiving.array_kind == A_GROW || receiving.array_kind == A_GROWSHRINK || receiving.array_kind == A_VAR && receiving.length_storage != p.types[natural].length_storage;
 }
 recursive fn cg_construct_captured(p: Program&, m: CgModule&, f: CgBody&, natural: i64, source: i64, destination: i64, node: i64) {
     let target = f.construction_destinations[destination]; let id = target.type_id;
@@ -13696,8 +14951,13 @@ recursive fn cg_construct_captured(p: Program&, m: CgModule&, f: CgBody&, natura
         var extent = count; if p.types[id].array_kind == A_LIMITED { extent = capacity; }
         cg_get(f, extent); wa_const(f.code, cg_size(p, p.types[id].element)); wa_op(f.code, 0x6c); bytes = cg_save(f, wa());
     }
-    cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e); let top = cg_region_reserve(p, m, f, target.header, wide, node);
-    cg_get(f, pointer); cg_get(f, base); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, target.header, top);
+    if m.dynamic_heap {
+        cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e); let reserved = cg_region_reserve_at(p, m, f, target.header, wide, node);
+        cg_get(f, reserved.cursor); cg_get(f, base); cg_get(f, bytes); wb_copy(f.code); cg_region_publish_at(f, reserved.limit, reserved.top);
+    } else {
+        cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e); let top = cg_region_reserve(p, m, f, target.header, wide, node);
+        cg_get(f, pointer); cg_get(f, base); cg_get(f, bytes); wb_copy(f.code); cg_region_publish(f, target.header, top);
+    }
     f.active_node = previous_node; f.active_destination = previous_destination;
 }
 fn cg_set_record_anchor(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, base: i64, node: i64) {
@@ -13937,6 +15197,28 @@ recursive fn cg_construct_array(p: Program&, m: CgModule&, f: CgBody&, node: i64
         return;
     }
     if target.normal && !target.escape {
+        if m.dynamic_heap && (target.elements || p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK) {
+            cg_get(f, header); wc_load(f.code, 2); wa_const(f.code, 1); wa_op(f.code, 0x71); wa_truth(f.code);
+            cg_begin(f, 0x04, 0x40);
+            let tmp = cg_temporary(p, f, id);
+            cg_region_acquire(p, m, f, id, tmp, -1, node, true);
+            let hstage = cg_destination(f, id, tmp, target.lifetime, target.elements, false, true, target.entry, target.construction);
+            cg_construct_array(p, m, f, node, hstage);
+            if !cg_diverges(p, node) {
+                cg_get(f, header); wc_load(f.code, 0); wb_op(f.code, 0x10, m.heap_free);
+                for word in [0, 1, 3, 4, 5] { cg_get(f, header); cg_get(f, tmp); wc_load(f.code, word); wc_store(f.code, word); }
+                cg_get(f, tmp); wa_const(f.code, 0); wc_store(f.code, 0);
+            }
+            cg_control(f, 0x05);
+            let start = cg_region_cursor(f, header); let land = f.constructions[target.construction].open > target.open0;
+            let stage = cg_share_destination(p, m, f, destination, id, target.elements, false, true, node);
+            var publication = -1;
+            if target.elements || p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK { publication = cg_map_header(p, m, f, f.construction_destinations[stage].header, header); }
+            cg_construct_array(p, m, f, node, stage); cg_finish_region_array(p, m, f, header, f.construction_destinations[stage].header, start, id, target.elements, land, node);
+            cg_restore_publications(f, publication);
+            cg_end(f);
+            return;
+        }
         let start = cg_region_cursor(f, header); let land = f.constructions[target.construction].open > target.open0;
         let stage = cg_share_destination(p, m, f, destination, id, target.elements, false, true, node);
         var publication = -1;
@@ -14075,7 +15357,12 @@ recursive fn cg_construct_array(p: Program&, m: CgModule&, f: CgBody&, node: i64
         var top = -1;
         if existing_limited {
             cg_get(f, pointer); cg_get(f, capacity); wa_const(f.code, cg_size(p, element)); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); top = cg_save(f, wa()); cg_ensure_memory(p, m, f, top, node);
-        } else { cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e); top = cg_region_reserve(p, m, f, header, wide, node); }
+        } else {
+            cg_get(f, bytes); wa_extend(f.code); let wide = cg_save(f, 0x7e);
+            let reserved = cg_region_reserve_at(p, m, f, header, wide, node);
+            if m.dynamic_heap { pointer = reserved.cursor; }
+            top = reserved.top;
+        }
         cg_get(f, pointer); cg_get(f, source); cg_get(f, bytes); wb_copy(f.code); cg_owner_set_length(p, m, f, header, count, node); cg_region_publish(f, header, top);
     }
     cg_close_constructor(f, target.construction, !control, saved_node, saved_destination, saved_raw);
@@ -14112,7 +15399,14 @@ fn cg_region_header(p: Program&, f: CgBody&, id: i64, owner: i64) -> i64 {
 // nonlocal return guard, its start and its high-water mark (kept with
 // --wasm-region-stats, staying at end-2w and end-1w for hosts).
 fn cg_region_cursor_slot(f: CgBody&, header: i64) -> i64 {
-    cg_get(f, header); wc_load(f.code, 2); return cg_save(f, wa());
+    if !cg_dynamic_heap {
+        cg_get(f, header); wc_load(f.code, 2); return cg_save(f, wa());
+    }
+    cg_get(f, header); wc_load(f.code, 2); let w2 = cg_save(f, wa());
+    cg_get(f, header); wa_add(f.code, ww(3)); cg_get(f, w2);
+    cg_get(f, w2); wa_const(f.code, 1); wa_op(f.code, 0x71); wa_truth(f.code);
+    wb_byte(f.code, 0x1b); // select: (w2 & 1) ? header + ww(3) : w2
+    return cg_save(f, wa());
 }
 fn cg_region_cursor(f: CgBody&, header: i64) -> i64 {
     let slot = cg_region_cursor_slot(f, header); cg_get(f, slot); wa_load(f.code, 0); return cg_save(f, wa());
@@ -14120,8 +15414,12 @@ fn cg_region_cursor(f: CgBody&, header: i64) -> i64 {
 fn cg_region_publish_at(f: CgBody&, slot: i64, top: i64) {
     cg_get(f, slot); cg_get(f, top); wa_store(f.code, 0);
     if cg_region_stats {
+        if cg_dynamic_heap {
+            cg_get(f, slot); wb_op(f.code, 0x23, 10); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40);
+        }
         cg_get(f, top); cg_get(f, slot); wa_load(f.code, ww(3)); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
         cg_get(f, slot); cg_get(f, top); wa_store(f.code, ww(3)); cg_end(f);
+        if cg_dynamic_heap { cg_end(f); }
     }
 }
 fn cg_region_publish(f: CgBody&, header: i64, top: i64) {
@@ -14129,6 +15427,32 @@ fn cg_region_publish(f: CgBody&, header: i64, top: i64) {
     cg_region_publish_at(f, slot, top);
 }
 fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> CgReserved {
+    if m.dynamic_heap {
+        cg_get(f, header); wc_load(f.code, 2); let word2 = cg_save(f, wa());
+        let cursor = cg_local(f, wa()); let limit = cg_local(f, wa()); let top = cg_local(f, wa());
+        cg_get(f, word2); wa_const(f.code, 1); wa_op(f.code, 0x71); wa_truth(f.code);
+        cg_begin(f, 0x04, 0x40);
+        // Dynamic heap owner: word2 is odd, word3 = cursor, word4 = cap_end.
+        cg_get(f, header); wa_add(f.code, ww(3)); cg_set(f, limit);
+        cg_get(f, header); wc_load(f.code, 3); cg_set(f, cursor);
+        cg_get(f, bytes); cg_get(f, header); wc_load(f.code, 4); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56);
+        cg_begin(f, 0x04, 0x40);
+        cg_get(f, header); cg_get(f, bytes); wb_op(f.code, 0x10, m.heap_grow); cg_set(f, cursor);
+        cg_end(f);
+        cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); cg_set(f, top);
+        cg_control(f, 0x05);
+        // Pinned region owner: word2 is even footer pointer.
+        cg_get(f, word2); cg_set(f, limit);
+        cg_get(f, limit); wa_load(f.code, 0); cg_set(f, cursor);
+        cg_get(f, cursor); cg_get(f, limit); wa_load(f.code, ww(2)); wa_op(f.code, 0x49);
+        cg_get(f, cursor); cg_get(f, limit); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
+        cg_get(f, bytes); cg_get(f, limit); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
+        cg_trap_if(p, m, f, node, "data region exhausted");
+        cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); cg_set(f, top);
+        if p.initial_pages != p.maximum_pages { cg_ensure_memory(p, m, f, top, node); }
+        cg_end(f);
+        return CgReserved { cursor: cursor, limit: limit, top: top };
+    }
     let limit = cg_region_cursor_slot(f, header);
     cg_get(f, limit); wa_load(f.code, 0); let cursor = cg_save(f, wa());
     // One combined bounds check: cursor < base || cursor > limit || bytes > (limit - cursor).
@@ -14144,8 +15468,19 @@ fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, byte
 fn cg_region_reserve(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> i64 {
     return cg_region_reserve_at(p, m, f, header, bytes, node).top;
 }
-fn cg_region_acquire(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, global_region: i64, node: i64) -> i64 {
+fn cg_region_acquire(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, global_region: i64, node: i64, use_heap: bool = false) -> i64 {
     let header = cg_region_header(p, f, id, owner);
+    if m.dynamic_heap && (use_heap || global_region == -2) {
+        cg_get(f, header); cg_clear_bytes(p, f, wc_bytes());
+        if global_region == -2 {
+            cg_get(f, header); wa_const(f.code, 1); wc_store(f.code, 2);
+        } else {
+            cg_get(f, header); cg_record(f, 0x23, 13); wb_op(f.code, 0x23, 13); wa_const(f.code, 1); wa_op(f.code, 0x72); wc_store(f.code, 2);
+            cg_get(f, header); cg_record(f, 0x24, 13); wb_op(f.code, 0x24, 13);
+            f.acquisitions++;
+        }
+        return header;
+    }
     if global_region >= 0 { wb_i32(f.code, global_region); } else { wb_op(f.code, 0x23, 3); }
     let region = cg_save(f, 0x7f); cg_get(f, region); wb_op(f.code, 0x23, 8); wb_byte(f.code, 0x4f); cg_trap_if(p, m, f, node, "data-region count exhausted");
     if global_region < 0 {
@@ -14193,6 +15528,40 @@ fn cg_region_array_prefix(p: Program&, m: CgModule&, f: CgBody&, id: i64, header
     var existing = false;
     if f.active_node == node && f.active_destination >= 0 { existing = f.construction_destinations[f.active_destination].header == header; }
     if !existing { cg_region_acquire(p, m, f, id, header, -1, node); }
+    if m.dynamic_heap {
+        let mode, prefix = cg_array_prefix_plan(p, f, id, count, node);
+        if mode == 0 {
+            let pointer = cg_local(f, wa());
+            cg_get(f, header); wc_load(f.code, 2); wa_const(f.code, 1); wa_op(f.code, 0x71); wa_truth(f.code);
+            cg_begin(f, 0x04, 0x40);
+            // Dynamic heap owner: preserve word0 (base), word3 (cursor), word4 (cap_end).
+            cg_get(f, header); cg_get(f, count); wc_store(f.code, 1); cg_publish_header(m, f, header, ww(1));
+            cg_get(f, header); wa_const(f.code, 0); wc_store(f.code, 5);
+            cg_get(f, header); wc_load(f.code, 3); cg_set(f, pointer);
+            cg_control(f, 0x05);
+            let image = cg_region_cursor(f, header);
+            cg_get(f, prefix); wa_extend(f.code); let prefix64 = cg_save(f, 0x7e); let ptr = cg_region_reserve(p, m, f, header, prefix64, node);
+            cg_get(f, header); wa_const(f.code, 0); wc_store(f.code, 4);
+            cg_get(f, header); cg_get(f, ptr); wc_store(f.code, 0);
+            cg_get(f, header); cg_get(f, count); wc_store(f.code, 1); cg_publish_header(m, f, header, ww(1));
+            cg_get(f, header); cg_get(f, capacity); wc_store(f.code, 3);
+            cg_get(f, header); wa_const(f.code, 0); wc_store(f.code, 5);
+            cg_region_publish(f, header, ptr);
+            cg_get(f, ptr); cg_set(f, pointer);
+            cg_end(f);
+            return pointer;
+        }
+        let image = cg_region_cursor(f, header);
+        cg_get(f, prefix); wa_extend(f.code); let prefix64 = cg_save(f, 0x7e); let pointer = cg_region_reserve(p, m, f, header, prefix64, node);
+        cg_get(f, header); cg_get(f, image); wc_store(f.code, 4);
+        cg_get(f, header); cg_get(f, pointer); wc_store(f.code, 0);
+        cg_get(f, header); cg_get(f, count); wc_store(f.code, 1); cg_publish_header(m, f, header, ww(1));
+        cg_get(f, header); if mode == 6 { cg_get(f, prefix); } else { cg_get(f, capacity); } wc_store(f.code, 3);
+        cg_get(f, header); wa_const(f.code, mode); wc_store(f.code, 5);
+        cg_write_array_prefix(p, f, image, mode, count, capacity);
+        cg_region_publish(f, header, pointer);
+        return pointer;
+    }
     let image = cg_region_cursor(f, header);
     let mode, prefix = cg_array_prefix_plan(p, f, id, count, node);
     cg_get(f, prefix); wa_extend(f.code); let prefix64 = cg_save(f, 0x7e); let pointer = cg_region_reserve(p, m, f, header, prefix64, node);
@@ -14209,7 +15578,10 @@ fn cg_region_owner_image(p: Program&, m: CgModule&, f: CgBody&, id: i64, header:
     let pointer = cg_region_array_prefix(p, m, f, id, header, count, capacity, node);
     var stride = cg_size(p, p.types[id].element); if cg_encoded_scalar(p, p.types[id].element) { stride = 1; }
     wG_check_product(p, m, f, capacity, stride, node, "data region exhausted"); cg_get(f, capacity); wa_extend(f.code);
-    wb_i64(f.code, stride); wb_byte(f.code, 0x7e); let bytes = cg_save(f, 0x7e); cg_region_reserve(p, m, f, header, bytes, node); return pointer;
+    wb_i64(f.code, stride); wb_byte(f.code, 0x7e); let bytes = cg_save(f, 0x7e);
+    let reserved = cg_region_reserve_at(p, m, f, header, bytes, node);
+    if m.dynamic_heap { return reserved.cursor; }
+    return pointer;
 }
 
 fn cg_check_array_length(p: Program&, m: CgModule&, f: CgBody&, id: i64, count: i64, node: i64) {

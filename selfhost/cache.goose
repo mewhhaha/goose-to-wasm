@@ -216,7 +216,7 @@ fn cache_append_int_field(out: u8[>..]&, tag: const u8[:], value: i64) {
 }
 
 fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, debug: bool, library: bool,
-                   memory64: bool, bundled_host: bool, region_stats: bool, reachable_program: bool,
+                   memory64: bool, bundled_host: bool, region_stats: bool, dynamic_heap: bool, reachable_program: bool,
                    initial_pages: i64, maximum_pages: i64, expansion_limit: i64, stack_reserve: i64,
                    source_path: const u8[:], stdlib_path: const u8[:], profile_hex: const u8[:],
                    error_format: i64, color: bool, key_hex: u8[>..]&) {
@@ -231,6 +231,7 @@ fn cache_build_key(compiler_hex: const u8[:], mode: i64, target: i64, opt: i64, 
     cache_append_int_field(raw, "memory64", if memory64 { 1 } else { 0 });
     cache_append_int_field(raw, "bundled_host", if bundled_host { 1 } else { 0 });
     cache_append_int_field(raw, "region_stats", if region_stats { 1 } else { 0 });
+    cache_append_int_field(raw, "dynamic_heap", if dynamic_heap { 1 } else { 0 });
     cache_append_int_field(raw, "reachable", if reachable_program { 1 } else { 0 });
     cache_append_int_field(raw, "init_pages", initial_pages);
     cache_append_int_field(raw, "max_pages", maximum_pages);

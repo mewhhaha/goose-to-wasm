@@ -1,0 +1,1421 @@
+{
+  "environment": {
+    "date": "2026-12-08",
+    "os": "Linux-7.3.5-2-cachyos-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "cpu_count": 16,
+    "loadavg_start": [
+      8.25,
+      9.39,
+      10.02
+    ],
+    "schedule": "ABBA counterbalanced interleaved A/B pairs",
+    "git_branch": "exp/dynamic-memory",
+    "git_base_commit": "91310423b12d9f2a0adb2e7a6a4d3272d7680f7a",
+    "compiler_path": "build/dev/bin/goosew",
+    "compiler_version": "goose-to-wasm v2026.6-2 (Goose v2026.6)",
+    "compiler_sha256": "bd2ff5bdcfeb7d37846f05046bf0a5803b172ac2f586506e79cacd55ef186f9d",
+    "wasmtime_host_path": "host/rust/target/release/goose-wasmtime",
+    "wasmtime_host_sha256": "ba000d8c26570ab2a8d79cbb2e753bcec0615121a7c206f7697ac6fb740e9806",
+    "node_version": "v26.13.1"
+  },
+  "capacity_matrix": [
+    {
+      "name": "many_small_one_big_16m",
+      "source": "bench/results/2026-12-08/wasm-dynamic-heap/workloads/many_small_one_big.goose",
+      "source_sha256": "ae8bf28a4df7b94fe508b7820a1ed903e90897437406c7bdf74449db1fb0b5be",
+      "description": "60 tiny + 1 x 8 MiB array (default 16 MiB Wasm32)",
+      "flags": [
+        "-O2"
+      ],
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 41969,
+          "compile_ms_median": 5.087,
+          "compile_ms_min": 4.458,
+          "compile_ms_samples": [
+            5.087,
+            4.458,
+            5.221
+          ],
+          "region_stats": {
+            "regions": 61,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 270176,
+            "region_cap_bytes": 270192,
+            "active_regions_listed": 12,
+            "most_used": "#60:270176/270192 #59:8/270192 #58:8/270192 #57:8/270192 #56:8/270192 #55:8/270192 #54:8/270192 #53:8/270192 #52:8/270192 #51:8/270192 #50:8/270192 #49:8/270192"
+          },
+          "wasmtime": {
+            "ok": false,
+            "returncode": 1,
+            "stderr": "goose runtime error: data region exhausted (line 22)"
+          },
+          "peak_rss_kib": null
+        },
+        "dynamic": {
+          "wasm_bytes": 49347,
+          "compile_ms_median": 5.06,
+          "compile_ms_min": 4.65,
+          "compile_ms_samples": [
+            5.06,
+            5.498,
+            4.65
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 8978432,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "wasmtime": {
+            "ok": true,
+            "median_ms": 38.237,
+            "min_ms": 35.971,
+            "max_ms": 40.219,
+            "samples_ms": [
+              40.219,
+              38.237,
+              38.475,
+              35.971,
+              38.125
+            ],
+            "stdout_sha256": "cd9331ffa237e2674f6f5a9450093928e674b439dcd310cd443d52f0c6fac32a",
+            "stdout_preview": "len=1048576 last=1048575 small_sum=1770"
+          },
+          "peak_rss_kib": 31076
+        }
+      }
+    },
+    {
+      "name": "sorting_750k_16m",
+      "source": "bench/results/2026-12-08/wasm-dynamic-heap/workloads/sorting_750k.goose",
+      "source_sha256": "991995408811e5d527b38ca127237d510d77744f26fadc14e68fec154212d766",
+      "description": "750k i32 merge_sort + quicksort (default 16 MiB Wasm32)",
+      "flags": [
+        "-O2"
+      ],
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 31723,
+          "compile_ms_median": 8.234,
+          "compile_ms_min": 7.183,
+          "compile_ms_samples": [
+            8.234,
+            7.183,
+            8.835
+          ],
+          "region_stats": {
+            "regions": 5,
+            "memory_bytes": 11206656,
+            "top_used_bytes": 2792048,
+            "region_cap_bytes": 2792064,
+            "active_regions_listed": 3,
+            "most_used": "#2:2792048/2792064 #1:36/2792064 #0:28/2792064"
+          },
+          "wasmtime": {
+            "ok": false,
+            "returncode": 1,
+            "stderr": "goose runtime error: data region exhausted (line 43)"
+          },
+          "peak_rss_kib": null
+        },
+        "dynamic": {
+          "wasm_bytes": 33966,
+          "compile_ms_median": 7.708,
+          "compile_ms_min": 7.485,
+          "compile_ms_samples": [
+            9.533,
+            7.708,
+            7.485
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 13172736,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "wasmtime": {
+            "ok": true,
+            "median_ms": 128.28,
+            "min_ms": 121.778,
+            "max_ms": 132.435,
+            "samples_ms": [
+              121.778,
+              127.507,
+              130.242,
+              132.435,
+              128.28
+            ],
+            "stdout_sha256": "911c98ee4157bdbbcb6e5427f0b83b17ea22fce716e89c5e5ab1e500f6525739",
+            "stdout_preview": "n=750000 sorted=true same=true mid=500672 small=1 part=3"
+          },
+          "peak_rss_kib": 28532
+        }
+      }
+    },
+    {
+      "name": "loop_churn_80m_16m",
+      "source": "bench/results/2026-12-08/wasm-dynamic-heap/workloads/loop_churn_80m.goose",
+      "source_sha256": "24144778ebcb328b4a69a5386fba47bfd03fc5093e9c77482fd77481323a943b",
+      "description": "5,000 x 16 KiB = 80 MiB scoped loop churn (default 16 MiB Wasm32)",
+      "flags": [
+        "-O2"
+      ],
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 13576,
+          "compile_ms_median": 4.373,
+          "compile_ms_min": 4.099,
+          "compile_ms_samples": [
+            4.373,
+            4.82,
+            4.099
+          ],
+          "region_stats": {
+            "regions": 1,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 16384,
+            "region_cap_bytes": 8376304,
+            "active_regions_listed": 1,
+            "most_used": "#0:16384/8376304"
+          },
+          "wasmtime": {
+            "ok": true,
+            "median_ms": 40.764,
+            "min_ms": 38.638,
+            "max_ms": 44.002,
+            "samples_ms": [
+              41.163,
+              40.764,
+              38.638,
+              39.436,
+              44.002
+            ],
+            "stdout_sha256": "106aaeb4c627c92ff4ecff1414a9aecad7062bc5c4a3e3419b6d1d2922b20065",
+            "stdout_preview": "total=35230000"
+          },
+          "peak_rss_kib": 21080
+        },
+        "dynamic": {
+          "wasm_bytes": 14324,
+          "compile_ms_median": 4.794,
+          "compile_ms_min": 4.55,
+          "compile_ms_samples": [
+            4.794,
+            5.022,
+            4.55
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 1048576,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "wasmtime": {
+            "ok": true,
+            "median_ms": 36.674,
+            "min_ms": 35.762,
+            "max_ms": 42.727,
+            "samples_ms": [
+              36.408,
+              35.762,
+              37.684,
+              42.727,
+              36.674
+            ],
+            "stdout_sha256": "106aaeb4c627c92ff4ecff1414a9aecad7062bc5c4a3e3419b6d1d2922b20065",
+            "stdout_preview": "total=35230000"
+          },
+          "peak_rss_kib": 21080
+        }
+      }
+    },
+    {
+      "name": "interleaved_4x2m_16m",
+      "source": "bench/results/2026-12-08/wasm-dynamic-heap/workloads/interleaved_4x2m.goose",
+      "source_sha256": "7e88b5fe4e488b2781345e82447061c8e45a7d31bbd5894655e1f801171f6e6d",
+      "description": "4 lockstep 2 MiB arrays = 8 MiB live (default 16 MiB Wasm32)",
+      "flags": [
+        "-O2"
+      ],
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 15137,
+          "compile_ms_median": 4.863,
+          "compile_ms_min": 4.098,
+          "compile_ms_samples": [
+            4.098,
+            5.228,
+            4.863
+          ],
+          "region_stats": {
+            "regions": 4,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 2000000,
+            "region_cap_bytes": 3350512,
+            "active_regions_listed": 4,
+            "most_used": "#3:2000000/3350512 #2:2000000/3350512 #1:2000000/3350512 #0:2000000/3350512"
+          },
+          "wasmtime": {
+            "ok": true,
+            "median_ms": 10.744,
+            "min_ms": 9.802,
+            "max_ms": 12.987,
+            "samples_ms": [
+              9.993,
+              12.987,
+              11.066,
+              9.802,
+              10.744
+            ],
+            "stdout_sha256": "a7bc9d1654d1e73fed4d5301d1f9334283b0611421da495d1dffcb352112f554",
+            "stdout_preview": "sum=297711241984"
+          },
+          "peak_rss_kib": 26672
+        },
+        "dynamic": {
+          "wasm_bytes": 16096,
+          "compile_ms_median": 4.415,
+          "compile_ms_min": 3.687,
+          "compile_ms_samples": [
+            5.108,
+            4.415,
+            3.687
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 15269888,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": "goose runtime error: data region exhausted (line 0)"
+          },
+          "wasmtime": {
+            "ok": false,
+            "returncode": 1,
+            "stderr": "goose runtime error: data region exhausted (line 0)"
+          },
+          "peak_rss_kib": null
+        }
+      }
+    },
+    {
+      "name": "interleaved_4x2m_32m",
+      "source": "bench/results/2026-12-08/wasm-dynamic-heap/workloads/interleaved_4x2m.goose",
+      "source_sha256": "7e88b5fe4e488b2781345e82447061c8e45a7d31bbd5894655e1f801171f6e6d",
+      "description": "4 lockstep 2 MiB arrays = 8 MiB live (32 MiB Wasm32)",
+      "flags": [
+        "-O2",
+        "--wasm-max-pages",
+        "512"
+      ],
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 15137,
+          "compile_ms_median": 5.067,
+          "compile_ms_min": 4.732,
+          "compile_ms_samples": [
+            5.067,
+            4.732,
+            5.369
+          ],
+          "region_stats": {
+            "regions": 4,
+            "memory_bytes": 33554432,
+            "top_used_bytes": 2000000,
+            "region_cap_bytes": 6705952,
+            "active_regions_listed": 4,
+            "most_used": "#3:2000000/6705952 #2:2000000/6705952 #1:2000000/6705952 #0:2000000/6705952"
+          },
+          "wasmtime": {
+            "ok": true,
+            "median_ms": 10.884,
+            "min_ms": 9.57,
+            "max_ms": 12.82,
+            "samples_ms": [
+              12.082,
+              12.82,
+              10.705,
+              9.57,
+              10.884
+            ],
+            "stdout_sha256": "a7bc9d1654d1e73fed4d5301d1f9334283b0611421da495d1dffcb352112f554",
+            "stdout_preview": "sum=297711241984"
+          },
+          "peak_rss_kib": 29532
+        },
+        "dynamic": {
+          "wasm_bytes": 16096,
+          "compile_ms_median": 4.071,
+          "compile_ms_min": 3.866,
+          "compile_ms_samples": [
+            4.138,
+            4.071,
+            3.866
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 17367040,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "wasmtime": {
+            "ok": true,
+            "median_ms": 14.046,
+            "min_ms": 13.189,
+            "max_ms": 15.508,
+            "samples_ms": [
+              14.046,
+              13.189,
+              13.661,
+              14.475,
+              15.508
+            ],
+            "stdout_sha256": "a7bc9d1654d1e73fed4d5301d1f9334283b0611421da495d1dffcb352112f554",
+            "stdout_preview": "sum=297711241984"
+          },
+          "peak_rss_kib": 30848
+        }
+      }
+    }
+  ],
+  "paired_benchmarks": [
+    {
+      "name": "life",
+      "label": "examples/life.goose",
+      "source": "examples/life.goose",
+      "source_sha256": "9d1613869a3c086454dfdd24104d09e48499a8b1a4c653ebe5125e02d98aea97",
+      "flags": [
+        "-O2"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 25625,
+          "compile_ms_median": 7.16,
+          "compile_ms_min": 5.115,
+          "compile_ms_samples": [
+            6.361,
+            8.071,
+            7.988,
+            7.16,
+            5.115
+          ],
+          "region_stats": {
+            "regions": 5,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 2048,
+            "region_cap_bytes": 2792056,
+            "active_regions_listed": 5,
+            "most_used": "#3:2048/2792056 #2:2048/2792056 #1:96/2792056 #0:96/2792056 #4:64/2792056"
+          },
+          "peak_rss_kib": 21696,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 21.093,
+              "min_ms": 17.543,
+              "max_ms": 24.481,
+              "samples_ms": [
+                20.36,
+                21.093,
+                21.25,
+                17.543,
+                24.481
+              ],
+              "stdout_sha256": "f04a69f7117a62b3c8db5c5fc276dfca51886de77662206d502f26de3ef78008",
+              "stdout_preview": "generation 0, population 8\n.#..........\n..#.........\n###.........\n............\n............\n........###.\n............\n.."
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 59.609,
+              "min_ms": 56.259,
+              "max_ms": 65.232,
+              "samples_ms": [
+                59.609,
+                58.301,
+                61.613,
+                56.259,
+                65.232
+              ],
+              "stdout_sha256": "f04a69f7117a62b3c8db5c5fc276dfca51886de77662206d502f26de3ef78008",
+              "stdout_preview": "generation 0, population 8\n.#..........\n..#.........\n###.........\n............\n............\n........###.\n............\n.."
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 27354,
+          "compile_ms_median": 7.623,
+          "compile_ms_min": 5.938,
+          "compile_ms_samples": [
+            8.168,
+            7.994,
+            6.551,
+            7.623,
+            5.938
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 1048576,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "peak_rss_kib": 21080,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 20.626,
+              "min_ms": 17.227,
+              "max_ms": 22.454,
+              "samples_ms": [
+                21.432,
+                17.227,
+                18.704,
+                22.454,
+                20.626
+              ],
+              "paired_ratios": [
+                1.0527,
+                0.8167,
+                0.8802,
+                1.2799,
+                0.8425
+              ],
+              "paired_ratio_median": 0.8802,
+              "stdout_sha256": "f04a69f7117a62b3c8db5c5fc276dfca51886de77662206d502f26de3ef78008",
+              "stdout_preview": "generation 0, population 8\n.#..........\n..#.........\n###.........\n............\n............\n........###.\n............\n.."
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 62.278,
+              "min_ms": 61.333,
+              "max_ms": 64.56,
+              "samples_ms": [
+                64.56,
+                62.278,
+                61.333,
+                61.417,
+                63.287
+              ],
+              "paired_ratios": [
+                1.0831,
+                1.0682,
+                0.9955,
+                1.0917,
+                0.9702
+              ],
+              "paired_ratio_median": 1.0682,
+              "stdout_sha256": "f04a69f7117a62b3c8db5c5fc276dfca51886de77662206d502f26de3ef78008",
+              "stdout_preview": "generation 0, population 8\n.#..........\n..#.........\n###.........\n............\n............\n........###.\n............\n.."
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "sorting",
+      "label": "examples/sorting.goose",
+      "source": "examples/sorting.goose",
+      "source_sha256": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+      "flags": [
+        "-O2"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 74178,
+          "compile_ms_median": 16.781,
+          "compile_ms_min": 14.565,
+          "compile_ms_samples": [
+            16.781,
+            14.565,
+            17.103,
+            17.454,
+            14.753
+          ],
+          "region_stats": {
+            "regions": 9,
+            "memory_bytes": 13434880,
+            "top_used_bytes": 80000,
+            "region_cap_bytes": 1675224,
+            "active_regions_listed": 7,
+            "most_used": "#5:80000/1675224 #4:40000/1675224 #3:40000/1675224 #2:40000/1675224 #6:85/1675224 #1:36/1675224 #0:28/1675224"
+          },
+          "peak_rss_kib": 28584,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 75.404,
+              "min_ms": 67.637,
+              "max_ms": 80.722,
+              "samples_ms": [
+                75.404,
+                79.052,
+                80.722,
+                69.623,
+                67.637
+              ],
+              "stdout_sha256": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+              "stdout_preview": "[1, 2, 3, 5, 5, 6, 9] true\n5 -1 0\n[9, 8, 3, 4, 5, 6, 7, 2, 1]\ntrue 123 502387 999948\ntrue\ntrue\n6 hits, agree true\n  lima"
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 111.768,
+              "min_ms": 104.301,
+              "max_ms": 113.527,
+              "samples_ms": [
+                113.1,
+                108.54,
+                104.301,
+                113.527,
+                111.768
+              ],
+              "stdout_sha256": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+              "stdout_preview": "[1, 2, 3, 5, 5, 6, 9] true\n5 -1 0\n[9, 8, 3, 4, 5, 6, 7, 2, 1]\ntrue 123 502387 999948\ntrue\ntrue\n6 hits, agree true\n  lima"
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 77292,
+          "compile_ms_median": 15.66,
+          "compile_ms_min": 14.509,
+          "compile_ms_samples": [
+            17.526,
+            14.509,
+            16.17,
+            15.6,
+            15.66
+          ],
+          "region_stats": {
+            "regions": 1,
+            "memory_bytes": 1048576,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "peak_rss_kib": 29144,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 72.701,
+              "min_ms": 61.905,
+              "max_ms": 78.602,
+              "samples_ms": [
+                78.602,
+                77.704,
+                72.569,
+                72.701,
+                61.905
+              ],
+              "paired_ratios": [
+                1.0424,
+                0.9829,
+                0.899,
+                1.0442,
+                0.9153
+              ],
+              "paired_ratio_median": 0.9829,
+              "stdout_sha256": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+              "stdout_preview": "[1, 2, 3, 5, 5, 6, 9] true\n5 -1 0\n[9, 8, 3, 4, 5, 6, 7, 2, 1]\ntrue 123 502387 999948\ntrue\ntrue\n6 hits, agree true\n  lima"
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 115.162,
+              "min_ms": 111.514,
+              "max_ms": 120.6,
+              "samples_ms": [
+                115.162,
+                113.212,
+                120.6,
+                119.242,
+                111.514
+              ],
+              "paired_ratios": [
+                1.0182,
+                1.043,
+                1.1563,
+                1.0503,
+                0.9977
+              ],
+              "paired_ratio_median": 1.043,
+              "stdout_sha256": "cfed1a4061c2db639e7fad2c677cf6444b96d4a42740426746e34d1bd1be9341",
+              "stdout_preview": "[1, 2, 3, 5, 5, 6, 9] true\n5 -1 0\n[9, 8, 3, 4, 5, 6, 7, 2, 1]\ntrue 123 502387 999948\ntrue\ntrue\n6 hits, agree true\n  lima"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "mandelbrot_tiles",
+      "label": "mandelbrot_tiles.goose (1536x1536)",
+      "source": "bench/results/2026-12-08/wasm-threads/workloads/mandelbrot_tiles.goose",
+      "source_sha256": "c181a50d2ea25f508642e6d8a0f9e316c7254a5de674678c830bd3ad3f413cca",
+      "flags": [
+        "-O2"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 4748,
+          "compile_ms_median": 4.219,
+          "compile_ms_min": 3.231,
+          "compile_ms_samples": [
+            4.404,
+            3.882,
+            4.219,
+            3.231,
+            4.386
+          ],
+          "region_stats": {
+            "regions": 1,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 4194304,
+            "region_cap_bytes": 8387944,
+            "active_regions_listed": 1,
+            "most_used": "#0:4194304/8387944"
+          },
+          "peak_rss_kib": 27732,
+          "runs": {
+            "wasmtime_1t": {
+              "ok": true,
+              "median_ms": 732.738,
+              "min_ms": 718.868,
+              "max_ms": 740.741,
+              "samples_ms": [
+                733.289,
+                740.741,
+                718.868,
+                732.738,
+                724.552
+              ],
+              "stdout_sha256": "9e1191348920fc5a1e03cb2ef6d9f22ae9311eccb5979b291c3f46c2360ead2a",
+              "stdout_preview": "threads=1 checksum=283861703 scratch=57664"
+            },
+            "wasmtime_4t": {
+              "ok": true,
+              "median_ms": 201.258,
+              "min_ms": 195.139,
+              "max_ms": 202.428,
+              "samples_ms": [
+                195.139,
+                202.242,
+                200.644,
+                201.258,
+                202.428
+              ],
+              "stdout_sha256": "7fa60d7aee5e7efcbca8112ba965edf30707718f683cbb33e601950942df1a6d",
+              "stdout_preview": "threads=4 checksum=283861703 scratch=57664"
+            },
+            "node_no_liftoff_4t": {
+              "ok": true,
+              "median_ms": 282.75,
+              "min_ms": 275.479,
+              "max_ms": 284.857,
+              "samples_ms": [
+                282.874,
+                282.75,
+                281.261,
+                275.479,
+                284.857
+              ],
+              "stdout_sha256": "7fa60d7aee5e7efcbca8112ba965edf30707718f683cbb33e601950942df1a6d",
+              "stdout_preview": "threads=4 checksum=283861703 scratch=57664"
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 5584,
+          "compile_ms_median": 3.553,
+          "compile_ms_min": 3.267,
+          "compile_ms_samples": [
+            4.492,
+            3.267,
+            3.458,
+            3.739,
+            3.553
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 1048576,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "peak_rss_kib": 21080,
+          "runs": {
+            "wasmtime_1t": {
+              "ok": true,
+              "median_ms": 725.837,
+              "min_ms": 714.96,
+              "max_ms": 738.509,
+              "samples_ms": [
+                725.837,
+                738.509,
+                714.96,
+                732.6,
+                719.544
+              ],
+              "paired_ratios": [
+                0.9898,
+                0.997,
+                0.9946,
+                0.9998,
+                0.9931
+              ],
+              "paired_ratio_median": 0.9946,
+              "stdout_sha256": "9e1191348920fc5a1e03cb2ef6d9f22ae9311eccb5979b291c3f46c2360ead2a",
+              "stdout_preview": "threads=1 checksum=283861703 scratch=57664"
+            },
+            "wasmtime_4t": {
+              "ok": true,
+              "median_ms": 202.429,
+              "min_ms": 195.349,
+              "max_ms": 205.534,
+              "samples_ms": [
+                195.349,
+                197.501,
+                205.102,
+                202.429,
+                205.534
+              ],
+              "paired_ratios": [
+                1.0011,
+                0.9766,
+                1.0222,
+                1.0058,
+                1.0153
+              ],
+              "paired_ratio_median": 1.0058,
+              "stdout_sha256": "7fa60d7aee5e7efcbca8112ba965edf30707718f683cbb33e601950942df1a6d",
+              "stdout_preview": "threads=4 checksum=283861703 scratch=57664"
+            },
+            "node_no_liftoff_4t": {
+              "ok": true,
+              "median_ms": 282.2,
+              "min_ms": 274.263,
+              "max_ms": 287.081,
+              "samples_ms": [
+                284.049,
+                282.2,
+                287.081,
+                274.263,
+                281.237
+              ],
+              "paired_ratios": [
+                1.0042,
+                0.9981,
+                1.0207,
+                0.9956,
+                0.9873
+              ],
+              "paired_ratio_median": 0.9981,
+              "stdout_sha256": "7fa60d7aee5e7efcbca8112ba965edf30707718f683cbb33e601950942df1a6d",
+              "stdout_preview": "threads=4 checksum=283861703 scratch=57664"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "queue_pipeline",
+      "label": "queue_pipeline.goose (10k x 1 KiB)",
+      "source": "bench/results/2026-12-08/wasm-threads/workloads/queue_pipeline.goose",
+      "source_sha256": "6dfdac72c60cd21304668e37178e461d1915be519fc3ac150d699c82eff6067f",
+      "flags": [
+        "-O2"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 8962,
+          "compile_ms_median": 3.377,
+          "compile_ms_min": 2.916,
+          "compile_ms_samples": [
+            3.419,
+            3.377,
+            3.212,
+            3.852,
+            2.916
+          ],
+          "region_stats": {
+            "regions": 3,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 1024,
+            "region_cap_bytes": 4193968,
+            "active_regions_listed": 3,
+            "most_used": "#2:1024/4193968 #1:1024/4193968 #0:1024/4193968"
+          },
+          "peak_rss_kib": 41896,
+          "runs": {
+            "wasmtime_4t": {
+              "ok": true,
+              "median_ms": 21.677,
+              "min_ms": 19.905,
+              "max_ms": 23.103,
+              "samples_ms": [
+                22.41,
+                23.103,
+                21.311,
+                21.677,
+                19.905
+              ],
+              "stdout_sha256": "516fbf50a30b4bd44ef65c654b116e6b8e14194abbe7c9a93686c1a29a9af72f",
+              "stdout_preview": "threads=4 packets=5000 total=364429820"
+            },
+            "node_sab_4t": {
+              "ok": true,
+              "median_ms": 88.112,
+              "min_ms": 84.747,
+              "max_ms": 93.403,
+              "samples_ms": [
+                93.403,
+                89.572,
+                87.846,
+                88.112,
+                84.747
+              ],
+              "stdout_sha256": "516fbf50a30b4bd44ef65c654b116e6b8e14194abbe7c9a93686c1a29a9af72f",
+              "stdout_preview": "threads=4 packets=5000 total=364429820"
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 11965,
+          "compile_ms_median": 3.449,
+          "compile_ms_min": 3.086,
+          "compile_ms_samples": [
+            3.086,
+            3.449,
+            3.745,
+            4.811,
+            3.408
+          ],
+          "region_stats": {
+            "regions": 3,
+            "memory_bytes": 8716288,
+            "top_used_bytes": 1024,
+            "region_cap_bytes": 2708584,
+            "active_regions_listed": 3,
+            "most_used": "#2:1024/2708584 #1:1024/2708576 #0:1024/2708576"
+          },
+          "peak_rss_kib": 26184,
+          "runs": {
+            "wasmtime_4t": {
+              "ok": true,
+              "median_ms": 21.634,
+              "min_ms": 20.738,
+              "max_ms": 22.134,
+              "samples_ms": [
+                20.967,
+                21.666,
+                21.634,
+                22.134,
+                20.738
+              ],
+              "paired_ratios": [
+                0.9356,
+                0.9378,
+                1.0152,
+                1.0211,
+                1.0418
+              ],
+              "paired_ratio_median": 1.0152,
+              "stdout_sha256": "516fbf50a30b4bd44ef65c654b116e6b8e14194abbe7c9a93686c1a29a9af72f",
+              "stdout_preview": "threads=4 packets=5000 total=364429820"
+            },
+            "node_sab_4t": {
+              "ok": true,
+              "median_ms": 87.177,
+              "min_ms": 84.617,
+              "max_ms": 92.744,
+              "samples_ms": [
+                92.744,
+                87.177,
+                87.273,
+                84.617,
+                85.265
+              ],
+              "paired_ratios": [
+                0.9929,
+                0.9733,
+                0.9935,
+                0.9603,
+                1.0061
+              ],
+              "paired_ratio_median": 0.9929,
+              "stdout_sha256": "516fbf50a30b4bd44ef65c654b116e6b8e14194abbe7c9a93686c1a29a9af72f",
+              "stdout_preview": "threads=4 packets=5000 total=364429820"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "loop_churn_80m",
+      "label": "loop_churn_80m.goose (5k x 16 KiB)",
+      "source": "bench/results/2026-12-08/wasm-dynamic-heap/workloads/loop_churn_80m.goose",
+      "source_sha256": "24144778ebcb328b4a69a5386fba47bfd03fc5093e9c77482fd77481323a943b",
+      "flags": [
+        "-O2"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 13576,
+          "compile_ms_median": 4.301,
+          "compile_ms_min": 3.817,
+          "compile_ms_samples": [
+            3.869,
+            3.817,
+            4.301,
+            4.677,
+            6.246
+          ],
+          "region_stats": {
+            "regions": 1,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 16384,
+            "region_cap_bytes": 8376304,
+            "active_regions_listed": 1,
+            "most_used": "#0:16384/8376304"
+          },
+          "peak_rss_kib": 21080,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 38.26,
+              "min_ms": 36.266,
+              "max_ms": 43.223,
+              "samples_ms": [
+                36.266,
+                41.417,
+                38.26,
+                38.002,
+                43.223
+              ],
+              "stdout_sha256": "106aaeb4c627c92ff4ecff1414a9aecad7062bc5c4a3e3419b6d1d2922b20065",
+              "stdout_preview": "total=35230000"
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 72.136,
+              "min_ms": 70.622,
+              "max_ms": 77.134,
+              "samples_ms": [
+                72.136,
+                76.961,
+                70.622,
+                77.134,
+                71.05
+              ],
+              "stdout_sha256": "106aaeb4c627c92ff4ecff1414a9aecad7062bc5c4a3e3419b6d1d2922b20065",
+              "stdout_preview": "total=35230000"
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 14324,
+          "compile_ms_median": 4.173,
+          "compile_ms_min": 4.009,
+          "compile_ms_samples": [
+            4.191,
+            4.009,
+            4.173,
+            4.149,
+            4.304
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 1048576,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "peak_rss_kib": 21080,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 35.946,
+              "min_ms": 35.047,
+              "max_ms": 37.355,
+              "samples_ms": [
+                35.453,
+                35.047,
+                35.946,
+                36.507,
+                37.355
+              ],
+              "paired_ratios": [
+                0.9776,
+                0.8462,
+                0.9395,
+                0.9607,
+                0.8642
+              ],
+              "paired_ratio_median": 0.9395,
+              "stdout_sha256": "106aaeb4c627c92ff4ecff1414a9aecad7062bc5c4a3e3419b6d1d2922b20065",
+              "stdout_preview": "total=35230000"
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 71.226,
+              "min_ms": 70.109,
+              "max_ms": 78.71,
+              "samples_ms": [
+                71.226,
+                70.109,
+                71.116,
+                76.082,
+                78.71
+              ],
+              "paired_ratios": [
+                0.9874,
+                0.911,
+                1.007,
+                0.9864,
+                1.1078
+              ],
+              "paired_ratio_median": 0.9874,
+              "stdout_sha256": "106aaeb4c627c92ff4ecff1414a9aecad7062bc5c4a3e3419b6d1d2922b20065",
+              "stdout_preview": "total=35230000"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "push_growth_micro",
+      "label": "push_growth_micro.goose (4 x 1 MiB + churn)",
+      "source": "bench/results/2026-12-08/wasm-dynamic-heap/workloads/push_growth_micro.goose",
+      "source_sha256": "3abdb04289cff6fb7659fcc3bcc17d358efbe5f4c8b9c2f81c27721802938969",
+      "flags": [
+        "-O2"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 15725,
+          "compile_ms_median": 4.493,
+          "compile_ms_min": 4.172,
+          "compile_ms_samples": [
+            4.428,
+            4.937,
+            4.493,
+            5.694,
+            4.172
+          ],
+          "region_stats": {
+            "regions": 5,
+            "memory_bytes": 16777216,
+            "top_used_bytes": 1000000,
+            "region_cap_bytes": 2792096,
+            "active_regions_listed": 5,
+            "most_used": "#3:1000000/2792096 #2:1000000/2792096 #1:1000000/2792096 #0:1000000/2792096 #4:32768/2792096"
+          },
+          "peak_rss_kib": 23700,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 18.351,
+              "min_ms": 16.355,
+              "max_ms": 20.48,
+              "samples_ms": [
+                20.48,
+                18.351,
+                16.658,
+                16.355,
+                19.202
+              ],
+              "stdout_sha256": "f35d6e6b06081435a61e84f0a69dca479cb3a4f35d3e913ec85dbdfadc1cc0fc",
+              "stdout_preview": "sum=74429442100"
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 60.788,
+              "min_ms": 58.343,
+              "max_ms": 66.895,
+              "samples_ms": [
+                60.662,
+                60.788,
+                66.895,
+                58.343,
+                63.629
+              ],
+              "stdout_sha256": "f35d6e6b06081435a61e84f0a69dca479cb3a4f35d3e913ec85dbdfadc1cc0fc",
+              "stdout_preview": "sum=74429442100"
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 16797,
+          "compile_ms_median": 4.983,
+          "compile_ms_min": 4.224,
+          "compile_ms_samples": [
+            4.224,
+            4.415,
+            5.347,
+            4.983,
+            8.07
+          ],
+          "region_stats": {
+            "regions": 0,
+            "memory_bytes": 8978432,
+            "top_used_bytes": 0,
+            "region_cap_bytes": null,
+            "active_regions_listed": 0,
+            "most_used": ""
+          },
+          "peak_rss_kib": 22880,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 17.939,
+              "min_ms": 17.447,
+              "max_ms": 19.55,
+              "samples_ms": [
+                19.156,
+                19.55,
+                17.447,
+                17.939,
+                17.884
+              ],
+              "paired_ratios": [
+                0.9354,
+                1.0653,
+                1.0474,
+                1.0969,
+                0.9314
+              ],
+              "paired_ratio_median": 1.0474,
+              "stdout_sha256": "f35d6e6b06081435a61e84f0a69dca479cb3a4f35d3e913ec85dbdfadc1cc0fc",
+              "stdout_preview": "sum=74429442100"
+            },
+            "node_no_liftoff": {
+              "ok": true,
+              "median_ms": 68.934,
+              "min_ms": 64.247,
+              "max_ms": 75.101,
+              "samples_ms": [
+                75.101,
+                65.134,
+                73.99,
+                64.247,
+                68.934
+              ],
+              "paired_ratios": [
+                1.238,
+                1.0715,
+                1.1061,
+                1.1012,
+                1.0834
+              ],
+              "paired_ratio_median": 1.1012,
+              "stdout_sha256": "f35d6e6b06081435a61e84f0a69dca479cb3a4f35d3e913ec85dbdfadc1cc0fc",
+              "stdout_preview": "sum=74429442100"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "selfhost_squares_4g",
+      "label": "selfhost Wasm64 (4 GiB) -> squares.goose",
+      "source": "selfhost/main.goose",
+      "source_sha256": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
+      "flags": [
+        "--wasm-memory64",
+        "--wasm-max-pages",
+        "65536",
+        "-O0"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 7690069,
+          "compile_ms_median": 701.344,
+          "compile_ms_min": 685.509,
+          "compile_ms_samples": [
+            722.589,
+            701.344,
+            685.509
+          ],
+          "region_stats": {
+            "regions": 949,
+            "memory_bytes": 3191996416,
+            "top_used_bytes": 65536,
+            "region_cap_bytes": 4520464,
+            "active_regions_listed": 12,
+            "most_used": "#285:65536/4520464 #549:32768/4520464 #678:18944/4520464 #652:15872/4520464 #677:14848/4520464 #676:12288/4520464 #654:12288/4520464 #653:8960/4520464 #651:8192/4520464 #650:8192/4520464 #649:8192/4520464 #556:8192/4520464"
+          },
+          "peak_rss_kib": 686876,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 969.695,
+              "min_ms": 924.022,
+              "max_ms": 1182.646,
+              "samples_ms": [
+                924.022,
+                1182.646,
+                969.695
+              ],
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stdout_preview": "",
+              "guest_output_bytes": 854,
+              "guest_output_sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 8371519,
+          "compile_ms_median": 737.582,
+          "compile_ms_min": 664.949,
+          "compile_ms_samples": [
+            737.582,
+            741.742,
+            664.949
+          ],
+          "region_stats": {
+            "regions": 763,
+            "memory_bytes": 3109289984,
+            "top_used_bytes": 65536,
+            "region_cap_bytes": 4920008,
+            "active_regions_listed": 12,
+            "most_used": "#120:65536/4920008 #375:32768/4920008 #504:18944/4920008 #478:15872/4920008 #503:14848/4920008 #502:12288/4920008 #480:12288/4920008 #479:8960/4920008 #477:8192/4920008 #476:8192/4920008 #475:8192/4920008 #382:8192/4920008"
+          },
+          "peak_rss_kib": 768028,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 1073.532,
+              "min_ms": 1057.182,
+              "max_ms": 1410.093,
+              "samples_ms": [
+                1057.182,
+                1410.093,
+                1073.532
+              ],
+              "paired_ratios": [
+                1.1441,
+                1.1923,
+                1.1071
+              ],
+              "paired_ratio_median": 1.1441,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stdout_preview": "",
+              "guest_output_bytes": 854,
+              "guest_output_sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "selfhost_self_64g",
+      "label": "selfhost Wasm64 (64 GiB) -> selfhost/main.goose",
+      "source": "selfhost/main.goose",
+      "source_sha256": "aedbadf2bb4536fc059812d4eeec6151d57de2bf25c1005fa6f5d4470aa45d1e",
+      "flags": [
+        "--wasm-memory64",
+        "--wasm-max-pages",
+        "1048576",
+        "-O0"
+      ],
+      "output_byte_identical": true,
+      "modes": {
+        "fixed": {
+          "wasm_bytes": 7690069,
+          "compile_ms_median": 715.537,
+          "compile_ms_min": 615.492,
+          "compile_ms_samples": [
+            615.492,
+            1173.927,
+            715.537
+          ],
+          "region_stats": {
+            "regions": 949,
+            "memory_bytes": 52009959424,
+            "top_used_bytes": 56293312,
+            "region_cap_bytes": 72335736,
+            "active_regions_listed": 12,
+            "most_used": "#270:56293312/72335736 #269:36522848/72335736 #476:16991120/72335736 #496:14472620/72335736 #526:14346884/72335736 #498:12442560/72335736 #467:7690069/72335736 #497:7163451/72335736 #469:7154400/72335736 #494:7027216/72335736 #287:5907464/72335736 #266:5302895/72335736"
+          },
+          "peak_rss_kib": 1064408,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 13063.302,
+              "min_ms": 12936.107,
+              "max_ms": 14396.933,
+              "samples_ms": [
+                14396.933,
+                12936.107,
+                13063.302
+              ],
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stdout_preview": "",
+              "guest_output_bytes": 7690069,
+              "guest_output_sha256": "226e6f1a8fd0b7edb86ade1147d717619b8f1e02640eb66ab16607061cbd5c26"
+            }
+          }
+        },
+        "dynamic": {
+          "wasm_bytes": 8371519,
+          "compile_ms_median": 667.264,
+          "compile_ms_min": 613.607,
+          "compile_ms_samples": [
+            667.264,
+            704.74,
+            613.607
+          ],
+          "region_stats": {
+            "regions": 763,
+            "memory_bytes": 49964777472,
+            "top_used_bytes": 56293312,
+            "region_cap_bytes": 78801328,
+            "active_regions_listed": 12,
+            "most_used": "#105:56293312/78801328 #104:36522848/78801328 #302:16991120/78801328 #322:14472620/78801328 #352:14346884/78801328 #324:12442560/78801328 #293:7690069/78801328 #323:7163451/78801328 #295:7154400/78801328 #320:7027216/78801328 #122:5907464/78801328 #101:5302895/78801328"
+          },
+          "peak_rss_kib": 1110392,
+          "runs": {
+            "wasmtime": {
+              "ok": true,
+              "median_ms": 12172.593,
+              "min_ms": 12012.497,
+              "max_ms": 12586.151,
+              "samples_ms": [
+                12586.151,
+                12172.593,
+                12012.497
+              ],
+              "paired_ratios": [
+                0.8742,
+                0.941,
+                0.9196
+              ],
+              "paired_ratio_median": 0.9196,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stdout_preview": "",
+              "guest_output_bytes": 7690069,
+              "guest_output_sha256": "226e6f1a8fd0b7edb86ade1147d717619b8f1e02640eb66ab16607061cbd5c26"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
