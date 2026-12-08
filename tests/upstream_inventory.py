@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN_DEFAULT = '3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22'
+PIN_DEFAULT = '052dc6ff8d749decc0346ee1bb73dc2772385115'
 
 # Set by configure() after argument parsing; the job code below reads them as globals.
 UP = OUT = GOOSE = PIN = JOBS = LIMIT = ONLY = STD = work = cp = logs = None
@@ -226,7 +226,7 @@ def negative(cat, f):
 
 def run_jobs():
     jobs = []
-    pos_cats = ['codegen', 'lifetimes', 'optimizer', 'runtime', 'stdlib', 'storage', 'syntax', 'threads', 'typing', 'packages', 'audio', 'gfx', 'physics', 'ui']
+    pos_cats = ['codegen', 'coroutines', 'lifetimes', 'optimizer', 'runtime', 'stdlib', 'storage', 'syntax', 'threads', 'typing', 'packages', 'audio', 'gfx', 'physics', 'ui']
     for c in pos_cats:
         for f in sorted((UP / 'test' / c).glob('*.goose')):
             if f.name == 'lexer_tokens.goose': continue

@@ -431,6 +431,26 @@ node scripts/run_wasm.mjs build/goose-v8.wasm -- selfhost/main.goose --stdlib st
 - Fixed-prefix non-frame records and standalone variants with terminal encoded
   arrays, including nested single-tail records; see
   [encoded record tails](ENCODED_RECORD_TAILS.md).
+- Relative references (`T&<uN>`, `T&<uN in pool>`), reusable `slot_pool` /
+  `slice_pool` pools (inline B+ span-tree helpers with zero extra host imports),
+  and multi-instance threads/queues (`thread_fn`, `thread_spawn`, `thread_wait`,
+  `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`).
+- Goose `v2026.6` features across both wasm32 and `--wasm-memory64`:
+  - **Linear handles (§5.5):** `linear` types and `trusted fn` are checked and
+    erased; `take`/`replace` lower as atomic read-and-zero / swap operations,
+    and local growable arrays holding linear values emit a scope-exit empty
+    check.
+  - **Stackless coroutines (§7.16):** `coro fn` compiles to a structured
+    hierarchical resume-dispatch state machine stored in its fixed-size frame
+    (`CoroState`), handling yields inside blocks, `if`/`guard`, `while`, `for`,
+    `match`, short-circuit `&&`/`||`, unary operations, and yielding assignments
+    and declarations. Programs using coroutines keep growable allocations on the
+    bump heap so frames and arrays are never rewound across suspensions; `--debug`
+    scribbles dead frame bytes with `0xA5`, and `resume`/`result` enforce
+    `GS_E_CORODONE`, `GS_E_COROSTATE`, and `GS_E_COROANSWER` traps.
+  - **Runtime & arithmetic helpers:** checked `.index_of(r, msg)` validates
+    element alignment and bounds before computing the index; `mul_hi`/`mul_wide`,
+    `add_carry`, and `sub_borrow` lower inline with zero host imports.
 
 The executable differential suite is the authority for qualified behavior.
 
@@ -443,9 +463,7 @@ growables beyond scalar varints, encoded arrays after variable prefixes or insid
 encoded nonlocal targets; resizable/multiple-owner enum payloads;
 unproven packed-overlap observations after nonempty named enum replacement;
 variable enum rendering, indirect aggregate snapshots and structural comparison;
-relative and pool references;
 out-of-line nonlocal returns with unproven aggregate-element Var/runtime-limited arrays or unproved enum/record owned target results;
-threads/queues; binary framing/serialization; custom formatters and
 unsupported aggregate rendering; padded frame objects, suffix padding after
 owned tails and ambiguous bare-pad fixed payloads in variable enums.
 Unsupported nodes fail with a source diagnostic. There is no C fallback.

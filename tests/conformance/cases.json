@@ -2,9 +2,9 @@
   "schema": "goose-source-output-contracts-v1",
   "upstream": {
     "repository": "https://github.com/aardappel/goose",
-    "revision": "3fcfb2fd38d8b96d21d7e6baa32c666ce0d60d22",
+    "revision": "052dc6ff8d749decc0346ee1bb73dc2772385115",
     "archive": "tests/conformance/upstream.tar.gz",
-    "sha256": "7537ee3e86d3df25c3df299163fc5688b3f8e3bc26899cfbdd5829934a7a1860"
+    "sha256": "87fae096987915304e4584e5e01d7a339fb926d8da8e099c45d669b5bfe71e5b"
   },
   "reference_capture": {
     "path": "tests/conformance/reference-capture.json",
@@ -91785,7 +91785,7 @@
       ],
       "provenance": "pinned upstream v2026.5 source and expected output",
       "expect": {
-        "stdout": "3 3221225472 2147483649 2147483649\n3 1729382256910270464 9223372036854775809\ntrue true true\ntrue true true\ntrue true\n878082066 2014458966\n878082066 878082066 3\n2064\n13330 2018915346 578437695752307201\n0 65535 4278190080 18374686479671623680\ntrue true\nfalse true true false true\nfalse false true false\ntrue 7\n-1 -1 -1 0 1 1\n9 10 63 63\n62\n0 1 1 1 2 2 3\n9 10 1000\n3037000499\n4294967295 4294967295 4294967294\n15 181\ntrue\n0 5 5 6 1\n6 6 6 7\n2 1 4611686018427387904\n9223372036854775808 3 18446744073709551615\n32\n0 0 12 12 12 5\n2147483648 9223372032559808512\n9223372036854775808 18446744073709551615 18446744069414584320\n255 127 9223372036854775807\n",
+        "stdout": "3 3221225472 2147483649 2147483649\n3 1729382256910270464 9223372036854775809\ntrue true true\ntrue true true\ntrue true\n878082066 2014458966\n878082066 878082066 3\n2064\n13330 2018915346 578437695752307201\n0 65535 4278190080 18374686479671623680\ntrue true\nfalse true true false true\nfalse false true false\ntrue 7\n-1 -1 -1 0 1 1\n9 10 63 63\n62\n0 1 1 1 2 2 3\n9 10 1000\n3037000499\n4294967295 4294967295 4294967294\n15 181\ntrue\n0 5 5 6 1\n6 6 6 7\n2 1 4611686018427387904\n9223372036854775808 3 18446744073709551615\n32\n0 0 12 12 12 5\n2147483648 9223372032559808512\n9223372036854775808 18446744073709551615 18446744069414584320\n255 127 9223372036854775807\n0 0\n0 1\n18446744073709551614 1\n1 0\n81621149086635842 2465395958572223728\n1 0\n0 18446744073709551615\nmul_hi and mul_wide mismatches: 0\n0 1 18446744073709551615 1 3 0\n18446744073709551615 1 0 1 1 0\nadd_carry and sub_borrow mismatches: 0\n31 0 18446744073709551605 1 0 1 18446744073709551615 1\n31 0 18446744073709551605 1 0 1 18446744073709551615 1\n31 0 18446744073709551605 1 0 1 18446744073709551615 1\n",
         "normalize": "trailing-newlines",
         "exit": 0
       }
@@ -93568,7 +93568,7 @@
       ],
       "provenance": "pinned upstream v2026.5 source and expected output",
       "expect": {
-        "stdout": "1\n1\n8\n1 2 3\n3\n16\n1 1 2 3\n2\n5 4 2\n2\n2\n1 2 3\n1\n3\n1 2 3\nfalse\n2 1 2 1 2 3 4\n",
+        "stdout": "1\n1\n8\n1 2 3\n3\n16\n1 1 2 3\n2\n5 4 2\n2\n2\n1 2 3\n1\n3\n1 2 3\nfalse\n2 1 2 1 2 3 4\n1\n8\n1\n",
         "normalize": "trailing-newlines",
         "exit": 0
       }
@@ -96302,6 +96302,2178 @@
         0
       ],
       "provenance": "pinned upstream v2026.5 rejection fixture"
+    },
+    {
+      "id": "upstream/codegen/frame_relative_offsets",
+      "source": "upstream:test/codegen/frame_relative_offsets.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "17\n42\n42\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/codegen/frame_relative_write_through",
+      "source": "upstream:test/codegen/frame_relative_write_through.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "99\n42\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_answer_refused",
+      "source": "upstream:test/coroutines/coro_answer_refused.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "2 true\n0 true\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "a coroutine was resumed with an answer its yield does not accept"
+        ]
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_calls",
+      "source": "upstream:test/coroutines/coro_calls.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "task 0 ticks\ntask 0 waits to write 7\ntask 0 waits to write 7\ntask 0 waits to read 7\ntask 0 waits to read 7\ntask 0 ticks\ntask 0 served 7 true after 6 waits\ntask 1 ticks\ntask 1 ticks\ntask 1 waits to read 9\ntask 1 ticks\ntask 1 served 0 false after 4 waits\ntwice 2\ntwice 1\ntwice 3\ntwice 2\ntwice 1\ntwice 203\ntwice = 5\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_control",
+      "source": "upstream:test/coroutines/coro_control.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "b1 3 10 77 11016 = 11016\nb2 1 2 5 78 5 = 10\nb3 -1 0 78 10006 = 10006\nwalk 2 20 0 3 30 -2 97 98 2 3 5 11\ntally 1 2 15 10 9 false 1116 101\npair 4 5 77\nchooser 1 5 false 5\nuntil 1 2 3 = 903\nanswer true false 42\nforever 9\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_deprecated",
+      "source": "upstream:test/coroutines/coro_deprecated.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "2\n1\n1\n0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_frame_borrows",
+      "source": "upstream:test/coroutines/coro_frame_borrows.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "3 6 9 9\n1100 1100\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_frames",
+      "source": "upstream:test/coroutines/coro_frames.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "[the]\n[quick]\n[brown]\n[fox]\n0 1 2 -1 -99\n102 total 3 log 2\n0 -1 -99\n1 total 1 1\n5 133 5 8\n6 true 73 73\n7 false\n012\n12.\n2.7\n.-8\nfalse true 7..9\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_generator",
+      "source": "upstream:test/coroutines/coro_generator.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "0\n1\n4\n9\n16\n10 true\n15 true\n22 true\nfalse 22 22 10\nticks 3\n17 5 false 3 2\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_globals",
+      "source": "upstream:test/coroutines/coro_globals.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "0 true false\n10 true false\n2 2 2\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_locals",
+      "source": "upstream:test/coroutines/coro_locals.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "each 3 4 5\n104 105 true false\nindexed 0 3\nindexed 1 4\nindexed 2 5\n103 104 105\ngrid 1,0\ngrid 2,0\ngrid 0,1\ngrid 2,1\ngrid 0,2\ngrid 1,2\ngrid -1,12\nwalker 0 1 2 4 4 true\nwalker 4 true false turns 1 pos 4\nchain 7 8 false\nwindow 1 2 3 fork 3 4 same false\nscopes 5 10 100 101 4 7 8 4\nstate 5 2000 3 6 70 1001 6 8 80 2003 12\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_pools",
+      "source": "upstream:test/coroutines/coro_pools.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "a waits true for 0\na true false served 3 in 3\nslot true of 2\nb true false served 0\nc true true false served 3 in 3\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_result_unfinished",
+      "source": "upstream:test/coroutines/coro_result_unfinished.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "2 true\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "result() of a coroutine that has not finished: coro fn sum"
+        ]
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_resume_finished",
+      "source": "upstream:test/coroutines/coro_resume_finished.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "4 true\n0\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "resume of a coroutine that has finished"
+        ]
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_task_table",
+      "source": "upstream:test/coroutines/coro_task_table.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "round 0: 0\nround 0: 0\nround 1: 3\nround 1: 5\nround 2: 6\nround 2: 10\nabandoned at 10, buffers out 1\nfinished with 9\nclosed at 9, tasks 0\nout: buffers 0, connections 0, frames 0\ncounted 3, buffers out 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/coroutines/coro_threads",
+      "source": "upstream:test/coroutines/coro_threads.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "100 105 false 105 111 12\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/errors/const_assert_message_not_literal",
+      "source": "upstream:test/errors/const_assert_message_not_literal.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/const_assert_no_message",
+      "source": "upstream:test/errors/const_assert_no_message.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_export",
+      "source": "upstream:test/errors/coro_export.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_extern",
+      "source": "upstream:test/errors/coro_extern.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_nested",
+      "source": "upstream:test/errors/coro_nested.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_overload",
+      "source": "upstream:test/errors/coro_overload.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_recursive",
+      "source": "upstream:test/errors/coro_recursive.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_type_name_taken",
+      "source": "upstream:test/errors/coro_type_name_taken.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_untyped_parameter",
+      "source": "upstream:test/errors/coro_untyped_parameter.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_yield_as_cast",
+      "source": "upstream:test/errors/coro_yield_as_cast.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_yield_outside",
+      "source": "upstream:test/errors/coro_yield_outside.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/coro_yield_unparenthesized",
+      "source": "upstream:test/errors/coro_yield_unparenthesized.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/holds_linear_two_types",
+      "source": "upstream:test/errors/holds_linear_two_types.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/trusted_extern",
+      "source": "upstream:test/errors/trusted_extern.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors/trusted_twice",
+      "source": "upstream:test/errors/trusted_twice.goose",
+      "phase": "parse-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/branch_root_block_local_argument",
+      "source": "upstream:test/errors_tc/branch_root_block_local_argument.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/branch_root_block_parameter_argument",
+      "source": "upstream:test/errors_tc/branch_root_block_parameter_argument.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/const_assert_fails",
+      "source": "upstream:test/errors_tc/const_assert_fails.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/const_assert_not_constant",
+      "source": "upstream:test/errors_tc/const_assert_not_constant.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_as_match_uncovered",
+      "source": "upstream:test/errors_tc/coro_as_match_uncovered.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_as_not_enum",
+      "source": "upstream:test/errors_tc/coro_as_not_enum.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_as_unknown_variant",
+      "source": "upstream:test/errors_tc/coro_as_unknown_variant.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_as_without_resume_type",
+      "source": "upstream:test/errors_tc/coro_as_without_resume_type.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_call_mutual",
+      "source": "upstream:test/errors_tc/coro_call_mutual.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_call_outside",
+      "source": "upstream:test/errors_tc/coro_call_outside.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_call_recursive",
+      "source": "upstream:test/errors_tc/coro_call_recursive.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_defer_body_yield",
+      "source": "upstream:test/errors_tc/coro_defer_body_yield.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_field_emptied_before_yield",
+      "source": "upstream:test/errors_tc/coro_field_emptied_before_yield.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_for_sequence_value",
+      "source": "upstream:test/errors_tc/coro_for_sequence_value.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_for_sequence_yield",
+      "source": "upstream:test/errors_tc/coro_for_sequence_yield.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_frame_literal_field",
+      "source": "upstream:test/errors_tc/coro_frame_literal_field.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_frame_state_field",
+      "source": "upstream:test/errors_tc/coro_frame_state_field.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_from_bytes",
+      "source": "upstream:test/errors_tc/coro_from_bytes.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_global_untyped_later",
+      "source": "upstream:test/errors_tc/coro_global_untyped_later.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_main",
+      "source": "upstream:test/errors_tc/coro_main.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_parameter_linear",
+      "source": "upstream:test/errors_tc/coro_parameter_linear.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_parameter_nonfixed",
+      "source": "upstream:test/errors_tc/coro_parameter_nonfixed.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_parked_field_unreleased",
+      "source": "upstream:test/errors_tc/coro_parked_field_unreleased.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r1_held_at_call",
+      "source": "upstream:test/errors_tc/coro_r1_held_at_call.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r1_kept_empty_handle",
+      "source": "upstream:test/errors_tc/coro_r1_kept_empty_handle.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r1_kept_handle",
+      "source": "upstream:test/errors_tc/coro_r1_kept_handle.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r1_linear_local",
+      "source": "upstream:test/errors_tc/coro_r1_linear_local.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r1_nonfixed_local",
+      "source": "upstream:test/errors_tc/coro_r1_nonfixed_local.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r2_temporary",
+      "source": "upstream:test/errors_tc/coro_r2_temporary.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r4_local_reference",
+      "source": "upstream:test/errors_tc/coro_r4_local_reference.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r4_parameter_reference",
+      "source": "upstream:test/errors_tc/coro_r4_parameter_reference.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r5_defer",
+      "source": "upstream:test/errors_tc/coro_r5_defer.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r7_block",
+      "source": "upstream:test/errors_tc/coro_r7_block.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r7_nested_function",
+      "source": "upstream:test/errors_tc/coro_r7_nested_function.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r8_call_argument",
+      "source": "upstream:test/errors_tc/coro_r8_call_argument.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r8_called_coroutine",
+      "source": "upstream:test/errors_tc/coro_r8_called_coroutine.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r8_index",
+      "source": "upstream:test/errors_tc/coro_r8_index.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r8_literal",
+      "source": "upstream:test/errors_tc/coro_r8_literal.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r8_parameter_compound",
+      "source": "upstream:test/errors_tc/coro_r8_parameter_compound.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r8_right_operand",
+      "source": "upstream:test/errors_tc/coro_r8_right_operand.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_r8_storage_assignment",
+      "source": "upstream:test/errors_tc/coro_r8_storage_assignment.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_result_missing",
+      "source": "upstream:test/errors_tc/coro_result_missing.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_result_undeclared",
+      "source": "upstream:test/errors_tc/coro_result_undeclared.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_resume_answer_never_accepted",
+      "source": "upstream:test/errors_tc/coro_resume_answer_never_accepted.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_resume_extra_value",
+      "source": "upstream:test/errors_tc/coro_resume_extra_value.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_resume_missing_value",
+      "source": "upstream:test/errors_tc/coro_resume_missing_value.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_resume_not_frame",
+      "source": "upstream:test/errors_tc/coro_resume_not_frame.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_resume_read_only",
+      "source": "upstream:test/errors_tc/coro_resume_read_only.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_resume_recursive",
+      "source": "upstream:test/errors_tc/coro_resume_recursive.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_resume_temporary",
+      "source": "upstream:test/errors_tc/coro_resume_temporary.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_return_count",
+      "source": "upstream:test/errors_tc/coro_return_count.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_task_copied",
+      "source": "upstream:test/errors_tc/coro_task_copied.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_task_dropped",
+      "source": "upstream:test/errors_tc/coro_task_dropped.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_task_frame_unreleased",
+      "source": "upstream:test/errors_tc/coro_task_frame_unreleased.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_yield_mixed",
+      "source": "upstream:test/errors_tc/coro_yield_mixed.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_yield_needs_value",
+      "source": "upstream:test/errors_tc/coro_yield_needs_value.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/coro_yield_type",
+      "source": "upstream:test/errors_tc/coro_yield_type.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/index_of_message_not_literal",
+      "source": "upstream:test/errors_tc/index_of_message_not_literal.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_append",
+      "source": "upstream:test/errors_tc/linear_array_append.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_assigned",
+      "source": "upstream:test/errors_tc/linear_array_assigned.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_clear",
+      "source": "upstream:test/errors_tc/linear_array_clear.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_copy",
+      "source": "upstream:test/errors_tc/linear_array_copy.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_parameter",
+      "source": "upstream:test/errors_tc/linear_array_parameter.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_pop_n",
+      "source": "upstream:test/errors_tc/linear_array_pop_n.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_resize",
+      "source": "upstream:test/errors_tc/linear_array_resize.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_returned",
+      "source": "upstream:test/errors_tc/linear_array_returned.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_array_take",
+      "source": "upstream:test/errors_tc/linear_array_take.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_assign_held",
+      "source": "upstream:test/errors_tc/linear_assign_held.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_block_may_not_run",
+      "source": "upstream:test/errors_tc/linear_block_may_not_run.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_block_return_held",
+      "source": "upstream:test/errors_tc/linear_block_return_held.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_block_runs_twice",
+      "source": "upstream:test/errors_tc/linear_block_runs_twice.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_borrow_rebound",
+      "source": "upstream:test/errors_tc/linear_borrow_rebound.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_branch_value_mixed",
+      "source": "upstream:test/errors_tc/linear_branch_value_mixed.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_branches_disagree",
+      "source": "upstream:test/errors_tc/linear_branches_disagree.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_break_disagrees",
+      "source": "upstream:test/errors_tc/linear_break_disagrees.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_consumed_in_loop",
+      "source": "upstream:test/errors_tc/linear_consumed_in_loop.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_consumed_twice",
+      "source": "upstream:test/errors_tc/linear_consumed_twice.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_consumed_two_arguments",
+      "source": "upstream:test/errors_tc/linear_consumed_two_arguments.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_copy",
+      "source": "upstream:test/errors_tc/linear_copy.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_default",
+      "source": "upstream:test/errors_tc/linear_default.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_defer_and_consume",
+      "source": "upstream:test/errors_tc/linear_defer_and_consume.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_defer_in_loop",
+      "source": "upstream:test/errors_tc/linear_defer_in_loop.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_defer_takes_field",
+      "source": "upstream:test/errors_tc/linear_defer_takes_field.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_element_moved_out",
+      "source": "upstream:test/errors_tc/linear_element_moved_out.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_element_popped_dropped",
+      "source": "upstream:test/errors_tc/linear_element_popped_dropped.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_empty_filled_on_a_path",
+      "source": "upstream:test/errors_tc/linear_empty_filled_on_a_path.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_enum_payload",
+      "source": "upstream:test/errors_tc/linear_enum_payload.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_field_assigned",
+      "source": "upstream:test/errors_tc/linear_field_assigned.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_field_moved_out",
+      "source": "upstream:test/errors_tc/linear_field_moved_out.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_field_no_empty",
+      "source": "upstream:test/errors_tc/linear_field_no_empty.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_field_refill_after_fill",
+      "source": "upstream:test/errors_tc/linear_field_refill_after_fill.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_field_refill_other_field",
+      "source": "upstream:test/errors_tc/linear_field_refill_other_field.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_field_struct_handle",
+      "source": "upstream:test/errors_tc/linear_field_struct_handle.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_finalizer_callee_refills",
+      "source": "upstream:test/errors_tc/linear_finalizer_callee_refills.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_finalizer_incomplete",
+      "source": "upstream:test/errors_tc/linear_finalizer_incomplete.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_finalizer_missing",
+      "source": "upstream:test/errors_tc/linear_finalizer_missing.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_finalizer_refilled",
+      "source": "upstream:test/errors_tc/linear_finalizer_refilled.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_fixed_array",
+      "source": "upstream:test/errors_tc/linear_fixed_array.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_for_by_value",
+      "source": "upstream:test/errors_tc/linear_for_by_value.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_for_slot_by_ref",
+      "source": "upstream:test/errors_tc/linear_for_slot_by_ref.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_frozen_array",
+      "source": "upstream:test/errors_tc/linear_frozen_array.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_global_handle",
+      "source": "upstream:test/errors_tc/linear_global_handle.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_held_at_block_end",
+      "source": "upstream:test/errors_tc/linear_held_at_block_end.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_held_at_break",
+      "source": "upstream:test/errors_tc/linear_held_at_break.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_held_at_continue",
+      "source": "upstream:test/errors_tc/linear_held_at_continue.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_held_at_end",
+      "source": "upstream:test/errors_tc/linear_held_at_end.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_held_at_return",
+      "source": "upstream:test/errors_tc/linear_held_at_return.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_let_unwritten",
+      "source": "upstream:test/errors_tc/linear_let_unwritten.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_let_unwritten_struct",
+      "source": "upstream:test/errors_tc/linear_let_unwritten_struct.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_match_disagrees",
+      "source": "upstream:test/errors_tc/linear_match_disagrees.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_moved_by_let",
+      "source": "upstream:test/errors_tc/linear_moved_by_let.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_multi_result_dropped",
+      "source": "upstream:test/errors_tc/linear_multi_result_dropped.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_nested_fn_twice",
+      "source": "upstream:test/errors_tc/linear_nested_fn_twice.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_operand_dropped",
+      "source": "upstream:test/errors_tc/linear_operand_dropped.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_parameter_held",
+      "source": "upstream:test/errors_tc/linear_parameter_held.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_plain_returned",
+      "source": "upstream:test/errors_tc/linear_plain_returned.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_plain_value",
+      "source": "upstream:test/errors_tc/linear_plain_value.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_qualifies_array",
+      "source": "upstream:test/errors_tc/linear_qualifies_array.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_qualifies_float",
+      "source": "upstream:test/errors_tc/linear_qualifies_float.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_queue",
+      "source": "upstream:test/errors_tc/linear_queue.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_reference_to_slot",
+      "source": "upstream:test/errors_tc/linear_reference_to_slot.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_relative_link_not_optional",
+      "source": "upstream:test/errors_tc/linear_relative_link_not_optional.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_replace_dropped",
+      "source": "upstream:test/errors_tc/linear_replace_dropped.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_replace_plain",
+      "source": "upstream:test/errors_tc/linear_replace_plain.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_result_dropped",
+      "source": "upstream:test/errors_tc/linear_result_dropped.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_result_inferred",
+      "source": "upstream:test/errors_tc/linear_result_inferred.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_return_from_held",
+      "source": "upstream:test/errors_tc/linear_return_from_held.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_root_struct",
+      "source": "upstream:test/errors_tc/linear_root_struct.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_run_of_linear_elements",
+      "source": "upstream:test/errors_tc/linear_run_of_linear_elements.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_struct_copied",
+      "source": "upstream:test/errors_tc/linear_struct_copied.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_struct_field_left",
+      "source": "upstream:test/errors_tc/linear_struct_field_left.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_struct_held",
+      "source": "upstream:test/errors_tc/linear_struct_held.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_struct_moved_out",
+      "source": "upstream:test/errors_tc/linear_struct_moved_out.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_take_dropped",
+      "source": "upstream:test/errors_tc/linear_take_dropped.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_take_no_empty_value",
+      "source": "upstream:test/errors_tc/linear_take_no_empty_value.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_take_not_linear",
+      "source": "upstream:test/errors_tc/linear_take_not_linear.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_take_readonly",
+      "source": "upstream:test/errors_tc/linear_take_readonly.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_thread_parameter",
+      "source": "upstream:test/errors_tc/linear_thread_parameter.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_used_after_consume",
+      "source": "upstream:test/errors_tc/linear_used_after_consume.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_variable_size_struct",
+      "source": "upstream:test/errors_tc/linear_variable_size_struct.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/linear_while_break_held",
+      "source": "upstream:test/errors_tc/linear_while_break_held.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/slice_pool_linear_elements",
+      "source": "upstream:test/errors_tc/slice_pool_linear_elements.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/slot_pool_alloc_linear_elements",
+      "source": "upstream:test/errors_tc/slot_pool_alloc_linear_elements.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/slot_pool_free_linear_elements",
+      "source": "upstream:test/errors_tc/slot_pool_free_linear_elements.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/slot_pool_free_ref_linear_elements",
+      "source": "upstream:test/errors_tc/slot_pool_free_ref_linear_elements.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/errors_tc/slot_pool_recycle_linear_elements",
+      "source": "upstream:test/errors_tc/slot_pool_recycle_linear_elements.goose",
+      "phase": "type-error",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 rejection fixture"
+    },
+    {
+      "id": "upstream/lifetimes/block_call_roots",
+      "source": "upstream:test/lifetimes/block_call_roots.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "8\n5\n8\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/runtime/index_of_checked",
+      "source": "upstream:test/runtime/index_of_checked.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "2 0 1\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "goose runtime error: not an element of xs"
+        ]
+      }
+    },
+    {
+      "id": "upstream/runtime/linear_array_scope_exit",
+      "source": "upstream:test/runtime/linear_array_scope_exit.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "leaving with 0\nleaving with 2\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "goose runtime error: ts still holds linear values where its scope ends"
+        ]
+      }
+    },
+    {
+      "id": "upstream/runtime/linear_release_wrong_pool",
+      "source": "upstream:test/runtime/linear_release_wrong_pool.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "released 1\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "goose runtime error: slot_pool.release: handle is not a slot of this pool"
+        ]
+      }
+    },
+    {
+      "id": "upstream/stdlib/stdlib_pool_linear",
+      "source": "upstream:test/stdlib/stdlib_pool_linear.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "slots 11 20 live 2 at 1\nreused 0 30 [30, 20]\nlive 0\nlist sum 6 live 0\nlocal 15 bytes 5\nemptied 0\nruns [1, 2, 3] [7, 8] 5\nresized [1, 2, 3, 0, 0] 10\nlate [4, 5, 6]\nconns 2 a 8/16 b 4 bytes 40\nreused 0 scratch 4\nconns 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/storage/linear_arrays",
+      "source": "upstream:test/storage/linear_arrays.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "handles 4 sum 3 first 0 pushed 9 live 4\npopped, live 0\ntask 0 buf 0\ntask 1 buf 10\ntask 2 buf 20\ntask 9 no buf\nlast 9 live 2\ndrained 0 live 0\nlimited 0 live 0\noptionals 0 live 0\nsched done 2 live 0\ntable 2 live 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/storage/linear_field_refill",
+      "source": "upstream:test/storage/linear_field_refill.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "reference 2 0\nhandle 2 1\nvariable 10\nlive 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/storage/linear_fields",
+      "source": "upstream:test/storage/linear_fields.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "conn 1 scratch true live 1\nspare 6 live 2\nreleased: live 0 conns 0\nlocal 7 true live 1\ntaken true live 0\nmoved: source empty true true pooled 8\nwhole 3 true left true\nouter AB 3 4 runs 3\ninner 0 ABC left 0\nheld 4 runs 1\ncurrent 2 live 1\ncurrent empty true\nend: live 0 conns 0 runs 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/storage/linear_relative_links",
+      "source": "upstream:test/storage/linear_relative_links.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "built 4 3 2 1 0 live 5\ndropped 4 2 1 0 live 4\ncut 4 live 4\ntail freed 4 live 1\nlive 0 of 5\nchain 3 live 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/storage/linear_tree",
+      "source": "upstream:test/storage/linear_tree.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "stretch tree of depth 7\t root hash: 128 check: true\n64\t trees of depth 4\t root hash sum: 1024\n16\t trees of depth 6\t root hash sum: 1024\nlong lived tree of depth 6\t root hash: 64 check: true\nlive 0 of 255\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/storage/relative_backward_limit",
+      "source": "upstream:test/storage/relative_backward_limit.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "42\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "goose runtime error: relative reference offset overflow"
+        ]
+      }
+    },
+    {
+      "id": "upstream/storage/relative_forward_limit",
+      "source": "upstream:test/storage/relative_forward_limit.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "42\n",
+        "exit": "nonzero",
+        "normalize": "trailing-newlines",
+        "stderr_contains": [
+          "goose runtime error: relative reference offset overflow"
+        ]
+      }
+    },
+    {
+      "id": "upstream/syntax/coro_syntax_dump",
+      "source": "upstream:test/syntax/coro_syntax_dump.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "true false\ntrue true false -6\n5 5 true false 5 102\n3\n6\n31\n0\n1\n995\n995\n7\n999 12\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/syntax/linear_types_dump",
+      "source": "upstream:test/syntax/linear_types_dump.goose",
+      "phase": "parse",
+      "target": "native",
+      "levels": [
+        0
+      ],
+      "provenance": "pinned upstream v2026.6 parse-only fixture"
+    },
+    {
+      "id": "upstream/typing/const_assert",
+      "source": "upstream:test/typing/const_assert.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "plain linear linear plain\n[7, 7, 7] 1 8\n5\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/typing/generic_ref_argument",
+      "source": "upstream:test/typing/generic_ref_argument.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "1\n1\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/typing/linear_empty",
+      "source": "upstream:test/typing/linear_empty.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "never true\none path 0\none path 0\ntaken true 2\nfreed 0\nnull\nsome 4\nlive 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
+    },
+    {
+      "id": "upstream/typing/linear_values",
+      "source": "upstream:test/typing/linear_values.goose",
+      "phase": "run",
+      "target": "native",
+      "levels": [
+        0,
+        2
+      ],
+      "provenance": "pinned upstream v2026.6 source and expected output",
+      "expect": {
+        "stdout": "borrows 1 1 1 1 2 true\nwritten through 5\nmoves 3\nbranches 0 10 20 30\nloops 2 102 5\noptional 7\npick 1 2\ntwo 9 9\nclaims 4 blocks 6 guarded 3 -1\nnested 11\nwindow 3 1 w\nraw 42 41\nlive 0 windows 0\n",
+        "exit": 0,
+        "normalize": "trailing-newlines"
+      }
     }
   ],
   "legacy_math_capture": {

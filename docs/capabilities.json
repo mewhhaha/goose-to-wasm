@@ -1,6 +1,6 @@
 {
   "schema": "goose-capabilities-v1",
-  "upstream_revision": "2e2bedef5b980bf013cac5aaa0095bfea64e5569",
+  "upstream_revision": "052dc6ff8d749decc0346ee1bb73dc2772385115",
   "interpretation": "Entries inventory vocabulary and scoped evidence, not a percentage of language parity. Pending fixtures may be native-only candidates until direct qualification passes.",
   "capabilities": {
     "builtins": {
@@ -74,6 +74,18 @@
         "boundary_fixtures": [
           "tests/fixtures/limited_array_errors.goose",
           "tests/fixtures/runtime_limited_errors.goose"
+        ]
+      },
+      "B_CHECK_LENGTH": {
+        "status": "qualified_subset",
+        "scope": "Checked array length validation without allocation on grow-only and grow-shrink arrays with fixed elements (native C and Direct Wasm32/Wasm64).",
+        "fixtures": [
+          "tests/fixtures/contracts/array-ranges/length-large.goose",
+          "tests/fixtures/contracts/array-ranges/length-unsigned.goose"
+        ],
+        "boundary_fixtures": [
+          "tests/fixtures/contracts/array-ranges/length-negative.goose",
+          "tests/fixtures/contracts/array-ranges/length-variable.goose"
         ]
       },
       "B_CLEAR": {
@@ -154,6 +166,14 @@
         ],
         "boundary_fixtures": []
       },
+      "B_FILE": {
+        "status": "qualified_subset",
+        "scope": "Compile-time source file path literal src_file() and caller-location default forwarding.",
+        "fixtures": [
+          "tests/fixtures/contracts/call-location/call_location.goose"
+        ],
+        "boundary_fixtures": []
+      },
       "B_FORMAT": {
         "status": "pending",
         "scope": "Pending direct lowering; see implementation plan phases 3\u20138.",
@@ -207,6 +227,25 @@
           "tests/fixtures/runtime_limited.goose"
         ],
         "boundary_fixtures": []
+      },
+      "B_LINE": {
+        "status": "qualified_subset",
+        "scope": "Compile-time source line number src_line() and caller-location default forwarding.",
+        "fixtures": [
+          "tests/fixtures/contracts/call-location/call_location.goose"
+        ],
+        "boundary_fixtures": []
+      },
+      "B_MOVE_FROM": {
+        "status": "qualified_subset",
+        "scope": "Overlap-safe checked slice copy .move_from(src) on fixed-size elements (native C and Direct Wasm32/Wasm64).",
+        "fixtures": [
+          "tests/fixtures/contracts/array-ranges/move-rebind-bounds.goose"
+        ],
+        "boundary_fixtures": [
+          "tests/fixtures/contracts/array-ranges/move-const.goose",
+          "tests/fixtures/contracts/array-ranges/move-length.goose"
+        ]
       },
       "B_POP": {
         "status": "qualified_subset",
@@ -317,10 +356,29 @@
         "fixtures": [],
         "boundary_fixtures": []
       },
+      "B_RANGE_INDEX": {
+        "status": "qualified_subset",
+        "scope": "Checked slice provenance and start index .range_index(slice[, msg]) on fixed-size element arrays (native C and Direct Wasm32/Wasm64).",
+        "fixtures": [
+          "tests/fixtures/contracts/array-ranges/ranges.goose"
+        ],
+        "boundary_fixtures": [
+          "tests/fixtures/contracts/array-ranges/range-extent.goose",
+          "tests/fixtures/contracts/array-ranges/range-foreign.goose"
+        ]
+      },
       "B_REALLOC_SLICE": {
         "status": "pending",
         "scope": "Pending direct lowering; see implementation plan phases 3\u20138.",
         "fixtures": [],
+        "boundary_fixtures": []
+      },
+      "B_REPLACE": {
+        "status": "qualified_subset",
+        "scope": "Linear field atomic swap replace(place, new_val) -> old_val (\u00a75.5) across native C and Direct Wasm32/Wasm64.",
+        "fixtures": [
+          "tests/test_v2026_6.py"
+        ],
         "boundary_fixtures": []
       },
       "B_RESIZE": {
@@ -342,10 +400,34 @@
           "tests/fixtures/runtime_limited_errors.goose"
         ]
       },
+      "B_RESULT": {
+        "status": "qualified_subset",
+        "scope": "Read final return value(s) of a finished coro fn frame via result(frame) with GS_E_COROSTATE check (\u00a77.16) across native C and Direct Wasm32/Wasm64.",
+        "fixtures": [
+          "tests/test_v2026_6.py"
+        ],
+        "boundary_fixtures": []
+      },
+      "B_RESUME": {
+        "status": "qualified_subset",
+        "scope": "Advance a coro fn frame via resume(frame[, ans]) with GS_E_CORODONE/GS_E_COROSTATE/GS_E_COROANSWER checks (\u00a77.16) across native C and Direct Wasm32/Wasm64.",
+        "fixtures": [
+          "tests/test_v2026_6.py"
+        ],
+        "boundary_fixtures": []
+      },
       "B_STR": {
         "status": "pending",
         "scope": "Pending direct lowering; see implementation plan phases 3\u20138.",
         "fixtures": [],
+        "boundary_fixtures": []
+      },
+      "B_TAKE": {
+        "status": "qualified_subset",
+        "scope": "Extract and empty a linear field via take(place) (\u00a75.5) across native C and Direct Wasm32/Wasm64.",
+        "fixtures": [
+          "tests/test_v2026_6.py"
+        ],
         "boundary_fixtures": []
       },
       "B_THREAD_SPAWN": {
@@ -461,11 +543,42 @@
           "tests/fixtures/contracts/upstream-differential/harvest/owned_struct_boundaries/5c714f944e.goose"
         ]
       },
+      "NK_ConstAssert": {
+        "status": "qualified_subset",
+        "scope": "Compile-time assertion const assert cond, \"msg\"; evaluated across generic/const-if contexts (\u00a76.5).",
+        "fixtures": [
+          "tests/test_v2026_6.py"
+        ],
+        "boundary_fixtures": []
+      },
       "NK_ConstFor": {
         "status": "frontend_only",
         "scope": "Compile-time declaration or expansion; no independent runtime value. Runtime bodies and constructed types retain their own gates.",
         "fixtures": [],
         "boundary_fixtures": []
+      },
+      "NK_ConstIf": {
+        "status": "qualified_subset",
+        "scope": "Compile-time conditional const if across statements, arms, and record constructors (\u00a76.5).",
+        "fixtures": [
+          "tests/fixtures/contracts/const-if/statements.goose",
+          "tests/fixtures/contracts/const-if/arms.goose",
+          "tests/fixtures/contracts/const-if/constructors.goose"
+        ],
+        "boundary_fixtures": [
+          "tests/fixtures/contracts/const-if/error-nonconstant.goose"
+        ]
+      },
+      "NK_ConstQuery": {
+        "status": "qualified_subset",
+        "scope": "Compile-time type queries has_default<A>, same<T, U>, and holds_linear<T> (\u00a76.5, \u00a75.5).",
+        "fixtures": [
+          "tests/fixtures/contracts/const-if/conditions.goose",
+          "tests/test_v2026_6.py"
+        ],
+        "boundary_fixtures": [
+          "tests/fixtures/contracts/const-if/error-same-arity.goose"
+        ]
       },
       "NK_Continue": {
         "status": "qualified_subset",
@@ -476,6 +589,18 @@
           "tests/fixtures/while_condition_exits.goose"
         ],
         "boundary_fixtures": []
+      },
+      "NK_Defer": {
+        "status": "qualified_subset",
+        "scope": "Scoped defer statements and trailing-block defers across normal exits, returns, breaks, and non-local returns.",
+        "fixtures": [
+          "tests/fixtures/contracts/defer/forms.goose",
+          "tests/fixtures/contracts/defer/exits.goose",
+          "tests/fixtures/contracts/defer/return-from.goose"
+        ],
+        "boundary_fixtures": [
+          "tests/fixtures/contracts/defer/error-return.goose"
+        ]
       },
       "NK_Dot": {
         "status": "qualified_subset",
@@ -758,6 +883,14 @@
         "fixtures": [
           "tests/fixtures/control_flow.goose",
           "tests/fixtures/while_condition_exits.goose"
+        ],
+        "boundary_fixtures": []
+      },
+      "NK_Yield": {
+        "status": "qualified_subset",
+        "scope": "Stackless coroutine suspension yield expr? [as pat] inside coro fn bodies (\u00a77.16) across native C and Direct Wasm32/Wasm64.",
+        "fixtures": [
+          "tests/test_v2026_6.py"
         ],
         "boundary_fixtures": []
       }

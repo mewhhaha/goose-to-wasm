@@ -31,7 +31,7 @@ jobs:
       - name: Check out official Goose samples
         run: |
           git clone --no-checkout https://github.com/aardappel/goose.git /tmp/upstream-goose
-          git -C /tmp/upstream-goose checkout --detach 1838de45b8823cac6c3e02a431f0134012212d39
+          git -C /tmp/upstream-goose checkout --detach 052dc6ff8d749decc0346ee1bb73dc2772385115
       - name: Build static showcase
         run: python3 scripts/build_pages.py --compiler build/bin/goosew --samples-dir /tmp/upstream-goose/samples --output-dir build/pages
       - name: Configure GitHub Pages

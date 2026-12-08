@@ -17268,9 +17268,6 @@ recursive fn check_top_declarations(p: Program&, c: Checker&, first: i64) {
                     first: n.first, name_token: n.token }) as i32;
             }
             if n.kind == N_FUNCTION && (n.flags & F_CORO) != 0 {
-                if scope == 0 && token_is(p, n.token, "main") {
-                    diagnose(p, n.token, "fn main() takes no parameters and returns nothing: main cannot be a coro fn");
-                }
                 var existing = check_lookup_scope(p, c, n.token, scope);
                 while existing >= 0 {
                     let old = p.symbols[existing];
@@ -17512,7 +17509,9 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         if !p.library && !p.c_host && !(p.check_only && !declares_main) { diagnose(p, -1, "program requires fn main()"); }
     } else {
         let main = p.symbols[main_symbol].node;
-        if (p.nodes[main].flags & F_CORO) == 0 {
+        if (p.nodes[main].flags & F_CORO) != 0 {
+            diagnose(p, p.nodes[main].token, "fn main() takes no parameters and returns nothing: main cannot be a coro fn");
+        } else {
             if p.nodes[main].first >= 0 || (p.nodes[main].flags & F_GENERIC) != 0 { diagnose(p, p.nodes[main].token, "main must be nongeneric and take no parameters"); }
             check_function(p, c, main); p.entry = main;
         }

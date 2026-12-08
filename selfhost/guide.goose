@@ -1,12 +1,12 @@
 // Built-in Goose language and goosew CLI guide for humans and coding agents.
-// Kept version-matched with driver.goose and plain upstream Goose (v2026.5).
+// Kept version-matched with driver.goose and plain upstream Goose (v2026.6).
 
 import os;
 
 fn guide_header(version: const u8[:]) {
     write_stdout("# Goose & goosew Cheatsheet — ");
     write_stdout(version);
-    write_stdout(" (Goose v2026.5)\n\n");
+    write_stdout(" (Goose v2026.6)\n\n");
     write_stdout("Quick, version-matched reference for humans and coding agents.\n");
     write_stdout("Run `goosew guide --list` for topics, `goosew guide <topic>` for one section, or `goosew guide idioms` for idiomatic Goose patterns.\n");
 }
@@ -66,7 +66,7 @@ fn guide_section_types() {
     write_stdout("  - `T[..k]` / `T[..]` — inline limited capacity (fixed `k` or runtime `[..cap]`); grows/shrinks up to `.cap`.\n");
     write_stdout("  - `T[>..]` — **grow-only resizable** (default workhorse: builders, arenas, pools; refs survive growth).\n");
     write_stdout("  - `T[>..<]` — **grow-shrink resizable** (stacks, queues; refs live only in locals).\n");
-    write_stdout("- **Array members:** `.len`, `.cap`, `.push(v) -> T&`, `.append(slice_or_lit)`, `.pop() -> T`, `.pop_n(n)`, `.resize(n, v)`, `.clear()`, `.index_of(ref)`, `.range_index(slice)`, `dst.move_from(src)`.\n");
+    write_stdout("- **Array members:** `.len`, `.cap`, `.push(v) -> T&`, `.append(slice_or_lit)`, `.pop() -> T`, `.pop_n(n)`, `.resize(n, v)`, `.clear()`, `.index_of(ref)` (or checked `.index_of(ref, \"msg\")`), `.range_index(slice)`, `dst.move_from(src)`.\n");
     write_stdout("- **Slices (`T[:]`, `const T[:]`):** Non-owning view `a[lo..hi]`, `a[..hi]`, `a[lo..]`, `a[..]` (full view); variable-size sequential arrays also slice with `seq[..n]` or `seq[i..]` inside `for e, i in seq`. `==` / `!=` compare elements structurally across array kinds and slices.\n");
     write_stdout("- **Strings & chars:** Byte arrays/slices (`u8`). Literals are `const u8[:]`, byte chars are `'a'`, `'%'`, `'\\n'` (prefer char literals over magic numbers). Borrow `const u8[:]` views instead of copying into `u8[>..]`; hoist loop scratch `var tmp: u8[>..] = [];` outside loops and reuse with `tmp.clear()`. Build text via `s.append(...)` / `format(s, ...)` or print with `print(...)` / `write_stdout(s)`.\n");
 }
@@ -108,6 +108,7 @@ fn guide_section_refs() {
     write_stdout("- **Optionals (`T?`):** Nullable reference (`null` or a `T&`). Narrow directly with `if opt { ... }`, `if opt != null { ... }`, `while cur { ... }`, or `guard opt else { return; }` (no `if let` syntax; inside the narrowed block `opt` acts as a `T&`).\n");
     write_stdout("- **Shrink rule:** You may `.pop()`, `.clear()`, `.resize()` (smaller), or reassign an array only when no live reference/slice points into it. Grow-only `T[>..]` can still shrink at points where the compiler proves nothing borrows it.\n");
     write_stdout("- **Relative references:** `Node&<u32>` (self-relative) and `Node&<u32 in pool>` (pool-relative) store 32-bit offsets for compact trees/graphs in a single array.\n");
+    write_stdout("- **Linear handles (`linear`, `trusted fn`, `take`/`replace`, §5.5):** Qualify references, slices, structs, or integers as `linear T` so values must be consumed exactly once along every path. Construct/destroy linear values inside `trusted fn`, extract/swap linear fields with `take(x.f)` / `replace(x.f, v)`, and query with `holds_linear<T>`.\n");
     write_stdout("- **Index types & `checkfree`:** `u32 in arr` / `u32 upto arr` move bounds checks to construction; `checkfree fn` proves zero runtime bounds checks remain across everything reached (plain helpers and stdlib calls allowed when check-free).\n");
 }
 
@@ -127,7 +128,8 @@ fn guide_section_control() {
     write_stdout("- **Multiple returns:** `fn f() -> i64, bool { return 42, true; }` and `let v, ok = f();`.\n");
     write_stdout("- **UFCS & trailing blocks:** `a.foo(b)` resolves to `foo(a, b)`. Pass callbacks as trailing blocks (`sort(xs) { a, b => a < b };`, `xs.filter() { it > 0 }`).\n");
     write_stdout("- **Loops & non-local returns:** `while cond { ... }`, `loop { ... break; }`, `for x in xs` (copy for fixed elements), `for &x in xs` (mutate in place), `for x, i in xs`, `for i in lo..hi`, `for i in n`. Mark recursive cycles `recursive fn`. Use `return val from fn_name;` for long-distance returns.\n");
-    write_stdout("- **Generics & `const for`:** `fn swap<T>(a: T&, b: T&)`, `struct Pair<T> { a: T, b: T }`, compile-time `const for` over fields/variants/types.\n");
+    write_stdout("- **Stackless coroutines (`coro fn`, §7.16):** `coro fn step(n: i64) -> i64 yield Ev resume Ans { ... }` declares both a coroutine and its fixed-size frame type (`var c = step { 10 };`). Suspend with `yield v` or `let a = yield v as (Ans.Go, Ans.Stop);`, drive with `let ev, more = resume(c)` / `resume(c, ans)`, read the final return with `result(c)`, and call helper coroutines directly inside a `coro fn`.\n");
+    write_stdout("- **Generics, `const for`, `const if`, `const assert`:** `fn swap<T>(a: T&, b: T&)`, `struct Pair<T> { a: T, b: T }`, compile-time `const for` / `const if` (`has_default<A>`, `same<T, U>`, `holds_linear<T>`) and `const assert cond, \"msg\";`.\n");
     write_stdout("- **Modules & namespaces:** `import foo;` only loads `foo.goose` — it creates no namespace and never opens one. If a file declares `namespace foo;`, other files must qualify both types and functions as `foo::Name` (only UFCS `x.f()` on a `foo::T` finds `foo::f`), or shorten the prefix with a file-local alias `namespace f = foo;`. Files without `namespace` (like `std`, `os`, `math`, `vec`, `dictionary`) declare into the global namespace and are used unqualified (never `os::...`). Use `::name` (e.g. `fn ::main()`) for global scope. Avoid circular imports.\n");
 }
 
@@ -135,10 +137,10 @@ fn guide_section_stdlib() {
     write_stdout("\n## 6. Standard Library (`--stdlib`)\n\n");
     write_stdout("Stdlib modules are checked lazily (only reached functions are checked).\n\n");
     write_stdout("**Unqualified modules** (no `namespace` — call directly without a `mod::` prefix; avoid redefining these names when `std` is imported):\n");
-    write_stdout("- `import std;` — `min`, `max`, `clamp`, `abs`, `rem`, `div_euclid`, `swap`, `copy_from`, `rotl`, `rotr`, `byte_swap`, `ilog2`, `isqrt`, `gcd`, `lcm`, `hash`, `rng`, `sort`, `find`, `position`, `contains`, `starts_with`, `ends_with`, `trim`, `trim_start`, `trim_end`, `split`, `split_once`, `each_utf8`, `push_utf8`, `parse_int`, `parse_uint`, `parse_flt`, `format_int`, `format_uint`, `format_flt`, plus `ascii::` (`is_digit`, `is_alpha`, `is_space`, `to_lower`, `to_upper`, ...).\n");
+    write_stdout("- `import std;` — `min`, `max`, `clamp`, `abs`, `rem`, `div_euclid`, `swap`, `copy_from`, `rotl`, `rotr`, `byte_swap`, `mul_hi`, `mul_wide`, `add_carry`, `sub_borrow`, `ilog2`, `isqrt`, `gcd`, `lcm`, `hash`, `rng`, `sort`, `find`, `position`, `contains`, `starts_with`, `ends_with`, `trim`, `trim_start`, `trim_end`, `split`, `split_once`, `each_utf8`, `push_utf8`, `parse_int`, `parse_uint`, `parse_flt`, `format_int`, `format_uint`, `format_flt`, plus `ascii::` (`is_digit`, `is_alpha`, `is_space`, `to_lower`, `to_upper`, ...).\n");
     write_stdout("- `import os;` — `read_file(path, out)`, `write_file(path, data)`, `write_file_atomic`, `append_file`, `file_exists`, `delete_file`, `rename_file`, `make_dir`, `is_dir`, `list_dir`, `read_stdin(out)`, `read_stdin_max(out, limit)`, `read_line(out)`, `write_stdout(s)`, `write_stderr(s)`, `flush_stdout()`, `arg_count()`, `arg(i, out)`, `args()`, `env(name, out)`, `time_ns()`, `clock_ns()`, `sleep_ms(ms)`, `random_seed()`, `random_bytes(out)`, `trim_memory()`.\n");
     write_stdout("- `import dictionary;` — `dictionary<K, V>` hash map (`put`, `get`, `has`, `remove`, `clear`).\n");
-    write_stdout("- `import slot_pool;` / `import slice_pool;` — reusable slot & byte-slice pools with O(1) free (both work natively and on Direct Wasm32/Wasm64 with zero extra host imports).\n");
+    write_stdout("- `import slot_pool;` / `import slice_pool;` — reusable slot & byte-slice pools with O(1) free, plus linear handle APIs (`take`, `take_with`, `release`, `release_all` on `slot_pool<T>`). Both work natively and on Direct Wasm32/Wasm64 with zero extra host imports.\n");
     write_stdout("- `import math;` / `import vec;` / `import mat;` / `import quat;` — trig, `sqrt`, `pow`, `hypot`, `cbrt`, `copysign`, `expm1`, `log1p`, `floor`/`ceil`, `vec2`/`vec3`/`vec4`, 2x2–4x4 matrices (`transpose`, `row`, `mul`, `inverse`, `perspective`, `look_at`), quaternions (`angle_axis`, `rotate`, `slerp`, `to_mat3`/`to_mat4`).\n\n");
     write_stdout("**Namespaced modules** (declare `namespace <name>;` — qualify types & functions as `mod::Name`):\n");
     write_stdout("- `import json;` — `var doc: json::Node[>..] = []; var dec: u8[>..] = []; let root, err = json::parse(text, doc, dec);` (`root` is `json::Node?`). Access fields with `json::member(n, key) -> json::Node?`, extract two-value results `let v, ok = json::as_i64(n)` / `as_f64` / `as_bool` / `as_string`, walk array/object children via linked list `var cur .= n.first; while cur { ... cur .= cur.next; }`, and write JSON with `json::format_string(out, s)`, `json::format_int`, `json::format_bool`.\n");

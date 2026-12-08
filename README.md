@@ -12,7 +12,7 @@ Write normal Goose code, compile directly to **WebAssembly in milliseconds** (no
 
 ## Highlights (How to Use It)
 
-Plain upstream [Goose](https://github.com/aardappel/goose) (`v2026.5`) — no dialect fork, same code everywhere:
+Plain upstream [Goose](https://github.com/aardappel/goose) (`v2026.6` on `main`, incl. `coro fn` stackless coroutines, `linear` handles, `trusted fn`, `const assert`) — no dialect fork, same code everywhere:
 
 - **Compile & run via Direct Wasm (`3–11 ms`, no C compiler):**
   ```sh
@@ -247,7 +247,7 @@ Running the **exact same 4.7 KiB `.wasm`** (`1536×1536` Mandelbrot + `4 MiB`/ti
   - **Browser & Node JSPI requirement:** JS hosts require WebAssembly JSPI (`WebAssembly.Suspending` / `WebAssembly.promising`, enabled by default in modern Node/Chrome/V8).
   - **V8 Liftoff+JSPI tiering caveat:** On a `WebAssembly.Module` shared across workers whose main loop suspends in `qget`, default V8 Liftoff can stall TurboFan tier-up at 2–4 threads (`394 ms` at 8t on Mandelbrot `1536²`). Passing `--no-liftoff` to Node eliminates the stall (`172 ms` at 8t).
 - **Foreign function (`extern fn`) ABI types:** Supports numerics (`i8`–`i64`, `u8`–`u64`, `f32`, `f64`), `bool`, slices (`T[:]`), references (`T&` / `const T&`, including growable `u8[>..]&` via `goose.reserve`), and aggregates by `const T&`, `T[:]`, or out-reference `T&`.
-- **Upstream conformance & known gaps:** Releases are versioned `v<goose-version>-<n>` and track upstream Goose `v2026.5` (`11,489 / 11,491` conformance rows passing, `6,712 / 6,712` split-native passing, `0` unexpected failures). Only 2 documented 32-bit pointer-aliasing rows remain open in [`tests/conformance/known-gaps.json`](tests/conformance/known-gaps.json); `--wasm-memory64` has 3 documented 32-bit-limit contract rows in [`tests/conformance/known-gaps-memory64.json`](tests/conformance/known-gaps-memory64.json).
+- **Upstream conformance & known gaps:** Releases are versioned `v<goose-version>-<n>`; `main` tracks upstream Goose `v2026.6` (`052dc6ff`, `11,717 / 11,719` conformance rows passing, `6,940 / 6,940` split-native passing, `3,961 / 3,961` upstream rows passing, `0` unexpected failures). Only 2 documented 32-bit pointer-aliasing rows remain open in [`tests/conformance/known-gaps.json`](tests/conformance/known-gaps.json); `--wasm-memory64` has 3 documented 32-bit-limit contract rows in [`tests/conformance/known-gaps-memory64.json`](tests/conformance/known-gaps-memory64.json).
 - **Benchmark provenance:** All README figures come from dated reports on an AMD Ryzen 7 7800X3D (8C/16T) Linux host using unprofiled monolithic Clang-23 `-O2` builds of `goosew` against upstream Goose `v2026.5` (`clang -O2`, warm runtime cache); earlier PGO reference runs are labeled separately in the archive below.
 
 <details><summary>Full benchmark &amp; release evidence archive (<code>bench/results/</code> and <code>selfhost/results/</code>)</summary>

@@ -1263,7 +1263,7 @@ fn driver_main() -> i64 {
     }
     var o = DriverOptions {}; driver_options(o, arguments);
     if o.help { driver_help(); return 0; }
-    if o.version { write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" (Goose v2026.5)\n"); return 0; }
+    if o.version { write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" (Goose v2026.6)\n"); return 0; }
     if o.bad { return 2; }
     if o.daemon_status {
         let rc = gp_daemon_client(1, driver_daemon_sock(arguments, o), "");

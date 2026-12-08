@@ -2,8 +2,11 @@
 
 Standing rules are in [AGENTS.md](AGENTS.md).
 
-## Where it stands (2026-12-07)
+## Where it stands (2026-12-08)
 
+- **Upstream Goose `v2026.6` (`052dc6ff`) parity on `main`:**
+  - Adopted all `v2026.6` language, stdlib, runtime, and spec changes across both Native C and Direct Wasm (wasm32 & `--wasm-memory64`): §7.16 stackless coroutines (`coro fn`, `yield ... as`, `resume`/`result`, nested `coro fn` calls, debug `0xA5` scribbling, `coro` + `linear` / `slot_pool` / `thread_fn`), §5.5 `linear` types (`trusted fn`, `take`/`replace`, `holds_linear<T>`, local-array scope-exit check, linear `slot_pool`), §6.5 `const assert`, §3.3 checked `.index_of(r, msg)`, 64-bit limb ops (`mul_hi`/`mul_wide`/`add_carry`/`sub_borrow`), and frame-relative offset fixes.
+  - Synced `toolchain.json`, `stdlib/upstream.json`, `native/tests/source-manifest.json`, `tests/conformance/{upstream.tar.gz,cases.json,upstream-vocabulary.json}`, `docs/capabilities.json` (`127` capabilities, `0` errors), `selfhost/guide.goose`, `docs/FEATURES.md`, `docs/TARGET.md`, and `tests/test_v2026_6.py` (`11,717 / 11,719` conformance, `6,940 / 6,940` **100%** split-native, `3,961 / 3,961` upstream `v2026.6` rows, `4,773 / 4,779` memory64, `0` unexpected failures; plain upstream Goose `v2026.6 check` on `selfhost/main.goose` passes with `rc=0`).
 - **Latest release: `v2026.5-4` (Snapshot 89, [record](selfhost/results/2026-12-07/snapshot-89/README.md)):**
   - Synced to upstream Goose **`v2026.5`** (`3fcfb2fd`): **`11,489 / 11,491`** conformance (`0` unexpected; only 2 documented frozen wasm32 rows), **`6,712 / 6,712`** (`100.00%`) 3-unit split-native conformance, **`4,773 / 4,779`** memory64 conformance (`0` unexpected), `54` native checks ok, and **`224`** unit tests ok.
   - **Compiler cleanup (`52318f3..7832a1e`, `−9,455` LOC / `−12.3%`) & macOS `G_ASM_SYM` fix:** Cut `selfhost/*.goose` from `76,738` to `67,283` LOC (removed dead `check_body`, concrete-frame lifetime mode, duplicate B+ trees/LICM/BCE/monomorphization/watch checker code; converted `Lifetimes` to `root struct`; O(1) stamps in `watch_chk_record_fn`; simplified native C lowering + portable `__USER_LABEL_PREFIX__` `G_ASM_SYM` wrapper for `extern fn`/`export fn`), shrinking the frozen fixed-point C seed by **`−19.0%`** (`42.86 → 34.71 MB`) and the profiled `goosew` binary by **`−8.3%`** (`7.61 → 6.97 MB`) while keeping plain upstream Goose `v2026.5 check` green (`rc=0`).
@@ -20,7 +23,7 @@ Standing rules are in [AGENTS.md](AGENTS.md).
 ## Next priorities
 
 1. **Keep sibling checkouts (`../squid-lang`, `../wtime`, upstream Goose) strictly read-only** and measure frozen archived inputs.
-2. **Track upstream Goose:** Monitor [aardappel/goose](https://github.com/aardappel/goose) for post-`v2026.5` language/stdlib changes and burn down open items in [docs/FEATURES.md](docs/FEATURES.md).
+2. **Track upstream Goose:** Monitor [aardappel/goose](https://github.com/aardappel/goose) for post-`v2026.6` language/stdlib changes and burn down open items in [docs/FEATURES.md](docs/FEATURES.md).
 3. **Qualification & release gate:** Run `python3 scripts/qualify.py --output-dir build/qualify --jobs 8` (or `python3 scripts/bootstrap.py --verify`) before pushing compiler/runtime batches.
 
 ## Key commands

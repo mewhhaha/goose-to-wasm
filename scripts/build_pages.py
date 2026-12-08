@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_REPO = "https://github.com/aardappel/goose"
-UPSTREAM_REV = "1838de45b8823cac6c3e02a431f0134012212d39"
+UPSTREAM_REV = "052dc6ff8d749decc0346ee1bb73dc2772385115"
 LARGE_DEMOS = {"31_mini_doom", "30_mini_minecraft", "28_physics_boxes"}
 WAD = "freedoom1-e1m1.wad"
 
