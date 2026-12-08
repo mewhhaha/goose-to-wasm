@@ -9581,7 +9581,8 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
                     let index = bucket.first + i;
                     let item = m.functions[index];
                     if item.capture_count == 0 && item.node >= 0 && item.node < watch_fn_replay_key.len {
-                        let rk = watch_fn_replay_key[item.node];
+                        var rk = watch_fn_replay_key[item.node];
+                        if rk == -1 && cg_ws_want_capture { rk = -2147483647; }
                         if rk != -1 {
                             var mb: i32 = -1; var me: i32 = -1;
                             if rk >= 0 && rk < 1000000 {
@@ -10394,7 +10395,8 @@ fn cg_ws_commit_patch(p: const Program&, store: CgWsModuleStore&, cg_sym_ids: i3
         }
         if pf.wf_valid && watch_wasm_valid && idx < watch_wasm_fns.len {
             let fnode = store.functions[idx].node;
-            let rk = if fnode >= 0 && fnode < watch_fn_replay_key.len { watch_fn_replay_key[fnode] } else { -1 };
+            var rk = if fnode >= 0 && fnode < watch_fn_replay_key.len { watch_fn_replay_key[fnode] } else { -1 };
+            if rk == -1 { rk = -2147483647; }
             if rk != -1 {
                 if watch_wasm_fns[idx].replay_key != -1 {
                     watch_wasm_live_bytes -= watch_wasm_fns[idx].result.body_len;
@@ -10911,6 +10913,22 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
 //    -1 : guard triggered / fallback needed (all temporary state cleanly rolled back)
 //    -2 : diagnostic emitted on p.diagnostics (e.g. region_bound overflow)
 //    -3 : disk write error
+fn cg_ws_restore_base(out_path: const u8[:], is_aot: bool, out_buf: u8[>..]&) -> i64 {
+    if !cg_ws_valid || cg_ws_wasm.len == 0 { return -1; }
+    if is_aot {
+        out_buf.clear();
+        out_buf.append(cg_ws_wasm);
+        return cg_ws_wasm.len;
+    }
+    var empty_b: u8[0] = [];
+    var k1: u8[1] = [0]; var o1: i64[1] = [0]; var l1: i64[1] = [cg_ws_wasm.len];
+    if !gp_watch_write_spliced(out_path, cg_ws_wasm[..], empty_b[..], empty_b[..], k1[..], o1[..], l1[..], false) {
+        return -3;
+    }
+    cg_ws_disk_base_layout = true;
+    cg_ws_last_spliced_idxs.clear();
+    return cg_ws_wasm.len;
+}
 fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[:], sid: i64, any_line_shift: bool,
                     w0_types: i64, w0_nodes: i64, w0_syms: i64,
                     out_path: const u8[:], is_aot: bool, out_buf: u8[>..]&) -> i64 {

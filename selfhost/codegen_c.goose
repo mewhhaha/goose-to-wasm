@@ -25,6 +25,7 @@ let cc_runtime_images = embed_file("../native/images.h");
 let cc_runtime_runs = embed_file("../native/runs.h");
 let cc_runtime_workers = embed_file("../native/threads.h");
 let cc_runtime_compiler_watch = embed_file("../native/compiler_watch.h");
+let cc_runtime_compiler_daemon = embed_file("../native/compiler_daemon.h");
 let cc_runtime_compiler_wtime_aot = embed_file("../native/compiler_wtime_aot.h");
 let cc_runtime_compiler_sha = embed_file("../native/compiler_sha.h");
 let cc_runtime_compiler_editor = embed_file("../native/compiler_editor.h");
@@ -4913,7 +4914,44 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if same_bytes(name, "gp_editor_tool") && result == TYPE_I64 { return 5; }
         if same_bytes(name, "gp_default_jobs") && cc_kind(p, result) == TY_INT && p.types[result].count == 64 && (p.types[result].flags & TF_UNSIGNED) == 0 { return 2; }
         if same_bytes(name, "gp_barrier") && cc_kind(p, result) == TY_VOID { return 3; }
+        if same_bytes(name, "gp_watch_daemon_check") && result == TYPE_BOOL { return 11; }
         return 0;
+    }
+    if result == TYPE_BOOL && same_bytes(name, "gp_watch_output_matches") {
+        let a = p.nodes[n.first].type_id;
+        if p.nodes[n.first].next < 0 && cc_kind(p, a) == TY_SLICE && p.types[a].element == TYPE_U8 { return 12; }
+    }
+    if result == TYPE_I64 && same_bytes(name, "gp_daemon_client") {
+        var arg = n.first;
+        var ok = true;
+        for ai in 0..3 {
+            if arg < 0 { ok = false; break; }
+            let ty = p.nodes[arg].type_id;
+            if ai == 0 { if ty != TYPE_I64 { ok = false; break; } }
+            else if cc_kind(p, ty) != TY_SLICE || p.types[ty].element != TYPE_U8 { ok = false; break; }
+            arg = p.nodes[arg].next;
+        }
+        if ok && arg < 0 { return 13; }
+    }
+    if result == TYPE_I64 && same_bytes(name, "gp_daemon_serve_next") {
+        var arg = n.first;
+        var ok = true;
+        for ai in 0..5 {
+            if arg < 0 { ok = false; break; }
+            let ty = p.nodes[arg].type_id;
+            if ai == 0 { if cc_kind(p, ty) != TY_SLICE || p.types[ty].element != TYPE_U8 { ok = false; break; } }
+            else if ai == 1 { if ty != TYPE_I64 { ok = false; break; } }
+            else {
+                if cc_kind(p, ty) != TY_REF || cc_relative_cell(p, ty) || cc_flat_image_reference(p, ty) || cc_run_reference(p, ty) { ok = false; break; }
+                let arr_ty = p.types[ty].element;
+                if cc_kind(p, arr_ty) != TY_ARRAY || p.types[arr_ty].array_kind != A_GROW || p.types[arr_ty].element != TYPE_U8 { ok = false; break; }
+            }
+            arg = p.nodes[arg].next;
+        }
+        if ok && arg < 0 { return 14; }
+    }
+    if cc_kind(p, result) == TY_VOID && same_bytes(name, "gp_daemon_serve_finish") {
+        if p.nodes[n.first].next < 0 && p.nodes[n.first].type_id == TYPE_I64 { return 15; }
     }
     if result == TYPE_BOOL && same_bytes(name, "gp_watch_probe_events") {
         let second = p.nodes[n.first].next;
@@ -5070,9 +5108,11 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
                 cc_id(out, "g_s", p.nodes[p1].symbol); cc_text(out, ");");
             }
             else if pb == 5 { cc_text(out, "return g_editor_tool();"); }
+            else if pb == 11 { cc_text(out, "return g_watch_daemon_check();"); }
+            else if pb == 15 { cc_text(out, "g_daemon_serve_finish("); cc_param(p, out, function, 0); cc_text(out, ");"); }
             else {
-                let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else if pb == 10 { "g_watch_write_spliced" } else { "g_os_write_atomic" };
-                let argc = if pb == 6 { 3 } else if pb == 9 { 6 } else if pb == 10 { 8 } else { 2 };
+                let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else if pb == 10 { "g_watch_write_spliced" } else if pb == 12 { "g_watch_output_matches" } else if pb == 13 { "g_daemon_client" } else if pb == 14 { "g_daemon_serve_next" } else { "g_os_write_atomic" };
+                let argc = if pb == 6 || pb == 13 { 3 } else if pb == 9 { 6 } else if pb == 10 { 8 } else if pb == 12 { 1 } else if pb == 14 { 5 } else { 2 };
                 cc_text(out, "return "); cc_text(out, cname); cc_text(out, "(");
                 for ai in 0..argc { if ai > 0 { cc_text(out, ","); } cc_param(p, out, function, ai); }
                 cc_text(out, ");");
@@ -5833,7 +5873,8 @@ fn cc_split_assemble_unit(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnit
     if st.has_cpool { cc_text(unit_out, cc_runtime_compiler_parallel); }
     if st.has_editor { cc_text(unit_out, cc_runtime_compiler_editor); }
     if st.has_sha { cc_text(unit_out, cc_runtime_compiler_sha); }
-    if st.has_watch { cc_text(unit_out, cc_runtime_compiler_watch); }
+    if st.has_watch || st.has_daemon || (is_entry && parallel_pool) { cc_text(unit_out, cc_runtime_compiler_watch); }
+    if st.has_daemon || (is_entry && parallel_pool) { cc_text(unit_out, cc_runtime_compiler_daemon); }
     if st.has_wtime_aot { cc_text(unit_out, cc_runtime_compiler_wtime_aot); }
     cc_text(unit_out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n");
     if po_decls_out.len > 0 { unit_out.append(po_decls_out); }
@@ -6141,7 +6182,7 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
     if images { cc_text(out, cc_runtime_images); }
     if has_self_runs { cc_text(out, cc_runtime_runs); }
     if need_threads { cc_text(out, cc_runtime_workers); }
-    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); cc_text(out, cc_runtime_compiler_watch); cc_text(out, cc_runtime_compiler_wtime_aot); }
+    if parallel_pool { cc_text(out, cc_runtime_compiler_parallel); cc_text(out, cc_runtime_compiler_editor); cc_text(out, cc_runtime_compiler_sha); cc_text(out, cc_runtime_compiler_watch); cc_text(out, cc_runtime_compiler_daemon); cc_text(out, cc_runtime_compiler_wtime_aot); }
     cc_text(out, "G_FN void g_initialize(void);G_SHARED int g_initialized;G_SHARED int64_t g_global_regions;\n");
     cc_pool_origins(p, out, used_types); cc_emit_typedefs(p, out, used, used_types, packed_structs);
     cc_text(out, "/* GOOSE_C_HEADERS */\n");

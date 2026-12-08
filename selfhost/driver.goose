@@ -30,6 +30,8 @@ struct DriverOptions {
     dump: bool = false, dump_ir: bool = false, run: bool = false, debug: bool = false, library: bool = false, shared: bool = false, standalone: bool = false, reachable_program: bool = false, expansion_limit: i64 = 100000, stack_reserve: i64 = 0,
     error_format: i64 = 0, color: i64 = 0,
     watch: bool = false, help: bool = false, version: bool = false, bad: bool = false,
+    daemon: bool = false, no_daemon: bool = false, daemon_status: bool = false, daemon_stop: bool = false,
+    daemon_serve_arg: i64 = -1, daemon_sock_arg: i64 = -1, daemon_sock_eq: bool = false,
 }
 fn driver_json(out: u8[>..]&, text: const u8[:]) {
     out.push('"');
@@ -185,6 +187,10 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
         if same_bytes(a, "--help") || same_bytes(a, "-h") { o.help = true; }
         else if same_bytes(a, "--version") { o.version = true; }
         else if same_bytes(a, "--watch") { o.watch = true; }
+        else if same_bytes(a, "--daemon") { o.daemon = true; o.no_daemon = false; }
+        else if same_bytes(a, "--no-daemon") { o.no_daemon = true; o.daemon = false; }
+        else if same_bytes(a, "--daemon-status") { o.daemon_status = true; }
+        else if same_bytes(a, "--daemon-stop") { o.daemon_stop = true; }
         else if same_bytes(a, "--check") { o.check = true; }
         else if same_bytes(a, "--parse") { o.parse = true; }
         else if same_bytes(a, "--tokens") { o.tokens = true; }
@@ -217,14 +223,19 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                     if eq + 1 >= a.len { driver_error("missing option value"); o.bad = true; break; }
                     o.cache_dir_arg = at - 1; o.cache_dir_eq = true; continue;
                 }
+                else if same_bytes(opt, "--daemon-sock") {
+                    if eq + 1 >= a.len { driver_error("missing option value"); o.bad = true; break; }
+                    o.daemon_sock_arg = at - 1; o.daemon_sock_eq = true; continue;
+                }
             } else {
-                let val_opts: const u8[:][21] = [
+                let val_opts: const u8[:][23] = [
                     "-o", "--stdlib", "--wasm-stats", "--wasm-region-profile", "--wasm-deps", "--cc",
                     "--emit-runtime", "--header", "--cache-dir", "--error-format", "--color", "--jobs",
                     "-j", "--target", "--runner", "--stack-reserve", "--expansion-node-limit",
                     "--wasm-initial-pages", "--wasm-max-pages", "--c-split-dir", "--c-units",
+                    "--daemon-serve", "--daemon-sock",
                 ];
-                for vi in 0..21 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
+                for vi in 0..23 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
             }
             if kind < 0 { driver_error("unknown compiler option"); write_stderr(a); write_stderr("\n"); o.bad = true; continue; }
             if at >= arguments.len { driver_error("missing option value"); o.bad = true; break; }
@@ -244,6 +255,8 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
             else if kind == 13 { driver_set_target(o, v); }
             else if kind == 14 { driver_set_runner(o, v); }
             else if kind == 19 { o.c_split_dir_arg = at - 1; }
+            else if kind == 21 { o.daemon_serve_arg = at - 1; }
+            else if kind == 22 { o.daemon_sock_arg = at - 1; o.daemon_sock_eq = false; }
             else if kind == 20 {
                 let number, ok = driver_number(v);
                 if !ok || number < 1 || number > 64 { driver_error("--c-units must be between 1 and 64"); o.bad = true; }
@@ -1173,9 +1186,59 @@ fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) 
 }
 let GOOSE_TO_WASM_VERSION = "v2026.5-4";
 fn driver_help() {
-    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
+    write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" — fast Goose compiler (direct WebAssembly, wtime-aot & native C)\nUsage: goosew source.goose [--target wasm-direct|aot-x64|aot-aarch64|native|c] -o output [-O0|-O1|-O2]\n       goosew fmt|lsp [arguments...]  Use the upstream formatter or language server.\n       goosew guide [topic|--cheatsheet|--list]\n  --check --parse --tokens --dump --debug --stdlib DIR --wasm-stats FILE --wasm-deps FILE\n  --watch                   Rebuild after a source, import or embedded file changes.\n  --daemon, --no-daemon     Use/auto-start or bypass the local resident daemon (GOOSEW_DAEMON=1|0).\n  --daemon-status           Print status of the local resident daemon.\n  --daemon-stop             Stop the local resident daemon.\n  --cache-dir DIR           Content-addressed incremental build cache directory.\n  --jobs N|auto, -j N       Worker thread count for parallel compilation (default auto).\n  --error-format text|json  Diagnostic output format (default text).\n  --color auto|always|never Colorize text diagnostics (default auto; respects NO_COLOR).\n  --emit-runtime FILE  Write the standalone native C runtime unit and exit.\n  --c-split-dir DIR    Emit content-addressed split C units into DIR (with --c-units N).\n  --header FILE        Emit a C host header (goose_init, goose_exit, exports) and separate-runtime C.\n  --shared             Build or emit a C shared library with exported symbols.\n  --standalone         Embed the native C runtime even when emitting with --header.\n  --wasm-memory64      Target WebAssembly memory64.\n  --wasm-bundled-host  Target the bundled host implementations for recognized imports.\n  --reachable-program  Check only functions a root reaches, and the signatures of the rest.\n  --expansion-node-limit N  Total const for expansion size (default 100000).\n  --stack-reserve SIZE  Address space reserved per data stack in a native program, from 64K to 256T\n                        with a K, M, G or T suffix (default 2G).\n  --runner MODE        Wasm runner for --run: auto, wasmtime, winch, wtime-aot, wtime-aot-fast, wtime, node.\n  --run                Build & run native C, run wtime-aot executable, or execute Wasm with --runner.\n  guide [topic]        Print Goose language & goosew CLI cheatsheet (--cheatsheet, --list).\n  --version            Print compiler version.\n");
 }
 fn gp_editor_tool() -> i64 { driver_error("editor tools require the native compiler"); return 2; }
+fn driver_daemon_sock(arguments: u8[:][:], o: const DriverOptions&) -> const u8[:] {
+    if o.daemon_sock_arg < 0 { return ""; }
+    let raw = arguments[o.daemon_sock_arg];
+    if o.daemon_sock_eq { return raw[14..]; }
+    return raw;
+}
+fn driver_sig_arg(out: u8[>..]&, arguments: u8[:][:], idx: i64, strip_prefix: i64 = 0) {
+    if idx >= 0 && idx < arguments.len {
+        let a = arguments[idx];
+        if strip_prefix > 0 && strip_prefix <= a.len { out.append(a[strip_prefix..]); }
+        else { out.append(a); }
+    }
+    out.push(0);
+}
+fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverOptions&,
+                            cwd: const u8[:], env_blob: const u8[:]) {
+    out.clear();
+    out.append(cwd); out.push(0);
+    out.format(env_blob.len); out.push(':'); out.append(env_blob); out.push(0);
+    out.format(o.target); out.push(','); out.format(o.optimization); out.push(',');
+    out.format(o.jobs); out.push(','); out.format(o.initial_pages); out.push(',');
+    out.format(o.maximum_pages); out.push(','); out.format(o.expansion_limit); out.push(',');
+    out.format(o.stack_reserve); out.push(','); out.format(o.error_format); out.push(',');
+    out.format(o.color); out.push(','); out.format(o.c_units); out.push(',');
+    out.push(if o.memory64 { '1' } else { '0' });
+    out.push(if o.check { '1' } else { '0' });
+    out.push(if o.parse { '1' } else { '0' });
+    out.push(if o.tokens { '1' } else { '0' });
+    out.push(if o.dump { '1' } else { '0' });
+    out.push(if o.dump_ir { '1' } else { '0' });
+    out.push(if o.debug { '1' } else { '0' });
+    out.push(if o.library { '1' } else { '0' });
+    out.push(if o.shared { '1' } else { '0' });
+    out.push(if o.standalone { '1' } else { '0' });
+    out.push(if o.reachable_program { '1' } else { '0' });
+    out.push(if o.region_stats { '1' } else { '0' });
+    out.push(if o.bundled_host { '1' } else { '0' });
+    out.push(0);
+    driver_sig_arg(out, arguments, o.source_arg);
+    driver_sig_arg(out, arguments, o.output_arg);
+    driver_sig_arg(out, arguments, o.stdlib_arg);
+    driver_sig_arg(out, arguments, o.stats_arg);
+    driver_sig_arg(out, arguments, o.dependencies_arg);
+    driver_sig_arg(out, arguments, o.cc_arg);
+    driver_sig_arg(out, arguments, o.profile_arg);
+    driver_sig_arg(out, arguments, o.emit_runtime_arg);
+    driver_sig_arg(out, arguments, o.header_arg);
+    driver_sig_arg(out, arguments, o.c_split_dir_arg);
+    driver_sig_arg(out, arguments, o.cache_dir_arg, if o.cache_dir_eq { 12 } else { 0 });
+}
 fn driver_main() -> i64 {
     // Copy argv out of stdlib's global argv_text buffer so driver_build cannot invalidate it.
     var arg_bytes: u8[>..] = [];
@@ -1202,6 +1265,20 @@ fn driver_main() -> i64 {
     if o.help { driver_help(); return 0; }
     if o.version { write_stdout("goose-to-wasm "); write_stdout(GOOSE_TO_WASM_VERSION); write_stdout(" (Goose v2026.5)\n"); return 0; }
     if o.bad { return 2; }
+    if o.daemon_status {
+        let rc = gp_daemon_client(1, driver_daemon_sock(arguments, o), "");
+        if rc < 0 { driver_error("daemon requires the native Linux compiler"); return 2; }
+        return rc;
+    }
+    if o.daemon_stop {
+        let rc = gp_daemon_client(2, driver_daemon_sock(arguments, o), "");
+        if rc < 0 { return 0; }
+        return rc;
+    }
+    if o.daemon_serve_arg >= 0 {
+        watch_active = true;
+        return driver_run_session(arguments, o, true, arguments[o.daemon_serve_arg]);
+    }
     if o.emit_runtime_arg >= 0 && o.source_arg < 0 {
         var runtime_out: u8[>..] = [];
         generate_c_runtime(runtime_out);
@@ -1209,10 +1286,50 @@ fn driver_main() -> i64 {
         return 0;
     }
     if o.source_arg < 0 { driver_help(); return 2; }
+    var use_daemon = o.daemon;
+    if !use_daemon && !o.no_daemon {
+        var dm_env: u8[>..] = [];
+        if env("GOOSEW_DAEMON", dm_env) && (same_bytes(dm_env, "1") || same_bytes(dm_env, "true")) {
+            use_daemon = true;
+        }
+    }
+    if use_daemon && !o.watch && !(o.target == 1 && o.run) {
+        var argv_blob: u8[>..] = [];
+        var ai: i64 = 0;
+        while ai < arguments.len {
+            let a = arguments[ai];
+            if ai > 0 {
+                if same_bytes(a, "--daemon") || same_bytes(a, "--no-daemon") || same_bytes(a, "--run") { ai += 1; continue; }
+                if same_bytes(a, "--daemon-sock") { ai += 2; continue; }
+                if starts_with(a, "--daemon-sock=") { ai += 1; continue; }
+            }
+            argv_blob.append(a);
+            argv_blob.push(0);
+            ai += 1;
+        }
+        let drc = gp_daemon_client(0, driver_daemon_sock(arguments, o), argv_blob[..]);
+        if drc >= 0 {
+            if drc == 0 && o.run {
+                var out_path: u8[>..] = [];
+                if o.output_arg >= 0 { out_path.append(arguments[o.output_arg]); }
+                else if o.target == 0 { out_path.append("out.wasm"); }
+                else { out_path.append("out"); }
+                var cdir: u8[>..] = [];
+                if o.cache_dir_arg >= 0 {
+                    let raw_cd = arguments[o.cache_dir_arg];
+                    if o.cache_dir_eq { cdir.append(raw_cd[12..]); } else { cdir.append(raw_cd); }
+                }
+                let win = driver_is_windows();
+                if o.target == 2 || o.target == 3 { return driver_run_aot(o, out_path[..], win); }
+                return driver_run_wasm(o, out_path[..], cdir[..], win);
+            }
+            return drc;
+        }
+    }
     watch_active = o.watch;
     return driver_run_session(arguments, o);
 }
-fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
+fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon_serve: bool = false, daemon_sock: const u8[:] = "") -> i64 {
     var text: u8[>..] = []; var messages: u8[>..] = []; var sources: Source[>..] = [];
     var tokens: Token[>..] = []; var nodes: Node[>..] = []; var types: Type[>..] = [];
     var symbols: Symbol[>..] = []; var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
@@ -1239,18 +1356,96 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     var dirty_bytes: u8[>..] = [];
     var dirty_starts: i64[>..] = [];
     var dirty_lens: i64[>..] = [];
-    let can_ws = o.watch && o.optimization == 0 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
-                 o.c_split_dir_arg < 0 && !o.shared && o.header_arg < 0 && o.emit_runtime_arg < 0 &&
-                 (o.target == 0 || o.target == 2 || o.target == 3 || o.check);
+    var req_argv: u8[>..] = [];
+    var req_cwd: u8[>..] = [];
+    var req_env: u8[>..] = [];
+    var last_sig: u8[>..] = [];
+    var cur_sig: u8[>..] = [];
+    var daemon_stale_probes = false;
+    var daemon_last_failed = false;
+    var daemon_last_out_bytes: i64 = 0;
     var force_full = true;
     loop {
-        if o.watch {
+        var req_arg_list: u8[:][>..] = [];
+        var cur_o = o_in;
+        if daemon_serve {
+            req_argv.clear(); req_cwd.clear(); req_env.clear();
+            let srv = gp_daemon_serve_next(daemon_sock, 600, req_argv, req_cwd, req_env);
+            if srv <= 0 { return 0; }
+            var ap: i64 = 0;
+            while ap < req_argv.len {
+                var ae = ap;
+                while ae < req_argv.len && req_argv[ae] != 0 { ae += 1; }
+                req_arg_list.push(req_argv[ap..ae]);
+                ap = ae + 1;
+            }
+            cur_o = DriverOptions {};
+            driver_options(cur_o, req_arg_list[..]);
+            if cur_o.bad || cur_o.source_arg < 0 {
+                if !cur_o.bad { driver_help(); }
+                gp_daemon_serve_finish(2);
+                continue;
+            }
+        }
+        let arguments: u8[:][:] = if daemon_serve { req_arg_list[..] } else { arguments_in };
+        let o: const DriverOptions& = cur_o;
+        let session_mode = o.watch || daemon_serve;
+        watch_active = session_mode;
+        let can_ws = session_mode && o.optimization == 0 && !o.tokens && !o.parse && !o.dump && !o.dump_ir &&
+                     o.c_split_dir_arg < 0 && !o.shared && o.header_arg < 0 && o.emit_runtime_arg < 0 &&
+                     (o.target == 0 || o.target == 2 || o.target == 3 || o.check);
+        if daemon_serve {
+            driver_build_session_sig(cur_sig, arguments, o, req_cwd[..], req_env[..]);
+            if !force_full && same_bytes(cur_sig, last_sig) && can_ws && ws.active && watch_probes.len > 0 && !daemon_stale_probes {
+                if daemon_last_failed {
+                    dirty_probes.clear(); dirty_bytes.clear(); dirty_starts.clear(); dirty_lens.clear();
+                    watch_scan_probes(false, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
+                } else {
+                    watch_daemon_check_dirty(dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
+                }
+                if dirty_probes.len == 0 {
+                    var out_ok = false;
+                    var out_p: u8[>..] = [];
+                    if o.output_arg >= 0 { out_p.append(arguments[o.output_arg]); }
+                    else if o.target == 0 { out_p.append("out.wasm"); }
+                    else if o.target == 1 { out_p.append("out.c"); }
+                    else { out_p.append("out"); }
+                    if o.check { out_ok = true; }
+                    else if o.target == 0 && gp_watch_output_matches(out_p[..]) { out_ok = true; }
+                    if out_ok {
+                        var zcode: i64 = 0;
+                        if o.stats_arg >= 0 {
+                            if !driver_stats(p, arguments[o.stats_arg], if o.check { 0 } else { daemon_last_out_bytes }, 0, 0, 0, 0, false, false, true) {
+                                driver_error("cannot write statistics"); zcode = 1;
+                            }
+                        }
+                        if zcode == 0 && o.dependencies_arg >= 0 {
+                            if !driver_dependencies(p, arguments[o.dependencies_arg]) {
+                                driver_error("cannot write dependency manifest"); zcode = 1;
+                            }
+                        }
+                        if zcode == 0 && p.warnings.len > 0 { driver_diagnostics(p, o); }
+                        daemon_last_failed = zcode != 0;
+                        gp_daemon_serve_finish(zcode);
+                        continue;
+                    }
+                    force_full = true;
+                }
+            } else {
+                last_sig.clear(); last_sig.append(cur_sig);
+                force_full = true;
+                dirty_probes.clear();
+                daemon_stale_probes = false;
+                daemon_last_failed = false;
+            }
+        }
+        if session_mode {
             watch_build_seq += 1;
             watch_reused = 0; watch_reused_bodies = 0; watch_reused_chk_bodies = 0; watch_reused_wasm_bodies = 0;
         }
         var code: i64 = 0;
         var ran_fast = false;
-        if o.watch && !force_full && can_ws && ws.active && dirty_probes.len == 1 {
+        if session_mode && !force_full && can_ws && ws.active && dirty_probes.len == 1 {
             let pi = dirty_probes[0];
             if pi >= 0 && pi < watch_probes.len {
                 let pr = watch_probes[pi];
@@ -1291,9 +1486,38 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                         var tc_ns: i64 = 0;
                         let status = ws_try_apply_edit(p, ws_chk, ws, cg_store, pi, sid, dirty_bytes, ns, nlen, parse_ns, tc_ns);
                         if status < 0 { break; }
+                        if status == 2 {
+                            var rev_bytes: i64 = 0;
+                            let rev_t0 = clock_ns();
+                            if !o.check {
+                                var rev_out: u8[>..] = [];
+                                let rres = cg_ws_restore_base(paths[output_start..output_end], is_aot, rev_out);
+                                if rres == -1 { break; }
+                                if rres == -3 { driver_error("cannot write output"); ran_fast = true; code = 1; break; }
+                                rev_bytes = rres;
+                                if is_aot {
+                                    let acode = driver_aot_build(o, rev_out, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                                    if acode != 0 { ran_fast = true; code = acode; break; }
+                                }
+                            }
+                            let rev_gen_ns = clock_ns() - rev_t0;
+                            if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], rev_bytes, parse_ns, 0, 0, rev_gen_ns, false, false, true) {
+                                driver_error("cannot write statistics"); ran_fast = true; code = 1; break;
+                            }
+                            if dependency_end > dependency_start && !driver_dependencies(p, paths[dependency_start..dependency_end]) {
+                                driver_error("cannot write dependency manifest"); ran_fast = true; code = 1; break;
+                            }
+                            if p.warnings.len > 0 { driver_diagnostics(p, o); }
+                            daemon_last_out_bytes = rev_bytes;
+                            ran_fast = true;
+                            if !o.run { code = 0; break; }
+                            if is_aot { code = driver_run_aot(o, paths[output_start..output_end], win); break; }
+                            code = driver_run_wasm(o, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                            break;
+                        }
                         if status == 0 {
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, cg_store, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, daemon_serve);
                             ran_fast = true; code = 1; break;
                         }
 
@@ -1314,14 +1538,14 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                         if p.diagnostics.len > 0 {
                             p.cache_probe_text.resize(cpt0, 0);
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, cg_store, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, daemon_serve);
                             ran_fast = true; code = 1; break;
                         }
                         check_validate_thread_globals(p);
                         if p.diagnostics.len > 0 {
                             p.cache_probe_text.resize(cpt0, 0);
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, cg_store, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, daemon_serve);
                             ran_fast = true; code = 1; break;
                         }
                         let total_tc_ns = tc_ns + p.lifetime_ns;
@@ -1389,12 +1613,12 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                         if sp_res == -2 {
                             gen_ns = clock_ns() - gen_t0;
                             driver_diagnostics(p, o);
-                            ws_rollback(p, ws_chk, ws, cg_store, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, daemon_serve);
                             ran_fast = true; code = 1; break;
                         } else if sp_res == -3 {
                             gen_ns = clock_ns() - gen_t0;
                             driver_error("cannot write output");
-                            ws_rollback(p, ws_chk, ws, cg_store, false);
+                            ws_rollback(p, ws_chk, ws, cg_store, daemon_serve);
                             ran_fast = true; code = 1; break;
                         } else if sp_res >= 0 {
                             gen_ns = clock_ns() - gen_t0;
@@ -1436,7 +1660,7 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                             gen_ns = clock_ns() - gen_t0;
                             if p.diagnostics.len > 0 {
                                 driver_diagnostics(p, o);
-                                ws_rollback(p, ws_chk, ws, cg_store, false);
+                                ws_rollback(p, ws_chk, ws, cg_store, daemon_serve);
                                 ran_fast = true; code = 1; break;
                             }
                             out_bytes = output.len;
@@ -1463,6 +1687,7 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                             ran_fast = true; code = 1; break;
                         }
                         if p.warnings.len > 0 { driver_diagnostics(p, o); }
+                        daemon_last_out_bytes = out_bytes;
                         ran_fast = true;
                         if !o.run { code = 0; break; }
                         if is_aot { code = driver_run_aot(o, paths[output_start..output_end], win); break; }
@@ -1472,7 +1697,7 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
             }
         }
         if !ran_fast {
-            if !force_full || o.watch {
+            if !force_full || session_mode {
                 watch_probes.clear(); watch_probe_bytes.clear(); watch_source_modules.clear();
                 ws_program_clear(p);
                 check_reset(ws_chk);
@@ -1780,6 +2005,7 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                 }
                 if dependency_end > dependency_start && !driver_dependencies(p, paths[dependency_start..dependency_end]) { driver_error("cannot write dependency manifest"); code = 1; break; }
                 if p.warnings.len > 0 { driver_diagnostics(p, o); }
+                daemon_last_out_bytes = output.len;
                 if seed_ws { ws_seed_baseline(p, ws_chk, ws, pre_sym_flags[..], pre_node_flags[..], ws_scope_parents.len, ws_pool_references.len, false); }
                 if !o.run || link_shared { code = 0; break; }
                 var command: u8[>..] = [];
@@ -1818,7 +2044,7 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                     code = driver_run_wasm(o, paths[output_start..output_end], paths[cache_start..cache_end], win);
                 }
             }
-            if o.watch {
+            if session_mode {
                 // Compact superseded module versions in-place without wiping live checker/Wasm/ISL caches.
                 if code == 0 && (watch_text.len > watch_probe_bytes.len * 3 / 2 + 524288 || watch_modules.len > watch_source_modules.len + 4) {
                     var old_to_new_mod: i32[>..] = [];
@@ -1836,6 +2062,19 @@ fn driver_run_session(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
                     life_isl_watch_clear();
                 }
             }
+        }
+        if daemon_serve {
+            daemon_last_failed = code != 0;
+            if code == 0 && can_ws && ws.active && watch_probes.len > 0 {
+                var arm_dp: i32[>..] = []; var arm_db: u8[>..] = []; var arm_ds: i64[>..] = []; var arm_dl: i64[>..] = [];
+                watch_arm_probes(arm_dp, arm_db, arm_ds, arm_dl);
+                daemon_stale_probes = arm_dp.len > 0;
+            } else if code != 0 && !ran_fast {
+                last_sig.clear();
+                force_full = true;
+            }
+            gp_daemon_serve_finish(code);
+            continue;
         }
         if !o.watch || watch_probes.len == 0 { return code; }
         let events = watch_arm_probes(dirty_probes, dirty_bytes, dirty_starts, dirty_lens);

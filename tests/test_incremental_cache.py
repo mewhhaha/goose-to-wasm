@@ -2823,6 +2823,168 @@ class IncrementalCache(unittest.TestCase):
             proc.stdout.close()
             proc.stderr.close()
 
+    def test_daemon_lifecycle_isolation_concurrency_and_bit_exactness(self):
+        """Batch 1C: local Unix-socket resident daemon lifecycle, zero-change fast return,
+        deleted-output recovery, hot-splice bit-exactness, diagnostic soundness, cwd/env isolation,
+        concurrent flock auto-spawn, and binary-identity socket rotation."""
+        if sys.platform != "linux":
+            self.skipTest("Unix-socket daemon tests target Linux")
+        import concurrent.futures
+        import shutil
+
+        proj1 = self.work / "d_proj1"
+        proj2 = self.work / "d_proj2"
+        proj1.mkdir()
+        proj2.mkdir()
+        sock = self.work / "test_daemon.sock"
+
+        mod_a = proj1 / "dm_a.goose"
+        mod_b = proj1 / "dm_b.goose"
+        main1 = proj1 / "dm_main.goose"
+        base_a = (
+            "fn f_a(x: i64) -> i64 { return x + 1; }\n"
+            "fn f_b(x: i64) -> i64 { assert(x >= 0); return x + 2; }\n"
+        )
+        base_b = "fn helper_b(x: i64) -> i64 { return x * 3; }\n"
+        main1.write_text(
+            "import dm_a;\nimport dm_b;\n"
+            "fn main() { print(f_a(1) + f_b(2) + helper_b(3)); }\n"
+        )
+        mod_a.write_text(base_a)
+        mod_b.write_text(base_b)
+
+        main2 = proj2 / "other.goose"
+        main2.write_text("fn main() { print(42); }\n")
+
+        out_d = proj1 / "out_d.wasm"
+        out_c = proj1 / "out_c.wasm"
+        st_d = proj1 / "stats_d.json"
+
+        def run_cli(args, cwd=proj1, extra_env=None):
+            env = {k: v for k, v in os.environ.items() if k not in ("GOOSEW_DAEMON", "GOOSEW_DAEMON_SOCK", "NO_COLOR", "CLICOLOR_FORCE")}
+            env["GOOSEW_DAEMON_IDLE_SECS"] = "30"
+            if extra_env:
+                env.update(extra_env)
+            return subprocess.run(
+                [COMPILER, *args], cwd=str(cwd), env=env,
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+            )
+
+        def assert_exact(tag):
+            rc = run_cli([str(main1), "--stdlib", STDLIB, "--no-daemon", "-O0", "-o", str(out_c)])
+            self.assertEqual(rc.returncode, 0, f"{tag} cold: {rc.stderr}")
+            self.assertEqual(out_d.read_bytes(), out_c.read_bytes(), f"{tag}: daemon != cold SHA-256")
+
+        try:
+            # 1. Status when stopped -> rc 1
+            st0 = run_cli(["--daemon-status", "--daemon-sock", str(sock)])
+            self.assertEqual(st0.returncode, 1, st0.stdout + st0.stderr)
+
+            # 2. Cold --daemon build auto-spawns server & produces bit-exact output
+            r1 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                          "-O0", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            assert_exact("cold")
+            st1 = run_cli(["--daemon-status", "--daemon-sock", str(sock)])
+            self.assertEqual(st1.returncode, 0, st1.stdout + st1.stderr)
+            self.assertIn("daemon running", st1.stdout)
+
+            # 3. Zero-change second call returns 0 and preserves bit-exact output + stats
+            r2 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                          "-O0", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            assert_exact("zero_change")
+            self.assertGreater(json.loads(st_d.read_text())["module_bytes"], 0)
+
+            # 4. External output deletion -> daemon detects missing output & regenerates bit-exact
+            out_d.unlink()
+            r3 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                          "-O0", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r3.returncode, 0, r3.stderr)
+            assert_exact("after_unlink")
+
+            # 5. Hot-splice same-line, multiline grow, and file rotation (all SHA-256 bit-exact)
+            mod_a.write_text(base_a.replace("return x + 1;", "return x + 9;"))
+            r4 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                          "-O0", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r4.returncode, 0, r4.stderr)
+            assert_exact("sameline_splice")
+            self.assertGreater(json.loads(st_d.read_text()).get("reused_wasm_bodies", 0), 0)
+
+            mod_a.write_text(base_a.replace("return x + 1;", "\n    var t: i64 = x + 10;\n    return t + 3;\n"))
+            r5 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                          "-O0", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r5.returncode, 0, r5.stderr)
+            assert_exact("multiline_splice")
+
+            mod_b.write_text(base_b.replace("return x * 3;", "return x * 7;"))
+            r6 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                          "-O0", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r6.returncode, 0, r6.stderr)
+            assert_exact("rotate_mod_b")
+
+            # 6. Type error -> repeat without editing MUST still fail (no false 0-change pass!) -> fix
+            mod_a.write_text(base_a.replace("return x + 1;", "let bad: i64 = \"oops\"; return bad;"))
+            re1 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                           "-O0", "-o", str(out_d)], extra_env={"CLICOLOR_FORCE": "1"})
+            self.assertEqual(re1.returncode, 1)
+            self.assertIn("\x1b[", re1.stderr, "CLICOLOR_FORCE=1 should colorize daemon diagnostics")
+
+            re2 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                           "-O0", "-o", str(out_d)], extra_env={"NO_COLOR": "1"})
+            self.assertEqual(re2.returncode, 1, "repeated broken build must NOT falsely return 0")
+            self.assertNotIn("\x1b[", re2.stderr, "NO_COLOR=1 must isolate env from prior CLICOLOR_FORCE=1")
+
+            mod_a.write_text(base_a)
+            mod_b.write_text(base_b)
+            rfix = run_cli(["--daemon", "--daemon-sock", str(sock), str(main1), "--stdlib", STDLIB,
+                            "-O0", "-o", str(out_d)])
+            self.assertEqual(rfix.returncode, 0, rfix.stderr)
+            assert_exact("after_error_fix")
+
+            # 7. CWD isolation & GOOSEW_DAEMON=1 env activation on same explicit socket
+            out2 = proj2 / "other.wasm"
+            r_other = run_cli(["other.goose", "--stdlib", STDLIB, "-O0", "-o", "other.wasm"],
+                              cwd=proj2, extra_env={"GOOSEW_DAEMON": "1", "GOOSEW_DAEMON_SOCK": str(sock)})
+            self.assertEqual(r_other.returncode, 0, r_other.stderr)
+            self.assertTrue(out2.is_file() and out2.stat().st_size > 0)
+
+            # 8. Stop daemon & verify clean socket removal
+            stp = run_cli(["--daemon-stop", "--daemon-sock", str(sock)])
+            self.assertEqual(stp.returncode, 0, stp.stdout + stp.stderr)
+            self.assertFalse(sock.exists(), "daemon socket should be unlinked after --daemon-stop")
+
+            # 9. Concurrent 6-way cold auto-spawn race test
+            sock_conc = self.work / "conc_daemon.sock"
+            def one_client(i):
+                return run_cli(["--daemon", "--daemon-sock", str(sock_conc), str(main1),
+                                "--stdlib", STDLIB, "-O0", "-o", str(proj1 / f"conc_{i}.wasm")])
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+                    results = list(ex.map(one_client, range(6)))
+                for i, res in enumerate(results):
+                    self.assertEqual(res.returncode, 0, f"concurrent client {i}: {res.stderr}")
+                    self.assertEqual((proj1 / f"conc_{i}.wasm").read_bytes(), out_c.read_bytes())
+            finally:
+                run_cli(["--daemon-stop", "--daemon-sock", str(sock_conc)])
+
+            # 10. Binary-identity default socket rotation (two distinct compiler copies -> two distinct sockets)
+            bin1 = self.work / "goosew_copy1"
+            bin2 = self.work / "goosew_copy2"
+            shutil.copy2(COMPILER, bin1)
+            shutil.copy2(COMPILER, bin2)
+            env_clean = {k: v for k, v in os.environ.items() if k not in ("GOOSEW_DAEMON", "GOOSEW_DAEMON_SOCK")}
+            s1 = subprocess.run([str(bin1), "--daemon-status"], cwd=str(proj1), env=env_clean,
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            s2 = subprocess.run([str(bin2), "--daemon-status"], cwd=str(proj1), env=env_clean,
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            self.assertEqual(s1.returncode, 1)
+            self.assertEqual(s2.returncode, 1)
+            self.assertNotEqual(s1.stdout.strip(), s2.stdout.strip(),
+                                "different compiler binaries must derive distinct default socket paths")
+        finally:
+            run_cli(["--daemon-stop", "--daemon-sock", str(sock)])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -22867,26 +22867,29 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     var all_fns: i64[>..] = [];
     var fn_has_nested: u8[>..] = [];
     let omit_reads = life_prepare_nodes(p, l, prep_bufs, full, all_fns, fn_has_nested);
-    if !full && p.record_cache_deps && p.cache_compiler_len == 64 && p.cache_dir_len > 0 {
+    let want_disk_life = !full && p.record_cache_deps && p.cache_compiler_len == 64 && p.cache_dir_len > 0;
+    if want_disk_life || (!full && ws_life_want_capture) {
         fp_hex.clear();
         canon_to_sym.clear();
         sym_to_canon.clear();
         life_compute_fingerprint(p, l, standalone, local_pool_refs, omit_reads, orig_type_count,
                                  fn_has_nested[..], fp_hex, canon_to_sym, sym_to_canon);
-        let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
-        if cache_try_load_life(p, cdir, fp_hex, canon_to_sym) {
-            for idx in 0..p.symbols.len {
-                let sym: const Symbol& = p.symbols[idx];
-                if (sym.flags & (S_PARAMETER | S_FUNCTION | S_BUILTIN | S_TYPE | S_GLOBAL)) != 0 { continue; }
-                let ty = sym.type_id;
-                if ty >= 0 && ty < l.ro.type_flags.len && (l.ro.type_flags[ty] & (TF_L_REF | TF_L_HOLDS)) == 0 {
-                    p.symbols[idx].provenance = -2;
+        if want_disk_life {
+            let cdir = p.cache_probe_text[p.cache_dir_start..p.cache_dir_start + p.cache_dir_len];
+            if cache_try_load_life(p, cdir, fp_hex, canon_to_sym) {
+                for idx in 0..p.symbols.len {
+                    let sym: const Symbol& = p.symbols[idx];
+                    if (sym.flags & (S_PARAMETER | S_FUNCTION | S_BUILTIN | S_TYPE | S_GLOBAL)) != 0 { continue; }
+                    let ty = sym.type_id;
+                    if ty >= 0 && ty < l.ro.type_flags.len && (l.ro.type_flags[ty] & (TF_L_REF | TF_L_HOLDS)) == 0 {
+                        p.symbols[idx].provenance = -2;
+                    }
                 }
+                p.life_cache_hit = true;
+                if ws_life_want_capture && ws_life_fn_fps.len > 0 { ws_life_finalize_capture(p, l, omit_reads, fn_has_nested[..]); }
+                l.types_frozen = false;
+                return 0;
             }
-            p.life_cache_hit = true;
-            if ws_life_want_capture && ws_life_fn_fps.len > 0 { ws_life_finalize_capture(p, l, omit_reads, fn_has_nested[..]); }
-            l.types_frozen = false;
-            return 0;
         }
     }
     l.node_roots.resize(p.nodes.len, -1);

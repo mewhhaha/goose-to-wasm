@@ -34,14 +34,21 @@ typedef struct {
     int64_t mtime_nsec;
 } GWatchProbe;
 
-static GWatchDir *g_watch_dirs;
-static size_t g_watch_dir_count;
-static GWatchProbe *g_watch_probes;
-static size_t g_watch_count, g_watch_cursor;
-static char *g_watch_paths_buf;
-static size_t g_watch_paths_len;
-static int g_watch_fd = -1, g_watch_poll;
-static int64_t g_watch_deadline;
+#ifndef G_SHARED
+#define G_SHARED static
+#endif
+#ifndef G_INIT
+#define G_INIT(v) = v
+#endif
+G_SHARED GWatchDir *g_watch_dirs;
+G_SHARED size_t g_watch_dir_count;
+G_SHARED GWatchProbe *g_watch_probes;
+G_SHARED size_t g_watch_count, g_watch_cursor;
+G_SHARED char *g_watch_paths_buf;
+G_SHARED size_t g_watch_paths_len;
+G_SHARED int g_watch_fd G_INIT(-1);
+G_SHARED int g_watch_poll;
+G_SHARED int64_t g_watch_deadline;
 
 static int64_t g_watch_ms(void) {
     struct timespec now;
@@ -293,7 +300,7 @@ typedef struct {
     int valid;
 } GWatchLastOut;
 
-static GWatchLastOut g_watch_last_out = {0};
+G_SHARED GWatchLastOut g_watch_last_out;
 
 static void g_watch_record_last_out(const char *path, size_t len, const struct stat *st) {
     if (!g_watch_last_out.path || g_watch_last_out.path_len != len || memcmp(g_watch_last_out.path, path, len) != 0) {
@@ -455,5 +462,39 @@ static int g_watch_write_spliced(GSlice path, GSlice base, GSlice hdr, GSlice pa
     }
     if (fclose(fp) != 0) ok = 0;
     return ok;
+#endif
+}
+
+static int g_watch_daemon_check(void) {
+#if defined(__linux__)
+    if (g_watch_fd < 0) return 0;
+    int overflow = g_watch_drain_inotify();
+    struct timespec now; clock_gettime(CLOCK_REALTIME, &now);
+    for (size_t j = 0; j < g_watch_count; ++j) {
+        if (g_watch_probes[j].dirty) continue;
+        if (overflow || g_watch_stat_changed(&g_watch_probes[j], (int64_t)now.tv_sec)) {
+            g_watch_probes[j].dirty = 1;
+        }
+    }
+    g_watch_cursor = 0;
+    return 1;
+#else
+    return 0;
+#endif
+}
+
+static int g_watch_output_matches(GSlice path) {
+#if defined(__linux__)
+    if (path.len <= 0 || !g_watch_last_out.valid || (size_t)path.len != g_watch_last_out.path_len) return 0;
+    if (memcmp(g_watch_last_out.path, g_address(path.base), g_watch_last_out.path_len) != 0) return 0;
+    struct stat st;
+    if (stat(g_watch_last_out.path, &st) != 0 || !S_ISREG(st.st_mode)) return 0;
+    return st.st_dev == g_watch_last_out.dev && st.st_ino == g_watch_last_out.ino &&
+           st.st_size == g_watch_last_out.size &&
+           (int64_t)st.st_mtim.tv_sec == g_watch_last_out.mtime_sec &&
+           (int64_t)st.st_mtim.tv_nsec == g_watch_last_out.mtime_nsec;
+#else
+    (void)path;
+    return 0;
 #endif
 }

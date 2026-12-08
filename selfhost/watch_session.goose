@@ -866,9 +866,11 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
     new_raw_buf.append(new_raw_in[new_raw_start..new_raw_start + new_raw_len]);
     let new_raw: const u8[:] = new_raw_buf[..];
     // If a patch is currently live on a DIFFERENT file, commit it if within tail budget, else fallback.
+    var reverted_same_sid = false;
     if ws.has_patch {
         if ws.patch_sid == sid {
             ws_rollback(p, c, ws, cg_store, false);
+            reverted_same_sid = true;
         } else {
             if p.nodes.len > ws.initial_nodes * 6 / 5 + 65536 || p.tokens.len > ws.w0_tokens + 262144 {
                 ws_rollback(p, c, ws, cg_store, true);
@@ -907,6 +909,16 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
 
     let t0 = clock_ns();
     if !ws_index_file(p, c, ws, sid) { return -1; }
+    let old_raw_start0 = ws.file_raw_start[sid];
+    let old_raw0 = ws.skel_text[old_raw_start0..old_raw_start0 + ws.file_raw_len[sid]];
+    if reverted_same_sid && same_bytes(new_raw, old_raw0) {
+        if probe_idx >= 0 && probe_idx < watch_probes.len {
+            watch_update_probe_bytes(probe_idx, true, new_raw);
+        }
+        parsed_ns = clock_ns() - t0;
+        checked_ns = 0;
+        return 2;
+    }
 
     var new_toks: Token[>..] = [];
     var new_lazy: i32[>..] = [];
