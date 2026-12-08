@@ -626,6 +626,25 @@ fn driver_quote(out: u8[>..]&, value: const u8[:], win: bool = false) {
     }
     out.push(39);
 }
+fn driver_opt_flag(out: u8[>..]&, opt: i64) {
+    if opt == 0 { out.append(" -O0"); }
+    else if opt == 1 { out.append(" -O1"); }
+    else { out.append(" -O2"); }
+}
+fn driver_use_lld(cc: const u8[:], win: bool, mac: bool) -> bool {
+    if win || mac || ends_with(cc, "tcc") { return false; }
+    var lld: u8[>..] = [];
+    return driver_find_in_path(lld, "ld.lld", false);
+}
+fn driver_find_runtime_end(output: const u8[:]) -> i64 {
+    let mark = "\n#else /* program units */\n";
+    var at = 0;
+    while at + mark.len <= output.len {
+        if same_bytes(output[at..at + mark.len], mark) { return at; }
+        at++;
+    }
+    return -1;
+}
 // --run splits native C of this many bytes of program functions into a unit
 // each (native/units.h), at most one per hardware thread; less stays whole.
 let DRIVER_UNIT_BYTES: i64 = 2097152;
@@ -638,26 +657,95 @@ fn driver_units(output: const u8[:]) -> i64 {
     if units > threads { units = threads; }
     return units;
 }
-// One shell command: the runtime unit and every program unit compile at
-// once, and link when all of them have.
-fn driver_split_build(command: u8[>..]&, cc: const u8[:], source: const u8[:], binary: const u8[:], units: i64, mac: bool) {
-    var objects: u8[>..] = [];
-    for index in 0..units + 1 {
-        let unit = index - 1;
-        driver_quote(command, cc); command.append(" -std=gnu11 -O2 ");
-        if unit < 0 { command.append("-DG_RUNTIME_UNIT"); }
-        else { command.append("-DG_UNITS="); command.format(units); command.append(" -DG_UNIT="); command.format(unit); }
+// Build a native C executable for --run, caching G_RUNTIME_UNIT across runs
+// and compiling program units concurrently with lld when available.
+fn driver_split_build(command: u8[>..]&, cc: const u8[:], source: const u8[:], binary: const u8[:],
+                      output: const u8[:], runtime_end: i64, units: i64, opt: i64,
+                      cache_dir: const u8[:], mac: bool, use_lld: bool) {
+    var cc_resolved: u8[>..] = [];
+    var has_sep = false;
+    for ch in cc { if ch == '/' { has_sep = true; break; } }
+    if has_sep || !driver_find_in_path(cc_resolved, cc, false) { cc_resolved.append(cc); }
+    var rt_src: u8[>..] = [];
+    rt_src.append(output[..runtime_end + 1]);
+    rt_src.append("#endif\n");
+    var rt_key_raw: u8[>..] = [];
+    rt_key_raw.append("GOOSEW_RT_OBJ_V1\n");
+    rt_key_raw.append(cc_resolved); rt_key_raw.push('\n');
+    rt_key_raw.format(opt); rt_key_raw.push('\n');
+    rt_key_raw.append(rt_src);
+    var rt_hex: u8[>..] = [];
+    cache_sha256_hex(rt_key_raw, rt_hex);
+    var rt_cache_dir: u8[>..] = [];
+    if cache_dir.len > 0 {
+        make_dir(cache_dir);
+        rt_cache_dir.append(cache_dir);
+        if rt_cache_dir[rt_cache_dir.len - 1] != '/' { rt_cache_dir.push('/'); }
+        rt_cache_dir.append("native-runtime");
+    } else {
+        var tmp_env: u8[>..] = [];
+        if env("TMPDIR", tmp_env) && tmp_env.len > 0 {
+            rt_cache_dir.append(tmp_env);
+            if rt_cache_dir[rt_cache_dir.len - 1] != '/' { rt_cache_dir.push('/'); }
+            rt_cache_dir.append("goosew-rt-cache");
+        } else {
+            rt_cache_dir.append("/tmp/goosew-rt-cache");
+        }
+    }
+    var cached_rt: u8[>..] = [];
+    cached_rt.append(rt_cache_dir); cached_rt.push('/'); cached_rt.append(rt_hex); cached_rt.append(".o");
+    let rt_hit = driver_has_file(cached_rt);
+    var rt_c_path: u8[>..] = [];
+    var rt_obj_path: u8[>..] = [];
+    var can_store_rt = false;
+    if !rt_hit {
+        can_store_rt = make_dir(rt_cache_dir);
+        rt_c_path.append(binary); rt_c_path.append(".unit-runtime.c");
+        rt_obj_path.append(binary); rt_obj_path.append(".unit-runtime.o");
+        if !write_file(rt_c_path, rt_src) { rt_c_path.clear(); rt_c_path.append(source); }
+    }
+    var link_objects: u8[>..] = [];
+    var temp_files: u8[>..] = [];
+    var pids: i64 = 0;
+    if rt_hit {
+        link_objects.push(' '); driver_quote(link_objects, cached_rt);
+    } else {
+        driver_quote(command, cc); command.append(" -std=gnu11"); driver_opt_flag(command, opt);
+        command.append(" -fno-strict-aliasing -ffp-contract=off -DG_RUNTIME_UNIT -c -x c ");
+        driver_quote(command, rt_c_path); command.append(" -x none -o "); driver_quote(command, rt_obj_path);
+        link_objects.push(' '); driver_quote(link_objects, rt_obj_path);
+        temp_files.push(' '); driver_quote(temp_files, rt_obj_path);
+        if !same_bytes(rt_c_path, source) { temp_files.push(' '); driver_quote(temp_files, rt_c_path); }
+        command.append(" & p"); command.format(pids); command.append("=$!; ");
+        pids += 1;
+    }
+    for unit in 0..units {
+        driver_quote(command, cc); command.append(" -std=gnu11"); driver_opt_flag(command, opt);
+        command.append(" -fno-strict-aliasing -ffp-contract=off -DG_UNITS="); command.format(units);
+        command.append(" -DG_UNIT="); command.format(unit);
         command.append(" -c -x c "); driver_quote(command, source); command.append(" -x none -o ");
-        var object: u8[>..] = []; object.append(binary); object.append(".unit");
-        if unit < 0 { object.append("-runtime"); } else { object.format(unit); }
-        object.append(".o"); driver_quote(command, object); objects.push(' '); driver_quote(objects, object);
-        command.append(" & p"); command.format(index); command.append("=$!; ");
+        var object: u8[>..] = []; object.append(binary); object.append(".unit"); object.format(unit); object.append(".o");
+        driver_quote(command, object);
+        link_objects.push(' '); driver_quote(link_objects, object);
+        temp_files.push(' '); driver_quote(temp_files, object);
+        command.append(" & p"); command.format(pids); command.append("=$!; ");
+        pids += 1;
     }
     command.append("s=0; for p in");
-    for index in 0..units + 1 { command.append(" $p"); command.format(index); }
-    command.append("; do wait $p || s=1; done; [ $s = 0 ] && "); driver_quote(command, cc);
-    command.append(" -std=gnu11 -O2"); command.append(objects); driver_link_flags(command, false, mac); command.append(" -o "); driver_quote(command, binary);
-    command.append("; s=$?; rm -f"); command.append(objects); command.append("; exit $s");
+    for pi in 0..pids { command.append(" $p"); command.format(pi); }
+    command.append("; do wait $p || s=1; done; ");
+    if !rt_hit && can_store_rt {
+        command.append("[ $s = 0 ] && { cp -f "); driver_quote(command, rt_obj_path);
+        command.push(' '); driver_quote(command, cached_rt); command.append(".tmp.$$ && mv -f ");
+        driver_quote(command, cached_rt); command.append(".tmp.$$ "); driver_quote(command, cached_rt);
+        command.append(" 2>/dev/null || rm -f "); driver_quote(command, cached_rt); command.append(".tmp.$$; }; ");
+    }
+    command.append("[ $s = 0 ] && "); driver_quote(command, cc);
+    command.append(" -std=gnu11"); driver_opt_flag(command, opt);
+    if use_lld { command.append(" -fuse-ld=lld"); }
+    command.append(link_objects); driver_link_flags(command, false, mac);
+    command.append(" -o "); driver_quote(command, binary);
+    command.append("; s=$?; rm -f"); command.append(temp_files); command.append("; exit $s");
 }
 fn driver_exec(command: u8[>..]&, win: bool = false) -> i64 {
     if win {
@@ -799,21 +887,90 @@ fn driver_run_wasm(o: const DriverOptions&, wasm_out: const u8[:], cache_dir: co
     }
     return driver_exec(command, win);
 }
-fn driver_aot_build(o: const DriverOptions&, aot_wasm_path: const u8[:], output_path: const u8[:], win: bool) -> i64 {
+fn driver_aot_build(o: const DriverOptions&, aot_wasm_path: const u8[:], output_path: const u8[:], cache_dir: const u8[:], win: bool) -> i64 {
     var aot_bin: u8[>..] = [];
     if !driver_find_tool(aot_bin, "WTIME_AOT_BIN", "wtime-aot", "../wtime/tools/wtime-aot/target/release/wtime-aot", win) {
         delete_file(aot_wasm_path);
         driver_error("wtime-aot not found; install wtime-aot, set WTIME_AOT_BIN, or place it beside goosew");
         return 1;
     }
+    var aot_cache_dir: u8[>..] = [];
+    var cached_elf: u8[>..] = [];
+    var can_cache_elf = false;
+    if cache_dir.len > 0 {
+        var bin_bytes: u8[>..] = [];
+        var bin_ok = read_file(aot_bin, bin_bytes) && bin_bytes.len > 0;
+        if !bin_ok {
+            var resolved_bin: u8[>..] = [];
+            if driver_find_in_path(resolved_bin, aot_bin, win) {
+                bin_bytes.clear();
+                bin_ok = read_file(resolved_bin, bin_bytes) && bin_bytes.len > 0;
+            }
+        }
+        var wasm_bytes: u8[>..] = [];
+        if bin_ok && read_file(aot_wasm_path, wasm_bytes) && wasm_bytes.len > 0 {
+            var bin_hex: u8[>..] = []; cache_sponge_hex(bin_bytes, bin_hex);
+            var wasm_hex: u8[>..] = []; cache_sponge_hex(wasm_bytes, wasm_hex);
+            var key_raw: u8[>..] = [];
+            key_raw.append("GOOSEW_AOT_ELF_V1\n");
+            key_raw.append(bin_hex); key_raw.push('\n');
+            key_raw.format(o.target); key_raw.push('\n');
+            key_raw.append(wasm_hex);
+            var elf_hex: u8[>..] = []; cache_sha256_hex(key_raw, elf_hex);
+            aot_cache_dir.append(cache_dir);
+            if aot_cache_dir[aot_cache_dir.len - 1] != '/' && (!win || aot_cache_dir[aot_cache_dir.len - 1] != '\\') {
+                aot_cache_dir.push('/');
+            }
+            aot_cache_dir.append("aot-elf");
+            cached_elf.append(aot_cache_dir); cached_elf.push('/'); cached_elf.append(elf_hex);
+            if win { cached_elf.append(".exe"); } else { cached_elf.append(".bin"); }
+            can_cache_elf = true;
+            if driver_has_file(cached_elf) {
+                var hit_ok = false;
+                if win {
+                    var elf_bytes: u8[>..] = [];
+                    hit_ok = read_file(cached_elf, elf_bytes) && elf_bytes.len > 0 && write_file_atomic(output_path, elf_bytes);
+                } else {
+                    var cp_cmd: u8[>..] = [];
+                    cp_cmd.append("cp -f "); driver_quote(cp_cmd, cached_elf);
+                    cp_cmd.push(' '); driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$ && chmod +x ");
+                    driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$ && mv -f ");
+                    driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$ "); driver_quote(cp_cmd, output_path);
+                    cp_cmd.append(" || { s=$?; rm -f "); driver_quote(cp_cmd, output_path); cp_cmd.append(".tmp.$$; exit $s; }");
+                    hit_ok = driver_exec(cp_cmd, false) == 0;
+                }
+                if hit_ok {
+                    delete_file(aot_wasm_path);
+                    return 0;
+                }
+            }
+        }
+    }
     var aot_cmd: u8[>..] = [];
     driver_quote(aot_cmd, aot_bin, win);
     if o.target == 3 { aot_cmd.append(" --backend aarch64 "); } else { aot_cmd.append(" --backend x64 "); }
+    if o.jobs > 0 { aot_cmd.append("--jobs "); aot_cmd.format(o.jobs); aot_cmd.push(' '); }
     driver_quote(aot_cmd, aot_wasm_path, win);
     aot_cmd.append(" -o ");
     driver_quote(aot_cmd, output_path, win);
     let code = driver_exec(aot_cmd, win);
     delete_file(aot_wasm_path);
+    if code == 0 && can_cache_elf {
+        make_dir(cache_dir);
+        if make_dir(aot_cache_dir) {
+            if win {
+                var elf_bytes: u8[>..] = [];
+                if read_file(output_path, elf_bytes) && elf_bytes.len > 0 { write_file_atomic(cached_elf, elf_bytes); }
+            } else {
+                var st_cmd: u8[>..] = [];
+                st_cmd.append("cp -f "); driver_quote(st_cmd, output_path);
+                st_cmd.push(' '); driver_quote(st_cmd, cached_elf); st_cmd.append(".tmp.$$ && mv -f ");
+                driver_quote(st_cmd, cached_elf); st_cmd.append(".tmp.$$ "); driver_quote(st_cmd, cached_elf);
+                st_cmd.append(" 2>/dev/null || rm -f "); driver_quote(st_cmd, cached_elf); st_cmd.append(".tmp.$$");
+                driver_exec(st_cmd, false);
+            }
+        }
+    }
     return code;
 }
 fn driver_run_aot(o: const DriverOptions&, output_path: const u8[:], win: bool) -> i64 {
@@ -989,7 +1146,7 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
             }
             if hit == 1 {
                 if is_aot {
-                    let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], win);
+                    let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
                     if code != 0 { return code; }
                     if o.run { return driver_run_aot(o, paths[output_start..output_end], win); }
                     return 0;
@@ -1094,9 +1251,12 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     }
     if link_shared {
         if !write_file(c_path, output) { driver_error("cannot write temporary C output"); return 1; }
+        let use_lld = driver_use_lld(paths[cc_start..cc_end], win, mac);
         var shared_cmd: u8[>..] = [];
         driver_quote(shared_cmd, paths[cc_start..cc_end], win);
-        shared_cmd.append(" -std=gnu11 -O2 -shared ");
+        shared_cmd.append(" -std=gnu11"); driver_opt_flag(shared_cmd, o.optimization);
+        shared_cmd.append(" -fno-strict-aliasing -ffp-contract=off -shared ");
+        if use_lld { shared_cmd.append("-fuse-ld=lld "); }
         if !win { shared_cmd.append("-fPIC "); }
         if mac {
             let out_slice = paths[output_start..output_end];
@@ -1119,7 +1279,7 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
         if code != 0 { return code; }
     } else if is_aot {
         if !write_file(aot_wasm_path, output) { driver_error("cannot write temporary Wasm output"); return 1; }
-        let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], win);
+        let code = driver_aot_build(o, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
         if code != 0 { return code; }
     } else {
         if !write_file(paths[output_start..output_end], output) { driver_error("cannot write output"); return 1; }
@@ -1143,10 +1303,19 @@ fn driver_build(arguments: u8[:][:], o: const DriverOptions&) -> i64 {
     if !o.run || link_shared { return 0; }
     var command: u8[>..] = [];
     if o.target == 1 {
-        let units = if win { 1 } else { driver_units(output) };
-        if units > 1 { driver_split_build(command, paths[cc_start..cc_end], paths[output_start..output_end], run_binary, units, mac); }
-        else {
-            driver_quote(command, paths[cc_start..cc_end], win); command.append(" -std=gnu11 -O2 -x c ");
+        let use_lld = driver_use_lld(paths[cc_start..cc_end], win, mac);
+        let runtime_end = if win { -1 } else { driver_find_runtime_end(output) };
+        if !win && runtime_end >= 0 {
+            var units = driver_units(output);
+            if units < 1 { units = 1; }
+            driver_split_build(command, paths[cc_start..cc_end], paths[output_start..output_end], run_binary,
+                               output, runtime_end, units, o.optimization, paths[cache_start..cache_end], mac, use_lld);
+        } else {
+            driver_quote(command, paths[cc_start..cc_end], win);
+            command.append(" -std=gnu11"); driver_opt_flag(command, o.optimization);
+            command.append(" -fno-strict-aliasing -ffp-contract=off");
+            if use_lld { command.append(" -fuse-ld=lld"); }
+            command.append(" -x c ");
             driver_quote(command, paths[output_start..output_end], win);
             command.append(" -x none");
             driver_link_flags(command, win, mac); command.append(" -o "); driver_quote(command, run_binary, win);

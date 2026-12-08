@@ -136,13 +136,14 @@ def compile_native(args, cc, generated, text, artifact, stage, report, sidecars)
             package_ms += invoke([cc, *flags, *extra, "-c", src, "-o", obj], args.verbose)
             package_objects.append(obj)
         libraries.extend(f"-l{lib}" for lib in package["c_libs"])
+    lld = ['-fuse-ld=lld'] if sys.platform == 'linux' and shutil.which('ld.lld') and Path(cc).name != 'tcc' else []
     tail = [*args.c_source, *package_objects, *libraries, '-lm', '-ldl', '-pthread', '-o', artifact, *includes]
     layout = None if args.jobs == 1 else native_layout(text)
     units = native_units(args.jobs, layout[1]) if layout else 1
     # Without a cache, one program unit beside the runtime unit only adds work.
     if layout is None or units == 1 and args.no_cache and not args.jobs:
         report.update(native_units=1, runtime_unit='embedded')
-        return package_ms + invoke([cc, *flags, '-rdynamic', generated, *tail], args.verbose)
+        return package_ms + invoke([cc, *flags, *lld, '-rdynamic', generated, *tail], args.verbose)
     runtime, function_bytes = layout
     started = time.perf_counter()
     objects = [stage / f'unit{unit}.o' for unit in range(units)]
@@ -166,7 +167,7 @@ def compile_native(args, cc, generated, text, artifact, stage, report, sidecars)
         shutil.copyfile(runtime_o, pending)
         os.replace(pending, cached)
     compiled = (time.perf_counter() - started) * 1000
-    linked = invoke([cc, *flags, '-rdynamic', runtime_o, *objects, *tail], args.verbose)
+    linked = invoke([cc, *flags, *lld, '-rdynamic', runtime_o, *objects, *tail], args.verbose)
     report.update(native_units=units, native_function_bytes=function_bytes,
                   runtime_unit='cached' if hit else 'compiled', cc_compile_ms=compiled, cc_link_ms=linked)
     return package_ms + compiled + linked

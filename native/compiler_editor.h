@@ -1,6 +1,12 @@
 /* Preserve stdin/stdout for upstream's formatter and LSP transport. */
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
 #include <wchar.h>
+#else
+#include <unistd.h>
 #endif
 static int64_t g_editor_tool(void) {
     const char *exe = getenv("GOOSE_UPSTREAM");

@@ -1,6 +1,8 @@
 /* Subscribe before checking probe contents. The verifier also scans local
    paths periodically and polls uncovered paths every 100 ms. */
 #if defined(__linux__)
+#include <unistd.h>
+#include <time.h>
 #include <poll.h>
 #include <sys/inotify.h>
 #include <sys/vfs.h>

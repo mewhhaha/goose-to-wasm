@@ -22,7 +22,13 @@
    (mark_located_functions); a wrong tree that passes them hands out wrong
    spans, which slice_pool checks against its length. New nodes start zeroed,
    as a pushed `node { .. }` would. */
-#ifndef _WIN32
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
+#include <unistd.h>
 #include <sys/mman.h>
 #endif
 #define G_SPC_NODE 512

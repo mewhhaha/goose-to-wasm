@@ -2419,6 +2419,18 @@ class IncrementalCache(unittest.TestCase):
         st4 = json.loads(s4.read_text())
         self.assertFalse(st4["cache_hit"])
         self.assertNotEqual(out1.read_bytes(), out3.read_bytes())
+        # r1 cold (call 1), r2 warm AOT ELF cache hit (no call), r4 edited (call 2).
+        self.assertEqual(len(log_file.read_text().strip().splitlines()), 2)
+
+        # Updating the wtime-aot tool binary invalidates the cached AOT ELF.
+        mock_aot.write_text(mock_aot.read_text() + "# v2\n")
+        out4 = self.work / "prog4.bin"
+        r5 = subprocess.run(
+            [COMPILER, str(src), "--stdlib", STDLIB, "--target", "aot-x64",
+             "--cache-dir", str(cdir), "-o", str(out4)],
+            capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(r5.returncode, 0, r5.stderr)
         self.assertEqual(len(log_file.read_text().strip().splitlines()), 3)
 
 

@@ -2,6 +2,15 @@
    Built over the pinned Goose runtime thread API (gs_thread_start,
    gs_thread_wait, gs_hardware_threads) so native/runtime files stay untouched. */
 #if GS_NEED_THREADS
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
+#include <pthread.h>
+#include <unistd.h>
+#endif
 #ifdef __linux__
 #include <sys/mman.h>
 #endif
