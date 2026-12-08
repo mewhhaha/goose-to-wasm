@@ -68,24 +68,6 @@ struct CheckLogicalKill { node: i64, symbol: i64 }
 struct CheckDefaultCapture { node: i64, function_node: i64, floor: i64 }
 struct CheckNamespaceAlias { source: i64, alias_token: i64, target_token: i64 }
 
-let PAR_DEMAND_NOMINAL: i32 = 1;
-let PAR_DEMAND_SPEC: i32 = 2;
-let PAR_DEMAND_OP: i32 = 3;
-
-struct ParGlobUse { var_index: i32, kind: u8, tok: i32 }
-struct ParInitCheck { record: i32, first: i32, tok: i32 }
-struct ParBuiltinReq { builtin: i32, tok: i32, res_ty: i32, stub_sym: i32 }
-struct ParCompReq { owner: i32, tok: i32, stub_sym: i32 }
-struct ParSpecReq {
-    stub_sym: i32, stub_fn: i32, original: i32, tok: i32,
-    bind_start: i32, bind_count: i32,
-}
-struct ParDemand {
-    kind: i32, decl: i32, tok: i32,
-    arg_start: i32, arg_count: i32,
-    op_kind: i32 = 0, op_left: i32 = -1, op_right: i32 = -1, op_res: i32 = -1,
-}
-
 root struct Checker {
     backedges: bool[>..] = [],
     namespace_aliases: CheckNamespaceAlias[>..] = [],
@@ -93,8 +75,8 @@ root struct Checker {
     format_scan_end: i64 = 0, has_format_hooks: bool = false,
     scopes: CheckScope[>..] = [], variables: CheckVariable[>..] = [], variable_lookup: i64[>..] = [],
     roots: CheckRoot[>..] = [], root_nodes: i32[>..] = [], root_symbols: i32[>..] = [], effects: CheckEffect[>..] = [], effect_lists: CheckEffectList[>..] = [], effect_table: u64[>..] = [], effect_table_used: i64 = 0,
-    // Scope names (check_link_symbol): buckets, each symbol's link scope, name hash, chain next, symbols in link order.
-    name_table: i32[>..] = [], link_scopes: i32[>..] = [], name_hashes: i32[>..] = [], name_next: i32[>..] = [], linked: i32[>..] = [],
+    // Scope names (check_link_symbol): buckets, each symbol's link scope and name hash, symbols in link order.
+    name_table: i32[>..] = [], link_scopes: i32[>..] = [], name_hashes: i32[>..] = [], linked: i32[>..] = [],
     environments: CheckEnvironment[>..] = [], environment_heads: i64[>..] = [],
     outer_exits: CheckOuterExit[>..] = [],
     syntax_nodes: Node[>..] = [], syntax_lookup: i32[>..] = [], syntax_work: i32[>..] = [],
@@ -146,27 +128,6 @@ root struct Checker {
     eff_fn1: i64 = -1, eff_root1: i64 = -1, eff_kind1: i64 = -1,
     watch_inplace_target: i64 = -1, watch_inplace_w0_nodes: i64 = 0, watch_inplace_tainted: bool = false,
     declarations_count: i64 = 0,
-    // Parallel body typechecking worker-private state (active only inside SPMD waves).
-    par_active: bool = false,
-    par_phase1a: bool = false,
-    par_root_fn: i64 = -1,
-    par_bail_kind: i32 = 0,
-    par_fn_ret_type: i64 = -1,
-    par_fn_ret_changed: bool = false,
-    par_fn_summary_flags: u8[>..] = [],
-    par_called_fns: i32[>..] = [],
-    par_glob_uses: ParGlobUse[>..] = [],
-    par_init_checks: ParInitCheck[>..] = [],
-    par_builtin_syms: i64[>..] = [],
-    par_builtin_reqs: ParBuiltinReq[>..] = [],
-    par_comp_reqs: ParCompReq[>..] = [],
-    par_spec_reqs: ParSpecReq[>..] = [],
-    par_spec_bindings: TypeBinding[>..] = [],
-    par_demands: ParDemand[>..] = [],
-    par_demand_types: i64[>..] = [],
-    par_demand_params: i64[>..] = [],
-    par_demand_lits: bool[>..] = [],
-    par_demand_type_pool: Type[>..] = [],
 }
 
 fn check_reset(c: Checker&) {
@@ -176,7 +137,7 @@ fn check_reset(c: Checker&) {
     c.scopes.clear(); c.variables.clear(); c.variable_lookup.clear();
     c.roots.clear(); c.root_nodes.clear(); c.root_symbols.clear();
     c.effects.clear(); c.effect_lists.clear(); c.effect_table.clear(); c.effect_table_used = 0;
-    c.name_table.clear(); c.link_scopes.clear(); c.name_hashes.clear(); c.name_next.clear(); c.linked.clear();
+    c.name_table.clear(); c.link_scopes.clear(); c.name_hashes.clear(); c.linked.clear();
     c.environments.clear(); c.environment_heads.clear();
     c.outer_exits.clear();
     c.syntax_nodes.clear(); c.syntax_lookup.clear(); c.syntax_work.clear();
@@ -215,53 +176,6 @@ fn check_reset(c: Checker&) {
     c.eff_fn1 = -1; c.eff_root1 = -1; c.eff_kind1 = -1;
     c.watch_inplace_target = -1; c.watch_inplace_w0_nodes = 0; c.watch_inplace_tainted = false;
     c.declarations_count = 0;
-    c.par_active = false; c.par_phase1a = false; c.par_root_fn = -1; c.par_bail_kind = 0;
-    c.par_fn_ret_type = -1; c.par_fn_ret_changed = false;
-    c.par_fn_summary_flags.clear(); c.par_called_fns.clear(); c.par_glob_uses.clear();
-    c.par_init_checks.clear(); c.par_builtin_syms.clear(); c.par_builtin_reqs.clear();
-    c.par_comp_reqs.clear(); c.par_spec_reqs.clear(); c.par_spec_bindings.clear();
-    c.par_demands.clear(); c.par_demand_types.clear(); c.par_demand_params.clear();
-    c.par_demand_lits.clear(); c.par_demand_type_pool.clear();
-}
-fn par_bail(p: Program&, c: Checker&, kind: i32) {
-    p.par_bailed = true;
-    if kind > c.par_bail_kind { c.par_bail_kind = kind; }
-}
-recursive fn par_capture_demand_type(p: Program&, c: Checker&, ty: i64, depth: i64 = 0) -> i64 {
-    if ty < 0 { return -1; }
-    if ty < p.par_base_types { return ty; }
-    if depth > 16 { return -2; }
-    let t: const Type& = p.types[ty];
-    if t.kind == TY_INT || t.kind == TY_FLOAT || t.kind == TY_BOOL || t.kind == TY_VOID {
-        if t.pool >= p.par_base_syms { return -2; }
-        if t.index_type >= p.par_base_types { return -2; }
-        let idx = c.par_demand_type_pool.len;
-        c.par_demand_type_pool.push(t);
-        return -10 - idx;
-    }
-    if t.kind == TY_STRUCT || t.kind == TY_ENUM {
-        if t.declaration >= p.par_base_nodes || t.first >= p.par_base_nodes || t.arguments >= p.par_base_nodes || t.name_token >= p.par_base_toks { return -2; }
-        var copy = t;
-        if t.kind == TY_STRUCT && t.pool >= 0 {
-            let pe = par_capture_demand_type(p, c, t.pool, depth + 1);
-            if pe == -2 { return -2; }
-            copy.pool = pe;
-        }
-        let idx = c.par_demand_type_pool.len;
-        c.par_demand_type_pool.push(copy);
-        return -10 - idx;
-    }
-    if t.kind == TY_REF || t.kind == TY_SLICE || t.kind == TY_ARRAY {
-        if t.element < 0 { return -2; }
-        if t.pool >= p.par_base_syms { return -2; }
-        let el = par_capture_demand_type(p, c, t.element, depth + 1);
-        if el == -2 { return -2; }
-        var copy = t; copy.element = el;
-        let idx = c.par_demand_type_pool.len;
-        c.par_demand_type_pool.push(copy);
-        return -10 - idx;
-    }
-    return -2;
 }
 
 fn check_push_loop(c: Checker&, value: CheckLoop) {
@@ -474,14 +388,6 @@ fn check_type(p: Program&, kind: i64, element: i64, count: i64, declaration: i64
            (kind != TY_REF || t.length_storage < 0 && t.pool < 0) { return id; }
         id = p.type_links[id].next;
     }
-    if p.par_active {
-        for lid in p.par_fn_type_start..p.par_type_cur {
-            let t: const Type& = p.types[lid];
-            if t.kind == kind && t.element == element && t.count == count &&
-               t.declaration == declaration && t.flags == flags &&
-               (kind != TY_REF || t.length_storage < 0 && t.pool < 0) { return lid; }
-        }
-    }
     var ty = Type { kind: kind, element: element, count: count, declaration: declaration, flags: flags };
     if kind == TY_REF || kind == TY_FN { ty.size = p.pointer_bytes; ty.align = p.pointer_bytes; }
     if kind == TY_SLICE { ty.size = 2 * p.pointer_bytes; ty.align = 2 * p.pointer_bytes; ty.array_kind = A_SLICE; }
@@ -498,13 +404,6 @@ fn check_array_type(p: Program&, element: i64, count: i64, array_kind: i64, flag
         if t.kind == TY_ARRAY && !t.length_explicit && t.length_storage == default_length && t.element == element && t.count == count &&
            t.array_kind == array_kind && t.flags == flags { return id; }
         id = p.type_links[id].next;
-    }
-    if p.par_active {
-        for lid in p.par_fn_type_start..p.par_type_cur {
-            let t: const Type& = p.types[lid];
-            if t.kind == TY_ARRAY && !t.length_explicit && t.length_storage == default_length && t.element == element && t.count == count &&
-               t.array_kind == array_kind && t.flags == flags { return lid; }
-        }
     }
     var size = p.control_bytes; var align = p.control_align;
     if array_kind == A_FIXED && element >= 0 {
@@ -530,16 +429,6 @@ fn check_find_type_with_flags(p: Program&, t: const Type&, target_flags: i64) ->
             return id;
         }
         id = p.type_links[id].next;
-    }
-    if p.par_active {
-        for lid in p.par_fn_type_start..p.par_type_cur {
-            let bt: const Type& = p.types[lid];
-            if bt.kind == t.kind && bt.element == t.element && bt.count == t.count && bt.declaration == t.declaration &&
-               bt.first == t.first && bt.flags == target_flags && bt.array_kind == t.array_kind && bt.storage == t.storage &&
-               bt.length_storage == t.length_storage && bt.length_explicit == t.length_explicit && bt.pool == t.pool && bt.index_type == t.index_type {
-                return lid;
-            }
-        }
     }
     return -1;
 }
@@ -584,11 +473,9 @@ inline fn check_name_bucket(c: Checker&, hash: i64, scope: i64) -> i64 {
     h ^= h >> 31; return (h & ((c.name_table.len - 1) as! u64)) as i64;
 }
 fn check_link_table(p: Program&, c: Checker&, symbol: i64, scope: i64, h: i64) {
-    if c.link_scopes.len <= symbol {
-        let want = if p.symbols.len > symbol + 1 { p.symbols.len } else { symbol + 1 };
-        c.link_scopes.resize(want, -1);
-        c.name_hashes.resize(want, 0);
-        c.name_next.resize(want, -1);
+    if c.link_scopes.len < p.symbols.len {
+        c.link_scopes.resize(p.symbols.len, -1);
+        c.name_hashes.resize(p.symbols.len, 0);
     }
     c.link_scopes[symbol] = scope as i32; c.name_hashes[symbol] = h as! i32;
     // One name per bucket at most, on average; rebuilt in link order.
@@ -599,12 +486,12 @@ fn check_link_table(p: Program&, c: Checker&, symbol: i64, scope: i64, h: i64) {
         for index in 0..c.linked.len {
             let old = c.linked[index] as i64;
             let bucket = check_name_bucket(c, c.name_hashes[old] as i64, c.link_scopes[old] as i64);
-            c.name_next[old] = c.name_table[bucket]; c.name_table[bucket] = old as i32;
+            p.symbols[old].name_next = c.name_table[bucket] as i64; c.name_table[bucket] = old as i32;
         }
     }
     c.linked.push(symbol as i32);
     let bucket = check_name_bucket(c, h, scope);
-    c.name_next[symbol] = c.name_table[bucket];
+    p.symbols[symbol].name_next = c.name_table[bucket] as i64;
     c.name_table[bucket] = symbol as i32;
 }
 fn check_link_symbol(p: Program&, c: Checker&, symbol: i64, scope: i64) {
@@ -668,7 +555,7 @@ fn check_lookup_scope_hashed(p: Program&, c: Checker&, token: i64, scope: i64, h
                 if (symbol.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) == 0 && kind != N_NAMESPACE || kind == N_TYPE_PARAM { return id; }
             }
         }
-        id = c.name_next[id] as i64;
+        id = symbol.name_next;
     }
     return -1;
 }
@@ -815,18 +702,8 @@ fn check_storage_name(p: Program&, c: Checker&, node: i64) -> i64 {
     for symbol in c.component_symbols {
         if p.symbols[symbol].component_owner == owner && same_name(p, p.symbols[symbol].name_token, p.nodes[node].token) { return symbol; }
     }
-    if c.par_active {
-        for req in c.par_comp_reqs {
-            if (req.owner as i64) == owner && same_name(p, req.tok as i64, p.nodes[node].token) { return req.stub_sym as i64; }
-        }
-        let id = par_push_sym(p, Symbol { name_token: p.nodes[node].token, node: p.symbols[owner].node, flags: S_GLOBAL | (p.symbols[owner].flags & S_MUTABLE), component_owner: owner });
-        if !p.par_bailed {
-            check_resolve_component(p, id);
-            c.par_comp_reqs.push(ParCompReq { owner: owner as i32, tok: p.nodes[node].token, stub_sym: id as i32 });
-        }
-        return id;
-    }
-    let id = par_push_sym(p, Symbol { name_token: p.nodes[node].token, node: p.symbols[owner].node, flags: S_GLOBAL | (p.symbols[owner].flags & S_MUTABLE), component_owner: owner });
+    let id = p.symbols.len;
+    p.symbols.push(Symbol { name_token: p.nodes[node].token, node: p.symbols[owner].node, flags: S_GLOBAL | (p.symbols[owner].flags & S_MUTABLE), component_owner: owner });
     c.component_symbols.push(id); check_resolve_component(p, id);
     return id;
 }
@@ -901,11 +778,11 @@ fn check_declare(p: Program&, c: Checker&, node: i64, scope: i64) -> i64 {
     if (flags & (S_FUNCTION | S_TYPE)) == 0 && n_kind != N_NAMESPACE && n_kind != N_FIELD && n_kind != N_VARIANT {
         slot = c.next_slot; c.next_slot += 1;
     }
+    let id = p.symbols.len;
     var owner = c.function_node;
     if c.default_body && (n_kind == N_FUNCTION || n_kind == N_FUNCTION_VALUE) { owner = -1; }
-    let id = par_push_sym(p, Symbol { name_token: n_token, type_id: n_type_id, node: node,
+    p.symbols.push(Symbol { name_token: n_token, type_id: n_type_id, node: node,
         scope: scope, slot: slot, flags: flags, next: previous, owner: owner });
-    if p.par_bailed { return id; }
     if scope >= 0 && (flags & (S_FUNCTION | S_TYPE)) != 0 { c.scopes[scope].has_fn_or_type = true; }
     if scope >= 0 && n_kind == N_NAMESPACE { c.scopes[scope].has_namespace = true; }
     check_link_symbol(p, c, id, scope);
@@ -996,45 +873,37 @@ fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
         else if property == 3 { if t.length_storage >= 0 { r = 1; } }
         else if property == 5 { if t.length_storage < 0 || t.pool >= 0 { r = 1; } }
         else if property == 6 { if t.length_storage >= 0 && t.pool < 0 { r = 1; } }
-        if !p.par_active {
-            while p.type_properties.len <= key { p.type_properties.push(0); }
-            p.type_properties[key] = (r + 1) as i8;
-        }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
+        p.type_properties[key] = (r + 1) as i8;
         return r;
     }
     if t.kind == TY_SLICE && property != 0 {
         var r = 0;
         if property == 1 || property == 5 { r = 1; }
         else if property == 2 && t.storage == 1 { r = 1; }
-        if !p.par_active {
-            while p.type_properties.len <= key { p.type_properties.push(0); }
-            p.type_properties[key] = (r + 1) as i8;
-        }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
+        p.type_properties[key] = (r + 1) as i8;
         return r;
     }
     if t.kind == TY_INT || t.kind == TY_FLOAT || t.kind == TY_BOOL || t.kind == TY_VOID {
         var r = 0;
         if property == 2 && t.storage == 1 { r = 1; }
-        if !p.par_active {
-            while p.type_properties.len <= key { p.type_properties.push(0); }
-            p.type_properties[key] = (r + 1) as i8;
-        }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
+        p.type_properties[key] = (r + 1) as i8;
         return r;
     }
     if t.kind == TY_FN && property != 0 {
         var r = 0;
         if property == 5 { r = 1; }
         else if property == 2 && t.storage == 1 { r = 1; }
-        if !p.par_active {
-            while p.type_properties.len <= key { p.type_properties.push(0); }
-            p.type_properties[key] = (r + 1) as i8;
-        }
+        while p.type_properties.len <= key { p.type_properties.push(0); }
+        p.type_properties[key] = (r + 1) as i8;
         return r;
     }
     var complete = true; let result = check_type_property_scan(p, ty, property, complete);
     // A found reference, generic or growable array stays found; anything else
     // is final once every part's layout is.
-    if !p.par_active && (complete || result != 0 && (property != 2 || result >= 2)) {
+    if complete || result != 0 && (property != 2 || result >= 2) {
         while p.type_properties.len <= key { p.type_properties.push(0); }
         p.type_properties[key] = (result + 1) as i8;
     }
@@ -1482,7 +1351,6 @@ fn check_clone_node(p: Program&, c: Checker&, node: i64) -> Node {
 }
 fn check_function_syntax(p: Program&, c: Checker&, function_node: i64) {
     if function_node < c.syntax_lookup.len && c.syntax_lookup[function_node] >= 0 { return; }
-    if function_node < c.reparse_body_tok.len && c.reparse_body_tok[function_node] >= 0 { return; }
     let n: const Node& = p.nodes[function_node]; var preserve = c.optional_globals;
     var original = function_node;
     while original >= 0 && !preserve {
@@ -1526,10 +1394,6 @@ fn check_function_syntax(p: Program&, c: Checker&, function_node: i64) {
                 }
             }
         }
-    }
-    if c.par_active {
-        if function_node < p.par_base_nodes { par_bail(p, c, 2); return; }
-        // Nested functions created inside this worker never need external negative-ID extra snapshots.
     }
     if c.syntax_lookup.len < p.nodes.len { c.syntax_lookup.resize(p.nodes.len, -1); }
     let fn_copy = p.nodes[function_node];
@@ -1583,11 +1447,10 @@ fn check_ensure_syntax_body(p: Program&, c: Checker&, original: i64) -> i64, boo
     return p.nodes[original].right as i64, false;
 }
 recursive fn check_clone(p: Program&, c: Checker&, node: i64, bindings: CheckList&) -> i64 {
-    if node < 0 || p.par_bailed { return -1; }
+    if node < 0 { return -1; }
     if c.expanding {
         c.expansion_nodes += 1;
         if c.expansion_nodes > p.expansion_limit {
-            if c.par_active { par_bail(p, c, 2); return -1; }
             if c.expansion_nodes == p.expansion_limit + 1 {
                 var message: u8[>..] = []; message.append("const for expansion exceeds "); message.format(p.expansion_limit); message.append(" generated nodes");
                 diagnose(p, check_clone_node(p, c, node).token, message);
@@ -1630,8 +1493,7 @@ recursive fn check_clone(p: Program&, c: Checker&, node: i64, bindings: CheckLis
     let old_first = copy.first; let old_left = copy.left; let old_right = copy.right; var old_third = copy.third;
     if copy.kind == N_CALL && (copy.flags & F_DISPATCH) != 0 { old_third = -1; copy.flags &= ~F_DISPATCH; copy.aux = -1; }
     copy.first = -1; copy.last = -1; copy.left = -1; copy.right = -1; copy.third = -1; copy.next = -1;
-    let id = par_push_node(p, copy);
-    if p.par_bailed { c.clone_syntax = saved_syntax; return id; }
+    let id = p.nodes.len; p.nodes.push(copy);
     if (copy.flags & F_HAS_EXTRA) != 0 { node_extra_put(p, id, extra); }
     var child = old_first;
     while child >= 0 { append_child(p, id, check_clone(p, c, child, bindings)); child = check_clone_node(p, c, child).next; }
@@ -1996,9 +1858,7 @@ recursive fn check_resolve_type(p: Program&, c: Checker&, syntax: i64) -> i64 {
                     let declaration = p.symbols[symbol].node;
                     p.nodes[syntax].symbol = symbol as i32;
                     if declaration >= 0 && p.nodes[declaration].kind == N_ALIAS {
-                        if p.symbols[symbol].type_id >= 0 && (p.nodes[declaration].flags & F_CHECKED) == 0 {
-                            result = p.symbols[symbol].type_id;
-                        } else if (p.nodes[declaration].flags & F_CHECKED) != 0 { diagnose(p, n_tok, "cyclic type alias"); }
+                        if (p.nodes[declaration].flags & F_CHECKED) != 0 { diagnose(p, n_tok, "cyclic type alias"); }
                         else {
                             p.nodes[declaration].flags |= F_CHECKED;
                             let saved = c.scope; c.scope = p.symbols[symbol].scope;
@@ -2260,19 +2120,7 @@ recursive fn check_layout_variant(p: Program&, c: Checker&, type_id: i64) {
     check_finish_type_build(p, c);
 }
 recursive fn check_variable_enum_type(p: Program&, c: Checker&, base: i64) -> i64 {
-    let t = p.types[base];
-    if c.par_active {
-        for id in 0..p.par_base_types {
-            let cand: const Type& = p.types[id];
-            if cand.kind == TY_ENUM && cand.declaration == t.declaration && cand.flags == (t.flags | F_VARIABLE_MODE) &&
-               cand.length_storage > 0 && t.declaration >= 0 && (p.nodes[t.declaration].flags & F_CHECKED) != 0 {
-                return id;
-            }
-        }
-        par_bail(p, c, 2);
-        return -1;
-    }
-    var result = -1; var declaration_type = base;
+    let t = p.types[base]; var result = -1; var declaration_type = base;
     if (t.flags & F_VARIABLE_MODE) != 0 {
         for candidate, id in p.types { if candidate.kind == TY_ENUM && candidate.declaration == t.declaration && (candidate.flags & F_VARIABLE_MODE) == 0 { declaration_type = id; break; } }
     }
@@ -2300,14 +2148,6 @@ recursive fn check_variable_enum_type(p: Program&, c: Checker&, base: i64) -> i6
 recursive fn check_layout_nominal(p: Program&, c: Checker&, type_id: i64) {
     if type_id < 0 { return; }
     let t = p.types[type_id]; let declaration = t.declaration;
-    if c.par_active {
-        if t.kind == TY_ENUM && (t.flags & F_VARIABLE_MODE) != 0 {
-            if type_id < p.par_base_types && t.length_storage > 0 && declaration >= 0 && (p.nodes[declaration].flags & F_CHECKED) != 0 { return; }
-            par_bail(p, c, 2); return;
-        }
-        if declaration >= 0 && (p.nodes[declaration].flags & F_CHECKED) != 0 { return; }
-        par_bail(p, c, 2); return;
-    }
     if t.kind == TY_ENUM && (t.flags & F_VARIABLE_MODE) != 0 {
         var plain = -1;
         for candidate, id in p.types { if candidate.kind == TY_ENUM && candidate.declaration == declaration && (candidate.flags & F_VARIABLE_MODE) == 0 { plain = id; break; } }
@@ -2428,7 +2268,7 @@ fn check_enum_fixed_reason(p: Program&, type_id: i64) -> i64 {
         }
         variant = p.nodes[variant].next;
     }
-    if !p.par_active && (complete || reason == 1) {
+    if complete || reason == 1 {
         while p.enum_fixed_cache.len <= head { p.enum_fixed_cache.push(0); }
         p.enum_fixed_cache[head] = (reason + 1) as i8;
     }
@@ -2514,28 +2354,6 @@ recursive fn check_nominal_instance(p: Program&, c: Checker&, declaration: i64, 
             if !check_binding_same(p, b.value, c.bindings[spec.binding_start + i].value) { equal = false; break; }
         }
         if equal { return p.symbols[spec.symbol].type_id; }
-    }
-    if c.par_active {
-        if declaration < p.par_base_nodes && token < p.par_base_toks {
-            let arg_start = c.par_demand_types.len;
-            var ok = true; var item = bindings.first;
-            for _ in 0..bindings.count {
-                let b = c.binding_work[item]; item = b.next;
-                let enc = par_capture_demand_type(p, c, b.value);
-                if enc == -2 { ok = false; break; }
-                c.par_demand_types.push(enc);
-                c.par_demand_params.push(-1);
-                c.par_demand_lits.push(false);
-            }
-            if ok {
-                c.par_demands.push(ParDemand { kind: PAR_DEMAND_NOMINAL, decl: declaration as i32, tok: token as i32,
-                    arg_start: arg_start as i32, arg_count: bindings.count as i32 });
-                par_bail(p, c, 1);
-                return -1;
-            }
-        }
-        par_bail(p, c, 2);
-        return -1;
     }
     var same_declaration = 0; var type_chain = c.type_chain;
     while type_chain >= 0 {
@@ -2952,10 +2770,6 @@ recursive fn check_float_constant_tree(p: Program&, node: i64, depth: i64) -> bo
     return false;
 }
 fn wchk_note_glob_use(p: Program&, c: Checker&, var_index: i64, sym: i64, kind: u8, tok: i64) {
-    if c.par_active && (p.symbols[c.variables[var_index].symbol].flags & S_GLOBAL) != 0 {
-        c.par_glob_uses.push(ParGlobUse { var_index: var_index as i32, kind: kind, tok: tok as i32 });
-        return;
-    }
     if c.watch_inplace_target >= 0 && (p.symbols[c.variables[var_index].symbol].flags & S_GLOBAL) != 0 {
         if kind <= 1 && c.variables[var_index].literal_use < 0 { c.watch_inplace_tainted = true; }
         else if kind == 2 && c.variables[var_index].nonnegative_use < 0 { c.watch_inplace_tainted = true; }
@@ -3094,8 +2908,7 @@ fn check_named_writable(p: Program&, c: Checker&, root: i64, token: i64) {
 }
 fn check_wrap_numeric_cast(p: Program&, node: i64, type_id: i64) {
     let original = p.nodes[node]; var inner = original; inner.next = -1; inner.flags &= ~F_TAIL;
-    let left = par_push_node(p, inner); if p.par_bailed { return; }
-    node_copy_extra(p, left, node, inner.flags);
+    let left = p.nodes.len; p.nodes.push(inner); node_copy_extra(p, left, node, inner.flags);
     let syntax = operation_type(p, type_id, original.token);
     p.nodes[node] = Node { flags: F_CHECKED | F_SYNTHETIC | (original.flags & F_TAIL), kind: N_CAST as i32,
                     token: original.token, next: original.next, left: left as i32, right: syntax as i32,
@@ -3430,8 +3243,7 @@ recursive fn check_retarget_exits_walk(p: Program&, node: i64, previous: i64, re
 
 fn check_wrap_unary(p: Program&, node: i64, op: i64, ty: i64) {
     var original = p.nodes[node]; let next = original.next; original.next = -1;
-    let inner = par_push_node(p, original); if p.par_bailed { return; }
-    node_copy_extra(p, inner, node, original.flags);
+    let inner = p.nodes.len; p.nodes.push(original); node_copy_extra(p, inner, node, original.flags);
     check_retarget_exits(p, inner, node, inner);
     p.nodes[node] = Node { integer: op, flags: F_CHECKED | F_SYNTHETIC | (original.flags & F_TAIL), kind: N_UNARY as i32,
                     token: original.token, next: next, left: inner as i32, type_id: ty as i32, scope: original.scope };
@@ -3857,8 +3669,7 @@ fn check_project_result(p: Program&, c: Checker&, node: i64, type_id: i64) -> i6
     if first < 0 { diagnose(p, p.nodes[node].token, "a scalar context requires at least one result"); return -1; }
     let selected = check_loaded_type(p, p.nodes[first].type_id);
     var producer = p.nodes[node]; let next = producer.next; producer.next = -1;
-    let inner = par_push_node(p, producer); if p.par_bailed { return selected; }
-    node_copy_extra(p, inner, node, producer.flags);
+    let inner = p.nodes.len; p.nodes.push(producer); node_copy_extra(p, inner, node, producer.flags);
     check_retarget_exits(p, inner, node, inner);
     p.nodes[node] = Node { integer: 0, flags: F_CHECKED | F_SYNTHETIC | (producer.flags & (F_TAIL | F_REACHABLE | F_DIVERGES)),
                     kind: N_RESULT as i32, token: producer.token, next: next, left: inner as i32,
@@ -4047,7 +3858,7 @@ recursive fn check_parameter_default(p: Program&, c: Checker&, function_node: i6
     let saved_defaults = c.default_fields; let saved_scope = c.scope;
     let saved_default_body = c.default_body; c.default_body = true;
     let saved_parameter_function = c.parameter_default_function; let saved_parameter_floor = c.parameter_default_floor;
-    c.parameter_default_function = function_node; c.parameter_default_floor = prog_nodes_len(p);
+    c.parameter_default_function = function_node; c.parameter_default_floor = p.nodes.len;
     let saved_location = c.call_location; let saved_location_function = c.call_location_function;
     c.call_location = token; c.call_location_function = c.function_node;
     check_list_push(c, c.default_fields, p.nodes[parameter].token);
@@ -4535,12 +4346,6 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
     }
     // Every inverted supplied pair also crosses omitted declaration-position
     // defaults between it. An unrelated effect outside these spans is allowed.
-    if c.par_active {
-        if source_order >= 0 {
-            c.par_init_checks.push(ParInitCheck { record: node as i32, first: first as i32, tok: n_tok as i32 });
-        }
-        return result_type;
-    }
     var a = source_order;
     while a >= 0 {
         var b = p.nodes[a].next;
@@ -4616,24 +4421,11 @@ fn check_builtin_symbol(p: Program&, token: i64, builtin: i64, result: i64) -> i
     // Builtin symbols are created only here, one per builtin ID.
     if builtin < p.builtin_symbols.len && p.builtin_symbols[builtin] >= 0 { return p.builtin_symbols[builtin]; }
     let type_id = add_type(p, Type { kind: TY_FN, element: result, size: p.pointer_bytes, align: p.pointer_bytes });
-    let id = par_push_sym(p, Symbol { name_token: token, type_id: type_id, scope: -2,
+    let id = p.symbols.len;
+    p.symbols.push(Symbol { name_token: token, type_id: type_id, scope: -2,
         flags: S_FUNCTION | S_BUILTIN, index: builtin });
     while p.builtin_symbols.len <= builtin { p.builtin_symbols.push(-1); }
     p.builtin_symbols[builtin] = id;
-    return id;
-}
-fn check_builtin_symbol_par(p: Program&, c: Checker&, token: i64, builtin: i64, result: i64) -> i64 {
-    if !c.par_active { return check_builtin_symbol(p, token, builtin, result); }
-    if builtin < p.builtin_symbols.len && p.builtin_symbols[builtin] >= 0 { return p.builtin_symbols[builtin]; }
-    if builtin < c.par_builtin_syms.len && c.par_builtin_syms[builtin] >= 0 { return c.par_builtin_syms[builtin]; }
-    let type_id = add_type(p, Type { kind: TY_FN, element: result, size: p.pointer_bytes, align: p.pointer_bytes });
-    let id = par_push_sym(p, Symbol { name_token: token, type_id: type_id, scope: -2,
-        flags: S_FUNCTION | S_BUILTIN, index: builtin });
-    if !p.par_bailed {
-        while c.par_builtin_syms.len <= builtin { c.par_builtin_syms.push(-1); }
-        c.par_builtin_syms[builtin] = id;
-        c.par_builtin_reqs.push(ParBuiltinReq { builtin: builtin as i32, tok: token as i32, res_ty: result as i32, stub_sym: id as i32 });
-    }
     return id;
 }
 recursive fn check_array_receiver(p: Program&, c: Checker&, node: i64, write: bool) -> i64 {
@@ -4691,8 +4483,7 @@ recursive fn check_render_hook(p: Program&, c: Checker&, type_id: i64, token: i6
     while round < 2 {
         var scope = namespace_scope; if round == 1 { scope = 0; }
         // Only symbols named format can qualify; they are indexed once, in order.
-        let sym_limit = if p.par_active { p.par_base_syms } else { p.symbols.len };
-        while c.format_symbol_scan < sym_limit {
+        while c.format_symbol_scan < p.symbols.len {
             if token_is(p, p.symbols[c.format_symbol_scan].name_token, "format") { c.format_symbols.push(c.format_symbol_scan); }
             c.format_symbol_scan += 1;
         }
@@ -4866,8 +4657,7 @@ recursive fn check_render_recurring(p: Program&, c: Checker&, ty: i64, path: Che
     path = saved;
 }
 fn check_has_format_hooks(p: Program&, c: Checker&) -> bool {
-    let sym_limit = if p.par_active { p.par_base_syms } else { p.symbols.len };
-    while !c.has_format_hooks && c.format_scan_end < sym_limit {
+    while !c.has_format_hooks && c.format_scan_end < p.symbols.len {
         let index = c.format_scan_end; c.format_scan_end += 1;
         let symbol: const Symbol& = p.symbols[index];
         if symbol.node >= 0 && symbol.owner < 0 && token_is(p, symbol.name_token, "format") && (symbol.flags & S_BUILTIN) == 0 {
@@ -4908,7 +4698,6 @@ recursive fn check_lower_rendering(p: Program&, c: Checker&, node: i64, builtin:
         }
     }
     if !needed { return -2; }
-    if c.par_active { par_bail(p, c, 2); return -1; }
     let output_type = render_output_type(p); let array_type = p.types[output_type].element;
     let original = p.nodes[node]; let out = operation_name(p, original.token, "__goose_render_builder");
     let body = new_node(p, N_BLOCK, original.token); p.nodes[body].flags = F_SYNTHETIC;
@@ -5038,7 +4827,6 @@ recursive fn check_complete_pending(p: Program&, c: Checker&, receiver: i64, arr
        p.types[element].kind == TY_REF && p.types[element].element == TYPE_VOID {
         diagnose(p, token, "cannot infer the element type of this array from this value"); return;
     }
-    if p.par_active && array < p.par_base_types { par_bail(p, c, 2); return; }
     p.types[array].element = element; type_reindex(p, array);
     check_array_element(p, c, element, p.types[array].array_kind, token);
     if check_pool_flags(p, c, receiver) != 0 && check_size_class(p, element, 0) != 0 {
@@ -5217,14 +5005,12 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
             var base = 0;
             for byte, i in name { if byte == '/' || byte == '\\' { base = i + 1; } }
             var token = location; token.kind = T_STRLIT as u8; token.flags = 0;
-            let tstart = par_append_text(p, name[base..]);
-            token.text_start = tstart as i32; token.text_len = (name.len - base) as i32;
-            let token_id = par_push_tok(p, token);
+            token.text_start = p.text.len as i32; token.text_len = (name.len - base) as i32; p.text.append(name[base..]);
+            let token_id = p.tokens.len; p.tokens.push(token);
             replacement = new_node(p, N_STRING, token_id);
         }
         return check_replace_and_recheck(p, c, node, replacement);
     } else if builtin == 19 || builtin == 20 {
-        if c.par_active { par_bail(p, c, 2); return -1; }
         watch_chk_glob_var_writes += 1;
         if c.initializing_globals { watch_chk_glob_embeds += 1; }
         for i in 0..args.count { check_value(p, c, check_list_at(c, args, i), TYPE_STRING); }
@@ -5338,14 +5124,13 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
             if builtin >= 30 {
                 let flags = check_pool_flags(p, c, check_list_at(c, args, 0));
                 var required = F_REUSABLE; if builtin >= 33 { required |= F_REUSABLE_SLICES; }
-                if c.par_active && array_kind == A_GROW && flags == 0 { par_bail(p, c, 2); return -1; }
                 if array_kind != A_GROW || flags != required { diagnose(p, n.token, "allocation builtin requires the corresponding reusable slot or slice pool"); }
                 if element < 0 || check_size_class(p, element, 0) != 0 { diagnose(p, n.token, "reusable pools require fixed-size elements"); }
             }
         }
     }
     if p.nodes[node].kind == N_CALL {
-        p.nodes[node].symbol = check_builtin_symbol_par(p, c, callee.token, builtin, result) as i32;
+        p.nodes[node].symbol = check_builtin_symbol(p, callee.token, builtin, result) as i32;
         p.nodes[n.left].symbol = p.nodes[node].symbol;
     }
     return result;
@@ -5412,10 +5197,6 @@ recursive fn check_obvious_void_body(p: Program&, body: i64) -> bool {
 
 recursive fn check_prepare_function(p: Program&, c: Checker&, function_node: i64) {
     if p.nodes[function_node].type_id >= 0 { return; }
-    if c.par_active && function_node < p.par_base_nodes && p.nodes[function_node].kind == N_FUNCTION &&
-       p.nodes[function_node].symbol >= 0 && p.symbols[p.nodes[function_node].symbol].owner < 0 {
-        par_bail(p, c, 2); return;
-    }
     // Result inference below reads the body of a recursive function without a declared result.
     if (p.nodes[function_node].flags & F_RECURSIVE) != 0 && p.nodes[function_node].left < 0 { parse_deferred_body(p, function_node); }
     let n = p.nodes[function_node];
@@ -5589,7 +5370,6 @@ recursive fn check_need_on_path(p: Program&, c: Checker&, function_node: i64, ta
 }
 recursive fn check_add_need(p: Program&, c: Checker&, function_node: i64, target: i64) {
     if function_node < 0 || function_node == target { return; }
-    if c.par_active && function_node == c.par_root_fn { par_bail(p, c, 2); return; }
     for need in c.needs { if need.function_node == function_node && need.target == target { return; } }
     c.needs.push(CheckNeed { function_node: function_node, target: target });
     let end = c.need_edges.len;
@@ -5669,119 +5449,6 @@ recursive fn check_specialize_function(p: Program&, c: Checker&, original: i64, 
             }
             return spec.symbol;
         }
-    }
-    if c.par_active {
-        if original < p.par_base_nodes && p.nodes[original].kind == N_FUNCTION &&
-           p.nodes[original].symbol >= 0 && p.symbols[p.nodes[original].symbol].owner < 0 {
-            // 1. Check per-function stub cache first.
-            for req in c.par_spec_reqs {
-                if (req.original as i64) != original || (req.bind_count as i64) != bindings.count { continue; }
-                var eq = true; var item = bindings.first;
-                for bi in 0..bindings.count {
-                    let b = c.binding_work[item]; item = b.next;
-                    let old = c.par_spec_bindings[(req.bind_start as i64) + bi];
-                    if old.parameter != b.parameter || old.literal != b.literal || !check_binding_same(p, old.value, b.value) { eq = false; break; }
-                }
-                if eq { return req.stub_sym as i64; }
-            }
-            // 2. Check if eligible for lightweight non-bailing stub specialization.
-            let orig_n: const Node& = p.nodes[original];
-            let is_summary = original < c.par_fn_summary_flags.len && c.par_fn_summary_flags[original] != 0;
-            var can_stub = !is_summary && orig_n.type_id >= 0 && p.types[orig_n.type_id].element >= 0 && (orig_n.flags & F_BROKEN) == 0;
-            if can_stub {
-                var item = bindings.first;
-                for _ in 0..bindings.count {
-                    let b = c.binding_work[item]; item = b.next;
-                    if b.value < 0 || p.types[b.value].kind == TY_FN { can_stub = false; break; }
-                }
-            }
-            if can_stub {
-                var opm = orig_n.first as i64;
-                while opm >= 0 {
-                    if p.nodes[opm].right >= 0 { can_stub = false; break; }
-                    opm = p.nodes[opm].next as i64;
-                }
-            }
-            if can_stub {
-                let sub_ret = check_substitute(p, c, p.types[orig_n.type_id].element, bindings);
-                if !p.par_bailed && sub_ret >= 0 && !check_has_generic(p, sub_ret, 0) && !check_contains_refs(p, sub_ret, 0) {
-                    var stub_first: i64 = -1; var stub_last: i64 = -1;
-                    var params_ok = true;
-                    var opm = orig_n.first as i64;
-                    while opm >= 0 {
-                        let opn: const Node& = p.nodes[opm];
-                        var pty = check_substitute(p, c, opn.type_id as i64, bindings);
-                        var pbi = bindings.first;
-                        while pbi >= 0 {
-                            let pb: const TypeBinding& = c.binding_work[pbi];
-                            if pb.parameter == opm { pty = pb.value; break; }
-                            pbi = pb.next;
-                        }
-                        if opn.left >= 0 && p.nodes[opn.left].kind == N_TYPE_NAME && opn.type_id >= 0 && p.types[opn.type_id].kind == TY_GENERIC {
-                            pty = check_loaded_type(p, pty);
-                        }
-                        if p.par_bailed || pty < 0 || check_has_generic(p, pty, 0) { params_ok = false; break; }
-                        let sp = par_push_node(p, Node { flags: opn.flags & ~F_HAS_EXTRA, kind: N_PARAM as i32, token: opn.token, type_id: pty as i32 });
-                        if p.par_bailed { params_ok = false; break; }
-                        if stub_first < 0 { stub_first = sp; } else { p.nodes[stub_last].next = sp as i32; }
-                        stub_last = sp;
-                        opm = opn.next as i64;
-                    }
-                    if params_ok && !p.par_bailed {
-                        let stub_fn = par_push_node(p, Node {
-                            flags: (orig_n.flags & ~(F_GENERIC | F_HAS_EXTRA)) | F_CHECKED,
-                            kind: N_FUNCTION as i32, token: orig_n.token,
-                            first: stub_first as i32, last: stub_last as i32, scope: orig_n.scope,
-                        });
-                        let stub_ty = add_type(p, Type { kind: TY_FN, element: sub_ret, declaration: stub_fn, first: stub_first, size: p.pointer_bytes, align: p.pointer_bytes });
-                        let old_s: const Symbol& = p.symbols[orig_n.symbol];
-                        let stub_sym = par_push_sym(p, Symbol {
-                            name_token: old_s.name_token, type_id: stub_ty, node: stub_fn,
-                            scope: -2, flags: old_s.flags, owner: old_s.owner,
-                        });
-                        if !p.par_bailed {
-                            p.nodes[stub_fn].type_id = stub_ty as i32;
-                            p.nodes[stub_fn].symbol = stub_sym as i32;
-                            let bstart = c.par_spec_bindings.len;
-                            var item = bindings.first;
-                            for _ in 0..bindings.count {
-                                let b = c.binding_work[item]; item = b.next;
-                                c.par_spec_bindings.push(b);
-                            }
-                            c.par_spec_reqs.push(ParSpecReq {
-                                stub_sym: stub_sym as i32, stub_fn: stub_fn as i32,
-                                original: original as i32, tok: token as i32,
-                                bind_start: bstart as i32, bind_count: bindings.count as i32,
-                            });
-                            return stub_sym;
-                        }
-                    }
-                }
-                if p.par_bailed { return -1; }
-            }
-            // 3. Otherwise record a demand so Phase 2 materializes this spec ONCE for Wave 2 retry.
-            if token < p.par_base_toks {
-                let astart = c.par_demand_types.len;
-                var ok = true; var item = bindings.first;
-                for _ in 0..bindings.count {
-                    let b = c.binding_work[item]; item = b.next;
-                    if b.parameter >= p.par_base_nodes { ok = false; break; }
-                    let enc = par_capture_demand_type(p, c, b.value);
-                    if enc == -2 { ok = false; break; }
-                    c.par_demand_types.push(enc);
-                    c.par_demand_params.push(b.parameter);
-                    c.par_demand_lits.push(b.literal);
-                }
-                if ok {
-                    c.par_demands.push(ParDemand { kind: PAR_DEMAND_SPEC, decl: original as i32, tok: token as i32,
-                        arg_start: astart as i32, arg_count: bindings.count as i32 });
-                    par_bail(p, c, 1);
-                    return -1;
-                }
-            }
-        }
-        par_bail(p, c, 2);
-        return -1;
     }
     var same_declaration = 0;
     for active_index in 0..c.checking_count { let active = c.checking[active_index].function_node; if active == original || node_origin(p, active) == original { same_declaration += 1; } }
@@ -7027,11 +6694,9 @@ fn check_flow_set(c: Checker&, vi: i64, assigned: bool, maybeassigned: bool, nar
     c.variables[vi].assigned = assigned; c.variables[vi].maybeassigned = maybeassigned; c.variables[vi].narrowed = narrowed;
 }
 fn check_set_assigned(c: Checker&, vi: i64, assigned: bool, maybeassigned: bool) {
-    if vi < 0 { return; }
     check_flow_set(c, vi, assigned, maybeassigned, c.variables[vi].narrowed);
 }
 fn check_set_narrowed(c: Checker&, vi: i64, narrowed: i64) {
-    if vi < 0 { return; }
     check_flow_set(c, vi, c.variables[vi].assigned, c.variables[vi].maybeassigned, narrowed);
 }
 fn check_flow_mark(c: Checker&) -> CheckFlowMark {
@@ -7356,7 +7021,6 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
     check_predeclare(p, c, n_first);
     var child = n_first; var result = TYPE_VOID; var previous_child = -1;
     while child >= 0 {
-        if p.par_bailed { break; }
         if !c.reachable {
             if previous_child < 0 { p.nodes[node].first = -1; } else { p.nodes[previous_child].next = -1; }
             p.nodes[node].last = previous_child as i32; p.nodes[node].flags &= ~F_TAIL; break;
@@ -7378,11 +7042,7 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
                 check_expression(p, c, child, -1);
                 if check_readonly(p, c, child) {
                     tail_expected = check_const_type(p, expected); c.result_type = tail_expected;
-                    if c.par_active && c.function_node == c.par_root_fn {
-                        c.par_fn_ret_type = tail_expected; c.par_fn_ret_changed = true;
-                    } else {
-                        p.types[p.nodes[c.function_node].type_id].element = tail_expected; type_reindex(p, p.nodes[c.function_node].type_id);
-                    }
+                    p.types[p.nodes[c.function_node].type_id].element = tail_expected; type_reindex(p, p.nodes[c.function_node].type_id);
                 }
             }
             let keep_tuple = c.tuple_context || tail_expected < 0 && c.function_node >= 0 && check_tail_contains(p, p.nodes[c.function_node].right, node);
@@ -7504,24 +7164,6 @@ recursive fn check_lower_operation(p: Program&, c: Checker&, node: i64, left_typ
         if right_formal < 0 && second < 0 || right_formal >= 0 && second >= 0 && check_same_type(p, p.nodes[second].type_id, right_formal) { function_node = candidate; break; }
     }
     if function_node < 0 {
-        if c.par_active {
-            if original.token < p.par_base_toks {
-                let lf = par_capture_demand_type(p, c, left_formal);
-                let rf = if right_formal >= 0 { par_capture_demand_type(p, c, right_formal) } else { -1 };
-                let rt = par_capture_demand_type(p, c, result_type);
-                if lf != -2 && rf != -2 && rt != -2 {
-                    c.par_demands.push(ParDemand {
-                        kind: PAR_DEMAND_OP, decl: -1, tok: original.token,
-                        arg_start: 0, arg_count: 0,
-                        op_kind: op as i32, op_left: lf as i32, op_right: rf as i32, op_res: rt as i32,
-                    });
-                    par_bail(p, c, 1);
-                    return -1;
-                }
-            }
-            par_bail(p, c, 2);
-            return -1;
-        }
         function_node = operation_function(p, left_formal, right_formal, result_type, op, original.token);
         c.operation_functions.push(function_node);
         p.nodes[function_node].scope = 0;
@@ -7623,7 +7265,6 @@ inline fn check_unwrap_ref(p: Program&, node: i64, ty: i64) -> i64 {
 recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64) -> i64 {
     let path_base = c.path_base; c.path_base = false;
     if node < 0 { return TYPE_VOID; }
-    if p.par_bailed { return -1; }
     let n: const Node& = p.nodes[node];
     let kind = n.kind;
     let flags = n.flags;
@@ -8254,7 +7895,7 @@ recursive fn check_loop(p: Program&, c: Checker&, node: i64, expected: i64) -> i
             let vi = check_variable_index(c, symbol); check_set_assigned(c, vi, true, true);
             // The copied sequence element slot is immutable; range/count loop
             // variables and index bindings are writable local copies.
-            if vi >= 0 { c.variables[vi].readonly = sequence && index == 0 && (p.nodes[binding].flags & F_REFERENCE) == 0; }
+            c.variables[vi].readonly = sequence && index == 0 && (p.nodes[binding].flags & F_REFERENCE) == 0;
             if (p.nodes[binding].flags & F_REFERENCE) != 0 {
                 check_add_root(c, -symbol - 10, check_place_root(p, n_left), 1);
             }
@@ -8467,7 +8108,6 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
     var intervals = CheckList {}; var tags = CheckList {};
     var arm = p.nodes[node].first;
     while arm >= 0 {
-        if p.par_bailed { break; }
         let a = p.nodes[arm];
         if a.kind != N_ARM { diagnose(p, a.token, "match expansion did not produce an arm"); arm = a.next; continue; }
         check_flow_undo(c, mark); c.reachable = true;
@@ -8558,7 +8198,7 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
                 p.nodes[binder].type_id = ty as i32;
                 let symbol = check_declare(p, c, binder, c.scope); p.symbols[symbol].type_id = ty;
                 let vi = check_variable_index(c, symbol); check_set_assigned(c, vi, true, true);
-                if vi >= 0 { c.variables[vi].readonly = (p.nodes[binder].flags & F_REFERENCE) == 0; }
+                c.variables[vi].readonly = (p.nodes[binder].flags & F_REFERENCE) == 0;
                 if (p.nodes[binder].flags & F_REFERENCE) != 0 { check_add_root(c, -symbol - 10, check_place_root(p, n.left), 1); }
             }
         }
@@ -8717,11 +8357,7 @@ recursive fn check_return_value(p: Program&, c: Checker&, node: i64) {
                 if expected_part >= 0 { p.nodes[expected_part].type_id = destination as i32; }
                 else {
                     expected = destination;
-                    if c.par_active && target == c.par_root_fn {
-                        c.par_fn_ret_type = destination; c.par_fn_ret_changed = true;
-                    } else {
-                        p.types[p.nodes[target].type_id].element = destination; type_reindex(p, p.nodes[target].type_id);
-                    }
+                    p.types[p.nodes[target].type_id].element = destination; type_reindex(p, p.nodes[target].type_id);
                     if target == c.function_node { c.result_type = destination; }
                 }
             }
@@ -8754,14 +8390,7 @@ recursive fn check_return_value(p: Program&, c: Checker&, node: i64) {
     if target_active { check_flow_exit(c, target, target_mark); }
     p.nodes[target].flags |= F_RETURNS; p.nodes[target].flags &= ~F_DIVERGES;
     if target == c.function_node {
-        if c.result_type < 0 {
-            c.result_type = actual;
-            if c.par_active && target == c.par_root_fn {
-                c.par_fn_ret_type = actual; c.par_fn_ret_changed = true;
-            } else {
-                p.types[p.nodes[target].type_id].element = actual; type_reindex(p, p.nodes[target].type_id);
-            }
-        }
+        if c.result_type < 0 { c.result_type = actual; p.types[p.nodes[target].type_id].element = actual; type_reindex(p, p.nodes[target].type_id); }
         else if expected < 0 { let joined = check_join_type(p, c, -1, c.result_type, n_first, actual, n_tok); c.result_type = joined; }
         c.returns = true;
     } else if expected < 0 { p.types[p.nodes[target].type_id].element = actual; type_reindex(p, p.nodes[target].type_id); }
@@ -8970,7 +8599,7 @@ recursive fn check_assignment(p: Program&, c: Checker&, node: i64) {
             if ty >= 0 && p.types[ty].kind != TY_REF && p.types[ty].kind != TY_SLICE && check_size_class(p, ty, 0) > 0 {
                 let name = operation_name(p, n_tok, "copy", false); let copy = new_node(p, N_CALL, n_tok);
                 p.nodes[copy].left = operation_ident(p, name) as i32; p.nodes[copy].flags = F_SYNTHETIC | (p.nodes[copy].flags & F_HAS_EXTRA);
-                p.nodes[copy].symbol = check_builtin_symbol_par(p, c, name, 15, ty) as i32; append_child(p, copy, n_right);
+                p.nodes[copy].symbol = check_builtin_symbol(p, name, 15, ty) as i32; append_child(p, copy, n_right);
                 p.nodes[node].right = copy as i32; n_right = copy;
             }
         }
@@ -12940,27 +12569,7 @@ fn wchk_mark_scc_backedge(p: const Program&, target_fi: i64) {
 
 recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     if function_node < 0 { return; }
-    if (c.par_active || c.par_phase1a) && function_node != c.par_root_fn && function_node < p.par_base_nodes &&
-       p.nodes[function_node].kind == N_FUNCTION && p.nodes[function_node].symbol >= 0 &&
-       p.symbols[p.nodes[function_node].symbol].owner < 0 {
-        let cf = p.nodes[function_node].flags;
-        let cty = p.nodes[function_node].type_id as i64;
-        let is_indep = (cf & (F_CHECKED | F_GENERIC)) == 0 && p.nodes[function_node].right >= 0 &&
-                       cty >= 0 && p.types[cty].element >= 0 &&
-                       (function_node >= c.par_fn_summary_flags.len || c.par_fn_summary_flags[function_node] == 0);
-        if c.par_active {
-            c.par_called_fns.push(function_node as i32);
-            if (cf & (F_CHECKED | F_GENERIC)) != 0 || p.nodes[function_node].right < 0 || is_indep { return; }
-            par_bail(p, c, 2);
-            return;
-        }
-        if is_indep {
-            c.par_called_fns.push(function_node as i32);
-            return;
-        }
-    }
     check_prepare_function(p, c, function_node);
-    if p.par_bailed { return; }
     var n_flags = p.nodes[function_node].flags; let n_tok = p.nodes[function_node].token;
     let n_ty = p.nodes[function_node].type_id; let n_right = p.nodes[function_node].right;
     let n_kind = p.nodes[function_node].kind; let n_scope = p.nodes[function_node].scope;
@@ -13020,13 +12629,7 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
             if function_node >= c.backedges.len { c.backedges.resize(function_node + 1, false); }
             c.backedges[function_node] = true;
             if (n_flags & F_RECURSIVE) == 0 { diagnose(p, n_tok, "recursive cycle requires recursive declarations"); }
-            if p.types[n_ty].element < 0 {
-                if c.par_active && function_node == c.par_root_fn {
-                    c.result_type = TYPE_VOID; c.par_fn_ret_type = TYPE_VOID; c.par_fn_ret_changed = true;
-                } else {
-                    p.types[n_ty].element = TYPE_VOID;
-                }
-            }
+            if p.types[n_ty].element < 0 { p.types[n_ty].element = TYPE_VOID; }
             return;
         }
     }
@@ -13106,15 +12709,12 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
         let tail = body_last;
         if p.nodes[tail].kind != N_RETURN && p.nodes[tail].kind != N_BREAK && p.nodes[tail].kind != N_CONTINUE {
             var original = p.nodes[tail]; original.next = -1; original.flags &= ~F_TAIL;
-            let value = par_push_node(p, original);
-            if !p.par_bailed {
-                node_copy_extra(p, value, tail, original.flags);
-                check_retarget_exits(p, value, tail, value);
-                p.nodes[tail] = Node { flags: F_IMPLICIT_RETURN | F_TAIL, kind: N_RETURN as i32, token: original.token,
-                                first: value as i32, last: value as i32, symbol: n_sym, scope: original.scope };
-                check_copy_roots(c, value, tail);
-                check_return(p, c, tail); p.nodes[tail].type_id = TYPE_VOID as i32; p.nodes[tail].flags |= F_CHECKED;
-            }
+            let value = p.nodes.len; p.nodes.push(original); node_copy_extra(p, value, tail, original.flags);
+            check_retarget_exits(p, value, tail, value);
+            p.nodes[tail] = Node { flags: F_IMPLICIT_RETURN | F_TAIL, kind: N_RETURN as i32, token: original.token,
+                            first: value as i32, last: value as i32, symbol: n_sym, scope: original.scope };
+            check_copy_roots(c, value, tail);
+            check_return(p, c, tail); p.nodes[tail].type_id = TYPE_VOID as i32; p.nodes[tail].flags |= F_CHECKED;
         }
     } else if c.reachable && c.result_type >= 0 && c.result_type != TYPE_VOID {
         diagnose(p, n_tok, "function can reach its end without returning every result");
@@ -13192,12 +12792,7 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     if c.result_type < 0 && p.types[n_ty].element >= 0 { c.result_type = p.types[n_ty].element; }
     if c.result_type < 0 { c.result_type = TYPE_VOID; }
     if c.result_type >= 0 && p.types[c.result_type].kind == TY_ARRAY && p.types[c.result_type].element < 0 { diagnose(p, n_tok, "cannot infer a result element type from an empty array"); }
-    if c.par_active && function_node == c.par_root_fn {
-        c.par_fn_ret_type = c.result_type;
-        c.par_fn_ret_changed = p.types[n_ty].element != c.result_type;
-    } else {
-        p.types[n_ty].element = c.result_type; type_reindex(p, n_ty);
-    }
+    p.types[n_ty].element = c.result_type; type_reindex(p, n_ty);
     p.nodes[function_node].flags |= F_CHECKED;
     c.checking_count -= 1; c.need_path = saved_need_path;
     check_flow_undo(c, mark); check_exits_consume(c, exit_start, function_node); check_flow_close(c, mark);
@@ -13262,7 +12857,6 @@ recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     }
 }
 recursive fn check_statement(p: Program&, c: Checker&, node: i64) {
-    if p.par_bailed { return; }
     let returning = c.returning; c.returning = false;
     let kind = p.nodes[node].kind;
     if kind == N_VARIABLE { check_variable(p, c, node); }
@@ -13502,7 +13096,7 @@ fn check_defers(p: Program&, c: Checker&) {
 
 fn check_name_literal(p: Program&, token: i64) -> i64 {
     var text = p.tokens[token]; text.kind = T_STRLIT as u8; text.text_start = text.start; text.text_len = text.end - text.start;
-    let tid = par_push_tok(p, text);
+    let tid = p.tokens.len; p.tokens.push(text);
     let id = new_node(p, N_STRING, tid); p.nodes[id].type_id = TYPE_STRING as i32;
     return id;
 }
@@ -13517,7 +13111,7 @@ fn check_expansion_type(p: Program&, node: i64, type_id: i64) {
     p.nodes[node].type_id = result as i32; set_node_expansion_binding(p, node, -1);
 }
 recursive fn check_expand_replace(p: Program&, node: i64, binding: i64, value: i64, accessor: i64, actual: i64, type_id: i64, owner: i64, pattern: bool = false) {
-    if node < 0 || p.par_bailed { return; }
+    if node < 0 { return; }
     let n = p.nodes[node];
     if accessor >= 0 && n.first >= 0 && node_expansion_binding(p, n.first) == accessor && expansion_query(p, node) == 1 {
         // has_default<A> keeps the field A stands for, as an accessor member does.
@@ -14130,7 +13724,6 @@ fn check_unreached(p: Program&, c: Checker&, declarations: i64) {
     for index in 0..c.implicit_types.count {
         let parameter = check_list_at(c, c.implicit_types, index);
         let owner = p.symbols[p.nodes[parameter].symbol].owner;
-        if library_node(p, owner) { continue; }
         if p.nodes[owner].third >= 0 { continue; }
         var argument = p.nodes[owner].first;
         while argument >= 0 && p.nodes[argument].left >= 0 { argument = p.nodes[argument].next; }
@@ -14153,7 +13746,7 @@ fn check_unlink_symbols_since(p: Program&, c: Checker&, w0_linked: i64, w0_name_
             i -= 1;
             let sym = c.linked[i];
             let bucket = check_name_bucket(c, c.name_hashes[sym], c.link_scopes[sym]);
-            c.name_table[bucket] = c.name_next[sym];
+            c.name_table[bucket] = p.symbols[sym].name_next as i32;
         }
         c.linked.resize(w0_linked, 0);
         return;
@@ -14164,12 +13757,15 @@ fn check_unlink_symbols_since(p: Program&, c: Checker&, w0_linked: i64, w0_name_
     for idx in 0..c.linked.len {
         let old = c.linked[idx];
         let bucket = check_name_bucket(c, c.name_hashes[old], c.link_scopes[old]);
-        c.name_next[old] = c.name_table[bucket];
+        p.symbols[old].name_next = c.name_table[bucket];
         c.name_table[bucket] = old as i32;
     }
 }
 
-fn check_program_prepare(p: Program&, c: Checker&, declarations_only: bool) -> i64 {
+// Type checking, with its work tables. They are released before lifetime
+// analysis runs, which then reuses their storage.
+fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
+                            scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
     if p.types.len == 0 { initialize_types(p); }
     for i in TYPE_I8..TYPE_STRING {
         if p.types[i].size > 0 { p.types[i].align = p.types[i].size; }
@@ -14200,7 +13796,7 @@ fn check_program_prepare(p: Program&, c: Checker&, declarations_only: bool) -> i
         for i in 0..parsed_nodes { if p.nodes[i].kind == N_FUNCTION { parse_deferred_body(p, i); } }
         for i in 0..declarations { let symbol = p.symbols[i]; if symbol.node >= 0 && p.nodes[symbol.node].kind == N_ALIAS { check_alias_declaration(p, c, symbol.node); } }
         for source in p.sources { if source.root >= 0 { check_qualified_body_types(p, c, source.root); } }
-        return -1;
+        return false;
     }
     for i in 0..declarations {
         let s = p.symbols[i]; if s.node < 0 { continue; }
@@ -14220,10 +13816,6 @@ fn check_program_prepare(p: Program&, c: Checker&, declarations_only: bool) -> i
         }
     }
     c.initializing_globals = false;
-    return declarations;
-}
-
-fn check_program_bodies_serial(p: Program&, c: Checker&, declarations: i64) {
     if watch_active { watch_chk_begin_build(p, c, declarations); }
     var main_symbol = -1;
     for i in 0..declarations {
@@ -14260,10 +13852,6 @@ fn check_program_bodies_serial(p: Program&, c: Checker&, declarations: i64) {
         watch_chk_end_build();
     }
     check_unreached(p, c, declarations);
-}
-
-fn check_program_finish(p: Program&, c: Checker&, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
-                        scope_functions: i64[>..]&, pool_references: i64[>..]&) {
     check_defers(p, c);
     var pending_arrays = false;
     for t in p.types {
@@ -14303,16 +13891,6 @@ fn check_program_finish(p: Program&, c: Checker&, scope_parents: i64[>..]&, scop
             pool_types[ty] = true; pool_references.push(id);
         }
     }
-}
-
-// Type checking, with its work tables. They are released before lifetime
-// analysis runs, which then reuses their storage.
-fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
-                            scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
-    let declarations = check_program_prepare(p, c, declarations_only);
-    if declarations < 0 { return false; }
-    check_program_bodies_serial(p, c, declarations);
-    check_program_finish(p, c, scope_parents, scope_depths, scope_functions, pool_references);
     return true;
 }
 fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,

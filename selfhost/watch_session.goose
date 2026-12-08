@@ -542,7 +542,6 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     if c.syntax_lookup.len > ws.w0_nodes { c.syntax_lookup.resize(ws.w0_nodes, -1); }
     if c.link_scopes.len > ws.w0_symbols { c.link_scopes.resize(ws.w0_symbols, -1); }
     if c.name_hashes.len > ws.w0_symbols { c.name_hashes.resize(ws.w0_symbols, 0); }
-    if c.name_next.len > ws.w0_symbols { c.name_next.resize(ws.w0_symbols, -1); }
     ws_scope_parents.resize(ws.w0_scope_parents, -1);
     ws_scope_depths.resize(ws.w0_scope_parents, 0);
     ws_scope_functions.resize(ws.w0_scope_parents, -1);

@@ -3,7 +3,6 @@ import lexer;
 import parallel;
 import sources;
 import checker;
-import checker_parallel;
 import optimizer;
 import codegen;
 import codegen_c;
@@ -1859,7 +1858,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         }
                     }
                 } else {
-                    check_program_par(p);
+                    check_program(p);
                 }
                 let checked = clock_ns();
                 if o.dump_ir {
