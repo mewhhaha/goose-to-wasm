@@ -171,13 +171,14 @@ simultaneously live transient owners. Scoped cleanup restores transient region
 watermarks on normal exit, return, break and continue. Borrowed calls grow the
 caller's region; growth does not relocate existing elements or slices.
 
-An experimental opt-in `--wasm-dynamic-heap` mode adds a whole-program
-borrow-across-grow planner and a segregated power-of-2 heap with scoped LIFO
-reclamation inside the same single linear memory. Unborrowed growable arrays
-share pooled dynamic storage (with zero-copy frontier extension) while arrays
-that may be borrowed across growth stay pinned in fixed regions; leaving the
-flag off emits bit-identical default output. See
-[dated measurements and trade-offs](../bench/results/2026-12-08/wasm-dynamic-heap/README.md).
+The experimental `--wasm-dynamic-heap` mode uses a whole-program
+borrow-across-grow planner and scoped LIFO reclamation in one linear memory.
+This variant places freed blocks on an address-ordered list, merges adjacent
+extents, and splits large extents on reuse. Unborrowed growable arrays share
+this heap and can extend at its frontier. Arrays that may be borrowed across
+growth use fixed regions. Without the flag the emitter uses the default
+fixed layout. The [original segregated heap measurements](../bench/results/2026-12-08/wasm-dynamic-heap/README.md)
+record the fragmentation case that motivated this variant.
 
 Supported standalone variable structs have fixed-layout prefix fields and one
 final fixed-element variable or runtime-capacity array. Their control layout

@@ -9019,6 +9019,84 @@ fn cg_emit_spc_trim_body(p: Program&, m: CgModule&, f: CgBody&) {
     cg_end(f); cg_end(f); cg_branch(p, f, wagain, false); cg_end(f); cg_end(f);
     wb_i32(code, 1);
 }
+// Blocks have an address-sized capacity and link before the payload. The
+// address-ordered free list lets free merge neighboring extents without
+// writing to payload bytes that a self-push or self-append may still read.
+fn cg_heap_take_free(p: Program&, m: CgModule&, f: CgBody&) {
+    wa_const(f.code, m.heap_freelist_addr); let link = cg_save(f, wa());
+    let done = cg_begin(f, 0x02, 0x40); let next_block = cg_begin(f, 0x03, 0x40);
+    cg_get(f, link); wa_load(f.code, 0); let candidate = cg_save(f, wa());
+    cg_get(f, candidate); wa_op(f.code, 0x45); cg_branch(p, f, done, true);
+    cg_get(f, candidate); wa_add(f.code, -ww(2)); let raw = cg_save(f, wa());
+    cg_get(f, raw); wa_load(f.code, 0); let cap = cg_save(f, wa());
+    cg_get(f, cap); cg_get(f, 0); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40);
+    cg_get(f, raw); wa_load(f.code, ww(1)); let next = cg_save(f, wa());
+    cg_get(f, cap); cg_get(f, 0); wa_op(f.code, 0x6b); let spare = cg_save(f, wa());
+    cg_get(f, spare); wa_const(f.code, ww(2) + 64); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40);
+    cg_get(f, candidate); cg_get(f, 0); wa_op(f.code, 0x6a); let tail = cg_save(f, wa());
+    cg_get(f, tail); cg_get(f, spare); wa_add(f.code, -ww(2)); wa_store(f.code, 0);
+    cg_get(f, tail); cg_get(f, next); wa_store(f.code, ww(1));
+    cg_get(f, link); cg_get(f, tail); wa_add(f.code, ww(2)); wa_store(f.code, 0);
+    cg_get(f, raw); cg_get(f, 0); wa_store(f.code, 0);
+    cg_control(f, 0x05);
+    cg_get(f, link); cg_get(f, next); wa_store(f.code, 0);
+    cg_end(f);
+    cg_get(f, candidate); wb_byte(f.code, 0x0f);
+    cg_end(f);
+    cg_get(f, raw); wa_add(f.code, ww(1)); cg_set(f, link);
+    cg_branch(p, f, next_block, false); cg_end(f); cg_end(f);
+}
+fn cg_heap_merge_free(p: Program&, m: CgModule&, f: CgBody&) {
+    cg_get(f, 0); wa_op(f.code, 0x45); cg_begin(f, 0x04, 0x40); wb_byte(f.code, 0x0f); cg_end(f);
+    cg_get(f, 0); wa_add(f.code, -ww(2)); let raw = cg_save(f, wa());
+    let head = cg_local(f, wa()); cg_get(f, 0); cg_set(f, head);
+    cg_get(f, raw); wa_load(f.code, 0); let cap = cg_save(f, wa());
+    wa_const(f.code, m.heap_freelist_addr); let link = cg_save(f, wa());
+    wa_const(f.code, 0); let prev = cg_save(f, wa());
+    let prev_link = cg_local(f, wa());
+    cg_get(f, link); wa_load(f.code, 0); let next = cg_save(f, wa());
+    let found = cg_begin(f, 0x02, 0x40); let scan = cg_begin(f, 0x03, 0x40);
+    cg_get(f, next); wa_op(f.code, 0x45); cg_branch(p, f, found, true);
+    cg_get(f, next); cg_get(f, 0); wa_op(f.code, 0x4f); cg_branch(p, f, found, true);
+    cg_get(f, next); cg_set(f, prev);
+    cg_get(f, link); cg_set(f, prev_link);
+    cg_get(f, next); wa_add(f.code, -ww(1)); cg_set(f, link);
+    cg_get(f, link); wa_load(f.code, 0); cg_set(f, next);
+    cg_branch(p, f, scan, false); cg_end(f); cg_end(f);
+    // Merge the right neighbor if this block ends at its header.
+    cg_get(f, next); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+    cg_get(f, 0); cg_get(f, cap); wa_op(f.code, 0x6a);
+    cg_get(f, next); wa_add(f.code, -ww(2)); let right = cg_save(f, wa());
+    cg_get(f, right); wa_op(f.code, 0x46); cg_begin(f, 0x04, 0x40);
+    cg_get(f, cap); cg_get(f, right); wa_load(f.code, 0); wa_op(f.code, 0x6a); wa_add(f.code, ww(2)); cg_set(f, cap);
+    cg_get(f, right); wa_load(f.code, ww(1)); cg_set(f, next);
+    cg_end(f); cg_end(f);
+    // Merge the left neighbor and move the list link to its predecessor.
+    cg_get(f, prev); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
+    cg_get(f, prev); wa_add(f.code, -ww(2)); wa_load(f.code, 0); let left_cap = cg_save(f, wa());
+    cg_get(f, prev); cg_get(f, left_cap); wa_op(f.code, 0x6a); cg_get(f, raw); wa_op(f.code, 0x46);
+    cg_begin(f, 0x04, 0x40);
+    cg_get(f, prev); cg_set(f, head);
+    cg_get(f, cap); cg_get(f, left_cap); wa_op(f.code, 0x6a); wa_add(f.code, ww(2)); cg_set(f, cap);
+    cg_end(f); cg_end(f);
+    // A merged frontier extent can be reclaimed as a unit. If merged left,
+    // use its incoming link recorded during the scan.
+    cg_get(f, head); cg_get(f, cap); wa_op(f.code, 0x6a); wb_op(f.code, 0x23, 12); wa_op(f.code, 0x46);
+    cg_begin(f, 0x04, 0x40);
+    cg_get(f, head); cg_get(f, 0); wa_op(f.code, 0x47); cg_begin(f, 0x04, 0x40);
+    cg_get(f, prev_link); cg_set(f, link);
+    cg_end(f);
+    cg_get(f, link); cg_get(f, next); wa_store(f.code, 0);
+    cg_get(f, head); wa_add(f.code, -ww(2)); wb_op(f.code, 0x24, 12); wb_byte(f.code, 0x0f);
+    cg_end(f);
+    cg_get(f, link); cg_get(f, next); wa_store(f.code, 0);
+    cg_get(f, head); wa_add(f.code, -ww(2)); let merged = cg_save(f, wa());
+    cg_get(f, merged); cg_get(f, cap); wa_store(f.code, 0);
+    cg_get(f, merged); cg_get(f, next); wa_store(f.code, ww(1));
+    cg_get(f, head); cg_get(f, 0); wa_op(f.code, 0x46); cg_begin(f, 0x04, 0x40);
+    cg_get(f, link); cg_get(f, head); wa_store(f.code, 0);
+    cg_end(f);
+}
 fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, kind: i64, checked: bool = false, arg: i64 = 0) {
     var events: WbEvent[>..] = []; var code: u8[>..] = []; var locals: i64[>..] = []; var slots: CgSlot[>..] = [];
     var addresses: CgFrameAddress[>..] = []; var labels: i64[>..] = []; var exits: CgExit[>..] = []; var results: i64[>..] = [];
@@ -9063,15 +9141,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
     } else if kind == 13 {
         // $heap_alloc(cap: wa()) -> base: wa()
         // Block layout: [cap, next_free] at base - 2*w, payload at base[0..cap].
-        let shift: i64 = if cg_wide { 3 } else { 2 };
-        cg_get(f, 0); wa_op(f.code, 0x68); wa_const(f.code, 6); wa_op(f.code, 0x6b); let c = cg_save(f, wa());
-        cg_get(f, c); wa_const(f.code, 32); wa_op(f.code, 0x49); cg_begin(f, 0x04, 0x40);
-        wa_const(f.code, m.heap_freelist_addr); cg_get(f, c); wa_const(f.code, shift); wa_op(f.code, 0x74); wa_op(f.code, 0x6a); let slot = cg_save(f, wa());
-        cg_get(f, slot); wa_load(f.code, 0); let blk = cg_save(f, wa());
-        cg_get(f, blk); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
-        cg_get(f, slot); cg_get(f, blk); wa_const(f.code, ww(1)); wa_op(f.code, 0x6b); wa_load(f.code, 0); wa_store(f.code, 0);
-        cg_get(f, blk); wb_byte(f.code, 0x0f);
-        cg_end(f); cg_end(f);
+        cg_heap_take_free(p, m, f);
         wb_op(f.code, 0x23, 12); let raw = cg_save(f, wa());
         cg_get(f, raw); wa_const(f.code, ww(2)); wa_op(f.code, 0x6a); let base = cg_save(f, wa());
         cg_get(f, base); cg_get(f, 0); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
@@ -9085,20 +9155,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         cg_get(f, raw); wa_const(f.code, 0); wa_store(f.code, ww(1));
         cg_get(f, base);
     } else if kind == 14 {
-        // $heap_free(base: wa()) -> void (writes only base[-1w], leaving payload intact!)
-        cg_get(f, 0); wa_op(f.code, 0x45); cg_begin(f, 0x04, 0x40); wb_byte(f.code, 0x0f); cg_end(f);
-        cg_get(f, 0); wa_const(f.code, ww(2)); wa_op(f.code, 0x6b); wa_load(f.code, 0); let cap = cg_save(f, wa());
-        // If this block sits at the heap bump frontier, reclaim it back to global 12 (never touches payload!).
-        cg_get(f, 0); cg_get(f, cap); wa_op(f.code, 0x6a); wb_op(f.code, 0x23, 12); wa_op(f.code, 0x46);
-        cg_begin(f, 0x04, 0x40);
-        cg_get(f, 0); wa_const(f.code, ww(2)); wa_op(f.code, 0x6b); wb_op(f.code, 0x24, 12); wb_byte(f.code, 0x0f);
-        cg_end(f);
-        cg_get(f, cap); wa_op(f.code, 0x68); wa_const(f.code, 6); wa_op(f.code, 0x6b); let c = cg_save(f, wa());
-        cg_get(f, c); wa_const(f.code, 32); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40); wb_byte(f.code, 0x0f); cg_end(f);
-        let shift: i64 = if cg_wide { 3 } else { 2 };
-        wa_const(f.code, m.heap_freelist_addr); cg_get(f, c); wa_const(f.code, shift); wa_op(f.code, 0x74); wa_op(f.code, 0x6a); let slot = cg_save(f, wa());
-        cg_get(f, 0); wa_const(f.code, ww(1)); wa_op(f.code, 0x6b); cg_get(f, slot); wa_load(f.code, 0); wa_store(f.code, 0);
-        cg_get(f, slot); cg_get(f, 0); wa_store(f.code, 0);
+        cg_heap_merge_free(p, m, f);
     } else if kind == 15 {
         // $heap_grow(header: wa(), add_bytes: i64) -> new_cursor: wa()
         cg_get(f, 0); wc_load(f.code, 0); let old_base = cg_save(f, wa());
@@ -9143,7 +9200,9 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         cg_get(f, new_base); cg_get(f, used); wa_op(f.code, 0x6a); let new_cur = cg_save(f, wa());
         cg_get(f, 0); cg_get(f, new_base); wc_store(f.code, 0);
         cg_get(f, 0); cg_get(f, new_cur); wc_store(f.code, 3);
-        cg_get(f, 0); cg_get(f, new_base); cg_get(f, cap); wa_op(f.code, 0x6a); wc_store(f.code, 4);
+        cg_get(f, 0); cg_get(f, new_base);
+        cg_get(f, new_base); wa_add(f.code, -ww(2)); wa_load(f.code, 0);
+        wa_op(f.code, 0x6a); wc_store(f.code, 4);
         cg_get(f, new_cur);
     } else {
         // $heap_unwind(target: wa()) -> void
@@ -11492,7 +11551,7 @@ fn cg_collect(p: Program&, m: CgModule&) {
     if m.dynamic_heap {
         m.next_data = cg_align(m.next_data, wa_bytes());
         m.heap_freelist_addr = m.next_data;
-        m.next_data += ww(32);
+        m.next_data += ww(1);
         m.heap_alloc = next_extra; next_extra++;
         m.heap_free = next_extra; next_extra++;
         m.heap_grow = next_extra; next_extra++;
