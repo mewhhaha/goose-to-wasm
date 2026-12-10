@@ -1,0 +1,412 @@
+{
+  "binaries": {
+    "baseline": "8675a678e0b064b30a047c7fd93598577b54f4e71935e226a60dd4a685a7e913",
+    "previous": "e6bce6f76abba7a5c35a7f52cd43d729f2185045cc2227d1a8a434c5c543e2c2",
+    "candidate": "e838ff0bcb1ad74cdcb065a11ed25d7489149d0de4e5ffee70858eeb02b6a2c9",
+    "node": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "wtime": "9de61c65fe1f3456956ac75e932ee6fee5959b5220758cd4a4b82e2278ea1cd1",
+    "wtime_aot": "410c320624fa6c4b296c5c62f0905a8f9023947c6f709f2d78a0fb5709e4211d",
+    "wasmtime": "3c0fc061d71a52691a004983ba51406f32e11a84de8954cb7071673c598db198"
+  },
+  "training_pages": 1048576,
+  "test_pages": 4096,
+  "training_profiles": {
+    "squares": "0 171\n262 171\n263 56\n264 56\n265 112\n266 191\n268 65\n269 1600\n270 2112\n271 2880\n272 672\n276 8\n280 128\n285 65536\n458 100\n459 50\n463 96\n464 64\n465 64\n466 22\n467 854\n468 206\n469 960\n470 393\n471 216\n472 48\n473 112\n474 6\n475 160\n476 45\n477 512\n478 72\n479 128\n480 61\n481 132\n482 26\n483 48\n484 171\n487 32\n489 48\n493 16\n494 240\n495 484\n496 8\n497 6\n498 4\n499 120\n500 423\n501 196\n502 188\n503 149\n504 1\n505 32\n506 80\n507 112\n508 114\n509 272\n517 126\n518 80\n519 56\n520 56\n521 111\n522 56\n523 196\n524 48\n525 1408\n526 24\n527 4\n528 196\n529 56\n530 98\n531 56\n532 56\n533 47\n534 128\n535 128\n536 128\n545 24\n546 132\n547 132\n549 32768\n550 16\n556 8192\n568 256\n606 24\n631 132\n637 64\n638 64\n639 64\n640 64\n642 64\n643 64\n644 16\n646 64\n647 64\n649 8192\n650 8192\n651 8192\n652 15872\n653 8960\n654 12288\n676 12288\n677 14848\n678 18944\n679 6144\n687 16\n688 33\n689 512\n690 33\n691 33\n692 64\n693 1024\n694 1024\n695 1024\n698 8\n699 2048\n700 120\n",
+    "functions": "0 173\n262 173\n263 56\n264 56\n265 112\n266 114211\n268 130\n269 291360\n270 550976\n271 65880\n272 113792\n275 2898\n276 216\n277 16384\n278 5824\n279 2904\n280 2928\n283 80\n285 65536\n286 1024\n287 60896\n288 5376\n458 102\n459 50\n463 16256\n464 8607\n465 5520\n466 24\n467 108659\n468 10300\n469 82800\n470 59736\n471 8128\n472 2832\n473 34316\n474 4060\n475 8606\n476 170600\n477 8606\n478 1464\n479 2928\n480 12218\n481 34424\n482 182\n483 31200\n484 5757\n485 181632\n486 34384\n487 208\n488 15472\n489 8128\n491 8\n493 366\n494 68608\n495 42329\n496 404\n497 4902\n498 132640\n499 4096\n500 18945\n501 9850\n502 9640\n503 12517\n504 13200\n505 800\n506 1768\n507 392\n508 342\n509 22768\n510 6625\n511 147\n512 56\n513 469\n514 40\n517 26838\n518 21680\n519 3176\n520 2172\n521 19203\n522 13986\n523 8555\n524 84\n525 85888\n526 35875\n527 8\n528 8428\n529 2172\n530 196\n531 2172\n532 2172\n533 2105\n534 2928\n535 11136\n536 2928\n537 8\n538 8\n539 392\n545 4064\n546 34424\n547 34424\n548 34424\n549 32768\n550 4096\n551 8606\n553 10900\n555 1032\n556 8192\n563 27\n565 16384\n566 3045\n567 4096\n568 256\n570 3384\n577 12288\n578 48\n581 24\n582 8\n583 24\n584 24\n585 8\n598 240\n599 240\n600 48\n601 240\n602 240\n604 960\n605 120\n606 4064\n607 352\n608 512\n609 4720\n610 360\n611 32\n612 160\n613 24\n616 1048576\n617 24\n618 11376\n619 8192\n620 1188\n621 32\n622 48\n623 68848\n627 3376\n631 34424\n633 2256\n634 800\n635 24\n636 8\n637 1464\n638 1464\n639 1464\n640 1464\n642 1464\n643 1464\n644 366\n646 1464\n647 1464\n649 262144\n650 262144\n651 65536\n652 126976\n653 71680\n654 3145728\n656 36\n658 8606\n664 1692\n665 568\n675 8760\n676 1572864\n677 475136\n678 2424832\n679 196608\n687 1216\n688 8606\n689 8192\n690 8606\n691 8606\n692 1464\n693 1024\n694 1024\n695 1024\n698 16\n699 34936\n700 672\n",
+    "life": "0 168\n262 168\n263 56\n264 56\n265 112\n266 111858\n268 130\n269 236640\n270 240704\n271 7920\n272 30016\n275 323\n276 240\n277 16384\n278 704\n279 336\n280 352\n283 32\n285 65536\n458 97\n459 50\n463 4288\n464 3761\n465 616\n466 19\n467 108659\n468 721\n469 9240\n470 7074\n471 2144\n472 304\n473 14924\n474 1092\n475 3761\n476 18360\n477 3761\n478 1024\n479 880\n480 12103\n481 15044\n482 52\n483 2144\n484 456\n485 5056\n486 15020\n487 192\n488 14644\n489 2144\n493 44\n494 30016\n495 7133\n496 28\n497 6\n498 60\n499 960\n500 12204\n501 5806\n502 5675\n503 12269\n504 216\n505 80\n506 160\n507 168\n508 570\n509 3920\n511 49\n512 32\n513 268\n517 1764\n518 1436\n519 1436\n520 1436\n521 1436\n522 1436\n523 5432\n524 120\n525 2112\n526 1230\n527 8\n528 5432\n529 1436\n530 196\n531 1436\n532 1436\n533 1356\n534 352\n535 11136\n536 352\n538 30\n539 8\n545 1072\n546 15044\n547 15044\n548 15044\n549 32768\n550 4096\n556 8192\n563 27\n565 16384\n566 336\n567 256\n568 256\n570 152\n578 48\n581 8\n582 8\n583 8\n584 8\n585 8\n594 446464\n601 24\n602 24\n604 24\n605 8\n606 1072\n607 8\n608 512\n609 112\n610 120\n611 8\n612 112\n613 16\n617 24\n618 711\n619 8192\n620 72\n627 144\n631 15044\n633 192\n635 8\n636 8\n637 176\n638 176\n639 176\n640 176\n642 176\n643 176\n644 44\n646 176\n647 176\n649 8192\n650 8192\n651 8192\n652 15872\n653 8960\n654 12288\n656 36\n665 52\n675 219\n676 12288\n677 14848\n678 18944\n679 6144\n687 56\n688 3761\n689 1072\n690 3761\n691 3761\n692 176\n693 1024\n694 1024\n695 1024\n698 8\n699 15552\n700 400\n"
+  },
+  "sources": {
+    "functions": "b11be17ac9ebd0d471c85eb8454cd40edde0924e5094a8baf3ab69bc639b3565",
+    "life": "9d1613869a3c086454dfdd24104d09e48499a8b1a4c653ebe5125e02d98aea97",
+    "maze": "217864f76018759196a101ad900315f5343683ccdc6a6e70eaecb3bec0343781",
+    "sieve": "9b8d2b0066d8219e4dfce97b45a5e8b39dc20779e49d5b15b6aa31c8d561440a",
+    "sorting": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+    "squares": "420d9e6b4a2496865eb9f66603c4cbb0fdbb2add30e8ccc709a15102f4748b14"
+  },
+  "reference_outputs": {
+    "functions": "8b2788a49318d2d9461953be507c92599d2b6a41ce0dac2979fd356608b07041",
+    "life": "f07046b64b6972ff928fd9911d114d5059adf0b64db6caf0ed6fc2a088c30880",
+    "maze": "e2b0bc26169ca86ecd01905a4b03d0a20403bf9fbb736a1e00b936a6ba2b8cc8",
+    "sieve": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0",
+    "sorting": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2",
+    "squares": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+  },
+  "layouts": {
+    "fixed": {
+      "module_sha256": "a8e7d0df0f7657154bdb75dc07b1db5bd337b15d177e63bba8d02ae3a74af6fc",
+      "inputs": {
+        "squares": {
+          "v8": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "memory_bytes": 199688192
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          }
+        },
+        "sieve": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+          }
+        },
+        "sorting": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          }
+        },
+        "maze": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          }
+        }
+      }
+    },
+    "main_combined": {
+      "module_sha256": "abbf83e70aaf24179a13a17531e33640916e0a142189087d1872e51da4f86cf4",
+      "inputs": {
+        "squares": {
+          "v8": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "memory_bytes": 234291200
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          }
+        },
+        "sieve": {
+          "v8": {
+            "exit": 0,
+            "sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0",
+            "memory_bytes": 233766912
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0"
+          }
+        },
+        "sorting": {
+          "v8": {
+            "exit": 0,
+            "sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2",
+            "memory_bytes": 234291200
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2"
+          }
+        },
+        "maze": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6674)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6674)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6674)"
+          }
+        }
+      }
+    },
+    "previous_single": {
+      "module_sha256": "6b2cce210755a8d62055313acb03eabe29cddaab950ae617850bad2342fb448b",
+      "inputs": {
+        "squares": {
+          "v8": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "memory_bytes": 5111808
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          }
+        },
+        "sieve": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 315)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 315)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 315)"
+          }
+        },
+        "sorting": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "<source>:1:1: error: cannot open source file"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          }
+        },
+        "maze": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "<source>:1:1: error: cannot open source file"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          }
+        }
+      }
+    },
+    "tail_single": {
+      "module_sha256": "6b2cce210755a8d62055313acb03eabe29cddaab950ae617850bad2342fb448b",
+      "inputs": {
+        "squares": {
+          "v8": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "memory_bytes": 5111808
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          }
+        },
+        "sieve": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 315)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 315)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 315)"
+          }
+        },
+        "sorting": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "<source>:1:1: error: cannot open source file"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          }
+        },
+        "maze": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "<source>:1:1: error: cannot open source file"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 0)"
+          }
+        }
+      }
+    },
+    "previous_combined": {
+      "module_sha256": "04fdd32a5b9c38803f249520380868ba28ebb8366d003360f2510e6168e89bda",
+      "inputs": {
+        "squares": {
+          "v8": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "memory_bytes": 12255232
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          }
+        },
+        "sieve": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+          }
+        },
+        "sorting": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          }
+        },
+        "maze": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 91)"
+          }
+        }
+      }
+    },
+    "tail_combined": {
+      "module_sha256": "c94ec68265f0c921049492b0d59a633e9355dfa8085f0f1d9ee9f5513f08967a",
+      "inputs": {
+        "squares": {
+          "v8": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "memory_bytes": 39780352
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f"
+          }
+        },
+        "sieve": {
+          "v8": {
+            "exit": 0,
+            "sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0",
+            "memory_bytes": 39780352
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0"
+          }
+        },
+        "sorting": {
+          "v8": {
+            "exit": 0,
+            "sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2",
+            "memory_bytes": 42926080
+          },
+          "wtime": {
+            "exit": 0,
+            "sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2"
+          },
+          "wtime_aot": {
+            "exit": 0,
+            "sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2"
+          }
+        },
+        "maze": {
+          "v8": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6674)"
+          },
+          "wtime": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6674)"
+          },
+          "wtime_aot": {
+            "exit": 1,
+            "diagnostic": "goose runtime error: data region exhausted (line 6674)"
+          }
+        }
+      }
+    }
+  }
+}

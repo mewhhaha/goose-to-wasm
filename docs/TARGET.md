@@ -236,8 +236,17 @@ take it from a run where memory is plentiful (Wasmtime, a large
 The experimental `--wasm-tail-profile FILE` takes the same profile format.
 It places the region with the largest observed peak last in the single linear
 memory. Ties use the lowest index, including index zero for an empty profile.
-Other regions get twice their observed peak, with a 4 KiB minimum payload,
-plus four metadata words and alignment, all capped at an equal region share.
+Profiles from several runs of the same program and pointer width can be
+concatenated. The compiler takes the highest observation per region.
+It reserves at least an equal share or the observed peak for the tail,
+whichever is larger, when the observations fit. It sizes the other regions
+together, initially allowing twice each peak plus four metadata words and
+alignment. Their minimum payload is twice the sum of secondary peaks divided
+by the region count, clamped to 4–64 KiB. If that plan exceeds the budget,
+it tries the observed peaks with an eight-byte minimum. If that also exceeds
+the budget, it caps each secondary region at an equal share using twice its
+peak and a 4 KiB minimum before the cap.
+
 The activation stack retains its usual budget. The tail can use the remaining
 space up to the module maximum minus four words. It grows memory on demand
 while keeping references and host buffer addresses stable. An unexpected

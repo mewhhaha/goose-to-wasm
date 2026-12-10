@@ -10358,6 +10358,11 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
         if global_type == 0x7e { wb_i64(out, initial); } else { wb_i32(out, initial); } wb_byte(out, 0x0b);
     }
 }
+// A region needs an aligned payload followed by four metadata words.
+fn cg_tail_region_size(peak: i64, floor: i64, factor: i64) -> i64 {
+    let room = peak * factor;
+    return cg_align((if room > floor { room } else { floor }) + ww(4), 8);
+}
 // A logical region keeps its index even when its physical position changes.
 // The tail table holds (base, end, cursor-slot) in logical order.
 fn cg_layout_tail(p: Program&, m: CgModule&, table: i64, bytes: i64) {
@@ -10370,6 +10375,32 @@ fn cg_layout_tail(p: Program&, m: CgModule&, table: i64, bytes: i64) {
     var base = m.stack_limit;
     var encoded: u8[>..] = [];
     let share = ((bytes - base) / m.region_count) & -8;
+    // Size regions as a group. One large secondary stack may use spare space
+    // left by many small ones. Keep at least one share and the observed peak
+    // for the tail whenever the complete training profile fits.
+    let available = bytes - base;
+    var cold_sum: i64 = 0;
+    for peak, i in p.region_profile {
+        if i >= m.region_count { break; }
+        if i != tail && cold_sum < available { cold_sum += peak; }
+    }
+    var floor = 2 * cold_sum / m.region_count;
+    if floor < 4096 { floor = 4096; }
+    if floor > 65536 { floor = 65536; }
+    let trained_tail = cg_align(largest + footer, 8);
+    let cold_budget = available - (if trained_tail > share { trained_tail } else { share });
+    var factor: i64 = 0;
+    for trial in [2, 1] {
+        var left = cold_budget;
+        for i in 0..m.region_count {
+            if i == tail { continue; }
+            let peak = if i < p.region_profile.len { p.region_profile[i] } else { 0 };
+            // Drop speculative slack before giving up on observed demand.
+            left -= cg_tail_region_size(peak, if trial == 1 { 8 } else { floor }, trial);
+            if left < 0 { break; }
+        }
+        if left >= 0 { factor = trial; break; }
+    }
     var tail_entry: i64 = 0;
     for i in 0..m.region_count {
         if i == tail {
@@ -10377,10 +10408,14 @@ fn cg_layout_tail(p: Program&, m: CgModule&, table: i64, bytes: i64) {
             encoded.resize(encoded.len + ww(3), 0);
             continue;
         }
-        var room: i64 = 4096;
-        if i < p.region_profile.len && p.region_profile[i] * 2 > room { room = p.region_profile[i] * 2; }
-        let wanted = cg_align(room + footer, 8);
-        let size = if wanted < share { wanted } else { share };
+        let peak = if i < p.region_profile.len { p.region_profile[i] } else { 0 };
+        var size: i64 = 0;
+        if factor == 0 {
+            // The observations themselves exceed this budget. Use bounded
+            // shares so every region remains usable and growth stays checked.
+            size = cg_tail_region_size(peak, 4096, 2);
+            if size > share { size = share; }
+        } else { size = cg_tail_region_size(peak, if factor == 1 { 8 } else { floor }, factor); }
         let end = base + size;
         for value in [base, end, end - footer] {
             for part in 0..wa_bytes() { wb_byte(encoded, value >> (part * 8)); }

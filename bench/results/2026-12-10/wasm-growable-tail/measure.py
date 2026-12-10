@@ -12,7 +12,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 ALIAS_REV = "39580ab7ef3f9eccbea963270b14cacb279f0097"
 ALIAS_DIR = Path("experiments/wasm-multi-memory/workloads")
-MODES = ("fixed", "profile", "small_floor", "tail")
 
 
 def sha(data):
@@ -72,15 +71,19 @@ def compiler_smoke(args, engines):
 
 
 def variants(args, profile):
+    comparison = (("previous", args.previous, ["--wasm-tail-profile", profile]) if args.previous else
+                  ("small_floor", args.small_floor, ["--wasm-region-profile", profile]))
     return [("fixed", args.baseline, []), ("profile", args.baseline, ["--wasm-region-profile", profile]),
-            ("small_floor", args.small_floor, ["--wasm-region-profile", profile]),
-            ("tail", args.candidate, ["--wasm-tail-profile", profile])]
+            comparison, ("tail", args.candidate, ["--wasm-tail-profile", profile])]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("baseline", "small-floor", "candidate", "node", "wtime", "wtime-aot", "output"):
+    for name in ("baseline", "candidate", "node", "wtime", "wtime-aot", "output"):
         parser.add_argument("--" + name, type=lambda s: Path(s).resolve(), required=True)
+    comparison = parser.add_mutually_exclusive_group(required=True)
+    for flag in ("--small-floor", "--previous"):
+        comparison.add_argument(flag, type=lambda s: Path(s).resolve())
     parser.add_argument("--frozen-main", type=lambda s: Path(s).resolve(), help="selfhost, native, examples and stdlib from 9131042")
     parser.add_argument("--samples", type=int, default=4)
     args = parser.parse_args()
@@ -95,6 +98,7 @@ def main():
               "cpu": re.search(r"^model name\s*:\s*(.+)", Path("/proc/cpuinfo").read_text(), re.M)[1],
               "node_versions": json.loads(run([args.node, "-p", "JSON.stringify(process.versions)"], out).stdout),
               "cases": {}}
+    modes = [name for name, _, _ in variants(args, None)]
     for name in ("host_input.txt", "stable_aliases.goose"):
         path = ALIAS_DIR / name
         (out / path).parent.mkdir(parents=True, exist_ok=True)
@@ -132,10 +136,10 @@ def main():
             row = {"stdout": expected.decode(), "engines": {}}
             item["inputs"][data.decode() or "default"] = row
             for engine, host in engines.items():
-                samples = {mode: [] for mode in MODES}
+                samples = {mode: [] for mode in modes}
                 row["engines"][engine] = samples
                 for n in range(args.samples):
-                    order = MODES[n // 2:] + MODES[:n // 2]
+                    order = modes[n // 2:] + modes[:n // 2]
                     if n % 2:
                         order = order[::-1]
                     for mode in order:
@@ -157,7 +161,7 @@ def main():
                                 raise RuntimeError(f"{name}/{data!r}/{engine}/{mode}: {stderr}")
                             measurement["trap"] = "data region exhausted"
                         samples[mode].append(measurement)
-            for mode in MODES:
+            for mode in modes:
                 outcomes = {r["exit"] == 0 for samples in row["engines"].values() for r in samples[mode]}
                 if len(outcomes) != 1:
                     raise RuntimeError(f"inconsistent outcomes for {name}/{data!r}/{mode}")

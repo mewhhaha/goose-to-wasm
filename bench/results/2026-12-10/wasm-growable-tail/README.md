@@ -2,6 +2,8 @@
 
 Under a 16 MiB guest budget, a profile trained with 1 MiB in array A let A grow to 12 MiB on V8, interpreted wtime and wtime-aot. Only the growable tail completed that input. When B grew from 64 KiB to 2 MiB, only equal fixed partitions completed it. A reference and slices taken before growth remained valid on every successful run.
 
+The [second iteration](iteration-2/README.md) compares this first implementation with a planner that combines training runs and sizes secondary regions together.
+
 ## Capacity under the same budget
 
 Each cell gives the grown linear memory in MiB on V8. The interpreter and AOT runners had the same pass or trap outcome in every cell. Each guest has one memory. The two holdouts are runtime inputs to the same compiled module per layout. Sizes below describe appended data, in addition to three initial bytes in each array.

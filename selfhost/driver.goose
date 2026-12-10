@@ -1764,7 +1764,8 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         if index < 0 { index = number; continue; }
                         if index > 1048576 { driver_error("the region profile holds a region index out of range"); prof_bad = true; break; }
                         while p.region_profile.len <= index { p.region_profile.push(0); }
-                        p.region_profile[index] = number; index = -1;
+                        if !o.growable_tail || number > p.region_profile[index] { p.region_profile[index] = number; }
+                        index = -1;
                     }
                     if prof_bad { code = 1; break; }
                 }
