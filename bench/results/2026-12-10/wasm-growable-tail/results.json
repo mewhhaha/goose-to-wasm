@@ -1,0 +1,2717 @@
+{
+  "binaries": {
+    "baseline": "8675a678e0b064b30a047c7fd93598577b54f4e71935e226a60dd4a685a7e913",
+    "small_floor": "d97bc24531abfb24435edb8cf439cfbc0922bf0684b5ec510421d7161a9da2ae",
+    "candidate": "e6bce6f76abba7a5c35a7f52cd43d729f2185045cc2227d1a8a434c5c543e2c2",
+    "node": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "wtime": "9de61c65fe1f3456956ac75e932ee6fee5959b5220758cd4a4b82e2278ea1cd1",
+    "wtime_aot": "410c320624fa6c4b296c5c62f0905a8f9023947c6f709f2d78a0fb5709e4211d"
+  },
+  "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "node_versions": {
+    "node": "26.13.1",
+    "acorn": "8.19.0",
+    "ada": "4.0.0",
+    "amaro": "1.1.11",
+    "ares": "1.34.9",
+    "brotli": "1.2.1",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "libffi": "3.8.0",
+    "lief": "1.0.0",
+    "llhttp": "9.4.4",
+    "merve": "1.2.2",
+    "modules": "147",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.70.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "openssl": "3.5.9",
+    "simdjson": "5.0.3",
+    "simdutf": "7.7.0",
+    "sqlite": "3.54.1",
+    "tz": "2026e",
+    "undici": "8.12.4",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "14.6.202.34-node.40",
+    "zlib": "1.3.2.1-motley-456ae73",
+    "zstd": "1.5.7"
+  },
+  "cases": {
+    "holdout32": {
+      "source_sha256": "6111ffe1651c74eb505da387bd423ad77dc30d95c4c5a35bec8485b56aa09f93",
+      "training_sha256": "6111ffe1651c74eb505da387bd423ad77dc30d95c4c5a35bec8485b56aa09f93",
+      "profile": "1 1\n2 1048579\n3 65539\n",
+      "width": 32,
+      "modules": {
+        "fixed": {
+          "sha256": "cfbccf83c43290dc78e044b9ac933cca1b285de46345e6048eb1c0ed7de1ef97",
+          "bytes": 18893
+        },
+        "profile": {
+          "sha256": "39c9afd88a5338e11deab25d08dc8267766fe79b8978dd3030f241945b6c252e",
+          "bytes": 18893
+        },
+        "small_floor": {
+          "sha256": "e2cff8b47cdf1845bad6f25bdcdb5a809e6b8686323161a56791ffea88fcf406",
+          "bytes": 18893
+        },
+        "tail": {
+          "sha256": "2be618dda174767b5add304ea955e6be8f871093863902e6eadff7fec2d56ec0",
+          "bytes": 19744
+        }
+      },
+      "inputs": {
+        "T": {
+          "stdout": "65 1048579 65539 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 687617,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 658638,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 571058,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 545818,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 0,
+                  "run_ns": 723558,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 664297,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 707128,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 628977,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 445538,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 451418,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 429638,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 419979,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 678988,
+                  "memory_bytes": 4587520
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 721667,
+                  "memory_bytes": 4587520
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 664008,
+                  "memory_bytes": 4587520
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 668987,
+                  "memory_bytes": 4587520
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 673237
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 630618
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 628147
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 623378
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 0,
+                  "run_ns": 655468
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 616708
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 632527
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 622068
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 648977
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 637838
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 629957
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 642948
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 629308
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 626288
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 625818
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 631098
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 479088
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 448108
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 438579
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 428048
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 0,
+                  "run_ns": 532407
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 532208
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 548348
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 537177
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 332399
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 324459
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 321539
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 326369
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 548018
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 554838
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 539548
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 536088
+                }
+              ]
+            }
+          }
+        },
+        "A": {
+          "stdout": "65 8388611 65539 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 590738,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 619347,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 583218,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 629828,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 2894889,
+                  "memory_bytes": 11927552
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2642600,
+                  "memory_bytes": 11927552
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2651100,
+                  "memory_bytes": 11927552
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2673669,
+                  "memory_bytes": 11927552
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 3578557
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3561466
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3541936
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3571756
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 3495457
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3519316
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3522567
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3515856
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 2065632
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2077022
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2050462
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2051293
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 3935135
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3916964
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3919035
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3943915
+                }
+              ]
+            }
+          }
+        },
+        "L": {
+          "stdout": "65 12582915 65539 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 4076644,
+                  "memory_bytes": 16121856
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3798305,
+                  "memory_bytes": 16121856
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 4150164,
+                  "memory_bytes": 16121856
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3940855,
+                  "memory_bytes": 16121856
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 5318950
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5169180
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5147079
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5129830
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 6417475
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 6294386
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 6229436
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 6570624
+                }
+              ]
+            }
+          }
+        },
+        "b": {
+          "stdout": "65 1048579 2097155 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 874946,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1345834,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 838506,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 831317,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 1454585
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1412074
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1399244
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1430264
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 1184376
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1155746
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1177785
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1180475
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            }
+          }
+        },
+        "B": {
+          "stdout": "65 1048579 8388611 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "holdout64": {
+      "source_sha256": "6111ffe1651c74eb505da387bd423ad77dc30d95c4c5a35bec8485b56aa09f93",
+      "training_sha256": "6111ffe1651c74eb505da387bd423ad77dc30d95c4c5a35bec8485b56aa09f93",
+      "profile": "1 1\n2 1048579\n3 65539\n",
+      "width": 64,
+      "modules": {
+        "fixed": {
+          "sha256": "a4c7cc44b1f86242efac1c6f94054a6409764ec4d3e91401adacffd89a8e1bf6",
+          "bytes": 18955
+        },
+        "profile": {
+          "sha256": "23ad0ea40e438593ac50af2b3eb64601c75f3a9450845c2039a2f4baa1a5b106",
+          "bytes": 18955
+        },
+        "small_floor": {
+          "sha256": "7cecb1d7d3b52327ff962cacb9ae4939699a7047321d3d408ad1feab6629261c",
+          "bytes": 18955
+        },
+        "tail": {
+          "sha256": "61ea20e9a8547c7b908d1c34e5b651381642f8bea70b82845d94526890a651cd",
+          "bytes": 19834
+        }
+      },
+      "inputs": {
+        "A": {
+          "stdout": "65 8388611 65539 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 650157,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 673637,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 641187,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 666318,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 2963848,
+                  "memory_bytes": 11927552
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2721239,
+                  "memory_bytes": 11927552
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2670330,
+                  "memory_bytes": 11927552
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2627130,
+                  "memory_bytes": 11927552
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 3730215
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3788586
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3752836
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3804896
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 3726045
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3692796
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3675186
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3702325
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 2055132
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2082761
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2061042
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 2033302
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 3903805
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3943795
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3986384
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3926415
+                }
+              ]
+            }
+          }
+        },
+        "L": {
+          "stdout": "65 12582915 65539 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 4321393,
+                  "memory_bytes": 16121856
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3824035,
+                  "memory_bytes": 16121856
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 4344203,
+                  "memory_bytes": 16121856
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 4126294,
+                  "memory_bytes": 16121856
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 5542808
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5462398
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5508148
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5527698
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 5924537
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5822517
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 6608223
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 6433315
+                }
+              ]
+            }
+          }
+        },
+        "b": {
+          "stdout": "65 1048579 2097155 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 944526,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 842967,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1001216,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 948056,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 1541584
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1498485
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1486305
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1511044
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 0,
+                  "run_ns": 1202705
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1169526
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1165335
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 1163185
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            }
+          }
+        },
+        "B": {
+          "stdout": "65 1048579 8388611 42 91\nABCXYZ",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "stable_aliases": {
+      "source_sha256": "4343c0071db102e03fc1329d955e3e955db5b8bb9822311c195cfc7590f62db1",
+      "training_sha256": "d9bb2bfc908f90ce3d5826de2934a5e026fb28318085e7e08d3c725f78dc9d20",
+      "profile": "1 4194328\n2 1048600\n3 7\n",
+      "width": 32,
+      "modules": {
+        "fixed": {
+          "sha256": "b2b9c6e3984fb51ccc3a18e878c8c5dd9b151167890c7a3c5f2aa4042587dd18",
+          "bytes": 18634
+        },
+        "profile": {
+          "sha256": "551fc228de5e2b1bfd0d46bcbfaee50b3ec00cb19dfb02479e64e0a348e6d5ba",
+          "bytes": 18634
+        },
+        "small_floor": {
+          "sha256": "842a26dd12b5873df687f6464a9e5fd008ed189141b18f3674f949ec0830f5a8",
+          "bytes": 18634
+        },
+        "tail": {
+          "sha256": "dc1430ba0c4d69a9d32531eb1bb48185efa7fd7652e75be107b99289eb6bf787",
+          "bytes": 19485
+        }
+      },
+      "inputs": {
+        "default": {
+          "stdout": "17 29 42 1048575\nbanked\n",
+          "engines": {
+            "v8": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 10373759,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 10239959,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 10332670,
+                  "memory_bytes": 16777216
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 11035976,
+                  "memory_bytes": 16777216
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 13163129,
+                  "memory_bytes": 13893632
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 13153058,
+                  "memory_bytes": 13893632
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 13533227,
+                  "memory_bytes": 13893632
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 12911400,
+                  "memory_bytes": 13893632
+                }
+              ]
+            },
+            "wtime": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 462761062
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 477896080
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 464533860
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 463593981
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 508780131
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 517177317
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 497761488
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 488004205
+                }
+              ]
+            },
+            "wtime_aot": {
+              "fixed": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "profile": [
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                },
+                {
+                  "exit": 1,
+                  "trap": "data region exhausted"
+                }
+              ],
+              "small_floor": [
+                {
+                  "exit": 0,
+                  "run_ns": 3376347
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3384466
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3309837
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 3392037
+                }
+              ],
+              "tail": [
+                {
+                  "exit": 0,
+                  "run_ns": 5673108
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5380899
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5521538
+                },
+                {
+                  "exit": 0,
+                  "run_ns": 5515968
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "compiler_smoke": {
+    "training_profile": "0 173\n262 173\n263 56\n264 56\n265 112\n266 191\n268 65\n269 1600\n270 2112\n271 2880\n272 672\n276 8\n280 128\n285 65536\n458 98\n459 54\n463 96\n464 64\n465 64\n466 22\n467 854\n468 206\n469 960\n470 393\n471 216\n472 48\n473 112\n474 6\n475 160\n476 45\n477 512\n478 72\n479 128\n480 61\n481 132\n482 26\n483 48\n484 171\n487 32\n489 48\n493 16\n494 240\n495 484\n496 8\n497 6\n498 4\n499 120\n500 423\n501 196\n502 188\n503 149\n504 1\n505 32\n506 80\n507 112\n508 114\n509 272\n517 126\n518 80\n519 56\n520 56\n521 111\n522 56\n523 196\n524 48\n525 1408\n526 24\n527 4\n528 196\n529 56\n530 98\n531 56\n532 56\n533 47\n534 128\n535 128\n536 128\n545 24\n546 132\n547 132\n549 32768\n550 16\n556 8192\n568 256\n606 24\n631 132\n637 64\n638 64\n639 64\n640 64\n642 64\n643 64\n644 16\n646 64\n647 64\n649 8192\n650 8192\n651 8192\n652 15872\n653 8960\n654 12288\n676 12288\n677 14848\n678 18944\n679 6144\n687 16\n688 33\n689 512\n690 33\n691 33\n692 64\n693 1024\n694 1024\n695 1024\n698 8\n699 2048\n700 120\n",
+    "max_pages": 4096,
+    "modes": {
+      "fixed": {
+        "module_sha256": "a8e7d0df0f7657154bdb75dc07b1db5bd337b15d177e63bba8d02ae3a74af6fc",
+        "inputs": {
+          "squares": {
+            "source_sha256": "420d9e6b4a2496865eb9f66603c4cbb0fdbb2add30e8ccc709a15102f4748b14",
+            "output_sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "v8": {
+              "exit": 0,
+              "match": true,
+              "region_count": 949,
+              "memory_bytes": 199688192
+            },
+            "wtime": {
+              "exit": 0,
+              "match": true
+            },
+            "wtime_aot": {
+              "exit": 0,
+              "match": true
+            }
+          },
+          "sieve": {
+            "source_sha256": "9b8d2b0066d8219e4dfce97b45a5e8b39dc20779e49d5b15b6aa31c8d561440a",
+            "output_sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)",
+              "region_count": 949,
+              "memory_bytes": 198508544
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+            }
+          },
+          "sorting": {
+            "source_sha256": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+            "output_sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 91)",
+              "region_count": 949,
+              "memory_bytes": 155975680
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 91)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 91)"
+            }
+          }
+        }
+      },
+      "profile": {
+        "module_sha256": "0c2c7cfc29accfaf97125c7a33e761364fec6acfcb06d0954380f0d15736e0c5",
+        "inputs": {
+          "squares": {
+            "source_sha256": "420d9e6b4a2496865eb9f66603c4cbb0fdbb2add30e8ccc709a15102f4748b14",
+            "output_sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "v8": {
+              "exit": 0,
+              "match": true,
+              "region_count": 949,
+              "memory_bytes": 234225664
+            },
+            "wtime": {
+              "exit": 0,
+              "match": true
+            },
+            "wtime_aot": {
+              "exit": 0,
+              "match": true
+            }
+          },
+          "sieve": {
+            "source_sha256": "9b8d2b0066d8219e4dfce97b45a5e8b39dc20779e49d5b15b6aa31c8d561440a",
+            "output_sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)",
+              "region_count": 949,
+              "memory_bytes": 233701376
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+            }
+          },
+          "sorting": {
+            "source_sha256": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+            "output_sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 1556)",
+              "region_count": 949,
+              "memory_bytes": 141885440
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 1556)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 1556)"
+            }
+          }
+        }
+      },
+      "small_floor": {
+        "module_sha256": "794120e0ec7cdebab7ef0affcb700678be9a3c68fa17b5cf12527796e9116a16",
+        "inputs": {
+          "squares": {
+            "source_sha256": "420d9e6b4a2496865eb9f66603c4cbb0fdbb2add30e8ccc709a15102f4748b14",
+            "output_sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "v8": {
+              "exit": 0,
+              "match": true,
+              "region_count": 949,
+              "memory_bytes": 200605696
+            },
+            "wtime": {
+              "exit": 0,
+              "match": true
+            },
+            "wtime_aot": {
+              "exit": 0,
+              "match": true
+            }
+          },
+          "sieve": {
+            "source_sha256": "9b8d2b0066d8219e4dfce97b45a5e8b39dc20779e49d5b15b6aa31c8d561440a",
+            "output_sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)",
+              "region_count": 949,
+              "memory_bytes": 199491584
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 6644)"
+            }
+          },
+          "sorting": {
+            "source_sha256": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+            "output_sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 1645)",
+              "region_count": 949,
+              "memory_bytes": 155516928
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 1645)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 1645)"
+            }
+          }
+        }
+      },
+      "tail": {
+        "module_sha256": "6b2cce210755a8d62055313acb03eabe29cddaab950ae617850bad2342fb448b",
+        "inputs": {
+          "squares": {
+            "source_sha256": "420d9e6b4a2496865eb9f66603c4cbb0fdbb2add30e8ccc709a15102f4748b14",
+            "output_sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+            "v8": {
+              "exit": 0,
+              "match": true,
+              "region_count": 949,
+              "memory_bytes": 5111808
+            },
+            "wtime": {
+              "exit": 0,
+              "match": true
+            },
+            "wtime_aot": {
+              "exit": 0,
+              "match": true
+            }
+          },
+          "sieve": {
+            "source_sha256": "9b8d2b0066d8219e4dfce97b45a5e8b39dc20779e49d5b15b6aa31c8d561440a",
+            "output_sha256": "b0407d95697b50a395c2074000a17616c10d062da7bc86fe68d3c87df66d0fc0",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 315)",
+              "region_count": 949,
+              "memory_bytes": 5111808
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 315)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 315)"
+            }
+          },
+          "sorting": {
+            "source_sha256": "00d2c7ed328100d018a3adc4ef3f2c5abd83d8219e8c6c0a56d00b0b1df8a27e",
+            "output_sha256": "3e60a84d5d6b43adc93e146d66c5350effe486dafd7a9adb0a39a5b4c9aba1c2",
+            "v8": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "<source>:1:1: error: cannot open source file",
+              "region_count": 949,
+              "memory_bytes": 5046272
+            },
+            "wtime": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 0)"
+            },
+            "wtime_aot": {
+              "exit": 1,
+              "match": false,
+              "diagnostic": "goose runtime error: data region exhausted (line 0)"
+            }
+          }
+        }
+      }
+    }
+  }
+}

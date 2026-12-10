@@ -264,6 +264,7 @@ Compiling **8 full copies of the `78.1k`-LOC compiler itself** (`selfhost/main.g
 
 - [Snapshot 91 (`v2026.6-2`) release qualification (JS `SharedArrayBuffer` queue transport & bidirectional zero-copy transferables, upstream `#502` documentation) (2026-12-08)](selfhost/results/2026-12-08/snapshot-91/README.md)
 - [Snapshot 90 (`v2026.6-1`) release qualification (Goose `v2026.6` coroutines & linear handles, Direct Wasm multithreading, `--watch`/`--daemon` speedups) (2026-12-08)](selfhost/results/2026-12-08/snapshot-90/README.md)
+- [Single-memory growable tail on V8, wtime and wtime-aot (2026-12-10)](bench/results/2026-12-10/wasm-growable-tail/README.md)
 - [Self-hosting multithreaded Direct Wasm benchmarks (`wtime-aot x64`: `4.79×` scaling, `2.34 s` vs `2.05 s` upstream) (2026-12-08)](bench/results/2026-12-08/selfhost-threads/README.md)
 
 - [Direct Wasm multi-instance threading vs upstream Goose `v2026.5`: scaling, typed-queue IPC & private memory isolation (2026-12-08)](bench/results/2026-12-08/wasm-threads/README.md)

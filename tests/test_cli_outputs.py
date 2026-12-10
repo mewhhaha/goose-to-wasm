@@ -1438,6 +1438,20 @@ fn main() {
                 observed = self.run_module("v8", self.work / "profiled.wasm")
                 self.assertEqual((observed.returncode, observed.stdout), (0, b"250028\n"), observed.stderr)
 
+                # The hottest logical region moves to the physical tail. Its peak
+                # is still reported under the original ID, and acquiring it
+                # must not grow the module to its 96-page maximum.
+                tail = self.work / "tail.wasm"
+                self.emit(source, tail, "--wasm-tail-profile", profile, "--wasm-region-stats", *small)
+                roundtrip = self.work / "tail.profile"
+                for host in (["node", ROOT / "scripts/run_wasm.mjs"], [sys.executable, ROOT / "scripts/run_wasmtime.py"]):
+                    roundtrip.unlink(missing_ok=True)
+                    measured = subprocess.run([*host, tail], cwd=ROOT, capture_output=True,
+                                              env=dict(__import__("os").environ, GOOSE_REGION_PROFILE=str(roundtrip), GOOSE_REGION_STATS="1"))
+                    self.assertEqual((measured.returncode, measured.stdout), (0, b"250028\n"), measured.stderr)
+                    self.assertEqual(roundtrip.read_text(), profile.read_text())
+                    self.assertLess(int(re.search(rb"memory (\d+)", measured.stderr)[1]), 96 * 65536)
+
     def test_compiler_compiles_itself(self):
         module, cache = self.work / "goose64.wasm", self.work / "goose64.cwasm"
         options = ["--debug", "--wasm-memory64", "--wasm-region-stats", "--wasm-max-pages", self.PAGES]

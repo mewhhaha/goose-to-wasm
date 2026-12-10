@@ -219,9 +219,9 @@ region's size is a documented per-owner resource limit, independent of
 language array capacity. Increasing `--wasm-max-pages` increases these budgets.
 Fixed-only modules retain the previous unpartitioned activation budget.
 
-The region table is static data: `R+1` address-sized words, where each region
+The default region table is static data: `R+1` address-sized words, where each region
 starts and, last, where memory ends. Global 9 holds its address. A region
-closes with three address-sized words: its cursor, its start, and its
+closes with four address-sized words: its cursor, nonlocal return guard, start, and
 high-water mark. A control's limit, its third word, is the address of those
 words, so the cursor of an array's region is one load away whatever the
 region's size.
@@ -233,10 +233,26 @@ profile with `GOOSE_REGION_PROFILE=path`. A profile says what one run needed:
 take it from a run where memory is plentiful (Wasmtime, a large
 `--wasm-max-pages`) and use it where it is not (V8's 16 GiB, or 32-bit).
 
+The experimental `--wasm-tail-profile FILE` takes the same profile format.
+It places the region with the largest observed peak last in the single linear
+memory. Ties use the lowest index, including index zero for an empty profile.
+Other regions get twice their observed peak, with a 4 KiB minimum payload,
+plus four metadata words and alignment, all capped at an equal region share.
+The activation stack retains its usual budget. The tail can use the remaining
+space up to the module maximum minus four words. It grows memory on demand
+while keeping references and host buffer addresses stable. An unexpected
+increase in a different region can exhaust its fixed share.
+
+With this layout, global 9 addresses triples of address-sized words in logical
+region order (base, end, cursor-slot). The tail's four metadata words precede
+the table. With statistics enabled, the table is exported as
+`goose.region_layout` alongside `goose.region_count`. Profile output keeps
+the same logical region indices. [V8 and wtime experiment](../bench/results/2026-12-10/wasm-growable-tail/README.md)
+
 Acquisition, growth, frames and scratch check their limits before writes;
 successful `memory.grow` does not permit crossing a partition boundary. Released
-regions are reused, while linear-memory pages remain allocated. Acquiring a
-region grows memory to the region's end, where its three words are. The C++
+regions are reused, while linear-memory pages remain allocated. In the default layout, acquiring a
+region grows memory to the region's end, where its metadata lives. The C++
 compiler published the partition in a `goose.regions` custom section; this
 compiler emits none.
 

@@ -549,7 +549,7 @@ struct Program {
     // Direct Wasm data regions: region_profile[i] is the bytes region i was
     // seen to need (--wasm-region-profile), the weight of its share of memory;
     // region_stats makes the module keep each region's high-water mark.
-    region_profile: i64[>..]&, region_stats: bool = false, bundled_host: bool = false,
+    region_profile: i64[>..]&, region_stats: bool = false, growable_tail: bool = false, bundled_host: bool = false,
     // Interned T_IDENT lookup table: 1-based canonical token ID per slot (0 empty).
     ident_table: i32[>..]&, ident_count: i64 = 0,
     // Incremental build cache observation log (populated only when --cache-dir is active).

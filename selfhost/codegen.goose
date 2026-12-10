@@ -171,7 +171,7 @@ struct CgEmitScratch {
     receiving: CgReceiving[>..]&, defers: i64[>..]&, abandons: CgAbandon[>..]&, hoists: CgHoist[>..]&,
     reuse: WbReuseScratch,
 }
-struct CgReserved { cursor: i64, limit: i64, top: i64 }
+struct CgReserved { cursor: i64, slot: i64, top: i64 }
 
 fn cg_align(value: i64, alignment: i64) -> i64 {
     if alignment <= 1 { return value; }
@@ -333,6 +333,9 @@ fn cg_set(f: CgBody&, slot: i64) {
 var cg_wide: bool = false;
 // --wasm-region-stats: every region keeps its high-water mark.
 var cg_region_stats: bool = false;
+// The tail owner retains its numerical limit in header word 2. Only its
+// cursor/guard/stats live elsewhere, in the four words before global 9.
+var cg_tail_limit: i64 = -1;
 var cg_type_memos_frozen: bool = false;
 // The value type of an address, and of a slice.
 inline fn wa() -> i64 { if cg_wide { return 0x7e; } return 0x7f; }
@@ -2904,7 +2907,7 @@ recursive fn cg_emit_return(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_get(f, frame); cg_get(f, f.work[attempt_mark + ordinal * 2 + 1]); wa_store(f.code, metadata + ww(1));
             cg_get(f, frame); wa_load(f.code, metadata); let original = cg_save(f, wa());
             let original_tail = cg_region_header(p, f, id, original);
-            cg_get(f, original_tail); wc_load(f.code, 2); cg_get(f, frame); wa_store(f.code, ww(1));
+            cg_emit_cursor_slot(f, original_tail); cg_get(f, frame); wa_store(f.code, ww(1));
         }
     }
     // The values are in the target's channels; abandoned whole assignments are
@@ -5168,7 +5171,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
             cg_trap_if(p, m, f, node, if region { "data region exhausted" } else { "array length overflow" });
         }
         cg_get(f, old); wa_const(f.code, 1); wa_op(f.code, 0x6a); let count = cg_save(f, wa());
-        var destination = -1; var reserved = CgReserved { cursor: -1, limit: -1, top: -1 };
+        var destination = -1; var reserved = CgReserved { cursor: -1, slot: -1, top: -1 };
         if region_grow {
             wb_i64(f.code, stride); let bytes = cg_save(f, 0x7e); reserved = cg_region_reserve_at(p, m, f, base, bytes, node); destination = reserved.cursor;
         } else {
@@ -5179,7 +5182,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         if direct { cg_fixed_to(p, m, f, arg, element, destination); if cg_diverges(p, arg) { return; } }
         else if sroa_push_base >= 0 { cg_sroa_store_to_addr(p, f, element, sroa_push_base, destination); }
         else { cg_get(f, value); cg_write_value(p, m, f, element, destination, node); }
-        if region_grow { cg_region_publish_at(f, reserved.limit, reserved.top); }
+        if region_grow { cg_region_publish_at(f, reserved.slot, reserved.top); }
         cg_array_set_length(p, m, f, id, base, count, len_node);
         if n.type_id != TYPE_VOID {
             cg_get(f, destination); if cg_type_kind(p, element) == TY_REF { cg_load(p, m, f, element, 0); }
@@ -5213,7 +5216,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
             cg_get(f, old); cg_get(f, added); wa_op(f.code, 0x6a); count = cg_save(f, wa());
             cg_get(f, count); cg_get(f, old); wa_op(f.code, 0x49); cg_trap_if(p, m, f, node, "array length overflow");
         }
-        var reserved = CgReserved { cursor: -1, limit: -1, top: -1 };
+        var reserved = CgReserved { cursor: -1, slot: -1, top: -1 };
         if region_grow {
             let bytes = cg_region_array_bytes(p, m, f, id, added, node); reserved = cg_region_reserve_at(p, m, f, base, bytes, node); cg_get(f, reserved.cursor);
         } else {
@@ -5222,7 +5225,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
             cg_array_element(p, m, f, id, base, old);
         }
         cg_get(f, view); ws_ptr(f.code); cg_get(f, added); cg_scale_index(f, stride); wb_copy(f.code);
-        if region_grow { cg_region_publish_at(f, reserved.limit, reserved.top); }
+        if region_grow { cg_region_publish_at(f, reserved.slot, reserved.top); }
         cg_array_set_length(p, m, f, id, base, count, len_node); return;
     }
     cg_to(p, m, f, arg, TYPE_U64); let requested = cg_save(f, 0x7e);
@@ -5240,7 +5243,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
     cg_get(f, count); cg_get(f, old); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
     if fill_value < 0 { cg_abort(p, m, f, node, "array resize growth requires a fill value"); }
     else {
-        var added = -1; var destination = -1; var reserved = CgReserved { cursor: -1, limit: -1, top: -1 };
+        var added = -1; var destination = -1; var reserved = CgReserved { cursor: -1, slot: -1, top: -1 };
         if region {
             cg_get(f, count); cg_get(f, old); wa_op(f.code, 0x6b); added = cg_save(f, wa());
             if region_grow { let bytes = cg_region_array_bytes(p, m, f, id, added, node); reserved = cg_region_reserve_at(p, m, f, base, bytes, node); destination = reserved.cursor; }
@@ -5255,7 +5258,7 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         else { cg_array_element(p, m, f, id, base, index); }
         let location = cg_save(f, wa()); cg_get(f, fill_value); cg_write_value(p, m, f, element, location, node);
         cg_get(f, index); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, index); cg_branch(p, f, again, false); cg_end(f); cg_end(f);
-        if region_grow { cg_region_publish_at(f, reserved.limit, reserved.top); }
+        if region_grow { cg_region_publish_at(f, reserved.slot, reserved.top); }
     }
     if region_grow {
         cg_control(f, 0x05);
@@ -5283,7 +5286,7 @@ fn cg_format_bytes_inline(p: Program&, m: CgModule&, f: CgBody&, id: i64, output
         wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded");
     }
     let region = m.regions_enabled && cg_region_value(p, id); let grow = p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK;
-    var destination = -1; var reserved = CgReserved { cursor: -1, limit: -1, top: -1 };
+    var destination = -1; var reserved = CgReserved { cursor: -1, slot: -1, top: -1 };
     if region && grow {
         cg_get(f, length); wa_extend(f.code); let bytes = cg_save(f, 0x7e); reserved = cg_region_reserve_at(p, m, f, output, bytes, node); destination = reserved.cursor;
     } else {
@@ -5291,7 +5294,7 @@ fn cg_format_bytes_inline(p: Program&, m: CgModule&, f: CgBody&, id: i64, output
         cg_array_element(p, m, f, id, output, old); destination = cg_save(f, wa());
     }
     cg_get(f, destination); cg_get(f, data); cg_resolve_pointer(m, f); cg_get(f, length); wb_copy(f.code);
-    if region && grow { cg_region_publish_at(f, reserved.limit, reserved.top); } cg_array_set_length(p, m, f, id, output, count);
+    if region && grow { cg_region_publish_at(f, reserved.slot, reserved.top); } cg_array_set_length(p, m, f, id, output, count);
 }
 fn cg_format_text(p: Program&, m: CgModule&, f: CgBody&, id: i64, output: i64, text: u8[:], node: i64) {
     cg_address_const(m, f, cg_data_reference(m, text)); let data = cg_save(f, wa()); wa_const(f.code, text.len); let length = cg_save(f, wa());
@@ -5991,7 +5994,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             cg_get(f, reserved.cursor); cg_get(f, cursor); cg_get(f, bytes); wb_copy(f.code);
             cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
-            cg_region_publish_at(f, reserved.limit, reserved.top);
+            cg_region_publish_at(f, reserved.slot, reserved.top);
             cg_set_record_anchor(p, m, f, id, dst, reserved.cursor, node);
             cg_decode_record(p, m, f, id, dst, node);
         } else {
@@ -6018,7 +6021,7 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
             cg_get(f, reserved.cursor); cg_get(f, cursor); cg_get(f, bytes); wb_copy(f.code);
             cg_get(f, cursor); cg_get(f, bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
-            cg_region_publish_at(f, reserved.limit, reserved.top);
+            cg_region_publish_at(f, reserved.slot, reserved.top);
             cg_set_enum_anchor(f, dst, reserved.cursor);
             cg_decode_enum(p, m, f, id, dst, node);
         } else {
@@ -7942,7 +7945,7 @@ fn cg_emit_epilogue(p: Program&, m: CgModule&, f: CgBody&) {
             } else if f.effect_metadata >= 0 && cg_region_value(p, id) {
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3)); wa_load(f.code, 0); let original = cg_save(f, wa());
                 let original_tail = cg_region_header(p, f, id, original);
-                cg_get(f, original_tail); wc_load(f.code, 2); wa_const(f.code, 0); wa_store(f.code, ww(1));
+                cg_emit_cursor_slot(f, original_tail); wa_const(f.code, 0); wa_store(f.code, ww(1));
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3) + ww(1)); wa_load(f.code, 0); let start = cg_save(f, wa());
                 cg_frame_address(f, f.effect + f.effect_metadata + i * ww(3) + ww(2)); wa_load(f.code, 0); let entry = cg_save(f, wa());
                 cg_frame_address(f, f.effect + offset); let stage = cg_save(f, wa());
@@ -8876,7 +8879,7 @@ fn cg_emit_spc_push_body(p: Program&, m: CgModule&, f: CgBody&) {
         wb_i64(code, 512); let bytes = cg_save(f, 0x7e);
         let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
         cg_get(f, reserved.cursor); wb_i32(code, 0); wa_const(code, 512); wb_fill(code);
-        cg_region_publish_at(f, reserved.limit, reserved.top);
+        cg_region_publish_at(f, reserved.slot, reserved.top);
     } else {
         cg_array_reserve(p, m, f, id, 0, new_len, -1);
         cg_array_pointer(p, m, f, id, 0); cg_get(f, old); wa_const(code, 9); wa_op(code, 0x74); wa_op(code, 0x6a);
@@ -8997,7 +9000,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         if cg_wide { cg_get(f, wide); cg_get(f, old); wb_byte(code, 0x54); } else { cg_get(f, wide); wb_i64(code, 4294967295); wb_byte(code, 0x56); }
         cg_trap_if(p, m, f, -1, "array length overflow"); cg_get(f, wide); wa_wrap(code); let count = cg_save(f, wa());
         cg_get(f, 1); wa_extend(code); let bytes = cg_save(f, 0x7e); let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
-        cg_region_publish_at(f, reserved.limit, reserved.top); cg_array_set_length(p, m, f, id, 0, count);
+        cg_region_publish_at(f, reserved.slot, reserved.top); cg_array_set_length(p, m, f, id, 0, count);
         cg_get(f, reserved.cursor);
     }
     out.clear(); wb_byte(code, 0x0b); wb_body(out, locals, code);
@@ -10355,6 +10358,43 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
         if global_type == 0x7e { wb_i64(out, initial); } else { wb_i32(out, initial); } wb_byte(out, 0x0b);
     }
 }
+// A logical region keeps its index even when its physical position changes.
+// The tail table holds (base, end, cursor-slot) in logical order.
+fn cg_layout_tail(p: Program&, m: CgModule&, table: i64, bytes: i64) {
+    var tail: i64 = 0; var largest: i64 = 0;
+    for peak, i in p.region_profile {
+        if i >= m.region_count { break; }
+        if peak > largest { tail = i; largest = peak; }
+    }
+    let footer = ww(4);
+    var base = m.stack_limit;
+    var encoded: u8[>..] = [];
+    let share = ((bytes - base) / m.region_count) & -8;
+    var tail_entry: i64 = 0;
+    for i in 0..m.region_count {
+        if i == tail {
+            tail_entry = encoded.len;
+            encoded.resize(encoded.len + ww(3), 0);
+            continue;
+        }
+        var room: i64 = 4096;
+        if i < p.region_profile.len && p.region_profile[i] * 2 > room { room = p.region_profile[i] * 2; }
+        let wanted = cg_align(room + footer, 8);
+        let size = if wanted < share { wanted } else { share };
+        let end = base + size;
+        for value in [base, end, end - footer] {
+            for part in 0..wa_bytes() { wb_byte(encoded, value >> (part * 8)); }
+        }
+        base = end;
+    }
+    var at = tail_entry;
+    for value in [base, bytes, table - footer] {
+        for part in 0..wa_bytes() { encoded[at] = (value >> (part * 8)) as! u8; at++; }
+    }
+    let start = m.data.len; m.data.append(encoded);
+    m.segments.push(CgSegment { address: table, start: start, count: encoded.len });
+    m.next_data = table + encoded.len; m.region_table_address = table;
+}
 // Linear memory above the static data is the activation stack and then the
 // data regions, one for each growable array that can be live at once. The
 // stack takes an equal share. The regions divide the rest by weight: what
@@ -10364,8 +10404,9 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
 // starts, and after the last where memory ends.
 fn cg_layout_regions(p: Program&, m: CgModule&) {
     if !m.regions_enabled { return; }
-    m.next_data = cg_align(m.next_data, wa_bytes()); let table = m.next_data;
-    let stack_base = cg_align(table + ww(m.region_count + 1), 16); let bytes = p.maximum_pages * 65536;
+    m.next_data = cg_align(m.next_data, wa_bytes()); var table = m.next_data; var table_words = m.region_count + 1;
+    if p.growable_tail && m.region_count > 0 { table += ww(4); table_words = 3 * m.region_count; }
+    let stack_base = cg_align(table + ww(table_words), 16); let bytes = p.maximum_pages * 65536;
     if stack_base >= bytes { cg_fail(p, -1, "static data exceeds linear memory limit"); return; }
     let share = ((bytes - stack_base) / (m.region_count + 1)) & -8;
     if m.region_count > 0 && share < ww(4) + 8 { cg_fail(p, -1, "data regions have no available storage"); return; }
@@ -10376,6 +10417,7 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
         if want > stack_bytes && want <= max_stack { stack_bytes = want; }
     }
     m.stack_limit = stack_base + stack_bytes;
+    if p.growable_tail && m.region_count > 0 { cg_layout_tail(p, m, table, bytes); return; }
     let region_bytes = bytes - m.stack_limit;
     var profiled: i64 = 0; var known = p.region_profile.len; if known > m.region_count { known = m.region_count; }
     for index in 0..known { profiled += p.region_profile[index]; }
@@ -10793,7 +10835,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
                      (if p.reachable_program { 4 } else { 0 }) | (if m.regions_enabled { 8 } else { 0 }) |
                      (if m.nonlocal_returns { 16 } else { 0 }) | (if m.ordinary_owners { 32 } else { 0 }) |
                      (if m.safe_refs { 64 } else { 0 }) | (if m.omit_publications { 128 } else { 0 }) |
-                     (if p.region_stats { 256 } else { 0 }));
+                     (if p.region_stats { 256 } else { 0 }) | (if p.growable_tail { 512 } else { 0 }));
     cache_sp_i64(sp, p.initial_pages);
     cache_sp_i64(sp, p.maximum_pages);
     cache_sp_i64(sp, m.stack_limit); cache_sp_i64(sp, m.thunk_count); cache_sp_i64(sp, m.abort_base);
@@ -11511,6 +11553,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
     // The checked layout decides the memory: 8-byte pointers are 64-bit
     // memory. Set before anything is collected, laid out or emitted.
     cg_wide = p.pointer_bytes == 8; cg_region_stats = p.region_stats;
+    cg_tail_limit = if p.growable_tail { p.maximum_pages * 65536 - ww(4) } else { -1 };
     watch_reused_wasm_bodies = 0;
     if p.diagnostics.len > 0 { return; }
     if cg_wide {
@@ -11678,7 +11721,7 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     if region_words { export_count += 2; } if m.host_reserve >= 0 { export_count += 1; }
     if m.has_threads { export_count += 2; }
     wb_u(section, export_count); wb_export(section, "memory", 2, 0); wb_export(section, "_start", 0, m.start);
-    if region_words { wb_export(section, "goose.region_table", 3, 9); wb_export(section, "goose.region_count", 3, 8); }
+    if region_words { wb_export(section, if p.growable_tail { "goose.region_layout" } else { "goose.region_table" }, 3, 9); wb_export(section, "goose.region_count", 3, 8); }
     if m.host_reserve >= 0 { wb_export(section, "goose.reserve", 0, m.host_reserve); }
     if m.has_threads {
         wb_export(section, "goose.packet_alloc", 0, m.packet_alloc);
@@ -12808,6 +12851,7 @@ fn cg_ws_try_splice(p: Program&, store: CgWsModuleStore&, edited_fns: const i32[
     }
 
     cg_wide = cg_ws_wide;
+    cg_tail_limit = if p.growable_tail { p.maximum_pages * 65536 - ww(4) } else { -1 };
     cg_region_stats = cg_ws_region_stats;
     watch_reused_wasm_bodies = 0;
 
@@ -14108,11 +14152,21 @@ fn cg_region_header(p: Program&, f: CgBody&, id: i64, owner: i64) -> i64 {
     }
     cg_get(f, owner); wa_add(f.code, offset); return cg_save(f, wa());
 }
-// A region ends in four address-sized words: its cursor, its in-flight
-// nonlocal return guard, its start and its high-water mark (kept with
-// --wasm-region-stats, staying at end-2w and end-1w for hosts).
+// Region metadata consists of the cursor, nonlocal return guard, base and
+// high-water mark. The selected tail keeps these words just before the table
+// so acquiring the owner doesn't grow memory to the module maximum.
+fn cg_cursor_slot_for_limit(f: CgBody&, limit: i64) -> i64 {
+    if cg_tail_limit < 0 { return limit; }
+    wb_op(f.code, 0x23, 9); wa_const(f.code, ww(4)); wa_op(f.code, 0x6b);
+    cg_get(f, limit); cg_get(f, limit); wa_const(f.code, cg_tail_limit);
+    wa_op(f.code, 0x46); wb_byte(f.code, 0x1b); return cg_save(f, wa());
+}
+fn cg_emit_cursor_slot(f: CgBody&, header: i64) {
+    if cg_tail_limit < 0 { cg_get(f, header); wc_load(f.code, 2); return; }
+    let slot = cg_region_cursor_slot(f, header); cg_get(f, slot);
+}
 fn cg_region_cursor_slot(f: CgBody&, header: i64) -> i64 {
-    cg_get(f, header); wc_load(f.code, 2); return cg_save(f, wa());
+    cg_get(f, header); wc_load(f.code, 2); let limit = cg_save(f, wa()); return cg_cursor_slot_for_limit(f, limit);
 }
 fn cg_region_cursor(f: CgBody&, header: i64) -> i64 {
     let slot = cg_region_cursor_slot(f, header); cg_get(f, slot); wa_load(f.code, 0); return cg_save(f, wa());
@@ -14129,17 +14183,18 @@ fn cg_region_publish(f: CgBody&, header: i64, top: i64) {
     cg_region_publish_at(f, slot, top);
 }
 fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> CgReserved {
-    let limit = cg_region_cursor_slot(f, header);
-    cg_get(f, limit); wa_load(f.code, 0); let cursor = cg_save(f, wa());
+    cg_get(f, header); wc_load(f.code, 2); let limit = cg_save(f, wa());
+    let slot = cg_cursor_slot_for_limit(f, limit);
+    cg_get(f, slot); wa_load(f.code, 0); let cursor = cg_save(f, wa());
     // One combined bounds check: cursor < base || cursor > limit || bytes > (limit - cursor).
     // When this does not trap, base <= cursor <= limit and cursor + bytes <= limit without wrapping.
-    cg_get(f, cursor); cg_get(f, limit); wa_load(f.code, ww(2)); wa_op(f.code, 0x49);
+    cg_get(f, cursor); cg_get(f, slot); wa_load(f.code, ww(2)); wa_op(f.code, 0x49);
     cg_get(f, cursor); cg_get(f, limit); wa_op(f.code, 0x4b); wb_byte(f.code, 0x72);
     cg_get(f, bytes); cg_get(f, limit); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
     cg_trap_if(p, m, f, node, "data region exhausted");
     cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
     if p.initial_pages != p.maximum_pages { cg_ensure_memory(p, m, f, top, node); }
-    return CgReserved { cursor: cursor, limit: limit, top: top };
+    return CgReserved { cursor: cursor, slot: slot, top: top };
 }
 fn cg_region_reserve(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> i64 {
     return cg_region_reserve_at(p, m, f, header, bytes, node).top;
@@ -14152,17 +14207,23 @@ fn cg_region_acquire(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64,
         cg_get(f, region); wb_i32(f.code, 1); wb_byte(f.code, 0x6a); wb_op(f.code, 0x24, 3);
         f.acquisitions++; f.region_live += 1; if f.region_live > f.region_peak { f.region_peak = f.region_live; }
     }
-    // The region table (global 9) holds where each region starts, and after
-    // the last where memory ends. The region's own three words end it.
-    wb_op(f.code, 0x23, 9); cg_get(f, region); wa_from_i32(f.code); wa_const(f.code, wa_bytes()); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); let entry = cg_save(f, wa());
+    let stride = if p.growable_tail { ww(3) } else { wa_bytes() };
+    wb_op(f.code, 0x23, 9); cg_get(f, region); wa_from_i32(f.code); wa_const(f.code, stride); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); let entry = cg_save(f, wa());
     cg_get(f, entry); wa_load(f.code, 0); let base = cg_save(f, wa());
-    cg_get(f, entry); wa_load(f.code, ww(1)); let end = cg_save(f, wa()); cg_ensure_memory(p, m, f, end, node);
+    cg_get(f, entry); wa_load(f.code, ww(1)); let end = cg_save(f, wa());
+    var slot: i64 = -1;
+    if p.growable_tail {
+        cg_get(f, entry); wa_load(f.code, ww(2)); slot = cg_save(f, wa());
+        cg_get(f, slot); wa_add(f.code, ww(4)); let meta_end = cg_save(f, wa());
+        cg_ensure_memory(p, m, f, meta_end, node);
+    } else { cg_ensure_memory(p, m, f, end, node); }
     cg_get(f, end); wa_const(f.code, ww(4)); wa_op(f.code, 0x6b); let limit = cg_save(f, wa());
+    if slot < 0 { slot = limit; }
     cg_get(f, header); cg_clear_bytes(p, f, wc_bytes());
     cg_get(f, header); cg_get(f, base); wc_store(f.code, 0);
     cg_get(f, header); cg_get(f, limit); wc_store(f.code, 2);
-    cg_get(f, limit); wa_const(f.code, 0); wa_store(f.code, ww(1));
-    cg_get(f, limit); cg_get(f, base); wa_store(f.code, ww(2));
+    cg_get(f, slot); wa_const(f.code, 0); wa_store(f.code, ww(1));
+    cg_get(f, slot); cg_get(f, base); wa_store(f.code, ww(2));
     cg_region_publish(f, header, base);
     if cg_enum_image(p, id) { cg_set_enum_anchor(f, owner, base); }
     else if cg_image_owner(p, id) { cg_set_record_anchor(p, m, f, id, owner, base, node); }
