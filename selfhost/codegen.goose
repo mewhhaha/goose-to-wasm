@@ -10358,9 +10358,8 @@ fn cg_module_globals(p: Program&, m: CgModule&, out: u8[>..]&) {
 // Linear memory above the static data is the activation stack and then the
 // data regions, one for each growable array that can be live at once. The
 // stack takes an equal share. The regions divide the rest by weight: what
-// --wasm-region-profile says a region was seen to need plus the mean of
-// those, so that an unprofiled region gets an average share and, with no
-// profile, all are equal. The region table is static data: where each region
+// --wasm-region-profile says a region was seen to need plus a small floor.
+// Without a profile all regions get the same weight. The region table is static data: where each region
 // starts, and after the last where memory ends.
 fn cg_layout_regions(p: Program&, m: CgModule&) {
     if !m.regions_enabled { return; }
@@ -10379,7 +10378,10 @@ fn cg_layout_regions(p: Program&, m: CgModule&) {
     let region_bytes = bytes - m.stack_limit;
     var profiled: i64 = 0; var known = p.region_profile.len; if known > m.region_count { known = m.region_count; }
     for index in 0..known { profiled += p.region_profile[index]; }
-    var floor: i64 = 1; if m.region_count > 0 && profiled / m.region_count > 0 { floor = profiled / m.region_count; }
+    // Give unseen owners a small share of the current budget. Adding the
+    // observed mean to every owner spends at least half the total capacity
+    // on uniform padding, even when one owner accounts for nearly all demand.
+    let floor = if profiled > 0 && share / 16 > 1 { share / 16 } else { 1 };
     // Weights are scaled down to sum to 65,536 or less, so that the bytes
     // that go with one unit of weight are a whole number that loses little.
     var scale = 0; while ((profiled + floor * m.region_count) >> scale) > 65536 { scale++; }

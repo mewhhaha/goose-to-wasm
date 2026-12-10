@@ -213,8 +213,8 @@ For maximum bytes `M`, aligned static end `S` and region count `R > 0`, let
 `[S, M-R*B)`. The `R` stable regions divide the `R*B` bytes after it by weight.
 Without a profile every weight is the same and each region is `B` bytes. With
 `--wasm-region-profile FILE`, lines of `index bytes` that say what a region was
-seen to need, region `i`'s weight is its bytes plus the mean of all of them, so
-that a region the profile does not name still gets an average share. A
+seen to need, every region gets a small base weight (`B / 16`, at least one).
+Each region named by the profile adds its observed bytes to that weight. A
 region's size is a documented per-owner resource limit, independent of
 language array capacity. Increasing `--wasm-max-pages` increases these budgets.
 Fixed-only modules retain the previous unpartitioned activation budget.
