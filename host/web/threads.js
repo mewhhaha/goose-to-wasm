@@ -1111,26 +1111,27 @@ export function createWorkerRpcClient(postMessage, addListener, hardwareThreads,
 export function createThreadImports(client, hooks) {
   const { getMemory, getPacketAlloc, onFatal, selfRunId = null } = hooks;
   const addrNum = (v) => (typeof v === "bigint" ? Number(BigInt.asUintN(64, v)) : (v >>> 0));
+  const view = hooks.memoryView ?? ((ptr, len) => new Uint8Array(getMemory().buffer, addrNum(ptr), len));
   const viewBytes = (ptr, len) => {
     const n = Number(len);
     if (n <= 0) return EMPTY_BYTES;
-    return new Uint8Array(getMemory().buffer, addrNum(ptr), n);
+    return view(ptr, n);
   };
   const readBytes = (ptr, len) => {
     const n = Number(len);
     if (n <= 0) return EMPTY_BYTES;
-    return new Uint8Array(getMemory().buffer, addrNum(ptr), n).slice();
+    return view(ptr, n).slice();
   };
   const writeMetaHeader = (metaPtr, dst, len) => {
     const wide = typeof metaPtr === "bigint";
-    const meta = addrNum(metaPtr);
-    const view = new DataView(getMemory().buffer);
+    const bytes = view(metaPtr, wide ? 12 : 8);
+    const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     if (wide) {
-      view.setBigUint64(meta, BigInt(dst), true);
-      view.setUint32(meta + 8, len >>> 0, true);
+      header.setBigUint64(0, BigInt(dst), true);
+      header.setUint32(8, len >>> 0, true);
     } else {
-      view.setUint32(meta, dst >>> 0, true);
-      view.setUint32(meta + 4, len >>> 0, true);
+      header.setUint32(0, dst >>> 0, true);
+      header.setUint32(4, len >>> 0, true);
     }
   };
   const writeMeta = (metaPtr, bytes) => {
@@ -1140,7 +1141,7 @@ export function createThreadImports(client, hooks) {
       const alloc = getPacketAlloc();
       if (typeof alloc !== "function") throw new Error("module does not export goose.packet_alloc");
       dst = addrNum(alloc(len));
-      new Uint8Array(getMemory().buffer, dst, len).set(bytes);
+      view(dst, len).set(bytes);
     }
     writeMetaHeader(metaPtr, dst, len);
   };
@@ -1151,7 +1152,7 @@ export function createThreadImports(client, hooks) {
         const alloc = getPacketAlloc();
         if (typeof alloc !== "function") throw new Error("module does not export goose.packet_alloc");
         dst = addrNum(alloc(len));
-        sab.copyChainInto(slot, len, new Uint8Array(getMemory().buffer, dst, len));
+        sab.copyChainInto(slot, len, view(dst, len));
       }
       writeMetaHeader(metaPtr, dst, len);
     } finally {

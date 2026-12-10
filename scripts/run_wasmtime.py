@@ -199,6 +199,7 @@ def create_config():
     config.wasm_simd = True
     config.wasm_bulk_memory = True
     config.wasm_multi_value = True
+    config.wasm_multi_memory = True
     config.wasm_threads = False
     config.wasm_relaxed_simd = False
     return config
@@ -296,11 +297,16 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
             raise ValueError("host input exceeds i64")
         return value
 
-    def memory_bytes(caller, pointer, length):
+    def memory_range(caller, pointer, size):
         memory = caller.get("memory")
         if not isinstance(memory, wasmtime.Memory):
             raise RuntimeError("module does not export memory")
-        start, size = pointer, length
+        start = pointer
+        locate = caller.get("goose.memory_locate")
+        if locate is not None:
+            bank, start = locate(caller, pointer, size, 0)
+            if bank != 0:
+                memory = caller.get(f"goose.memory.{bank}")
         total = memory.data_len(caller)
         if start < 0 and not memory.type(caller).is_64 and total > 0x80000000:
             start &= 0xffffffff
@@ -308,16 +314,14 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
             raise RuntimeError("negative host address")
         if start + size > total:
             raise RuntimeError("host write is outside exported memory")
-        return bytes(memory.read(caller, start, start + size))
+        return memory, start
+
+    def memory_bytes(caller, pointer, length):
+        memory, start = memory_range(caller, pointer, length)
+        return bytes(memory.read(caller, start, start + length))
 
     def write_bytes(caller, pointer, value):
-        memory = caller.get("memory")
-        if not isinstance(memory, wasmtime.Memory):
-            raise RuntimeError("module does not export memory")
-        start = pointer
-        if start < 0 and not memory.type(caller).is_64 and memory.data_len(caller) > 0x80000000:
-            start &= 0xffffffff
-        memory_bytes(caller, start, len(value))
+        memory, start = memory_range(caller, pointer, len(value))
         memory.write(caller, value, start)
 
     def write64(caller, pointer, value):
@@ -855,6 +859,16 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
         exit_code = 1
         error = str(failure)
     ended = time.perf_counter_ns()
+    memory_bytes_at_exit = None
+    if timing:
+        try:
+            exports = instance.exports(store)
+            if "goose.memory_pages" in exports:
+                memory_bytes_at_exit = exports["goose.memory_pages"].value(store) * 65536
+            else:
+                memory_bytes_at_exit = exports["memory"].data_len(store)
+        except (KeyError, NameError):
+            pass
     # A module built with --wasm-region-stats exports its region table and
     # keeps each region's high-water mark. GOOSE_REGION_STATS=1 prints the
     # largest; GOOSE_REGION_PROFILE=path writes them all as "index bytes"
@@ -867,12 +881,18 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
             mask = (1 << (8 * size)) - 1
             table, count = exports["goose.region_table"].value(store) & mask, exports["goose.region_count"].value(store)
             memory, used = exports["memory"], []
-            length = memory.data_len(store)
-            read = lambda at: 0 if at + size > length else struct.unpack(layout, bytes(memory.read(store, at, at + size)))[0]
+            footers = exports.get(f"goose.memory.{count + 1}")
+            length = exports["goose.memory_pages"].value(store) * 65536 if footers else memory.data_len(store)
+
+            def read(at, bank=memory):
+                if at + size > bank.data_len(store):
+                    return 0
+                return struct.unpack(layout, bytes(bank.read(store, at, at + size)))[0]
             for region in range(count):
                 # A region ends in its cursor, its start and its high-water mark.
                 end = read(table + (region + 1) * size)
-                base, peak = read(end - 2 * size), read(end - size)
+                footer_end = (region + 1) * 4 * size if footers else end
+                base, peak = read(footer_end - 2 * size, footers or memory), read(footer_end - size, footers or memory)
                 if peak > base:
                     used.append((peak - base, region, end - read(table + region * size)))
             if os.environ.get("GOOSE_REGION_PROFILE"):
@@ -896,7 +916,8 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
 
         result["timing"] = {
             "engine": "Wasmtime", "wasmtime": version("wasmtime"),
-            "optimization": "cranelift speed", "compile_instantiate_ns": instantiated - started,
+            "optimization": "cranelift speed", "linear_memory_bytes": memory_bytes_at_exit,
+            "compile_instantiate_ns": instantiated - started,
             "start_function_ns": ended - instantiated, "engine_total_ns": ended - started,
         }
     return result

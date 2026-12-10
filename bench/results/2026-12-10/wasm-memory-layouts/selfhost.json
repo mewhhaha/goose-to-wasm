@@ -1,0 +1,262 @@
+{
+  "baseline_virtual_regions": 949,
+  "requested_budget_pages": 65536,
+  "multi_source_virtual_pages": 1048576,
+  "output_sha256": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+  "engines": {
+    "wasmtime_50.0.1": {
+      "exit": 1,
+      "stderr": "failed to parse WebAssembly module\n\nCaused by:\n    memories count exceeds limit of 100 (at offset 0x1edc)\n\n"
+    }
+  },
+  "arms": {
+    "fixed": {
+      "wasm_bytes": 7843229,
+      "wasm_sha256": "01466f99ba0a1e6def33c0ba35a6b8b0ae0ecb7f087ad2cfd5c30d1d7da17d6e",
+      "v8": [
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3191996416,
+            "compile_instantiate_ns": 7066472,
+            "start_function_ns": 61384953,
+            "engine_total_ns": 68451425
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3191996416,
+            "compile_instantiate_ns": 7044891,
+            "start_function_ns": 61474263,
+            "engine_total_ns": 68519154
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3191996416,
+            "compile_instantiate_ns": 6645775,
+            "start_function_ns": 61569772,
+            "engine_total_ns": 68215547
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3191996416,
+            "compile_instantiate_ns": 7395457,
+            "start_function_ns": 61258656,
+            "engine_total_ns": 68654113
+          }
+        }
+      ]
+    },
+    "dynamic": {
+      "wasm_bytes": 8592540,
+      "wasm_sha256": "fde0c474c80c3fc7035fe95f22a50b7fca9530f9cdfe6c2a06ba974e65d3a4eb",
+      "v8": [
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 7546216,
+            "start_function_ns": 70023597,
+            "engine_total_ns": 77569813
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 7512766,
+            "start_function_ns": 70259234,
+            "engine_total_ns": 77772000
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 7439567,
+            "start_function_ns": 72756547,
+            "engine_total_ns": 80196114
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 7858062,
+            "start_function_ns": 70145797,
+            "engine_total_ns": 78003859
+          }
+        }
+      ]
+    },
+    "coalescing": {
+      "wasm_bytes": 8592786,
+      "wasm_sha256": "0508fbbf2cb9ae4c43d774b3aea31f75b639dd3a6547d948d981b0df45e1d035",
+      "v8": [
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 7483446,
+            "start_function_ns": 70386022,
+            "engine_total_ns": 77869468
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 7733034,
+            "start_function_ns": 71238883,
+            "engine_total_ns": 78971917
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 8886601,
+            "start_function_ns": 69740591,
+            "engine_total_ns": 78627192
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 3109289984,
+            "compile_instantiate_ns": 8046301,
+            "start_function_ns": 70274945,
+            "engine_total_ns": 78321246
+          }
+        }
+      ]
+    },
+    "multi_memory": {
+      "wasm_bytes": 8809627,
+      "wasm_sha256": "1aad3dc8fe591d28619b417333d6762f24752c3552ae4d33192015e3059c94ac",
+      "v8": [
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 8847360,
+            "compile_instantiate_ns": 11738439,
+            "start_function_ns": 60193586,
+            "engine_total_ns": 71932025
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 8847360,
+            "compile_instantiate_ns": 12103005,
+            "start_function_ns": 63838335,
+            "engine_total_ns": 75941340
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 8847360,
+            "compile_instantiate_ns": 12340033,
+            "start_function_ns": 61443533,
+            "engine_total_ns": 73783566
+          }
+        },
+        {
+          "exit": 0,
+          "stderr": "",
+          "same_output": true,
+          "timing": {
+            "engine": "V8",
+            "node": "v26.13.1",
+            "v8": "14.6.202.34-node.40",
+            "linear_memory_bytes": 8847360,
+            "compile_instantiate_ns": 12443641,
+            "start_function_ns": 63353932,
+            "engine_total_ns": 75797573
+          }
+        }
+      ]
+    }
+  }
+}

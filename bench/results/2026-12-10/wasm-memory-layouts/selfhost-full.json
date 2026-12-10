@@ -1,0 +1,32 @@
+{
+  "virtual_64g": {
+    "scope": "one V8 self-compile to -O2 Wasm64, 4 GiB total grown-page budget",
+    "input_sha256": "1aad3dc8fe591d28619b417333d6762f24752c3552ae4d33192015e3059c94ac",
+    "timing": {
+      "engine": "V8",
+      "node": "v26.13.1",
+      "v8": "14.6.202.34-node.40",
+      "linear_memory_bytes": 333774848,
+      "compile_instantiate_ns": 12069123,
+      "start_function_ns": 20915874305,
+      "engine_total_ns": 20927943428
+    },
+    "result": "data region exhausted (line 1066)"
+  },
+  "virtual_256g": {
+    "scope": "one V8 self-compile to -O2 Wasm64, 4 GiB total grown-page budget",
+    "input_sha256": "8792c6b03cee51a9a2f42c665058d8baab7a28e243e318eca7cc2e8ddf24c4b3",
+    "timing": {
+      "engine": "V8",
+      "node": "v26.13.1",
+      "v8": "14.6.202.34-node.40",
+      "linear_memory_bytes": 387055616,
+      "compile_instantiate_ns": 12141890,
+      "start_function_ns": 28003486663,
+      "engine_total_ns": 28015628553
+    },
+    "result": "byte-identical compiler",
+    "output_bytes": 12390934,
+    "output_sha256": "75d62e67f16a3ec4480d1c66859a1ab9f2cf76ddae66fbed6fa2c79fe2a293e1"
+  }
+}

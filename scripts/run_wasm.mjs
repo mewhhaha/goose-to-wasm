@@ -204,9 +204,16 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   };
   const memoryView = (pointer, length) => {
     if (!instance) throw new Error("host memory is unavailable during module initialization");
-    const start = address(pointer);
+    let start = address(pointer);
     const size = address(length);
-    const memory = instance.exports.memory;
+    let memory = instance.exports.memory;
+    const locate = instance.exports["goose.memory_locate"];
+    if (typeof locate === "function") {
+      const wide = typeof instance.exports["goose.region_table"].value === "bigint";
+      const [bank, offset] = locate(wide ? BigInt(start) : start, wide ? BigInt(size) : size, 0n);
+      memory = bank === 0 ? memory : instance.exports[`goose.memory.${bank}`];
+      start = address(offset);
+    }
     if (!(memory instanceof WebAssembly.Memory) || start > memory.buffer.byteLength || size > memory.buffer.byteLength - start) {
       throw new Error("host write is outside exported memory");
     }
@@ -675,6 +682,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
       }
       const threadImports = createThreadImports(threadClient, {
         getMemory: () => instance.exports.memory,
+        memoryView,
         getPacketAlloc: () => instance.exports["goose.packet_alloc"],
         selfRunId: options.workerCall ? options.workerCall.runId : null,
         onFatal: (fatal) => {
@@ -749,23 +757,30 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   if ((process.env.GOOSE_REGION_STATS || process.env.GOOSE_REGION_PROFILE) && instance && instance.exports["goose.region_table"] instanceof WebAssembly.Global) {
     const table = instance.exports["goose.region_table"].value, wide = typeof table === "bigint", word = wide ? 8 : 4;
     const view = new DataView(instance.exports.memory.buffer);
-    const read = (at) => at + word > view.byteLength ? 0 : wide ? Number(view.getBigUint64(at, true)) : view.getUint32(at, true);
     const start = address(table), count = instance.exports["goose.region_count"].value;
+    const footerMemory = instance.exports[`goose.memory.${count + 1}`];
+    const footers = footerMemory ? new DataView(footerMemory.buffer) : view;
+    const read = (at, data = view) => at + word > data.byteLength ? 0 : wide ? Number(data.getBigUint64(at, true)) : data.getUint32(at, true);
     const used = [];
     for (let region = 0; region < count; region++) {
       // A region ends in its cursor, its start and its high-water mark.
-      const end = read(start + (region + 1) * word), base = read(end - 2 * word), peak = read(end - word);
+      const end = read(start + (region + 1) * word);
+      const footerEnd = footerMemory ? (region + 1) * 4 * word : end;
+      const base = read(footerEnd - 2 * word, footers), peak = read(footerEnd - word, footers);
       if (peak > base) used.push([peak - base, region, end - read(start + region * word)]);
     }
     if (process.env.GOOSE_REGION_PROFILE) writeFileSync(process.env.GOOSE_REGION_PROFILE, used.map(([bytes, region]) => `${region} ${bytes}\n`).join(""));
     used.sort((a, b) => b[0] - a[0]);
-    if (process.env.GOOSE_REGION_STATS) errors.push(Buffer.from(`regions: ${count}, memory ${view.byteLength}; most used ` +
+    const bytes = footerMemory ? Number(instance.exports["goose.memory_pages"].value) * 65536 : view.byteLength;
+    if (process.env.GOOSE_REGION_STATS) errors.push(Buffer.from(`regions: ${count}, memory ${bytes}; most used ` +
       used.slice(0, 12).map(([bytes, region, size]) => `#${region}:${bytes}/${size}`).join(" ") + "\n"));
   }
   return {
     stdout: Buffer.concat(chunks), stderr: Buffer.concat(errors).toString("utf8") + error, exitCode,
     timing: {
       engine: "V8", node: process.version, v8: process.versions.v8,
+      linear_memory_bytes: instance ? Number(instance.exports["goose.memory_pages"]?.value ??
+        (instance.exports.memory.buffer.byteLength / 65536)) * 65536 : null,
       compile_instantiate_ns: Number(instantiated - started),
       start_function_ns: Number(ended - instantiated),
       engine_total_ns: Number(ended - started),
