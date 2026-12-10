@@ -60,14 +60,14 @@ int main(int argc,char **argv) {
     assert(slice.len==3 && slice.base==g_ref(pool.data) && g_regions[4].base && !g_regions[5].base && gs_nregions==4);
     GWatermark pmarks[2];g_mark_regions(4,2,pmarks);
     g_pool_slice_free(g_ref(&pool),slice,8,"lazy test",1);
-    assert(g_regions[5].base && gs_nregions==5);
+    assert(!g_regions[5].base && g_regions[5].pool_buffer->used && gs_nregions==4);
     g_restore_regions(4,2,pmarks);
     GSlice reused=g_pool_slice_resize(g_ref(&pool),(GSlice){0},2,8,"lazy test",1);
     g_pool_slice_free(g_ref(&pool),reused,8,"lazy test",1);
-    assert(g_regions[5].entry==g_regions[5].base);
+    assert(g_regions[5].pool_buffer->entry==0);
 
     /* Trimming skips slots nothing has reserved. */
     GArray idle=g_array(1);(void)idle;
-    assert(gs_trim_memory() && at(&source,0)==7 && at(&result,0)==9 && at(&late,0)==11 && gs_nregions==5);
+    assert(g_trim_memory() && at(&source,0)==7 && at(&result,0)==9 && at(&late,0)==11 && gs_nregions==4);
     puts("native lazy regions ok");return 0;
 }

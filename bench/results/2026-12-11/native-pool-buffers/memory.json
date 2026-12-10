@@ -1,0 +1,293 @@
+{
+  "squid_commit": "1c93c4653744fdc881534beeef732dc2e4faeb8c",
+  "goose_baseline": "91310423b12d9f2a0adb2e7a6a4d3272d7680f7a",
+  "gdev_commit": "d0b494c7ca82c4c5deb605381e690f61cb1ce32c",
+  "wasm_sha256": {
+    "fannkuch": "17adf8e64db26f7da402e14b9f58cceacb91fbe4cad32dc5052965924a2f5880",
+    "crc32": "51263cfa526cefc2dc408e4dbbe6c540197980925bcf4d2fe66d102c29277bfe",
+    "custom_hash": "ddb1c07ed852dabc1ce91942651f8f9ac37dff08887df1942eec40eb769b7ce4",
+    "sieve": "032a8ef5739b2cc1c64780a28232999a71f06ba08f0c15c54456e4add438275b",
+    "sort_merge": "cf58993bd25042a43de68dac9f6d027b102de2a35ae233dabb81cbac47d94373",
+    "sort_quick": "f28c41ceb7e9f0b576fddcf663dad4cc66e65fddd79e3d04583e3e484460515b",
+    "mandelbrot_f32": "adc1d3c13b8f7076c16b3f8433242bc5bbb3e04a1f0cd6f0445d2b9004efdb59"
+  },
+  "retained_columns": [
+    "compiler",
+    "revision_index",
+    "proc_status_KiB",
+    "compiler_peak_KiB"
+  ],
+  "retained_default": [
+    [
+      "squid-before",
+      0,
+      {
+        "VmHWM": 549676,
+        "VmRSS": 549676,
+        "VmPTE": 6180,
+        "heap": 1720,
+        "anon": 533140
+      },
+      549492
+    ],
+    [
+      "squid-before",
+      1,
+      {
+        "VmHWM": 558052,
+        "VmRSS": 558052,
+        "VmPTE": 7016,
+        "heap": 1752,
+        "anon": 541320
+      },
+      557752
+    ],
+    [
+      "squid-before",
+      2,
+      {
+        "VmHWM": 558504,
+        "VmRSS": 558504,
+        "VmPTE": 7656,
+        "heap": 1784,
+        "anon": 541712
+      },
+      558504
+    ],
+    [
+      "squid-before",
+      3,
+      {
+        "VmHWM": 559960,
+        "VmRSS": 559960,
+        "VmPTE": 7660,
+        "heap": 3236,
+        "anon": 541716
+      },
+      559960
+    ],
+    [
+      "squid-candidate",
+      0,
+      {
+        "VmHWM": 564288,
+        "VmRSS": 564288,
+        "VmPTE": 5240,
+        "heap": 2172,
+        "anon": 547308
+      },
+      564004
+    ],
+    [
+      "squid-candidate",
+      1,
+      {
+        "VmHWM": 570356,
+        "VmRSS": 570356,
+        "VmPTE": 5644,
+        "heap": 2324,
+        "anon": 553096
+      },
+      570128
+    ],
+    [
+      "squid-candidate",
+      2,
+      {
+        "VmHWM": 570432,
+        "VmRSS": 570432,
+        "VmPTE": 5644,
+        "heap": 2396,
+        "anon": 553100
+      },
+      570432
+    ],
+    [
+      "squid-candidate",
+      3,
+      {
+        "VmHWM": 571940,
+        "VmRSS": 571940,
+        "VmPTE": 5648,
+        "heap": 3900,
+        "anon": 553104
+      },
+      571928
+    ]
+  ],
+  "retained_no_thp": [
+    [
+      "squid-before",
+      0,
+      {
+        "VmHWM": 500416,
+        "VmRSS": 500416,
+        "VmPTE": 6192,
+        "huge_kib": 0,
+        "heap": 1760,
+        "anon": 483816
+      },
+      500296
+    ],
+    [
+      "squid-before",
+      1,
+      {
+        "VmHWM": 505824,
+        "VmRSS": 505824,
+        "VmPTE": 7040,
+        "huge_kib": 0,
+        "heap": 1792,
+        "anon": 489068
+      },
+      505472
+    ],
+    [
+      "squid-before",
+      2,
+      {
+        "VmHWM": 506224,
+        "VmRSS": 506224,
+        "VmPTE": 7668,
+        "huge_kib": 0,
+        "heap": 1824,
+        "anon": 489432
+      },
+      506224
+    ],
+    [
+      "squid-before",
+      3,
+      {
+        "VmHWM": 507720,
+        "VmRSS": 507720,
+        "VmPTE": 7672,
+        "huge_kib": 0,
+        "heap": 3276,
+        "anon": 489476
+      },
+      507720
+    ],
+    [
+      "squid-candidate",
+      0,
+      {
+        "VmHWM": 500056,
+        "VmRSS": 500056,
+        "VmPTE": 5244,
+        "huge_kib": 0,
+        "heap": 2164,
+        "anon": 483160
+      },
+      499768
+    ],
+    [
+      "squid-candidate",
+      1,
+      {
+        "VmHWM": 505324,
+        "VmRSS": 505324,
+        "VmPTE": 5648,
+        "huge_kib": 0,
+        "heap": 2352,
+        "anon": 488112
+      },
+      505060
+    ],
+    [
+      "squid-candidate",
+      2,
+      {
+        "VmHWM": 505360,
+        "VmRSS": 505360,
+        "VmPTE": 5648,
+        "huge_kib": 0,
+        "heap": 2384,
+        "anon": 488116
+      },
+      505360
+    ],
+    [
+      "squid-candidate",
+      3,
+      {
+        "VmHWM": 506912,
+        "VmRSS": 506912,
+        "VmPTE": 5652,
+        "huge_kib": 0,
+        "heap": 3888,
+        "anon": 488164
+      },
+      506900
+    ]
+  ],
+  "guest_digest": "5562e20afa43d54c9dda1191d67601b7271d9ba9adfa72ecd09a2da6c21f3bd0",
+  "gdev_workers_rows": [
+    "workers",
+    "compiler",
+    "wall_s",
+    "wasm_sha256"
+  ],
+  "gdev_eight_workers": [
+    [
+      8,
+      "squid-before",
+      1.191,
+      "92b733f704a36e4819fb4fdf939e91da7fd1194549c5deaa171420f16cd3879a"
+    ],
+    [
+      8,
+      "squid-candidate",
+      1.229,
+      "203e5d0737a0f9edbd811e9641bd37ddcc05fe7e452c84533e46daaa2493e7ab"
+    ],
+    [
+      8,
+      "squid-before",
+      1.311,
+      "203e5d0737a0f9edbd811e9641bd37ddcc05fe7e452c84533e46daaa2493e7ab"
+    ],
+    [
+      8,
+      "squid-candidate",
+      1.147,
+      "92b733f704a36e4819fb4fdf939e91da7fd1194549c5deaa171420f16cd3879a"
+    ],
+    [
+      8,
+      "squid-before",
+      1.202,
+      "203e5d0737a0f9edbd811e9641bd37ddcc05fe7e452c84533e46daaa2493e7ab"
+    ],
+    [
+      8,
+      "squid-candidate",
+      1.121,
+      "92b733f704a36e4819fb4fdf939e91da7fd1194549c5deaa171420f16cd3879a"
+    ],
+    [
+      8,
+      "squid-before",
+      1.166,
+      "92b733f704a36e4819fb4fdf939e91da7fd1194549c5deaa171420f16cd3879a"
+    ],
+    [
+      8,
+      "squid-candidate",
+      1.176,
+      "92b733f704a36e4819fb4fdf939e91da7fd1194549c5deaa171420f16cd3879a"
+    ],
+    [
+      8,
+      "squid-before",
+      1.116,
+      "92b733f704a36e4819fb4fdf939e91da7fd1194549c5deaa171420f16cd3879a"
+    ],
+    [
+      8,
+      "squid-candidate",
+      1.188,
+      "203e5d0737a0f9edbd811e9641bd37ddcc05fe7e452c84533e46daaa2493e7ab"
+    ]
+  ]
+}

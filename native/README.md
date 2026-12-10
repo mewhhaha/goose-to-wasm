@@ -56,7 +56,16 @@ their image/ABI migration; this is not a fully bounded runtime yet.
 `tests/ordinary_regions.goose` checks loop reuse, retained references, result
 ownership, recursive forwarding, nonlocal returns and trim/regrowth. Compile
 its emitted C with `-DGS_STACK_STATS=1` for region counts, final live bytes,
-the sum of each region's high-water bytes and retained legacy bytes.
+the sum of each region's high-water bytes, retained legacy bytes and the
+capacity of private pool metadata, including its descriptors.
+
+Native reusable pools keep their freed indices and span-tree nodes in a
+per-thread growable buffer for each active companion slot. Only runtime code
+can address these bytes. A scope mark records offsets, so an inner pool can
+relocate the buffer while preserving its caller's entries. Restore trims
+buffers larger than 64 KiB when less than a quarter remains in use.
+Explicit memory trimming also releases empty buffers, and worker teardown
+releases each buffer and descriptor.
 
 A root struct owner's frame places its fields' own frames side by side. Each
 resizable component keeps its header there and has its own region slot, so

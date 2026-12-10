@@ -58,29 +58,37 @@ G_SHARED GS_TLS void *gs_gl;
 /* What the runtime body keeps to itself, from the runtime unit (runtime_unit.h). */
 GS_API size_t g_runtime_region_usable(void);
 GS_API long g_runtime_region_count(void);
-GS_API int64_t g_runtime_span_depth(void);
+GS_API size_t g_runtime_span_headroom(const uint8_t *base);
 GS_API int g_runtime_float_digits(uint64_t f,int e,int bits,int emin,char *dig,int *k);
 #define gs_float_digits g_runtime_float_digits
 GS_API uint8_t gs_trim_memory(void);
 #define G_REGION_USABLE() g_runtime_region_usable()
 #define G_REGION_COUNT() g_runtime_region_count()
-#define G_SPAN_DEPTH g_runtime_span_depth()
+#define G_SPAN_HEADROOM(base) g_runtime_span_headroom(base)
 #else
 #define G_REGION_USABLE() (gs_regions[gs_nregions-1].usable)
 #define G_REGION_COUNT() gs_nregions
-#define G_SPAN_DEPTH GS_SPAN_DEPTH
+#define G_SPAN_HEADROOM(base) (((size_t)((const gs_sphead *)(base))->height+2)*GS_SPAN_NODE)
 #endif
 
 #ifndef G_STORAGE_CORE_TYPES
 #define G_STORAGE_CORE_TYPES 1
 typedef uintptr_t GRef;
-typedef struct GRegion { gs_stack stack; unsigned char *base; int64_t capacity, width; size_t usable; unsigned char *entry; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; uint64_t keep_gen; } GRegion;
+typedef struct GRegion { gs_stack stack; unsigned char *base; int64_t capacity, width; size_t usable; unsigned char *entry; uint64_t high_water; struct GRegion *freelist; int64_t free_count,free_mode; uint64_t keep_gen; struct GPoolBuffer *pool_buffer; } GRegion;
 typedef struct { GRef base; int64_t len; } GSlice;
 typedef struct { unsigned char *data; int64_t len; GRegion *region; } GArray;
 typedef struct GPublication { struct GPublication *parent;uintptr_t source,target; } GPublication;
 #endif
 
-typedef struct { unsigned char *top; int64_t capacity, width; unsigned char *entry; GRegion *freelist; int64_t free_count,free_mode; } GWatermark;
+/* Only the runtime can reference freelist bytes. Watermarks store offsets
+   so growing an inner pool preserves the outer pool across relocation. */
+typedef struct GPoolBuffer {
+    struct GPoolBuffer *next;
+    unsigned char *data;
+    size_t entry, used, capacity;
+} GPoolBuffer;
+
+typedef struct { unsigned char *top; int64_t capacity, width; unsigned char *entry; GRegion *freelist; int64_t free_count,free_mode; size_t pool_entry,pool_used; } GWatermark;
 typedef struct { unsigned char *data,*previous; } GFixed;
 typedef struct GClosure { void *function; int64_t count; GRef captures[]; } GClosure;
 typedef struct GAllocation { struct GAllocation *next; void *data; } GAllocation;
@@ -89,6 +97,7 @@ G_SHARED GS_TLS GRegion *g_regions;
 G_SHARED GS_TLS int64_t g_region_count, g_region_peak;
 G_SHARED GS_TLS GRegion g_fixed_region;
 G_SHARED GS_TLS GAllocation *g_allocations;
+G_SHARED GS_TLS GPoolBuffer *g_pool_buffers;
 G_SHARED GS_TLS uint64_t g_legacy_bytes;
 G_SHARED GS_TLS uintptr_t g_native_stack_low;
 G_SHARED GS_TLS GPublication *g_publication_top;
@@ -184,7 +193,27 @@ static void g_region_pool_begin(int64_t regions) {
     g_regions=g_private_alloc((size_t)regions+1,sizeof *g_regions);
     if(!g_regions)gs_panic("out of memory allocating native region plan");
 }
+static void g_pool_buffer_trim(GPoolBuffer *buffer) {
+    if (!buffer->used) {
+        free(buffer->data);
+        buffer->data=NULL;
+        buffer->capacity=0;
+    } else if (buffer->used < buffer->capacity / 2) {
+        unsigned char *data=realloc(buffer->data,buffer->used);
+        if (data) {
+            buffer->data=data;
+            buffer->capacity=buffer->used;
+        }
+    }
+}
+
 static void g_region_pool_release(void) {
+    while (g_pool_buffers) {
+        GPoolBuffer *buffer=g_pool_buffers;
+        g_pool_buffers=buffer->next;
+        free(buffer->data);
+        free(buffer);
+    }
     while(g_allocations) {GAllocation *a=g_allocations;g_allocations=a->next;free(a->data);free(a);}
     g_private_free(g_regions);g_regions=NULL;g_region_count=0;g_region_peak=0;g_legacy_bytes=0;
 }
@@ -202,10 +231,15 @@ static void g_region_stats(void) {
         if(region->base && region->stack.top)live+=(uint64_t)(region->stack.top-region->base);
         high_water+=region->high_water;
     }
+    uint64_t pool_capacity=0;
+    for (GPoolBuffer *buffer=g_pool_buffers; buffer; buffer=buffer->next) {
+        live+=buffer->used;
+        pool_capacity+=sizeof *buffer+buffer->capacity;
+    }
     gs_stack_stats(stacks);
-    fprintf(stderr,"native region stats: plan=%lld reserved=%ld peak_slot=%lld live_bytes=%llu sum_region_high_water_bytes=%llu legacy_bytes=%llu\n",
+    fprintf(stderr,"native region stats: plan=%lld reserved=%ld peak_slot=%lld live_bytes=%llu sum_region_high_water_bytes=%llu legacy_bytes=%llu pool_metadata_capacity_bytes=%llu\n",
         (long long)g_region_count,G_REGION_COUNT(),(long long)g_region_peak,(unsigned long long)live,
-        (unsigned long long)high_water,(unsigned long long)g_legacy_bytes);
+        (unsigned long long)high_water,(unsigned long long)g_legacy_bytes,(unsigned long long)pool_capacity);
 #endif
 }
 static GS_NORETURN void g_exit(int64_t code) {
@@ -301,7 +335,11 @@ static GS_INLINE void g_mark_regions(int64_t base,int64_t count,GWatermark *mark
     if(__builtin_expect(base<0 || count<0 || base>g_region_count-count,0))g_panic("invalid native region watermark");
     for(int64_t i=0;i<count;i++) {
         GRegion *r=&g_regions[base+i];
-        marks[i]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry,r->freelist,r->free_count,r->free_mode};
+        marks[i]=(GWatermark){r->stack.top,r->capacity,r->width,r->entry,r->freelist,r->free_count,r->free_mode,0,0};
+        if (r->pool_buffer) {
+            marks[i].pool_entry=r->pool_buffer->entry;
+            marks[i].pool_used=r->pool_buffer->used;
+        }
     }
 }
 static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWatermark *marks) {
@@ -309,6 +347,13 @@ static GS_INLINE void g_restore_regions(int64_t base,int64_t count,const GWaterm
         GRegion *r=&g_regions[base+i];r->stack.top=marks[i].top;
         if(!r->stack.top)r->stack.top=r->base;
         r->capacity=marks[i].capacity;r->width=marks[i].width;r->entry=marks[i].entry;r->freelist=marks[i].freelist;r->free_count=marks[i].free_count;r->free_mode=marks[i].free_mode;
+        if (r->pool_buffer) {
+            GPoolBuffer *buffer=r->pool_buffer;
+            buffer->entry=marks[i].pool_entry;
+            buffer->used=marks[i].pool_used;
+            if (buffer->capacity > 65536 && buffer->used < buffer->capacity / 4)
+                g_pool_buffer_trim(buffer);
+        }
     }
 }
 static GS_INLINE void g_header_changed(uintptr_t address) {
@@ -875,7 +920,11 @@ static void *g_external(const char *library,const char *name) { void *handle=RTL
 #endif
 typedef struct { void *data; int64_t len; } GForeignSlice;
 static GS_INLINE GForeignSlice g_foreign_slice(GSlice s) { GForeignSlice r={g_address(s.base),s.len}; return r; }
-static GS_INLINE int g_trim_memory(void) { return gs_trim_memory(); }
+static GS_INLINE int g_trim_memory(void) {
+    for (GPoolBuffer *buffer=g_pool_buffers; buffer; buffer=buffer->next)
+        g_pool_buffer_trim(buffer);
+    return gs_trim_memory();
+}
 static GS_INLINE int g_os_write_file(GSlice p,GSlice d) { return g_os_write_mode(p,d,"wb"); }
 static GS_INLINE int g_os_append_file(GSlice p,GSlice d) { return g_os_write_mode(p,d,"ab"); }
 static GS_INLINE int g_os_file_exists(GSlice p) { return g_os_kind(p)==1; }

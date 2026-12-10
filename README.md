@@ -279,6 +279,7 @@ Compiling **8 full copies of the `78.1k`-LOC compiler itself** (`selfhost/main.g
 - [Native C compile-time breakthrough: `2.94×–3.74×` faster Clang `-O0`, `−8.3%` to `−12.2%` faster Clang `-O2`, 0 runtime regression (2026-12-04)](bench/results/2026-12-04/clang-compile-speed/README.md)
 - [Snapshot 85 (`v2026.4-16`) release qualification (2026-12-03)](selfhost/results/2026-12-03/snapshot-85/README.md)
 - [Multi-core parallel cold lifetime validation (`life_par_validate`) (2026-12-03)](bench/results/2026-12-03/parallel-lifetime-validation/README.md)
+- [Native pool freelist storage and Squid cold compile measurements (2026-12-11)](bench/results/2026-12-11/native-pool-buffers/README.md)
 - [Lazy `g_pool_init` virtual region mapping (`6.34×` faster `squidc --help`) (2026-12-03)](bench/results/2026-12-03/lazy-pool-regions/README.md)
 - [Native C backend hotspots & cold `g_initialize` (2026-12-03)](bench/results/2026-12-03/c-backend-and-cold-init/README.md)
 - [Demand-driven native C preamble pruning (`−92.6%` to `−95.2%` smaller preambles) (2026-12-03)](bench/results/2026-12-03/dead-preamble-pruning/README.md)

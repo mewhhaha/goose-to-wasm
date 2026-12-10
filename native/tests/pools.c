@@ -7,6 +7,8 @@
 
 int main(int argc,char **argv) {
     g_runtime_start(argc,argv,4,0);
+    GWatermark empty_marks[2];
+    g_mark_regions(0,2,empty_marks);
     GArray pool=g_array(0);GRef header=g_ref(&pool);g_pool_init(header,1,1);
     for(int64_t i=0;i<3;i++) {
         int64_t slot=g_pool_take(header,8);assert(slot==i);memcpy(g_address(g_moving(header,slot*8)),&i,8);g_pool_commit(header,slot);
@@ -42,5 +44,31 @@ int main(int argc,char **argv) {
     GSlice left=g_pool_slice_resize(header,(GSlice){0},1,8,"pool test",1);
     GSlice right=g_pool_slice_resize(g_ref(&copy),(GSlice){0},1,8,"pool test",1);
     assert(left.base-(uintptr_t)pool.data==right.base-(uintptr_t)copy.data);
+    /* A nested activation can move the same companion's buffer. The
+       caller retains its freed index and ordinary data at a stable address. */
+    GWatermark before[2],nested[2];
+    g_mark_regions(0,2,before);
+    pool=g_array(0);
+    g_pool_init(header,1,1);
+    g_pool_commit(header,g_pool_take(header,8));
+    g_pool_free(header,0,"pool test",1);
+    g_mark_regions(0,2,nested);
+    GArray inner=g_array(0);
+    GRef inner_header=g_ref(&inner);
+    g_pool_init(inner_header,1,1);
+    for (int i=0;i<20000;i++) g_pool_commit(inner_header,g_pool_take(inner_header,8));
+    for (int i=0;i<20000;i++) g_pool_free(inner_header,i,"pool test",1);
+    assert(g_regions[1].pool_buffer->capacity > 65536);
+    GArray ordinary=g_array(1);
+    g_push(g_ref(&ordinary),3,-1,0,8,&saved);
+    g_restore_regions(0,2,nested);
+    assert(g_regions[1].pool_buffer->capacity < 65536);
+    assert(g_pool_take(header,8)==0);
+    g_restore_regions(0,2,before);
+    g_restore_regions(0,2,empty_marks);
+    assert(g_trim_memory());
+    assert(!g_regions[1].pool_buffer->data && !g_regions[1].pool_buffer->capacity);
+    g_runtime_stop();
+    assert(!g_pool_buffers);
     puts("native pools ok");return 0;
 }
