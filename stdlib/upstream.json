@@ -1,5 +1,5 @@
 {
-  "revision": "052dc6ff8d749decc0346ee1bb73dc2772385115",
+  "revision": "6259e6baa51f3f733e1f8fdcba9dd123259e9aea",
   "files": {
     "base64.goose": "fa1111ce46e9534311f825880dbd2988953430aeb3f1f52d8f0eaecbbc298a61",
     "binary.goose": "28fe260195b4f89b879dd012577b32dbf308ea1a8b3929dcf1e34e4b66df3b56",
@@ -16,7 +16,7 @@
     "slice_pool.goose": "43795f99b6ddcb2fca8b16840364e8c8abaf5a60eeb68d9164a504f891cd857e",
     "slice_pool_internal.goose": "34a7eae1269a87c59487e3c15ea13b3332d14d9cd4bee8306bb520fd828eb121",
     "slot_pool.goose": "e392b81a5e891b3b90315770b2c2f79e09b20ea2a7e687bf3e74c9f625933dc4",
-    "std.goose": "ac2790c30855c8b19397225c3d18e2c26c4b7fd6b1a66e3f855037f248303e95",
+    "std.goose": "3681a0a87091843dd275ba72d368cc54db2926075b57c52fbd8ac9c0fc27fb87",
     "vec.goose": "2cac168c72047834433bfb419734c38455c9429ea045b1273898031c53faa82e"
   }
 }

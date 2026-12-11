@@ -318,7 +318,7 @@ let V_RELATIVE: i64 = 32;
 struct ValidationTypeVisit { type_id: i64, size_class: bool }
 // References still reach index-qualified types and padding, but the pointee's
 // size class does not change the reference's own fixed-size representation.
-fn validation_c_properties(p: Program&, type_id: i64) -> i64 {
+fn validation_c_properties(p: Program&, type_id: i64, grow_index: bool = false) -> i64 {
     var pending: ValidationTypeVisit[>..] = [ValidationTypeVisit { type_id: type_id, size_class: true }];
     var seen: i64[>..] = [];
     var properties = 0;
@@ -332,7 +332,8 @@ fn validation_c_properties(p: Program&, type_id: i64) -> i64 {
         seen.push(key);
         let t: const Type& = p.types[item.type_id];
         if t.kind == TY_INT {
-            if t.index_type >= 0 { properties |= V_INDEX; }
+            // grow_index: a fixed-size array has one length in every thread.
+            if t.index_type >= 0 && !(grow_index && type_index_length(p, item.type_id) >= 0) { properties |= V_INDEX; }
             if item.size_class && t.storage == 1 { properties |= V_NONFIXED; }
         } else if t.kind == TY_REF || t.kind == TY_SLICE {
             properties |= V_REFERENCE;
@@ -570,7 +571,7 @@ fn validation_thread_call_target(p: Program&, node: i64, symbol: i64) {
     }
 }
 fn validation_thread_transfer(p: Program&, node: i64, type_id: i64) {
-    if type_id >= 0 && (validation_c_properties(p, type_id) & V_INDEX) != 0 {
+    if type_id >= 0 && (validation_c_properties(p, type_id, true) & V_INDEX) != 0 {
         diagnose(p, p.nodes[node].token, "index types cannot pass between threads: each program has its own copy of the named array");
     }
 }
@@ -637,9 +638,14 @@ fn validation_index_owners(p: Program&) {
         seen[t.pool] = true;
         if (owner.flags & S_GLOBAL) == 0 {
             diagnose(p, owner.name_token, "the array of an index type must be a global variable");
-        } else if (owner.flags & S_MUTABLE) == 0 || owner.type_id < 0 ||
-            p.types[owner.type_id].kind != TY_ARRAY || p.types[owner.type_id].array_kind != A_GROW {
-            diagnose(p, owner.name_token, "the array of an index type must be a grow-only resizable global var");
+        } else if type_index_length(p, tid) < 0 && ((owner.flags & S_MUTABLE) == 0 || owner.type_id < 0 ||
+            p.types[owner.type_id].kind != TY_ARRAY || p.types[owner.type_id].array_kind != A_GROW) {
+            var message: u8[>..] = [];
+            message.append("the array of an index type must be a grow-only resizable global var (");
+            render_storage_name(p, t.pool, message); message.append(": T[>..]) or a fixed-size global array (");
+            render_storage_name(p, t.pool, message); message.append(": T[N])");
+            if owner.type_id >= 0 { message.append(", not "); render_type_name(p, owner.type_id, message); }
+            diagnose(p, owner.name_token, message);
         } else {
             let element = p.types[owner.type_id].element;
             if (validation_c_properties(p, element) & V_NONFIXED) != 0 {

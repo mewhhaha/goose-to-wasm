@@ -902,6 +902,15 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
     return result
 
 
+# What a module imports to read stdin. Reading it here waits for the end of
+# the input, so a module that names none of these leaves it alone.
+STDIN_IMPORTS = (b"bench_input", b"gs_os_read_line", b"gs_os_read_stdin", b"fd_read")
+
+
+def module_input(data: bytes) -> bytes:
+    return sys.stdin.buffer.read() if any(name in data for name in STDIN_IMPORTS) else b""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, usage="%(prog)s module.wasm [--timing-json path] [--cache path] [-- program arguments]")
     parser.add_argument("module", type=Path)
@@ -915,8 +924,9 @@ def main() -> int:
     args = parser.parse_args(own)
     try:
         mod_dir = args.module.resolve().parent
+        data = args.module.read_bytes()
         if program_arguments is None:
-            result = run_module(args.module.read_bytes(), sys.stdin.buffer.read(), timing=args.timing_json is not None,
+            result = run_module(data, module_input(data), timing=args.timing_json is not None,
                                 cache=args.cache, resource_dir=mod_dir)
         else:
             # On a thread whose stack holds the Wasm stack the config allows.
@@ -925,7 +935,7 @@ def main() -> int:
             def hosted():
                 try:
                     outcome["result"] = run_module(
-                        args.module.read_bytes(), sys.stdin.buffer.read(), timing=args.timing_json is not None,
+                        data, module_input(data), timing=args.timing_json is not None,
                         arguments=[str(args.module)] + program_arguments, config=create_hosted_config(),
                         cache=args.cache, resource_dir=mod_dir)
                 except BaseException as failure:

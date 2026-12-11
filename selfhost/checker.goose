@@ -22,7 +22,10 @@ struct CheckScope {
     small_decls: i32[4] = [-1; 4], small_hashes: i32[4] = [0; 4],
     serial: i64 = 0, var_base: i64 = 0, linear_claims: bool = false,
     has_defer: bool = false, defer_token: i64 = -1,
+    // What the defers written in it may un-narrow: a list in defer_kills.
+    defer_kills: i64 = -1,
 }
+struct CheckDeferKill { symbol: i64, next: i64 = -1 }
 struct CheckPointee { type_id: i64, token: i64, chain: i64 }
 struct TypeBinding { parameter: i64, value: i64, next: i64 = -1, literal: bool = false }
 struct CheckList { first: i64 = -1, last: i64 = -1, count: i64 = 0 }
@@ -157,6 +160,7 @@ root struct Checker {
     // loop_stack), every checked statement with its function, and the locals
     // of that function each body names (pairs), for check_defers.
     defer_bodies: i64 = 0, defers: CheckList = CheckList {}, defer_mentions: CheckList = CheckList {},
+    defer_kills: CheckDeferKill[>..] = [], defer_unnarrowed: i64[>..] = [],
     in_const_assert: bool = false,
     // §5.5 linear tracking state.
     linear_used: bool = false, skip_linear_consume: bool = false, scope_serial: i64 = 0,
@@ -230,6 +234,7 @@ fn check_reset(c: Checker&) {
     c.inference_depth = 0; c.type_indirections = 0; c.checking_count = 0; c.loop_count = 0;
     c.default_fields = CheckList {}; c.type_chain = -1;
     c.defer_bodies = 0; c.defers = CheckList {}; c.defer_mentions = CheckList {};
+    c.defer_kills.clear(); c.defer_unnarrowed.clear();
     c.in_const_assert = false;
     c.linear_used = false; c.scope_serial = 0;
     c.linear_fresh.clear(); c.linear_effects.clear(); c.linear_effect_heads.clear();
@@ -738,6 +743,9 @@ fn check_lookup_namespace(p: Program&, c: Checker&, token: i64, scope: i64) -> i
 }
 fn check_lookup_name(p: Program&, c: Checker&, node: i64, role: i64 = 0) -> i64 {
     let n: const Node& = p.nodes[node];
+    // The frame type a coroutine call starts (coro_check_call): the callee's
+    // own, whatever its leaf name means where the call is written.
+    if (n.flags & F_SYNTHETIC) != 0 && n.kind == N_TYPE_NAME && n.symbol >= 0 { return n.symbol; }
     if n.aux <= 1 || n.integer < 0 || n.integer >= p.tokens.len {
         return check_lookup(p, c, n.token, c.scope, role);
     }
@@ -1637,6 +1645,7 @@ recursive fn check_clone(p: Program&, c: Checker&, node: i64, bindings: CheckLis
     if copy.kind == N_FOR || copy.kind == N_RETURN { copy.flags &= ~F_CORO; }
     if copy.kind == N_YIELD { copy.aux = -1; }
     if copy.kind == N_FUNCTION || copy.kind == N_FUNCTION_VALUE { copy.type_id = -1; }
+    if copy.kind == N_TYPE_NAME && (copy.flags & F_SYNTHETIC) != 0 { copy.symbol = resolved_symbol; }
     if copy.kind == N_RECORD && resolved_symbol >= 0 && resolved_symbol < p.nodes.len && p.nodes[resolved_symbol].kind == N_VARIANT { copy.symbol = resolved_symbol; }
     if copy.kind == N_CALL && resolved_symbol >= 0 && ((copy.flags & F_SYNTHETIC) != 0 || (p.symbols[resolved_symbol].flags & S_BUILTIN) != 0) { copy.symbol = resolved_symbol; copy.flags |= F_SYNTHETIC; }
     let old_first = copy.first; let old_left = copy.left; let old_right = copy.right; var old_third = copy.third;
@@ -2796,6 +2805,32 @@ fn check_index_value(p: Program&, node: i64, fallback: i64) -> i64 {
     return fallback;
 }
 
+// A constant conversion into an index or bound type of a fixed-size array is
+// settled here; any other one checks the value where it runs (§3.11).
+fn check_fixed_index_cast(p: Program&, c: Checker&, node: i64, operand: i64, destination: i64, token: i64) {
+    let length = type_index_length(p, destination);
+    if length < 0 { return; }
+    var limit = length; if (p.types[destination].flags & F_BOUND_TYPE) == 0 { limit -= 1; }
+    let constant = check_constant(p, c, operand, 0, true);
+    if !constant.valid {
+        let known = check_constant(p, c, operand, 0);
+        if known.valid && !(known.type_id == TYPE_U64 && known.value < 0) && known.value >= 0 && known.value <= limit &&
+           check_constant_fits(known, check_numeric_value_type(p, destination)) { p.nodes[node].flags |= F_BOUNDS_PROVEN; }
+        return;
+    }
+    let wide = constant.type_id == TYPE_U64 && constant.value < 0;
+    let outside = wide || constant.value < 0 || constant.value > limit;
+    if !outside && check_constant_fits(constant, check_numeric_value_type(p, destination)) { p.nodes[node].flags |= F_BOUNDS_PROVEN; return; }
+    var message: u8[>..] = []; message.append("constant ");
+    if wide { message.format(constant.value as! u64); } else { message.format(constant.value); }
+    if outside { message.append(" is out of range for "); }
+    else { message.append(" does not fit in "); render_type_name(p, p.types[destination].index_type, message); message.append(" for "); }
+    render_type_name(p, destination, message); message.append(" (");
+    if outside { render_storage_name(p, p.types[destination].pool, message); message.append(" has length "); message.format(length); message.append(", "); }
+    message.append("§3.11)");
+    diagnose(p, token, message);
+}
+
 fn check_numeric_value_type(p: Program&, ty: i64) -> i64 {
     if ty < 0 { return ty; }
     if ty <= TYPE_F64 { return ty; }
@@ -3821,6 +3856,14 @@ recursive fn check_expect(p: Program&, c: Checker&, expression: i64, source: i64
             if p.types[from].array_kind == A_LIMITED && !model_top_const_eq(p, from, expected) && model_links_into(p, elem, elem) {
                 diag_two_types(p, p.nodes[expression].token, "receiving a value of type ", from, " as ", expected, " keeps only its live elements, while an element may hold a self-relative link to a slot past its length (§5.3); receive it as a limited array");
             }
+            // Built in place, such a result may hold links its function
+            // stored between its elements, which a shrink would leave naming
+            // freed ones. The store rule keeps them out of a grow-shrink one.
+            let ek = p.nodes[expression].kind; let from_kind = p.types[from].array_kind;
+            if p.types[expected].array_kind == A_GROWSHRINK && from_kind != A_GROWSHRINK && from_kind != A_FIXED &&
+               ek != N_ARRAY && ek != N_FILL && check_type_property(p, p.types[expected].element, 6) != 0 {
+                diag_two_types(p, p.nodes[expression].token, "a value of type ", from, " cannot be received as ", expected, ": a link stored between its elements would name one a shrink frees (§5.2); build it as the grow-shrink type, or receive another kind of array");
+            }
         }
     }
     if expected_kind == TY_SLICE { p.nodes[expression].flags &= ~F_ARRAY_JOIN; }
@@ -4181,7 +4224,7 @@ recursive fn check_default_syntax(p: Program&, c: Checker&, ty: i64, token: i64,
         diagnose(p, token, msg); return -1;
     }
     let t = p.types[ty]; var kind = N_INTEGER;
-    if t.kind == TY_INT && t.index_type >= 0 { diagnose(p, token, "an index or bound type has no default value while its named array may be empty"); return -1; }
+    if t.kind == TY_INT && t.index_type >= 0 { diagnose(p, token, "an index or bound type has no default value: an empty array has no index"); return -1; }
     if t.kind == TY_BOOL { kind = N_BOOL; }
     else if t.kind == TY_FLOAT { kind = N_FLOAT; }
     else if t.kind == TY_REF {
@@ -5389,6 +5432,7 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
             } else if place_ro {
                 diagnose(p, n.token, "cannot take through a non-writable value: take writes the empty value back");
             }
+            if is_var_node { check_place_rewritten(p, c, p.nodes[arg0].symbol); }
             result = check_loaded_type(p, t);
             check_copy_roots(c, node, arg0);
         } else {
@@ -5401,13 +5445,33 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
                     msg.append(": the value replace returns would be released as well");
                     diagnose(p, n.token, msg);
                 }
-                lin_set(c, base_vi, LS_HELD, 0, 0, -1);
             } else if place_ro && !(lhs_vi >= 0 && c.variables[lhs_vi].linear) {
                 diagnose(p, n.token, "cannot replace through a non-writable value");
             }
             check_value(p, c, arg1, t);
             check_slot_value(p, c, arg1, t, true);
             if check_contains_refs(p, t, 0) { check_store_roots(p, c, check_place_root(p, arg0), arg1); }
+            if c.reachable && tracked && c.variables[base_vi].linear {
+                // The new value is computed before the old one leaves.
+                let bv = c.variables[base_vi];
+                let name = token_text(p, p.symbols[bv.symbol].name_token);
+                var msg: u8[>..] = [];
+                if bv.lin_state == LS_CONSUMED || bv.lin_state == LS_MIXED {
+                    msg.append("cannot consume "); msg.append(name);
+                    if whole_lin_var { msg.append(" while computing its replacement in replace(): replace() also returns its previous value"); }
+                    else { msg.append(" while replacing a field of it: the new value would be written into a consumed variable"); }
+                    diagnose(p, n.token, msg);
+                } else if whole_lin_var && bv.lin_state == LS_CLAIMED {
+                    msg.append(name); msg.append(" is released by the defer"); lin_append_where(p, bv.lin_at, msg);
+                    msg.append(": the value replace returns would be released as well");
+                    diagnose(p, n.token, msg);
+                } else if bv.lin_state == LS_EMPTY && !whole_lin_var {
+                    // A variable emptied whole holds what the field now does.
+                    lin_set(c, base_vi, LS_HELD, bv.lin_empty, bv.lin_claim, node);
+                }
+                if whole_lin_var { lin_set(c, base_vi, LS_HELD, 0, 0, -1); }
+            }
+            if is_var_node { check_place_rewritten(p, c, p.nodes[arg0].symbol); }
             let keep = if tracked && base_vi >= 0 { c.variables[base_vi].lin_empty & ~bits } else { 0 as u32 };
             lin_note_fill(p, c);
             if tracked && base_vi >= 0 {
@@ -5476,10 +5540,6 @@ recursive fn check_builtin(p: Program&, c: Checker&, node: i64, builtin: i64) ->
             }
             let shrink = builtin == 26 || builtin == 27 || builtin == 28 || builtin == 29 || builtin == 32 || builtin == 34 || builtin == 35;
             check_mutation_views(p, c, check_list_at(c, args, 0), shrink);
-            // A verified image may contain links to elements in the removed suffix.
-            if array_kind == A_GROWSHRINK && shrink && builtin != 29 && check_type_property(p, element, 6) != 0 {
-                diagnose(p, n.token, "cannot partially shrink an array whose elements contain self-relative references");
-            }
             if builtin == 24 || builtin == 30 || builtin == 31 {
                 if element < 0 {
                     let value = check_list_at(c, args, 1);
@@ -6616,7 +6676,7 @@ fn check_apply_call_effects(p: Program&, c: Checker&, node: i64, function_node: 
                     check_set_assigned(c, vi, c.variables[vi].assigned, true);
                 }
                 if vi >= 0 && effect.kind == 4 { check_set_assigned(c, vi, true, true); }
-                if vi >= 0 && effect.kind == 5 { check_set_narrowed(c, vi, -1); }
+                if vi >= 0 && effect.kind == 5 { check_kill_narrowing(c, vi); }
             }
         }
     }
@@ -7012,6 +7072,9 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
         diagnose(p, n_tok, "call target must name a function or function value"); return -1;
     }
     if (n_flags & F_SYNTHETIC) != 0 && n_sym >= 0 && (p.symbols[n_sym].flags & S_BUILTIN) != 0 { return check_builtin(p, c, node, p.symbols[n_sym].index); }
+    // The resume and result a coroutine call is written out as name the
+    // builtins, which no declaration in scope hides.
+    if callee_kind == N_NAME && (p.nodes[callee_node].flags & F_SYNTHETIC) != 0 { return check_builtin(p, c, node, check_builtin_kind(p, callee_tok)); }
     if (n_flags & F_FORMAT_RAW) != 0 {
         if builtin == -2 { builtin = check_builtin_kind(p, callee_tok); }
         if builtin >= 0 && builtin <= 2 { return check_builtin(p, c, node, builtin); }
@@ -7235,6 +7298,40 @@ fn check_set_assigned(c: Checker&, vi: i64, assigned: bool, maybeassigned: bool)
 }
 fn check_set_narrowed(c: Checker&, vi: i64, narrowed: i64) {
     check_flow_set(c, vi, c.variables[vi].assigned, c.variables[vi].maybeassigned, narrowed);
+}
+// A variable assigned, taken, replaced or rebound by a callee is no longer
+// narrowed. What a defer body does that to is not narrowed either once the
+// block the defer is written in is left (check_run_defer_kills).
+fn check_kill_narrowing(c: Checker&, vi: i64) {
+    check_set_narrowed(c, vi, -1);
+    check_note_defer_kill(c, c.variables[vi].symbol);
+}
+fn check_note_defer_kill(c: Checker&, symbol: i64) {
+    if c.defer_bodies > 0 { c.defer_unnarrowed.push(symbol); }
+}
+// Leaving the scopes from `from_scope` out to, and not including,
+// `stop_scope` runs their defers before the code that comes next: after the
+// block, after the loop a break leaves, or in the next iteration (§6.6).
+fn check_run_defer_kills(c: Checker&, from_scope: i64, stop_scope: i64) {
+    if c.defer_kills.len == 0 { return; }
+    var sc = from_scope;
+    while sc >= 0 && sc != stop_scope {
+        var kill = c.scopes[sc].defer_kills;
+        while kill >= 0 {
+            let vi = check_variable_index(c, c.defer_kills[kill].symbol);
+            if vi >= 0 && c.variables[vi].narrowed >= 0 { check_set_narrowed(c, vi, -1); }
+            kill = c.defer_kills[kill].next;
+        }
+        sc = c.scopes[sc].parent;
+    }
+}
+// take and replace write the place they name: a whole optional variable is
+// no longer narrowed, here and in the callers of a function that captures it.
+fn check_place_rewritten(p: Program&, c: Checker&, symbol: i64) {
+    let vi = check_variable_index(c, symbol); let ty = p.symbols[symbol].type_id;
+    if vi < 0 || ty < 0 || p.types[ty].kind != TY_REF || (p.types[ty].flags & TF_OPTIONAL) == 0 { return; }
+    check_kill_narrowing(c, vi);
+    if p.symbols[symbol].owner != c.function_node || (p.symbols[symbol].flags & S_GLOBAL) != 0 { check_note_effect(p, c, symbol, 5); }
 }
 fn check_flow_mark(c: Checker&) -> CheckFlowMark {
     c.flow_clock += 1;
@@ -8343,6 +8440,7 @@ recursive fn check_block(p: Program&, c: Checker&, node: i64, expected: i64) -> 
     if c.linear_used && c.reachable {
         lin_exit_scopes(p, c, c.scope, saved, n_tok, "the end of this block", -1);
     }
+    if c.reachable { check_run_defer_kills(c, c.scope, saved); }
     if early {
         let li = c.loop_count - 1; let loop_state = c.loop_stack[li]; let body_reachable = c.reachable;
         if loop_state.breaks {
@@ -8656,7 +8754,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
                     if !check_global_use(p, c, symbol, tok) { return -1; }
                     if (sflags & S_GLOBAL) != 0 && snode >= 0 {
                         if c.layout_depth > 0 {
-                            if p.symbols[symbol].type_id < 0 { coro_layout_resolve_global(p, c, symbol, tok); }
+                            coro_layout_resolve_global(p, c, symbol, tok);
                         } else if (p.nodes[snode].flags & F_CHECKED) == 0 {
                             check_variable(p, c, snode);
                         }
@@ -8961,6 +9059,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
             else if check_numeric(check_numeric_value_type(p, source)) && check_numeric(check_numeric_value_type(p, destination)) || source == TYPE_BOOL && check_integer(check_numeric_value_type(p, destination)) ||
                check_integer(check_numeric_value_type(p, source)) && destination == TYPE_BOOL || check_conversion(p, c, left, source, destination) >= 0 {
                 result = destination;
+                check_fixed_index_cast(p, c, node, left, destination, tok);
                 if type_is_linear(p, destination) && type_is_linear(p, source) { lin_consume(p, c, left, false); }
             } else if (flags & F_UNSIGNED) != 0 && sk == TY_REF && dk == TY_REF { result = destination; }
             else { diagnose(p, tok, "explicit cast is not defined for these types"); }
@@ -9427,6 +9526,7 @@ recursive fn check_jump(p: Program&, c: Checker&, node: i64) {
                 let stop_sc = if target.scope >= 0 { c.scopes[target.scope].parent } else { -1 };
                 lin_exit_scopes(p, c, c.scope, stop_sc, n.token, "this break", -1);
             }
+            check_run_defer_kills(c, c.scope, if target.scope >= 0 { c.scopes[target.scope].parent } else { -1 });
             check_flow_exit(c, target.node, target.mark);
             if n.left >= 0 { check_copy_roots(c, target.node, n.left); }
         }
@@ -9434,6 +9534,7 @@ recursive fn check_jump(p: Program&, c: Checker&, node: i64) {
         if c.linear_used {
             lin_exit_scopes(p, c, c.scope, target.scope, n.token, "this continue", -1);
         }
+        check_run_defer_kills(c, c.scope, target.scope);
         check_flow_exit(c, target.node, target.mark, true);
     }
     c.reachable = false;
@@ -10262,7 +10363,7 @@ fn check_assignment_target(p: Program&, c: Checker&, target: i64, value: i64, re
         check_note_effect(p, c, root, 6);
         if vi >= 0 {
             check_set_assigned(c, vi, true, true);
-            if rebind { check_assign_narrowing(p, c, root, value); check_note_effect(p, c, root, 5); }
+            if rebind { check_assign_narrowing(p, c, root, value); check_note_defer_kill(c, root); check_note_effect(p, c, root, 5); }
         }
         if value >= 0 && s_ty >= 0 && check_contains_refs(p, s_ty, 0) { check_store_roots(p, c, root, value); }
     }
@@ -14498,8 +14599,8 @@ recursive fn check_statement(p: Program&, c: Checker&, node: i64) {
 // where it is written, as a block in a marker on loop_stack that jumps and
 // returns may not leave (check_jump, check_return_value). It names what is
 // declared before it; definite assignment and a let's narrowing hold at every
-// exit too, but a var's narrowing may have been undone before an exit, so the
-// body is checked without it. The body runs at the exits, after the last
+// exit too, but the narrowing of a var or of a linear let may have been undone
+// before an exit, so the body is checked without it. The body runs at the exits, after the last
 // read in the block: the flow after the statement is the flow before it,
 // whether or not the body can complete. What it may call and whether it names
 // the function's named result are checked once every function is
@@ -14513,7 +14614,7 @@ recursive fn check_defer(p: Program&, c: Checker&, node: i64) {
     let mark = check_flow_mark(c);
     for index in 0..c.narrowed_count {
         let vi = c.narrowed_variables[index];
-        if c.variables[vi].narrowed >= 0 && (p.symbols[c.variables[vi].symbol].flags & S_MUTABLE) != 0 { check_set_narrowed(c, vi, -1); }
+        if c.variables[vi].narrowed >= 0 && (c.variables[vi].linear || (p.symbols[c.variables[vi].symbol].flags & S_MUTABLE) != 0) { check_set_narrowed(c, vi, -1); }
     }
     let reachable = c.reachable; let returning = c.returning; c.returning = false;
     let pre_vars = c.variables.len;
@@ -14530,9 +14631,18 @@ recursive fn check_defer(p: Program&, c: Checker&, node: i64) {
     let saved_defer_scope = c.in_defer_scope_depth;
     c.in_defer_scope_depth = defer_scope;
     check_push_loop(c, CheckLoop { node: node, scope: defer_parent, function_node: c.function_node, mark: mark });
+    let kills = c.defer_unnarrowed.len;
     c.defer_bodies += 1;
     check_expression(p, c, n.right, TYPE_VOID);
     c.defer_bodies -= 1; c.loop_count -= 1;
+    for index in kills..c.defer_unnarrowed.len {
+        let symbol = c.defer_unnarrowed[index]; let vi = check_variable_index(c, symbol);
+        if vi < 0 || vi >= pre_vars { continue; }
+        c.defer_kills.push(CheckDeferKill { symbol: symbol, next: c.scopes[defer_parent].defer_kills });
+        c.scopes[defer_parent].defer_kills = c.defer_kills.len - 1;
+    }
+    // A defer in another's body runs within it, so the outer one keeps these.
+    if c.defer_bodies == 0 { c.defer_unnarrowed.resize(kills, -1); }
     c.in_defer_scope_depth = saved_defer_scope;
     c.scope = defer_parent;
     let cl_base = c.lin_defer_claimed.len;
@@ -15203,7 +15313,8 @@ recursive fn check_expand_const_for(p: Program&, c: Checker&, node: i64) -> i64 
         }
         var field = p.types[type_id].first;
         while field >= 0 {
-            if (p.nodes[field].flags & F_PAD) == 0 { check_list_push(c, entries, field); }
+            // A coroutine frame's own state has a name no program writes.
+            if (p.nodes[field].flags & (F_PAD | F_HIDDEN)) == 0 { check_list_push(c, entries, field); }
             field = p.nodes[field].next;
         }
     }
@@ -15461,12 +15572,41 @@ fn coro_add_state_field(p: Program&, inst_id: i64, name: const u8[:], field_ty: 
     return idx;
 }
 
+// A literal, or arithmetic on literals alone.
+recursive fn coro_literal_value(p: const Program&, node: i64) -> bool {
+    if node < 0 { return false; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_INTEGER || n.kind == N_FLOAT || n.kind == N_BOOL || n.kind == N_STRING { return true; }
+    if n.kind == N_UNARY { return coro_literal_value(p, n.left); }
+    if n.kind == N_BINARY { return coro_literal_value(p, n.left) && coro_literal_value(p, n.right); }
+    return false;
+}
+fn coro_literal_constant(p: const Program&, node: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    return n.kind == N_VARIABLE && (n.flags & F_CONST) != 0 && n.left < 0 && n.first < 0 && n.right >= 0 &&
+           p.nodes[n.right].next < 0 && coro_literal_value(p, n.right);
+}
+// A frame's layout check can run in the middle of the globals' initializers
+// and takes the typed ones as initialized, so which constants a coroutine may
+// name would follow the order of the declarations, and of the imports. An
+// untyped constant of literals waits for nothing: it is typed first, and is
+// still assigned only at its turn, when its initializer runs (§11.1).
+fn check_literal_constants(p: Program&, c: Checker&, declarations: i64) {
+    if p.coro.decls.len == 0 { return; }
+    for i in 0..declarations {
+        let s = p.symbols[i];
+        if (s.flags & S_GLOBAL) == 0 || s.node < 0 || !coro_literal_constant(p, s.node) { continue; }
+        check_variable(p, c, s.node);
+        let vi = check_variable_index(c, i);
+        if vi >= 0 { check_set_assigned(c, vi, false, false); }
+    }
+}
+
 recursive fn coro_layout_resolve_global(p: Program&, c: Checker&, sym: i64, use_tok: i64) {
     let s = p.symbols[sym];
     if s.node < 0 || p.nodes[s.node].kind != N_VARIABLE { return; }
-    if s.type_id >= 0 { return; }
     let gnode = s.node;
-    if p.nodes[gnode].left < 0 {
+    if s.type_id < 0 && p.nodes[gnode].left < 0 {
         var gmsg: u8[>..] = [];
         gmsg.append("global `"); gmsg.append(token_text(p, use_tok));
         gmsg.append("` has no type annotation yet (which is before the declaration of ");
@@ -15475,6 +15615,8 @@ recursive fn coro_layout_resolve_global(p: Program&, c: Checker&, sym: i64, use_
         return;
     }
     let vi = check_variable_index(c, sym);
+    // A literal constant is typed ahead of its turn (check_literal_constants).
+    if s.type_id >= 0 && (vi < 0 || c.variables[vi].assigned || (s.flags & S_GLOBAL) == 0 || !coro_literal_constant(p, gnode)) { return; }
     var old_a = false; var old_ma = false; var old_gi = false; var old_nar: i64 = -1;
     if vi >= 0 {
         old_a = c.variables[vi].assigned; old_ma = c.variables[vi].maybeassigned;
@@ -15484,12 +15626,15 @@ recursive fn coro_layout_resolve_global(p: Program&, c: Checker&, sym: i64, use_
         sym: sym as i32, vi: vi as i32, type_id: s.type_id as i32,
         assigned: old_a, maybeassigned: old_ma, global_initialized: old_gi, narrowed: old_nar as i32,
     });
-    let saved_scope = c.scope; let saved_fn = c.function_node;
-    c.scope = s.scope; c.function_node = -1;
-    let syn_copy = coro_clone_syntax(p, p.nodes[gnode].left);
-    var gty = check_value_annotation(p, c, syn_copy, check_resolve_type(p, c, syn_copy));
-    if (p.nodes[gnode].flags & F_CONST) != 0 && gty >= 0 { gty = check_const_type(p, gty); }
-    c.scope = saved_scope; c.function_node = saved_fn;
+    var gty = s.type_id;
+    if gty < 0 {
+        let saved_scope = c.scope; let saved_fn = c.function_node;
+        c.scope = s.scope; c.function_node = -1;
+        let syn_copy = coro_clone_syntax(p, p.nodes[gnode].left);
+        gty = check_value_annotation(p, c, syn_copy, check_resolve_type(p, c, syn_copy));
+        if (p.nodes[gnode].flags & F_CONST) != 0 && gty >= 0 { gty = check_const_type(p, gty); }
+        c.scope = saved_scope; c.function_node = saved_fn;
+    }
     p.symbols[sym].type_id = gty;
     if vi >= 0 && gty >= 0 {
         c.variables[vi].assigned = true; c.variables[vi].maybeassigned = true;
@@ -16262,6 +16407,21 @@ fn coro_for_loop(p: Program&, c: Checker&, fl: i64, y_tok: i64) {
     }
 }
 
+// Whether a value of type `ty` rooted in a variable of type `root_ty` was read
+// through that variable, a reference or slice, rather than refers to it: the
+// value's other roots are then what it may point at. Only a reference to a
+// slice variable refers to the variable, and one that indexes or slices it
+// (kind 1) does not.
+fn coro_root_indirect(p: Program&, root_ty: i64, ty: i64, kind: i64, parameter: bool) -> bool {
+    if root_ty < 0 { return false; }
+    let rk = p.types[root_ty].kind;
+    if rk == TY_REF { return true; }
+    if rk != TY_SLICE { return false; }
+    let tk = p.types[ty].kind;
+    if tk == TY_REF { return kind == 1 || !check_same_type(p, p.types[ty].element, root_ty); }
+    return kind == 1 || parameter || tk == TY_SLICE;
+}
+
 recursive fn coro_check_suspension(p: Program&, c: Checker&, y_node: i64, yi: i64, inst_id: i64) {
     let fn_node = c.function_node;
     let y_tok = p.nodes[y_node].token as i64;
@@ -16464,11 +16624,7 @@ recursive fn coro_check_suspension(p: Program&, c: Checker&, y_node: i64, yi: i6
                     let rvi = check_variable_index(c, r.root);
                     let is_cp = rvi >= 0 && c.variables[rvi].coro_param >= 0;
                     let r_ty = p.symbols[r.root].type_id;
-                    let is_indirect_cp = is_cp && r_ty >= 0 && (
-                        p.types[r_ty].kind == TY_REF ||
-                        (p.types[r_ty].kind == TY_SLICE && !(p.types[vty].kind == TY_REF && check_same_type(p, p.types[vty].element, r_ty)))
-                    );
-                    if is_indirect_cp { continue; }
+                    if coro_root_indirect(p, r_ty, vty, r.kind as i64, is_cp) { continue; }
                     var msg: u8[>..] = [];
                     msg.append(token_text(p, p.symbols[sym].name_token));
                     msg.append(" lives across this yield and refers to ");
@@ -16626,16 +16782,13 @@ recursive fn coro_check_yield(p: Program&, c: Checker&, node: i64) -> i64 {
                 while rat >= 0 {
                     let r = c.roots[rat]; rat = r.next;
                     if r.root == -2 || (r.root >= 0 && p.symbols[r.root].owner == fn_node && (p.symbols[r.root].flags & S_PARAMETER) == 0) {
-                        var is_indirect_cp = false;
+                        var indirect = false;
                         if r.root >= 0 {
                             let rvi = check_variable_index(c, r.root);
                             let r_ty = p.symbols[r.root].type_id;
-                            is_indirect_cp = rvi >= 0 && c.variables[rvi].coro_param >= 0 && r_ty >= 0 && (
-                                p.types[r_ty].kind == TY_REF ||
-                                (p.types[r_ty].kind == TY_SLICE && !(p.types[yty].kind == TY_REF && check_same_type(p, p.types[yty].element, r_ty)))
-                            );
+                            indirect = coro_root_indirect(p, r_ty, yty, r.kind as i64, rvi >= 0 && c.variables[rvi].coro_param >= 0);
                         }
-                        if !is_indirect_cp {
+                        if !indirect {
                             diagnose(p, tok, "yielding a reference rooted in the coroutine's own variable or temporary, which suspension does not keep (coroutines.md R4)");
                             break;
                         }
@@ -17091,6 +17244,8 @@ recursive fn coro_check_call(p: Program&, c: Checker&, node: i64, callee_node: i
     p.nodes[tn].scope = p.nodes[frame_struct].scope;
     p.nodes[tn].integer = cname_tok;
     p.nodes[tn].aux = 1;
+    p.nodes[tn].symbol = p.nodes[frame_struct].symbol;
+    p.nodes[tn].flags |= F_SYNTHETIC;
     var targ = p.nodes[callee_node].first as i64;
     while targ >= 0 {
         append_child(p, tn, coro_clone_syntax(p, targ));
@@ -17165,6 +17320,7 @@ recursive fn coro_check_call(p: Program&, c: Checker&, node: i64, callee_node: i
             let res_tok = coro_synth_ident(p, tok, "resume");
             let res_callee = new_node(p, N_NAME, res_tok);
             p.nodes[res_callee].aux = 1; p.nodes[res_callee].integer = res_tok;
+            p.nodes[res_callee].flags |= F_SYNTHETIC;
             let res_call = new_node(p, N_CALL, tok);
             p.nodes[res_call].left = res_callee as i32;
             append_child(p, res_call, coro_ident(p, sub_tok, sub_sym));
@@ -17213,6 +17369,7 @@ recursive fn coro_check_call(p: Program&, c: Checker&, node: i64, callee_node: i
                 let x_tok = coro_synth_ident(p, tok, "result");
                 let x_callee = new_node(p, N_NAME, x_tok);
                 p.nodes[x_callee].aux = 1; p.nodes[x_callee].integer = x_tok;
+                p.nodes[x_callee].flags |= F_SYNTHETIC;
                 rc_node = new_node(p, N_CALL, tok);
                 p.nodes[rc_node].left = x_callee as i32;
                 append_child(p, rc_node, coro_ident(p, sub_tok, sub_sym));
@@ -17480,6 +17637,7 @@ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, s
         else if n.kind == N_ALIAS { let aty = check_resolve_type(p, c, n.left); p.symbols[i].type_id = aty; }
     }
     c.scope = 0; c.initializing_globals = true; watch_chk_glob_embeds = 0;
+    check_literal_constants(p, c, declarations);
     for i in 0..declarations {
         let s = p.symbols[i];
         if (s.flags & S_GLOBAL) != 0 && s.node >= 0 && p.nodes[s.node].kind == N_VARIABLE {

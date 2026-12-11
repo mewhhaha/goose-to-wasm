@@ -232,7 +232,9 @@ fn parse_resync(p: Program&, c: ParseCursor&, declaration: bool) {
         if kind == T_SEMI && braces == 0 { return; }
     }
 }
-recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
+// A cast (`as`) converts to a number, an index type or a bound type, never to
+// a variable-mode ADT: the `..` after its type is the range or slice operator.
+recursive fn parse_type(p: Program&, c: ParseCursor&, cast: bool = false) -> i64 {
     let token = c.at;
     var linear_q = parse_linear_qual(p, c);
     if linear_q { parse_next(c); }
@@ -280,7 +282,7 @@ recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
             p.nodes[id].flags |= F_INDEX_TYPE;
             if upto { p.nodes[id].flags |= F_BOUND_TYPE; }
             let postfix = parse_kind(c);
-            if postfix == T_LBRACKET || postfix == T_BITAND || postfix == T_QUESTION || postfix == T_DOTDOT || postfix == T_DOT {
+            if postfix == T_LBRACKET || postfix == T_BITAND || postfix == T_QUESTION || postfix == T_DOTDOT && !cast || postfix == T_DOT {
                 parse_error(p, c, "an index type takes no postfix; parenthesize the index type");
             }
             if constant { p.nodes[id].flags |= TF_CONST; }
@@ -346,7 +348,7 @@ recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
                 }
                 id = reference;
             }
-        } else if postfix == T_DOTDOT {
+        } else if postfix == T_DOTDOT && !cast {
             parse_next(c);
             if p.nodes[id].kind != N_TYPE_NAME { parse_error(p, c, "variable mode applies only to ADT type names"); }
             if (p.nodes[id].flags & F_VARIABLE_MODE) != 0 { parse_error(p, c, "type is already variable-mode"); }
@@ -527,7 +529,7 @@ recursive fn parse_postfix(p: Program&, c: ParseCursor&) -> i64 {
             } else { value = id; }
         } else if kind == T_AS && !c.yield_value {
             let token = parse_next(c); let unchecked = parse_accept(c, T_NOT);
-            let type_node = parse_type(p, c); let id = parse_node(p, N_CAST, token);
+            let type_node = parse_type(p, c, true); let id = parse_node(p, N_CAST, token);
             p.nodes[id].left = value as i32; p.nodes[id].right = type_node as i32;
             if unchecked { p.nodes[id].flags = F_UNSIGNED; }
             value = id;

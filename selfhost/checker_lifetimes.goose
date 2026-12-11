@@ -5925,6 +5925,7 @@ fn life_index_shrink(p: const Program&, l: Lifetimes&, node: i64, receiver: cons
         var id = item; if l.types_frozen { id = l.ro.index_types[item]; }
         let t: const Type& = p.types[id];
         if t.kind != TY_INT || t.index_type < 0 || t.pool < 0 { continue; }
+        if type_index_length(p, id) >= 0 { continue; }
         let owner: const Symbol& = p.symbols[t.pool]; let named = life_pool_places(p, l, t.pool);
         if named == 0 || !life_same(p, receiver.type_id, owner.type_id) { continue; }
         if life_overlaps(p, l, receiver.place, named) {
@@ -7684,6 +7685,16 @@ fn life_relative_store(p: const Program&, l: Lifetimes&, node: i64, places: i64,
             same = life_exact_same(p, l, a, b);
         }
         if !same { life_error(p, l, node, "relative reference must point into the exact root that owns its destination"); }
+        // A shrink frees elements that a link to them would outlive.
+        let pointee = p.types[value.type_id].element;
+        var at = l.sets[target].first;
+        while at >= 0 {
+            let place = l.alts[at];
+            if place.root != 0 && life_alt_gs(p, l, place, pointee) {
+                life_error(p, l, node, "a relative reference into grow-shrink elements cannot be stored: a shrink would free what it still names (§5.2)"); break;
+            }
+            at = place.next;
+        }
     }
 }
 
@@ -10889,9 +10900,17 @@ recursive fn life_call(p: const Program&, l: Lifetimes&, node: i64, n: const Nod
         let arg1 = p.nodes[arg0].next;
         if arg1 >= 0 {
             var dest = places; if life_is_ref(p, ty) { dest = 0; }
+            // The place is found before the new value is computed and written
+            // after it, as an assignment's target is.
+            let held = l.hold_count;
+            if !l.discovery && (deref || !life_assignment_in_fields(p, l, arg0)) {
+                var location = target; location.type_id = ty as i32; location.place = places as i32;
+                life_hold(l, location, arg0, 3);
+            }
             let natural = life_eval(p, l, arg1, dest);
             life_receive(p, l, arg1, natural, ty);
             let coerced = life_coerce(p, l, natural, ty);
+            life_pop_holds(l, held);
             life_copy(p, l, arg1, ty);
             if ty >= 0 && p.types[ty].kind == TY_REF && p.types[ty].length_storage >= 0 && p.types[ty].pool >= 0 {
                 life_relative_store(p, l, node, places, coerced);
@@ -23063,7 +23082,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     l.overlay_mask = (overlay_cap - 1) as! u64;
     for id in 0..p.types.len {
         let t: const Type& = p.types[id];
-        if t.kind == TY_INT && t.index_type >= 0 && t.pool >= 0 { index_types.push(id); }
+        if t.kind == TY_INT && t.index_type >= 0 && t.pool >= 0 && type_index_length(p, id) < 0 { index_types.push(id); }
     }
     // All equations only add alternatives or weaken exactness. A changed
     // invocation feeds its caller and loops on the following discovery pass.

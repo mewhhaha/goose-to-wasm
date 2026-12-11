@@ -2007,6 +2007,13 @@ fn opt_sym_const_ub(bs: OptBoundState&, sym: i64) -> i64 {
     return best;
 }
 
+// The largest value an index or bound type of a fixed-size array holds, or -1.
+fn opt_fixed_index_upper(p: Program&, ty: i64) -> i64 {
+    let length = type_index_length(p, ty);
+    if length < 0 { return -1; }
+    if (p.types[ty].flags & F_BOUND_TYPE) != 0 { return length; }
+    return length - 1;
+}
 recursive fn opt_upper_bound_const_bs(p: Program&, bs: OptBoundState&, node: i64, use_bs: bool = true) -> i64 {
     if node < 0 { return -1; }
     let cur = opt_unwrap_wide_cast(p, node);
@@ -2037,6 +2044,12 @@ recursive fn opt_upper_bound_const_bs(p: Program&, bs: OptBoundState&, node: i64
     }
     if n.type_id == TYPE_U8 { return 255; }
     if n.type_id == TYPE_U16 { return 65535; }
+    let indexed = opt_fixed_index_upper(p, p.nodes[node].type_id);
+    if indexed >= 0 { return indexed; }
+    if cur != node {
+        let inner = opt_fixed_index_upper(p, n.type_id);
+        if inner >= 0 { return inner; }
+    }
     if n.kind == N_BINARY && n.left >= 0 && n.right >= 0 {
         let ty = n.type_id;
         let ok_ty = ty == TYPE_I64 || ty == TYPE_U64 || ty == TYPE_U32 || ty == TYPE_U16 || ty == TYPE_U8 || ty == TYPE_I32;
@@ -3198,6 +3211,8 @@ fn opt_check_index_cast(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState
     let bound = (p.types[ty].flags & F_BOUND_TYPE) != 0;
     let upper = opt_upper_bound_const_bs(p, bs, n.left, false);
     var proven = bound && upper == 0;
+    let fixed = opt_fixed_index_upper(p, ty);
+    if upper >= 0 && upper <= fixed || (p.nodes[node].flags & F_BOUNDS_PROVEN) != 0 { proven = true; }
     if upper >= 0 && upper < 9223372036854775807 && opt_has_len_min_raw(bs, symbol, field, upper + (if bound { 0 } else { 1 })) {
         proven = true;
     }
@@ -3326,7 +3341,7 @@ fn opt_check_index(p: Program&, o: const OptBoundsFacts&, bs: OptBoundState&, si
             }
         }
         // 2. Constant / u8 / u16 / constant-bitmask / div-mod-shift / bounded-arithmetic upper bound against fixed array or LenMin.
-        if !proven && (rk == N_INTEGER || rk == N_BINARY || rk == N_CAST || rk == N_BLOCK || rty == TYPE_U8 || rty == TYPE_U16) {
+        if !proven && (rk == N_INTEGER || rk == N_BINARY || rk == N_CAST || rk == N_BLOCK || rty == TYPE_U8 || rty == TYPE_U16 || opt_fixed_index_upper(p, rty) >= 0) {
             let ub = opt_upper_bound_const_bs(p, bs, right);
             if ub >= 0 {
                 var sty: i64 = p.nodes[left].type_id;

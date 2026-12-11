@@ -13,7 +13,7 @@
       "upstream_path": "src/runtime/goose.h"
     },
     "runtime.h": {
-      "sha256": "3f4b96ffc6e0f5138dd2beedd68da24177060dc7e9f987699b76abd61787d0dd",
+      "sha256": "7cece4930fa5a407bc72fc5af99e9402c87b3448efec85c023a0f47bd41258f6",
       "upstream_path": "src/runtime/runtime.h"
     },
     "runtime_ext.h": {
@@ -25,7 +25,7 @@
       "upstream_path": "src/runtime/runtime_impl.h"
     },
     "runtime_os.h": {
-      "sha256": "4edea1174d261c9f513f0eda53b7fd0eeea0e5a682786b5088d1887ac7b2ffc7",
+      "sha256": "165e98f9d788ccb2304939f6d8d96f72f9dc12384bb179814e5a17788eeb2c61",
       "upstream_path": "src/runtime/runtime_os.h"
     },
     "runtime_threads.h": {
@@ -34,5 +34,5 @@
     }
   },
   "repository": "https://github.com/aardappel/goose.git",
-  "revision": "052dc6ff8d749decc0346ee1bb73dc2772385115"
+  "revision": "6259e6baa51f3f733e1f8fdcba9dd123259e9aea"
 }
