@@ -1,0 +1,162 @@
+[
+  {
+    "mode": "normal",
+    "metrics": {
+      "wall": 8.50303,
+      "cpu": 7.61942,
+      "rss": 1053396,
+      "engine": 1.8147,
+      "guest": 6.48023,
+      "parse": 0.3069,
+      "typecheck": 1.06957,
+      "lifetime": 2.57291,
+      "optimize": 0.35952,
+      "backend": 2.13955
+    },
+    "trace": "wtime-aot x64 timings: validate=254.28ms admit=34.41ms ssa_opt=12522.63ms(cpu) [l5a=5470.14+o5c=7052.48] inline_eff=100.31ms regalloc=4791.11ms(cpu) elide=0.67ms emit=1370.02ms(cpu) link=34.53ms total=1793.02ms (fns=2940 reused=0 workers=16 text=20471927B rodata=692304B)"
+  },
+  {
+    "mode": "lean",
+    "metrics": {
+      "wall": 7.29198,
+      "cpu": 7.0411,
+      "rss": 1046664,
+      "engine": 1.41234,
+      "guest": 5.75178,
+      "parse": 0.27636,
+      "typecheck": 1.20691,
+      "lifetime": 2.13168,
+      "optimize": 0.41707,
+      "backend": 1.69766
+    },
+    "trace": "wtime-aot x64 timings: validate=229.70ms admit=26.56ms ssa_opt=9821.73ms(cpu) [l5a=5438.23+o5c=4383.50] inline_eff=95.39ms regalloc=4400.87ms(cpu) elide=2.51ms emit=1205.64ms(cpu) link=19.11ms total=1398.64ms (fns=2940 reused=0 workers=16 text=20421367B rodata=692304B)"
+  },
+  {
+    "mode": "jemalloc",
+    "metrics": {
+      "wall": 4.80129,
+      "cpu": 6.80495,
+      "rss": 991032,
+      "engine": 1.25375,
+      "guest": 3.47851,
+      "parse": 0.27143,
+      "typecheck": 0.85064,
+      "lifetime": 1.29071,
+      "optimize": 0.20917,
+      "backend": 0.83182
+    },
+    "trace": "wtime-aot x64 timings: validate=112.12ms admit=29.33ms ssa_opt=7192.01ms(cpu) [l5a=2309.26+o5c=4882.74] inline_eff=59.95ms regalloc=3955.10ms(cpu) elide=0.64ms emit=1272.50ms(cpu) link=17.88ms total=1243.42ms (fns=2940 reused=0 workers=16 text=20471927B rodata=692304B)"
+  },
+  {
+    "mode": "tcmalloc",
+    "metrics": {
+      "wall": 3.91633,
+      "cpu": 6.90725,
+      "rss": 1094964,
+      "engine": 0.86404,
+      "guest": 2.97873,
+      "parse": 0.11269,
+      "typecheck": 0.38159,
+      "lifetime": 1.24325,
+      "optimize": 0.26365,
+      "backend": 0.96308
+    },
+    "trace": "wtime-aot x64 timings: validate=112.93ms admit=19.20ms ssa_opt=6707.13ms(cpu) [l5a=3534.33+o5c=3172.80] inline_eff=38.69ms regalloc=2884.82ms(cpu) elide=1.09ms emit=870.51ms(cpu) link=11.32ms total=856.65ms (fns=2940 reused=0 workers=16 text=20471927B rodata=692304B)"
+  },
+  {
+    "mode": "tip",
+    "metrics": {
+      "wall": 3.54243,
+      "cpu": 7.44348,
+      "rss": 1110004,
+      "engine": 0.92395,
+      "guest": 2.55548,
+      "parse": 0.08933,
+      "typecheck": 0.39723,
+      "lifetime": 1.06712,
+      "optimize": 0.2034,
+      "backend": 0.78616
+    },
+    "trace": "wtime-aot x64 timings: validate=40.39ms admit=22.76ms ssa_opt=5304.37ms(cpu) [l5a=1838.49+o5c=3465.88] inline_eff=35.52ms regalloc=3141.48ms(cpu) elide=0.70ms emit=956.49ms(cpu) link=11.08ms total=804.12ms (fns=2940 reused=0 workers=16 text=19895868B guest_text=19473148B rodata=692320B)"
+  },
+  {
+    "mode": "tip",
+    "metrics": {
+      "wall": 3.54113,
+      "cpu": 7.43084,
+      "rss": 1101688,
+      "engine": 0.81777,
+      "guest": 2.6253,
+      "parse": 0.09468,
+      "typecheck": 0.37616,
+      "lifetime": 1.07727,
+      "optimize": 0.21794,
+      "backend": 0.84156
+    },
+    "trace": "wtime-aot x64 timings: validate=40.25ms admit=12.28ms ssa_opt=4726.25ms(cpu) [l5a=1688.01+o5c=3038.23] inline_eff=48.57ms regalloc=2894.66ms(cpu) elide=0.58ms emit=847.07ms(cpu) link=8.54ms total=732.62ms (fns=2940 reused=0 workers=16 text=19895868B guest_text=19473148B rodata=692320B)"
+  },
+  {
+    "mode": "tcmalloc",
+    "metrics": {
+      "wall": 3.80414,
+      "cpu": 6.67081,
+      "rss": 1091500,
+      "engine": 1.14366,
+      "guest": 2.58397,
+      "parse": 0.10427,
+      "typecheck": 0.40001,
+      "lifetime": 1.08815,
+      "optimize": 0.19345,
+      "backend": 0.78345
+    },
+    "trace": "wtime-aot x64 timings: validate=187.86ms admit=25.43ms ssa_opt=7235.90ms(cpu) [l5a=3261.00+o5c=3974.90] inline_eff=41.31ms regalloc=3255.67ms(cpu) elide=0.53ms emit=1249.92ms(cpu) link=16.03ms total=1134.38ms (fns=2940 reused=0 workers=16 text=20471927B rodata=692304B)"
+  },
+  {
+    "mode": "jemalloc",
+    "metrics": {
+      "wall": 4.74244,
+      "cpu": 6.9524,
+      "rss": 1003424,
+      "engine": 0.71056,
+      "guest": 3.98053,
+      "parse": 0.09225,
+      "typecheck": 0.44881,
+      "lifetime": 1.91441,
+      "optimize": 0.24742,
+      "backend": 1.26136
+    },
+    "trace": "wtime-aot x64 timings: validate=46.05ms admit=12.76ms ssa_opt=4449.46ms(cpu) [l5a=1395.78+o5c=3053.68] inline_eff=45.01ms regalloc=2492.55ms(cpu) elide=0.82ms emit=1097.57ms(cpu) link=9.59ms total=704.02ms (fns=2940 reused=0 workers=16 text=20471927B rodata=692304B)"
+  },
+  {
+    "mode": "lean",
+    "metrics": {
+      "wall": 5.63063,
+      "cpu": 7.04923,
+      "rss": 1047032,
+      "engine": 1.34455,
+      "guest": 4.11584,
+      "parse": 0.13569,
+      "typecheck": 0.50166,
+      "lifetime": 1.74367,
+      "optimize": 0.33404,
+      "backend": 1.37338
+    },
+    "trace": "wtime-aot x64 timings: validate=202.48ms admit=28.08ms ssa_opt=8978.84ms(cpu) [l5a=4321.42+o5c=4657.42] inline_eff=96.60ms regalloc=5263.50ms(cpu) elide=0.52ms emit=1027.95ms(cpu) link=15.30ms total=1336.91ms (fns=2940 reused=0 workers=16 text=20421367B rodata=692304B)"
+  },
+  {
+    "mode": "normal",
+    "metrics": {
+      "wall": 7.56905,
+      "cpu": 7.45709,
+      "rss": 1046300,
+      "engine": 1.4623,
+      "guest": 5.9549,
+      "parse": 0.29252,
+      "typecheck": 0.92711,
+      "lifetime": 2.35632,
+      "optimize": 0.49342,
+      "backend": 1.85665
+    },
+    "trace": "wtime-aot x64 timings: validate=189.96ms admit=36.81ms ssa_opt=10202.33ms(cpu) [l5a=4006.77+o5c=6195.57] inline_eff=85.35ms regalloc=3851.75ms(cpu) elide=0.70ms emit=1428.75ms(cpu) link=19.96ms total=1443.35ms (fns=2940 reused=0 workers=16 text=20471927B rodata=692304B)"
+  }
+]

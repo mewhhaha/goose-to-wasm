@@ -1,0 +1,22 @@
+{
+  "stock": {
+    "peak_pss_kib": 1019858,
+    "samples": 173
+  },
+  "copy4": {
+    "peak_pss_kib": 1806854,
+    "samples": 108
+  },
+  "map4": {
+    "peak_pss_kib": 1130816,
+    "samples": 108
+  },
+  "map8": {
+    "peak_pss_kib": 1135845,
+    "samples": 104
+  },
+  "waves4": {
+    "peak_pss_kib": 1137220,
+    "samples": 101
+  }
+}

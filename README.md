@@ -173,7 +173,7 @@ A full `-O2` rebuild of the compiler to Wasm64 took **0.66 s** with native `goos
 
 ![Full self-compilation with native and Wasm-hosted goosew, plus large codebase builds](bench/results/2026-12-11/cold-self-compile/large_codebases_compile.svg)
 
-A [separate four-worker experiment](bench/results/2026-12-11/cold-self-compile/README.md#private-workers) combined parallel Wasm emission with the lifetime changes. The cold self-build ran **1.17×** faster at **721 MiB** higher peak memory. Standard Wasm builds still use serial compiler dispatch.
+In a separate [cold-build experiment](bench/results/2026-12-11/private-mappings/README.md), four workers copying inputs finished **1.12×** faster than the standard runner. Private mappings saved **660 MiB** of sampled peak physical memory versus copying but showed no consistent full-build advantage. A separate eight-worker trial with lighter engine optimization won five of eight cold pairs. These Linux prototypes use a special runner. Standard Wasm builds still use serial compiler dispatch.
 
 In the [Dec 8 native build campaign](bench/results/2026-12-08/compile-speed-campaign/README.md), `--watch` and `--daemon` took **5.3–11.2 ms** for warm edits. Producing a native `selfhost` executable via wtime-aot took **1.19 s** (`-O2`, **27 ms** with a warm cache). Splitting C output with `--c-split-dir` accelerated incremental Clang builds **3.5×–11.9×**.
 
