@@ -160,11 +160,11 @@ console.log(instance.exports.compute(5n)); // 36n
 Charts come from dated runs on an AMD Ryzen 7 7800X3D (8C/16T) Linux host. Each report identifies the reference build and the output checks.
 
 ### Everyday dev loop
-Direct Wasm builds everyday `-O2` examples in **2.9–11.3 ms** (median **4.77 ms**, **18.9× faster** than upstream Goose `v2026.5` Clang `-O2`), and zero-Clang `wtime-aot` produces standalone native Linux x64 binaries in **6.9–32.1 ms** (median **14.96 ms**, **6.0× faster**):
+Direct Wasm builds everyday `-O2` examples in **2.9–11.3 ms** (median **4.77 ms**, **18.9× faster** than upstream Goose `v2026.5` Clang `-O2`), and zero-Clang `wtime-aot` produces standalone native Linux x64 binaries in **6.9–32.1 ms** (median **14.96 ms**, **6.0× faster**). The lower panels show guest execution time for the Wasm64 compiler building `maze` and `sorting` on V8, wtime, and wtime-aot.
 
-![Everyday -O2 compile time across 8 Goose examples](bench/results/2026-12-07/v2026.5-benchmarks/everyday_dev_loop.svg)
+![Everyday build times for the native and Wasm64 Goose compilers](bench/charts/everyday_dev_loop.svg)
 
-*8 official examples at `-O2` (CPU 7, 5 alternating rounds, warm upstream runtime, 100% bit-exact · [`2026-12-07` report](bench/results/2026-12-07/v2026.5-benchmarks/README.md)).*
+*Eight official examples at `-O2` for the native compiler and two at `-O0` for the Wasm64 compiler. Both runs checked output byte for byte.* [Native compiler report](bench/results/2026-12-07/v2026.5-benchmarks/README.md) · [Wasm64 compiler report](bench/results/2026-12-11/wasm-publication-elision/README.md)
 
 ### Large codebases & incremental rebuilds
 Cold Direct Wasm64 compiles the `75.2k`-LOC self-hosted compiler in **0.55 s** (`-O2`) and `169.7k`-LOC `squid-lang` in **1.98 s** (`-O0`), while `--watch` / `--daemon` cuts warm edits down to **5.3–11.2 ms** (**1.7–3.8 ms** on zero-edit checks):
@@ -191,12 +191,6 @@ For native binaries on the same codebases, zero-Clang `wtime-aot` builds `selfho
 | Procedural multi-file throughput (`98.7k` / `246.8k` LOC, `-O0` Wasm) | **`49.2 / 106.1 ms`** (`2.01–2.32M LOC/s`) | [Throughput](bench/results/2026-11-26/compiler-throughput/README.md) |
 
 </details>
-
-### Compiling with the Wasm-hosted compiler
-
-Omitting unused alias lookups sped up the Goose compiler when it runs as a Wasm64 module. With the compiler built at `-O0`, compiling `maze` took **373 → 168 ms** on V8, **2,599 → 513 ms** on wtime, and **19.6 → 11.0 ms** on wtime-aot. These are guest execution times with identical compiler outputs. [December 11 benchmark report](bench/results/2026-12-11/wasm-publication-elision/README.md)
-
-![Wasm-hosted compiler guest time for maze and sorting before and after removing unused alias lookups](bench/results/2026-12-11/wasm-publication-elision/hosted_compile_time.svg)
 
 ### Single-threaded runtime speed
 Fast builds do not sacrifice runtime speed: across six `-O2` kernels ([`2026-12-07` report](bench/results/2026-12-07/v2026.5-benchmarks/README.md)), zero-Clang `wtime-aot x64` beats both native Clang `-O2` binaries on **4 of 6** kernels, and `goosew` Native C stays within **0.5%–6.7%** of upstream Goose `v2026.5`:
@@ -264,7 +258,7 @@ Compiling **8 full copies of the `78.1k`-LOC compiler itself** (`selfhost/main.g
   - **V8 Liftoff loop tiering caveat:** On long-running worker loops that stay inside a single `while true` worker function without returning (such as `mandelbrot_tiles.goose`), default V8 Liftoff can delay TurboFan tier-up at 2–4 threads (`394 ms` at 8t on Mandelbrot `1536²`). Passing `--no-liftoff` to Node avoids the stall (`172 ms` at 8t).
 - **Foreign function (`extern fn`) ABI types:** Supports numerics (`i8`–`i64`, `u8`–`u64`, `f32`, `f64`), `bool`, slices (`T[:]`), references (`T&` / `const T&`, including growable `u8[>..]&` via `goose.reserve`), and aggregates by `const T&`, `T[:]`, or out-reference `T&`.
 - **Upstream conformance & known gaps:** Releases are versioned `v<goose-version>-<n>` and track upstream Goose `v2026.6` (`052dc6ff`, `11,717 / 11,719` conformance rows passing, `6,940 / 6,940` split-native passing, `3,961 / 3,961` upstream rows passing, `0` unexpected failures). Only 2 documented 32-bit pointer-aliasing rows remain open in [`tests/conformance/known-gaps.json`](tests/conformance/known-gaps.json); `--wasm-memory64` has 3 documented 32-bit-limit contract rows in [`tests/conformance/known-gaps-memory64.json`](tests/conformance/known-gaps-memory64.json).
-- **Benchmark provenance.** The dated reports record the builds, inputs, and timing methods for each comparison. The upstream comparisons use Clang `-O2` builds of Goose `v2026.5`. The December 11 hosted-compiler chart compares two Goose to Wasm revisions on the same engines. Earlier PGO reference runs are labeled in the archive below.
+- **Benchmark provenance.** The dated reports record the builds, inputs, and timing methods for each comparison. The upstream comparisons use Clang `-O2` builds of Goose `v2026.5`. Earlier PGO reference runs are labeled in the archive below.
 
 <details><summary>Full benchmark &amp; release evidence archive (<code>bench/results/</code> and <code>selfhost/results/</code>)</summary>
 
