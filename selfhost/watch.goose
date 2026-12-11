@@ -121,9 +121,23 @@ fn watch_daemon_check_dirty(dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirt
     watch_scan_probes(fast, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
 }
 fn watch_wait_dirty(events: bool, dirty_probes: i32[>..]&, dirty_bytes: u8[>..]&, dirty_starts: i64[>..]&, dirty_lens: i64[>..]& ) {
+    // Without notifications, respond quickly to a burst of edits. Budget
+    // about ten sleep ticks per tick spent scanning, then resume idle polling.
+    var delay: i64 = 2;
+    var waited: i64 = 0;
     while dirty_probes.len == 0 {
-        if !events || !gp_watch_probe_events("", false) { sleep_ms(100); }
+        if events {
+            if !gp_watch_probe_events("", false) { sleep_ms(100); }
+        } else {
+            sleep_ms(delay);
+        }
+        let start = if !events && delay < 100 { clock_ns() } else { 0 };
         watch_scan_probes(events, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
+        if !events && delay < 100 {
+            waited += delay;
+            let scan_delay = (clock_ns() - start) / 100000;
+            delay = min(100, max(scan_delay, if waited >= 250 { delay * 2 } else { delay }));
+        }
     }
 }
 fn watch_wait() {

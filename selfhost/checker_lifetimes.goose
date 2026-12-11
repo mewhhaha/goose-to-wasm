@@ -22956,7 +22956,10 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         node_flags: node_flags, hold_flags: hold_flags, sym_flags: sym_flags,
         type_flags: type_flags, scope_has_cell: scope_has_cell, type_exact_canon: type_exact_canon,
     };
-    let large_l1 = p.nodes.len >= 8192;
+    // Stdlib declarations alone can push a small program past 8K nodes.
+    // Keep the small direct-mapped tables until more work can amortize
+    // initializing the large ones. A collision just recomputes the answer.
+    let large_l1 = p.nodes.len >= 32768;
     let list_l1_cap = if large_l1 { 4096 } else { 512 };
     let list2_l1_cap = if large_l1 { 2048 } else { 256 };
     let atom_l1_cap = if large_l1 { 2048 } else { 256 };

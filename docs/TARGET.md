@@ -391,6 +391,28 @@ build/bin/goosew selfhost/main.goose --stdlib stdlib --target wasm-direct -O2 \
 node scripts/run_wasm.mjs build/goose-v8.wasm -- selfhost/main.goose --stdlib stdlib --check
 ```
 
+### Building several programs on V8
+
+Use `--batch` to run a list of compiler commands in one Node process. For
+example, after building `build/goose-v8.wasm` above, pass two argument lists
+on standard input.
+
+```sh
+node scripts/run_wasm.mjs build/goose-v8.wasm --batch <<'JSON'
+[
+  ["examples/maze.goose", "--stdlib", "stdlib", "-O0", "-o", "build/maze.wasm"],
+  ["examples/sorting.goose", "--stdlib", "stdlib", "-O2", "-o", "build/sorting.wasm"]
+]
+JSON
+```
+
+The runner validates the whole JSON array before starting. It compiles the
+module once, then runs the jobs in order with fresh instances, private memory
+and empty guest stdin. It forwards each job’s output and stops at the first
+nonzero exit, returning that status. Files written by earlier jobs remain on
+disk. Use separate invocations for guest stdin or `--timing-json`. For repeated
+edits to one program, `--watch` can also reuse compiler state.
+
 ## Initial supported fragment
 
 - Signed/unsigned integer widths, narrow wrapping, masked shifts, arithmetic,

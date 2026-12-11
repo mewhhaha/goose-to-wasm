@@ -161,35 +161,43 @@ fn lex_source(p: Program&, source_id: i64, skeleton: bool = false, intern_names:
 
 // The offset of the brace closing a body whose text starts at `at`, or -1. Strings,
 // characters and comments follow the token rules, so their braces do not count.
-fn lex_skip_body(p: Program&, start: i64, end: i64) -> i64 {
-    var depth = 1; var at = start;
+fn lex_skip_body(raw: const u8[:], start: i64, line: i64&) -> i64 {
+    let end = raw.len; var depth = 1; var at = start; var lines = 0;
     while at < end {
-        let c = p.text[at];
-        if c == '\r' && !(at + 1 < end && p.text[at + 1] == '\n') { return -1; }
-        if c == '{' { depth++; at++; }
-        else if c == '}' { depth--; if depth == 0 { return at; } at++; }
-        else if c == '/' && at + 1 < end && p.text[at + 1] == '/' {
-            while at < end && p.text[at] != '\n' && p.text[at] != '\r' { at++; }
-        } else if c == '/' && at + 1 < end && p.text[at + 1] == '*' {
+        let c = raw[at];
+        if c == '\r' && !(at + 1 < end && raw[at + 1] == '\n') { return -1; }
+        if c == '\n' { lines++; at++; }
+        else if c == '{' { depth++; at++; }
+        else if c == '}' { depth--; if depth == 0 { line += lines; return at; } at++; }
+        else if c == '/' && at + 1 < end && raw[at + 1] == '/' {
+            while at < end && raw[at] != '\n' && raw[at] != '\r' { at++; }
+        } else if c == '/' && at + 1 < end && raw[at + 1] == '*' {
             var nested = 1; at += 2;
             while at < end && nested > 0 {
-                if p.text[at] == '\r' && !(at + 1 < end && p.text[at + 1] == '\n') { return -1; }
-                if p.text[at] == '/' && at + 1 < end && p.text[at + 1] == '*' { nested++; at += 2; }
-                else if p.text[at] == '*' && at + 1 < end && p.text[at + 1] == '/' { nested--; at += 2; }
+                if raw[at] == '\n' { lines++; }
+                if raw[at] == '\r' && !(at + 1 < end && raw[at + 1] == '\n') { return -1; }
+                if raw[at] == '/' && at + 1 < end && raw[at + 1] == '*' { nested++; at += 2; }
+                else if raw[at] == '*' && at + 1 < end && raw[at + 1] == '/' { nested--; at += 2; }
                 else { at++; }
             }
             if nested != 0 { return -1; }
-        } else if c == '"' && at + 2 < end && p.text[at + 1] == '"' && p.text[at + 2] == '"' {
+        } else if c == '"' && at + 2 < end && raw[at + 1] == '"' && raw[at + 2] == '"' {
             at += 3;
-            while at + 2 < end && !(p.text[at] == '"' && p.text[at + 1] == '"' && p.text[at + 2] == '"') { at++; }
+            while at + 2 < end && !(raw[at] == '"' && raw[at + 1] == '"' && raw[at + 2] == '"') {
+                if raw[at] == '\n' { lines++; }
+                at++;
+            }
             if at + 2 >= end { return -1; }
             at += 3;
         } else if c == '"' || c == '\'' {
             at++;
-            while at < end && p.text[at] != c && p.text[at] != '\n' {
-                if p.text[at] == '\\' { at += 2; } else { at++; }
+            while at < end && raw[at] != c && raw[at] != '\n' {
+                if raw[at] == '\\' {
+                    if at + 1 < end && raw[at + 1] == '\n' { lines++; }
+                    at += 2;
+                } else { at++; }
             }
-            if at >= end || p.text[at] != c { return -1; }
+            if at >= end || raw[at] != c { return -1; }
             at++;
         } else { at++; }
     }
@@ -203,13 +211,10 @@ fn lex_skeleton(p: Program&, l: LexCursor&, token: i64) {
     if kind == T_LCURLY {
         if l.braces == 0 && l.parens == 0 && l.pending {
             l.pending = false;
-            let close = lex_skip_body(p, l.at, l.end);
+            let close = lex_skip_body(p.text[..l.end], l.at, l.line);
             if close >= 0 {
                 p.tokens[token].kind = T_LAZY_BODY as u8; p.tokens[token].integer = close;
-                while l.at < close {
-                    if p.text[l.at] == '\n' { l.line++; }
-                    l.at++;
-                }
+                l.at = close;
             }
         }
         l.braces++; l.declaration = false; return;

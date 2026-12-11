@@ -160,11 +160,13 @@ console.log(instance.exports.compute(5n)); // 36n
 Charts come from dated runs on an AMD Ryzen 7 7800X3D (8C/16T) Linux host. Each report identifies the reference build and the output checks.
 
 ### Everyday dev loop
-Direct Wasm builds everyday `-O2` examples in **2.9–11.3 ms** (median **4.77 ms**, **18.9× faster** than upstream Goose `v2026.5` Clang `-O2`), and zero-Clang `wtime-aot` produces standalone native Linux x64 binaries in **6.9–32.1 ms** (median **14.96 ms**, **6.0× faster**). The lower panels show guest execution time for the Wasm64 compiler building `maze` and `sorting` on V8, wtime, and wtime-aot.
+For independent builds on V8, [`node scripts/run_wasm.mjs goosew.wasm --batch`](docs/TARGET.md#building-several-programs-on-v8) loads the portable compiler once and gives every command a fresh Wasm instance. The release configuration took **1.32 s for 64 builds** of eight examples across both memory widths, optimization levels and debug settings. Separate Node launches took **17.49 s**. The measured speedup was **13.25×** for 64 builds, **8.96×** for 32 and **4.88×** for eight. These are batch timings including startup.
+
+The chart shows individual builds. In the matched native comparison, Direct Wasm built the eight examples in **2.9–11.3 ms** (median **4.77 ms**) and `wtime-aot` produced standalone Linux x64 binaries in **6.9–32.1 ms** (median **14.96 ms**). The lower panels show guest execution time for the Wasm64 compiler on V8, wtime and wtime-aot.
 
 ![Everyday build times for the native and Wasm64 Goose compilers](bench/charts/everyday_dev_loop.svg)
 
-*Eight official examples at `-O2` for the native compiler and two at `-O0` for the Wasm64 compiler. Both runs checked output byte for byte.* [Native compiler report](bench/results/2026-12-07/v2026.5-benchmarks/README.md) · [Wasm64 compiler report](bench/results/2026-12-11/wasm-publication-elision/README.md)
+*Eight official examples at `-O2` for the native compiler and two at `-O0` for the Wasm64 compiler. Both runs checked output byte for byte.* [Native compiler report](bench/results/2026-12-07/v2026.5-benchmarks/README.md) · [Batch, single-build and watch measurements](bench/results/2026-12-11/compiler-front-end/README.md)
 
 ### Large codebases & incremental rebuilds
 Cold Direct Wasm64 compiles the `75.2k`-LOC self-hosted compiler in **0.55 s** (`-O2`) and `169.7k`-LOC `squid-lang` in **1.98 s** (`-O0`), while `--watch` / `--daemon` cuts warm edits down to **5.3–11.2 ms** (**1.7–3.8 ms** on zero-edit checks):

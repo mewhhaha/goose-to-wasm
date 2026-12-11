@@ -773,20 +773,44 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   };
 }
 
+function printResult(result) {
+  process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr.endsWith("\n") ? result.stderr : result.stderr + "\n");
+}
+
+async function runBatch(module, resourceDir, threads) {
+  const jobs = JSON.parse(readFileSync(0, "utf8"));
+  if (!Array.isArray(jobs) || !jobs.every(args => Array.isArray(args) && args.every(a => typeof a === "string"))) {
+    throw new Error("--batch expects a JSON array of argument arrays on stdin");
+  }
+  const worker = new Worker(new URL(import.meta.url), {
+    workerData: { module, resourceDir, threads, jobs },
+    resourceLimits: { stackSizeMb: STACK_MB },
+  });
+  worker.on("message", printResult);
+  process.exitCode = await new Promise((resolve, reject) => {
+    worker.once("error", reject);
+    worker.once("exit", resolve);
+  });
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args[0] === "--help") {
-    process.stdout.write("usage: node scripts/run_wasm.mjs module.wasm [--threads N] [--timing-json path] [-- program arguments]\nInput scalars are read from stdin.\n");
+    process.stdout.write("usage: node scripts/run_wasm.mjs module.wasm [--threads N] [--timing-json path] [-- program arguments]\nUse --batch instead of -- to read a JSON array of argument arrays from stdin.\nInput scalars are read from stdin.\n");
     return;
   }
   let module;
   let timingPath;
+  let batch = false;
   let threadsOpt;
   const separator = args.indexOf("--");
   const hosted = separator >= 0;
   const extraProgramArgs = hosted ? args.splice(separator).slice(1) : [];
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--timing-json" && i + 1 < args.length) {
+    if (args[i] === "--batch") {
+      batch = true;
+    } else if (args[i] === "--timing-json" && i + 1 < args.length) {
       timingPath = args[++i];
     } else if (args[i] === "--threads" && i + 1 < args.length) {
       threadsOpt = Number.parseInt(args[++i], 10);
@@ -800,6 +824,10 @@ async function main() {
   if (!module) throw new Error("missing module path");
   const programArguments = [module, ...extraProgramArgs];
   const resourceDir = dirname(resolvePath(module));
+  if (batch) {
+    if (hosted || timingPath) throw new Error("--batch cannot be combined with -- or --timing-json");
+    return runBatch(module, resourceDir, threadsOpt);
+  }
   const result = !hosted ? await runModule(readFileSync(module), readFileSync(0), programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), {
       workerData: { module, input: readFileSync(0), programArguments, resourceDir, threads: threadsOpt },
@@ -808,9 +836,7 @@ async function main() {
     worker.once("message", resolve);
     worker.once("error", reject);
   });
-  result.stdout = Buffer.from(result.stdout);
-  process.stdout.write(result.stdout);
-  if (result.stderr) process.stderr.write(result.stderr.endsWith("\n") ? result.stderr : result.stderr + "\n");
+  printResult(result);
   if (timingPath) writeFileSync(timingPath, JSON.stringify(result.timing, null, 2) + "\n");
   process.exitCode = result.exitCode;
 }
@@ -856,6 +882,19 @@ if (!isMainThread && workerData && workerData.gooseThreadWorker) {
       });
     }
   });
+} else if (!isMainThread && workerData?.jobs) {
+  // Share only the compiled code. Each job gets its own linear memory,
+  // imports, argument list and exit status.
+  const { module, resourceDir, threads, jobs } = workerData;
+  const compiled = await WebAssembly.compile(readFileSync(module));
+  for (const args of jobs) {
+    const result = await runModule(compiled, "", [module, ...args], resourceDir, { threads });
+    parentPort.postMessage(result);
+    if (result.exitCode !== 0) {
+      process.exitCode = result.exitCode;
+      break;
+    }
+  }
 } else if (!isMainThread && workerData && workerData.module) {
   runModule(readFileSync(workerData.module), Buffer.from(workerData.input), workerData.programArguments, workerData.resourceDir, { threads: workerData.threads })
     .then((result) => parentPort.postMessage(result));

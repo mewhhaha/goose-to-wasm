@@ -14,7 +14,7 @@ from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 
 BENCH = Path(__file__).resolve().parent
 NATIVE = BENCH / "results/2026-12-07/v2026.5-benchmarks/dev_and_runtime.json"
-HOSTED = BENCH / "results/2026-12-11/wasm-publication-elision/results.json"
+HOSTED = BENCH / "results/2026-12-11/compiler-front-end/repeat.json"
 EXAMPLES = ("squares", "sieve", "sudoku", "vm", "life", "tour", "maze", "sorting")
 HOSTED_EXAMPLES = ("maze", "sorting")
 NATIVE_SERIES = (
@@ -56,7 +56,7 @@ def main():
     })
     fig = plt.figure(figsize=(10.5, 5.85), facecolor="white")
     fig.text(0.06, 0.955, "Everyday build times", fontsize=18, weight="bold", va="top")
-    fig.text(0.06, 0.884, "Native-hosted compiler   ·   -O2 output, wall time in ms   ·   Dec 7",
+    fig.text(0.06, 0.884, "Native-hosted compiler   ·   -O2 output, wall time in ms   ·   Dec 7 matched comparison",
              fontsize=10.5, weight="bold")
     upper = fig.add_gridspec(1, 1, left=0.06, right=0.98, bottom=0.53, top=0.805)
     ax = fig.add_subplot(upper[0])

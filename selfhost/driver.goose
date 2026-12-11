@@ -1472,7 +1472,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                             let raw_cd = arguments[o.cache_dir_arg];
                             if o.cache_dir_eq { paths.append(raw_cd[12..]); } else { paths.append(raw_cd); }
                         }
-                        if o.watch && paths.len == cache_start { paths.append(".goosew-cache"); }
+                        if o.watch && gp_native_available() && paths.len == cache_start { paths.append(".goosew-cache"); }
                         let cache_end = paths.len;
                         let win = driver_is_windows();
                         let is_aot = o.target == 2 || o.target == 3;
@@ -1728,7 +1728,9 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     let raw_cd = arguments[o.cache_dir_arg];
                     if o.cache_dir_eq { paths.append(raw_cd[12..]); } else { paths.append(raw_cd); }
                 }
-                if o.watch && paths.len == cache_start { paths.append(".goosew-cache"); }
+                // Hosted watch sessions reuse in-memory state. An implicit disk
+                // cache would read /proc/self/exe (the host, potentially huge).
+                if o.watch && gp_native_available() && paths.len == cache_start { paths.append(".goosew-cache"); }
                 let cache_end = paths.len;
                 let stdlib_start = paths.len;
                 if o.stdlib_arg >= 0 { paths.append(arguments[o.stdlib_arg]); }

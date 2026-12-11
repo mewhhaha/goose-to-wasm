@@ -1,0 +1,67 @@
+{
+  "revision": "3be78b8f92820f268101f5debd0d6261aa34127a",
+  "module_sha256": "ce4628b10e09a6e2fe8da601c9ce7a2a361a4432f8ba9cfd17a1e0fe9249105a",
+  "node_sha256": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+  "host_sha256": "159f87233da8f177e9df05e6e1cd2b39deb71c44801cc8203b6db0190c77c86b",
+  "native_sha256": "9c41bd661c52ae62e8a0de047d83acbf35f5dd01d96eb40a6d3d4a6bdb8bf633",
+  "output_sha256": {
+    "maze-32-0.wasm": "391f45ab5c726c032a0c68e19023e413c9bf25ac598e6b4f03b2bc87b4c719b8",
+    "sorting-32-0.wasm": "cbfecd8ef08aeba99c965d1f81a4d6f3d94336f38547aa5123ef6d2501556a1b",
+    "sieve-32-0.wasm": "6e1177b3faafbe2a466a0bcb1cf85b3cc43e1f39ee4468d400803b20340bfd44",
+    "life-32-0.wasm": "aa83fac614a41e2b345e3f9d4cdb92640665f7ceed7fb365444da98cf0e43d6e",
+    "sudoku-32-0.wasm": "a1f50e358cd8e6bb1645c1032124ef3abbb9bd386d1500d804c4956b657c140b",
+    "squares-32-0.wasm": "8dac747a444431af9117db8caad6c8c51f86aebb1b46b9c8c0302f82df57378f",
+    "vm-32-0.wasm": "22a8e1dc8fb48c49819a38db0b07c0a54813f31a196f83060a14ee9209d05971",
+    "tour-32-0.wasm": "f335e54b3cdd8192981d5e135a1ee0ebec1b9dd3a0251c99ee351cb89907cfb7",
+    "maze-64-0.wasm": "ddb98c652b19a9b6be0e22dda7fe529ade2a090ba20d12fb1b91b3e0aa2b5173",
+    "sorting-64-0.wasm": "d82df21a38587262fec4afa456925e14e577fde8b9d6a155ab794c90224bb860",
+    "sieve-64-0.wasm": "9f5f287f86f70c67ee050dee0561ea8d65ed87d580b7c4292033ef6ea2095521",
+    "life-64-0.wasm": "b6e4541512300bb8fe110f5eafa00dfceb82ce697e6c7ec55dce5a6ac315e985",
+    "sudoku-64-0.wasm": "9182ab3a561482a87c68c9b6985f47789f9511ed14cd33bceca8582f6f45020f",
+    "squares-64-0.wasm": "373ea44733a87674a6fc56767442d596f36717bac99fe4270c09d007dcc79b90",
+    "vm-64-0.wasm": "6b5031ab598b317710c8df34f82f55025c930efc4cb17870b05c2eb80bede684",
+    "tour-64-0.wasm": "09b4ed5bfa8ae33d696b92ba0fdacb82264ab89d4b73fce5de70f71a1c740210",
+    "maze-32-2.wasm": "d2048241266079050c4116416d2d8c123f6682b40401471d437eb1f9e25cbb40",
+    "sorting-32-2.wasm": "e532bb8c3c4946ab3bd776636a72e4475da43701a4c8f2b35bac07ab627def3c",
+    "sieve-32-2.wasm": "e984ea591af4e9225a2a64e0440d9f95cadb534ee36783ebabf682a31e807605",
+    "life-32-2.wasm": "d66f23c2d691e745b1d70064655320e1da5085514d4a80fffac75ac6c86ba44f",
+    "sudoku-32-2.wasm": "6669f0672c4336aac2efe377665e3e99c3627b030e6cdce0ca15061121947424",
+    "squares-32-2.wasm": "d59594238f1a9cbc7d84c586e5bcc77eed24cee1c93b4cbda4f27ed86fac7a69",
+    "vm-32-2.wasm": "5db7b9798df5e72d1b12fc8636108f73f2d13dc92a55423e0561603b3385f7c7",
+    "tour-32-2.wasm": "8d60a5ab2bdc23e66d72267585e8c7876358339a3b844c25537ec9cd33509822",
+    "maze-64-2.wasm": "d695fd94309212d92eca0fe507084c143927b618917dbed509597a6aa8bdd17f",
+    "sorting-64-2.wasm": "9acf79f98ab90004b55681dd55e4b09f6dd5625f7989eb08ae9680df220dab80",
+    "sieve-64-2.wasm": "ccd0dcc705d8a4878febd8d7e9fdd6245dd90c0d9039e3415c1e8fd53e3f7e39",
+    "life-64-2.wasm": "0b3be0c30f4153e5a15a9e7ba81eec29cc41895742b79ee2c707fa44e0e31934",
+    "sudoku-64-2.wasm": "269f850d6c052397fde0bd5b2487641ce8cc74b3994ad3228bf2abb6269f676d",
+    "squares-64-2.wasm": "7bc61ed63f858c1f6398e94f20849a0eeb63269fd058245801c98c2726aee5c6",
+    "vm-64-2.wasm": "eab07292969f0bdd37a136a5a94af9d8d909d866b708a7fe4cd47e78fb3c5ca5",
+    "tour-64-2.wasm": "f6df6f3d39e43204dc51d876a9cb1e9cbe8ef0ecb54e8f6f9df65fa3237b6e0c"
+  },
+  "wall_ns": {
+    "8": {
+      "single": [
+        1546468722,
+        1558280859,
+        1494668556
+      ],
+      "batch": [
+        322151866,
+        346132738,
+        340684087
+      ]
+    },
+    "32": {
+      "single": [
+        6032935084,
+        5958097373,
+        6030724709
+      ],
+      "batch": [
+        738617759,
+        717838159,
+        727636545
+      ]
+    }
+  }
+}
