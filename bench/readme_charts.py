@@ -9,7 +9,14 @@ BENCH = Path(__file__).resolve().parent
 DEC8 = BENCH / "results/2026-12-08"
 RUN = BENCH / "results/2026-12-11/readme"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
-TEAL, NAVY, BLUE, RUST, PURPLE, GRAY = "#087c70", "#20456e", "#3267cc", "#b74724", "#694abb", "#576b80"
+# Green identifies goosew across toolchain comparisons, even where it takes longer.
+GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
+BLUE, MANGO, VIOLET, PINK = "#4397f5", "#ffae32", "#9972f5", "#ff758d"
+# Keep the bright bar colors out of small text on the white background.
+LABEL = {
+    GREEN: "#00723f", JADE: "#006451", LIME: "#426900", BLUE: "#155cae",
+    MANGO: "#994800", VIOLET: "#6239bb", PINK: "#ae2d52",
+}
 
 
 def read(path):
@@ -78,7 +85,7 @@ def horizontal(title, rows, ticks, fmt, parts=()):
                 raise ValueError((name, v))
             body.append(bar(x, y - 19, w, 38, fill))
             if parts and w >= 46 and w < width * total / ticks[-1] - 1:
-                body.append(text(x + w / 2, y + 6, f"{v:.2f}", 15, "white", True, "middle"))
+                body.append(text(x + w / 2, y + 6, f"{v:.2f}", 15, "#061d30", True, "middle"))
             x += w
         body.append(text(x + 10, y + 6, fmt.format(total), 18, bold=True))
     return svg(title, bottom + 48, body)
@@ -126,7 +133,7 @@ def grouped(title, rows, series, ticks, fmt, gap=None):
                 for other in neighbours:
                     if y < other:
                         label_y = min(label_y, other - 30)
-            body.append(text(x + bar_width / 2, label_y, fmt.format(v), label_size, style[0], True, "middle"))
+            body.append(text(x + bar_width / 2, label_y, fmt.format(v), label_size, LABEL[style[0]], True, "middle"))
     return svg(title, bottom + 51, body)
 
 
@@ -156,8 +163,8 @@ def scaling(title, counts, runs, maximum):
             body.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="{color}" stroke="white" stroke-width="1.5"/>')
         last = max(top + (len(order) - i - 1) * 31, min(last - 31, ys[-1]))
         body.extend([line(right + 7, ys[-1], right + 32, last, color, 1.6),
-                     text(right + 41, last + 6, label, 16, color, True),
-                     text(935, last + 6, f"{speeds[-1]:.2f}×", 17, color, True, "end")])
+                     text(right + 41, last + 6, label, 16, LABEL[color], True),
+                     text(935, last + 6, f"{speeds[-1]:.2f}×", 17, LABEL[color], True, "end")])
     return svg(title, bottom + 53, body)
 
 
@@ -165,8 +172,8 @@ def self_builds():
     data = read(RUN / "comparison.json")
     rounds = data["rounds"]
     standard = [
-        ("Native · 1 job", "native1", (TEAL, False)), ("Native · 8 jobs", "native8", (TEAL, True)),
-        ("wtime-aot · cold", "stock", (NAVY, False)), ("wtime-aot · cached", "precompiled", (NAVY, True)),
+        ("Native · 1 job", "native1", (GREEN, False)), ("Native · 8 jobs", "native8", (GREEN, True)),
+        ("wtime-aot · cold", "stock", (BLUE, False)), ("wtime-aot · cached", "precompiled", (BLUE, True)),
     ]
     yield "self_compile", horizontal(
         "One full compiler rebuild to Wasm64 at -O2",
@@ -189,12 +196,12 @@ def self_builds():
         rows.append((label, phases, None))
     yield "compiler_workers", horizontal(
         "Cold rebuilds with private Wasm workers", rows, range(5), "{:.3f} s",
-        [("Engine", (NAVY, False)), ("Lifetime checks", (TEAL, False)),
-         ("Wasm emission", (PURPLE, True)), ("Other", (GRAY, False))])
+        [("Engine", (BLUE, False)), ("Lifetime checks", (GREEN, False)),
+         ("Wasm emission", (LIME, True)), ("Other", (MANGO, False))])
     yield "worker_memory", horizontal(
         "Peak memory during one compiler rebuild",
         [(label, data["memory"][k]["peak_pss_kib"] / 1024,
-          (RUST, True) if k == "copy4" else (NAVY if k == "stock" else TEAL, False))
+          (MANGO, True) if k == "copy4" else (BLUE if k == "stock" else GREEN, False))
          for label, k in variants if k in data["memory"]], range(0, 2001, 400), "{:,.0f} MiB")
 
 
@@ -210,20 +217,20 @@ def examples():
     yield "build_comparison", horizontal(
         "Median build time across eight programs",
         [(label, medians[key], style) for label, key, style in [
-            ("Direct Wasm", "goosew_unprof_wasm_o2", (TEAL, False)),
-            ("wtime-aot x64", "goosew_unprof_aot_x64_o2", (NAVY, True)),
-            ("goosew + Clang", "goosew_unprof_clang_o2_cached", (PURPLE, False)),
-            ("Upstream + Clang", "upstream_v2026_6_build_o2", (RUST, True)),
+            ("Direct Wasm", "goosew_unprof_wasm_o2", (GREEN, False)),
+            ("wtime-aot x64", "goosew_unprof_aot_x64_o2", (JADE, True)),
+            ("goosew + Clang", "goosew_unprof_clang_o2_cached", (LIME, False)),
+            ("Upstream + Clang", "upstream_v2026_6_build_o2", (MANGO, True)),
         ]], range(0, 251, 50), "{:.2f} ms")
     yield "everyday_dev_loop", grouped(
         "Build time at -O2 (ms)", ms(builds, ["goosew_unprof_wasm_o2", "goosew_unprof_aot_x64_o2"]),
-        [("Direct Wasm", (TEAL, False)), ("wtime-aot x64", (NAVY, True))], range(0, 51, 10), "{:.1f}")
-    clang = [("goosew + Clang", (PURPLE, False)), ("Upstream + Clang", (RUST, True))]
+        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 51, 10), "{:.1f}")
+    clang = [("goosew + Clang", (LIME, False)), ("Upstream + Clang", (MANGO, True))]
     yield "clang_builds", grouped(
         "Native builds through Clang at -O2 (ms)",
         ms(builds, ["goosew_unprof_clang_o2_cached", "upstream_v2026_6_build_o2"]),
         clang, range(0, 601, 100), "{:.0f}")
-    series = [("wtime-aot x64", (NAVY, False)), *clang, ("Wasmtime", (TEAL, True))]
+    series = [("wtime-aot x64", (JADE, True)), *clang, ("Wasmtime", (BLUE, False))]
     keys = ["goosew_wtime_aot_x64", "goosew_native_o2", "upstream_v2026_6_native_o2", "goosew_wasmtime_cwasm"]
     small = {k: v for k, v in runtime.items() if k != "mandelbrot"}
     yield "program_runtime", grouped(
@@ -243,12 +250,12 @@ def hosted():
         "Time inside the portable compiler (ms)",
         [(ex, [median(row[h][ex] for row in runs) / 1e6 for h in ("v8", "wtime", "aot")])
          for ex in ("maze", "sorting")],
-        [("V8", (BLUE, False)), ("wtime", (RUST, True)), ("wtime-aot", (NAVY, False))],
+        [("V8", (BLUE, False)), ("wtime", (MANGO, True)), ("wtime-aot", (GREEN, False))],
         range(0, 1001, 200), "{:.1f}")
     yield "node_batches", grouped(
         "Total build time on Node (s)",
         [(n + " builds", [median(v[k]) / 1e9 for k in ("single", "batch")]) for n, v in batches.items()],
-        [("Separate launches", (RUST, True)), ("One batch", (TEAL, False))],
+        [("Separate launches", (MANGO, True)), ("One batch", (GREEN, False))],
         range(0, 21, 5), "{:.2f}")
 
 
@@ -261,14 +268,14 @@ def large():
         "Rebuilding Wasm64 after one edit (ms)",
         [(label + " · " + edit, [edits[f"{key}_{tool}_after"][edit]["median_wall_ms"] for tool in ("watch", "daemon")])
          for label, key in names for edit in ("scalar", "structural")],
-        [("Watch", (TEAL, False)), ("Daemon", (NAVY, True))], range(0, 13, 2), "{:.2f}")
+        [("Watch", (GREEN, False)), ("Daemon", (BLUE, True))], range(0, 13, 2), "{:.2f}")
     yield "large_builds", grouped(
         "Full builds with native goosew (s)",
         [(label, [cold[f"{key}_{target}_j8"]["after_unprof"]["median_wall_ms"] / 1000
                   for target in ("w64_O0", "c_O0", "c_O2")])
          for label, key in (names[0], ("squid-lang", "squid"))],
-        [("Wasm64 · -O0", (TEAL, False)), ("C source · -O0", (PURPLE, False)),
-         ("C source · -O2", (PURPLE, True))], [0, .5, 1, 1.5, 2, 2.5], "{:.2f}")
+        [("Wasm64 · -O0", (GREEN, False)), ("C source · -O0", (VIOLET, False)),
+         ("C source · -O2", (VIOLET, True))], [0, .5, 1, 1.5, 2, 2.5], "{:.2f}")
     rows = []
     for project, key in (("selfhost", "selfhost"), ("squid-lang", "squid")):
         for label, phase in (("cold", "cold"), ("edit", "warm_1fn_edit"), ("no edit", "warm_zero_edit")):
@@ -277,13 +284,13 @@ def large():
             rows.append((f"{project} · {label}", [emit, case["e2e_ms"] / 1000 - emit], None))
     yield "split_builds", horizontal(
         "Building executables with split C at -O2", rows, range(0, 25, 4), "{:.2f} s",
-        [("C emission", (TEAL, False)), ("Compilation, linking and other work", (NAVY, True))])
+        [("C emission", (GREEN, False)), ("Compilation, linking and other work", (MANGO, True))])
     yield "aot_builds", grouped(
         "Building the compiler as a standalone x64 executable (ms)",
         [("selfhost · -" + level, [aot["selfhost_aot_x64_" + level][field]
                                   for field in ("cold_median_ms", "warm_cache_median_ms")])
          for level in ("O0", "O2")],
-        [("Cold", (NAVY, True)), ("Cached", (TEAL, False))],
+        [("Cold", (MANGO, True)), ("Cached", (GREEN, False))],
         [0, 100, 600, 700, 800, 900, 1000, 1100, 1200], "{:,.1f}", gap=(100, 600))
 
 
@@ -291,14 +298,14 @@ def threading():
     suites = read(DEC8 / "wasm-threads/results.json")["suites"]
     compilers = read(DEC8 / "selfhost-threads/results.json")["multithreaded_8x_self_compile"]
     hosts = [
-        ("wtime-aot · 32", "wtime_aot_wasm32", (TEAL, False)),
-        ("wtime-aot · 64", "wtime_aot_wasm64", (TEAL, True)),
+        ("wtime-aot · 32", "wtime_aot_wasm32", (JADE, False)),
+        ("wtime-aot · 64", "wtime_aot_wasm64", (JADE, True)),
         ("Wasmtime · 32", "wasmtime_wasm32", (BLUE, False)),
         ("Wasmtime · 64", "wasmtime_wasm64", (BLUE, True)),
-        ("Node · 32", "node_noliftoff_wasm32", (RUST, False)),
-        ("Web worker · 32", "web_worker_noliftoff_wasm32", (PURPLE, False)),
-        ("goosew + Clang", "goosew_native_clang_O2", (NAVY, False)),
-        ("Upstream v2026.5", "upstream_goose_v2026_5", (GRAY, True)),
+        ("Node · 32", "node_noliftoff_wasm32", (PINK, False)),
+        ("Web worker · 32", "web_worker_noliftoff_wasm32", (VIOLET, False)),
+        ("goosew + Clang", "goosew_native_clang_O2", (LIME, False)),
+        ("Upstream v2026.5", "upstream_goose_v2026_5", (MANGO, True)),
     ]
 
     def runtime(suite, key, t):
@@ -315,7 +322,7 @@ def threading():
     yield "interpreter_threads", grouped(
         "wtime interpreter · 256 × 256 Mandelbrot (ms)",
         [(f"{n}T", [runtime("mandelbrot_wtime", "wtime_wasm" + bits, n) for bits in ("32", "64")])
-         for n in threads], [("Wasm32", (TEAL, False)), ("Wasm64", (TEAL, True))],
+         for n in threads], [("Wasm32", (GREEN, False)), ("Wasm64", (BLUE, True))],
         range(0, 501, 100), "{:.1f}")
 
     names = [hosts[i] for i in (0, 1, 2, 6, 7)]
@@ -336,19 +343,19 @@ def threading():
     yield "worker_costs", grouped(
         "Typed queues on native and Wasm hosts (ms)",
         [(name, [runtime("queue_pipeline", key, n) for n in threads[:-1]]) for key, name in short_names.items()],
-        [("1 thread", (NAVY, False)), ("2 threads", (BLUE, True)),
-         ("4 threads", (TEAL, False)), ("8 threads", (PURPLE, True))], range(0, 36, 5), "{:.1f}")
+        [("1 thread", (MANGO, False)), ("2 threads", (BLUE, True)),
+         ("4 threads", (GREEN, False)), ("8 threads", (VIOLET, True))], range(0, 36, 5), "{:.1f}")
     yield "js_queues", grouped(
         "Shared queues on JavaScript hosts (ms)",
         [(f"{n}T", [queues[key]["by_threads"][str(n)]["median_ms"]
                     for key in ("node_sab_default", "web_sab_default")]) for n in threads[:-1]],
-        [("Node · 32", (RUST, False)), ("Web worker · 32", (PURPLE, True))], range(0, 121, 20), "{:.1f}")
+        [("Node · 32", (PINK, False)), ("Web worker · 32", (VIOLET, True))], range(0, 121, 20), "{:.1f}")
     yield "memory_isolation", grouped(
         "Private memory on eight workers (ms)",
         [(short_names.get(key, label).replace(" · 32", "").replace(" 32", ""),
           [runtime(f"memory_isolation_{size}m", key, 8) for size in (16, 256)])
          for label, key, _ in hosts if not key.endswith("64")],
-        [("32 MiB live", (TEAL, False)), ("512 MiB live", (NAVY, True))],
+        [("32 MiB live", (GREEN, False)), ("512 MiB live", (BLUE, True))],
         [0, 10, 20, 30, 40, 70, 80, 90, 100, 110, 120, 130], "{:.1f}", gap=(40, 70))
 
 

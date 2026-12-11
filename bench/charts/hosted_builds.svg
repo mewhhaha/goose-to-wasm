@@ -6,11 +6,11 @@
 <rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
 <text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Time inside the portable compiler (ms)</text>
-<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#3267cc"/>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#4397f5"/>
 <text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">V8</text>
-<rect x="118.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#b74724"/><rect x="118.00" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<rect x="118.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#ffae32"/><rect x="118.00" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
 <text x="153.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">wtime</text>
-<rect x="240.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#20456e"/>
+<rect x="240.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/>
 <text x="275.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">wtime-aot</text>
 <path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
 <text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
@@ -25,18 +25,18 @@
 <path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">1000</text>
 <text x="285.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">maze</text>
-<rect x="176.50" y="357.13" width="70.00" height="51.87" rx="2" fill="#3267cc"/>
-<text x="211.50" y="348.13" text-anchor="middle" font-size="16" font-weight="700" fill="#3267cc">174.7</text>
-<rect x="250.50" y="262.41" width="70.00" height="146.59" rx="2" fill="#b74724"/><rect x="250.50" y="262.41" width="70.00" height="146.59" rx="2" fill="url(#stripe)"/>
-<text x="285.50" y="253.41" text-anchor="middle" font-size="16" font-weight="700" fill="#b74724">493.6</text>
-<rect x="324.50" y="406.03" width="70.00" height="2.97" rx="2" fill="#20456e"/>
-<text x="359.50" y="397.03" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">10.0</text>
+<rect x="176.50" y="357.13" width="70.00" height="51.87" rx="2" fill="#4397f5"/>
+<text x="211.50" y="348.13" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">174.7</text>
+<rect x="250.50" y="262.41" width="70.00" height="146.59" rx="2" fill="#ffae32"/><rect x="250.50" y="262.41" width="70.00" height="146.59" rx="2" fill="url(#stripe)"/>
+<text x="285.50" y="253.41" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">493.6</text>
+<rect x="324.50" y="406.03" width="70.00" height="2.97" rx="2" fill="#16c46b"/>
+<text x="359.50" y="397.03" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">10.0</text>
 <text x="720.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">sorting</text>
-<rect x="611.50" y="350.51" width="70.00" height="58.49" rx="2" fill="#3267cc"/>
-<text x="646.50" y="341.51" text-anchor="middle" font-size="16" font-weight="700" fill="#3267cc">196.9</text>
-<rect x="685.50" y="132.39" width="70.00" height="276.61" rx="2" fill="#b74724"/><rect x="685.50" y="132.39" width="70.00" height="276.61" rx="2" fill="url(#stripe)"/>
-<text x="720.50" y="123.39" text-anchor="middle" font-size="16" font-weight="700" fill="#b74724">931.4</text>
-<rect x="759.50" y="404.29" width="70.00" height="4.71" rx="2" fill="#20456e"/>
-<text x="794.50" y="395.29" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">15.9</text>
+<rect x="611.50" y="350.51" width="70.00" height="58.49" rx="2" fill="#4397f5"/>
+<text x="646.50" y="341.51" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">196.9</text>
+<rect x="685.50" y="132.39" width="70.00" height="276.61" rx="2" fill="#ffae32"/><rect x="685.50" y="132.39" width="70.00" height="276.61" rx="2" fill="url(#stripe)"/>
+<text x="720.50" y="123.39" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">931.4</text>
+<rect x="759.50" y="404.29" width="70.00" height="4.71" rx="2" fill="#16c46b"/>
+<text x="794.50" y="395.29" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">15.9</text>
 </g>
 </svg>

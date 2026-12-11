@@ -6,9 +6,9 @@
 <rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
 <text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Rebuilding Wasm64 after one edit (ms)</text>
-<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#087c70"/>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/>
 <text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Watch</text>
-<rect x="152.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#20456e"/><rect x="152.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<rect x="152.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#4397f5"/><rect x="152.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
 <text x="187.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Daemon</text>
 <path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
 <text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
@@ -25,24 +25,24 @@
 <path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">12</text>
 <text x="176.75" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">selfhost · scalar</text>
-<rect x="104.75" y="277.08" width="70.00" height="131.92" rx="2" fill="#087c70"/>
-<text x="139.75" y="268.08" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">5.33</text>
-<rect x="178.75" y="253.82" width="70.00" height="155.18" rx="2" fill="#20456e"/><rect x="178.75" y="253.82" width="70.00" height="155.18" rx="2" fill="url(#stripe)"/>
-<text x="213.75" y="244.82" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">6.27</text>
+<rect x="104.75" y="277.08" width="70.00" height="131.92" rx="2" fill="#16c46b"/>
+<text x="139.75" y="268.08" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">5.33</text>
+<rect x="178.75" y="253.82" width="70.00" height="155.18" rx="2" fill="#4397f5"/><rect x="178.75" y="253.82" width="70.00" height="155.18" rx="2" fill="url(#stripe)"/>
+<text x="213.75" y="244.82" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">6.27</text>
 <text x="394.25" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">selfhost · structural</text>
-<rect x="322.25" y="245.65" width="70.00" height="163.35" rx="2" fill="#087c70"/>
-<text x="357.25" y="236.65" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">6.60</text>
-<rect x="396.25" y="256.05" width="70.00" height="152.95" rx="2" fill="#20456e"/><rect x="396.25" y="256.05" width="70.00" height="152.95" rx="2" fill="url(#stripe)"/>
-<text x="431.25" y="247.05" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">6.18</text>
+<rect x="322.25" y="245.65" width="70.00" height="163.35" rx="2" fill="#16c46b"/>
+<text x="357.25" y="236.65" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">6.60</text>
+<rect x="396.25" y="256.05" width="70.00" height="152.95" rx="2" fill="#4397f5"/><rect x="396.25" y="256.05" width="70.00" height="152.95" rx="2" fill="url(#stripe)"/>
+<text x="431.25" y="247.05" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">6.18</text>
 <text x="611.75" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">squid-lang · scalar</text>
-<rect x="539.75" y="155.31" width="70.00" height="253.69" rx="2" fill="#087c70"/>
-<text x="574.75" y="146.31" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">10.25</text>
-<rect x="613.75" y="132.79" width="70.00" height="276.21" rx="2" fill="#20456e"/><rect x="613.75" y="132.79" width="70.00" height="276.21" rx="2" fill="url(#stripe)"/>
-<text x="648.75" y="123.79" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">11.16</text>
+<rect x="539.75" y="155.31" width="70.00" height="253.69" rx="2" fill="#16c46b"/>
+<text x="574.75" y="146.31" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">10.25</text>
+<rect x="613.75" y="132.79" width="70.00" height="276.21" rx="2" fill="#4397f5"/><rect x="613.75" y="132.79" width="70.00" height="276.21" rx="2" fill="url(#stripe)"/>
+<text x="648.75" y="123.79" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">11.16</text>
 <text x="829.25" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">squid-lang · structural</text>
-<rect x="757.25" y="145.91" width="70.00" height="263.09" rx="2" fill="#087c70"/>
-<text x="792.25" y="136.91" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">10.63</text>
-<rect x="831.25" y="136.25" width="70.00" height="272.75" rx="2" fill="#20456e"/><rect x="831.25" y="136.25" width="70.00" height="272.75" rx="2" fill="url(#stripe)"/>
-<text x="866.25" y="127.25" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">11.02</text>
+<rect x="757.25" y="145.91" width="70.00" height="263.09" rx="2" fill="#16c46b"/>
+<text x="792.25" y="136.91" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">10.63</text>
+<rect x="831.25" y="136.25" width="70.00" height="272.75" rx="2" fill="#4397f5"/><rect x="831.25" y="136.25" width="70.00" height="272.75" rx="2" fill="url(#stripe)"/>
+<text x="866.25" y="127.25" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">11.02</text>
 </g>
 </svg>

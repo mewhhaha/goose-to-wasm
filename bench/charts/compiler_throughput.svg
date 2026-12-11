@@ -21,19 +21,19 @@
 <path d="M813.00 60.00 L813.00 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="813.00" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">3</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · 32</text>
-<rect x="239.00" y="70.00" width="446.83" height="38.00" rx="2" fill="#087c70"/>
+<rect x="239.00" y="70.00" width="446.83" height="38.00" rx="2" fill="#009c7a"/>
 <text x="695.83" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.34 s</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · 64</text>
-<rect x="239.00" y="128.00" width="484.16" height="38.00" rx="2" fill="#087c70"/><rect x="239.00" y="128.00" width="484.16" height="38.00" rx="2" fill="url(#stripe)"/>
+<rect x="239.00" y="128.00" width="484.16" height="38.00" rx="2" fill="#009c7a"/><rect x="239.00" y="128.00" width="484.16" height="38.00" rx="2" fill="url(#stripe)"/>
 <text x="733.16" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.53 s</text>
 <text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Wasmtime · 32</text>
-<rect x="239.00" y="186.00" width="439.12" height="38.00" rx="2" fill="#3267cc"/>
+<rect x="239.00" y="186.00" width="439.12" height="38.00" rx="2" fill="#4397f5"/>
 <text x="688.12" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.30 s</text>
 <text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">goosew + Clang</text>
-<rect x="239.00" y="244.00" width="258.42" height="38.00" rx="2" fill="#20456e"/>
+<rect x="239.00" y="244.00" width="258.42" height="38.00" rx="2" fill="#97d638"/>
 <text x="507.42" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.35 s</text>
 <text x="224.00" y="327.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Upstream v2026.5</text>
-<rect x="239.00" y="302.00" width="391.64" height="38.00" rx="2" fill="#576b80"/><rect x="239.00" y="302.00" width="391.64" height="38.00" rx="2" fill="url(#stripe)"/>
+<rect x="239.00" y="302.00" width="391.64" height="38.00" rx="2" fill="#ffae32"/><rect x="239.00" y="302.00" width="391.64" height="38.00" rx="2" fill="url(#stripe)"/>
 <text x="640.64" y="327.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.05 s</text>
 </g>
 </svg>

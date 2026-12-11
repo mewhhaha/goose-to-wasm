@@ -22,55 +22,55 @@
 <text x="460.33" y="428.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">4T</text>
 <path d="M651.00 75.00 L651.00 397.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="651.00" y="428.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">8T</text>
-<path d="M79.00 343.33 L269.67 299.36" stroke="#20456e" stroke-width="3.5"/>
-<path d="M269.67 299.36 L460.33 230.33" stroke="#20456e" stroke-width="3.5"/>
-<path d="M460.33 230.33 L651.00 174.79" stroke="#20456e" stroke-width="3.5"/>
-<circle cx="79.00" cy="343.33" r="5" fill="#20456e" stroke="white" stroke-width="1.5"/>
-<circle cx="269.67" cy="299.36" r="5" fill="#20456e" stroke="white" stroke-width="1.5"/>
-<circle cx="460.33" cy="230.33" r="5" fill="#20456e" stroke="white" stroke-width="1.5"/>
-<circle cx="651.00" cy="174.79" r="5" fill="#20456e" stroke="white" stroke-width="1.5"/>
-<path d="M658.00 174.79 L683.00 199.00" stroke="#20456e" stroke-width="1.6"/>
-<text x="692.00" y="205.00" text-anchor="start" font-size="16" font-weight="700" fill="#20456e">goosew + Clang</text>
-<text x="935.00" y="205.00" text-anchor="end" font-size="17" font-weight="700" fill="#20456e">4.14×</text>
-<path d="M79.00 343.33 L269.67 294.57" stroke="#576b80" stroke-width="3.5" stroke-dasharray="8 5"/>
-<path d="M269.67 294.57 L460.33 215.27" stroke="#576b80" stroke-width="3.5" stroke-dasharray="8 5"/>
-<path d="M460.33 215.27 L651.00 145.36" stroke="#576b80" stroke-width="3.5" stroke-dasharray="8 5"/>
-<circle cx="79.00" cy="343.33" r="5" fill="#576b80" stroke="white" stroke-width="1.5"/>
-<circle cx="269.67" cy="294.57" r="5" fill="#576b80" stroke="white" stroke-width="1.5"/>
-<circle cx="460.33" cy="215.27" r="5" fill="#576b80" stroke="white" stroke-width="1.5"/>
-<circle cx="651.00" cy="145.36" r="5" fill="#576b80" stroke="white" stroke-width="1.5"/>
-<path d="M658.00 145.36 L683.00 168.00" stroke="#576b80" stroke-width="1.6"/>
-<text x="692.00" y="174.00" text-anchor="start" font-size="16" font-weight="700" fill="#576b80">Upstream v2026.5</text>
-<text x="935.00" y="174.00" text-anchor="end" font-size="17" font-weight="700" fill="#576b80">4.69×</text>
-<path d="M79.00 343.33 L269.67 297.88" stroke="#087c70" stroke-width="3.5" stroke-dasharray="8 5"/>
-<path d="M269.67 297.88 L460.33 219.33" stroke="#087c70" stroke-width="3.5" stroke-dasharray="8 5"/>
-<path d="M460.33 219.33 L651.00 141.18" stroke="#087c70" stroke-width="3.5" stroke-dasharray="8 5"/>
-<circle cx="79.00" cy="343.33" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<circle cx="269.67" cy="297.88" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<circle cx="460.33" cy="219.33" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<circle cx="651.00" cy="141.18" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<path d="M658.00 141.18 L683.00 137.00" stroke="#087c70" stroke-width="1.6"/>
-<text x="692.00" y="143.00" text-anchor="start" font-size="16" font-weight="700" fill="#087c70">wtime-aot · 64</text>
-<text x="935.00" y="143.00" text-anchor="end" font-size="17" font-weight="700" fill="#087c70">4.77×</text>
-<path d="M79.00 343.33 L269.67 296.20" stroke="#087c70" stroke-width="3.5"/>
-<path d="M269.67 296.20 L460.33 219.75" stroke="#087c70" stroke-width="3.5"/>
-<path d="M460.33 219.75 L651.00 139.98" stroke="#087c70" stroke-width="3.5"/>
-<circle cx="79.00" cy="343.33" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<circle cx="269.67" cy="296.20" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<circle cx="460.33" cy="219.75" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<circle cx="651.00" cy="139.98" r="5" fill="#087c70" stroke="white" stroke-width="1.5"/>
-<path d="M658.00 139.98 L683.00 106.00" stroke="#087c70" stroke-width="1.6"/>
-<text x="692.00" y="112.00" text-anchor="start" font-size="16" font-weight="700" fill="#087c70">wtime-aot · 32</text>
-<text x="935.00" y="112.00" text-anchor="end" font-size="17" font-weight="700" fill="#087c70">4.79×</text>
-<path d="M79.00 343.33 L269.67 299.00" stroke="#3267cc" stroke-width="3.5"/>
-<path d="M269.67 299.00 L460.33 222.46" stroke="#3267cc" stroke-width="3.5"/>
-<path d="M460.33 222.46 L651.00 137.11" stroke="#3267cc" stroke-width="3.5"/>
-<circle cx="79.00" cy="343.33" r="5" fill="#3267cc" stroke="white" stroke-width="1.5"/>
-<circle cx="269.67" cy="299.00" r="5" fill="#3267cc" stroke="white" stroke-width="1.5"/>
-<circle cx="460.33" cy="222.46" r="5" fill="#3267cc" stroke="white" stroke-width="1.5"/>
-<circle cx="651.00" cy="137.11" r="5" fill="#3267cc" stroke="white" stroke-width="1.5"/>
-<path d="M658.00 137.11 L683.00 75.00" stroke="#3267cc" stroke-width="1.6"/>
-<text x="692.00" y="81.00" text-anchor="start" font-size="16" font-weight="700" fill="#3267cc">Wasmtime · 32</text>
-<text x="935.00" y="81.00" text-anchor="end" font-size="17" font-weight="700" fill="#3267cc">4.84×</text>
+<path d="M79.00 343.33 L269.67 299.36" stroke="#97d638" stroke-width="3.5"/>
+<path d="M269.67 299.36 L460.33 230.33" stroke="#97d638" stroke-width="3.5"/>
+<path d="M460.33 230.33 L651.00 174.79" stroke="#97d638" stroke-width="3.5"/>
+<circle cx="79.00" cy="343.33" r="5" fill="#97d638" stroke="white" stroke-width="1.5"/>
+<circle cx="269.67" cy="299.36" r="5" fill="#97d638" stroke="white" stroke-width="1.5"/>
+<circle cx="460.33" cy="230.33" r="5" fill="#97d638" stroke="white" stroke-width="1.5"/>
+<circle cx="651.00" cy="174.79" r="5" fill="#97d638" stroke="white" stroke-width="1.5"/>
+<path d="M658.00 174.79 L683.00 199.00" stroke="#97d638" stroke-width="1.6"/>
+<text x="692.00" y="205.00" text-anchor="start" font-size="16" font-weight="700" fill="#426900">goosew + Clang</text>
+<text x="935.00" y="205.00" text-anchor="end" font-size="17" font-weight="700" fill="#426900">4.14×</text>
+<path d="M79.00 343.33 L269.67 294.57" stroke="#ffae32" stroke-width="3.5" stroke-dasharray="8 5"/>
+<path d="M269.67 294.57 L460.33 215.27" stroke="#ffae32" stroke-width="3.5" stroke-dasharray="8 5"/>
+<path d="M460.33 215.27 L651.00 145.36" stroke="#ffae32" stroke-width="3.5" stroke-dasharray="8 5"/>
+<circle cx="79.00" cy="343.33" r="5" fill="#ffae32" stroke="white" stroke-width="1.5"/>
+<circle cx="269.67" cy="294.57" r="5" fill="#ffae32" stroke="white" stroke-width="1.5"/>
+<circle cx="460.33" cy="215.27" r="5" fill="#ffae32" stroke="white" stroke-width="1.5"/>
+<circle cx="651.00" cy="145.36" r="5" fill="#ffae32" stroke="white" stroke-width="1.5"/>
+<path d="M658.00 145.36 L683.00 168.00" stroke="#ffae32" stroke-width="1.6"/>
+<text x="692.00" y="174.00" text-anchor="start" font-size="16" font-weight="700" fill="#994800">Upstream v2026.5</text>
+<text x="935.00" y="174.00" text-anchor="end" font-size="17" font-weight="700" fill="#994800">4.69×</text>
+<path d="M79.00 343.33 L269.67 297.88" stroke="#009c7a" stroke-width="3.5" stroke-dasharray="8 5"/>
+<path d="M269.67 297.88 L460.33 219.33" stroke="#009c7a" stroke-width="3.5" stroke-dasharray="8 5"/>
+<path d="M460.33 219.33 L651.00 141.18" stroke="#009c7a" stroke-width="3.5" stroke-dasharray="8 5"/>
+<circle cx="79.00" cy="343.33" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="269.67" cy="297.88" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="460.33" cy="219.33" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="651.00" cy="141.18" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<path d="M658.00 141.18 L683.00 137.00" stroke="#009c7a" stroke-width="1.6"/>
+<text x="692.00" y="143.00" text-anchor="start" font-size="16" font-weight="700" fill="#006451">wtime-aot · 64</text>
+<text x="935.00" y="143.00" text-anchor="end" font-size="17" font-weight="700" fill="#006451">4.77×</text>
+<path d="M79.00 343.33 L269.67 296.20" stroke="#009c7a" stroke-width="3.5"/>
+<path d="M269.67 296.20 L460.33 219.75" stroke="#009c7a" stroke-width="3.5"/>
+<path d="M460.33 219.75 L651.00 139.98" stroke="#009c7a" stroke-width="3.5"/>
+<circle cx="79.00" cy="343.33" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="269.67" cy="296.20" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="460.33" cy="219.75" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<circle cx="651.00" cy="139.98" r="5" fill="#009c7a" stroke="white" stroke-width="1.5"/>
+<path d="M658.00 139.98 L683.00 106.00" stroke="#009c7a" stroke-width="1.6"/>
+<text x="692.00" y="112.00" text-anchor="start" font-size="16" font-weight="700" fill="#006451">wtime-aot · 32</text>
+<text x="935.00" y="112.00" text-anchor="end" font-size="17" font-weight="700" fill="#006451">4.79×</text>
+<path d="M79.00 343.33 L269.67 299.00" stroke="#4397f5" stroke-width="3.5"/>
+<path d="M269.67 299.00 L460.33 222.46" stroke="#4397f5" stroke-width="3.5"/>
+<path d="M460.33 222.46 L651.00 137.11" stroke="#4397f5" stroke-width="3.5"/>
+<circle cx="79.00" cy="343.33" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
+<circle cx="269.67" cy="299.00" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
+<circle cx="460.33" cy="222.46" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
+<circle cx="651.00" cy="137.11" r="5" fill="#4397f5" stroke="white" stroke-width="1.5"/>
+<path d="M658.00 137.11 L683.00 75.00" stroke="#4397f5" stroke-width="1.6"/>
+<text x="692.00" y="81.00" text-anchor="start" font-size="16" font-weight="700" fill="#155cae">Wasmtime · 32</text>
+<text x="935.00" y="81.00" text-anchor="end" font-size="17" font-weight="700" fill="#155cae">4.84×</text>
 </g>
 </svg>

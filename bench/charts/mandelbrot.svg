@@ -19,16 +19,16 @@
 <path d="M813.00 60.00 L813.00 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="813.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2.5</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot x64</text>
-<rect x="239.00" y="70.00" width="513.29" height="38.00" rx="2" fill="#20456e"/>
+<rect x="239.00" y="70.00" width="513.29" height="38.00" rx="2" fill="#009c7a"/><rect x="239.00" y="70.00" width="513.29" height="38.00" rx="2" fill="url(#stripe)"/>
 <text x="762.29" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.236 s</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">goosew + Clang</text>
-<rect x="239.00" y="128.00" width="552.62" height="38.00" rx="2" fill="#694abb"/>
+<rect x="239.00" y="128.00" width="552.62" height="38.00" rx="2" fill="#97d638"/>
 <text x="801.62" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.407 s</text>
 <text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Upstream + Clang</text>
-<rect x="239.00" y="186.00" width="545.58" height="38.00" rx="2" fill="#b74724"/><rect x="239.00" y="186.00" width="545.58" height="38.00" rx="2" fill="url(#stripe)"/>
+<rect x="239.00" y="186.00" width="545.58" height="38.00" rx="2" fill="#ffae32"/><rect x="239.00" y="186.00" width="545.58" height="38.00" rx="2" fill="url(#stripe)"/>
 <text x="794.58" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.376 s</text>
 <text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Wasmtime</text>
-<rect x="239.00" y="244.00" width="528.64" height="38.00" rx="2" fill="#087c70"/><rect x="239.00" y="244.00" width="528.64" height="38.00" rx="2" fill="url(#stripe)"/>
+<rect x="239.00" y="244.00" width="528.64" height="38.00" rx="2" fill="#4397f5"/>
 <text x="777.64" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.302 s</text>
 </g>
 </svg>

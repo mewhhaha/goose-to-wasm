@@ -6,9 +6,9 @@
 <rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
 <text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Total build time on Node (s)</text>
-<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#b74724"/><rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#ffae32"/><rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
 <text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Separate launches</text>
-<rect x="290.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#087c70"/>
+<rect x="290.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/>
 <text x="325.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">One batch</text>
 <path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
 <text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
@@ -21,19 +21,19 @@
 <path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">20</text>
 <text x="213.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">8 builds</text>
-<rect x="141.00" y="311.65" width="70.00" height="97.35" rx="2" fill="#b74724"/><rect x="141.00" y="311.65" width="70.00" height="97.35" rx="2" fill="url(#stripe)"/>
-<text x="176.00" y="302.65" text-anchor="middle" font-size="16" font-weight="700" fill="#b74724">6.56</text>
-<rect x="215.00" y="377.52" width="70.00" height="31.48" rx="2" fill="#087c70"/>
-<text x="250.00" y="368.52" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">2.12</text>
+<rect x="141.00" y="311.65" width="70.00" height="97.35" rx="2" fill="#ffae32"/><rect x="141.00" y="311.65" width="70.00" height="97.35" rx="2" fill="url(#stripe)"/>
+<text x="176.00" y="302.65" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">6.56</text>
+<rect x="215.00" y="377.52" width="70.00" height="31.48" rx="2" fill="#16c46b"/>
+<text x="250.00" y="368.52" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">2.12</text>
 <text x="503.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">32 builds</text>
-<rect x="431.00" y="183.08" width="70.00" height="225.92" rx="2" fill="#b74724"/><rect x="431.00" y="183.08" width="70.00" height="225.92" rx="2" fill="url(#stripe)"/>
-<text x="466.00" y="174.08" text-anchor="middle" font-size="16" font-weight="700" fill="#b74724">15.21</text>
-<rect x="505.00" y="389.33" width="70.00" height="19.67" rx="2" fill="#087c70"/>
-<text x="540.00" y="380.33" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">1.32</text>
+<rect x="431.00" y="183.08" width="70.00" height="225.92" rx="2" fill="#ffae32"/><rect x="431.00" y="183.08" width="70.00" height="225.92" rx="2" fill="url(#stripe)"/>
+<text x="466.00" y="174.08" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">15.21</text>
+<rect x="505.00" y="389.33" width="70.00" height="19.67" rx="2" fill="#16c46b"/>
+<text x="540.00" y="380.33" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">1.32</text>
 <text x="793.00" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">64 builds</text>
-<rect x="721.00" y="138.81" width="70.00" height="270.19" rx="2" fill="#b74724"/><rect x="721.00" y="138.81" width="70.00" height="270.19" rx="2" fill="url(#stripe)"/>
-<text x="756.00" y="129.81" text-anchor="middle" font-size="16" font-weight="700" fill="#b74724">18.19</text>
-<rect x="795.00" y="393.01" width="70.00" height="15.99" rx="2" fill="#087c70"/>
-<text x="830.00" y="384.01" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">1.08</text>
+<rect x="721.00" y="138.81" width="70.00" height="270.19" rx="2" fill="#ffae32"/><rect x="721.00" y="138.81" width="70.00" height="270.19" rx="2" fill="url(#stripe)"/>
+<text x="756.00" y="129.81" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">18.19</text>
+<rect x="795.00" y="393.01" width="70.00" height="15.99" rx="2" fill="#16c46b"/>
+<text x="830.00" y="384.01" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">1.08</text>
 </g>
 </svg>
