@@ -1,0 +1,750 @@
+{
+  "sha256": {
+    "base": "3f711ce08508f5c8ed38b54d2444cf818b208fc060ba5c347301a291604fbef1",
+    "candidate": "bb54592cd8eab5ae1cc0bdd5833dfc126f1510a1352330b17b64304f9008fb74"
+  },
+  "pairs": {
+    "warm": [
+      {
+        "base": {
+          "wall_s": 2.35404,
+          "cpu_s": 2.24162,
+          "rss_kib": 566928,
+          "engine_compile_s": 0.01974,
+          "guest_s": 2.31992,
+          "parse_s": 0.07271,
+          "typecheck_s": 0.31054,
+          "lifetime_s": 1.0214,
+          "optimize_s": 0.18176,
+          "backend_s": 0.72235
+        },
+        "candidate": {
+          "wall_s": 2.50986,
+          "cpu_s": 2.36487,
+          "rss_kib": 543444,
+          "engine_compile_s": 0.02191,
+          "guest_s": 2.47041,
+          "parse_s": 0.07274,
+          "typecheck_s": 0.33133,
+          "lifetime_s": 0.99067,
+          "optimize_s": 0.19334,
+          "backend_s": 0.86835
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 2.48295,
+          "cpu_s": 2.3472,
+          "rss_kib": 543736,
+          "engine_compile_s": 0.02277,
+          "guest_s": 2.44552,
+          "parse_s": 0.08321,
+          "typecheck_s": 0.35228,
+          "lifetime_s": 1.05305,
+          "optimize_s": 0.19125,
+          "backend_s": 0.75332
+        },
+        "base": {
+          "wall_s": 2.41883,
+          "cpu_s": 2.31334,
+          "rss_kib": 566960,
+          "engine_compile_s": 0.02101,
+          "guest_s": 2.38283,
+          "parse_s": 0.08192,
+          "typecheck_s": 0.33613,
+          "lifetime_s": 1.06094,
+          "optimize_s": 0.18632,
+          "backend_s": 0.70714
+        }
+      },
+      {
+        "base": {
+          "wall_s": 2.73742,
+          "cpu_s": 2.55742,
+          "rss_kib": 566992,
+          "engine_compile_s": 0.01914,
+          "guest_s": 2.7048,
+          "parse_s": 0.08249,
+          "typecheck_s": 0.46021,
+          "lifetime_s": 1.22215,
+          "optimize_s": 0.19576,
+          "backend_s": 0.73268
+        },
+        "candidate": {
+          "wall_s": 2.45159,
+          "cpu_s": 2.34177,
+          "rss_kib": 543484,
+          "engine_compile_s": 0.02178,
+          "guest_s": 2.41672,
+          "parse_s": 0.07517,
+          "typecheck_s": 0.32812,
+          "lifetime_s": 1.05825,
+          "optimize_s": 0.20048,
+          "backend_s": 0.7423
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 2.36859,
+          "cpu_s": 2.25721,
+          "rss_kib": 543628,
+          "engine_compile_s": 0.02522,
+          "guest_s": 2.32708,
+          "parse_s": 0.08626,
+          "typecheck_s": 0.33479,
+          "lifetime_s": 0.98776,
+          "optimize_s": 0.17694,
+          "backend_s": 0.72829
+        },
+        "base": {
+          "wall_s": 2.60925,
+          "cpu_s": 2.44564,
+          "rss_kib": 566600,
+          "engine_compile_s": 0.02096,
+          "guest_s": 2.57254,
+          "parse_s": 0.07825,
+          "typecheck_s": 0.33346,
+          "lifetime_s": 1.10536,
+          "optimize_s": 0.19579,
+          "backend_s": 0.84716
+        }
+      },
+      {
+        "base": {
+          "wall_s": 2.49015,
+          "cpu_s": 2.38333,
+          "rss_kib": 566776,
+          "engine_compile_s": 0.02178,
+          "guest_s": 2.449,
+          "parse_s": 0.07499,
+          "typecheck_s": 0.32889,
+          "lifetime_s": 1.11252,
+          "optimize_s": 0.19384,
+          "backend_s": 0.72687
+        },
+        "candidate": {
+          "wall_s": 2.41486,
+          "cpu_s": 2.30024,
+          "rss_kib": 543424,
+          "engine_compile_s": 0.02433,
+          "guest_s": 2.37425,
+          "parse_s": 0.08253,
+          "typecheck_s": 0.34863,
+          "lifetime_s": 1.02659,
+          "optimize_s": 0.18517,
+          "backend_s": 0.72039
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 2.2726,
+          "cpu_s": 2.19576,
+          "rss_kib": 543232,
+          "engine_compile_s": 0.0223,
+          "guest_s": 2.23624,
+          "parse_s": 0.07427,
+          "typecheck_s": 0.31531,
+          "lifetime_s": 0.95718,
+          "optimize_s": 0.17878,
+          "backend_s": 0.69907
+        },
+        "base": {
+          "wall_s": 2.69863,
+          "cpu_s": 2.4763,
+          "rss_kib": 566992,
+          "engine_compile_s": 0.02096,
+          "guest_s": 2.6631,
+          "parse_s": 0.07385,
+          "typecheck_s": 0.32294,
+          "lifetime_s": 1.09247,
+          "optimize_s": 0.18066,
+          "backend_s": 0.98228
+        }
+      }
+    ],
+    "cold": [
+      {
+        "base": {
+          "wall_s": 3.89521,
+          "cpu_s": 7.23043,
+          "rss_kib": 1082240,
+          "engine_compile_s": 1.13649,
+          "guest_s": 2.70447,
+          "parse_s": 0.09208,
+          "typecheck_s": 0.39429,
+          "lifetime_s": 1.35368,
+          "optimize_s": 0.18706,
+          "backend_s": 0.66437
+        },
+        "candidate": {
+          "wall_s": 2.81726,
+          "cpu_s": 6.40288,
+          "rss_kib": 1048508,
+          "engine_compile_s": 0.49485,
+          "guest_s": 2.26815,
+          "parse_s": 0.07789,
+          "typecheck_s": 0.2962,
+          "lifetime_s": 0.984,
+          "optimize_s": 0.17724,
+          "backend_s": 0.72031
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 3.34052,
+          "cpu_s": 6.79555,
+          "rss_kib": 1042744,
+          "engine_compile_s": 0.98432,
+          "guest_s": 2.30142,
+          "parse_s": 0.09414,
+          "typecheck_s": 0.33543,
+          "lifetime_s": 0.94828,
+          "optimize_s": 0.18577,
+          "backend_s": 0.72498
+        },
+        "base": {
+          "wall_s": 2.98876,
+          "cpu_s": 6.75487,
+          "rss_kib": 1079896,
+          "engine_compile_s": 0.53144,
+          "guest_s": 2.40305,
+          "parse_s": 0.07736,
+          "typecheck_s": 0.33838,
+          "lifetime_s": 1.08215,
+          "optimize_s": 0.18776,
+          "backend_s": 0.70525
+        }
+      },
+      {
+        "base": {
+          "wall_s": 3.11536,
+          "cpu_s": 6.76205,
+          "rss_kib": 1066848,
+          "engine_compile_s": 0.52643,
+          "guest_s": 2.52576,
+          "parse_s": 0.08278,
+          "typecheck_s": 0.35776,
+          "lifetime_s": 1.14023,
+          "optimize_s": 0.19888,
+          "backend_s": 0.73348
+        },
+        "candidate": {
+          "wall_s": 3.09049,
+          "cpu_s": 6.69109,
+          "rss_kib": 1038976,
+          "engine_compile_s": 0.62408,
+          "guest_s": 2.40892,
+          "parse_s": 0.08182,
+          "typecheck_s": 0.357,
+          "lifetime_s": 1.00637,
+          "optimize_s": 0.2129,
+          "backend_s": 0.73736
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 2.99241,
+          "cpu_s": 6.77028,
+          "rss_kib": 1045084,
+          "engine_compile_s": 0.50001,
+          "guest_s": 2.42657,
+          "parse_s": 0.08374,
+          "typecheck_s": 0.33122,
+          "lifetime_s": 1.06153,
+          "optimize_s": 0.19169,
+          "backend_s": 0.74618
+        },
+        "base": {
+          "wall_s": 4.38568,
+          "cpu_s": 7.51867,
+          "rss_kib": 1066204,
+          "engine_compile_s": 0.56499,
+          "guest_s": 3.69753,
+          "parse_s": 0.09784,
+          "typecheck_s": 0.50272,
+          "lifetime_s": 1.49667,
+          "optimize_s": 0.37597,
+          "backend_s": 1.20605
+        }
+      },
+      {
+        "base": {
+          "wall_s": 3.01822,
+          "cpu_s": 6.71001,
+          "rss_kib": 1072368,
+          "engine_compile_s": 0.48327,
+          "guest_s": 2.47377,
+          "parse_s": 0.08562,
+          "typecheck_s": 0.33464,
+          "lifetime_s": 1.102,
+          "optimize_s": 0.19362,
+          "backend_s": 0.744
+        },
+        "candidate": {
+          "wall_s": 2.9961,
+          "cpu_s": 6.7042,
+          "rss_kib": 1042708,
+          "engine_compile_s": 0.53174,
+          "guest_s": 2.40907,
+          "parse_s": 0.08406,
+          "typecheck_s": 0.34635,
+          "lifetime_s": 1.02613,
+          "optimize_s": 0.2247,
+          "backend_s": 0.71435
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 3.13764,
+          "cpu_s": 6.84985,
+          "rss_kib": 1055568,
+          "engine_compile_s": 0.56557,
+          "guest_s": 2.51445,
+          "parse_s": 0.08664,
+          "typecheck_s": 0.32596,
+          "lifetime_s": 1.16472,
+          "optimize_s": 0.19667,
+          "backend_s": 0.72696
+        },
+        "base": {
+          "wall_s": 2.95162,
+          "cpu_s": 6.72327,
+          "rss_kib": 1072888,
+          "engine_compile_s": 0.48113,
+          "guest_s": 2.41601,
+          "parse_s": 0.07379,
+          "typecheck_s": 0.34529,
+          "lifetime_s": 1.08503,
+          "optimize_s": 0.1816,
+          "backend_s": 0.71813
+        }
+      }
+    ],
+    "native1": [
+      {
+        "base": {
+          "wall_s": 1.40672,
+          "cpu_s": 1.31739,
+          "rss_kib": 407420,
+          "parse_s": 0.05079,
+          "typecheck_s": 0.18403,
+          "lifetime_s": 0.70873,
+          "optimize_s": 0.14654,
+          "backend_s": 0.29126
+        },
+        "candidate": {
+          "wall_s": 1.75985,
+          "cpu_s": 1.47402,
+          "rss_kib": 405724,
+          "parse_s": 0.05829,
+          "typecheck_s": 0.31428,
+          "lifetime_s": 0.77435,
+          "optimize_s": 0.20959,
+          "backend_s": 0.37748
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 1.04889,
+          "cpu_s": 1.00725,
+          "rss_kib": 405980,
+          "parse_s": 0.04645,
+          "typecheck_s": 0.16473,
+          "lifetime_s": 0.47269,
+          "optimize_s": 0.11989,
+          "backend_s": 0.22153
+        },
+        "base": {
+          "wall_s": 1.17335,
+          "cpu_s": 1.12588,
+          "rss_kib": 407640,
+          "parse_s": 0.0469,
+          "typecheck_s": 0.17862,
+          "lifetime_s": 0.5805,
+          "optimize_s": 0.12263,
+          "backend_s": 0.226
+        }
+      },
+      {
+        "base": {
+          "wall_s": 1.24126,
+          "cpu_s": 1.18987,
+          "rss_kib": 407580,
+          "parse_s": 0.05165,
+          "typecheck_s": 0.17755,
+          "lifetime_s": 0.60911,
+          "optimize_s": 0.13272,
+          "backend_s": 0.24896
+        },
+        "candidate": {
+          "wall_s": 1.17213,
+          "cpu_s": 1.12733,
+          "rss_kib": 405796,
+          "parse_s": 0.06121,
+          "typecheck_s": 0.18257,
+          "lifetime_s": 0.53201,
+          "optimize_s": 0.12843,
+          "backend_s": 0.24788
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 1.53116,
+          "cpu_s": 1.3021,
+          "rss_kib": 405524,
+          "parse_s": 0.10749,
+          "typecheck_s": 0.34514,
+          "lifetime_s": 0.65943,
+          "optimize_s": 0.1517,
+          "backend_s": 0.24593
+        },
+        "base": {
+          "wall_s": 1.33768,
+          "cpu_s": 1.27633,
+          "rss_kib": 408124,
+          "parse_s": 0.05885,
+          "typecheck_s": 0.18588,
+          "lifetime_s": 0.68551,
+          "optimize_s": 0.14344,
+          "backend_s": 0.24354
+        }
+      },
+      {
+        "base": {
+          "wall_s": 1.26102,
+          "cpu_s": 1.21741,
+          "rss_kib": 407400,
+          "parse_s": 0.0489,
+          "typecheck_s": 0.18796,
+          "lifetime_s": 0.60936,
+          "optimize_s": 0.13527,
+          "backend_s": 0.25818
+        },
+        "candidate": {
+          "wall_s": 1.29936,
+          "cpu_s": 1.22899,
+          "rss_kib": 405572,
+          "parse_s": 0.05253,
+          "typecheck_s": 0.1858,
+          "lifetime_s": 0.64033,
+          "optimize_s": 0.1433,
+          "backend_s": 0.25682
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 1.17151,
+          "cpu_s": 1.12934,
+          "rss_kib": 406072,
+          "parse_s": 0.05056,
+          "typecheck_s": 0.18836,
+          "lifetime_s": 0.54927,
+          "optimize_s": 0.13549,
+          "backend_s": 0.22832
+        },
+        "base": {
+          "wall_s": 1.26238,
+          "cpu_s": 1.20323,
+          "rss_kib": 407572,
+          "parse_s": 0.0474,
+          "typecheck_s": 0.1851,
+          "lifetime_s": 0.62145,
+          "optimize_s": 0.13957,
+          "backend_s": 0.24512
+        }
+      }
+    ],
+    "native8": [
+      {
+        "base": {
+          "wall_s": 1.00194,
+          "cpu_s": 1.73829,
+          "rss_kib": 620648,
+          "parse_s": 0.06868,
+          "typecheck_s": 0.22434,
+          "lifetime_s": 0.48084,
+          "optimize_s": 0.10613,
+          "backend_s": 0.07946
+        },
+        "candidate": {
+          "wall_s": 1.31923,
+          "cpu_s": 1.97014,
+          "rss_kib": 632604,
+          "parse_s": 0.04737,
+          "typecheck_s": 0.28059,
+          "lifetime_s": 0.61871,
+          "optimize_s": 0.17603,
+          "backend_s": 0.14937
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 0.84852,
+          "cpu_s": 1.69571,
+          "rss_kib": 634524,
+          "parse_s": 0.0406,
+          "typecheck_s": 0.14321,
+          "lifetime_s": 0.41198,
+          "optimize_s": 0.1316,
+          "backend_s": 0.07628
+        },
+        "base": {
+          "wall_s": 1.06277,
+          "cpu_s": 1.84447,
+          "rss_kib": 637924,
+          "parse_s": 0.05156,
+          "typecheck_s": 0.27905,
+          "lifetime_s": 0.52455,
+          "optimize_s": 0.09358,
+          "backend_s": 0.07202
+        }
+      },
+      {
+        "base": {
+          "wall_s": 0.89055,
+          "cpu_s": 1.7107,
+          "rss_kib": 634576,
+          "parse_s": 0.0424,
+          "typecheck_s": 0.16782,
+          "lifetime_s": 0.47368,
+          "optimize_s": 0.09657,
+          "backend_s": 0.07057
+        },
+        "candidate": {
+          "wall_s": 0.83868,
+          "cpu_s": 1.66861,
+          "rss_kib": 639376,
+          "parse_s": 0.04138,
+          "typecheck_s": 0.16643,
+          "lifetime_s": 0.43228,
+          "optimize_s": 0.09646,
+          "backend_s": 0.06652
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 0.89957,
+          "cpu_s": 1.70494,
+          "rss_kib": 632980,
+          "parse_s": 0.04162,
+          "typecheck_s": 0.18211,
+          "lifetime_s": 0.46438,
+          "optimize_s": 0.09429,
+          "backend_s": 0.07292
+        },
+        "base": {
+          "wall_s": 0.92995,
+          "cpu_s": 1.78257,
+          "rss_kib": 633644,
+          "parse_s": 0.043,
+          "typecheck_s": 0.17107,
+          "lifetime_s": 0.48706,
+          "optimize_s": 0.11651,
+          "backend_s": 0.0708
+        }
+      },
+      {
+        "base": {
+          "wall_s": 0.89875,
+          "cpu_s": 1.73091,
+          "rss_kib": 633528,
+          "parse_s": 0.04473,
+          "typecheck_s": 0.17383,
+          "lifetime_s": 0.46158,
+          "optimize_s": 0.0986,
+          "backend_s": 0.07418
+        },
+        "candidate": {
+          "wall_s": 0.87185,
+          "cpu_s": 1.70328,
+          "rss_kib": 636172,
+          "parse_s": 0.04413,
+          "typecheck_s": 0.18453,
+          "lifetime_s": 0.43816,
+          "optimize_s": 0.09641,
+          "backend_s": 0.06774
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 1.04773,
+          "cpu_s": 1.80795,
+          "rss_kib": 636980,
+          "parse_s": 0.04403,
+          "typecheck_s": 0.18973,
+          "lifetime_s": 0.5158,
+          "optimize_s": 0.17306,
+          "backend_s": 0.08957
+        },
+        "base": {
+          "wall_s": 0.88933,
+          "cpu_s": 1.73714,
+          "rss_kib": 639828,
+          "parse_s": 0.03889,
+          "typecheck_s": 0.17498,
+          "lifetime_s": 0.46941,
+          "optimize_s": 0.09711,
+          "backend_s": 0.06893
+        }
+      }
+    ],
+    "fast": [
+      {
+        "base": {
+          "wall_s": 5.80682,
+          "cpu_s": 8.32945,
+          "rss_kib": 1089304,
+          "engine_compile_s": 0.42497,
+          "guest_s": 5.32381,
+          "parse_s": 0.28379,
+          "typecheck_s": 0.72352,
+          "lifetime_s": 2.76436,
+          "optimize_s": 0.38047,
+          "backend_s": 1.15381
+        },
+        "candidate": {
+          "wall_s": 5.43558,
+          "cpu_s": 8.02997,
+          "rss_kib": 1079168,
+          "engine_compile_s": 0.41345,
+          "guest_s": 4.96131,
+          "parse_s": 0.26959,
+          "typecheck_s": 0.67773,
+          "lifetime_s": 2.27417,
+          "optimize_s": 0.50131,
+          "backend_s": 1.22388
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 5.45358,
+          "cpu_s": 8.02754,
+          "rss_kib": 1073108,
+          "engine_compile_s": 0.41397,
+          "guest_s": 4.98158,
+          "parse_s": 0.27073,
+          "typecheck_s": 0.67772,
+          "lifetime_s": 2.40905,
+          "optimize_s": 0.39674,
+          "backend_s": 1.21148
+        },
+        "base": {
+          "wall_s": 5.84776,
+          "cpu_s": 8.41544,
+          "rss_kib": 1087204,
+          "engine_compile_s": 0.41707,
+          "guest_s": 5.36592,
+          "parse_s": 0.28595,
+          "typecheck_s": 0.60976,
+          "lifetime_s": 2.80962,
+          "optimize_s": 0.40931,
+          "backend_s": 1.23429
+        }
+      },
+      {
+        "base": {
+          "wall_s": 6.66185,
+          "cpu_s": 8.84513,
+          "rss_kib": 1101824,
+          "engine_compile_s": 0.41138,
+          "guest_s": 6.18637,
+          "parse_s": 0.2683,
+          "typecheck_s": 0.8491,
+          "lifetime_s": 3.47445,
+          "optimize_s": 0.39194,
+          "backend_s": 1.18746
+        },
+        "candidate": {
+          "wall_s": 5.50749,
+          "cpu_s": 8.1349,
+          "rss_kib": 1079180,
+          "engine_compile_s": 0.3922,
+          "guest_s": 5.0385,
+          "parse_s": 0.2806,
+          "typecheck_s": 0.68589,
+          "lifetime_s": 2.42832,
+          "optimize_s": 0.40245,
+          "backend_s": 1.22348
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 5.3543,
+          "cpu_s": 7.98301,
+          "rss_kib": 1088848,
+          "engine_compile_s": 0.41365,
+          "guest_s": 4.88204,
+          "parse_s": 0.27567,
+          "typecheck_s": 0.68656,
+          "lifetime_s": 2.37768,
+          "optimize_s": 0.37474,
+          "backend_s": 1.15332
+        },
+        "base": {
+          "wall_s": 5.96453,
+          "cpu_s": 8.48152,
+          "rss_kib": 1103800,
+          "engine_compile_s": 0.38685,
+          "guest_s": 5.50752,
+          "parse_s": 0.27408,
+          "typecheck_s": 0.65747,
+          "lifetime_s": 2.95613,
+          "optimize_s": 0.40508,
+          "backend_s": 1.19507
+        }
+      },
+      {
+        "base": {
+          "wall_s": 5.72507,
+          "cpu_s": 8.35092,
+          "rss_kib": 1102372,
+          "engine_compile_s": 0.38077,
+          "guest_s": 5.28575,
+          "parse_s": 0.26722,
+          "typecheck_s": 0.65352,
+          "lifetime_s": 2.79976,
+          "optimize_s": 0.39188,
+          "backend_s": 1.15695
+        },
+        "candidate": {
+          "wall_s": 6.41228,
+          "cpu_s": 8.60187,
+          "rss_kib": 1007376,
+          "engine_compile_s": 0.41217,
+          "guest_s": 5.94449,
+          "parse_s": 0.27846,
+          "typecheck_s": 0.68627,
+          "lifetime_s": 3.10882,
+          "optimize_s": 0.60533,
+          "backend_s": 1.25115
+        }
+      },
+      {
+        "candidate": {
+          "wall_s": 5.5268,
+          "cpu_s": 8.05243,
+          "rss_kib": 1078300,
+          "engine_compile_s": 0.35969,
+          "guest_s": 5.11937,
+          "parse_s": 0.27003,
+          "typecheck_s": 0.65905,
+          "lifetime_s": 2.6849,
+          "optimize_s": 0.35517,
+          "backend_s": 1.13637
+        },
+        "base": {
+          "wall_s": 6.06707,
+          "cpu_s": 8.48587,
+          "rss_kib": 1095580,
+          "engine_compile_s": 0.36995,
+          "guest_s": 5.64343,
+          "parse_s": 0.29892,
+          "typecheck_s": 0.86114,
+          "lifetime_s": 2.89133,
+          "optimize_s": 0.40836,
+          "backend_s": 1.16752
+        }
+      }
+    ]
+  }
+}

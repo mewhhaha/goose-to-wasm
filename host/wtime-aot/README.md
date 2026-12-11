@@ -16,13 +16,14 @@ The binary is `host/wtime-aot/target/release/goose-wtime-aot`.
 
 ```sh
 goose-wtime-aot module.wasm [--entry NAME] [--fast] [--cache PATH] [--inc-cache DIR]
-                [--timing-json PATH] [-- program arguments...]
+                [--memory-limit-mib N] [--timing-json PATH] [-- program arguments...]
 ```
 
 - `--entry NAME`: invoke exported function `NAME` after `_start` (for example `--entry squid_goose_main` for `squid-lang` compiled with `--library --reachable-program`).
 - `--fast`: disable Stage 2 AOT optimizations (`OptLevel::None`) for faster cold compilation.
 - `--cache PATH`: serialize the compiled native `StoreCdylib` ELF `.so` beside a SHA-256 stamp (`PATH.stamp`) and reuse it when the `.wasm` bytes and optimization mode match.
 - `--inc-cache DIR`: enable per-function content-addressed x86-64 incremental caching (`DIR/x64-inc`) so edited modules recompile only modified Wasm functions and relink unchanged functions directly into full O2 native machine code. Automatically passed as `<cache-dir>/wtime-aot-inc` when running `goosew --cache-dir DIR --runner wtime-aot --run`.
+- `--memory-limit-mib N` sets the linear memory limit in MiB for each instance, including each worker. The default is 16,384 MiB (16 GiB). The module’s own memory maximum still applies.
 - `--timing-json PATH`: write engine timings (`compile_ns`, `instantiate_ns`, `run_ns`, `compile_instantiate_ns`, `start_function_ns`, `engine_total_ns`).
 
 For a sequence of edited modules, pass a newline-delimited file or FIFO with
@@ -37,3 +38,27 @@ first guest failure stops the sequence and supplies the exit status.
 goose-wtime-aot --module-list edits.txt --inc-cache .aot --entry squid_goose_main \
   --timing-json timings.jsonl -- --help
 ```
+
+## Rebuild the compiler inside wtime-aot
+
+From the repository root, build a Wasm64 compiler with enough space for its
+fixed data regions. Then use that compiler to compile the same sources again.
+This assumes a current native `goosew` on PATH and the release host built above.
+
+```sh
+mkdir -p build/self-compile
+set -- selfhost/main.goose --stdlib stdlib --wasm-memory64 --wasm-max-pages 4194304 -O2
+GOOSEW_DAEMON=0 goosew "$@" -o build/self-compile/goosew.wasm
+host/wtime-aot/target/release/goose-wtime-aot build/self-compile/goosew.wasm \
+  --memory-limit-mib 262144 --timing-json build/self-compile/time.json \
+  -- "$@" -o build/self-compile/rebuilt.wasm
+cmp build/self-compile/goosew.wasm build/self-compile/rebuilt.wasm
+```
+
+The two limits allow 256 GiB of **virtual** memory on a 64-bit host. Keep
+the small initial memory so untouched pages stay sparse. The compiler uses
+only parts of its fixed regions, which are spread throughout the address
+space. Raising the host limit alone cannot enlarge regions in a module that
+was built with a smaller maximum. Set this higher bound only for trusted
+workloads with sufficient address space. See the [full-build measurements](../../bench/results/2026-12-11/selfhost-wtime-aot/README.md)
+for resident memory and the difference between cold and precompiled runs.

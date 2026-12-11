@@ -32,8 +32,9 @@ use wtime_aot_host::{
 
 const USAGE: &str = "\
 usage: goose-wtime-aot (module.wasm | --module-list FILE) [--entry NAME] [--fast] [--cache PATH]
-                       [--inc-cache DIR] [--timing-json PATH] [-- program arguments...]
+                       [--inc-cache DIR] [--memory-limit-mib N] [--timing-json PATH] [-- program arguments...]
 
+--memory-limit-mib sets the linear memory limit per instance (default 16384).
 --module-list reads one module path per line from FILE (or a FIFO), running each
 with fresh guest state. Stops on the first failure. --timing-json writes JSON Lines
 in list mode, one completed invocation per line.";
@@ -48,6 +49,7 @@ struct Options {
     entry: Option<String>,
     fast: bool,
     threads: Option<i64>,
+    memory_limit: usize,
     cache: Option<PathBuf>,
     inc_cache: Option<PathBuf>,
     timing_json: Option<PathBuf>,
@@ -81,7 +83,7 @@ struct HostState {
 }
 
 impl HostState {
-    fn new(args: Vec<Vec<u8>>, resource_dir: Option<Vec<u8>>) -> Self {
+    fn new(args: Vec<Vec<u8>>, resource_dir: Option<Vec<u8>>, memory_limit: usize) -> Self {
         Self {
             memory: None,
             reserve_fn: None,
@@ -100,7 +102,7 @@ impl HostState {
             last_errno: AtomicI32::new(0),
             exit_code: None,
             abort_message: None,
-            limits: StoreLimitsBuilder::new().memory_size(16usize << 30).build(),
+            limits: StoreLimitsBuilder::new().memory_size(memory_limit).build(),
         }
     }
 
@@ -1416,6 +1418,7 @@ fn parse_args() -> Result<Options, String> {
     let mut entry: Option<String> = None;
     let mut fast = false;
     let mut threads_opt: Option<i64> = None;
+    let mut memory_limit = 16usize << 30;
     let mut cache: Option<PathBuf> = None;
     let mut inc_cache: Option<PathBuf> = None;
     let mut timing_json: Option<PathBuf> = None;
@@ -1443,6 +1446,15 @@ fn parse_args() -> Result<Options, String> {
                 .parse()
                 .map_err(|_| "invalid --threads value".to_string())?;
             threads_opt = Some(n);
+        } else if arg == "--memory-limit-mib" {
+            i += 1;
+            let v = own.get(i).ok_or("missing value for --memory-limit-mib")?;
+            memory_limit = String::from_utf8_lossy(v)
+                .parse::<usize>()
+                .ok()
+                .filter(|&mib| mib > 0)
+                .and_then(|mib| mib.checked_mul(1 << 20))
+                .ok_or("invalid --memory-limit-mib value")?;
         } else if arg == "--cache" {
             i += 1;
             let Some(v) = own.get(i) else {
@@ -1482,6 +1494,7 @@ fn parse_args() -> Result<Options, String> {
         entry,
         fast,
         threads: threads_opt,
+        memory_limit,
         cache,
         inc_cache,
         timing_json,
@@ -1567,6 +1580,7 @@ fn run_module(opts: &Options, engine: &Engine, path: &Path, timing: Option<&mut 
     args.push(path.as_os_str().as_bytes().to_vec());
     args.extend_from_slice(&opts.program_args);
     let has_worker = module.exports().any(|e| e.name() == "goose.worker");
+    let memory_limit = opts.memory_limit;
     let thread_rt = if has_worker {
         let rt = threads::ThreadRuntime::new(opts.threads);
         let eng_c = engine.clone();
@@ -1575,13 +1589,13 @@ fn run_module(opts: &Options, engine: &Engine, path: &Path, timing: Option<&mut 
         let args_c = args.clone();
         let rdir_c = resource_dir.clone();
         rt.set_runner(Arc::new(move |run_id, worker_id, packet, contained| {
-            run_worker_wtime_aot(&eng_c, &mod_c, Arc::clone(&rt_c), args_c.clone(), rdir_c.clone(), run_id, worker_id, packet, contained)
+            run_worker_wtime_aot(&eng_c, &mod_c, Arc::clone(&rt_c), args_c.clone(), rdir_c.clone(), memory_limit, run_id, worker_id, packet, contained)
         }));
         Some(rt)
     } else {
         None
     };
-    let mut host_state = HostState::new(args, resource_dir);
+    let mut host_state = HostState::new(args, resource_dir, memory_limit);
     host_state.threads = thread_rt.clone();
     let mut store = Store::new(engine, host_state);
     store.limiter(|s| &mut s.limits);
@@ -1750,12 +1764,13 @@ fn run_worker_wtime_aot(
     rt: Arc<threads::ThreadRuntime>,
     args: Vec<Vec<u8>>,
     resource_dir: Option<Vec<u8>>,
+    memory_limit: usize,
     run_id: i64,
     worker_id: i32,
     packet: Vec<u8>,
     contained: bool,
 ) -> threads::WorkerOutcome {
-    let mut host_state = HostState::new(args, resource_dir);
+    let mut host_state = HostState::new(args, resource_dir, memory_limit);
     host_state.threads = Some(rt);
     host_state.self_thread_id = Some(run_id);
     host_state.contained = contained;

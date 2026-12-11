@@ -366,7 +366,7 @@ struct LifeReadBack { type_id: i64 = -1, places: i64 = -1, epoch: i64 = -1, set:
 // frame up the chain, 2 if a place of one was outside every frame of the
 // chain; as LifeSummary.walked, for the frame's current list.
 struct LifeEffect { kind: i32, node: i32, value: LifeValue, places: i32 = 0, cell: i32 = -1, field: i32 = -1, next: i32 = -1, previous_barrier: i32 = -1, owner: i32 = -1, index_key: i64 = -1, index_next: i32 = -1, epoch: i32 = 0, walked: i8 = 0, reached_places: i32 = -1, unperm_contents: i32 = -1 }
-struct LifeGlobalShrink { node: i64, place: i32, type_id: i32, frame: i64 }
+struct LifeGlobalShrink { node: i64, place: i32, type_id: i32, frame: i64, next: i64 }
 struct LifeFailure { node: i64, kind: i64 }
 struct LifeValError { token: i64, start: i64, len: i64 }
 // Per effect, for discovery merges: the next effect in its
@@ -479,6 +479,7 @@ struct LifeParValOut {
     alts: LifeIslAlt[:], sets: LifeIslSet[:], tuples: LifeIslVal[:],
 }
 root struct Lifetimes {
+    break_values: LifeBreakValues = LifeBreakValues {},
     ro: LifeRo,
     roots: LifeRoot[>..] = [LifeRoot {}], class_roots: LifeClassRoot[>..] = [LifeClassRoot {}], root_map_serial: i64[>..] = [], root_map_class: i32[>..] = [], sets: LifeSet[>..] = [LifeSet {}], alts: LifeAlt[>..] = [], cells: LifeCell[>..] = [],
     held_walks: LifeWalkMemo[>..] = [],
@@ -571,7 +572,7 @@ root struct Lifetimes {
     walk_work: LifeWalk[>..] = [], walk_scanned: i64[>..] = [],
     walk_seen: LifeWalkSlot[>..] = [], walk_seen_count: i64 = 0, walk_gen: i64 = 0, walk_elems: LifeWalkElem[>..] = [], last_walk_global: bool = false,
     shrink_safe: LifeWalkSlot[>..] = [], shrink_safe_count: i64 = 0, shrink_safe_gen: i64 = 0, shrink_safe_global: bool = true,
-    global_shrinks: LifeGlobalShrink[>..] = [],
+    global_shrinks: LifeGlobalShrink[>..] = [], global_shrink_heads: i64[>..] = [],
     future_global_gen: i64 = 0, last_future_nodes: i64[>..] = [], last_future_lasts: i64[>..] = [],
     shrink_clean: LifeShrinkClean[>..] = [], global_shrink_clean: LifeGlobalShrinkClean[>..] = [], shrink_ov: LifeOvSlot[>..] = [],
     dep_roots: i64[>..] = [], dep_callees: i64[>..] = [], dep_callee_stamps: i64[>..] = [],
@@ -3175,7 +3176,11 @@ fn life_relative_storage_walk(p: const Program&, ty: i64, include_pool: bool = f
     return answer;
 }
 
-fn life_fresh(p: const Program&, node: i64, temp_read: bool = false, dest_ty: i64 = -1) -> bool {
+// Block and loop results include every value-bearing break targeting them.
+// The syntax tree is stable throughout a lifetime pass. Collect the sparse
+// list once on demand, including for blocks without a single matching exit.
+struct LifeBreakValues { ready: bool = false, ids: i32[>..] = [] }
+fn life_fresh(p: const Program&, breaks: LifeBreakValues&, node: i64, temp_read: bool = false, dest_ty: i64 = -1) -> bool {
     var work: i64[>..] = [node]; var at = 0;
     while at < work.len {
         let current = work[at]; at += 1; if current < 0 { continue; }
@@ -3183,7 +3188,15 @@ fn life_fresh(p: const Program&, node: i64, temp_read: bool = false, dest_ty: i6
         if n.type_id == TYPE_VOID || n.kind == N_ARRAY || n.kind == N_FILL || n.kind == N_RECORD || n.kind == N_NULL { continue; }
         if n.kind == N_BLOCK || n.kind == N_LOOP || n.kind == N_WHILE || n.kind == N_FOR {
             if n.kind == N_BLOCK && n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 { work.push(n.last); }
-            for branch in p.nodes { if branch.kind == N_BREAK && branch.symbol == current && branch.left >= 0 { work.push(branch.left); } }
+            if !breaks.ready {
+                for branch, id in p.nodes {
+                    if branch.kind == N_BREAK && branch.left >= 0 { breaks.ids.push(id as i32); }
+                }
+                breaks.ready = true;
+            }
+            for id in breaks.ids {
+                if p.nodes[id].symbol == current { work.push(p.nodes[id].left); }
+            }
             continue;
         }
         if n.kind == N_RESULT { work.push(n.left); continue; }
@@ -3272,7 +3285,7 @@ inline fn life_copy(p: const Program&, l: Lifetimes&, node: i64, ty: i64, target
     life_copy_slow(p, l, node, ty, target, temp_read);
 }
 fn life_copy_slow(p: const Program&, l: Lifetimes&, node: i64, ty: i64, target: i64, temp_read: bool) {
-    if life_fresh(p, node, temp_read, ty) { return; }
+    if life_fresh(p, l.break_values, node, temp_read, ty) { return; }
     if target >= 0 && life_relative_named(p, l, node, ty, target) { return; }
     life_error(p, l, node, "copying a value containing self-relative references is unsupported; construct it in its destination");
 }
@@ -5994,12 +6007,20 @@ fn life_shrink_error(p: const Program&, l: Lifetimes&, node: i64, symbol: i64) {
 // Judge these shrinks once every body has been evaluated. A discovered
 // global store is relevant even if validation sees a kill before the shrink.
 fn life_record_global_shrink(l: Lifetimes&, node: i64, place: i64, type_id: i32, frame: i64, isl_fid: i64) {
-    var seen = false;
-    for old in l.global_shrinks {
-        if old.place == (place as i32) && old.type_id == type_id { seen = true; break; }
+    // Keep first-occurrence order for diagnostics. A place can be seen
+    // through several types, so compare both keys within its bucket.
+    if l.global_shrink_heads.len == 0 { l.global_shrink_heads.resize(256, -1); }
+    let slot = life_root_hash(place, l.global_shrink_heads.len - 1);
+    var at = l.global_shrink_heads[slot];
+    while at >= 0 {
+        let old = l.global_shrinks[at];
+        if old.place == (place as i32) && old.type_id == type_id { break; }
+        at = old.next;
     }
-    if !seen {
-        l.global_shrinks.push(LifeGlobalShrink { node: node, place: place as i32, type_id: type_id, frame: frame });
+    if at < 0 {
+        let next = l.global_shrink_heads[slot];
+        l.global_shrink_heads[slot] = l.global_shrinks.len;
+        l.global_shrinks.push(LifeGlobalShrink { node: node, place: place as i32, type_id: type_id, frame: frame, next: next });
     }
     if isl_fid > 0 && l.isl.enabled {
         if l.isl.f_gshr_head.len <= isl_fid { l.isl.f_gshr_head.resize(isl_fid + 1, -1); }
@@ -10980,7 +11001,7 @@ recursive fn life_call(p: const Program&, l: Lifetimes&, node: i64, n: const Nod
                     var constructing = element >= 0 && (l.ro.type_flags[element] & (TF_L_SC1 | TF_L_SC2 | TF_L_REL_POOL)) != 0;
                     if builtin == 25 && p.nodes[argument].next >= 0 {
                         let source = p.nodes[argument].next; let kind = p.nodes[source].kind;
-                        if kind != N_ARRAY && kind != N_FILL && life_fresh(p, source) { constructing = true; }
+                        if kind != N_ARRAY && kind != N_FILL && life_fresh(p, l.break_values, source) { constructing = true; }
                     }
                     if constructing { life_hold(l, receiver, node, 1); }
                 }
@@ -13224,6 +13245,7 @@ inline fn life_prep_ev(out: LifePrepOut&, events: i64[:], tag: i64, id: i64) {
 }
 
 fn life_prep_scan_chunk(ctx: const LifeBatchCtx&, out: LifePrepOut&, events: i64[:]) {
+    var breaks = LifeBreakValues {};
     let nodes = ctx.nodes; let symbols = ctx.symbols; let types = ctx.types; let tflags = ctx.state;
     let parents = ctx.parents; let functions = ctx.functions;
     let node_count = nodes.len; let sym_count = symbols.len; let tf_len = tflags.len;
@@ -13376,7 +13398,7 @@ fn life_prep_scan_chunk(ctx: const LifeBatchCtx&, out: LifePrepOut&, events: i64
                         var ha = nodes[n.first].next;
                         if !constructing && b == 25 && ha >= 0 {
                             let hk = nodes[ha].kind;
-                            if hk != N_ARRAY && hk != N_FILL && life_fresh(ctx.program, ha) { constructing = true; }
+                            if hk != N_ARRAY && hk != N_FILL && life_fresh(ctx.program, breaks, ha) { constructing = true; }
                         }
                         if constructing {
                             while ha >= 0 { life_prep_ev(out, events, FH_BUILD_HOLD as i64, ha); ha = nodes[ha].next; }
@@ -15263,7 +15285,7 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
     var place_work: i32[>..] = [];
     var hold_work: i32[>..] = [];
     var seq_work: i32[>..] = [];
-    var break_with_val: i32[>..] = [];
+    l.break_values.ids.clear();
     all_fns.clear();
     var has_cap = false;
     var has_byteview = false;
@@ -15314,7 +15336,7 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
                     if tag == 0 { life_queue_place(p, pb, place_work, id); }
                     else if tag < 8 { life_queue_hold(p, pb, hold_work, id, tag as u8); }
                     else if tag == 8 { life_mark_for_seq_subtree(p, pb, id, seq_work); }
-                    else if tag == 9 { pb.node_flags[p.nodes[id].symbol] |= NF_HAS_EXIT; break_with_val.push(id as i32); }
+                    else if tag == 9 { pb.node_flags[p.nodes[id].symbol] |= NF_HAS_EXIT; l.break_values.ids.push(id as i32); }
                     else if tag == 10 { all_fns.push(id); }
                     else if tag == 11 { fn_has_nested_out[id] |= 1; }
                     else if tag == 12 { fn_has_nested_out[id] |= 2; }
@@ -15348,7 +15370,7 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
         if checked_breaks { break; }
         checked_breaks = true;
         // Propagate NF_NEEDS_PLACE to N_BREAK values targeting any block/loop that needs place.
-        for id32 in break_with_val {
+        for id32 in l.break_values.ids {
             let id = id32 as i64;
             let n: const Node& = p.nodes[id];
             if (pb.node_flags[n.symbol] & NF_NEEDS_PLACE) != 0 { life_queue_place(p, pb, place_work, n.left); }
@@ -15516,6 +15538,7 @@ fn life_prepare_nodes(p: Program&, l: Lifetimes&, pb: LifePrepBufs&, full: bool,
                                    mode: 3, full: full, omit_reads: omit_reads, any_defer: any_defer };
         gp_life_dispatch(p.jobs, r_ctx, r_out[..]);
     }
+    l.break_values.ready = true;
     l.nodes_prepared = true;
     return omit_reads;
 }

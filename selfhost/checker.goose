@@ -8508,9 +8508,10 @@ recursive fn check_aggregate_operation(p: Program&, c: Checker&, node: i64, left
         if comparable {
             // Check the original operand before adapting arrays to slices.
             for operand in [p.nodes[node].left, p.nodes[node].right] {
+                var breaks = LifeBreakValues {};
                 let ty = p.nodes[operand].type_id;
                 if ty >= 0 && p.types[ty].kind != TY_REF && check_type_property(p, ty, 6) != 0 &&
-                   !life_storage_path(p, operand) && !life_fresh(p, operand, true) {
+                   !life_storage_path(p, operand) && !life_fresh(p, breaks, operand, true) {
                     diagnose(p, p.nodes[operand].token, "copying a value containing self-relative references is unsupported; construct it in its destination");
                     return -1;
                 }

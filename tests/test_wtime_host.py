@@ -360,6 +360,24 @@ class WtimeAotHostExecutionTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         return out
 
+    def test_memory64_growth_uses_runner_limit(self):
+        import wasmtime
+        wasm = self.work / "grow.wasm"
+        wasm.write_bytes(wasmtime.wat2wasm("""(module
+          (memory (export "memory") i64 1 524288)
+          (func (export "_start")
+            (if (i64.eq (memory.grow (i64.const 32)) (i64.const -1))
+              (then unreachable))))"""))
+        for limit, ok in [(2, False), (3, True)]:
+            run = subprocess.run([WTIME_AOT_HOST, wasm, "--memory-limit-mib", str(limit)],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode == 0, ok, run.stderr)
+        for invalid in ("0", "bogus", str(1 << 60)):
+            run = subprocess.run([WTIME_AOT_HOST, wasm, "--memory-limit-mib", invalid],
+                                 capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("invalid --memory-limit-mib", run.stderr)
+
     def test_module_list_starts_fresh_guests_and_stops_at_failure(self):
         last = self._compile('export "entry" fn entry() -> i32 { print(42); return 9; }',
                              memory64=True, library=True)
