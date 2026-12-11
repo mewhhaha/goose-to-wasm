@@ -1,0 +1,52 @@
+{
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "5bc03b08ea2681c3f44eb1a3a21d126036eda8aa00cd73f62383347cf0bda9ee",
+    "next_generation_c_sha256": "065e67b1c2054ac748cf0037207f0f5a7deec55fa32386634cbbaffdf1cb3808",
+    "third_generation_c_sha256": "065e67b1c2054ac748cf0037207f0f5a7deec55fa32386634cbbaffdf1cb3808",
+    "executable_sha256": "9c41bd661c52ae62e8a0de047d83acbf35f5dd01d96eb40a6d3d4a6bdb8bf633",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": false,
+      "build-next-generation": false
+    }
+  },
+  "checks": {
+    "conformance": {
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}"
+    },
+    "native-checks": {
+      "summary": "54 steps ok"
+    },
+    "conformance-memory64": {
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}"
+    }
+  },
+  "equivalence": {
+    "compared": 10721,
+    "changed_artifacts": {
+      "wasm2": 546
+    },
+    "changed_exit_stdout_or_stderr": 0
+  },
+  "curated_v8": {
+    "selected": 4668,
+    "passed": 4666,
+    "known_gaps": 2,
+    "unexpected_failures": 0
+  },
+  "units": {
+    "ran": 245,
+    "skipped": 18,
+    "failed": 0,
+    "rerun_reason": "The first suite used the old bundled-only assertion and a worktree without its local Python path."
+  },
+  "host_and_thread_tests": {
+    "ran": 25,
+    "failed": 0
+  },
+  "targeted_publication_fixtures": "Four prefix-resolution fixtures match the previous emitter at -O0 and -O2 in memory64."
+}

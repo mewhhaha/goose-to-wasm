@@ -2693,6 +2693,53 @@ class IncrementalCache(unittest.TestCase):
             proc.stdout.close()
             proc.stderr.close()
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux filesystem notifications")
+    def test_watch_adds_and_removes_header_publication(self):
+        fixture = ROOT / "tests/fixtures/contracts/upstream-differential/harvest/prefix_resolution/a42eb0276e.goose"
+        publishes = fixture.read_text()
+        plain = publishes.replace(
+            "values=create() { print(7); 7 };",
+            "values.clear(); values.push(7); values.push(8); values.push(9); print(7);",
+        )
+        self.assertNotEqual(plain, publishes)
+        entry = self.work / "main.goose"
+        entry.write_text(plain)
+        cold = self.work / "cold.wasm"
+        watched = self.work / "watched.wasm"
+        args = [COMPILER, entry, "--stdlib", STDLIB, "--wasm-memory64", "-O0", "--jobs", "4"]
+
+        with subprocess.Popen([*args, "--watch", "--cache-dir", self.cache, "-o", watched],
+                              cwd=self.work, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE) as watcher:
+            messages = queue.Queue()
+
+            def read_stderr():
+                for line in watcher.stderr:
+                    messages.put(line)
+                messages.put(None)
+
+            reader = threading.Thread(target=read_stderr, daemon=True)
+            reader.start()
+            try:
+                for source in (plain, publishes, plain, publishes):
+                    if entry.read_text() != source:
+                        edited = entry.with_suffix(".tmp")
+                        edited.write_text(source)
+                        edited.replace(entry)
+                    diagnostics = bytearray()
+                    while True:
+                        line = messages.get(timeout=30)
+                        self.assertIsNotNone(line, diagnostics.decode())
+                        if line == b"goosew: watching for changes\n":
+                            break
+                        diagnostics.extend(line)
+                    result = subprocess.run([*args, "-o", cold], cwd=self.work, capture_output=True)
+                    self.assertEqual((result.returncode, result.stderr), (0, bytes(diagnostics)))
+                    self.assertEqual(watched.read_bytes(), cold.read_bytes())
+            finally:
+                watcher.terminate()
+                watcher.wait(timeout=10)
+                reader.join(timeout=5)
+
     def test_watch_hot_splice_soundness_and_bit_exactness(self):
         """Batch 1B: CgWatchImage pwrite/writev hot-splice, CG_ENC_LINE, external default lines,
         resource first_fn order-invariance, file rotation commits, and cached stats line numbers."""

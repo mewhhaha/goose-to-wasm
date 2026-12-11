@@ -1,0 +1,637 @@
+{
+  "source_revision": "221ce5d792e766bb1d56477d8e2db8e32617b0de",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "node_versions": {
+    "node": "26.13.1",
+    "acorn": "8.19.0",
+    "ada": "4.0.0",
+    "amaro": "1.1.11",
+    "ares": "1.34.9",
+    "brotli": "1.2.1",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "libffi": "3.8.0",
+    "lief": "1.0.0",
+    "llhttp": "9.4.4",
+    "merve": "1.2.2",
+    "modules": "147",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.70.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "openssl": "3.5.9",
+    "simdjson": "5.0.3",
+    "simdutf": "7.7.0",
+    "sqlite": "3.54.1",
+    "tz": "2026e",
+    "undici": "8.12.4",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "14.6.202.34-node.40",
+    "zlib": "1.3.2.1-motley-456ae73",
+    "zstd": "1.5.7"
+  },
+  "host_cpus": {
+    "v8": 3,
+    "wtime": 5,
+    "aot": 7
+  },
+  "native_compilers": {
+    "base": "394ab9ae83c92fc6329281e192689faa4e53a79381e696570307c9767cd2599d",
+    "candidate_emission_reference": "76901789e91792415c570950615113ef2eaaad3687731045f350291e73ed37c1"
+  },
+  "wasm_bytes": {
+    "0": {
+      "base": 7846759,
+      "candidate": 6323499
+    },
+    "2": {
+      "base": 12795164,
+      "candidate": 10284425
+    }
+  },
+  "fixed": {
+    "v8": {
+      "host_sha256": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+      "input_revision": "221ce5d792e766bb1d56477d8e2db8e32617b0de",
+      "modules": {
+        "0": {
+          "base": "d72d4947bb093642f84c18fe982149fd3cbf1f29685e9b8a0dc0ef46e8949464",
+          "candidate": "fdfac4112f47543d32e5452f4cbf3c6ea7d2b8574049aa8291e50d150647613f"
+        },
+        "2": {
+          "base": "8e22c398884c94ecf9a6f0e9dd4082c9c12f12e4db76c184d95eacc4331d67cc",
+          "candidate": "e4c0512b9732833e0f69e847e8b1a21f41c424dd1d538aa6a9d1d8664f1726ed"
+        }
+      },
+      "levels": {
+        "0": {
+          "maze": {
+            "base": [
+              373490537,
+              379960140,
+              391755832,
+              350890886,
+              355160702
+            ],
+            "candidate": [
+              162076354,
+              208075642,
+              168117230,
+              166961087,
+              170489486
+            ]
+          },
+          "sorting": {
+            "base": [
+              743500143,
+              879087727,
+              834410582,
+              860321463,
+              920358419
+            ],
+            "candidate": [
+              446218160,
+              455970144,
+              424822412,
+              453766057,
+              525400246
+            ]
+          },
+          "sieve": {
+            "base": [
+              333068605
+            ],
+            "candidate": [
+              185754038
+            ]
+          },
+          "life": {
+            "base": [
+              340321954
+            ],
+            "candidate": [
+              185902487
+            ]
+          },
+          "sudoku": {
+            "base": [
+              332187980
+            ],
+            "candidate": [
+              177250706
+            ]
+          },
+          "squares": {
+            "base": [
+              83302344
+            ],
+            "candidate": [
+              66455589
+            ]
+          }
+        },
+        "2": {
+          "maze": {
+            "base": [
+              1085807650,
+              946305896,
+              875986158,
+              866912000,
+              830675666
+            ],
+            "candidate": [
+              500411768,
+              453412976,
+              392649694,
+              426602059,
+              382546950
+            ]
+          },
+          "sorting": {
+            "base": [
+              1189546601,
+              1068117005,
+              1042569410,
+              1059568771,
+              1070660106
+            ],
+            "candidate": [
+              614941720,
+              622544746,
+              606658765,
+              635047012,
+              681498355
+            ]
+          },
+          "sieve": {
+            "base": [
+              688081527
+            ],
+            "candidate": [
+              340094621
+            ]
+          },
+          "life": {
+            "base": [
+              635993355
+            ],
+            "candidate": [
+              319642948
+            ]
+          },
+          "sudoku": {
+            "base": [
+              587525843
+            ],
+            "candidate": [
+              309461436
+            ]
+          },
+          "squares": {
+            "base": [
+              129897085
+            ],
+            "candidate": [
+              112879213
+            ]
+          }
+        }
+      }
+    },
+    "wtime": {
+      "host_sha256": "9de61c65fe1f3456956ac75e932ee6fee5959b5220758cd4a4b82e2278ea1cd1",
+      "input_revision": "221ce5d792e766bb1d56477d8e2db8e32617b0de",
+      "modules": {
+        "0": {
+          "base": "d72d4947bb093642f84c18fe982149fd3cbf1f29685e9b8a0dc0ef46e8949464",
+          "candidate": "fdfac4112f47543d32e5452f4cbf3c6ea7d2b8574049aa8291e50d150647613f"
+        },
+        "2": {
+          "base": "8e22c398884c94ecf9a6f0e9dd4082c9c12f12e4db76c184d95eacc4331d67cc",
+          "candidate": "e4c0512b9732833e0f69e847e8b1a21f41c424dd1d538aa6a9d1d8664f1726ed"
+        }
+      },
+      "levels": {
+        "0": {
+          "maze": {
+            "base": [
+              2378770394,
+              2598690582,
+              2631729770
+            ],
+            "candidate": [
+              492896275,
+              513391557,
+              568716169
+            ]
+          },
+          "sorting": {
+            "base": [
+              5756231608,
+              5011913621,
+              4613731248
+            ],
+            "candidate": [
+              1294328848,
+              1315335526,
+              956422184
+            ]
+          },
+          "sieve": {
+            "base": [
+              1751273450
+            ],
+            "candidate": [
+              385557871
+            ]
+          },
+          "life": {
+            "base": [
+              1919380445
+            ],
+            "candidate": [
+              396295039
+            ]
+          },
+          "sudoku": {
+            "base": [
+              2039376655
+            ],
+            "candidate": [
+              417245349
+            ]
+          },
+          "squares": {
+            "base": [
+              58217547
+            ],
+            "candidate": [
+              30665035
+            ]
+          }
+        },
+        "2": {
+          "maze": {
+            "base": [
+              2255403613,
+              2165835793,
+              2202726048
+            ],
+            "candidate": [
+              474826288,
+              431384888,
+              436938044
+            ]
+          },
+          "sorting": {
+            "base": [
+              4960798450,
+              5073544294,
+              5158830142
+            ],
+            "candidate": [
+              1043492172,
+              999604883,
+              1493993467
+            ]
+          },
+          "sieve": {
+            "base": [
+              3501513049
+            ],
+            "candidate": [
+              664435441
+            ]
+          },
+          "life": {
+            "base": [
+              3337527503
+            ],
+            "candidate": [
+              652861026
+            ]
+          },
+          "sudoku": {
+            "base": [
+              3168015100
+            ],
+            "candidate": [
+              754391391
+            ]
+          },
+          "squares": {
+            "base": [
+              104120451
+            ],
+            "candidate": [
+              54379217
+            ]
+          }
+        }
+      }
+    },
+    "aot": {
+      "host_sha256": "b2725065c8599087879630e1b330fa1f70c6ce0260ba6561a43f6e3b46ef39ad",
+      "input_revision": "221ce5d792e766bb1d56477d8e2db8e32617b0de",
+      "modules": {
+        "0": {
+          "base": "d72d4947bb093642f84c18fe982149fd3cbf1f29685e9b8a0dc0ef46e8949464",
+          "candidate": "fdfac4112f47543d32e5452f4cbf3c6ea7d2b8574049aa8291e50d150647613f"
+        },
+        "2": {
+          "base": "8e22c398884c94ecf9a6f0e9dd4082c9c12f12e4db76c184d95eacc4331d67cc",
+          "candidate": "e4c0512b9732833e0f69e847e8b1a21f41c424dd1d538aa6a9d1d8664f1726ed"
+        }
+      },
+      "levels": {
+        "0": {
+          "maze": {
+            "base": [
+              21158320,
+              27475203,
+              18572874,
+              18849922,
+              19594618
+            ],
+            "candidate": [
+              10683219,
+              12478768,
+              10951627,
+              12511558,
+              9211147
+            ]
+          },
+          "sorting": {
+            "base": [
+              48619322,
+              45040843,
+              41138855,
+              43118363,
+              55039546
+            ],
+            "candidate": [
+              17034383,
+              17368401,
+              19385879,
+              16621415,
+              15557661
+            ]
+          },
+          "sieve": {
+            "base": [
+              17431220
+            ],
+            "candidate": [
+              7411768
+            ]
+          },
+          "life": {
+            "base": [
+              16274787
+            ],
+            "candidate": [
+              7167009
+            ]
+          },
+          "sudoku": {
+            "base": [
+              19485399
+            ],
+            "candidate": [
+              7234868
+            ]
+          },
+          "squares": {
+            "base": [
+              4494735
+            ],
+            "candidate": [
+              4831762
+            ]
+          }
+        },
+        "2": {
+          "maze": {
+            "base": [
+              29982639,
+              34842791,
+              37281256,
+              32057277,
+              30722174
+            ],
+            "candidate": [
+              12581957,
+              10093173,
+              11223066,
+              13911480,
+              11287956
+            ]
+          },
+          "sorting": {
+            "base": [
+              67366194,
+              71542001,
+              58500915,
+              63103129,
+              63604346
+            ],
+            "candidate": [
+              19144161,
+              24770409,
+              17795198,
+              20801911,
+              19493188
+            ]
+          },
+          "sieve": {
+            "base": [
+              23205187
+            ],
+            "candidate": [
+              9708414
+            ]
+          },
+          "life": {
+            "base": [
+              20416773
+            ],
+            "candidate": [
+              8470741
+            ]
+          },
+          "sudoku": {
+            "base": [
+              25614414
+            ],
+            "candidate": [
+              11107967
+            ]
+          },
+          "squares": {
+            "base": [
+              6945800
+            ],
+            "candidate": [
+              5055961
+            ]
+          }
+        }
+      }
+    }
+  },
+  "paging_control": {
+    "v8": {
+      "host_sha256": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+      "modules": {
+        "fixed": "fdfac4112f47543d32e5452f4cbf3c6ea7d2b8574049aa8291e50d150647613f",
+        "paged": "3a612ca3f411bebdcdedb871e6ca53f8f8b74ef87a349b1db922507ca33248b4"
+      },
+      "samples": {
+        "maze": {
+          "fixed": [
+            {
+              "guest_ns": 348616365,
+              "pages": null
+            },
+            {
+              "guest_ns": 312489644,
+              "pages": null
+            },
+            {
+              "guest_ns": 288018125,
+              "pages": null
+            },
+            {
+              "guest_ns": 367764565,
+              "pages": null
+            },
+            {
+              "guest_ns": 347744770,
+              "pages": null
+            }
+          ],
+          "paged": [
+            {
+              "guest_ns": 353341808,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 302560702,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 329274337,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 350743333,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 358506417,
+              "pages": 1104
+            }
+          ]
+        }
+      }
+    },
+    "wtime": {
+      "host_sha256": "9de61c65fe1f3456956ac75e932ee6fee5959b5220758cd4a4b82e2278ea1cd1",
+      "modules": {
+        "fixed": "fdfac4112f47543d32e5452f4cbf3c6ea7d2b8574049aa8291e50d150647613f",
+        "paged": "3a612ca3f411bebdcdedb871e6ca53f8f8b74ef87a349b1db922507ca33248b4"
+      },
+      "samples": {
+        "maze": {
+          "fixed": [
+            {
+              "guest_ns": 1288580744,
+              "pages": null
+            },
+            {
+              "guest_ns": 1111543132,
+              "pages": null
+            },
+            {
+              "guest_ns": 984760005,
+              "pages": null
+            }
+          ],
+          "paged": [
+            {
+              "guest_ns": 4380573171,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 3629752174,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 3459759458,
+              "pages": 1104
+            }
+          ]
+        }
+      }
+    },
+    "aot": {
+      "host_sha256": "b2725065c8599087879630e1b330fa1f70c6ce0260ba6561a43f6e3b46ef39ad",
+      "modules": {
+        "fixed": "fdfac4112f47543d32e5452f4cbf3c6ea7d2b8574049aa8291e50d150647613f",
+        "paged": "3a612ca3f411bebdcdedb871e6ca53f8f8b74ef87a349b1db922507ca33248b4"
+      },
+      "samples": {
+        "maze": {
+          "fixed": [
+            {
+              "guest_ns": 15146782,
+              "pages": null
+            },
+            {
+              "guest_ns": 15708619,
+              "pages": null
+            },
+            {
+              "guest_ns": 17513078,
+              "pages": null
+            },
+            {
+              "guest_ns": 17277841,
+              "pages": null
+            },
+            {
+              "guest_ns": 13752771,
+              "pages": null
+            }
+          ],
+          "paged": [
+            {
+              "guest_ns": 33216388,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 30865972,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 27078553,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 49418624,
+              "pages": 1104
+            },
+            {
+              "guest_ns": 28791093,
+              "pages": 1104
+            }
+          ]
+        }
+      }
+    }
+  }
+}

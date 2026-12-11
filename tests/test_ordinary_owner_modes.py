@@ -93,7 +93,7 @@ fn main() { print_tuple(); print(result); }
                         result = subprocess.run(["node", ROOT / "scripts/run_wasm.mjs", module], check=True, capture_output=True)
                         self.assertEqual(result.stdout, b"5\n[1, 2]\n")
 
-    def test_bundled_no_publication_omits_control_marks(self):
+    def test_no_publication_omits_control_marks_on_both_hosts(self):
         source = """var result: i64[>..] = [];
 fn main() {
     for i in 0..8 {
@@ -108,9 +108,11 @@ fn main() {
             with self.subTest(bits=bits):
                 general = self.compile(source, bits, False)
                 bundled = self.compile(source, bits, True)
-                self.assertLess(publication_accesses(bundled.read_bytes()), publication_accesses(general.read_bytes()))
-                result = subprocess.run(["node", ROOT / "scripts/run_wasm.mjs", bundled], check=True, capture_output=True)
-                self.assertEqual(result.stdout, b"[0, 1, 2, 3, 5, 6]\n")
+                for module in (general, bundled):
+                    # Only the unused header helper references the publication head.
+                    self.assertEqual(publication_accesses(module.read_bytes()), 1)
+                    result = subprocess.run(["node", ROOT / "scripts/run_wasm.mjs", module], check=True, capture_output=True)
+                    self.assertEqual(result.stdout, b"[0, 1, 2, 3, 5, 6]\n")
 
     def test_reinterpreted_control_reads_its_image_prefix(self):
         for bits in (32, 64):

@@ -60,7 +60,7 @@ struct CgDeferredReq { kind: u8, payload_start: i64, payload_len: i64 }
 struct CgBatchScratch {
     parameter_uses: CgParameterUse[>..]&,
     reqs: CgDeferredReq[>..]&, payload: u8[>..]&, fixups: CgFixup[>..]&, calls: RegionCall[>..]&,
-    active: bool = false, failed: bool = false, region_own: i64 = 0,
+    active: bool = false, failed: bool = false, publishes: bool = false, region_own: i64 = 0,
     ext_line_toks: i32[8] = [-1, -1, -1, -1, -1, -1, -1, -1],
     ext_line_cnt: i32 = 0,
     ext_ovf_sids: i32[4] = [-1, -1, -1, -1],
@@ -87,6 +87,7 @@ struct CgModule {
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, abort_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
     nonlocal_returns: bool = false, ordinary_owners: bool = false, safe_refs: bool = false, omit_publications: bool = false,
+    publication_required: bool = false,
     region_table_address: i64 = 0, host_reserve: i64 = -1, host_reserve_type: i64 = -1,
     start: i64 = -1, allocator: i64 = -1, float_wrap: i64 = -1, resolver: i64 = -1, forward_helper: i64 = -1,
     copy_both_helper: i64 = -1, copy_src_helper: i64 = -1, copy_dst_helper: i64 = -1, resolve_slice_helper: i64 = -1,
@@ -3151,8 +3152,11 @@ fn cg_canonical_address(m: CgModule&, f: CgBody&, bytes: i64) {
 fn cg_map_frame(p: Program&, m: CgModule&, f: CgBody&, source: i64, target: i64, prefix: i64) -> i64 {
     // A publication record is six address-sized words: the previous record,
     // the source, the target, the mapped prefix bytes twice, the mode.
-    if m.omit_publications { cg_body_fail(p, f, -1, "wasm: unexpected header publication"); return -1; }
     f.publishes = true;
+    if m.omit_publications {
+        // An optimistic emission must be discarded before any bytes are published.
+        m.publication_required = true; f.failed = true; return -1;
+    }
     let previous = cg_mark_publications(m, f); let offset = cg_frame(f, ww(6), wa_bytes()); cg_frame_address(f, offset); let entry = cg_save(f, wa());
     cg_get(f, entry); cg_get(f, previous); wa_store(f.code, 0);
     cg_get(f, entry); cg_get(f, source); wa_store(f.code, ww(1));
@@ -8087,6 +8091,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     }
     if m.batch.active {
         m.batch.failed = f.failed;
+        m.batch.publishes = f.publishes;
         m.batch.region_own = f.region_peak;
     } else { m.region_functions[function_index].own = f.region_peak; }
 }
@@ -10290,7 +10295,6 @@ fn cg_collect(p: Program&, m: CgModule&) {
     m.region_functions.push(RegionFunction { entry: true });
     if m.has_threads { m.worker_region_fn = m.region_functions.len; m.region_functions.push(RegionFunction { entry: true }); }
     m.ordinary_owners = cg_ordinary_owner_module(p, m);
-    m.omit_publications = p.bundled_host && m.regions_enabled && m.ordinary_owners && !ps.maps_headers;
     m.safe_refs = p.optimization >= 2 && cg_safe_refs_module(p, m);
     if ps.helpers.raw_appends > 1 { m.raw_append_type = ps.helpers.raw_append_type; m.raw_append = thunk_base; thunk_base++; }
     if !m.ordinary_owners && ps.helpers.owner_indexes > 1 { m.owner_view = thunk_base; thunk_base++; }
@@ -10610,7 +10614,7 @@ fn cg_ordinary_owner_module(p: Program&, m: CgModule&) -> bool {
 let WASM_FALLBACK: u8 = 0;
 let WASM_OK: u8 = 1;
 struct WasmBodyResult {
-    status: u8 = WASM_FALLBACK, from_cache: bool = false, region_own: i64 = 0,
+    status: u8 = WASM_FALLBACK, from_cache: bool = false, publishes: bool = false, region_own: i64 = 0,
     ext_line_toks: i32[8] = [-1, -1, -1, -1, -1, -1, -1, -1],
     ext_line_cnt: i32 = 0,
     ext_ovf_sids: i32[4] = [-1, -1, -1, -1],
@@ -10918,7 +10922,7 @@ fn cg_save_wasm_body(batch: CgBatchScratch&, bucket: WasmBatchOut&, index: i64, 
        batch.reqs_len > bucket.reqs.len - cursor.reqs ||
        batch.payload_len > bucket.payload.len - cursor.payload ||
        batch.fixups_len > bucket.fixups.len - cursor.fixups {
-        bucket.results[index] = WasmBodyResult {};
+        bucket.results[index] = WasmBodyResult { publishes: batch.publishes };
         return;
     }
     copy_from(bucket.body[cursor.body..cursor.body + body.len], body);
@@ -10926,7 +10930,7 @@ fn cg_save_wasm_body(batch: CgBatchScratch&, bucket: WasmBatchOut&, index: i64, 
     if batch.reqs_len > 0 { copy_from(bucket.reqs[cursor.reqs..cursor.reqs + batch.reqs_len], batch.reqs[..batch.reqs_len]); }
     if batch.payload_len > 0 { copy_from(bucket.payload[cursor.payload..cursor.payload + batch.payload_len], batch.payload[..batch.payload_len]); }
     if batch.fixups_len > 0 { copy_from(bucket.fixups[cursor.fixups..cursor.fixups + batch.fixups_len], batch.fixups[..batch.fixups_len]); }
-    bucket.results[index] = WasmBodyResult { status: WASM_OK, region_own: batch.region_own,
+    bucket.results[index] = WasmBodyResult { status: WASM_OK, publishes: batch.publishes, region_own: batch.region_own,
         ext_line_toks: batch.ext_line_toks, ext_line_cnt: batch.ext_line_cnt,
         ext_ovf_sids: batch.ext_ovf_sids, ext_ovf_cnt: batch.ext_ovf_cnt,
         body_len: body.len, calls_len: batch.calls_len, reqs_len: batch.reqs_len, payload_len: batch.payload_len, fixups_len: batch.fixups_len };
@@ -11214,7 +11218,7 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
                 if !f.failed { cg_finish_body(p, m, f, emit_scratch); }
             }
             rw_epoch = emit_scratch.reuse.epoch;
-            m.batch.failed = f.failed; m.batch.region_own = f.region_peak;
+            m.batch.failed = f.failed; m.batch.publishes = f.publishes; m.batch.region_own = f.region_peak;
             cg_save_wasm_body(m.batch, bucket, i, cursor, sc_body);
         }
     }
@@ -11248,6 +11252,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
     if !packed && buckets.len == 0 {
         for item, index in m.functions {
             cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
+            if m.publication_required { return; }
             wb_u(bodies, body.len); wb_raw(bodies, body);
         }
     } else if !packed {
@@ -11261,6 +11266,7 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
                 else {
                     let item = m.functions[index];
                     cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
+                    if m.publication_required { return; }
                     wb_u(bodies, body.len); wb_raw(bodies, body);
                 }
             }
@@ -11410,6 +11416,7 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
         var packed = true;
         for bucket in buckets {
             for result in bucket.results {
+                if m.omit_publications && result.publishes { m.publication_required = true; return false; }
                 if result.status != WASM_OK { packed = false; }
                 else if result.from_cache { watch_reused_wasm_bodies += 1; }
             }
@@ -11493,6 +11500,7 @@ fn cg_emit_parallel(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, w
         }
     }
     else { cg_emit_user_bodies(p, m, bodies, buckets[..0]); }
+    if m.publication_required { return false; }
     cg_finish_module(p, m, out, body_count, bodies, offsets, buckets, cache_fixup_vals[..]);
     if cg_ws_want_capture && ws_store != null {
         if packed_ok && p.diagnostics.len == 0 && out.len > 0 {
@@ -11522,7 +11530,9 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         cg_fail(p, -1, "wasm: linear memory requires 1 <= initial_pages <= maximum_pages <= 65535"); return;
     }
     if p.pointer_bytes != 4 && p.pointer_bytes != 8 { cg_fail(p, -1, "wasm: checked layout must use memory32 or memory64 pointers"); return; }
-    for attempt in 0..2 {
+    var allow_publications = false;
+    var retried_cache = false;
+    loop {
         var functions: CgFunction[>..] = []; var functions_by_symbol: CgFunctionIndex[>..] = []; var captures: CgCapture[>..] = []; var imports: CgImport[>..] = [];
         var capture_rows: CgCaptureRow[>..] = []; var capture_row_by_node: i64[>..] = []; var capture_pair_slots: i64[>..] = [];
         var signatures: CgSignature[>..] = []; var signature_bytes: u8[>..] = []; var signature_slots: i64[>..] = [];
@@ -11539,11 +11549,13 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             thread_workers: thread_workers,
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
         cg_collect(p, m); if p.diagnostics.len > 0 { return; }
+        m.omit_publications = m.regions_enabled && !allow_publications;
         cg_compute_header_pure(p, m);
         var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; } if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; }
         m.abort_base = m.imports.len + body_count;
         if (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1) {
-            if cg_emit_parallel(p, m, out, body_count, ws_store) && attempt == 0 {
+            if cg_emit_parallel(p, m, out, body_count, ws_store) && !retried_cache {
+                retried_cache = true;
                 p.diagnostics.clear();
                 out.clear();
                 cg_watch_wasm_clear();
@@ -11553,9 +11565,13 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         } else {
             var bodies: u8[>..] = []; var offsets: i64[>..] = []; var buckets: WasmBatchOut[>..] = []; var empty_vals: i64[>..] = [];
             cg_emit_user_bodies(p, m, bodies, buckets);
-            cg_finish_module(p, m, out, body_count, bodies, offsets, buckets, empty_vals[..]);
+            if !m.publication_required { cg_finish_module(p, m, out, body_count, bodies, offsets, buckets, empty_vals[..]); }
         }
-        break;
+        if !m.publication_required { return; }
+        allow_publications = true;
+        p.diagnostics.clear();
+        out.clear();
+        watch_reused_wasm_bodies = 0;
     }
 }
 fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, bodies: u8[>..]&,
@@ -12669,6 +12685,10 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
             m.batch.ext_line_cnt = 0; m.batch.ext_ovf_cnt = 0; m.batch.failed = false; m.batch.region_own = 0;
             cg_emit_function(p, m, item.node, idx, item.elements, slots, emit_scratch);
             if m.batch.failed || p.diagnostics.len > 0 { ok = false; break; }
+            // Removing the last publisher can change calls in otherwise unchanged bodies.
+            if !m.omit_publications && m.regions_enabled && (!watch_wasm_valid ||
+                idx >= watch_wasm_fns.len || watch_wasm_fns[idx].replay_key == -1 ||
+                watch_wasm_fns[idx].result.publishes != m.batch.publishes) { ok = false; break; }
             let reqs_s = m.batch.reqs[..m.batch.reqs_len];
             let pay_s = m.batch.payload[..m.batch.payload_len];
             let fix_s = m.batch.fixups[..m.batch.fixups_len];
@@ -12719,7 +12739,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
             let wf_fo = cg_ws_pend_wf_fixups.len;
             if m.batch.fixups_len > 0 { cg_ws_pend_wf_fixups.append(fix_s); }
             let wf_res = WasmBodyResult {
-                status: WASM_OK, from_cache: false, region_own: new_own,
+                status: WASM_OK, from_cache: false, publishes: m.batch.publishes, region_own: new_own,
                 ext_line_toks: m.batch.ext_line_toks, ext_line_cnt: m.batch.ext_line_cnt,
                 ext_ovf_sids: m.batch.ext_ovf_sids, ext_ovf_cnt: m.batch.ext_ovf_cnt,
                 body_len: emit_scratch.body.len, packed_len: p_packed,
