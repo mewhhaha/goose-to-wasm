@@ -1,0 +1,88 @@
+{
+  "schema": "goose-qualification-v1",
+  "started": "2026-12-11T22:03:31+0100",
+  "head": "755c04b45ef71cf2fd48ef229a01437f57a818ab",
+  "dirty": true,
+  "since": "755c04b",
+  "units_pass": false,
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 264.5
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 139.6,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 19.3,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 56.3,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 70.1,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 68.648, \"candidate\": 67.35}}",
+      "differing": []
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 0,
+      "seconds": 136.7
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "b59539b77620a90dc7afd4cf4ea98f37cd3d2c339f5d7ca12db95869481dc2fa",
+    "next_generation_c_sha256": "8d27e94523f5c84c612ec6651248d18943b395153ce026923c96ac75128c14ff",
+    "third_generation_c_sha256": "8d27e94523f5c84c612ec6651248d18943b395153ce026923c96ac75128c14ff",
+    "executable_sha256": "6245300bc079e73595d896f7cb11b6731a1e80f84ebabf828b3a1cd062d18b33",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": false,
+      "build-next-generation": false
+    }
+  },
+  "seconds": 404.2,
+  "status": "passed",
+  "failed": [],
+  "unit_tests": {
+    "ran": 246,
+    "skipped": 7,
+    "failed": 0
+  },
+  "fingerprints": {
+    "1": [
+      "LIFEFP pass_begin pass=1 frames=1 summary=0 checked=0 rev=0 h=6539382473826987454 roots=8057466187711278920 cells=5 frames=5651820506201672116 effects=1161353661784754675 items=2552375002769782854",
+      "LIFEFP frames pass=1 frames=2000 summary=9933 checked=0 rev=22562 h=5718592095189759605 roots=81765068460036947 cells=6856817161755209092 frames=4905174733210834399 effects=1169646326140127441 items=5255169238080080189",
+      "LIFEFP pass_begin pass=2 frames=3293 summary=16550 checked=0 rev=40591 h=745555853710388646 roots=9091695607691926614 cells=2517867713965951424 frames=5556587562854155089 effects=4807047762743510149 items=7574464968867797832",
+      "LIFEFP pass_begin pass=3 frames=3293 summary=17115 checked=0 rev=41178 h=2429122481907239732 roots=4938629964749574079 cells=2517867713965951424 frames=4717491419047657677 effects=380935312236217854 items=6079521127141531848",
+      "LIFEFP discovered pass=3 frames=3293 summary=17115 checked=0 rev=41178 h=593011268320055279 roots=4938629964749574079 cells=2517867713965951424 frames=683899480203487106 effects=380935312236217854 items=3971667296944049978",
+      "LIFEFP validated pass=3 frames=3293 summary=17115 checked=32568 rev=41184 h=6992398073611006850 roots=241302849793045400 cells=1565504821913155002 frames=3867977813253034692 effects=4904469756684362170 items=3318188927004563128"
+    ],
+    "8": [
+      "LIFEFP pass_begin pass=1 frames=1 summary=0 checked=0 rev=0 h=6539382473826987454 roots=8057466187711278920 cells=5 frames=5651820506201672116 effects=1161353661784754675 items=2552375002769782854",
+      "LIFEFP frames pass=1 frames=2000 summary=9933 checked=0 rev=22562 h=5718592095189759605 roots=81765068460036947 cells=6856817161755209092 frames=4905174733210834399 effects=1169646326140127441 items=5255169238080080189",
+      "LIFEFP pass_begin pass=2 frames=3293 summary=16550 checked=0 rev=40591 h=745555853710388646 roots=9091695607691926614 cells=2517867713965951424 frames=5556587562854155089 effects=4807047762743510149 items=7574464968867797832",
+      "LIFEFP pass_begin pass=3 frames=3293 summary=17115 checked=0 rev=41178 h=2429122481907239732 roots=4938629964749574079 cells=2517867713965951424 frames=4717491419047657677 effects=380935312236217854 items=6079521127141531848",
+      "LIFEFP discovered pass=3 frames=3293 summary=17115 checked=0 rev=41178 h=593011268320055279 roots=4938629964749574079 cells=2517867713965951424 frames=683899480203487106 effects=380935312236217854 items=3971667296944049978",
+      "LIFEFP validated pass=3 frames=3293 summary=17115 checked=33579 rev=41178 h=2339712422177853611 roots=5618566657566719911 cells=3057458198816615527 frames=6248491782399774633 effects=9159497401994379744 items=7182300862168416240"
+    ]
+  }
+}

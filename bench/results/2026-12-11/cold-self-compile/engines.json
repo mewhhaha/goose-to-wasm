@@ -1,0 +1,132 @@
+[
+  {
+    "stock": {
+      "wall": 3.13799,
+      "cpu": 6.59004,
+      "rss": 1056252,
+      "engine": 0.58653,
+      "guest": 2.50071,
+      "parse": 0.12257,
+      "typecheck": 0.33271,
+      "lifetime": 0.87272,
+      "optimize": 0.21806,
+      "backend": 0.94245
+    },
+    "tuned": {
+      "wall": 2.59762,
+      "cpu": 6.25913,
+      "rss": 1047688,
+      "engine": 0.50252,
+      "guest": 2.02239,
+      "parse": 0.07788,
+      "typecheck": 0.28224,
+      "lifetime": 0.86326,
+      "optimize": 0.14512,
+      "backend": 0.64201
+    }
+  },
+  {
+    "tuned": {
+      "wall": 3.14725,
+      "cpu": 6.54258,
+      "rss": 1038916,
+      "engine": 0.65699,
+      "guest": 2.43917,
+      "parse": 0.07422,
+      "typecheck": 0.27066,
+      "lifetime": 1.22056,
+      "optimize": 0.21038,
+      "backend": 0.65274
+    },
+    "stock": {
+      "wall": 3.65849,
+      "cpu": 6.75465,
+      "rss": 1042760,
+      "engine": 0.54234,
+      "guest": 3.07377,
+      "parse": 0.14213,
+      "typecheck": 0.75793,
+      "lifetime": 1.04455,
+      "optimize": 0.24684,
+      "backend": 0.87073
+    }
+  },
+  {
+    "stock": {
+      "wall": 2.83488,
+      "cpu": 6.34002,
+      "rss": 1054876,
+      "engine": 0.59019,
+      "guest": 2.20167,
+      "parse": 0.08618,
+      "typecheck": 0.32745,
+      "lifetime": 0.87818,
+      "optimize": 0.20673,
+      "backend": 0.68522
+    },
+    "tuned": {
+      "wall": 3.3915,
+      "cpu": 6.74437,
+      "rss": 1043844,
+      "engine": 0.46958,
+      "guest": 2.83073,
+      "parse": 0.079,
+      "typecheck": 0.29092,
+      "lifetime": 1.17894,
+      "optimize": 0.27491,
+      "backend": 0.99237
+    }
+  },
+  {
+    "tuned": {
+      "wall": 4.5147,
+      "cpu": 7.35593,
+      "rss": 1029720,
+      "engine": 1.142,
+      "guest": 3.30054,
+      "parse": 0.13225,
+      "typecheck": 0.53016,
+      "lifetime": 1.37705,
+      "optimize": 0.25729,
+      "backend": 0.98791
+    },
+    "stock": {
+      "wall": 3.94455,
+      "cpu": 7.04737,
+      "rss": 1038968,
+      "engine": 0.97014,
+      "guest": 2.90147,
+      "parse": 0.11485,
+      "typecheck": 0.42515,
+      "lifetime": 1.18936,
+      "optimize": 0.23276,
+      "backend": 0.92626
+    }
+  },
+  {
+    "stock": {
+      "wall": 4.12785,
+      "cpu": 7.08623,
+      "rss": 1052492,
+      "engine": 0.95347,
+      "guest": 3.07775,
+      "parse": 0.10969,
+      "typecheck": 0.43291,
+      "lifetime": 1.19831,
+      "optimize": 0.22595,
+      "backend": 1.0924
+    },
+    "tuned": {
+      "wall": 4.10196,
+      "cpu": 7.31622,
+      "rss": 1040984,
+      "engine": 1.00088,
+      "guest": 3.0149,
+      "parse": 0.10963,
+      "typecheck": 0.48409,
+      "lifetime": 1.28358,
+      "optimize": 0.22282,
+      "backend": 0.89831
+    }
+  }
+]

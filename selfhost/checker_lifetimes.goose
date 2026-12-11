@@ -77,13 +77,15 @@ struct LifeValue { type_id: i32 = -1, place: i32 = 0, refs: i32 = 0, contents: i
 let LIFE_EMPTY_VALUE = LifeValue {};
 struct LifeItem { value: LifeValue, next: i32 = -1 }
 // live is set and cleared through life_set_live, which mirrors it in live_bits.
-struct LifeCell { symbol: i32, frame: i32, root: i32, parameter: bool = false, refs: i32 = 0, live_refs: i32 = 0, contents: i32 = 0, initial: i32 = 0, committed: bool = false, readonly: bool = false, growshrink: bool = false, depth: i32 = 0, initialized: bool = false, live: bool = false, dirty_g: bool = false, next_symbol: i32 = -1, next_frame: i32 = -1, next_capture_input: i32 = -1, next_parameter: i32 = -1, param_bound_root: i32 = -1 }
+struct LifeCell { next_holder: i32 = -1, symbol: i32, frame: i32, root: i32, parameter: bool = false, refs: i32 = 0, live_refs: i32 = 0, contents: i32 = 0, initial: i32 = 0, committed: bool = false, readonly: bool = false, growshrink: bool = false, depth: i32 = 0, initialized: bool = false, live: bool = false, dirty_g: bool = false, next_symbol: i32 = -1, next_frame: i32 = -1, next_capture_input: i32 = -1, next_parameter: i32 = -1, param_bound_root: i32 = -1 }
 // chain: how many frames the parent chain holds, set at each activation.
 // chain_recursive: the nearest recursive frame of that chain, from this
 // frame up, or 0, as of recursion epoch chain_epoch (life_nearest_recursive).
 // function_active: on the newest frame of a function, how many of the
 // function's frames are active.
-struct LifeFrame { function_node: i64 = -1, parent: i64 = -1, lexical: i64 = 0, call: i64 = -1, inputs: i64 = -1, base: i64 = 0, active: bool = false, result: LifeValue = LifeValue {}, live_result: LifeValue = LifeValue {}, slice_slots: bool = false, destination: i64 = 0, selected_result: i64 = -1, checked_revision: i64 = -1, next_function: i64 = -1, first_cell: i64 = -1, first_capture_input: i64 = -1, first_parameter: i64 = -1, first_effect: i64 = -1, last_effect: i64 = -1, validated: bool = false, first_summary: i64 = -1, last_summary: i64 = -1, effect_epoch: i64 = 0,
+struct LifeFrame {
+    first_holder: i32 = -1, last_holder: i32 = -1,
+    function_node: i64 = -1, parent: i64 = -1, lexical: i64 = 0, call: i64 = -1, inputs: i64 = -1, base: i64 = 0, active: bool = false, result: LifeValue = LifeValue {}, live_result: LifeValue = LifeValue {}, slice_slots: bool = false, destination: i64 = 0, selected_result: i64 = -1, checked_revision: i64 = -1, next_function: i64 = -1, first_cell: i64 = -1, first_capture_input: i64 = -1, first_parameter: i64 = -1, first_effect: i64 = -1, last_effect: i64 = -1, validated: bool = false, first_summary: i64 = -1, last_summary: i64 = -1, effect_epoch: i64 = 0,
     // Validation can deduplicate a shrink only after the latest kind >= 4.
     // Stores and kills need only check intervening operations of the opposite kind.
     last_shrink_barrier: i64 = -1, last_shrink: i64 = -1, last_store: i64 = -1, last_kill: i64 = -1, recursive_call: bool = false, home: i64 = -1, capture_inputs: i64 = -1, cycle: i64 = -1, activation: i64 = 0, chain: i64 = 0, chain_epoch: i64 = -1, chain_recursive: i64 = 0, function_active: i64 = 0,
@@ -649,6 +651,7 @@ root struct Lifetimes {
     chk_saw_unsealed: bool = false, chk_hit_inactive: bool = false, in_class_check: bool = false, chk_dep_overflow: bool = false, chk_island: i64 = -1,
     held_own_memo: LifeHeldOwn[>..] = [], held_own_recorded: i64 = 0,
     node_body: i32[>..] = [], span_slots: LifeSpanSlot[>..] = [], span_count: i64 = 0, body_work: i64[>..] = [], body_reached: i64[>..] = [],
+    live_concrete_holders: i64 = 0,
     local_holder_bits: u64[>..] = [], local_holder_words: u64[>..] = [],
     contains_seen: i32[>..] = [], contains_seen_gen: i32 = 0,
     outer_type_seen: i32[>..] = [], outer_type_seen_gen: i32 = 0,
@@ -2437,6 +2440,14 @@ fn life_cell(p: const Program&, l: Lifetimes&, symbol: i64) -> i64 {
             l.cells[index].next_capture_input = l.frames[frame].first_capture_input as i32;
             l.frames[frame].first_capture_input = index;
         }
+        // Class frames are their own island. Keep that frame's local
+        // holders in increasing cell order, matching the bitset walk.
+        if (p.symbols[symbol].flags & S_GLOBAL) == 0 && l.frames[frame].classes >= 0 {
+            let last = l.frames[frame].last_holder;
+            if last >= 0 { l.cells[last].next_holder = index as i32; }
+            else { l.frames[frame].first_holder = index as i32; }
+            l.frames[frame].last_holder = index as i32;
+        }
         let one: u64 = 1; l.holder_bits[index >> 6] |= one << (index & 63);
     }
     l.cell_keys.push(LifeCellKey { root: root as i32, depth: depth as i32, type_id: type_id as i32, element: element as i32, scope: p.symbols[symbol].scope as i32, global: (p.symbols[symbol].flags & S_GLOBAL) != 0 });
@@ -2522,6 +2533,9 @@ fn life_set_live(l: Lifetimes&, cell: i64, live: bool) {
     while 64 * l.live_words.len < l.live_bits.len { l.live_words.push(0); l.live_holder_words.push(0); l.local_holder_words.push(0); }
     let one: u64 = 1; let bit = one << (cell & 63); let group_bit = one << (word & 63);
     let is_holder = word < l.holder_bits.len && (l.holder_bits[word] & bit) != 0;
+    if is_holder && !ck.global && l.frames[l.cells[cell].frame].classes < 0 {
+        if live { l.live_concrete_holders += 1; } else { l.live_concrete_holders -= 1; }
+    }
     if live {
         l.live_bits[word] |= bit; l.live_words[word >> 6] |= group_bit;
         if is_holder {
@@ -2641,6 +2655,14 @@ fn life_next_holder(l: Lifetimes&, after: i64) -> i64 {
     return -1;
 }
 fn life_next_local_holder(l: Lifetimes&, after: i64) -> i64 {
+    // A concrete frame may borrow its caller's island. Fall back to the
+    // full live set whenever one of those frames has a local holder.
+    if l.island > 0 && l.live_concrete_holders == 0 && l.frames[l.island].classes >= 0 &&
+       (after < 0 || l.cells[after].frame == l.island) {
+        var ci = if after < 0 { l.frames[l.island].first_holder } else { l.cells[after].next_holder };
+        while ci >= 0 && !l.cells[ci].live { ci = l.cells[ci].next_holder; }
+        return ci;
+    }
     let cell = after + 1; var word = cell >> 6;
     if word >= l.local_holder_bits.len { return -1; }
     var all: u64 = 0; all = ~all;
@@ -5671,8 +5693,18 @@ fn life_holder_scan(p: const Program&, kills: const LifeKill[:], holder: i64, fi
     var types: i64[>..] = [holder]; var ti = 0;
     while ti < types.len {
         let ty = types[ti]; ti += 1; let t: const Type& = p.types[ty];
-        if t.kind == TY_REF || t.kind == TY_SLICE { out.push(ty); }
-        else if t.kind == TY_ARRAY && t.element >= 0 {
+        if t.kind == TY_REF || t.kind == TY_SLICE {
+            if t.kind == TY_REF && t.length_storage >= 0 { continue; }
+            // The walk depends on the pointee, except that a byte slice
+            // also admits byte views. Keep that representative if present.
+            var found = false;
+            for old, i in out {
+                if p.types[old].element != t.element { continue; }
+                if t.kind == TY_SLICE && t.element == TYPE_U8 { out[i] = ty; }
+                found = true; break;
+            }
+            if !found { out.push(ty); }
+        } else if t.kind == TY_ARRAY && t.element >= 0 {
             var seen = false; for old in types { if old == t.element { seen = true; } }
             if !seen { types.push(t.element); }
         } else if t.kind == TY_STRUCT || t.kind == TY_ENUM || t.kind == TY_TUPLE {
@@ -5686,7 +5718,7 @@ fn life_holder_scan(p: const Program&, kills: const LifeKill[:], holder: i64, fi
         }
     }
 }
-// Lists a type's reference and slice types in holder_refs, once.
+// List one reference or slice per distinct element type, once per holder.
 fn life_holder_list(p: const Program&, l: Lifetimes&, holder: i64) {
     if l.holder_starts[holder] >= 0 { return; }
     var found: i64[>..] = []; life_holder_scan(p, l.kills[..], holder, -1, found);
@@ -5769,19 +5801,10 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
         for item in 0..count {
             var ty = 0; if listed { ty = l.holder_refs[first + item]; } else { ty = l.walk_scanned[item]; }
             let t: const Type& = p.types[ty];
-            if t.kind == TY_REF && t.length_storage >= 0 { continue; }
             has_any_ref = true;
             let elem = t.element;
             let is_u8_slice = l.has_byteview && t.kind == TY_SLICE && elem == TYPE_U8;
             if is_u8_slice { any_u8_slice = true; }
-            var dup = false;
-            for ei in 0..l.walk_elems.len {
-                if (l.walk_elems[ei].type_id as i64) == elem {
-                    if is_u8_slice { l.walk_elems[ei].flags |= 4; }
-                    dup = true; break;
-                }
-            }
-            if dup { continue; }
             var fl: u8 = 0;
             if life_contains_memo(p, l, element, elem) { fl |= 1; any_reaches = true; }
             if life_tf_holds(p, l, elem) { fl |= 2; any_leads = true; }

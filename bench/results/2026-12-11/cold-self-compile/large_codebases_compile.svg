@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="428" viewBox="0 0 760 428" role="img">
+<title>Large codebase compilation time, lower is faster</title>
+<rect width="760" height="428" rx="8" fill="white" stroke="#e2e8f0"/>
+<style>text { font-family: DejaVu Sans, sans-serif; font-size: 12px }</style>
+<text x="20" y="28" text-anchor="start" fill="#334155" style="font-size:16px;font-weight:700">Large codebase compile time</text>
+<text x="737" y="28" text-anchor="end" fill="#334155" style="font-size:11px;font-weight:400">Median wall time · lower is faster</text>
+<text x="20" y="57" text-anchor="start" fill="#334155" style="font-size:12px;font-weight:700">Full self-compile to Wasm64 · -O2 · Dec 11</text>
+<text x="20" y="209" text-anchor="start" fill="#334155" style="font-size:12px;font-weight:700">Other native compiler workloads · Dec 8 reference</text>
+<text x="20" y="410" text-anchor="start" fill="#334155" style="font-size:11px;font-weight:400">Precompiled reuses the AOT machine code for goosew. Every full build reads and compiles all sources.</text>
+<path d="M196.0 68 V188" stroke="#e2e8f0"/>
+<path d="M196.0 220 V372" stroke="#e2e8f0"/>
+<text x="196.0" y="388" text-anchor="middle" fill="#334155" style="font-size:10px;font-weight:400">0 s</text>
+<path d="M356.0 68 V188" stroke="#e2e8f0"/>
+<path d="M356.0 220 V372" stroke="#e2e8f0"/>
+<text x="356.0" y="388" text-anchor="middle" fill="#334155" style="font-size:10px;font-weight:400">1 s</text>
+<path d="M516.0 68 V188" stroke="#e2e8f0"/>
+<path d="M516.0 220 V372" stroke="#e2e8f0"/>
+<text x="516.0" y="388" text-anchor="middle" fill="#334155" style="font-size:10px;font-weight:400">2 s</text>
+<path d="M676.0 68 V188" stroke="#e2e8f0"/>
+<path d="M676.0 220 V372" stroke="#e2e8f0"/>
+<text x="676.0" y="388" text-anchor="middle" fill="#334155" style="font-size:10px;font-weight:400">3 s</text>
+<text x="184" y="85" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">Native · 8 jobs</text>
+<rect x="196" y="72" width="105.01" height="18" rx="2" fill="#0f766e"/>
+<text x="310" y="85" text-anchor="start" fill="#0f766e" style="font-size:12px;font-weight:700">0.66 s</text>
+<text x="184" y="116" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">Native · 1 job</text>
+<rect x="196" y="103" width="139.30" height="18" rx="2" fill="#0f766e"/>
+<text x="344" y="116" text-anchor="start" fill="#0f766e" style="font-size:12px;font-weight:700">0.87 s</text>
+<text x="184" y="147" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">wtime-aot · precompiled</text>
+<rect x="196" y="134" width="293.55" height="18" rx="2" fill="#4338ca"/>
+<text x="499" y="147" text-anchor="start" fill="#4338ca" style="font-size:12px;font-weight:700">1.83 s</text>
+<text x="184" y="178" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">wtime-aot · cold</text>
+<rect x="196" y="165" width="366.45" height="18" rx="2" fill="#b45309"/>
+<text x="571" y="178" text-anchor="start" fill="#b45309" style="font-size:12px;font-weight:700">2.29 s</text>
+<text x="184" y="237" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">selfhost · watch</text>
+<rect x="196" y="224" width="0.85" height="18" rx="2" fill="#0f766e"/>
+<text x="206" y="237" text-anchor="start" fill="#0f766e" style="font-size:12px;font-weight:700">5.3 ms</text>
+<text x="184" y="268" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">squid-lang · daemon</text>
+<rect x="196" y="255" width="1.79" height="18" rx="2" fill="#0f766e"/>
+<text x="207" y="268" text-anchor="start" fill="#0f766e" style="font-size:12px;font-weight:700">11.2 ms</text>
+<text x="184" y="299" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">selfhost · C -O2</text>
+<rect x="196" y="286" width="88.93" height="18" rx="2" fill="#0f766e"/>
+<text x="294" y="299" text-anchor="start" fill="#0f766e" style="font-size:12px;font-weight:700">0.56 s</text>
+<text x="184" y="330" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">squid-lang · Wasm64 -O0</text>
+<rect x="196" y="317" width="316.68" height="18" rx="2" fill="#0f766e"/>
+<text x="522" y="330" text-anchor="start" fill="#0f766e" style="font-size:12px;font-weight:700">1.98 s</text>
+<text x="184" y="361" text-anchor="end" fill="#334155" style="font-size:12px;font-weight:400">squid-lang · C -O2</text>
+<rect x="196" y="348" width="357.52" height="18" rx="2" fill="#0f766e"/>
+<text x="563" y="361" text-anchor="start" fill="#0f766e" style="font-size:12px;font-weight:700">2.23 s</text>
+</svg>

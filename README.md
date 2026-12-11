@@ -169,11 +169,11 @@ The chart shows individual builds. In the matched native comparison, Direct Wasm
 *Eight official examples at `-O2` for the native compiler and two at `-O0` for the Wasm64 compiler. Both runs checked output byte for byte.* [Native compiler report](bench/results/2026-12-07/v2026.5-benchmarks/README.md) · [Batch, single-build and watch measurements](bench/results/2026-12-11/compiler-front-end/README.md)
 
 ### Large codebases & incremental rebuilds
-A full `-O2` rebuild of the compiler to Wasm64 took **0.89 s** with native `goosew --jobs 8`. Running `goosew.wasm` inside wtime-aot took **3.04 s** cold or **2.43 s** with the compiler precompiled. Each run read the full source tree and emitted the same bytes. This workload needs a [larger memory64 limit](host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot). See the [Dec 11 measurements](bench/results/2026-12-11/selfhost-wtime-aot/README.md) for machine load and paired trials.
+A full `-O2` rebuild of the compiler to Wasm64 took **0.66 s** with native `goosew --jobs 8`. Running `goosew.wasm` inside wtime-aot took **2.29 s** cold or **1.83 s** with the compiler precompiled. Each run read the full source tree and emitted the same bytes. This workload needs a [larger memory64 limit](host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot). See the [Dec 11 measurements](bench/results/2026-12-11/cold-self-compile/README.md) for paired trials and machine load.
 
-![Full self-compilation with native and Wasm-hosted goosew, plus large codebase builds](bench/results/2026-12-11/selfhost-wtime-aot/large_codebases_compile.svg)
+![Full self-compilation with native and Wasm-hosted goosew, plus large codebase builds](bench/results/2026-12-11/cold-self-compile/large_codebases_compile.svg)
 
-A separate [four-worker experiment](bench/results/2026-12-11/parallel-wasm-emission/README.md) sped up the Wasm backend **1.87×** and the full precompiled self-build **1.13×**. Peak memory rose from 540 to 1,269 MiB. The standard runner still uses serial compiler dispatch.
+A [separate four-worker experiment](bench/results/2026-12-11/cold-self-compile/README.md#private-workers) combined parallel Wasm emission with the lifetime changes. The cold self-build ran **1.17×** faster at **721 MiB** higher peak memory. Standard Wasm builds still use serial compiler dispatch.
 
 In the [Dec 8 native build campaign](bench/results/2026-12-08/compile-speed-campaign/README.md), `--watch` and `--daemon` took **5.3–11.2 ms** for warm edits. Producing a native `selfhost` executable via wtime-aot took **1.19 s** (`-O2`, **27 ms** with a warm cache). Splitting C output with `--c-split-dir` accelerated incremental Clang builds **3.5×–11.9×**.
 
@@ -187,8 +187,8 @@ In the [Dec 8 native build campaign](bench/results/2026-12-08/compile-speed-camp
 |---|---:|---|
 | `selfhost` (`75.2k` LOC) — `--watch` / `--daemon` (`-O0` Wasm64) | **`5.3–6.6 ms`** `--watch` · **`6.2–6.3 ms`** `--daemon` (`1.7 ms` 0-edit) | [`2026-12-08` campaign](bench/results/2026-12-08/compile-speed-campaign/README.md) |
 | `squid-lang` (`169.7k` LOC) — `--watch` / `--daemon` hot-splice / body-cache | **`10.3–11.2 ms`** hot-splice (`3.3 ms` 0-edit) · **`72.4–76.9 ms`** body-cache | [`2026-12-08` campaign](bench/results/2026-12-08/compile-speed-campaign/README.md) |
-| Full `selfhost` Wasm64 `-O2`, native compiler (1 / 8 jobs) | **`1.236 s`** / **`0.886 s`** | [Dec 11](bench/results/2026-12-11/selfhost-wtime-aot/README.md) |
-| Full `selfhost` Wasm64 `-O2`, compiler on wtime-aot (cold / precompiled) | **`3.043 s`** / **`2.433 s`** | [Dec 11](bench/results/2026-12-11/selfhost-wtime-aot/README.md) |
+| Full `selfhost` Wasm64 `-O2`, native compiler (1 / 8 jobs) | **`0.871 s`** / **`0.656 s`** | [Dec 11](bench/results/2026-12-11/cold-self-compile/README.md) |
+| Full `selfhost` Wasm64 `-O2`, compiler on wtime-aot (cold / precompiled) | **`2.290 s`** / **`1.835 s`** | [Dec 11](bench/results/2026-12-11/cold-self-compile/README.md) |
 | `selfhost` (`75.2k` LOC) — Wasm64 `-O0` and C emit (`-O0` / `-O2`) | **`0.472 s`** Wasm64 · **`0.479 s`** / **`0.556 s`** C emit | [Dec 8 campaign](bench/results/2026-12-08/compile-speed-campaign/README.md) |
 | `squid-lang` (`169.7k` LOC) — cold Wasm64 `-O0` / C emit `-O2` | **`1.979 s`** / **`2.235 s`** | [`2026-12-08` campaign](bench/results/2026-12-08/compile-speed-campaign/README.md) |
 | 1-core `--check` CPU vs upstream `v2026.5` (`2026-12-07` ref) | **`0.49 s`** vs `36.99 s` (**`75.3×`**) `selfhost` · **`1.91 s`** vs `38.29 s` (**`20.1×`**) `squid-lang` | [`2026-12-08` campaign](bench/results/2026-12-08/compile-speed-campaign/README.md) |
