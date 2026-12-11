@@ -6,6 +6,8 @@ When code generation produces no scoped owner-header or prefix mapping, calls th
 
 All compiler modules use the sources, standard library and examples from `221ce5d`. The two compilers target Wasm64 at the indicated optimization level, with region statistics and a 4 GiB cap. We alternated order on each runner and compared successful output byte for byte with the native compiler. The numbers are guest execution medians in milliseconds. There are five samples per engine and layout for `maze` and `sorting`, with three on interpreted wtime, and one sample for each remaining example. AOT uses warm compiled artifacts. V8 and wtime use fresh module instances. The host was a Ryzen 7 7800X3D, Node 26.13.1 with V8 14.6, the wtime interpreter, and the Goose wtime-aot wrapper built against `dd42e745`. Binary hashes and all example results are in [results.json](results.json).
 
+![Guest time for maze and sorting before and after the change, with the compiler built at -O0](hosted_compile_time.svg)
+
 | Hosted compiler | Input | V8 before → after | wtime before → after | wtime-aot before → after |
 | --- | --- | ---: | ---: | ---: |
 | `-O0` | `maze` | 373.49 → 168.12 | 2,598.69 → 513.39 | 19.59 → 10.95 |
@@ -35,3 +37,5 @@ python3 bench/results/2026-12-11/wasm-publication-elision/measure.py \
   --wtime "$WTIME" --wtime-aot "$WTIME_AOT" --frozen build/publication-inputs \
   --engine aot --output build/publication-aot
 ```
+
+Run `python3 plot.py` with Matplotlib to regenerate the chart from the recorded `results.json`.
