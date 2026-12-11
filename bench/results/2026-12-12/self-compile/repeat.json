@@ -1,0 +1,642 @@
+{
+  "source": "0eed9a5485db7a77426656537a6be75a01aea4b2",
+  "hosts": {
+    "native": "6245300bc079e73595d896f7cb11b6731a1e80f84ebabf828b3a1cd062d18b33",
+    "stock": "b7801867cc2f88138de0e1323dd2ef5b5a577cad61f17d16b4e1f7d5e6e0de71"
+  },
+  "module": "1f45aab3362310512cc628721e4c14bee0eb7e39e53bbdac0902d2302abe3115",
+  "bytes": 9889200,
+  "logical_cpus": 16,
+  "max_background": 3.5,
+  "max_pre_pressure": 0.03,
+  "rounds": [
+    {
+      "native8": {
+        "wall": 0.576199,
+        "pre": {
+          "seconds": 1.00027,
+          "child_cpu_s": 0.0,
+          "background_cpus": 2.979,
+          "pressure": 0.00205
+        },
+        "during": {
+          "seconds": 0.579357,
+          "child_cpu_s": 1.227492,
+          "background_cpus": 2.99,
+          "pressure": 0.0071
+        },
+        "load": 5.33154296875
+      },
+      "native1": {
+        "wall": 1.027483,
+        "pre": {
+          "seconds": 1.000291,
+          "child_cpu_s": 0.0,
+          "background_cpus": 3.109,
+          "pressure": 0.0016
+        },
+        "during": {
+          "seconds": 1.030506,
+          "child_cpu_s": 1.021262,
+          "background_cpus": 3.191,
+          "pressure": 0.00461
+        },
+        "load": 5.14453125
+      },
+      "stock": {
+        "wall": 2.087738,
+        "cpu": 5.771632,
+        "system": 0.390901,
+        "rss_kib": 1046744,
+        "engine": 0.375415,
+        "guest": 1.675017,
+        "parse": 0.064114,
+        "typecheck": 0.239538,
+        "lifetime": 0.636431,
+        "optimize": 0.133194,
+        "backend": 0.592494,
+        "pre": {
+          "seconds": 1.000311,
+          "child_cpu_s": 0.0,
+          "background_cpus": 3.059,
+          "pressure": 0.0016
+        },
+        "during": {
+          "seconds": 2.09144,
+          "child_cpu_s": 5.771634,
+          "background_cpus": 3.265,
+          "pressure": 0.03607
+        },
+        "load": 5.14453125
+      },
+      "precompiled": {
+        "wall": 1.683758,
+        "pre": {
+          "seconds": 1.000309,
+          "child_cpu_s": 0.0,
+          "background_cpus": 2.149,
+          "pressure": 0.00193
+        },
+        "during": {
+          "seconds": 1.6867,
+          "child_cpu_s": 1.674587,
+          "background_cpus": 2.066,
+          "pressure": 0.00295
+        },
+        "load": 4.97265625
+      }
+    },
+    {
+      "precompiled": {
+        "wall": 1.69984,
+        "pre": {
+          "seconds": 1.000262,
+          "child_cpu_s": 0.0,
+          "background_cpus": 2.549,
+          "pressure": 0.00098
+        },
+        "during": {
+          "seconds": 1.703102,
+          "child_cpu_s": 1.689514,
+          "background_cpus": 2.114,
+          "pressure": 0.00251
+        },
+        "load": 4.97265625
+      },
+      "stock": {
+        "wall": 2.097702,
+        "cpu": 5.758472,
+        "system": 0.390193,
+        "rss_kib": 1008440,
+        "engine": 0.372543,
+        "guest": 1.687375,
+        "parse": 0.066195,
+        "typecheck": 0.238132,
+        "lifetime": 0.650934,
+        "optimize": 0.138983,
+        "backend": 0.582359,
+        "pre": {
+          "seconds": 1.000277,
+          "child_cpu_s": 0.0,
+          "background_cpus": 3.099,
+          "pressure": 0.00123
+        },
+        "during": {
+          "seconds": 2.102336,
+          "child_cpu_s": 5.758473,
+          "background_cpus": 2.888,
+          "pressure": 0.03427
+        },
+        "load": 4.814453125
+      },
+      "native1": {
+        "wall": 0.779813,
+        "pre": {
+          "seconds": 1.000289,
+          "child_cpu_s": 0.0,
+          "background_cpus": 2.229,
+          "pressure": 0.0016
+        },
+        "during": {
+          "seconds": 0.782863,
+          "child_cpu_s": 0.774653,
+          "background_cpus": 2.242,
+          "pressure": 0.0022
+        },
+        "load": 4.814453125
+      },
+      "native8": {
+        "wall": 0.583198,
+        "pre": {
+          "seconds": 1.000281,
+          "child_cpu_s": 0.0,
+          "background_cpus": 3.089,
+          "pressure": 0.00089
+        },
+        "during": {
+          "seconds": 0.586593,
+          "child_cpu_s": 1.248705,
+          "background_cpus": 3.19,
+          "pressure": 0.00785
+        },
+        "load": 4.6689453125
+      }
+    },
+    {
+      "native1": {
+        "wall": 0.769787,
+        "pre": {
+          "seconds": 1.00026,
+          "child_cpu_s": 0.0,
+          "background_cpus": 3.469,
+          "pressure": 0.00291
+        },
+        "during": {
+          "seconds": 0.772165,
+          "child_cpu_s": 0.764244,
+          "background_cpus": 2.585,
+          "pressure": 0.00473
+        },
+        "load": 4.47900390625
+      },
+      "stock": {
+        "wall": 2.1055,
+        "cpu": 5.713034,
+        "system": 0.375574,
+        "rss_kib": 1056612,
+        "engine": 0.369367,
+        "guest": 1.696611,
+        "parse": 0.064395,
+        "typecheck": 0.243126,
+        "lifetime": 0.63931,
+        "optimize": 0.141011,
+        "backend": 0.598423,
+        "pre": {
+          "seconds": 1.000262,
+          "child_cpu_s": 0.0,
+          "background_cpus": 2.749,
+          "pressure": 0.00264
+        },
+        "during": {
+          "seconds": 2.110083,
+          "child_cpu_s": 5.713034,
+          "background_cpus": 3.103,
+          "pressure": 0.04042
+        },
+        "load": 4.52099609375
+      },
+      "precompiled": {
+        "wall": 1.787198,
+        "pre": {
+          "seconds": 1.000317,
+          "child_cpu_s": 0.0,
+          "background_cpus": 2.819,
+          "pressure": 0.0038
+        },
+        "during": {
+          "seconds": 1.789643,
+          "child_cpu_s": 1.767517,
+          "background_cpus": 2.695,
+          "pressure": 0.00584
+        },
+        "load": 4.52099609375
+      },
+      "native8": {
+        "wall": 0.567504,
+        "pre": {
+          "seconds": 1.000188,
+          "child_cpu_s": 0.0,
+          "background_cpus": 2.26,
+          "pressure": 0.00321
+        },
+        "during": {
+          "seconds": 0.570615,
+          "child_cpu_s": 1.201806,
+          "background_cpus": 2.03,
+          "pressure": 0.00793
+        },
+        "load": 4.39892578125
+      }
+    },
+    {
+      "native8": {
+        "wall": 0.557291,
+        "pre": {
+          "seconds": 1.000236,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.76,
+          "pressure": 0.00191
+        },
+        "during": {
+          "seconds": 0.560369,
+          "child_cpu_s": 1.14541,
+          "background_cpus": 1.596,
+          "pressure": 0.00782
+        },
+        "load": 4.39892578125
+      },
+      "precompiled": {
+        "wall": 1.661869,
+        "pre": {
+          "seconds": 1.000216,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.7,
+          "pressure": 0.00209
+        },
+        "during": {
+          "seconds": 1.664163,
+          "child_cpu_s": 1.651902,
+          "background_cpus": 1.681,
+          "pressure": 0.00386
+        },
+        "load": 4.20654296875
+      },
+      "stock": {
+        "wall": 2.048442,
+        "cpu": 5.687874,
+        "system": 0.391129,
+        "rss_kib": 1039336,
+        "engine": 0.354799,
+        "guest": 1.654353,
+        "parse": 0.06222,
+        "typecheck": 0.241848,
+        "lifetime": 0.619865,
+        "optimize": 0.136669,
+        "backend": 0.584195,
+        "pre": {
+          "seconds": 1.000363,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.609,
+          "pressure": 0.00159
+        },
+        "during": {
+          "seconds": 2.052853,
+          "child_cpu_s": 5.687875,
+          "background_cpus": 1.701,
+          "pressure": 0.03074
+        },
+        "load": 4.20654296875
+      },
+      "native1": {
+        "wall": 0.784408,
+        "pre": {
+          "seconds": 1.000234,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.86,
+          "pressure": 0.00313
+        },
+        "during": {
+          "seconds": 0.787177,
+          "child_cpu_s": 0.77891,
+          "background_cpus": 1.78,
+          "pressure": 0.00431
+        },
+        "load": 4.02978515625
+      }
+    },
+    {
+      "stock": {
+        "wall": 2.042355,
+        "cpu": 5.760728,
+        "system": 0.375972,
+        "rss_kib": 1041596,
+        "engine": 0.354797,
+        "guest": 1.648773,
+        "parse": 0.062797,
+        "typecheck": 0.234447,
+        "lifetime": 0.624898,
+        "optimize": 0.129892,
+        "backend": 0.587118,
+        "pre": {
+          "seconds": 1.000297,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.5,
+          "pressure": 0.0016
+        },
+        "during": {
+          "seconds": 2.047586,
+          "child_cpu_s": 5.760728,
+          "background_cpus": 1.855,
+          "pressure": 0.02378
+        },
+        "load": 4.02978515625
+      },
+      "precompiled": {
+        "wall": 1.66878,
+        "pre": {
+          "seconds": 1.000222,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.52,
+          "pressure": 0.00164
+        },
+        "during": {
+          "seconds": 1.671457,
+          "child_cpu_s": 1.657172,
+          "background_cpus": 1.767,
+          "pressure": 0.00375
+        },
+        "load": 3.787109375
+      },
+      "native8": {
+        "wall": 0.562786,
+        "pre": {
+          "seconds": 1.000231,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.87,
+          "pressure": 0.00152
+        },
+        "during": {
+          "seconds": 0.566044,
+          "child_cpu_s": 1.169917,
+          "background_cpus": 1.749,
+          "pressure": 0.00636
+        },
+        "load": 3.787109375
+      },
+      "native1": {
+        "wall": 0.769783,
+        "pre": {
+          "seconds": 1.000233,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.61,
+          "pressure": 0.00175
+        },
+        "during": {
+          "seconds": 0.772528,
+          "child_cpu_s": 0.76427,
+          "background_cpus": 1.638,
+          "pressure": 0.00384
+        },
+        "load": 3.7236328125
+      }
+    },
+    {
+      "native1": {
+        "wall": 0.755366,
+        "pre": {
+          "seconds": 1.000252,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.65,
+          "pressure": 0.0028
+        },
+        "during": {
+          "seconds": 0.758183,
+          "child_cpu_s": 0.749041,
+          "background_cpus": 1.597,
+          "pressure": 0.0029
+        },
+        "load": 3.7236328125
+      },
+      "native8": {
+        "wall": 0.573261,
+        "pre": {
+          "seconds": 1.000236,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.66,
+          "pressure": 0.00185
+        },
+        "during": {
+          "seconds": 0.575951,
+          "child_cpu_s": 1.172179,
+          "background_cpus": 1.489,
+          "pressure": 0.00612
+        },
+        "load": 3.7236328125
+      },
+      "precompiled": {
+        "wall": 1.680726,
+        "pre": {
+          "seconds": 1.000205,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.68,
+          "pressure": 0.0028
+        },
+        "during": {
+          "seconds": 1.683077,
+          "child_cpu_s": 1.670215,
+          "background_cpus": 1.461,
+          "pressure": 0.00322
+        },
+        "load": 3.58544921875
+      },
+      "stock": {
+        "wall": 1.970484,
+        "cpu": 5.675646,
+        "system": 0.404321,
+        "rss_kib": 1045416,
+        "engine": 0.333898,
+        "guest": 1.594726,
+        "parse": 0.062912,
+        "typecheck": 0.227405,
+        "lifetime": 0.592418,
+        "optimize": 0.129069,
+        "backend": 0.57358,
+        "pre": {
+          "seconds": 1.000218,
+          "child_cpu_s": 0.0,
+          "background_cpus": 1.03,
+          "pressure": 0.00228
+        },
+        "during": {
+          "seconds": 1.974769,
+          "child_cpu_s": 5.675647,
+          "background_cpus": 0.792,
+          "pressure": 0.01691
+        },
+        "load": 3.58544921875
+      }
+    },
+    {
+      "precompiled": {
+        "wall": 1.628258,
+        "pre": {
+          "seconds": 1.000297,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.74,
+          "pressure": 0.00198
+        },
+        "during": {
+          "seconds": 1.630642,
+          "child_cpu_s": 1.619148,
+          "background_cpus": 0.473,
+          "pressure": 0.00221
+        },
+        "load": 3.4580078125
+      },
+      "native8": {
+        "wall": 0.548377,
+        "pre": {
+          "seconds": 1.000214,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.71,
+          "pressure": 0.00216
+        },
+        "during": {
+          "seconds": 0.550929,
+          "child_cpu_s": 1.106619,
+          "background_cpus": 0.551,
+          "pressure": 0.00535
+        },
+        "load": 3.4580078125
+      },
+      "native1": {
+        "wall": 0.739454,
+        "pre": {
+          "seconds": 1.000261,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.68,
+          "pressure": 0.00194
+        },
+        "during": {
+          "seconds": 0.742085,
+          "child_cpu_s": 0.735266,
+          "background_cpus": 0.613,
+          "pressure": 0.0026
+        },
+        "load": 3.1806640625
+      },
+      "stock": {
+        "wall": 1.982554,
+        "cpu": 5.724851,
+        "system": 0.410892,
+        "rss_kib": 1043464,
+        "engine": 0.312056,
+        "guest": 1.62916,
+        "parse": 0.062676,
+        "typecheck": 0.232076,
+        "lifetime": 0.600178,
+        "optimize": 0.136363,
+        "backend": 0.588922,
+        "pre": {
+          "seconds": 1.000254,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.81,
+          "pressure": 0.00221
+        },
+        "during": {
+          "seconds": 1.986539,
+          "child_cpu_s": 5.724852,
+          "background_cpus": 0.773,
+          "pressure": 0.01052
+        },
+        "load": 3.1806640625
+      }
+    },
+    {
+      "stock": {
+        "wall": 2.001322,
+        "cpu": 5.743074,
+        "system": 0.381421,
+        "rss_kib": 1051636,
+        "engine": 0.337229,
+        "guest": 1.623923,
+        "parse": 0.064804,
+        "typecheck": 0.231009,
+        "lifetime": 0.608711,
+        "optimize": 0.130492,
+        "backend": 0.579772,
+        "pre": {
+          "seconds": 1.00025,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.65,
+          "pressure": 0.002
+        },
+        "during": {
+          "seconds": 2.005649,
+          "child_cpu_s": 5.743074,
+          "background_cpus": 0.851,
+          "pressure": 0.01791
+        },
+        "load": 3.1806640625
+      },
+      "native1": {
+        "wall": 0.73617,
+        "pre": {
+          "seconds": 1.000261,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.52,
+          "pressure": 0.00202
+        },
+        "during": {
+          "seconds": 0.738584,
+          "child_cpu_s": 0.732642,
+          "background_cpus": 0.714,
+          "pressure": 0.00232
+        },
+        "load": 4.36767578125
+      },
+      "native8": {
+        "wall": 0.549471,
+        "pre": {
+          "seconds": 1.000334,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.61,
+          "pressure": 0.00188
+        },
+        "during": {
+          "seconds": 0.552099,
+          "child_cpu_s": 1.149623,
+          "background_cpus": 0.852,
+          "pressure": 0.00674
+        },
+        "load": 4.36767578125
+      },
+      "precompiled": {
+        "wall": 1.630247,
+        "pre": {
+          "seconds": 1.000225,
+          "child_cpu_s": 0.0,
+          "background_cpus": 0.61,
+          "pressure": 0.00224
+        },
+        "during": {
+          "seconds": 1.632983,
+          "child_cpu_s": 1.623244,
+          "background_cpus": 0.794,
+          "pressure": 0.00273
+        },
+        "load": 4.177734375
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "round": 2,
+      "case": "native8",
+      "wall": 0.657213,
+      "pre": {
+        "seconds": 1.000287,
+        "child_cpu_s": 0.0,
+        "background_cpus": 2.559,
+        "pressure": 0.00105
+      },
+      "during": {
+        "seconds": 0.660187,
+        "child_cpu_s": 1.326209,
+        "background_cpus": 3.656,
+        "pressure": 0.0201
+      },
+      "load": 4.6689453125
+    }
+  ]
+}

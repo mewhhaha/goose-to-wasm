@@ -2,31 +2,31 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. December 11 runs used compiler sources at `f3da783` and upstream Goose v2026.6. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 self-builds used the same compiler and sources as the December 11 run, with CPU contention measured for each trial. The December 12 examples compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
 
 Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
 ## One compiler build
 
-Every run reads and checks the full compiler source tree, optimizes it and writes the same Wasm64 module. Native `goosew` with eight jobs took **1.51 s**. Running the portable compiler in a cold wtime-aot process took **3.86 s**.
+Every run reads and checks the full compiler source tree, optimizes it and writes the same Wasm64 module. Native `goosew` with eight jobs took **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**.
 
 ![Median time to rebuild the compiler natively or inside wtime-aot](charts/self_compile.svg)
 
-The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. [Run details and raw data](results/2026-12-11/readme/README.md#one-full-build) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. [Run details and raw data](results/2026-12-12/self-compile/README.md) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
 ### Experimental workers
 
-The standard Wasm compiler runs serially. A Linux prototype splits function emission across private Wasm instances. Workers copy the inputs or map the same backing file privately. The parallel checks runs also split lifetime validation. The lighter AOT run skips some engine optimizations.
+The [December 12 worker comparison](results/2026-12-12/self-compile/README.md#experimental-workers) includes a separate serial control under the same load limits. A Linux prototype splits function emission across private Wasm instances. Workers copy the inputs or map the same backing file privately. The runs labeled “Parallel checks” also split lifetime validation. The lighter AOT run skips some engine optimizations.
 
 ![Cold build time split between engine compilation, lifetime checks, Wasm emission and other work](charts/compiler_workers.svg)
 
 Each bar shows the median total in seconds. To keep the pieces of the bar consistent with that total, each segment averages the same two middle trials ranked by wall time. Other work includes parsing, type checking, optimization, file I/O and process overhead.
 
-Eight mapped workers had the lowest median here. They lost to the standard runner in most rounds of the [earlier, busier run](results/2026-12-11/private-mappings/README.md). These configurations require special compiler images and runners.
+All six worker configurations beat the serial control in every round. The eight-worker run with lighter engine optimization had the lowest median at **1.569 s**. The serial control took **1.971 s**. The [earlier measurements under load](results/2026-12-11/private-mappings/README.md) were less consistent. These configurations require special compiler images and runners.
 
 ### Worker memory
 
-With four workers, mapping saved about **690 MiB** of sampled peak memory. Median full-build times were almost identical. This separate run sampled Linux proportional set size about every 20 ms.
+With four workers, mapping saved **647 MiB** of sampled peak memory. Copying took 1.701 s at the median and mapping took 1.667 s. This separate run sampled Linux proportional set size about every 20 ms.
 
 ![Peak memory with copied and privately mapped inputs](charts/worker_memory.svg)
 
@@ -48,7 +48,7 @@ Both compilers emit C and use Clang to compile and link the program. The runtime
 
 ![Build times through Clang for goosew and upstream Goose v2026.6](charts/clang_builds.svg)
 
-[Build and runtime methods](results/2026-12-11/readme/README.md#examples-and-runtime) · [All trials](results/2026-12-11/readme/examples.json)
+[Build and runtime methods](results/2026-12-12/self-compile/README.md#examples-and-runtime) · [All trials](results/2026-12-12/self-compile/examples.json)
 
 ## Portable compiler
 
@@ -90,15 +90,15 @@ The standalone x64 comparison starts with native `goosew` and produces a Linux e
 
 ## Program runtime
 
-Each native binary starts in a new process. Wasmtime runs a prepared module inside an existing process. Sorting takes considerably longer than the other four programs, so the scale skips the empty interval between 16 and 60 ms.
+Each native binary starts in a new process. Wasmtime runs a prepared module inside an existing process. Sorting takes considerably longer than the other four programs, so the scale skips the empty interval between 8 and 34 ms.
 
 ![Running five programs on one CPU with four toolchains](charts/program_runtime.svg)
 
-The larger Mandelbrot case measures only the calculation on each target. It took **2.24 s** through wtime-aot and **2.38 s** with upstream Goose and Clang.
+The larger Mandelbrot case measures only the calculation on each target. It took **2.12 s** through wtime-aot and **2.49 s** with upstream Goose and Clang.
 
 ![Single-thread time for the 2048 by 2048 Mandelbrot kernel](charts/mandelbrot.svg)
 
-[Checksums and timing boundaries](results/2026-12-11/readme/README.md#examples-and-runtime) · [Measurements](results/2026-12-11/readme/examples.json)
+[Checksums and timing boundaries](results/2026-12-12/self-compile/README.md#examples-and-runtime) · [Measurements](results/2026-12-12/self-compile/examples.json)
 
 ## Thread scaling
 

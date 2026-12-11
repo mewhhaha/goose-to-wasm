@@ -19,19 +19,19 @@
 <path d="M813.00 60.00 L813.00 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="813.00" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2000</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Standard · serial</text>
-<rect x="239.00" y="70.00" width="289.91" height="38.00" rx="2" fill="#4397f5"/>
-<text x="538.91" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,010 MiB</text>
+<rect x="239.00" y="70.00" width="291.70" height="38.00" rx="2" fill="#4397f5"/>
+<text x="540.70" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,016 MiB</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Copy · 4 workers</text>
-<rect x="239.00" y="128.00" width="502.64" height="38.00" rx="2" fill="#ffae32"/><rect x="239.00" y="128.00" width="502.64" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="751.64" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,751 MiB</text>
+<rect x="239.00" y="128.00" width="502.81" height="38.00" rx="2" fill="#ffae32"/><rect x="239.00" y="128.00" width="502.81" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="751.81" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,752 MiB</text>
 <text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Map · 4 workers</text>
-<rect x="239.00" y="186.00" width="304.71" height="38.00" rx="2" fill="#16c46b"/>
-<text x="553.71" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,062 MiB</text>
+<rect x="239.00" y="186.00" width="317.12" height="38.00" rx="2" fill="#16c46b"/>
+<text x="566.12" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,105 MiB</text>
 <text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Map · 8 workers</text>
-<rect x="239.00" y="244.00" width="320.07" height="38.00" rx="2" fill="#16c46b"/>
-<text x="569.07" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,115 MiB</text>
+<rect x="239.00" y="244.00" width="321.97" height="38.00" rx="2" fill="#16c46b"/>
+<text x="570.97" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,122 MiB</text>
 <text x="224.00" y="327.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Parallel checks · 4</text>
-<rect x="239.00" y="302.00" width="324.31" height="38.00" rx="2" fill="#16c46b"/>
-<text x="573.31" y="327.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,130 MiB</text>
+<rect x="239.00" y="302.00" width="323.64" height="38.00" rx="2" fill="#16c46b"/>
+<text x="572.64" y="327.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1,128 MiB</text>
 </g>
 </svg>

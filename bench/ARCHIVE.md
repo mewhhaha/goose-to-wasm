@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 12, 2026
+
+- [Full compiler rebuilds under low contention, experimental workers and example programs](results/2026-12-12/self-compile/README.md)
+
 ## December 11, 2026
 
 - [Compiler builds, private workers and example programs against upstream Goose v2026.6](results/2026-12-11/readme/README.md)

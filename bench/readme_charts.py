@@ -7,7 +7,8 @@ from statistics import median
 
 BENCH = Path(__file__).resolve().parent
 DEC8 = BENCH / "results/2026-12-08"
-RUN = BENCH / "results/2026-12-11/readme"
+PORTABLE = BENCH / "results/2026-12-11/readme"
+REBUILD = BENCH / "results/2026-12-12/self-compile"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -169,8 +170,7 @@ def scaling(title, counts, runs, maximum):
 
 
 def self_builds():
-    data = read(RUN / "comparison.json")
-    rounds = data["rounds"]
+    rounds = read(REBUILD / "repeat.json")["rounds"]
     standard = [
         ("Native · 1 job", "native1", (GREEN, False)), ("Native · 8 jobs", "native8", (GREEN, True)),
         ("wtime-aot · cold", "stock", (BLUE, False)), ("wtime-aot · cached", "precompiled", (BLUE, True)),
@@ -178,8 +178,11 @@ def self_builds():
     yield "self_compile", horizontal(
         "One full compiler rebuild to Wasm64 at -O2",
         [(label, median(r[key]["wall"] for r in rounds), style) for label, key, style in standard],
-        range(5), "{:.3f} s")
+        [0, .5, 1, 1.5, 2, 2.5], "{:.3f} s")
 
+    # Keep worker results with their own same-run serial control.
+    data = read(REBUILD / "workers.json")
+    rounds = data["rounds"]
     variants = [
         ("Standard · serial", "stock"), ("Copy · 4 workers", "copy4"),
         ("Map · 4 workers", "map4"), ("Map · 8 workers", "map8"),
@@ -195,7 +198,7 @@ def self_builds():
         phases.append(median(r["wall"] for r in middle) - sum(phases))
         rows.append((label, phases, None))
     yield "compiler_workers", horizontal(
-        "Cold rebuilds with private Wasm workers", rows, range(5), "{:.3f} s",
+        "Cold rebuilds with private Wasm workers", rows, [0, .5, 1, 1.5, 2], "{:.3f} s",
         [("Engine", (BLUE, False)), ("Lifetime checks", (GREEN, False)),
          ("Wasm emission", (LIME, True)), ("Other", (MANGO, False))])
     yield "worker_memory", horizontal(
@@ -206,7 +209,7 @@ def self_builds():
 
 
 def examples():
-    data = read(RUN / "examples.json")
+    data = read(REBUILD / "examples.json")
     builds = data["suite1_examples_build"]
     runtime = data["suite2_runtime"]
 
@@ -221,21 +224,21 @@ def examples():
             ("wtime-aot x64", "goosew_unprof_aot_x64_o2", (JADE, True)),
             ("goosew + Clang", "goosew_unprof_clang_o2_cached", (LIME, False)),
             ("Upstream + Clang", "upstream_v2026_6_build_o2", (MANGO, True)),
-        ]], range(0, 251, 50), "{:.2f} ms")
+        ]], range(0, 201, 40), "{:.2f} ms")
     yield "everyday_dev_loop", grouped(
         "Build time at -O2 (ms)", ms(builds, ["goosew_unprof_wasm_o2", "goosew_unprof_aot_x64_o2"]),
-        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 51, 10), "{:.1f}")
+        [("Direct Wasm", (GREEN, False)), ("wtime-aot x64", (JADE, True))], range(0, 31, 5), "{:.1f}")
     clang = [("goosew + Clang", (LIME, False)), ("Upstream + Clang", (MANGO, True))]
     yield "clang_builds", grouped(
         "Native builds through Clang at -O2 (ms)",
         ms(builds, ["goosew_unprof_clang_o2_cached", "upstream_v2026_6_build_o2"]),
-        clang, range(0, 601, 100), "{:.0f}")
+        clang, range(0, 401, 100), "{:.0f}")
     series = [("wtime-aot x64", (JADE, True)), *clang, ("Wasmtime", (BLUE, False))]
     keys = ["goosew_wtime_aot_x64", "goosew_native_o2", "upstream_v2026_6_native_o2", "goosew_wasmtime_cwasm"]
     small = {k: v for k, v in runtime.items() if k != "mandelbrot"}
     yield "program_runtime", grouped(
         "Program runtime at -O2 (ms)", ms(small, keys), series,
-        [0, 4, 8, 12, 16, 60, 64, 68, 72, 76, 80], "{:.1f}", gap=(16, 60))
+        [0, 2, 4, 6, 8, 34, 36, 38, 40, 42, 44, 46, 48], "{:.1f}", gap=(8, 34))
     yield "mandelbrot", horizontal(
         "Mandelbrot · 2048 × 2048 on one CPU",
         [(label, runtime["mandelbrot"][key]["median_wall_s"], style)
@@ -243,9 +246,9 @@ def examples():
 
 
 def hosted():
-    runs = read(RUN / "hosted.json")["rounds"]
+    runs = read(PORTABLE / "hosted.json")["rounds"]
     batches = {n: v for name in ("batch-release", "batch-debug")
-               for n, v in read(RUN / f"{name}.json")["wall_ns"].items()}
+               for n, v in read(PORTABLE / f"{name}.json")["wall_ns"].items()}
     yield "hosted_builds", grouped(
         "Time inside the portable compiler (ms)",
         [(ex, [median(row[h][ex] for row in runs) / 1e6 for h in ("v8", "wtime", "aot")])

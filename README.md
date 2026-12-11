@@ -97,7 +97,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ### Rebuilding the compiler
 
-Native `goosew` with eight jobs rebuilt the full compiler in **1.51 s**. Running the portable compiler in a cold wtime-aot process took **3.86 s**. All 60 timed builds, including the [worker experiments](bench/RESULTS.md#experimental-workers), produced identical Wasm64 output.
+Native `goosew` with eight jobs rebuilt the full compiler in **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**. All 32 measured builds in the [December 12 comparison](bench/results/2026-12-12/self-compile/README.md) produced identical Wasm64 output.
 
 ![Median full rebuild time for native goosew and the Wasm64 compiler running in wtime-aot](bench/charts/self_compile.svg)
 
@@ -105,7 +105,7 @@ The cold run includes translating the compiler to machine code. The cached run r
 
 ### Building small programs
 
-Across eight examples at `-O2`, the median was **7.75 ms** for a Wasm module and **17.99 ms** for a standalone Linux x64 executable through wtime-aot. Both Clang paths produce Linux executables. Upstream refers to Goose v2026.6.
+Across eight examples at `-O2`, the median was **5.22 ms** for a Wasm module and **13.45 ms** for a standalone Linux x64 executable through wtime-aot. Both Clang paths produce Linux executables. Upstream refers to Goose v2026.6.
 
 ![Median build times for Direct Wasm, wtime-aot x64 and the two Clang toolchains](bench/charts/build_comparison.svg)
 
@@ -113,7 +113,7 @@ Here’s how much time each example took with the two fastest targets. The [per-
 
 ![Build times for eight examples as Wasm modules and standalone x64 executables](bench/charts/everyday_dev_loop.svg)
 
-These December 11 runs used an unprofiled compiler on a busy Linux machine with a Ryzen 7 7800X3D. Compare measurements within each run. [Raw timings, load and output checks](bench/results/2026-12-11/readme/README.md)
+Both suites used an unprofiled compiler on a Ryzen 7 7800X3D running Linux. [Raw timings, load and output checks](bench/results/2026-12-12/self-compile/README.md)
 
 [**All performance charts**](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime) · [V8 and wtime](bench/RESULTS.md#portable-compiler) · [Large projects](bench/RESULTS.md#large-projects) · [Thread scaling](bench/RESULTS.md#thread-scaling) · [Archive](bench/ARCHIVE.md)
 
