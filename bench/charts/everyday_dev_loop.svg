@@ -1,120 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="506" viewBox="0 0 920 506" role="img" aria-labelledby="title desc">
-<title id="title">Building eight Goose programs</title>
-<desc id="desc">Native compiler   /   -O2   /   median wall time in milliseconds   /   Clang runtime objects warmed Dec 11   ·   Compare bars within a row. Lower is faster. Upstream is Goose v2026.6 with Clang.</desc>
-<rect width="920" height="506" rx="14" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title">
+<title id="title">Build time at -O2 (ms)</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">Building eight Goose programs</text>
-<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">Native compiler   /   -O2   /   median wall time in milliseconds   /   Clang runtime objects warmed</text>
-<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Program</text>
-<text x="322.5" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Direct Wasm</text>
-<text x="487.5" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">wtime-aot x64</text>
-<text x="652.5" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#98520c">goosew + Clang</text>
-<text x="817.5" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#7056a1">Upstream</text>
-<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">squares</text>
-<rect x="248" y="146" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="146" width="5.33" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.61</text>
-<rect x="413" y="146" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="146" width="12.60" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">8.54</text>
-<rect x="578" y="146" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="146" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">100.97</text>
-<rect x="743" y="146" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="146" width="122.63" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">83.10</text>
-<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">sieve</text>
-<rect x="248" y="189" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="189" width="5.60" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">6.81</text>
-<rect x="413" y="189" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="189" width="11.63" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">14.14</text>
-<rect x="578" y="189" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="189" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">181.16</text>
-<rect x="743" y="189" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="189" width="97.19" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">118.17</text>
-<text x="26" y="228" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">sudoku</text>
-<rect x="248" y="232" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="232" width="7.10" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">7.78</text>
-<rect x="413" y="232" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="232" width="12.32" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">13.49</text>
-<rect x="578" y="232" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="232" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">163.21</text>
-<rect x="743" y="232" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="232" width="107.61" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">117.87</text>
-<text x="26" y="271" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">vm</text>
-<rect x="248" y="275" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="275" width="5.05" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">7.71</text>
-<rect x="413" y="275" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="275" width="10.55" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">16.12</text>
-<rect x="578" y="275" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="275" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">227.62</text>
-<rect x="743" y="275" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="275" width="83.14" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">127.01</text>
-<text x="26" y="314" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">life</text>
-<rect x="248" y="318" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="318" width="4.97" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">7.71</text>
-<rect x="413" y="318" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="318" width="12.80" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">19.86</text>
-<rect x="578" y="318" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="318" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">231.19</text>
-<rect x="743" y="318" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="318" width="94.53" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">146.67</text>
-<text x="26" y="357" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">tour</text>
-<rect x="248" y="361" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="361" width="4.19" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">8.31</text>
-<rect x="413" y="361" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="361" width="10.87" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">21.58</text>
-<rect x="578" y="361" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="361" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">295.75</text>
-<rect x="743" y="361" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="361" width="61.94" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">122.95</text>
-<text x="26" y="400" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">maze</text>
-<rect x="248" y="404" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="404" width="5.28" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">9.60</text>
-<rect x="413" y="404" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="404" width="14.40" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">26.14</text>
-<rect x="578" y="404" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="404" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">270.56</text>
-<rect x="743" y="404" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="404" width="90.63" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">164.57</text>
-<text x="26" y="443" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">sorting</text>
-<rect x="248" y="447" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="447" width="5.11" height="5" rx="2" fill="#00766d"/>
-<text x="322.5" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">20.12</text>
-<rect x="413" y="447" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="413" y="447" width="12.55" height="5" rx="2" fill="#285795"/>
-<text x="487.5" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">49.39</text>
-<rect x="578" y="447" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="447" width="149.00" height="5" rx="2" fill="#98520c"/>
-<text x="652.5" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">586.43</text>
-<rect x="743" y="447" width="149" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="743" y="447" width="77.60" height="5" rx="2" fill="#7056a1"/>
-<text x="817.5" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">305.43</text>
-<text x="26" y="485" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 11   ·   Compare bars within a row. Lower is faster. Upstream is Goose v2026.6 with Clang.</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Build time at -O2 (ms)</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#087c70"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Direct Wasm</text>
+<rect x="221.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#20456e"/><rect x="221.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="256.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">wtime-aot x64</text>
+<path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M68.00 349.60 L938.00 349.60" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="355.60" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">10</text>
+<path d="M68.00 290.20 L938.00 290.20" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="296.20" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">20</text>
+<path d="M68.00 230.80 L938.00 230.80" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="236.80" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">30</text>
+<path d="M68.00 171.40 L938.00 171.40" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="177.40" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">40</text>
+<path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">50</text>
+<text x="122.38" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">squares</text>
+<rect x="79.24" y="387.55" width="41.13" height="21.45" rx="2" fill="#087c70"/>
+<text x="99.81" y="378.55" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">3.6</text>
+<rect x="124.38" y="358.30" width="41.13" height="50.70" rx="2" fill="#20456e"/><rect x="124.38" y="358.30" width="41.13" height="50.70" rx="2" fill="url(#stripe)"/>
+<text x="144.94" y="349.30" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">8.5</text>
+<text x="231.12" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">sieve</text>
+<rect x="187.99" y="368.52" width="41.13" height="40.48" rx="2" fill="#087c70"/>
+<text x="208.56" y="359.52" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">6.8</text>
+<rect x="233.12" y="324.99" width="41.13" height="84.01" rx="2" fill="#20456e"/><rect x="233.12" y="324.99" width="41.13" height="84.01" rx="2" fill="url(#stripe)"/>
+<text x="253.69" y="315.99" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">14.1</text>
+<text x="339.88" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">sudoku</text>
+<rect x="296.74" y="362.80" width="41.13" height="46.20" rx="2" fill="#087c70"/>
+<text x="317.31" y="353.80" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">7.8</text>
+<rect x="341.88" y="328.87" width="41.13" height="80.13" rx="2" fill="#20456e"/><rect x="341.88" y="328.87" width="41.13" height="80.13" rx="2" fill="url(#stripe)"/>
+<text x="362.44" y="319.87" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">13.5</text>
+<text x="448.62" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">vm</text>
+<rect x="405.49" y="363.19" width="41.13" height="45.81" rx="2" fill="#087c70"/>
+<text x="426.06" y="354.19" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">7.7</text>
+<rect x="450.62" y="313.23" width="41.13" height="95.77" rx="2" fill="#20456e"/><rect x="450.62" y="313.23" width="41.13" height="95.77" rx="2" fill="url(#stripe)"/>
+<text x="471.19" y="304.23" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">16.1</text>
+<text x="557.38" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">life</text>
+<rect x="514.24" y="363.21" width="41.13" height="45.79" rx="2" fill="#087c70"/>
+<text x="534.81" y="354.21" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">7.7</text>
+<rect x="559.38" y="291.05" width="41.13" height="117.95" rx="2" fill="#20456e"/><rect x="559.38" y="291.05" width="41.13" height="117.95" rx="2" fill="url(#stripe)"/>
+<text x="579.94" y="282.05" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">19.9</text>
+<text x="666.12" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">tour</text>
+<rect x="622.99" y="359.65" width="41.13" height="49.35" rx="2" fill="#087c70"/>
+<text x="643.56" y="350.65" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">8.3</text>
+<rect x="668.12" y="280.83" width="41.13" height="128.17" rx="2" fill="#20456e"/><rect x="668.12" y="280.83" width="41.13" height="128.17" rx="2" fill="url(#stripe)"/>
+<text x="688.69" y="271.83" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">21.6</text>
+<text x="774.88" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">maze</text>
+<rect x="731.74" y="352.00" width="41.13" height="57.00" rx="2" fill="#087c70"/>
+<text x="752.31" y="343.00" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">9.6</text>
+<rect x="776.88" y="253.71" width="41.13" height="155.29" rx="2" fill="#20456e"/><rect x="776.88" y="253.71" width="41.13" height="155.29" rx="2" fill="url(#stripe)"/>
+<text x="797.44" y="244.71" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">26.1</text>
+<text x="883.62" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">sorting</text>
+<rect x="840.49" y="289.49" width="41.13" height="119.51" rx="2" fill="#087c70"/>
+<text x="861.06" y="280.49" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">20.1</text>
+<rect x="885.62" y="115.63" width="41.13" height="293.37" rx="2" fill="#20456e"/><rect x="885.62" y="115.63" width="41.13" height="293.37" rx="2" fill="url(#stripe)"/>
+<text x="906.19" y="106.63" text-anchor="middle" font-size="16" font-weight="700" fill="#20456e">49.4</text>
 </g>
 </svg>

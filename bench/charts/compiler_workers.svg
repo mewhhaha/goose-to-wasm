@@ -1,108 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="723" viewBox="0 0 920 723" role="img" aria-labelledby="title desc">
-<title id="title">Splitting one build across private Wasm instances</title>
-<desc id="desc">Experimental Linux runners   /   cold wtime-aot   /   medians in seconds Dec 11   ·   Each column has its own scale. Phase times cover part of the build. Memory was sampled separately.</desc>
-<rect width="920" height="723" rx="14" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="551" viewBox="0 0 960 551" role="img" aria-labelledby="title">
+<title id="title">Cold rebuilds with private Wasm workers</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="549" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">Splitting one build across private Wasm instances</text>
-<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">Experimental Linux runners   /   cold wtime-aot   /   medians in seconds</text>
-<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Compiler</text>
-<text x="350" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Full build</text>
-<text x="570" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">Lifetime checks</text>
-<text x="790" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#7056a1">Backend</text>
-<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Standard · serial</text>
-<rect x="248" y="146" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="146" width="204.00" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.863</text>
-<rect x="468" y="146" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="146" width="176.98" height="5" rx="2" fill="#285795"/>
-<text x="570" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.205</text>
-<rect x="688" y="146" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="146" width="204.00" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.909</text>
-<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Copy · 4 workers</text>
-<rect x="248" y="189" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="189" width="187.55" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.552</text>
-<rect x="468" y="189" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="189" width="187.83" height="5" rx="2" fill="#285795"/>
-<text x="570" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.278</text>
-<rect x="688" y="189" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="189" width="132.40" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.590</text>
-<text x="26" y="228" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Map · 4 workers</text>
-<rect x="248" y="232" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="232" width="187.96" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.560</text>
-<rect x="468" y="232" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="232" width="183.02" height="5" rx="2" fill="#285795"/>
-<text x="570" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.246</text>
-<rect x="688" y="232" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="232" width="101.90" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.454</text>
-<text x="26" y="271" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Map · 8 workers</text>
-<rect x="248" y="275" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="275" width="172.40" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.265</text>
-<rect x="468" y="275" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="275" width="169.21" height="5" rx="2" fill="#285795"/>
-<text x="570" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.152</text>
-<rect x="688" y="275" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="275" width="77.70" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.346</text>
-<text x="26" y="314" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Parallel checks · 4</text>
-<rect x="248" y="318" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="318" width="177.73" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.366</text>
-<rect x="468" y="318" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="318" width="182.04" height="5" rx="2" fill="#285795"/>
-<text x="570" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.239</text>
-<rect x="688" y="318" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="318" width="105.66" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.471</text>
-<text x="26" y="357" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Parallel checks · 8</text>
-<rect x="248" y="361" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="361" width="178.76" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.385</text>
-<rect x="468" y="361" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="361" width="180.39" height="5" rx="2" fill="#285795"/>
-<text x="570" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.228</text>
-<rect x="688" y="361" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="361" width="87.44" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.390</text>
-<text x="26" y="400" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Map + lighter AOT · 8</text>
-<rect x="248" y="404" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="404" width="194.16" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.677</text>
-<rect x="468" y="404" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="404" width="204.00" height="5" rx="2" fill="#285795"/>
-<text x="570" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.389</text>
-<rect x="688" y="404" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="404" width="91.26" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.407</text>
-<rect x="16" y="427" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="450" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Memory sample</text>
-<text x="570" y="450" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">Peak proportional set size</text>
-<text x="26" y="488" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Standard · serial</text>
-<rect x="248" y="492" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="492" width="371.44" height="5" rx="2" fill="#285795"/>
-<text x="570" y="485" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1,010 MiB</text>
-<text x="26" y="531" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Copy · 4 workers</text>
-<rect x="248" y="535" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="535" width="644.00" height="5" rx="2" fill="#285795"/>
-<text x="570" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1,751 MiB</text>
-<text x="26" y="574" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Map · 4 workers</text>
-<rect x="248" y="578" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="578" width="390.41" height="5" rx="2" fill="#285795"/>
-<text x="570" y="571" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1,062 MiB</text>
-<text x="26" y="617" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Map · 8 workers</text>
-<rect x="248" y="621" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="621" width="410.09" height="5" rx="2" fill="#285795"/>
-<text x="570" y="614" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1,115 MiB</text>
-<text x="26" y="660" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Parallel checks · 4</text>
-<rect x="248" y="664" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="664" width="415.51" height="5" rx="2" fill="#285795"/>
-<text x="570" y="657" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1,130 MiB</text>
-<text x="26" y="702" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 11   ·   Each column has its own scale. Phase times cover part of the build. Memory was sampled separately.</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Cold rebuilds with private Wasm workers</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#20456e"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Engine</text>
+<rect x="164.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#087c70"/>
+<text x="199.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Lifetime checks</text>
+<rect x="401.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#694abb"/><rect x="401.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="436.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Wasm emission</text>
+<rect x="616.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#576b80"/>
+<text x="651.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Other</text>
+<path d="M239.00 97.00 L239.00 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M382.50 97.00 L382.50 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="382.50" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M526.00 97.00 L526.00 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="526.00" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M669.50 97.00 L669.50 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="669.50" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">3</text>
+<path d="M813.00 97.00 L813.00 503.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="529.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">4</text>
+<text x="224.00" y="132.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Standard · serial</text>
+<rect x="239.00" y="107.00" width="117.81" height="38.00" rx="2" fill="#20456e"/>
+<text x="297.91" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.82</text>
+<rect x="356.81" y="107.00" width="172.38" height="38.00" rx="2" fill="#087c70"/>
+<text x="443.01" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">1.20</text>
+<rect x="529.20" y="107.00" width="140.49" height="38.00" rx="2" fill="#694abb"/><rect x="529.20" y="107.00" width="140.49" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="599.44" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.98</text>
+<rect x="669.69" y="107.00" width="123.70" height="38.00" rx="2" fill="#576b80"/>
+<text x="731.54" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.86</text>
+<text x="803.39" y="132.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.863 s</text>
+<text x="224.00" y="190.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Copy · 4 workers</text>
+<rect x="239.00" y="165.00" width="116.59" height="38.00" rx="2" fill="#20456e"/>
+<text x="297.29" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.81</text>
+<rect x="355.59" y="165.00" width="187.09" height="38.00" rx="2" fill="#087c70"/>
+<text x="449.13" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">1.30</text>
+<rect x="542.68" y="165.00" width="76.44" height="38.00" rx="2" fill="#694abb"/><rect x="542.68" y="165.00" width="76.44" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="580.90" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.53</text>
+<rect x="619.12" y="165.00" width="129.57" height="38.00" rx="2" fill="#576b80"/>
+<text x="683.91" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.90</text>
+<text x="758.69" y="190.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.552 s</text>
+<text x="224.00" y="248.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Map · 4 workers</text>
+<rect x="239.00" y="223.00" width="130.21" height="38.00" rx="2" fill="#20456e"/>
+<text x="304.11" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.91</text>
+<rect x="369.21" y="223.00" width="181.26" height="38.00" rx="2" fill="#087c70"/>
+<text x="459.84" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">1.26</text>
+<rect x="550.47" y="223.00" width="68.82" height="38.00" rx="2" fill="#694abb"/><rect x="550.47" y="223.00" width="68.82" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="584.88" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.48</text>
+<rect x="619.29" y="223.00" width="130.51" height="38.00" rx="2" fill="#576b80"/>
+<text x="684.55" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.91</text>
+<text x="759.81" y="248.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.560 s</text>
+<text x="224.00" y="306.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Map · 8 workers</text>
+<rect x="239.00" y="281.00" width="136.95" height="38.00" rx="2" fill="#20456e"/>
+<text x="307.47" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.95</text>
+<rect x="375.95" y="281.00" width="163.90" height="38.00" rx="2" fill="#087c70"/>
+<text x="457.90" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">1.14</text>
+<rect x="539.85" y="281.00" width="48.69" height="38.00" rx="2" fill="#694abb"/><rect x="539.85" y="281.00" width="48.69" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="564.20" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.34</text>
+<rect x="588.55" y="281.00" width="118.97" height="38.00" rx="2" fill="#576b80"/>
+<text x="648.03" y="306.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.83</text>
+<text x="717.52" y="306.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.265 s</text>
+<text x="224.00" y="364.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Parallel checks · 4</text>
+<rect x="239.00" y="339.00" width="113.30" height="38.00" rx="2" fill="#20456e"/>
+<text x="295.65" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.79</text>
+<rect x="352.30" y="339.00" width="177.80" height="38.00" rx="2" fill="#087c70"/>
+<text x="441.20" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">1.24</text>
+<rect x="530.10" y="339.00" width="67.30" height="38.00" rx="2" fill="#694abb"/><rect x="530.10" y="339.00" width="67.30" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="563.76" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.47</text>
+<rect x="597.41" y="339.00" width="124.58" height="38.00" rx="2" fill="#576b80"/>
+<text x="659.70" y="364.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.87</text>
+<text x="731.99" y="364.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.366 s</text>
+<text x="224.00" y="422.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Parallel checks · 8</text>
+<rect x="239.00" y="397.00" width="121.16" height="38.00" rx="2" fill="#20456e"/>
+<text x="299.58" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.84</text>
+<rect x="360.16" y="397.00" width="176.69" height="38.00" rx="2" fill="#087c70"/>
+<text x="448.50" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">1.23</text>
+<rect x="536.85" y="397.00" width="58.29" height="38.00" rx="2" fill="#694abb"/><rect x="536.85" y="397.00" width="58.29" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="565.99" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.41</text>
+<rect x="595.14" y="397.00" width="129.66" height="38.00" rx="2" fill="#576b80"/>
+<text x="659.97" y="422.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.90</text>
+<text x="734.80" y="422.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.385 s</text>
+<text x="224.00" y="480.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Lighter AOT · 8</text>
+<rect x="239.00" y="455.00" width="131.47" height="38.00" rx="2" fill="#20456e"/>
+<text x="304.73" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.92</text>
+<rect x="370.47" y="455.00" width="196.25" height="38.00" rx="2" fill="#087c70"/>
+<text x="468.59" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">1.37</text>
+<rect x="566.72" y="455.00" width="58.38" height="38.00" rx="2" fill="#694abb"/><rect x="566.72" y="455.00" width="58.38" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="595.91" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.41</text>
+<rect x="625.10" y="455.00" width="141.54" height="38.00" rx="2" fill="#576b80"/>
+<text x="695.87" y="480.00" text-anchor="middle" font-size="15" font-weight="700" fill="white">0.99</text>
+<text x="776.64" y="480.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.677 s</text>
 </g>
 </svg>

@@ -2,73 +2,145 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-Each chart shows the latest matched measurements for its workload. All runs used a Ryzen 7 7800X3D on Linux. Machine load, input revisions and timing boundaries differ between suites. The December 11 runs use the current compiler sources at `f3da783`. The December 8 comparisons retain their original frozen workloads and upstream v2026.5 reference where shown.
+All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. December 11 runs used compiler sources at `f3da783` and upstream Goose v2026.6. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+
+Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
 ## One compiler build
 
-How long does it take to rebuild `goosew` itself? Every run reads the entire source tree, checks it, optimizes it and writes a Wasm64 module. In the first two rows, the compiler runs natively. In the last two, wtime-aot runs the compiler as a Wasm program.
+Every run reads and checks the full compiler source tree, optimizes it and writes the same Wasm64 module. Native `goosew` with eight jobs took **1.51 s**. Running the portable compiler in a cold wtime-aot process took **3.86 s**.
 
-![Wall time for one full compiler rebuild](charts/self_compile.svg)
+![Median time to rebuild the compiler natively or inside wtime-aot](charts/self_compile.svg)
 
-The cold median includes engine compilation. The cached run starts with prepared machine code for the compiler. Both build the program from scratch. [Run details and raw data](results/2026-12-11/readme/README.md#one-full-build) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. [Run details and raw data](results/2026-12-11/readme/README.md#one-full-build) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
 ### Experimental workers
 
-The standard Wasm compiler runs serially. A Linux prototype splits function emission across private Wasm instances. Workers can copy the inputs or map the same backing file privately. The parallel checks rows also split lifetime validation. The lighter AOT row skips some engine optimizations.
+The standard Wasm compiler runs serially. A Linux prototype splits function emission across private Wasm instances. Workers copy the inputs or map the same backing file privately. The parallel checks runs also split lifetime validation. The lighter AOT run skips some engine optimizations.
 
-![Full builds, phase times and sampled peak memory for the experimental runners](charts/compiler_workers.svg)
+![Cold build time split between engine compilation, lifetime checks, Wasm emission and other work](charts/compiler_workers.svg)
 
-With four workers, mapping saved about **690 MiB** of sampled peak memory. Median full-build times were almost identical. Eight mapped workers had the lowest median in this run and lost to the standard runner in most rounds of the [earlier, busier run](results/2026-12-11/private-mappings/README.md). These configurations require special compiler images and runners.
+Each bar shows the median total in seconds. To keep the pieces of the bar consistent with that total, each segment averages the same two middle trials ranked by wall time. Other work includes parsing, type checking, optimization, file I/O and process overhead.
+
+Eight mapped workers had the lowest median here. They lost to the standard runner in most rounds of the [earlier, busier run](results/2026-12-11/private-mappings/README.md). These configurations require special compiler images and runners.
+
+### Worker memory
+
+With four workers, mapping saved about **690 MiB** of sampled peak memory. Median full-build times were almost identical. This separate run sampled Linux proportional set size about every 20 ms.
+
+![Peak memory with copied and privately mapped inputs](charts/worker_memory.svg)
 
 ## Example builds
 
-The native compiler produces either Wasm directly, an x64 executable through wtime-aot, or C that Clang compiles and links. The upstream column uses Goose v2026.6 and Clang. Each row represents five rounds on one CPU.
+The first bar measures time to produce a Wasm module. The other three measure time to produce a Linux executable. Each program ran five times on one CPU at `-O2`. The chart takes the median of the eight program medians.
 
-![Build times for eight examples at -O2](charts/everyday_dev_loop.svg)
+![Median build time for Direct Wasm, wtime-aot x64 and two Clang toolchains](charts/build_comparison.svg)
+
+### Wasm and standalone x64
+
+The native compiler emits Wasm directly. Producing the x64 executable adds a wtime-aot invocation.
+
+![Build times for eight examples as Wasm modules and x64 executables](charts/everyday_dev_loop.svg)
+
+### Native C
+
+Both compilers emit C and use Clang to compile and link the program. The runtime object caches were warm.
+
+![Build times through Clang for goosew and upstream Goose v2026.6](charts/clang_builds.svg)
 
 [Build and runtime methods](results/2026-12-11/readme/README.md#examples-and-runtime) · [All trials](results/2026-12-11/readme/examples.json)
 
 ## Portable compiler
 
-The top panel times the compiler running inside each engine. The lower panel measures the entire Node process, including startup. Batching saves repeated launches. Each program still gets a fresh Wasm instance and its own compiler checks.
+The same Wasm64 compiler built at `-O2` compiles each example to wasm32 at `-O0`. These times cover execution inside the engine and exclude startup. The wtime-aot run uses a prepared compiler.
 
-![Guest time for single builds and process time for batches on V8](charts/hosted_builds.svg)
+![Guest execution times for maze and sorting on V8, wtime and wtime-aot](charts/hosted_builds.svg)
 
-The eight-build batch compiles eight examples. The larger batches vary address width, optimization and debug settings. The 64 builds took **1.08 s** together and **18.19 s** in separate launches. Compare the two methods within each row because machine load changed between batch sizes. [Batch command on main](../docs/TARGET.md#building-several-programs-on-v8) · [Inputs and measurements](results/2026-12-11/readme/README.md#portable-compiler)
+### Batching on V8
+
+The 64 builds took **1.08 s** together and **18.19 s** in separate launches. These measurements include startup. Batching saves repeated Node launches while giving each program a fresh Wasm instance and its own compiler checks.
+
+![Total Node process times for 8, 32 and 64 builds, separately and in one batch](charts/node_batches.svg)
+
+The smallest batch compiles eight examples. The larger batches vary address width, optimization and debug settings. Compare the two methods at the same batch size because machine load changed between runs. [Batch command on main](../docs/TARGET.md#building-several-programs-on-v8) · [Inputs and measurements](results/2026-12-11/readme/README.md#portable-compiler)
 
 ## Large projects
 
-Here native `goosew` compiles the compiler source tree and a frozen copy of `squid-lang`. Watch and daemon times start from a running compiler. A scalar edit changes a value. A structural edit changes the body of a function. The bottom panel measures producing a standalone executable through wtime-aot.
+Native `goosew` compiles the compiler source tree and a frozen copy of `squid-lang` with eight jobs. The C timings end at source emission, before compiling or linking the executable.
 
-![Warm edits, full Wasm and C builds, split C builds and standalone x64 executables](charts/large_builds.svg)
+![Full Wasm64 and C builds on selfhost and squid-lang](charts/large_builds.svg)
+
+### Rebuilding after an edit
+
+Watch and daemon runs start from a resident compiler. A scalar edit changes a value. A structural edit changes the body of a function. Both produce Wasm64 at `-O0`.
+
+![Time from an edit to new Wasm output using watch and daemon modes](charts/warm_edits.svg)
+
+### Native executables
+
+Splitting C output into units lets Clang reuse unchanged objects. Each bar includes the time to emit C and all remaining work through the finished executable.
+
+![Split C and Clang build times for cold, edited and unchanged programs](charts/split_builds.svg)
+
+The standalone x64 comparison starts with native `goosew` and produces a Linux executable through wtime-aot. The cached run reuses a previous build of the same inputs.
+
+![Cold and cached x64 executable build times for the compiler](charts/aot_builds.svg)
 
 [December 8 methods and source revisions](results/2026-12-08/compile-speed-campaign/README.md) · [Measurements](results/2026-12-08/compile-speed-campaign/results.json)
 
 ## Program runtime
 
-How fast does the resulting program run? The first five rows include process launch for native binaries. Wasmtime runs a prepared module inside an existing process. The 2048 × 2048 Mandelbrot row measures only the calculation on each target. It took **2.24 s** through wtime-aot and **2.38 s** with upstream Goose and Clang.
+Each native binary starts in a new process. Wasmtime runs a prepared module inside an existing process. Sorting takes considerably longer than the other four programs, so the scale skips the empty interval between 16 and 60 ms.
 
-![Median running time for five examples and the Mandelbrot kernel](charts/program_runtime.svg)
+![Running five programs on one CPU with four toolchains](charts/program_runtime.svg)
+
+The larger Mandelbrot case measures only the calculation on each target. It took **2.24 s** through wtime-aot and **2.38 s** with upstream Goose and Clang.
+
+![Single-thread time for the 2048 by 2048 Mandelbrot kernel](charts/mandelbrot.svg)
 
 [Checksums and timing boundaries](results/2026-12-11/readme/README.md#examples-and-runtime) · [Measurements](results/2026-12-11/readme/examples.json)
 
 ## Thread scaling
 
-Workers render independent tiles of one image. The interpreter uses a smaller image, so its speedup is relative to its own single-thread run. At eight threads the Wasm32 module took **87.9 ms** on wtime-aot.
+Workers render independent tiles of one image. At eight threads the Wasm32 module took **87.9 ms** on wtime-aot. The numbers 32 and 64 denote Wasm address width. Node and the Web Worker harness use `--no-liftoff` for this image.
 
-![Mandelbrot wall times and speedups from one to sixteen threads](charts/thread_scaling.svg)
+![Eight-thread render time for the same 1536 by 1536 image](charts/thread_wall.svg)
 
-A second workload passes messages through typed queues. A third allocates private memory across eight workers. The browser rows use the Web Worker harness. The queue rows use the later shared-buffer measurements for JavaScript.
+Each line starts at the host's own single-thread time. The labels show speedup at 16 threads. Dashed lines distinguish memory64 from wasm32 on hosts with both measurements.
 
-![Queue transfer times and worker memory tests](charts/worker_costs.svg)
+![Mandelbrot speedup from one to sixteen threads](charts/thread_scaling.svg)
+
+The wtime interpreter uses a smaller image. Going from one to 16 threads gave **6.57×** speedup on wasm32 and **6.70×** on memory64.
+
+![Interpreter runtime for the smaller image at each thread count](charts/interpreter_threads.svg)
+
+### Queue transfers
+
+Workers transfer 10,000 messages of 1 KiB each. AOT denotes wtime-aot. Both native toolchains use Clang.
+
+![Typed queue timings for native executables and Wasm hosts](charts/worker_costs.svg)
+
+The JavaScript measurements use the later shared-buffer implementation with default V8 settings.
+
+![Node and Web Worker shared queue timings](charts/js_queues.svg)
+
+### Private memory
+
+Eight workers allocate 32 MiB or 512 MiB in total. The Wasm runs use private wasm32 memories. The JavaScript hosts use `--no-liftoff` here.
+
+![Elapsed time at two levels of live worker memory](charts/memory_isolation.svg)
 
 [December 8 thread measurements](results/2026-12-08/wasm-threads/README.md) · [Raw data](results/2026-12-08/wasm-threads/results.json) · [JavaScript queue data](results/2026-12-08/wasm-threads/js_sab_followup.json)
 
 ## Compiler throughput
 
-This workload always builds **eight independent copies** of the compiler. More threads let the copies run concurrently. The speedup describes how quickly the whole queue finishes.
+This workload always builds **eight independent copies** of the compiler. At eight threads wtime-aot finished all eight in **2.34 s** using wasm32.
 
-![Wall time to complete eight independent compiler builds](charts/compiler_throughput.svg)
+![Wall time to complete eight independent compiler builds on eight threads](charts/compiler_throughput.svg)
+
+More threads let the copies run concurrently. Speedup measures how quickly the whole queue finishes relative to one thread on the same host.
+
+![Speedup for eight compiler builds from one to eight threads](charts/compiler_scaling.svg)
 
 [December 8 throughput measurements](results/2026-12-08/selfhost-threads/README.md) · [Raw data](results/2026-12-08/selfhost-threads/results.json)
 

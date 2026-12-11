@@ -1,29 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="334" viewBox="0 0 920 334" role="img" aria-labelledby="title desc">
-<title id="title">One full rebuild of the Goose compiler</title>
-<desc id="desc">Wasm64 output at -O2   /   6 rounds   /   9,889,200 identical bytes per build Dec 11   ·   Lower is faster. Only the cached run reuses engine code. All four read and compile the full tree.</desc>
-<rect width="920" height="334" rx="14" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title">
+<title id="title">One full compiler rebuild to Wasm64 at -O2</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="338" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">One full rebuild of the Goose compiler</text>
-<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">Wasm64 output at -O2   /   6 rounds   /   9,889,200 identical bytes per build</text>
-<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Compiler host</text>
-<text x="570" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Median wall time</text>
-<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Native · 1 job</text>
-<rect x="248" y="146" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="146" width="287.90" height="5" rx="2" fill="#00766d"/>
-<text x="570" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">1.727 s</text>
-<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Native · 8 jobs</text>
-<rect x="248" y="189" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="189" width="252.06" height="5" rx="2" fill="#00766d"/>
-<text x="570" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">1.512 s</text>
-<text x="26" y="228" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · cold</text>
-<rect x="248" y="232" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="232" width="644.00" height="5" rx="2" fill="#00766d"/>
-<text x="570" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.863 s</text>
-<text x="26" y="271" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · cached</text>
-<rect x="248" y="275" width="644" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="275" width="546.69" height="5" rx="2" fill="#00766d"/>
-<text x="570" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">3.280 s</text>
-<text x="26" y="313" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 11   ·   Lower is faster. Only the cached run reuses engine code. All four read and compile the full tree.</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">One full compiler rebuild to Wasm64 at -O2</text>
+<path d="M239.00 60.00 L239.00 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M382.50 60.00 L382.50 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="382.50" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M526.00 60.00 L526.00 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="526.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M669.50 60.00 L669.50 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="669.50" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">3</text>
+<path d="M813.00 60.00 L813.00 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">4</text>
+<text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Native · 1 job</text>
+<rect x="239.00" y="70.00" width="247.84" height="38.00" rx="2" fill="#087c70"/>
+<text x="496.84" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.727 s</text>
+<text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Native · 8 jobs</text>
+<rect x="239.00" y="128.00" width="216.98" height="38.00" rx="2" fill="#087c70"/><rect x="239.00" y="128.00" width="216.98" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="465.98" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.512 s</text>
+<text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · cold</text>
+<rect x="239.00" y="186.00" width="554.39" height="38.00" rx="2" fill="#20456e"/>
+<text x="803.39" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.863 s</text>
+<text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · cached</text>
+<rect x="239.00" y="244.00" width="470.62" height="38.00" rx="2" fill="#20456e"/><rect x="239.00" y="244.00" width="470.62" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="719.62" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">3.280 s</text>
 </g>
 </svg>

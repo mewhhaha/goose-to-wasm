@@ -95,15 +95,23 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ## Benchmarks
 
-**How long does one complete build take?** We rebuilt `goosew` from source with the native compiler and with the portable compiler running inside wtime-aot. All 60 timed builds, including the experimental workers, produced identical Wasm64 output.
+### Rebuilding the compiler
+
+Native `goosew` with eight jobs rebuilt the full compiler in **1.51 s**. Running the portable compiler in a cold wtime-aot process took **3.86 s**. All 60 timed builds, including the [worker experiments](bench/RESULTS.md#experimental-workers), produced identical Wasm64 output.
 
 ![Median full rebuild time for native goosew and the Wasm64 compiler running in wtime-aot](bench/charts/self_compile.svg)
 
-The median was **1.51 s** with eight native jobs and **3.86 s** in a cold wtime-aot process. The cold run includes translating the compiler to machine code. The cached run reuses that machine code and still recompiles every Goose source file. The [worker experiments](bench/RESULTS.md#one-compiler-build) use a separate Linux runner. Standard Wasm builds use serial compiler dispatch.
+The cold run includes translating the compiler to machine code. The cached run reuses that code and still recompiles every Goose source file.
 
-**How long does a small program take to build?** Across eight examples at `-O2`, the median was **7.75 ms** for Direct Wasm and **17.99 ms** for a standalone x64 executable through wtime-aot. Direct Wasm produces a module. The other three paths produce Linux executables.
+### Building small programs
 
-![Build times for eight examples using Direct Wasm, wtime-aot and two Clang toolchains](bench/charts/everyday_dev_loop.svg)
+Across eight examples at `-O2`, the median was **7.75 ms** for a Wasm module and **17.99 ms** for a standalone Linux x64 executable through wtime-aot. Both Clang paths produce Linux executables. Upstream refers to Goose v2026.6.
+
+![Median build times for Direct Wasm, wtime-aot x64 and the two Clang toolchains](bench/charts/build_comparison.svg)
+
+Here’s how much time each example took with the two fastest targets. The [per-program Clang comparison](bench/RESULTS.md#native-c) uses a separate scale.
+
+![Build times for eight examples as Wasm modules and standalone x64 executables](bench/charts/everyday_dev_loop.svg)
 
 These December 11 runs used an unprofiled compiler on a busy Linux machine with a Ryzen 7 7800X3D. Compare measurements within each run. [Raw timings, load and output checks](bench/results/2026-12-11/readme/README.md)
 

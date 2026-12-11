@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="572" viewBox="0 0 960 572" role="img" aria-labelledby="title">
+<title id="title">Mandelbrot · 1536 × 1536 on eight threads</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="570" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Mandelbrot · 1536 × 1536 on eight threads</text>
+<path d="M239.00 60.00 L239.00 524.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="550.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M334.67 60.00 L334.67 524.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="334.67" y="550.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">40</text>
+<path d="M430.33 60.00 L430.33 524.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="430.33" y="550.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">80</text>
+<path d="M526.00 60.00 L526.00 524.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="526.00" y="550.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">120</text>
+<path d="M621.67 60.00 L621.67 524.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="621.67" y="550.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">160</text>
+<path d="M717.33 60.00 L717.33 524.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="717.33" y="550.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">200</text>
+<path d="M813.00 60.00 L813.00 524.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="550.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">240</text>
+<text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · 32</text>
+<rect x="239.00" y="70.00" width="210.34" height="38.00" rx="2" fill="#087c70"/>
+<text x="459.34" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">87.9 ms</text>
+<text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">goosew + Clang</text>
+<rect x="239.00" y="128.00" width="213.32" height="38.00" rx="2" fill="#20456e"/>
+<text x="462.32" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">89.2 ms</text>
+<text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · 64</text>
+<rect x="239.00" y="186.00" width="216.35" height="38.00" rx="2" fill="#087c70"/><rect x="239.00" y="186.00" width="216.35" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="465.35" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">90.5 ms</text>
+<text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Upstream v2026.5</text>
+<rect x="239.00" y="244.00" width="217.64" height="38.00" rx="2" fill="#576b80"/><rect x="239.00" y="244.00" width="217.64" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="466.64" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">91.0 ms</text>
+<text x="224.00" y="327.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Wasmtime · 32</text>
+<rect x="239.00" y="302.00" width="233.27" height="38.00" rx="2" fill="#3267cc"/>
+<text x="482.27" y="327.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">97.5 ms</text>
+<text x="224.00" y="385.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Wasmtime · 64</text>
+<rect x="239.00" y="360.00" width="238.38" height="38.00" rx="2" fill="#3267cc"/><rect x="239.00" y="360.00" width="238.38" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="487.38" y="385.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">99.7 ms</text>
+<text x="224.00" y="443.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Node · 32</text>
+<rect x="239.00" y="418.00" width="411.76" height="38.00" rx="2" fill="#b74724"/>
+<text x="660.76" y="443.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">172.2 ms</text>
+<text x="224.00" y="501.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Web worker · 32</text>
+<rect x="239.00" y="476.00" width="493.94" height="38.00" rx="2" fill="#694abb"/>
+<text x="742.94" y="501.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">206.5 ms</text>
+</g>
+</svg>

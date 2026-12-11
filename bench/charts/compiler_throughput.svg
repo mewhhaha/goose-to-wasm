@@ -1,97 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="377" viewBox="0 0 920 377" role="img" aria-labelledby="title desc">
-<title id="title">Eight independent compiler builds</title>
-<desc id="desc">One process   /   median seconds for all eight outputs   /   speedup from 1 to 8 threads Dec 8   ·   One time scale across thread counts. Each task builds an entire compiler. All eight outputs were checked.</desc>
-<rect width="920" height="377" rx="14" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="398" viewBox="0 0 960 398" role="img" aria-labelledby="title">
+<title id="title">Eight compiler builds on eight threads</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="396" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">Eight independent compiler builds</text>
-<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">One process   /   median seconds for all eight outputs   /   speedup from 1 to 8 threads</text>
-<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Host · address bits</text>
-<text x="306" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">1 thread</text>
-<text x="438" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">2 threads</text>
-<text x="570" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">4 threads</text>
-<text x="702" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">8 threads</text>
-<text x="834" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Speedup</text>
-<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · 32</text>
-<rect x="248" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="146" width="107.56" height="5" rx="2" fill="#285795"/>
-<text x="306" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">11.18</text>
-<rect x="380" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="380" y="146" width="57.26" height="5" rx="2" fill="#285795"/>
-<text x="438" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">5.95</text>
-<rect x="512" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="512" y="146" width="32.57" height="5" rx="2" fill="#285795"/>
-<text x="570" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.39</text>
-<rect x="644" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="644" y="146" width="22.46" height="5" rx="2" fill="#285795"/>
-<text x="702" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.34</text>
-<rect x="776" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="776" y="146" width="114.72" height="5" rx="2" fill="#00766d"/>
-<text x="834" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.79×</text>
-<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · 64</text>
-<rect x="248" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="189" width="116.00" height="5" rx="2" fill="#285795"/>
-<text x="306" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">12.06</text>
-<rect x="380" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="380" y="189" width="62.80" height="5" rx="2" fill="#285795"/>
-<text x="438" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">6.53</text>
-<rect x="512" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="512" y="189" width="35.04" height="5" rx="2" fill="#285795"/>
-<text x="570" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.64</text>
-<rect x="644" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="644" y="189" width="24.33" height="5" rx="2" fill="#285795"/>
-<text x="702" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.53</text>
-<rect x="776" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="776" y="189" width="114.18" height="5" rx="2" fill="#00766d"/>
-<text x="834" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.77×</text>
-<text x="26" y="228" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Wasmtime · 32</text>
-<rect x="248" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="232" width="106.88" height="5" rx="2" fill="#285795"/>
-<text x="306" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">11.11</text>
-<rect x="380" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="380" y="232" width="58.53" height="5" rx="2" fill="#285795"/>
-<text x="438" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">6.09</text>
-<rect x="512" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="512" y="232" width="32.86" height="5" rx="2" fill="#285795"/>
-<text x="570" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.42</text>
-<rect x="644" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="644" y="232" width="22.07" height="5" rx="2" fill="#285795"/>
-<text x="702" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.30</text>
-<rect x="776" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="776" y="232" width="116.00" height="5" rx="2" fill="#00766d"/>
-<text x="834" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.84×</text>
-<text x="26" y="271" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">goosew + Clang</text>
-<rect x="248" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="275" width="53.78" height="5" rx="2" fill="#285795"/>
-<text x="306" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">5.59</text>
-<rect x="380" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="380" y="275" width="29.56" height="5" rx="2" fill="#285795"/>
-<text x="438" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.07</text>
-<rect x="512" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="512" y="275" width="17.32" height="5" rx="2" fill="#285795"/>
-<text x="570" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.80</text>
-<rect x="644" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="644" y="275" width="12.99" height="5" rx="2" fill="#285795"/>
-<text x="702" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.35</text>
-<rect x="776" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="776" y="275" width="99.18" height="5" rx="2" fill="#00766d"/>
-<text x="834" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.14×</text>
-<text x="26" y="314" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Upstream v2026.5</text>
-<rect x="248" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="318" width="92.30" height="5" rx="2" fill="#285795"/>
-<text x="306" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">9.60</text>
-<rect x="380" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="380" y="318" width="48.36" height="5" rx="2" fill="#285795"/>
-<text x="438" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">5.03</text>
-<rect x="512" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="512" y="318" width="27.26" height="5" rx="2" fill="#285795"/>
-<text x="570" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.83</text>
-<rect x="644" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="644" y="318" width="19.68" height="5" rx="2" fill="#285795"/>
-<text x="702" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.05</text>
-<rect x="776" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="776" y="318" width="112.32" height="5" rx="2" fill="#00766d"/>
-<text x="834" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.69×</text>
-<text x="26" y="356" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 8   ·   One time scale across thread counts. Each task builds an entire compiler. All eight outputs were checked.</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Eight compiler builds on eight threads</text>
+<path d="M239.00 60.00 L239.00 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M334.67 60.00 L334.67 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="334.67" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M430.33 60.00 L430.33 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="430.33" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M526.00 60.00 L526.00 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="526.00" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M621.67 60.00 L621.67 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="621.67" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M717.33 60.00 L717.33 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="717.33" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2.5</text>
+<path d="M813.00 60.00 L813.00 350.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="376.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">3</text>
+<text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · 32</text>
+<rect x="239.00" y="70.00" width="446.83" height="38.00" rx="2" fill="#087c70"/>
+<text x="695.83" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.34 s</text>
+<text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · 64</text>
+<rect x="239.00" y="128.00" width="484.16" height="38.00" rx="2" fill="#087c70"/><rect x="239.00" y="128.00" width="484.16" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="733.16" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.53 s</text>
+<text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Wasmtime · 32</text>
+<rect x="239.00" y="186.00" width="439.12" height="38.00" rx="2" fill="#3267cc"/>
+<text x="688.12" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.30 s</text>
+<text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">goosew + Clang</text>
+<rect x="239.00" y="244.00" width="258.42" height="38.00" rx="2" fill="#20456e"/>
+<text x="507.42" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.35 s</text>
+<text x="224.00" y="327.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Upstream v2026.5</text>
+<rect x="239.00" y="302.00" width="391.64" height="38.00" rx="2" fill="#576b80"/><rect x="239.00" y="302.00" width="391.64" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="640.64" y="327.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.05 s</text>
 </g>
 </svg>

@@ -1,110 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="727" viewBox="0 0 920 727" role="img" aria-labelledby="title desc">
-<title id="title">Building large projects with native goosew</title>
-<desc id="desc">Frozen sources   /   selfhost and squid-lang   /   warm edits and full builds timed separately Dec 8   ·   Each panel has its own scale. C source excludes linking. The last two panels produce executables.</desc>
-<rect width="920" height="727" rx="14" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title">
+<title id="title">Full builds with native goosew (s)</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">Building large projects with native goosew</text>
-<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">Frozen sources   /   selfhost and squid-lang   /   warm edits and full builds timed separately</text>
-<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Wasm64 edit · -O0</text>
-<text x="405" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Watch</text>
-<text x="735" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">Daemon</text>
-<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">selfhost · scalar</text>
-<rect x="248" y="146" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="146" width="149.97" height="5" rx="2" fill="#00766d"/>
-<text x="405" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">5.33 ms</text>
-<rect x="578" y="146" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="146" width="176.41" height="5" rx="2" fill="#285795"/>
-<text x="735" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">6.27 ms</text>
-<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">selfhost · structural</text>
-<rect x="248" y="189" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="189" width="185.70" height="5" rx="2" fill="#00766d"/>
-<text x="405" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">6.60 ms</text>
-<rect x="578" y="189" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="189" width="173.88" height="5" rx="2" fill="#285795"/>
-<text x="735" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">6.18 ms</text>
-<text x="26" y="228" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">squid-lang · scalar</text>
-<rect x="248" y="232" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="232" width="288.40" height="5" rx="2" fill="#00766d"/>
-<text x="405" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">10.25 ms</text>
-<rect x="578" y="232" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="232" width="314.00" height="5" rx="2" fill="#285795"/>
-<text x="735" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">11.16 ms</text>
-<text x="26" y="271" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">squid-lang · structural</text>
-<rect x="248" y="275" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="275" width="299.09" height="5" rx="2" fill="#00766d"/>
-<text x="405" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">10.63 ms</text>
-<rect x="578" y="275" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="275" width="310.06" height="5" rx="2" fill="#285795"/>
-<text x="735" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">11.02 ms</text>
-<rect x="16" y="298" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="321" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Full build</text>
-<text x="350" y="321" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Wasm64 · -O0</text>
-<text x="570" y="321" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">C source · -O0</text>
-<text x="790" y="321" text-anchor="middle" font-size="15" font-weight="700" fill="#7056a1">C source · -O2</text>
-<text x="26" y="359" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">selfhost</text>
-<rect x="248" y="363" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="363" width="43.12" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="356" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">0.47 s</text>
-<rect x="468" y="363" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="363" width="43.73" height="5" rx="2" fill="#285795"/>
-<text x="570" y="356" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">0.48 s</text>
-<rect x="688" y="363" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="363" width="50.74" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="356" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">0.56 s</text>
-<text x="26" y="402" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">squid-lang</text>
-<rect x="248" y="406" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="406" width="180.70" height="5" rx="2" fill="#00766d"/>
-<text x="350" y="399" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">1.98 s</text>
-<rect x="468" y="406" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="406" width="189.52" height="5" rx="2" fill="#285795"/>
-<text x="570" y="399" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.08 s</text>
-<rect x="688" y="406" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="406" width="204.00" height="5" rx="2" fill="#7056a1"/>
-<text x="790" y="399" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">2.23 s</text>
-<rect x="16" y="429" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="452" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Split C + Clang · -O2</text>
-<text x="350" y="452" text-anchor="middle" font-size="15" font-weight="700" fill="#98520c">Cold</text>
-<text x="570" y="452" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">One edit</text>
-<text x="790" y="452" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">Unchanged</text>
-<text x="26" y="490" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">selfhost</text>
-<rect x="248" y="494" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="494" width="99.38" height="5" rx="2" fill="#98520c"/>
-<text x="350" y="487" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">10.35 s</text>
-<rect x="468" y="494" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="494" width="49.78" height="5" rx="2" fill="#00766d"/>
-<text x="570" y="487" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">5.19 s</text>
-<rect x="688" y="494" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="494" width="6.51" height="5" rx="2" fill="#285795"/>
-<text x="790" y="487" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">0.68 s</text>
-<text x="26" y="533" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">squid-lang</text>
-<rect x="248" y="537" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="537" width="204.00" height="5" rx="2" fill="#98520c"/>
-<text x="350" y="530" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">21.25 s</text>
-<rect x="468" y="537" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="468" y="537" width="49.21" height="5" rx="2" fill="#00766d"/>
-<text x="570" y="530" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">5.13 s</text>
-<rect x="688" y="537" width="204" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="688" y="537" width="24.21" height="5" rx="2" fill="#285795"/>
-<text x="790" y="530" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.52 s</text>
-<rect x="16" y="560" width="888" height="35" rx="6" fill="#ecf2f6"/>
-<text x="26" y="583" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">wtime-aot x64</text>
-<text x="405" y="583" text-anchor="middle" font-size="15" font-weight="700" fill="#98520c">Cold</text>
-<text x="735" y="583" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Cached</text>
-<text x="26" y="621" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">selfhost · -O0</text>
-<rect x="248" y="625" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="625" width="187.93" height="5" rx="2" fill="#98520c"/>
-<text x="405" y="618" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">712.8 ms</text>
-<rect x="578" y="625" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="625" width="5.09" height="5" rx="2" fill="#00766d"/>
-<text x="735" y="618" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">19.3 ms</text>
-<text x="26" y="664" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">selfhost · -O2</text>
-<rect x="248" y="668" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="248" y="668" width="314.00" height="5" rx="2" fill="#98520c"/>
-<text x="405" y="661" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">1,191.0 ms</text>
-<rect x="578" y="668" width="314" height="5" rx="2" fill="#e4ebf0"/>
-<rect x="578" y="668" width="7.20" height="5" rx="2" fill="#00766d"/>
-<text x="735" y="661" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">27.3 ms</text>
-<text x="26" y="706" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 8   ·   Each panel has its own scale. C source excludes linking. The last two panels produce executables.</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Full builds with native goosew (s)</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#087c70"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Wasm64 · -O0</text>
+<rect x="233.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#694abb"/>
+<text x="268.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">C source · -O0</text>
+<rect x="459.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#694abb"/><rect x="459.00" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="494.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">C source · -O2</text>
+<path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M68.00 349.60 L938.00 349.60" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="355.60" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M68.00 290.20 L938.00 290.20" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="296.20" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M68.00 230.80 L938.00 230.80" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="236.80" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M68.00 171.40 L938.00 171.40" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="177.40" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">2.5</text>
+<text x="285.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">selfhost</text>
+<rect x="176.50" y="352.89" width="70.00" height="56.11" rx="2" fill="#087c70"/>
+<text x="211.50" y="343.89" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">0.47</text>
+<rect x="250.50" y="352.10" width="70.00" height="56.90" rx="2" fill="#694abb"/>
+<text x="285.50" y="343.10" text-anchor="middle" font-size="16" font-weight="700" fill="#694abb">0.48</text>
+<rect x="324.50" y="342.97" width="70.00" height="66.03" rx="2" fill="#694abb"/><rect x="324.50" y="342.97" width="70.00" height="66.03" rx="2" fill="url(#stripe)"/>
+<text x="359.50" y="333.97" text-anchor="middle" font-size="16" font-weight="700" fill="#694abb">0.56</text>
+<text x="720.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">squid-lang</text>
+<rect x="611.50" y="173.86" width="70.00" height="235.14" rx="2" fill="#087c70"/>
+<text x="646.50" y="164.86" text-anchor="middle" font-size="16" font-weight="700" fill="#087c70">1.98</text>
+<rect x="685.50" y="162.38" width="70.00" height="246.62" rx="2" fill="#694abb"/>
+<text x="720.50" y="153.38" text-anchor="middle" font-size="16" font-weight="700" fill="#694abb">2.08</text>
+<rect x="759.50" y="143.54" width="70.00" height="265.46" rx="2" fill="#694abb"/><rect x="759.50" y="143.54" width="70.00" height="265.46" rx="2" fill="url(#stripe)"/>
+<text x="794.50" y="134.54" text-anchor="middle" font-size="16" font-weight="700" fill="#694abb">2.23</text>
 </g>
 </svg>
