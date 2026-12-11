@@ -773,6 +773,13 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   };
 }
 
+// What a module imports to read stdin. Reading it here waits for the end of
+// the input, so a module that names none of these leaves it alone.
+const STDIN_IMPORTS = ["bench_input", "gs_os_read_line", "gs_os_read_stdin", "fd_read"];
+function moduleInput(bytes) {
+  return STDIN_IMPORTS.some((name) => bytes.includes(name)) ? readFileSync(0) : Buffer.alloc(0);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args[0] === "--help") {
@@ -800,9 +807,11 @@ async function main() {
   if (!module) throw new Error("missing module path");
   const programArguments = [module, ...extraProgramArgs];
   const resourceDir = dirname(resolvePath(module));
-  const result = !hosted ? await runModule(readFileSync(module), readFileSync(0), programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
+  const bytes = readFileSync(module);
+  const input = moduleInput(bytes);
+  const result = !hosted ? await runModule(bytes, input, programArguments, resourceDir, { threads: threadsOpt }) : await new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), {
-      workerData: { module, input: readFileSync(0), programArguments, resourceDir, threads: threadsOpt },
+      workerData: { module, input, programArguments, resourceDir, threads: threadsOpt },
       resourceLimits: { stackSizeMb: STACK_MB },
     });
     worker.once("message", resolve);

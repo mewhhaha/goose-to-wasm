@@ -5411,7 +5411,8 @@ recursive fn cg_from_bytes_flat(p: Program&, id: i64, root: i64) -> bool {
     }
     if t.storage != 0 || cg_has_owner(p, id) { return false; }
     if t.kind == TY_VOID || t.kind == TY_BOOL || t.kind == TY_FLOAT { return true; }
-    if t.kind == TY_INT { return t.index_type < 0; }
+    // A fixed-size array's length is a constant; a resizable one's is not read here.
+    if t.kind == TY_INT { return t.index_type < 0 || type_index_length(p, id) >= 0; }
     if t.kind == TY_ARRAY { return t.array_kind == A_FIXED && cg_from_bytes_flat(p, t.element, root); }
     if t.kind == TY_STRUCT || t.kind == TY_TUPLE {
         var field = t.first; if t.kind == TY_STRUCT && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
@@ -5436,7 +5437,7 @@ recursive fn cg_from_bytes_flat(p: Program&, id: i64, root: i64) -> bool {
 recursive fn cg_from_bytes_needs_check(p: Program&, id: i64) -> bool {
     if id < 0 || id >= p.types.len { return false; }
     let t: const Type& = p.types[id];
-    if t.kind == TY_REF || t.kind == TY_BOOL || t.kind == TY_ENUM { return true; }
+    if t.kind == TY_REF || t.kind == TY_BOOL || t.kind == TY_ENUM || t.kind == TY_INT && t.index_type >= 0 { return true; }
     if t.kind == TY_ARRAY { return cg_from_bytes_needs_check(p, t.element); }
     if t.kind == TY_STRUCT || t.kind == TY_TUPLE {
         var field = t.first; if t.kind == TY_STRUCT && t.declaration >= 0 { field = p.nodes[t.declaration].first; }
@@ -5472,6 +5473,15 @@ recursive fn cg_from_bytes_check_val(p: Program&, f: CgBody&, id: i64, ptr: i64,
         }
         cg_begin(f, 0x04, 0x40); wb_i32(f.code, 0); cg_set(f, ok); cg_branch(p, f, fail_label, false); cg_end(f);
         if optional { cg_end(f); }
+        return;
+    }
+    if t.kind == TY_INT {
+        cg_get(f, ptr); wa_add(f.code, offset);
+        var load = 0x29;
+        if t.count == 8 { load = 0x31; } else if t.count == 16 { load = 0x33; } else if t.count == 32 { load = 0x35; }
+        wb_mem(f.code, load, 0, 0); wb_i64(f.code, type_index_length(p, id));
+        wb_byte(f.code, if (t.flags & F_BOUND_TYPE) != 0 { 0x56 } else { 0x5a });
+        cg_begin(f, 0x04, 0x40); wb_i32(f.code, 0); cg_set(f, ok); cg_branch(p, f, fail_label, false); cg_end(f);
         return;
     }
     if t.kind == TY_BOOL {
@@ -6698,8 +6708,13 @@ recursive fn cg_cast_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, to: 
     if cg_type_kind(p, to) == TY_INT && p.types[to].index_type >= 0 && (n.flags & F_BOUNDS_PROVEN) == 0 {
         let symbol = p.types[to].pool;
         if symbol < 0 || cg_type_kind(p, from) != TY_INT { cg_body_fail(p, f, node, "wasm: index cast requires an integer and a resolved array owner"); return; }
-        cg_symbol_address(p, m, f, symbol, node); let owner_type = p.symbols[symbol].type_id; cg_load(p, m, f, owner_type, 0); cg_pack_view(p, m, f, owner_type, node);
-        ws_count(f.code); let length = cg_save(f, 0x7e);
+        let fixed = type_index_length(p, to);
+        if fixed >= 0 { wb_i64(f.code, fixed); }
+        else {
+            cg_symbol_address(p, m, f, symbol, node); let owner_type = p.symbols[symbol].type_id; cg_load(p, m, f, owner_type, 0); cg_pack_view(p, m, f, owner_type, node);
+            ws_count(f.code);
+        }
+        let length = cg_save(f, 0x7e);
         cg_get(f, value); cg_convert(p, m, f, from, TYPE_U64, node); cg_get(f, length); var comparison = 0x5a;
         if (p.types[to].flags & F_BOUND_TYPE) != 0 { comparison = 0x56; }
         wb_byte(f.code, comparison); cg_trap_if(p, m, f, node, "index type cast out of bounds");

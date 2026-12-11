@@ -26230,14 +26230,14 @@
       "provenance": "pinned upstream rejection fixture"
     },
     {
-      "id": "upstream/errors_tc/index_type_fixed_array",
-      "source": "upstream:test/errors_tc/index_type_fixed_array.goose",
+      "id": "upstream/errors_tc/index_type_limited_array",
+      "source": "tests/fixtures/upstream-6259e6ba/rejected/index_type_limited_array.goose",
       "phase": "type-error",
       "target": "native",
       "levels": [
         0
       ],
-      "provenance": "pinned upstream rejection fixture"
+      "provenance": "upstream 6259e6ba rejection fixture, in place of index_type_fixed_array: a fixed-size array now has index types"
     },
     {
       "id": "upstream/errors_tc/index_type_float",
@@ -92692,14 +92692,14 @@
     },
     {
       "id": "upstream/storage/named_result_field_link_conversion",
-      "source": "upstream:test/storage/named_result_field_link_conversion.goose",
+      "source": "tests/fixtures/upstream-6259e6ba/accepted/named_result_field_link_conversion.goose",
       "phase": "run",
       "target": "native",
       "levels": [
         0,
         2
       ],
-      "provenance": "pinned upstream v2026.5 source and expected output",
+      "provenance": "upstream 6259e6ba source and expected output: a result that may hold links no longer converts to a grow-shrink array",
       "expect": {
         "stdout": "3 2 2 2\n",
         "normalize": "trailing-newlines",
@@ -92708,14 +92708,14 @@
     },
     {
       "id": "upstream/storage/named_result_unlinked_conversion",
-      "source": "upstream:test/storage/named_result_unlinked_conversion.goose",
+      "source": "tests/fixtures/upstream-6259e6ba/accepted/named_result_unlinked_conversion.goose",
       "phase": "run",
       "target": "native",
       "levels": [
         0,
         2
       ],
-      "provenance": "pinned upstream v2026.5 source and expected output",
+      "provenance": "upstream 6259e6ba source and expected output: a result that may hold links no longer converts to a grow-shrink array",
       "expect": {
         "stdout": "",
         "normalize": "trailing-newlines",
