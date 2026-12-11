@@ -173,6 +173,8 @@ A full `-O2` rebuild of the compiler to Wasm64 took **0.89 s** with native `goos
 
 ![Full self-compilation with native and Wasm-hosted goosew, plus large codebase builds](bench/results/2026-12-11/selfhost-wtime-aot/large_codebases_compile.svg)
 
+A separate [four-worker experiment](bench/results/2026-12-11/parallel-wasm-emission/README.md) sped up the Wasm backend **1.87×** and the full precompiled self-build **1.13×**. Peak memory rose from 540 to 1,269 MiB. The standard runner still uses serial compiler dispatch.
+
 In the [Dec 8 native build campaign](bench/results/2026-12-08/compile-speed-campaign/README.md), `--watch` and `--daemon` took **5.3–11.2 ms** for warm edits. Producing a native `selfhost` executable via wtime-aot took **1.19 s** (`-O2`, **27 ms** with a warm cache). Splitting C output with `--c-split-dir` accelerated incremental Clang builds **3.5×–11.9×**.
 
 ![Large codebase native binary builds (selfhost and squid-lang)](bench/results/2026-12-08/compile-speed-campaign/large_codebases_native.svg)
