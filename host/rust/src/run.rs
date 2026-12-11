@@ -587,9 +587,9 @@ fn region_stats_requested() -> bool {
 
 fn read_region_usage(store: &mut Store<Host>, instance: Instance) -> Option<(i64, i128, Vec<(i128, i64, i128)>)> {
     let mut global = |name: &str| instance.get_global(&mut *store, name).map(|global| global.get(&mut *store));
-    // The table is count + 1 words, each as wide as an address: where each
-    // region starts, and after the last where memory ends.
-    let (table, size): (i128, i128) = match global("goose.region_table") {
+    let layout = global("goose.region_layout");
+    let tail = layout.is_some();
+    let (table, size): (i128, i128) = match layout.or_else(|| global("goose.region_table")) {
         Some(Val::I64(table)) => ((table as u64).into(), 8),
         Some(Val::I32(table)) => ((table as u32).into(), 4),
         _ => return None,
@@ -613,11 +613,12 @@ fn read_region_usage(store: &mut Store<Host>, instance: Instance) -> Option<(i64
     };
     let mut used = Vec::new();
     for region in 0..count {
-        // A region ends in its cursor, its start and its high-water mark.
-        let end = read(table + (i128::from(region) + 1) * size)?;
-        let (base, peak) = (read(end - 2 * size)?, read(end - size)?);
+        let entry = table + i128::from(region) * size * if tail { 3 } else { 1 };
+        let (base, end) = (read(entry)?, read(entry + size)?);
+        let slot = if tail { read(entry + 2 * size)? } else { end - 4 * size };
+        let peak = read(slot + 3 * size)?;
         if peak > base {
-            used.push((peak - base, region, end - read(table + i128::from(region) * size)?));
+            used.push((peak - base, region, end - base));
         }
     }
     Some((count, length, used))

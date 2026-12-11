@@ -746,16 +746,20 @@ export async function runModule(bytes, input = "", programArguments = ["program"
   // keeps each region's high-water mark. GOOSE_REGION_STATS=1 prints the
   // largest; GOOSE_REGION_PROFILE=path writes them all as "index bytes"
   // lines, what --wasm-region-profile reads.
-  if ((process.env.GOOSE_REGION_STATS || process.env.GOOSE_REGION_PROFILE) && instance && instance.exports["goose.region_table"] instanceof WebAssembly.Global) {
-    const table = instance.exports["goose.region_table"].value, wide = typeof table === "bigint", word = wide ? 8 : 4;
+  const layout = instance?.exports["goose.region_layout"];
+  const regionTable = layout ?? instance?.exports["goose.region_table"];
+  if ((process.env.GOOSE_REGION_STATS || process.env.GOOSE_REGION_PROFILE) && regionTable instanceof WebAssembly.Global) {
+    const table = regionTable.value, wide = typeof table === "bigint", word = wide ? 8 : 4;
     const view = new DataView(instance.exports.memory.buffer);
     const read = (at) => at + word > view.byteLength ? 0 : wide ? Number(view.getBigUint64(at, true)) : view.getUint32(at, true);
     const start = address(table), count = instance.exports["goose.region_count"].value;
     const used = [];
     for (let region = 0; region < count; region++) {
-      // A region ends in its cursor, its start and its high-water mark.
-      const end = read(start + (region + 1) * word), base = read(end - 2 * word), peak = read(end - word);
-      if (peak > base) used.push([peak - base, region, end - read(start + region * word)]);
+      const entry = start + region * word * (layout ? 3 : 1);
+      const base = read(entry), end = read(entry + word);
+      const slot = layout ? read(entry + 2 * word) : end - 4 * word;
+      const peak = read(slot + 3 * word);
+      if (peak > base) used.push([peak - base, region, end - base]);
     }
     if (process.env.GOOSE_REGION_PROFILE) writeFileSync(process.env.GOOSE_REGION_PROFILE, used.map(([bytes, region]) => `${region} ${bytes}\n`).join(""));
     used.sort((a, b) => b[0] - a[0]);

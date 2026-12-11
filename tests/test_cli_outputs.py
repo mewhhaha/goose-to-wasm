@@ -2,6 +2,7 @@
 """The compiler refuses outputs that would replace a source or another output, reads its size options, and runs as a Wasm module."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -1437,6 +1438,51 @@ fn main() {
                 self.emit(source, self.work / "profiled.wasm", "--wasm-region-profile", profile, *small)
                 observed = self.run_module("v8", self.work / "profiled.wasm")
                 self.assertEqual((observed.returncode, observed.stdout), (0, b"250028\n"), observed.stderr)
+
+                # The hottest logical region moves to the physical tail. Its peak
+                # is still reported under the original ID, and acquiring it
+                # must not grow the module to its 96-page maximum.
+                tail = self.work / "tail.wasm"
+                self.emit(source, tail, "--wasm-tail-profile", profile, "--wasm-region-stats", *small)
+                roundtrip = self.work / "tail.profile"
+                for host in (["node", ROOT / "scripts/run_wasm.mjs"], [sys.executable, ROOT / "scripts/run_wasmtime.py"]):
+                    roundtrip.unlink(missing_ok=True)
+                    measured = subprocess.run([*host, tail], cwd=ROOT, capture_output=True,
+                                              env=dict(__import__("os").environ, GOOSE_REGION_PROFILE=str(roundtrip), GOOSE_REGION_STATS="1"))
+                    self.assertEqual((measured.returncode, measured.stdout), (0, b"250028\n"), measured.stderr)
+                    self.assertEqual(roundtrip.read_text(), profile.read_text())
+                    self.assertLess(int(re.search(rb"memory (\d+)", measured.stderr)[1]), 96 * 65536)
+
+    def test_tail_profile_two_large_regions(self):
+        source = self.work / "two-peaks.goose"
+        source.write_text("""fn main() {
+    var a: u8[>..] = []; var b: u8[>..] = [];
+    var c: u8[>..] = []; var d: u8[>..] = [];
+    a.resize(2200000, 65); b.resize(1800000, 66); c.push(1); d.push(2);
+    print(a[a.len - 1], " ", b[b.len - 1], " ", c[0] + d[0]);
+}
+""")
+        profile = self.work / "two-peaks.profile"
+        module = self.work / "two-peaks.wasm"
+        for memory in ([], ["--wasm-memory64"]):
+            with self.subTest(memory=memory):
+                self.emit(source, module, "--wasm-max-pages", "1024", "--wasm-region-stats", *memory)
+                measured = subprocess.run(["node", ROOT / "scripts/run_wasm.mjs", module],
+                                          capture_output=True, env=dict(os.environ, GOOSE_REGION_PROFILE=str(profile)))
+                self.assertEqual((measured.returncode, measured.stdout), (0, b"65 66 3\n"), measured.stderr)
+                peaks = profile.read_text()
+                low = "".join(f"{line.split()[0]} 1\n" for line in peaks.splitlines())
+                # Both large regions exceed an equal share. The observed peaks
+                # fit in 96 pages, even though twice every peak would not.
+                for samples in (peaks, low + peaks, peaks + low):
+                    profile.write_text(samples)
+                    self.emit(source, module, "--wasm-max-pages", "96", "--wasm-tail-profile", profile, *memory)
+                    if samples == peaks:
+                        expected_module = module.read_bytes()
+                        observed = self.run_module("v8", module)
+                        self.assertEqual((observed.returncode, observed.stdout), (0, measured.stdout), observed.stderr)
+                    else:
+                        self.assertEqual(module.read_bytes(), expected_module)
 
     def test_compiler_compiles_itself(self):
         module, cache = self.work / "goose64.wasm", self.work / "goose64.cwasm"

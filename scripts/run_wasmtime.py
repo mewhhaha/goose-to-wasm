@@ -862,19 +862,22 @@ def run_module(data: bytes, stdin: bytes | str, *, timing: bool = True,
     if (os.environ.get("GOOSE_REGION_STATS") or os.environ.get("GOOSE_REGION_PROFILE")) and store is not None and linker is not None:
         try:
             exports = instance.exports(store)
-            wide = exports["goose.region_table"].type(store).content == wasmtime.ValType.i64()
+            tail = "goose.region_layout" in exports
+            region_table = exports["goose.region_layout" if tail else "goose.region_table"]
+            wide = region_table.type(store).content == wasmtime.ValType.i64()
             size, layout = (8, "<Q") if wide else (4, "<I")
             mask = (1 << (8 * size)) - 1
-            table, count = exports["goose.region_table"].value(store) & mask, exports["goose.region_count"].value(store)
+            table, count = region_table.value(store) & mask, exports["goose.region_count"].value(store)
             memory, used = exports["memory"], []
             length = memory.data_len(store)
             read = lambda at: 0 if at + size > length else struct.unpack(layout, bytes(memory.read(store, at, at + size)))[0]
             for region in range(count):
-                # A region ends in its cursor, its start and its high-water mark.
-                end = read(table + (region + 1) * size)
-                base, peak = read(end - 2 * size), read(end - size)
+                entry = table + region * size * (3 if tail else 1)
+                base, end = read(entry), read(entry + size)
+                slot = read(entry + 2 * size) if tail else end - 4 * size
+                peak = read(slot + 3 * size)
                 if peak > base:
-                    used.append((peak - base, region, end - read(table + region * size)))
+                    used.append((peak - base, region, end - base))
             if os.environ.get("GOOSE_REGION_PROFILE"):
                 Path(os.environ["GOOSE_REGION_PROFILE"]).write_text("".join(f"{region} {count}\n" for count, region, _ in sorted(used, key=lambda item: item[1])))
             used.sort(reverse=True)

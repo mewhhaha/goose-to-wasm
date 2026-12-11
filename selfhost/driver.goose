@@ -24,7 +24,7 @@ struct DriverOptions {
     emit_runtime_arg: i64 = -1, header_arg: i64 = -1,
     c_split_dir_arg: i64 = -1, c_units: i64 = 0,
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
-    region_stats: bool = false, bundled_host: bool = false,
+    region_stats: bool = false, growable_tail: bool = false, bundled_host: bool = false,
     target: i64 = 0, target_set: bool = false, runner: i64 = 0, optimization: i64 = 0, jobs: i64 = 0, initial_pages: i64 = 16, maximum_pages: i64 = 256, memory64: bool = false,
     check: bool = false, parse: bool = false, tokens: bool = false,
     dump: bool = false, dump_ir: bool = false, run: bool = false, debug: bool = false, library: bool = false, shared: bool = false, standalone: bool = false, reachable_program: bool = false, expansion_limit: i64 = 100000, stack_reserve: i64 = 0,
@@ -228,14 +228,14 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
                     o.daemon_sock_arg = at - 1; o.daemon_sock_eq = true; continue;
                 }
             } else {
-                let val_opts: const u8[:][23] = [
+                let val_opts: const u8[:][24] = [
                     "-o", "--stdlib", "--wasm-stats", "--wasm-region-profile", "--wasm-deps", "--cc",
                     "--emit-runtime", "--header", "--cache-dir", "--error-format", "--color", "--jobs",
                     "-j", "--target", "--runner", "--stack-reserve", "--expansion-node-limit",
                     "--wasm-initial-pages", "--wasm-max-pages", "--c-split-dir", "--c-units",
-                    "--daemon-serve", "--daemon-sock",
+                    "--daemon-serve", "--daemon-sock", "--wasm-tail-profile",
                 ];
-                for vi in 0..23 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
+                for vi in 0..24 { if same_bytes(a, val_opts[vi]) { kind = vi; break; } }
             }
             if kind < 0 { driver_error("unknown compiler option"); write_stderr(a); write_stderr("\n"); o.bad = true; continue; }
             if at >= arguments.len { driver_error("missing option value"); o.bad = true; break; }
@@ -243,7 +243,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
             if kind == 0 { o.output_arg = at - 1; }
             else if kind == 1 { o.stdlib_arg = at - 1; }
             else if kind == 2 { o.stats_arg = at - 1; }
-            else if kind == 3 { o.profile_arg = at - 1; }
+            else if kind == 3 || kind == 23 { o.profile_arg = at - 1; o.growable_tail = kind == 23; }
             else if kind == 4 { o.dependencies_arg = at - 1; }
             else if kind == 5 { o.cc_arg = at - 1; }
             else if kind == 6 { o.emit_runtime_arg = at - 1; }
@@ -1225,6 +1225,7 @@ fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverO
     out.push(if o.standalone { '1' } else { '0' });
     out.push(if o.reachable_program { '1' } else { '0' });
     out.push(if o.region_stats { '1' } else { '0' });
+    out.push(if o.growable_tail { '1' } else { '0' });
     out.push(if o.bundled_host { '1' } else { '0' });
     out.push(0);
     driver_sig_arg(out, arguments, o.source_arg);
@@ -1763,7 +1764,8 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         if index < 0 { index = number; continue; }
                         if index > 1048576 { driver_error("the region profile holds a region index out of range"); prof_bad = true; break; }
                         while p.region_profile.len <= index { p.region_profile.push(0); }
-                        p.region_profile[index] = number; index = -1;
+                        if !o.growable_tail || number > p.region_profile[index] { p.region_profile[index] = number; }
+                        index = -1;
                     }
                     if prof_bad { code = 1; break; }
                 }
@@ -1784,7 +1786,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     if cache_compiler_identity(argv0, win, compiler_hex) {
                         let prof_slice: const u8[:] = if profile_hex.len > 0 { profile_hex } else { "NONE" };
                         cache_build_key(compiler_hex, cache_mode, cache_target, o.optimization, o.debug, o.library, o.memory64,
-                                        o.bundled_host, o.region_stats, o.reachable_program,
+                                        o.bundled_host, o.region_stats, o.growable_tail, o.reachable_program,
                                         o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                                         paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
                                         o.error_format, driver_use_color(o), cache_key);
@@ -1825,7 +1827,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 p.c_host = o.header_arg >= 0 || o.shared; p.shared = o.shared;
                 p.separate_runtime = o.header_arg >= 0 && !o.standalone && !link_shared;
                 p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
-                p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
+                p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.growable_tail = o.growable_tail; p.bundled_host = o.bundled_host;
                 if o.target == 1 { p.pointer_bytes = 8; }
                 else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
                 initialize_types(p);
