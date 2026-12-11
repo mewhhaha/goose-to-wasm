@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="422" viewBox="0 0 920 422" role="img" aria-labelledby="title desc">
+<title id="title">Running the portable compiler</title>
+<desc id="desc">Wasm64 compiler at -O2   /   separate experiments for guest execution and Node process time Dec 11   ·   Top panel excludes startup. Bottom panel includes startup. Compare batch times within each row.</desc>
+<rect width="920" height="422" rx="14" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">Running the portable compiler</text>
+<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">Wasm64 compiler at -O2   /   separate experiments for guest execution and Node process time</text>
+<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
+<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">One -O0 build</text>
+<text x="350" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">V8</text>
+<text x="570" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">wtime</text>
+<text x="790" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#7056a1">wtime-aot</text>
+<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">maze</text>
+<rect x="248" y="146" width="204" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="146" width="38.26" height="5" rx="2" fill="#00766d"/>
+<text x="350" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">174.7 ms</text>
+<rect x="468" y="146" width="204" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="146" width="108.11" height="5" rx="2" fill="#285795"/>
+<text x="570" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">493.6 ms</text>
+<rect x="688" y="146" width="204" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="146" width="2.19" height="5" rx="2" fill="#7056a1"/>
+<text x="790" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">10.0 ms</text>
+<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">sorting</text>
+<rect x="248" y="189" width="204" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="189" width="43.14" height="5" rx="2" fill="#00766d"/>
+<text x="350" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">196.9 ms</text>
+<rect x="468" y="189" width="204" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="189" width="204.00" height="5" rx="2" fill="#285795"/>
+<text x="570" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">931.4 ms</text>
+<rect x="688" y="189" width="204" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="189" width="3.47" height="5" rx="2" fill="#7056a1"/>
+<text x="790" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#7056a1">15.9 ms</text>
+<rect x="16" y="212" width="888" height="35" rx="6" fill="#ecf2f6"/>
+<text x="26" y="235" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Node / V8</text>
+<text x="405" y="235" text-anchor="middle" font-size="15" font-weight="700" fill="#98520c">Separate launches</text>
+<text x="735" y="235" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">One batch</text>
+<text x="26" y="273" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">8 builds</text>
+<rect x="248" y="277" width="314" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="277" width="314.00" height="5" rx="2" fill="#98520c"/>
+<text x="405" y="270" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">6.56 s</text>
+<rect x="578" y="277" width="314" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="277" width="101.56" height="5" rx="2" fill="#00766d"/>
+<text x="735" y="270" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">2.12 s</text>
+<text x="26" y="316" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">32 builds</text>
+<rect x="248" y="320" width="314" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="320" width="314.00" height="5" rx="2" fill="#98520c"/>
+<text x="405" y="313" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">15.21 s</text>
+<rect x="578" y="320" width="314" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="320" width="27.34" height="5" rx="2" fill="#00766d"/>
+<text x="735" y="313" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">1.32 s</text>
+<text x="26" y="359" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">64 builds</text>
+<rect x="248" y="363" width="314" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="363" width="314.00" height="5" rx="2" fill="#98520c"/>
+<text x="405" y="356" text-anchor="middle" font-size="16" font-weight="700" fill="#98520c">18.19 s</text>
+<rect x="578" y="363" width="314" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="363" width="18.58" height="5" rx="2" fill="#00766d"/>
+<text x="735" y="356" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">1.08 s</text>
+<text x="26" y="401" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 11   ·   Top panel excludes startup. Bottom panel includes startup. Compare batch times within each row.</text>
+</g>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="377" viewBox="0 0 920 377" role="img" aria-labelledby="title desc">
+<title id="title">Eight independent compiler builds</title>
+<desc id="desc">One process   /   median seconds for all eight outputs   /   speedup from 1 to 8 threads Dec 8   ·   One time scale across thread counts. Each task builds an entire compiler. All eight outputs were checked.</desc>
+<rect width="920" height="377" rx="14" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">Eight independent compiler builds</text>
+<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">One process   /   median seconds for all eight outputs   /   speedup from 1 to 8 threads</text>
+<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
+<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">Host · address bits</text>
+<text x="306" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">1 thread</text>
+<text x="438" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">2 threads</text>
+<text x="570" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">4 threads</text>
+<text x="702" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">8 threads</text>
+<text x="834" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Speedup</text>
+<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · 32</text>
+<rect x="248" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="146" width="107.56" height="5" rx="2" fill="#285795"/>
+<text x="306" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">11.18</text>
+<rect x="380" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="380" y="146" width="57.26" height="5" rx="2" fill="#285795"/>
+<text x="438" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">5.95</text>
+<rect x="512" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="512" y="146" width="32.57" height="5" rx="2" fill="#285795"/>
+<text x="570" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.39</text>
+<rect x="644" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="644" y="146" width="22.46" height="5" rx="2" fill="#285795"/>
+<text x="702" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.34</text>
+<rect x="776" y="146" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="776" y="146" width="114.72" height="5" rx="2" fill="#00766d"/>
+<text x="834" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.79×</text>
+<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · 64</text>
+<rect x="248" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="189" width="116.00" height="5" rx="2" fill="#285795"/>
+<text x="306" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">12.06</text>
+<rect x="380" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="380" y="189" width="62.80" height="5" rx="2" fill="#285795"/>
+<text x="438" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">6.53</text>
+<rect x="512" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="512" y="189" width="35.04" height="5" rx="2" fill="#285795"/>
+<text x="570" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.64</text>
+<rect x="644" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="644" y="189" width="24.33" height="5" rx="2" fill="#285795"/>
+<text x="702" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.53</text>
+<rect x="776" y="189" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="776" y="189" width="114.18" height="5" rx="2" fill="#00766d"/>
+<text x="834" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.77×</text>
+<text x="26" y="228" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Wasmtime · 32</text>
+<rect x="248" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="232" width="106.88" height="5" rx="2" fill="#285795"/>
+<text x="306" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">11.11</text>
+<rect x="380" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="380" y="232" width="58.53" height="5" rx="2" fill="#285795"/>
+<text x="438" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">6.09</text>
+<rect x="512" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="512" y="232" width="32.86" height="5" rx="2" fill="#285795"/>
+<text x="570" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.42</text>
+<rect x="644" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="644" y="232" width="22.07" height="5" rx="2" fill="#285795"/>
+<text x="702" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.30</text>
+<rect x="776" y="232" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="776" y="232" width="116.00" height="5" rx="2" fill="#00766d"/>
+<text x="834" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.84×</text>
+<text x="26" y="271" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">goosew + Clang</text>
+<rect x="248" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="275" width="53.78" height="5" rx="2" fill="#285795"/>
+<text x="306" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">5.59</text>
+<rect x="380" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="380" y="275" width="29.56" height="5" rx="2" fill="#285795"/>
+<text x="438" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">3.07</text>
+<rect x="512" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="512" y="275" width="17.32" height="5" rx="2" fill="#285795"/>
+<text x="570" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.80</text>
+<rect x="644" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="644" y="275" width="12.99" height="5" rx="2" fill="#285795"/>
+<text x="702" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">1.35</text>
+<rect x="776" y="275" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="776" y="275" width="99.18" height="5" rx="2" fill="#00766d"/>
+<text x="834" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.14×</text>
+<text x="26" y="314" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Upstream v2026.5</text>
+<rect x="248" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="318" width="92.30" height="5" rx="2" fill="#285795"/>
+<text x="306" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">9.60</text>
+<rect x="380" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="380" y="318" width="48.36" height="5" rx="2" fill="#285795"/>
+<text x="438" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">5.03</text>
+<rect x="512" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="512" y="318" width="27.26" height="5" rx="2" fill="#285795"/>
+<text x="570" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.83</text>
+<rect x="644" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="644" y="318" width="19.68" height="5" rx="2" fill="#285795"/>
+<text x="702" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">2.05</text>
+<rect x="776" y="318" width="116" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="776" y="318" width="112.32" height="5" rx="2" fill="#00766d"/>
+<text x="834" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.69×</text>
+<text x="26" y="356" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 8   ·   One time scale across thread counts. Each task builds an entire compiler. All eight outputs were checked.</text>
+</g>
+</svg>

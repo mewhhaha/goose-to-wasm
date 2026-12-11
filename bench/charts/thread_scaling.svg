@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="637" viewBox="0 0 920 637" role="img" aria-labelledby="title desc">
+<title id="title">Parallel Mandelbrot rendering</title>
+<desc id="desc">Median milliseconds   /   speedup from 1 to 16 threads   /   32 and 64 denote Wasm address width Dec 8   ·   One time scale per panel. Node and the Web Worker harness use --no-liftoff.</desc>
+<rect width="920" height="637" rx="14" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="26" y="39" text-anchor="start" font-size="24" font-weight="700" fill="#142e43">Parallel Mandelbrot rendering</text>
+<text x="26" y="66" text-anchor="start" font-size="16" font-weight="400" fill="#475e72">Median milliseconds   /   speedup from 1 to 16 threads   /   32 and 64 denote Wasm address width</text>
+<rect x="16" y="81" width="888" height="35" rx="6" fill="#ecf2f6"/>
+<text x="26" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">1536 × 1536</text>
+<text x="295" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">1 thread</text>
+<text x="405" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">2 threads</text>
+<text x="515" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">4 threads</text>
+<text x="625" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">8 threads</text>
+<text x="735" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">16 threads</text>
+<text x="845" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Speedup</text>
+<text x="26" y="142" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · 32</text>
+<rect x="248" y="146" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="146" width="68.42" height="5" rx="2" fill="#285795"/>
+<text x="295" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">625.7</text>
+<rect x="358" y="146" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="146" width="34.27" height="5" rx="2" fill="#285795"/>
+<text x="405" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">313.3</text>
+<rect x="468" y="146" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="146" width="17.60" height="5" rx="2" fill="#285795"/>
+<text x="515" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">160.9</text>
+<rect x="578" y="146" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="146" width="9.62" height="5" rx="2" fill="#285795"/>
+<text x="625" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">87.9</text>
+<rect x="688" y="146" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="146" width="6.97" height="5" rx="2" fill="#285795"/>
+<text x="735" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">63.7</text>
+<rect x="798" y="146" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="146" width="81.11" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">9.82×</text>
+<text x="26" y="185" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime-aot · 64</text>
+<rect x="248" y="189" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="189" width="67.70" height="5" rx="2" fill="#285795"/>
+<text x="295" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">619.1</text>
+<rect x="358" y="189" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="189" width="34.16" height="5" rx="2" fill="#285795"/>
+<text x="405" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">312.4</text>
+<rect x="468" y="189" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="189" width="17.73" height="5" rx="2" fill="#285795"/>
+<text x="515" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">162.2</text>
+<rect x="578" y="189" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="189" width="9.89" height="5" rx="2" fill="#285795"/>
+<text x="625" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">90.5</text>
+<rect x="688" y="189" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="189" width="7.34" height="5" rx="2" fill="#285795"/>
+<text x="735" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">67.2</text>
+<rect x="798" y="189" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="189" width="76.11" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">9.22×</text>
+<text x="26" y="228" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Wasmtime · 32</text>
+<rect x="248" y="232" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="232" width="72.31" height="5" rx="2" fill="#285795"/>
+<text x="295" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">661.2</text>
+<rect x="358" y="232" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="232" width="36.74" height="5" rx="2" fill="#285795"/>
+<text x="405" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">335.9</text>
+<rect x="468" y="232" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="232" width="18.58" height="5" rx="2" fill="#285795"/>
+<text x="515" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">169.9</text>
+<rect x="578" y="232" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="232" width="10.67" height="5" rx="2" fill="#285795"/>
+<text x="625" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">97.5</text>
+<rect x="688" y="232" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="232" width="7.93" height="5" rx="2" fill="#285795"/>
+<text x="735" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">72.5</text>
+<rect x="798" y="232" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="232" width="75.27" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="225" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">9.12×</text>
+<text x="26" y="271" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Wasmtime · 64</text>
+<rect x="248" y="275" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="275" width="74.32" height="5" rx="2" fill="#285795"/>
+<text x="295" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">679.6</text>
+<rect x="358" y="275" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="275" width="37.72" height="5" rx="2" fill="#285795"/>
+<text x="405" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">344.9</text>
+<rect x="468" y="275" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="275" width="19.76" height="5" rx="2" fill="#285795"/>
+<text x="515" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">180.6</text>
+<rect x="578" y="275" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="275" width="10.90" height="5" rx="2" fill="#285795"/>
+<text x="625" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">99.7</text>
+<rect x="688" y="275" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="275" width="8.13" height="5" rx="2" fill="#285795"/>
+<text x="735" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">74.3</text>
+<rect x="798" y="275" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="275" width="75.49" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="268" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">9.14×</text>
+<text x="26" y="314" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Node · 32</text>
+<rect x="248" y="318" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="318" width="90.55" height="5" rx="2" fill="#285795"/>
+<text x="295" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">828.0</text>
+<rect x="358" y="318" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="318" width="47.77" height="5" rx="2" fill="#285795"/>
+<text x="405" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">436.8</text>
+<rect x="468" y="318" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="318" width="27.89" height="5" rx="2" fill="#285795"/>
+<text x="515" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">255.0</text>
+<rect x="578" y="318" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="318" width="18.83" height="5" rx="2" fill="#285795"/>
+<text x="625" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">172.2</text>
+<rect x="688" y="318" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="318" width="16.14" height="5" rx="2" fill="#285795"/>
+<text x="735" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">147.6</text>
+<rect x="798" y="318" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="318" width="46.31" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="311" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">5.61×</text>
+<text x="26" y="357" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Web worker · 32</text>
+<rect x="248" y="361" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="361" width="94.00" height="5" rx="2" fill="#285795"/>
+<text x="295" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">859.5</text>
+<rect x="358" y="361" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="361" width="51.86" height="5" rx="2" fill="#285795"/>
+<text x="405" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">474.2</text>
+<rect x="468" y="361" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="361" width="32.54" height="5" rx="2" fill="#285795"/>
+<text x="515" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">297.6</text>
+<rect x="578" y="361" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="361" width="22.59" height="5" rx="2" fill="#285795"/>
+<text x="625" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">206.5</text>
+<rect x="688" y="361" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="361" width="21.40" height="5" rx="2" fill="#285795"/>
+<text x="735" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">195.7</text>
+<rect x="798" y="361" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="361" width="36.27" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">4.39×</text>
+<text x="26" y="400" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">goosew + Clang</text>
+<rect x="248" y="404" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="404" width="69.00" height="5" rx="2" fill="#285795"/>
+<text x="295" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">631.0</text>
+<rect x="358" y="404" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="404" width="34.80" height="5" rx="2" fill="#285795"/>
+<text x="405" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">318.2</text>
+<rect x="468" y="404" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="404" width="18.27" height="5" rx="2" fill="#285795"/>
+<text x="515" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">167.1</text>
+<rect x="578" y="404" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="404" width="9.75" height="5" rx="2" fill="#285795"/>
+<text x="625" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">89.2</text>
+<rect x="688" y="404" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="404" width="6.19" height="5" rx="2" fill="#285795"/>
+<text x="735" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">56.6</text>
+<rect x="798" y="404" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="404" width="92.11" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="397" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">11.16×</text>
+<text x="26" y="443" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">Upstream v2026.5</text>
+<rect x="248" y="447" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="447" width="66.40" height="5" rx="2" fill="#285795"/>
+<text x="295" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">607.1</text>
+<rect x="358" y="447" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="447" width="34.63" height="5" rx="2" fill="#285795"/>
+<text x="405" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">316.7</text>
+<rect x="468" y="447" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="447" width="19.22" height="5" rx="2" fill="#285795"/>
+<text x="515" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">175.8</text>
+<rect x="578" y="447" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="447" width="9.95" height="5" rx="2" fill="#285795"/>
+<text x="625" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">91.0</text>
+<rect x="688" y="447" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="447" width="5.83" height="5" rx="2" fill="#285795"/>
+<text x="735" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">53.3</text>
+<rect x="798" y="447" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="447" width="94.00" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="440" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">11.38×</text>
+<rect x="16" y="470" width="888" height="35" rx="6" fill="#ecf2f6"/>
+<text x="26" y="493" text-anchor="start" font-size="15" font-weight="700" fill="#142e43">256 × 256</text>
+<text x="295" y="493" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">1 thread</text>
+<text x="405" y="493" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">2 threads</text>
+<text x="515" y="493" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">4 threads</text>
+<text x="625" y="493" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">8 threads</text>
+<text x="735" y="493" text-anchor="middle" font-size="15" font-weight="700" fill="#285795">16 threads</text>
+<text x="845" y="493" text-anchor="middle" font-size="15" font-weight="700" fill="#00766d">Speedup</text>
+<text x="26" y="531" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime · 32</text>
+<rect x="248" y="535" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="535" width="93.71" height="5" rx="2" fill="#285795"/>
+<text x="295" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">443.8</text>
+<rect x="358" y="535" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="535" width="48.87" height="5" rx="2" fill="#285795"/>
+<text x="405" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">231.5</text>
+<rect x="468" y="535" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="535" width="25.60" height="5" rx="2" fill="#285795"/>
+<text x="515" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">121.2</text>
+<rect x="578" y="535" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="535" width="15.54" height="5" rx="2" fill="#285795"/>
+<text x="625" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">73.6</text>
+<rect x="688" y="535" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="535" width="14.26" height="5" rx="2" fill="#285795"/>
+<text x="735" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">67.5</text>
+<rect x="798" y="535" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="535" width="92.17" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">6.57×</text>
+<text x="26" y="574" text-anchor="start" font-size="16" font-weight="400" fill="#142e43">wtime · 64</text>
+<rect x="248" y="578" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="248" y="578" width="94.00" height="5" rx="2" fill="#285795"/>
+<text x="295" y="571" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">445.2</text>
+<rect x="358" y="578" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="358" y="578" width="50.24" height="5" rx="2" fill="#285795"/>
+<text x="405" y="571" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">237.9</text>
+<rect x="468" y="578" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="468" y="578" width="25.18" height="5" rx="2" fill="#285795"/>
+<text x="515" y="571" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">119.3</text>
+<rect x="578" y="578" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="578" y="578" width="17.67" height="5" rx="2" fill="#285795"/>
+<text x="625" y="571" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">83.7</text>
+<rect x="688" y="578" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="688" y="578" width="14.02" height="5" rx="2" fill="#285795"/>
+<text x="735" y="571" text-anchor="middle" font-size="16" font-weight="700" fill="#285795">66.4</text>
+<rect x="798" y="578" width="94" height="5" rx="2" fill="#e4ebf0"/>
+<rect x="798" y="578" width="94.00" height="5" rx="2" fill="#00766d"/>
+<text x="845" y="571" text-anchor="middle" font-size="16" font-weight="700" fill="#00766d">6.70×</text>
+<text x="26" y="616" text-anchor="start" font-size="14" font-weight="400" fill="#475e72">Dec 8   ·   One time scale per panel. Node and the Web Worker harness use --no-liftoff.</text>
+</g>
+</svg>
