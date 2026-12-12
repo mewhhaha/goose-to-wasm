@@ -1,0 +1,306 @@
+{
+  "max_other": 12,
+  "max_delta": 1,
+  "candidate": "overlap1",
+  "pairs": [
+    [
+      {
+        "mode": "stock",
+        "wall": 1.6958224289992359,
+        "cpu": 6.166628,
+        "other_cpus": 8.416784538206242,
+        "instructions": 41437448256,
+        "maxrss_kib": 1144804,
+        "trace_ms": {}
+      },
+      {
+        "mode": "overlap1",
+        "wall": 1.4375052409886848,
+        "cpu": 5.9707859999999995,
+        "other_cpus": 9.084637486988289,
+        "instructions": 39946126132,
+        "maxrss_kib": 879872,
+        "trace_ms": {
+          "parent": 5.803,
+          "child": 5.873,
+          "aot": 266.241,
+          "checked": 653.38,
+          "ready": 1149.035,
+          "used": 1210.69
+        }
+      }
+    ],
+    [
+      {
+        "mode": "overlap1",
+        "wall": 1.390107930987142,
+        "cpu": 6.0194659999999995,
+        "other_cpus": 8.273123074588804,
+        "instructions": 39947775560,
+        "maxrss_kib": 861464,
+        "trace_ms": {
+          "parent": 4.782,
+          "child": 4.848,
+          "aot": 248.693,
+          "checked": 723.345,
+          "ready": 1097.134,
+          "used": 1149.56
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 1.663429638982052,
+        "cpu": 6.1207769999999995,
+        "other_cpus": 7.965003562220583,
+        "instructions": 41436973979,
+        "maxrss_kib": 1143004,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 1.756140087993117,
+        "cpu": 6.267078,
+        "other_cpus": 8.657009827423325,
+        "instructions": 41434827620,
+        "maxrss_kib": 1137144,
+        "trace_ms": {}
+      },
+      {
+        "mode": "overlap1",
+        "wall": 1.4094801110040862,
+        "cpu": 6.050155999999999,
+        "other_cpus": 8.691037145038962,
+        "instructions": 39952744655,
+        "maxrss_kib": 880232,
+        "trace_ms": {
+          "parent": 5.196,
+          "child": 5.256,
+          "aot": 261.625,
+          "checked": 682.806,
+          "ready": 1115.178,
+          "used": 1171.947
+        }
+      }
+    ],
+    [
+      {
+        "mode": "overlap1",
+        "wall": 1.4934846099931747,
+        "cpu": 6.099431999999999,
+        "other_cpus": 8.885640944138013,
+        "instructions": 39961992351,
+        "maxrss_kib": 887528,
+        "trace_ms": {
+          "parent": 4.805,
+          "child": 4.888,
+          "aot": 259.387,
+          "checked": 713.398,
+          "ready": 1199.853,
+          "used": 1256.246
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 1.8940764370199759,
+        "cpu": 6.314277,
+        "other_cpus": 9.701679742584918,
+        "instructions": 41428832756,
+        "maxrss_kib": 1140340,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 1.838509424997028,
+        "cpu": 6.321155,
+        "other_cpus": 9.708323904814547,
+        "instructions": 41427073190,
+        "maxrss_kib": 1138344,
+        "trace_ms": {}
+      },
+      {
+        "mode": "overlap1",
+        "wall": 1.4468695470131934,
+        "cpu": 6.009887,
+        "other_cpus": 9.37203566689287,
+        "instructions": 39950146343,
+        "maxrss_kib": 871640,
+        "trace_ms": {
+          "parent": 5.268,
+          "child": 5.315,
+          "aot": 257.419,
+          "checked": 697.694,
+          "ready": 1158.125,
+          "used": 1212.359
+        }
+      }
+    ],
+    [
+      {
+        "mode": "overlap1",
+        "wall": 1.7948801690072287,
+        "cpu": 6.1767319999999994,
+        "other_cpus": 10.999769422404254,
+        "instructions": 39961529916,
+        "maxrss_kib": 900296,
+        "trace_ms": {
+          "parent": 5.745,
+          "child": 5.822,
+          "aot": 283.601,
+          "checked": 682.325,
+          "ready": 1444.069,
+          "used": 1513.106
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 2.045922689983854,
+        "cpu": 6.333486,
+        "other_cpus": 10.643859666152823,
+        "instructions": 41445791874,
+        "maxrss_kib": 1127512,
+        "trace_ms": {}
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 1.8609492079995107,
+        "cpu": 6.441202,
+        "other_cpus": 9.000137095600152,
+        "instructions": 41431653089,
+        "maxrss_kib": 1140696,
+        "trace_ms": {}
+      },
+      {
+        "mode": "overlap1",
+        "wall": 1.50085580299492,
+        "cpu": 6.281092,
+        "other_cpus": 8.907523276617223,
+        "instructions": 39960132895,
+        "maxrss_kib": 909024,
+        "trace_ms": {
+          "parent": 5.287,
+          "child": 5.334,
+          "aot": 281.157,
+          "checked": 765.191,
+          "ready": 1200.582,
+          "used": 1257.895
+        }
+      }
+    ],
+    [
+      {
+        "mode": "overlap1",
+        "wall": 1.5112666510103736,
+        "cpu": 6.097974,
+        "other_cpus": 9.271709920031743,
+        "instructions": 39951537999,
+        "maxrss_kib": 879768,
+        "trace_ms": {
+          "parent": 4.93,
+          "child": 4.976,
+          "aot": 299.517,
+          "checked": 727.68,
+          "ready": 1174.429,
+          "used": 1236.659
+        }
+      },
+      {
+        "mode": "stock",
+        "wall": 2.018820258002961,
+        "cpu": 6.47386,
+        "other_cpus": 9.89000378849717,
+        "instructions": 41438330127,
+        "maxrss_kib": 1124352,
+        "trace_ms": {}
+      }
+    ]
+  ],
+  "excluded": [
+    [
+      {
+        "mode": "stock",
+        "wall": 2.065820888004964,
+        "cpu": 6.526088,
+        "other_cpus": 10.878925724148257,
+        "instructions": 41436680616,
+        "maxrss_kib": 1131440,
+        "trace_ms": {}
+      },
+      {
+        "mode": "overlap1",
+        "wall": 1.3625506489770487,
+        "cpu": 6.012430999999999,
+        "other_cpus": 8.005257645368621,
+        "instructions": 39958475086,
+        "maxrss_kib": 872012,
+        "trace_ms": {
+          "parent": 6.687,
+          "child": 6.734,
+          "aot": 254.78,
+          "checked": 693.651,
+          "ready": 1076.742,
+          "used": 1128.417
+        }
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 1.8528227180067915,
+        "cpu": 6.3112449999999995,
+        "other_cpus": 9.600894261008037,
+        "instructions": 41432282316,
+        "maxrss_kib": 1134096,
+        "trace_ms": {}
+      },
+      {
+        "mode": "overlap1",
+        "wall": 1.3377286960021593,
+        "cpu": 5.9649529999999995,
+        "other_cpus": 8.099584790568832,
+        "instructions": 39942290218,
+        "maxrss_kib": 877524,
+        "trace_ms": {
+          "parent": 3.993,
+          "child": 4.043,
+          "aot": 264.315,
+          "checked": 705.936,
+          "ready": 1050.505,
+          "used": 1098.343
+        }
+      }
+    ],
+    [
+      {
+        "mode": "stock",
+        "wall": 1.852827624999918,
+        "cpu": 6.286486,
+        "other_cpus": 9.360565314328916,
+        "instructions": 41445588129,
+        "maxrss_kib": 1141740,
+        "trace_ms": {}
+      },
+      {
+        "mode": "overlap1",
+        "wall": 2.234461371001089,
+        "cpu": 6.226216,
+        "other_cpus": 12.6893149140703,
+        "instructions": 39952971407,
+        "maxrss_kib": 873152,
+        "trace_ms": {
+          "parent": 6.344,
+          "child": 7.115,
+          "aot": 373.417,
+          "checked": 916.382,
+          "ready": 1837.704,
+          "used": 1917.199
+        }
+      }
+    ]
+  ]
+}

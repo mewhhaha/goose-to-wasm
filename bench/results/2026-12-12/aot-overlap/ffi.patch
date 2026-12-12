@@ -1,0 +1,43 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,4 +9,5 @@
+ crate-type = ["cdylib"]
+ 
+ [dependencies]
+-wtime-aot = { git = "https://github.com/mewhhaha/wtime", rev = "2dc65a8183da132842d2317e9bb56d0d79fca216" }
++wtime-aot = { path = "../wt/tools/wtime-aot" }
++wtime-decode = { path = "../wt/crates/wtime-decode" }
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -192,9 +192,31 @@
+         }
+     };
+ 
++    // Only the parent can authorize publication after successful checks.
++    if GATE.get().is_some_and(|allow| allow() != 1) { return 1; }
+     if let Err(msg) = write_output_atomic(Path::new(out_str), &elf_bytes) {
+         write_err(err_buf, err_cap, &msg);
+         return 1;
+     }
+     0
+ }
++
++type Gate = extern "C" fn() -> i32;
++static GATE: OnceLock<Gate> = OnceLock::new();
++
++#[unsafe(no_mangle)]
++pub extern "C" fn probe_gate(allow: Gate) {
++    assert!(GATE.set(allow).is_ok());
++}
++
++#[unsafe(no_mangle)]
++pub extern "C" fn probe_begin(count: usize, start: usize) {
++    wtime_decode::stream_begin(count, start, x64::module::x64_validate_features(),
++        x64::module::x64_validate_limits());
++}
++
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn probe_batch(first: usize, offset: usize, ptr: *const u8, len: usize) {
++    let bytes = unsafe { slice::from_raw_parts(ptr, len) };
++    wtime_decode::stream_batch(first, offset, bytes);
++}

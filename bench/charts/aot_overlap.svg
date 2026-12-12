@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="224" viewBox="0 0 960 224" role="img" aria-labelledby="title">
+<title id="title">Building the Linux x64 compiler via wtime-aot (seconds)</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="222" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Building the Linux x64 compiler via wtime-aot (seconds)</text>
+<path d="M239.00 60.00 L239.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M353.80 60.00 L353.80 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="353.80" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M468.60 60.00 L468.60 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="468.60" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M583.40 60.00 L583.40 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="583.40" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M698.20 60.00 L698.20 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="698.20" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M813.00 60.00 L813.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2.5</text>
+<text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Standard</text>
+<rect x="239.00" y="70.00" width="424.70" height="38.00" rx="2" fill="#4397f5"/>
+<path d="M620.92 89.00 L708.74 89.00" stroke="#11273f" stroke-width="2"/>
+<path d="M620.92 83.00 L620.92 95.00" stroke="#11273f" stroke-width="2"/>
+<path d="M708.74 83.00 L708.74 95.00" stroke="#11273f" stroke-width="2"/>
+<text x="718.74" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.850 s</text>
+<text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Overlap · prototype</text>
+<rect x="239.00" y="128.00" width="337.55" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="337.55" height="38.00" rx="2" fill="url(#stripe)"/>
+<path d="M558.17 147.00 L651.10 147.00" stroke="#11273f" stroke-width="2"/>
+<path d="M558.17 141.00 L558.17 153.00" stroke="#11273f" stroke-width="2"/>
+<path d="M651.10 141.00 L651.10 153.00" stroke="#11273f" stroke-width="2"/>
+<text x="661.10" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.470 s</text>
+</g>
+</svg>

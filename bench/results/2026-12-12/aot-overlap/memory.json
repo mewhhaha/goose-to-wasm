@@ -1,0 +1,32 @@
+[
+  {
+    "mode": "stock",
+    "round": 1,
+    "peak_pss_kib": 1124810
+  },
+  {
+    "mode": "overlap",
+    "round": 1,
+    "peak_pss_kib": 1018509
+  },
+  {
+    "mode": "overlap",
+    "round": 2,
+    "peak_pss_kib": 1047770
+  },
+  {
+    "mode": "stock",
+    "round": 2,
+    "peak_pss_kib": 1138043
+  },
+  {
+    "mode": "stock",
+    "round": 3,
+    "peak_pss_kib": 1108470
+  },
+  {
+    "mode": "overlap",
+    "round": 3,
+    "peak_pss_kib": 1032491
+  }
+]

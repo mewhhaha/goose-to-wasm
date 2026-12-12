@@ -18,6 +18,14 @@ The chart uses one upstream run and the median of five runs per `goosew` target 
 
 The chart used the external wtime-aot v0.12.0 CLI. A [separate comparison](results/2026-12-12/wtime-refresh/README.md) tested the old and updated in-process libraries against that CLI. All three produced the same x64 executable.
 
+### Overlapping checks and native code generation
+
+One job checked lifetimes while seven generated Wasm and then compiled it to Linux x64 using the in-process wtime library. This experimental build finished first in all eight pairs. The median time saving within a pair was **19.5%**. The executable stayed identical.
+
+![Median Linux x64 self-build at -O2, 1.850 seconds standard and 1.470 seconds with overlap](charts/aot_overlap.svg)
+
+The black lines show the fastest and slowest runs. Shorter bars mean faster builds. Both paths used eight jobs under similar load in this [separate experiment](results/2026-12-12/aot-overlap/README.md). The upstream chart above uses the external CLI.
+
 ### Running the compiler natively or in wtime-aot
 
 This separate test uses an earlier source snapshot. Here wtime-aot runs the portable compiler, and every build produces a Wasm64 module.

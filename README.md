@@ -107,7 +107,7 @@ In a separate low-contention test on an earlier source snapshot, native `goosew`
 
 ![Full compiler rebuilds under low contention, including 0.770 s for native with one job](bench/charts/self_compile.svg)
 
-The [wtime update](bench/results/2026-12-12/wtime-refresh/README.md) affected two different tasks. Building a standalone executable used **1.4% fewer instructions**. Running the two-job Wasm compiler in the standard host used **5.4% more**. These counts measure CPU work. Elapsed time also depends on how busy the machine is.
+For a **native Linux x64 executable**, an [experimental build](bench/results/2026-12-12/aot-overlap/README.md) starts generating code while Goose checks lifetimes. With eight jobs and a busy machine, the median fell from **1.850 s to 1.470 s**. All eight paired builds produced identical executables. The standard compiler still runs these stages in sequence.
 
 ### Cold startup on wtime-aot
 

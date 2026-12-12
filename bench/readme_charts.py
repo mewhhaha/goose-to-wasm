@@ -209,6 +209,14 @@ def build_speed():
                      text(924, y + 6, f"{seconds[key]:.2f} s", 18, bold=True, align="end")])
     yield "selfhost_speed", svg("Building goosew from source at -O2", 306, body)
 
+    pairs = read(REBUILD.parent / "aot-overlap/overlap1-pairs.json")["pairs"]
+    modes = [("Standard", "stock", (BLUE, False)), ("Overlap · prototype", "overlap1", (GREEN, True))]
+    times = [[r["wall"] for pair in pairs for r in pair if r["mode"] == key] for _, key, _ in modes]
+    yield "aot_overlap", horizontal(
+        "Building the Linux x64 compiler via wtime-aot (seconds)",
+        [(label, median(t), style) for (label, _, style), t in zip(modes, times, strict=True)],
+        [0, 0.5, 1, 1.5, 2, 2.5], "{:.3f} s", ranges=[(min(t), max(t)) for t in times])
+
 
 def self_builds():
     rounds = read(REBUILD / "repeat.json")["rounds"]
