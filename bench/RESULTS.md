@@ -28,6 +28,8 @@ A [separate two-thread experiment](results/2026-12-12/goose-workers/README.md) u
 
 The [optional two-job compiler](../selfhost/wasm-jobs/README.md) parses and type checks once, then sends the typed program to a worker for code generation. The [comparison on both hosts](results/2026-12-12/typed-workers/README.md) includes native builds, the earlier worker and one-job controls. Heavy CPU contention makes these times unsuitable for comparison with the chart above.
 
+[Splitting lifetime validation by function](results/2026-12-12/lifetime-workers/README.md) more than doubled peak memory and won just one of four paired self-builds on each engine. The optional compiler keeps its two-job policy.
+
 ### Worker memory
 
 With four workers, mapping saved **647 MiB** of sampled peak memory. Copying took 1.701 s at the median and mapping took 1.667 s. This separate run sampled Linux proportional set size about every 20 ms.

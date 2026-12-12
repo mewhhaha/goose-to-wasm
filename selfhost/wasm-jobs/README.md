@@ -2,7 +2,7 @@
 
 This optional compiler uses Goose's ordinary `thread_fn` and typed queues. It reads, parses and type checks each program once. The parent checks lifetimes and thread globals while a worker optimizes the typed program and generates Wasm. Only the parent can report diagnostics or write output.
 
-Use the same `--jobs` or `-j` argument as native `goosew`. The two independent tasks can use **at most two compiler threads**. A larger job count leaves the extra capacity unused. This build does not implement native's shared-memory pool across all compiler stages.
+Use the same `--jobs` or `-j` argument as native `goosew`. The two independent tasks can use **at most two compiler threads**. A larger job count leaves the extra capacity unused. The [experiment with up to four validators](../../bench/results/2026-12-12/lifetime-workers/README.md) used more memory without a consistent speedup on either host.
 
 | Setting | Behavior |
 | --- | --- |
