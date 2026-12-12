@@ -4,6 +4,7 @@
 
 ## December 12, 2026
 
+- [Parallel Wasm body finalization and runtime tiering](results/2026-12-12/online-emission/README.md)
 - [FastCompile, lifetime effects, worker traffic and deferred layout constants](results/2026-12-12/cold-tiers/README.md)
 - [wtime AOT after the register coalescing and SSA changes](results/2026-12-12/wtime-013/README.md)
 - [One-shot wtime compilation in the native Goose worker](results/2026-12-12/aot-oneshot/README.md)

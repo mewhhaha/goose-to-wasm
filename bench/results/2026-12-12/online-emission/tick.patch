@@ -1,0 +1,15 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -1,3 +1,4 @@
++import os;
+ import model;
+ import parallel;
+ import checker_rendering;
+@@ -11251,6 +11252,7 @@
+     let body: u8[>..]& = emit_scratch.body;
+     if !packed && buckets.len == 0 {
+         for item, index in m.functions {
++            if index % 32 == 0 { let ignored = clock_ns(); }
+             cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
+             if m.publication_required { return; }
+             wb_u(bodies, body.len); wb_raw(bodies, body);

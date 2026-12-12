@@ -1,10 +1,10 @@
 """Compare the worker path and fallbacks with the native compiler on both hosts."""
+import argparse
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 
 from build import ROOT, stage_sources
@@ -51,8 +51,8 @@ def compile_case(cwd, cmd, source, flags, error, jobs, worker):
                 wasm=sha256(out.read_bytes()).hexdigest() if out.exists() else None)
 
 
-def check(native, aot_guest, v8_guest, tmp):
-    stage_sources(tmp)
+def check(native, aot_guest, v8_guest, tmp, pipeline=False):
+    stage_sources(tmp, pipeline=pipeline)
     (tmp / "message.txt").write_text("worker input\n")
     hosts = {"aot": ([ROOT / "host/wtime-aot/target/release/goose-wtime-aot",
                       "--memory-limit-mib", "262144", "--cache", tmp / "test.cache"], aot_guest),
@@ -67,7 +67,7 @@ def check(native, aot_guest, v8_guest, tmp):
         result = compile_case(tmp, [native], path, flags, error, "1", None)
         report[name] = result
         expected = None if name == "coro" else name != "proof"
-        cases = [("8", "2", expected)]
+        cases = [("8", "3" if pipeline else "2", expected)]
         if name == "workers":
             cases += [("1", "8", None), ("8", "1", None), ("8", "auto", None)]
         for engine, (host, guest) in hosts.items():
@@ -78,13 +78,34 @@ def check(native, aot_guest, v8_guest, tmp):
                     raise ValueError(engine, name, result, observed)
         print(name, "ok", flush=True)
 
+    if pipeline:
+        # Exercise several batches and a partial tail in a wasm32 program.
+        funcs = [f"fn plus_{i}(x: i64) -> i64 {{ return x + {i}; }}" for i in range(517)]
+        calls = [f"    x = plus_{i}(x);" for i in range(517)]
+        (tmp / "many.goose").write_text("\n".join(
+            funcs + ["fn main() { var x: i64 = 0;"] + calls + ["    print(x); }"]))
+        ref = compile_case(tmp, [native], "many.goose", ["-O0"], "", "1", None)
+        for engine, (host, guest) in hosts.items():
+            for threads, jobs, active in [("2", "3", False), ("8", "2", False), ("8", "3", True)]:
+                cmd = [*host, "--threads", threads, guest, "--"]
+                observed = compile_case(tmp, cmd, "many.goose", ["-O0"], "", jobs, True)
+                count = json.loads((tmp / "trial.json").read_text())["worker_finalized"]
+                if observed != ref or (count < 518 if active else count != 0):
+                    raise ValueError(engine, threads, jobs, count, observed, ref)
+                report[f"{engine}_threads{threads}_jobs{jobs}"] = dict(observed, finalized=count)
+
     # Rebuild the worker-enabled compiler itself, including its thread_fn.
     # Both engines emit the ordinary sparse wtime-aot guest.
     for engine, (host, guest) in hosts.items():
         cmd = [*host, "--threads", "8", guest, "--"]
-        result = compile_case(tmp, cmd, "selfhost/main.goose", [*WIDE, "-O2"], "", "auto", True)
+        result = compile_case(tmp, cmd, "selfhost/main.goose", [*WIDE, "-O2"], "", "3" if pipeline else "auto", True)
         if result["wasm"] != sha256(aot_guest.read_bytes()).hexdigest():
             raise ValueError(engine, "Self-build mismatch", result)
+        if pipeline:
+            count = json.loads((tmp / "trial.json").read_text())["worker_finalized"]
+            if count < 512:
+                raise ValueError(engine, "Self-build did not use the finalizer")
+            result["finalized"] = count
         report[engine + "_self"] = result
         print(engine, "self-build ok", flush=True)
     return report
@@ -92,7 +113,11 @@ def check(native, aot_guest, v8_guest, tmp):
 
 if __name__ == "__main__":
     os.environ["GOOSEW_DAEMON"] = "0"
-    native, aot, v8, out = [Path(arg).resolve() for arg in sys.argv[1:]]
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--pipeline", action="store_true", help="check guests built with --pipeline")
+    cli.add_argument("paths", type=Path, nargs=4, metavar="PATH")
+    args = cli.parse_args()
+    native, aot, v8, out = [path.resolve() for path in args.paths]
     with TemporaryDirectory(dir=aot.parent) as temp:
-        data = check(native, aot, v8, Path(temp))
+        data = check(native, aot, v8, Path(temp), args.pipeline)
     out.write_text(json.dumps(data, indent=2) + "\n")

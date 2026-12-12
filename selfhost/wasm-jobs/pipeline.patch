@@ -1,0 +1,116 @@
+--- a/selfhost/codegen.goose
++++ b/selfhost/codegen.goose
+@@ -164,6 +164,7 @@
+     coro_spans: CgYieldSpan[>..] = [],
+ }
+ struct CgEmitScratch {
++    pipeline: bool = false, sent: i64 = 0,
+     events: WbEvent[>..]&,
+     code: u8[>..]&, body: u8[>..]&, locals: i64[>..]&, addresses: CgFrameAddress[>..]&,
+     labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&,
+@@ -8143,6 +8144,13 @@
+         }
+     }
+     scratch.code.append(scratch.body); scratch.body.clear();
++    if scratch.pipeline {
++        // Only the sequential emitter can hand off fully resolved bodies.
++        assert(!m.batch.active && m.batch.fixups_len == 0);
++        cg_send_body(scratch, f.params, body_event_count, prelude_bytes, m.regions_enabled && f.acquisitions == 0);
++        scratch.sent += 1;
++        return;
++    }
+     wb_reuse_body(scratch.body, scratch.locals, scratch.code, f.params, scratch.events, body_event_count, prelude_bytes, m.regions_enabled && f.acquisitions == 0, scratch.reuse, m.batch.fixups[..m.batch.fixups_len]);
+ }
+ // Hand-assembled runtime helpers: array/host helpers plus the unified 512-byte
+@@ -11250,11 +11258,36 @@
+     };
+     let body: u8[>..]& = emit_scratch.body;
+     if !packed && buckets.len == 0 {
++        let tid = if cg_pipeline_allowed && m.functions.len >= 512 {
++            thread_spawn_contained(cg_finalize_bodies, CG_BODY_BATCH)
++        } else { -1 };
++        emit_scratch.pipeline = tid >= 0;
++        var received = 0;
+         for item, index in m.functions {
+             cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
+-            if m.publication_required { return; }
+-            wb_u(bodies, body.len); wb_raw(bodies, body);
++            if m.publication_required { break; }
++            if tid < 0 { wb_u(bodies, body.len); wb_raw(bodies, body); }
++            else if emit_scratch.sent - received >= 2 * CG_BODY_BATCH {
++                cg_receive_bodies(bodies, CG_BODY_BATCH);
++                received += CG_BODY_BATCH;
++            }
++        }
++        if tid >= 0 {
++            emit_scratch.pipeline = false;
++            assert(qput(CgBodyJob {}));
++            var err: u8[>..] = [];
++            assert(thread_wait(tid, err));
++            while received < emit_scratch.sent {
++                let count = min(CG_BODY_BATCH, emit_scratch.sent - received);
++                cg_receive_bodies(bodies, count);
++                received += count;
++            }
++            if !m.publication_required {
++                assert(received == m.functions.len);
++                cg_finalized = received;
++            }
+         }
++        if m.publication_required { return; }
+     } else if !packed {
+         var patched: u8[>..] = []; var resolved: i64[>..] = [];
+         for b in 0..buckets.len {
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -604,6 +604,7 @@
+         out.append(",\"reused_batch_bodies\":0");
+         out.append(",\"reused_wasm_bodies\":"); out.format(watch_reused_wasm_bodies); }
+     if emission.attempted {
++        out.append(",\"worker_finalized\":"); out.format(emission.finalized);
+         out.append(",\"worker_used\":"); out.append(if emission.used { "true" } else { "false" });
+         out.append(",\"worker_send_ns\":"); out.format(emission.send);
+         out.append(",\"worker_join_ns\":"); out.format(emission.wait);
+@@ -2127,7 +2128,7 @@
+
+ // Part of the optional Wasm driver. Each instance has its own globals.
+ struct EmissionStats {
+-    attempted: bool = false, used: bool = false,
++    attempted: bool = false, used: bool = false, finalized: i64 = 0,
+     send: i64 = 0, wait: i64 = 0, optimize: i64 = 0, backend: i64 = 0
+ }
+ var emission = EmissionStats {};
+@@ -2144,7 +2145,7 @@
+     entry: i64, first_source: i64, node_extra_neg: i64,
+     type_indexed: i64, type_scan_stamp: i64
+ }
+-struct EmitResult { valid: bool, optimize: i64, backend: i64 }
++struct EmitResult { valid: bool, finalized: i64, optimize: i64, backend: i64 }
+
+ // The owner arrays are copied by thread_spawn. All cross-table links are IDs.
+ // Only the main instance may issue diagnostics or publish files.
+@@ -2181,6 +2182,7 @@
+     p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
+
+     var bytes: u8[>..] = [];
++    cg_pipeline_allowed = o.jobs >= 3 && hardware_threads() >= 3;
+     emission_needs_proof = false;
+     let start = clock_ns();
+     optimize_program(p);
+@@ -2189,7 +2191,7 @@
+     let valid = !emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0;
+     let generated = clock_ns();
+     if valid { qput(bytes); }
+-    qput(EmitResult { valid: valid, optimize: optimized - start, backend: generated - optimized });
++    qput(EmitResult { valid: valid, finalized: cg_finalized, optimize: optimized - start, backend: generated - optimized });
+ }
+
+ // A contained trap or a missing proof leaves the fully checked parent intact.
+@@ -2200,6 +2202,7 @@
+     if thread_wait(tid, err) {
+         let v = qget<EmitResult>();
+         emission.used = v.valid;
++        if v.valid { emission.finalized = v.finalized; }
+         emission.optimize = v.optimize;
+         emission.backend = v.backend;
+     }

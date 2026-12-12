@@ -2,7 +2,7 @@
 
 This optional compiler uses Goose's ordinary `thread_fn` and typed queues. It reads, parses and type checks each program once. The parent checks lifetimes and thread globals while a worker optimizes the typed program and generates Wasm. Only the parent can report diagnostics or write output.
 
-Use the same `--jobs` or `-j` argument as native `goosew`. The two independent tasks can use **at most two compiler threads**. A larger job count leaves the extra capacity unused. The [experiment with up to four validators](../../bench/results/2026-12-12/lifetime-workers/README.md) used more memory without a consistent speedup on either host.
+Use the same `--jobs` or `-j` argument as native `goosew`. The default build uses up to two compiler threads. The [optional pipeline](#parallel-body-finalization) can use a third thread on large inputs. The [experiment with up to four validators](../../bench/results/2026-12-12/lifetime-workers/README.md) used more memory without a consistent speedup on either host.
 
 | Setting | Behavior |
 | --- | --- |
@@ -34,6 +34,22 @@ node scripts/run_wasm.mjs --threads 8 build/vjobs.wasm -- selfhost/main.goose --
 cmp build/aot-out.wasm build/v8-out.wasm
 ```
 
+## Parallel body finalization
+
+Build with `--pipeline`, then request at least three jobs on a host reporting at least three threads. Automatic scheduling keeps the two-job policy. The third worker runs only when the emitter has at least 512 user functions to process. This cutoff is a heuristic. See the [full rebuild measurements and limits](../../bench/results/2026-12-12/online-emission/README.md).
+
+```sh
+python3 selfhost/wasm-jobs/build.py --pipeline -o build/pipeline.wasm
+host/wtime-aot/target/release/goose-wtime-aot --threads 8 --memory-limit-mib 262144 \
+  build/pipeline.wasm -- selfhost/main.goose --stdlib stdlib --jobs 3 \
+  --wasm-memory64 --wasm-max-pages 4194304 -O2 --wasm-stats build/pipeline.json -o build/pipeline-out.wasm
+cmp build/aot-out.wasm build/pipeline-out.wasm
+```
+
+The [emitter](pipeline.patch) sends each function's local declarations, instruction events and code to a [finalizer](finalize.goose) in a private Wasm instance. While the emitter lowers the next function, the finalizer reuses locals and rewrites instructions. It returns bodies in definition order, 32 at a time. At most 64 bodies are in flight. A final partial batch is flushed at the end. `worker_finalized` in the stats reports the count used in the output.
+
+This path adds a worker and copies data between instances. It helps when emission keeps the parent waiting. If a queue read times out after five seconds or a worker fails, the parent can retry emission after lifetime checks. A failed launch leaves finalization with the emitter.
+
 ## Verification and limits
 
 The launch packet holds an independent copy of the checked arrays. Copying stable IDs preserves links without sharing mutable memory. If the worker traps, needs an unavailable lifetime proof or reports diagnostics, the parent runs the ordinary backend on its fully checked program. A lifetime error prevents output publication. Coroutines and checkfree promises use serial compilation, as do watch sessions, active build caches, region profiles and other targets.
@@ -44,6 +60,13 @@ Run the differential checks after building both guests. They compare diagnostics
 
 ```sh
 python3 selfhost/wasm-jobs/check.py build/bin/goosew build/jobs.wasm build/vjobs.wasm build/job-checks.json
+```
+
+For the three-job path, also build the V8 guest and run the pipeline checks. They exercise the job and host limits, a partial batch on Wasm32 and a Wasm64 self-build on each engine.
+
+```sh
+python3 selfhost/wasm-jobs/build.py --pipeline --v8 -o build/vpipeline.wasm
+python3 selfhost/wasm-jobs/check.py --pipeline build/bin/goosew build/pipeline.wasm build/vpipeline.wasm build/pipeline-checks.json
 ```
 
 [Measured self-builds and tradeoffs](../../bench/results/2026-12-12/typed-workers/README.md)

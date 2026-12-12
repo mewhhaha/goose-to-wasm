@@ -287,16 +287,21 @@ def cold_builds():
         [("Regular", (BLUE, False)), ("FastCompile", (GREEN, True))],
         range(0, 61, 10), "{:.2f}")
 
-    # Keep both components from the same trials so the stack adds up to median elapsed time.
+    # Keep translation and total time from the same two middle trials.
+    builds = read(REBUILD.parent / "online-emission" / "triples.json")
     rows = []
-    for mode, name in [("standard", "Regular"), ("quick", "FastCompile")]:
+    for mode, name in [("standard", "Regular · 2 jobs"), ("quick", "FastCompile · 2 jobs"),
+                       ("pipeline", "FastCompile · 3 jobs")]:
         runs = sorted((r for r in builds["runs"] if r["mode"] == mode), key=lambda r: r["wall"])
         if sorted(r["round"] for r in runs) != list(range(1, 9)):
             raise ValueError(f"Incomplete or duplicate {mode} trials")
+        if any(r["jobs"] != (3 if mode == "pipeline" else 2) or
+               r["finalized"] != (2913 if mode == "pipeline" else 0) for r in runs):
+            raise ValueError(f"Unexpected worker selection for {mode}")
         engine = median(r["compile_ns"] for r in runs[3:5]) / 1e9
         rows.append((name, (engine, median(r["wall"] for r in runs) - engine), None))
     yield "aot_time", horizontal(
-        "Cold Wasm64 self-build · seconds", rows, [0, 0.5, 1, 1.5, 2, 2.5], "{:.3f} s",
+        "Cold Wasm64 self-build under load · seconds", rows, [0, 0.5, 1, 1.5, 2, 2.5, 3], "{:.3f} s",
         [("Engine translation", (BLUE, False)), ("Guest and other costs", (GREEN, True))])
 
 

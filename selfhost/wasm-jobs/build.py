@@ -1,4 +1,4 @@
-"""Build the optional two-job Direct Wasm compiler in an isolated source tree."""
+"""Build the optional parallel Direct Wasm compiler in an isolated source tree."""
 import argparse
 import os
 from pathlib import Path
@@ -37,7 +37,7 @@ def v8_layout(path):
     path.write_bytes(data.replace(old, struct.pack(fmt, *offsets, limit)))
 
 
-def stage_sources(root, source=ROOT):
+def stage_sources(root, source=ROOT, pipeline=False):
     stage = root / "selfhost"
     stage.mkdir()
     for path in (source / "selfhost").glob("*.goose"):
@@ -48,14 +48,19 @@ def stage_sources(root, source=ROOT):
                    cwd=root, check=True)
     with (stage / "driver.goose").open("a") as driver:
         driver.write("\n" + (HERE / "emission.goose").read_text())
+    if pipeline:
+        subprocess.run(["patch", "--batch", "--fuzz=0", "-p1", "-i", HERE / "pipeline.patch"],
+                       cwd=root, check=True)
+        with (stage / "codegen.goose").open("a") as codegen:
+            codegen.write((HERE / "finalize.goose").read_text())
 
 
-def build(native, output, v8, source=ROOT):
+def build(native, output, v8, source=ROOT, pipeline=False):
     output = output.resolve()
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp)
-        stage_sources(root, source)
+        stage_sources(root, source, pipeline)
         guest = root / "compiler.wasm"
         subprocess.run([native.resolve(strict=True), "selfhost/main.goose", "--stdlib", "stdlib",
                         "--wasm-memory64", "--wasm-max-pages", "262144" if v8 else "4194304",
@@ -69,6 +74,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--compiler", type=Path, default=ROOT / "build/bin/goosew")
     cli.add_argument("--v8", action="store_true", help="use the experimental 16 GiB V8 layout")
+    cli.add_argument("--pipeline", action="store_true", help="enable a body finalizer for explicit --jobs >= 3")
     cli.add_argument("-o", type=Path, required=True)
     args = cli.parse_args()
-    build(args.compiler, args.o, args.v8)
+    build(args.compiler, args.o, args.v8, pipeline=args.pipeline)

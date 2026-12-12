@@ -36,11 +36,13 @@ Bars show medians of four runs. The black line spans the fastest and slowest run
 
 ### Cold startup on wtime-aot
 
-In [eight separate pairs](results/2026-12-12/cold-tiers/README.md), FastCompile finished all eight rebuilds sooner. It cut the time spent translating the compiler by **49.0%**. The resulting machine code ran the compiler **7.1% longer**. Overall, builds took **11.0% less time** by the median of within-pair changes. Background work used a median of 3.1 CPUs during regular builds and 2.9 during FastCompile builds.
+In [eight rounds under load](results/2026-12-12/online-emission/README.md), two-job FastCompile finished sooner than the regular runner every time. Adding the [third job](../selfhost/wasm-jobs/README.md#parallel-body-finalization) reduced emission time in all eight rounds. The whole build finished sooner in five. The parent still has to finish lifetime checks even when emission finishes first.
 
-![Regular runner at 1.840 s and FastCompile at 1.639 s](charts/aot_time.svg)
+![Regular at 2.751 s, FastCompile at 2.426 s and FastCompile with a third job at 2.333 s](charts/aot_time.svg)
 
-Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. We measured startup separately with `--help`. FastCompile used **35% fewer instructions** at startup and **15% fewer** for a full rebuild including startup.
+The chart shows median elapsed times. Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. Background work used 10–11 logical CPUs, including native conformance builds. Compare the three bars within this run.
+
+In [eight separate pairs under lighter load](results/2026-12-12/cold-tiers/README.md), both hosts used two compiler jobs. FastCompile reduced median elapsed time from **1.840 s to 1.639 s**. It used **35% fewer instructions** at startup with `--help` and **15% fewer** for a full rebuild including startup.
 
 ![Startup fell from 33.97 to 22.09 billion instructions and a full build from 54.53 to 46.37 billion](charts/aot_instructions.svg)
 

@@ -1,0 +1,73 @@
+1 current 2.16 5.386 8.998 46371329330
+installed 2 1.230294ms 340.488µs 8192
+installed 7 9.240858ms 403.468µs 81920
+installed 20 22.207415ms 502.497µs 114688
+installed 2 4.929902ms 651.957µs 24576
+tier no mapping within range of the baseline
+installed 86 19.890598ms 296.669µs 401408
+installed 13 12.364811ms 1.071704ms 86016
+tier no mapping within range of the baseline
+1 narrow 2.268 5.448 8.977 47721005253
+Finalized 2913
+1 pipeline 2.445 5.798 11.774 46444111417
+Finalized 2913
+2 pipeline 3.25 6.149 13.489 46447100839
+installed 2 1.72774ms 887.345µs 8192
+installed 8 24.220574ms 3.280522ms 81920
+tier no mapping within range of the baseline
+installed 86 52.925162ms 346.018µs 401408
+tier no mapping within range of the baseline
+2 narrow 4.641 6.521 14.314 47552076219
+2 current 5.166 6.154 14.779 46370582590
+installed 2 1.243253ms 467.567µs 8192
+installed 7 22.677563ms 452.877µs 81920
+tier no mapping within range of the baseline
+installed 86 70.618363ms 356.837µs 401408
+tier no mapping within range of the baseline
+3 narrow 6.363 6.439 14.933 47555804621
+Finalized 2913
+3 pipeline 4.697 6.317 14.624 46444788437
+3 current 5.081 6.224 14.747 46370684395
+4 current 4.996 6.266 14.728 46372696027
+Finalized 2913
+4 pipeline 4.828 6.321 14.646 46446195807
+installed 2 1.030755ms 58.549µs 8192
+installed 7 31.248574ms 117.399µs 81920
+installed 20 38.069356ms 183.709µs 114688
+installed 2 7.12019ms 145.899µs 24576
+installed 15 19.49355ms 189.799µs 114688
+installed 86 29.432215ms 301.708µs 401408
+installed 13 15.466553ms 146.889µs 86016
+installed 17 33.403832ms 183.269µs 135168
+installed 13 16.666486ms 166.269µs 57344
+installed 14 11.480806ms 140.499µs 53248
+installed 5 11.252847ms 172.949µs 57344
+installed 10 18.098128ms 190.259µs 73728
+installed 6 17.559861ms 161.019µs 57344
+installed 11 45.803002ms 238.469µs 212992
+installed 2 2.648505ms 129.049µs 8192
+installed 5 8.245424ms 169.929µs 49152
+installed 1 328.848µs 151.529µs 4096
+installed 5 1.130234ms 188.439µs 12288
+installed 1 488.817µs 132.609µs 4096
+installed 1 510.667µs 145.849µs 4096
+installed 3 10.023394ms 190.439µs 53248
+installed 2 3.777469ms 198.889µs 20480
+installed 1 1.332612ms 170.41µs 4096
+installed 6 13.206226ms 239.668µs 32768
+installed 2 1.351003ms 205.878µs 8192
+installed 1 3.380291ms 217.059µs 12288
+installed 3 6.879701ms 214.379µs 32768
+installed 2 618.666µs 196.969µs 4096
+installed 1 731.326µs 600.467µs 8192
+installed 1 737.976µs 4.415515ms 4096
+installed 3 20.717774ms 251.898µs 57344
+installed 3 356.938µs 246.148µs 4096
+installed 2 6.490083ms 227.409µs 28672
+installed 113 82.336307ms 658.896µs 876544
+installed 1 592.197µs 5.087021ms 4096
+installed 1 597.327µs 1.572601ms 4096
+installed 3 3.992698ms 297.488µs 12288
+installed 3 7.892736ms 271.378µs 28672
+installed 134 135.618317ms 972.835µs 1548288
+4 narrow 4.019 6.813 14.179 50666982729

@@ -115,9 +115,11 @@ For smaller programs the optional compiler can skip worker startup and keep all 
 
 ### Cold startup on wtime-aot
 
-[FastCompile](host/wtime-aot/README.md#experimental-cold-runner) spends less time optimizing the portable compiler before it starts. In a separate [eight-pair test](bench/RESULTS.md#cold-startup-on-wtime-aot) under lighter load, it finished every rebuild sooner. Median elapsed time fell from **1.840 s to 1.639 s**. Compute-heavy programs can run slower, so the regular runner remains the default.
+[FastCompile](host/wtime-aot/README.md#experimental-cold-runner) spends less time translating the portable compiler before it starts. In [eight lighter-load pairs](bench/results/2026-12-12/cold-tiers/README.md), it cut median rebuild time from **1.840 s to 1.639 s** with two jobs. Compute-heavy programs can run slower, so the regular runner remains the default.
 
-![Cold Wasm64 builds showing time spent translating the compiler and running it](bench/charts/aot_time.svg)
+The [optional third job](selfhost/wasm-jobs/README.md#parallel-body-finalization) finishes each function while the emitter starts the next. With about 11 other logical CPUs busy, it reduced emission time by **18.6%** and full rebuild time by **2.9%** on FastCompile. Those are median changes within [eight rounds](bench/RESULTS.md#cold-startup-on-wtime-aot). The chart shows all three configurations under that heavier load.
+
+![Cold Wasm64 rebuilds under load with two and three compiler jobs](bench/charts/aot_time.svg)
 
 ### Building small programs
 
