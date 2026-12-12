@@ -6,4 +6,4 @@ rust-version = "1.99"
 description = "Direct Goose Wasm32/Wasm64 and squid-lang Wasm64 runner backed by wtime-aot StoreCdylib x86-64 AOT (zero Clang/LLVM)"
 
 [dependencies]
-wtime-aot-host = { git = "https://github.com/mewhhaha/wtime", rev = "2dc65a8183da132842d2317e9bb56d0d79fca216" }
+wtime-aot-host = { git = "https://github.com/mewhhaha/wtime", rev = "21fc8ba65be8f953cdace7b0bdcf545c9b168df7" }

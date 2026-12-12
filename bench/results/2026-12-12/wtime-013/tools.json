@@ -1,0 +1,16 @@
+{
+  "current-run/stock": "8679d8eba415de82b21541532f8502882bc3769de482df53d46a1808ddac4011",
+  "current-run/stock.so": "57ed190b7af08a64272cec125816a821dbc5297ae4852c450f5d711265598bf6",
+  "final-worker/goosew-aot-jobs": "2305953bb731f87796f471aeef0b3586df0943ca4089503ad36353357a1f73c9",
+  "final-worker/libgoose_wtime_aot.so": "7e1817dc10b16075657bf9eb5fab42d5e3106230d0a020389549c8734a426d70",
+  "hosts/new/cold": "e8552fb45df48815fe1be7821b97393afde9f4ac53f792e26b6750d0d99d56d4",
+  "hosts/new/goosew": "8679d8eba415de82b21541532f8502882bc3769de482df53d46a1808ddac4011",
+  "hosts/new/libgoose_wtime_aot.so": "57ed190b7af08a64272cec125816a821dbc5297ae4852c450f5d711265598bf6",
+  "hosts/new/runner": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb",
+  "hosts/old/goosew": "14875681eceaf3e861b87c96351a0516c7d2019fc75d8576cc317a4f97e7e3d4",
+  "hosts/old/libgoose_wtime_aot.so": "ee0af88b3f8f2ceaa1737e5f13b151b19b114a5e240b043496ca9e90b99d2dec",
+  "hosts/old/runner": "4ebc5761f7a3fd829a13e623fa68f1580efa6e36e57ee861fb6b30643e625fcb",
+  "guest": "7c049bd9947d46356469a5270b63d7dad6dfda9c0231af5cb1d8aab273b5b39f",
+  "builder": "2e0b472013307def7a24eec6fe37f90b8cc86ac3a0461b42d57517b22abbc004",
+  "first-stage": "f5ca5da3ef615aa614e426b6c8d760804fd74db4a10f2c0bc69ab4c0408bd807"
+}

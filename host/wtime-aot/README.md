@@ -4,7 +4,7 @@
 
 ## Build
 
-The runner and the optional in-process compiler library both use [wtime `2dc65a8`](https://github.com/mewhhaha/wtime/commit/2dc65a8183da132842d2317e9bb56d0d79fca216). Build with Rust 1.99 or later.
+The runner and the optional in-process compiler library both use [wtime `21fc8ba`](https://github.com/mewhhaha/wtime/commit/21fc8ba65be8f953cdace7b0bdcf545c9b168df7). Build with Rust 1.99 or later.
 
 ```sh
 cargo +1.99.1 build --locked --release --manifest-path host/wtime-aot/Cargo.toml
@@ -70,7 +70,7 @@ for resident memory and the difference between cold and precompiled runs.
 
 ### Experimental cold runner
 
-For one-off self-builds on Linux x86-64, try the [shorter optimization pass](../../bench/results/2026-12-12/aot-startup/README.md). It targets the time from launching the host to finishing the guest. The standard runner remains the default.
+For one-off self-builds on Linux x86-64, try the [shorter optimization pass](../../bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler). It targets the time from launching the host to finishing the guest. The standard runner remains the default.
 
 ```sh
 python3 -B host/wtime-aot/cold/build.py --check

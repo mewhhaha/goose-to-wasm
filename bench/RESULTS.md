@@ -20,11 +20,11 @@ The chart used the external wtime-aot v0.12.0 CLI. A [separate comparison](resul
 
 ### Overlapping checks and native code generation
 
-One job checks lifetimes while seven generate Wasm and compile it for Linux x64. The [optional Goose worker](../selfhost/aot-jobs/README.md) keeps both tasks in one process. It finished ahead of the standard compiler in **all eight matched pairs**. Every executable was identical.
+One job checks lifetimes while seven generate Wasm and compile it for Linux x64. The [optional Goose worker](../selfhost/aot-jobs/README.md) finished ahead of the standard compiler in [all eight matched pairs](results/2026-12-12/wtime-013/README.md#building-a-native-executable). Median paired elapsed time fell **24.0%**. Both paths use wtime `21fc8ba` in the same process as the compiler. Every executable was identical.
 
-![Median Linux x64 self-build at matched load, 1.958 seconds standard and 1.598 seconds with the Goose worker](charts/aot_overlap.svg)
+![Median Linux x64 self-build at matched load, 1.685 seconds standard and 1.279 seconds with the Goose worker](charts/aot_overlap.svg)
 
-The black lines show the fastest and slowest runs. Shorter bars mean faster builds. Both paths use the in-process wtime library. The [three-way comparison under heavier load](results/2026-12-12/aot-jobs/README.md#comparing-the-three-paths-under-heavier-load) also includes the earlier Linux fork prototype. The worker won 9 of 12 rounds against standard and 5 of 12 against fork.
+The black lines show the fastest and slowest runs. Shorter bars mean faster builds. A [separate comparison](results/2026-12-12/aot-oneshot/README.md) isolated the cost of retaining compiled functions after a single build. Skipping that work saved 1.8% in elapsed time and 2.3% in peak memory.
 
 ### Running the compiler natively or in wtime-aot
 
@@ -38,17 +38,15 @@ Each bar shows the median of eight runs. The black line spans the fastest and sl
 
 ### Cold startup on wtime-aot
 
-The [two-job compiler](../selfhost/wasm-jobs/README.md) ran in fresh processes under heavier load. The v0.1.17 host in this experiment used wtime [`58fac26`](https://github.com/mewhhaha/wtime/commit/58fac262e258579772f3b4535919c4a6e9f5e458). The other two hosts use stock v0.12.0 and the same release with [ShortRun](https://github.com/mewhhaha/wtime/pull/1) enabled. We measured startup by running the compiler with `--help` twice per host. Each of the six full builds per host includes startup.
+The [two-job compiler](../selfhost/wasm-jobs/README.md) ran in fresh processes under heavy load. Switching from wtime v0.12.0 to [`21fc8ba`](results/2026-12-12/wtime-013/README.md) reduced user instructions by 1.7% for a full build. We measured startup with `--help` twice per host. Each of the six full builds per host includes startup.
 
-![ShortRun used 26.82 billion instructions at startup and 47.77 billion for a full rebuild](charts/aot_instructions.svg)
+![ShortRun used 25.88 billion instructions at startup and 46.85 billion for a full compiler rebuild](charts/aot_instructions.svg)
 
-Compared with stock v0.12.0, ShortRun reduced CPU time by **14.66%** (median paired change). It finished sooner in three of six pairs. [Full measurements and commands](results/2026-12-12/aot-startup/README.md)
+In [back-to-back trials](results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) both runners used `21fc8ba`. We alternated which ran first. Each bar shows the median percentage change within pairs. Bars to the left show time saved. CPU time sums the time spent on all threads.
 
-A [separate test](results/2026-12-12/aot-startup/README.md#two-runner-checks) ran ShortRun and the v0.1.17 host back to back, alternating which ran first. Both used two compiler jobs. Each bar shows the median percentage change within pairs. Bars to the left show time saved. CPU time sums the time spent on all threads.
+![ShortRun increased elapsed time by 34.42% with four CPUs and 4.88% with 16. CPU time fell by 10.61% and 13.06% respectively.](charts/aot_time.svg)
 
-![ShortRun cut elapsed time by 6.89% with four CPUs and increased it by 7.89% with 16. CPU time fell by 8.03% and 6.61% respectively.](charts/aot_time.svg)
-
-ShortRun used less CPU time in all 14 pairs. It finished sooner in four of six pairs with four CPUs available and three of eight with 16. Other processes shared the CPUs throughout.
+ShortRun used less CPU time in all 12 pairs and finished sooner in one of six pairs at each CPU setting. Other processes shared the CPUs. The four-CPU runs in particular varied widely, so these elapsed times may differ on an idle machine.
 
 ### Compiler validation
 

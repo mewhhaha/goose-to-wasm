@@ -9,4 +9,4 @@ name = "goose_wtime_aot"
 crate-type = ["cdylib"]
 
 [dependencies]
-wtime-aot = { git = "https://github.com/mewhhaha/wtime", rev = "2dc65a8183da132842d2317e9bb56d0d79fca216" }
+wtime-aot = { git = "https://github.com/mewhhaha/wtime", rev = "21fc8ba65be8f953cdace7b0bdcf545c9b168df7" }

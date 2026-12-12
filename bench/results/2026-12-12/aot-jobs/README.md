@@ -6,7 +6,7 @@ The [optional compiler](../../../../selfhost/aot-jobs/README.md) runs lifetime c
 
 The worker won **8 of 8 matched pairs** against the standard compiler. Median build time fell from **1.958 s to 1.598 s**. The median of the individual time reductions was **21.0%**. The median paired speedup was **1.27×**. Dividing the two overall medians gives 1.23×.
 
-![Linux x64 compiler builds with similar background work](../../../charts/aot_overlap.svg)
+![Linux x64 compiler builds with similar background work](aot_overlap.svg)
 
 We used the [same two-way load filter](../aot-overlap/README.md#measurements) as the previous fork comparison after the heavy three-way run. The order alternated after each accepted pair. The one-second precheck allowed up to 13 busy CPUs. Each timed build needed at most 12 other CPUs busy, with at most one CPU difference within a pair. The medians were 10.05 for standard and 9.88 for the worker. We kept [all attempts](matched.json), including the three excluded pairs. The worker won those three as well. This test did not include fork.
 

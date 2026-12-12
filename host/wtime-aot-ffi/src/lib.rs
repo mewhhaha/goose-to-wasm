@@ -21,7 +21,7 @@ fn ffi_fingerprint() -> [u8; 32] {
             concat!(
                 "goose-wtime-aot-ffi-v1:",
                 env!("CARGO_PKG_VERSION"),
-                ":2dc65a8183da132842d2317e9bb56d0d79fca216"
+                ":21fc8ba65be8f953cdace7b0bdcf545c9b168df7"
             )
             .as_bytes(),
         )

@@ -1,0 +1,130 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "idle": false,
+  "sha256": {
+    "old/runner": "4ebc5761f7a3fd829a13e623fa68f1580efa6e36e57ee861fb6b30643e625fcb",
+    "worker.wasm": "7c049bd9947d46356469a5270b63d7dad6dfda9c0231af5cb1d8aab273b5b39f",
+    "new/runner": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "mode": "host-old",
+      "wall": 2.573059670976363,
+      "cpu": 7.556033,
+      "instructions": 55472442427,
+      "other_cpus": 10.529863456149814,
+      "rss_kib": 1587748,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 1,
+      "mode": "host-new",
+      "wall": 2.264167639950756,
+      "cpu": 7.133214000000001,
+      "instructions": 54526919630,
+      "other_cpus": 9.600343020692446,
+      "rss_kib": 1556508,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 2,
+      "mode": "host-new",
+      "wall": 2.652074948011432,
+      "cpu": 7.839388,
+      "instructions": 54536860085,
+      "other_cpus": 11.640173300196523,
+      "rss_kib": 1587836,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 2,
+      "mode": "host-old",
+      "wall": 2.6584452370298095,
+      "cpu": 8.074508,
+      "instructions": 55478779969,
+      "other_cpus": 11.215386942937139,
+      "rss_kib": 1608520,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 3,
+      "mode": "host-new",
+      "wall": 2.6565745930420235,
+      "cpu": 7.887138,
+      "instructions": 54532915850,
+      "other_cpus": 11.07925298885052,
+      "rss_kib": 1602924,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 3,
+      "mode": "host-old",
+      "wall": 2.6694094259873964,
+      "cpu": 8.051271999999999,
+      "instructions": 55480355906,
+      "other_cpus": 11.537656119749432,
+      "rss_kib": 1595732,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 4,
+      "mode": "host-old",
+      "wall": 2.728582339012064,
+      "cpu": 8.088964,
+      "instructions": 55491475396,
+      "other_cpus": 12.054258187381732,
+      "rss_kib": 1582232,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 4,
+      "mode": "host-new",
+      "wall": 2.9547312920331024,
+      "cpu": 8.016641,
+      "instructions": 54524401628,
+      "other_cpus": 12.709568244435973,
+      "rss_kib": 1591412,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 5,
+      "mode": "host-old",
+      "wall": 2.8241526710335165,
+      "cpu": 8.122914,
+      "instructions": 55478001940,
+      "other_cpus": 12.593896344548877,
+      "rss_kib": 1575252,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    },
+    {
+      "round": 5,
+      "mode": "host-new",
+      "wall": 2.908203773025889,
+      "cpu": 7.997688,
+      "instructions": 54525322792,
+      "other_cpus": 13.10166514241502,
+      "rss_kib": 1584200,
+      "output": "27b5d24d883cbb85204b92e5783419afe22956e4d448178787d3fc9531a7777c"
+    }
+  ],
+  "excluded": [],
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}

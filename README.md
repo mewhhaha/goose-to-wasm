@@ -107,17 +107,17 @@ In a separate low-contention test on an earlier source snapshot, native `goosew`
 
 ![Full compiler rebuilds under low contention, including 0.770 s for native with one job](bench/charts/self_compile.svg)
 
-For a **native Linux x64 executable**, the [optional Goose worker](selfhost/aot-jobs/README.md) starts generating code while the main thread checks lifetimes. With eight jobs and the in-process wtime library, the median fell from **1.958 s to 1.598 s**. All [eight matched pairs](bench/results/2026-12-12/aot-jobs/README.md) produced byte-identical executables.
+For a **native Linux x64 executable**, the [optional Goose worker](selfhost/aot-jobs/README.md) starts generating code while the main thread checks lifetimes. With eight jobs and the same wtime revision, the median fell from **1.685 s to 1.279 s**. The worker finished sooner in [all eight matched pairs](bench/results/2026-12-12/wtime-013/README.md#building-a-native-executable). Every build produced the same executable.
 
 For smaller programs the optional compiler can skip worker startup and keep all eight jobs available for individual stages. With explicit `--jobs 8`, [four examples took 18–24% less time](bench/results/2026-12-12/aot-selection/README.md) than with the previous worker policy. The compiler self-build still uses the worker.
 
 ### Cold startup on wtime-aot
 
-The [experimental ShortRun host](bench/results/2026-12-12/aot-startup/README.md) used **17% fewer instructions at startup** and **9% fewer for a full two-job rebuild** than the wtime v0.1.17 host. Against stock wtime v0.12.0, the reductions were **23%** and **14%**. The startup test runs the compiler with `--help`. The full rebuild includes startup.
+Running the portable compiler on [wtime `21fc8ba`](bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) took **1.7% fewer instructions** than on v0.12.0. Elapsed time barely changed. The experimental ShortRun host cut instructions by another **24% at startup** and **14% for a full rebuild**. Startup runs the compiler with `--help`. The two-job rebuild includes startup.
 
-![Billions of instructions for startup and a full rebuild on the v0.1.17 host, stock wtime v0.12.0 and ShortRun](bench/charts/aot_instructions.svg)
+![Startup and full rebuild instructions in billions for wtime v0.12.0, revision 21fc8ba and ShortRun at the same revision](bench/charts/aot_instructions.svg)
 
-ShortRun used less CPU time in all 14 paired builds against the v0.1.17 host. [Elapsed time fell 6.9% with four CPUs available and rose 7.9% with 16](bench/RESULTS.md#cold-startup-on-wtime-aot). These trials ran under heavier load than the reference builds above.
+ShortRun used less CPU time in all 12 head-to-head builds but [finished later in 10](bench/RESULTS.md#cold-startup-on-wtime-aot). These tests ran on a busy machine. The regular runner remains the default.
 
 ### Building small programs
 

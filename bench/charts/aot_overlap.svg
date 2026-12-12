@@ -8,27 +8,25 @@
 <text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Linux x64 self-build at matched load (seconds)</text>
 <path d="M239.00 60.00 L239.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="239.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
-<path d="M353.80 60.00 L353.80 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="353.80" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
-<path d="M468.60 60.00 L468.60 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="468.60" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
-<path d="M583.40 60.00 L583.40 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="583.40" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
-<path d="M698.20 60.00 L698.20 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="698.20" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M382.50 60.00 L382.50 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="382.50" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M526.00 60.00 L526.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="526.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M669.50 60.00 L669.50 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="669.50" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
 <path d="M813.00 60.00 L813.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="813.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2.5</text>
+<text x="813.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Standard</text>
-<rect x="239.00" y="70.00" width="449.55" height="38.00" rx="2" fill="#4397f5"/>
-<path d="M619.58 89.00 L740.40 89.00" stroke="#11273f" stroke-width="2"/>
-<path d="M619.58 83.00 L619.58 95.00" stroke="#11273f" stroke-width="2"/>
-<path d="M740.40 83.00 L740.40 95.00" stroke="#11273f" stroke-width="2"/>
-<text x="750.40" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.958 s</text>
+<rect x="239.00" y="70.00" width="483.61" height="38.00" rx="2" fill="#4397f5"/>
+<path d="M697.61 89.00 L742.87 89.00" stroke="#11273f" stroke-width="2"/>
+<path d="M697.61 83.00 L697.61 95.00" stroke="#11273f" stroke-width="2"/>
+<path d="M742.87 83.00 L742.87 95.00" stroke="#11273f" stroke-width="2"/>
+<text x="752.87" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.685 s</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Goose worker</text>
-<rect x="239.00" y="128.00" width="366.88" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="366.88" height="38.00" rx="2" fill="url(#stripe)"/>
-<path d="M531.91 147.00 L636.22 147.00" stroke="#11273f" stroke-width="2"/>
-<path d="M531.91 141.00 L531.91 153.00" stroke="#11273f" stroke-width="2"/>
-<path d="M636.22 141.00 L636.22 153.00" stroke="#11273f" stroke-width="2"/>
-<text x="646.22" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.598 s</text>
+<rect x="239.00" y="128.00" width="367.03" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="367.03" height="38.00" rx="2" fill="url(#stripe)"/>
+<path d="M598.55 147.00 L631.12 147.00" stroke="#11273f" stroke-width="2"/>
+<path d="M598.55 141.00 L598.55 153.00" stroke="#11273f" stroke-width="2"/>
+<path d="M631.12 141.00 L631.12 153.00" stroke="#11273f" stroke-width="2"/>
+<text x="641.12" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.279 s</text>
 </g>
 </svg>

@@ -9,7 +9,7 @@ BENCH = Path(__file__).resolve().parent
 DEC8 = BENCH / "results/2026-12-08"
 PORTABLE = BENCH / "results/2026-12-11/readme"
 REBUILD = BENCH / "results/2026-12-12/self-compile"
-STARTUP = REBUILD.parent / "aot-startup"
+AOT_RUN = REBUILD.parent / "wtime-013"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -214,7 +214,7 @@ def build_speed():
                            ("Goose worker", "new", (GREEN, True)))
     for name, title, groups, modes, ticks in [
         ("aot_overlap", "Linux x64 self-build at matched load (seconds)",
-         read(folder / "matched.json")["pairs"], [stock, worker], [0, 0.5, 1, 1.5, 2, 2.5]),
+         read(AOT_RUN / "comparison.json")["pairs"], [stock, worker], [0, 0.5, 1, 1.5, 2]),
         ("aot_contention", "Linux x64 self-build under heavy CPU load (seconds)",
          read(folder / "rounds.json")["rounds"], [stock, fork, worker], range(10)),
     ]:
@@ -268,33 +268,34 @@ def self_builds():
 
 def cold_builds():
     # The help control and the complete rebuild are independent measurements.
-    startup = read(STARTUP / "startup.json")
-    builds = read(STARTUP / "results.json")
-    workers = [r for r in builds["runs"] if r["guest"] == "worker"]
-    hosts = ("old", "current", "cold")
-    if any(r["sha256"] != builds["sha256"][r["host"]] for r in startup):
+    startup = read(AOT_RUN / "startup.json")
+    builds = read(AOT_RUN / "three.json")
+    hosts = {"old": "old/runner", "current": "new/runner", "cold": "new/cold"}
+    if any(r["sha256"] != builds["sha256"][hosts[r["host"]]] for r in startup):
         raise ValueError("Startup and rebuild host binaries differ")
+    def counts(rows, field, keys):
+        return [median(r["instructions"] for r in rows if r[field] == key) / 1e9 for key in keys]
+
     yield "aot_instructions", grouped(
         "Two-job wtime-aot · billions of instructions",
-        [(label, [median(r["instructions"] for r in runs if r["host"] == h) / 1e9
-                  for h in hosts])
-         for label, runs in [("Startup with --help", startup), ("Full compiler rebuild", workers)]],
-        [("v0.1.17 host", (BLUE, False)), ("Stock v0.12.0", (MANGO, False)),
-         ("ShortRun · experimental", (GREEN, True))],
+        [("Startup with --help", counts(startup, "host", hosts)),
+         ("Full compiler rebuild", counts(builds["runs"], "mode", ("host-old", "host-new", "host-cold")))],
+        [("Stock v0.12.0", (BLUE, False)), ("Stock 21fc8ba", (MANGO, False)),
+         ("ShortRun 21fc8ba", (GREEN, True))],
         range(0, 61, 10), "{:.2f}")
 
     # Pair by round. Ratios of the independent medians can give a different answer.
     body = []
-    center, scale = 555, 28
-    for tick in (-10, -5, 0, 5, 10):
+    center, scale = 475, 9
+    for tick in (-20, -10, 0, 10, 20, 30, 40):
         x = center + tick * scale
         body.extend([line(x, 64, x, 318, GRID if tick else MUTED, 1 if tick else 2,
                           "4 4" if tick else ""),
                      text(x, 344, f"{tick:+}%" if tick else "0%", 16, MUTED, align="middle")])
     for i, (cpus, filename) in enumerate([(4, "four.json"), (16, "adjacent.json")]):
-        runs = read(STARTUP / filename)["runs"]
-        regular = {r["round"]: r for r in runs if r["host"] == "old"}
-        short = {r["round"]: r for r in runs if r["host"] == "cold"}
+        runs = read(AOT_RUN / filename)["runs"]
+        regular = {r["round"]: r for r in runs if r["mode"] == "host-new"}
+        short = {r["round"]: r for r in runs if r["mode"] == "host-cold"}
         if regular.keys() != short.keys() or len(regular) * 2 != len(runs):
             raise ValueError(f"Incomplete or duplicate pairs in {filename}")
         top = 96 + 134 * i
@@ -303,13 +304,13 @@ def cold_builds():
             change = 100 * median(short[k][metric] / regular[k][metric] - 1 for k in regular)
             y = top + j * 54
             offset = change * scale
-            if abs(change) > 10:
+            if not -20 <= change <= 40:
                 raise ValueError(f"Expand the axis for {filename}")
             color, pad, align = (GREEN, -10, "end") if change < 0 else (MANGO, 10, "start")
             body.extend([text(226, y + 6, label, 17, bold=True, align="end"),
                          bar(center + min(0, offset), y - 19, abs(offset), 38, (color, metric == "cpu")),
                          text(center + offset + pad, y + 6, f"{change:+.2f}%", 18, LABEL[color], True, align)])
-    yield "aot_time", svg("ShortRun vs. v0.1.17 host · paired time change", 366, body)
+    yield "aot_time", svg("ShortRun vs. regular wtime-aot · 21fc8ba", 366, body)
 
 
 def examples():
