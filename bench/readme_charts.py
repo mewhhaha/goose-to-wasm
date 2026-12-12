@@ -177,6 +177,39 @@ def scaling(title, counts, runs, maximum):
     return svg(title, bottom + 53, body)
 
 
+def build_speed():
+    folder = REBUILD.parent / "selfhost-speed"
+    upstream, = (r for r in read(folder / "results.json")["trials"] if r["mode"] == "upstream")
+    trials = read(folder / "matched.json")["trials"]
+    rows = [
+        ("Direct Wasm64", "direct", (GREEN, False)),
+        ("Native via wtime-aot", "aot", (GREEN, True)),
+        ("Upstream + Clang", "upstream", (BLUE, False)),
+    ]
+    seconds = {"upstream": upstream["wall"]}
+    for key in ("direct", "aot"):
+        samples = [r["wall"] for r in trials if r["mode"] == key]
+        if len(samples) != 5:
+            raise ValueError(f"Incomplete self-host comparison for {key}")
+        seconds[key] = median(samples)
+    # Plot speed rather than elapsed time so the two fast paths are legible.
+    fastest = min(seconds.values())
+    left, width = 266, 414
+    body = [text(28, 79, "Build path", 16, MUTED, True),
+            text(left, 79, "Build speed relative to upstream", 16, MUTED, True),
+            text(924, 79, "Elapsed", 16, MUTED, True, "end"),
+            line(28, 92, 930, 92)]
+    for i, (name, key, style) in enumerate(rows):
+        y = 131 + i * 66
+        ratio = seconds["upstream"] / seconds[key]
+        body.extend([text(28, y + 6, name, 18, bold=True),
+                     bar(left, y - 22, width, 44, ("#f0f5f9", False)),
+                     bar(left, y - 22, width * fastest / seconds[key], 44, style),
+                     text(778, y + 7, f"{ratio:.0f}×", 22, LABEL[style[0]], True, "end"),
+                     text(924, y + 6, f"{seconds[key]:.2f} s", 18, bold=True, align="end")])
+    yield "selfhost_speed", svg("Building goosew from source at -O2", 306, body)
+
+
 def self_builds():
     rounds = read(REBUILD / "repeat.json")["rounds"]
     standard = [
@@ -422,7 +455,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
     args = parser.parse_args()
-    for suite in (self_builds, cold_builds, examples, hosted, large, threading):
+    for suite in (build_speed, self_builds, cold_builds, examples, hosted, large, threading):
         for name, svg in suite():
             path = BENCH / "charts" / (name + ".svg")
             if args.check:

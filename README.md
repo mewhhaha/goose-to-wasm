@@ -4,6 +4,10 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-2](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-2) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
+![Building goosew at -O2 took 0.98 s for Direct Wasm64 (427×), 1.76 s for native x64 via wtime-aot (238×) and 418.24 s with upstream Goose and Clang (1×)](bench/charts/selfhost_speed.svg)
+
+For this self-build, `goosew` produced a native Linux x64 executable through wtime-aot **238× faster** than upstream Goose v2026.6 with Clang. Stopping at a portable Wasm64 module gave a **427× speedup** over the same baseline. [Measurements and output checks](bench/results/2026-12-12/selfhost-speed/README.md) cover five builds per `goosew` target and one upstream run under similar CPU load.
+
 ## Install
 
 Download the [release archive](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-2) for Linux x64, macOS Apple silicon or Intel, or Windows x64. Keep the extracted directory together. It contains the compiler, standard libraries and JavaScript host. Building Wasm requires only `goosew`.
@@ -99,7 +103,7 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ### Rebuilding the compiler
 
-With little background work, native `goosew` rebuilt the compiler in **0.565 s** with eight jobs. The portable compiler took **2.045 s** in a cold wtime-aot process and **1.675 s** with the engine’s machine code cached. All [32 builds](bench/results/2026-12-12/self-compile/README.md) compiled every source file at `-O2` and produced identical Wasm64 output. Bars show medians and black lines span the eight trials for each configuration.
+In a separate low-contention test on an earlier source snapshot, native `goosew` rebuilt the compiler in **0.565 s** with eight jobs. The portable compiler took **2.045 s** in a cold wtime-aot process and **1.675 s** with the engine’s machine code cached. All [32 builds](bench/results/2026-12-12/self-compile/README.md) compiled every source file at `-O2` and produced identical Wasm64 output. Bars show medians and black lines span the eight trials for each configuration.
 
 ![Full compiler rebuilds under low contention, including 0.770 s for native with one job](bench/charts/self_compile.svg)
 

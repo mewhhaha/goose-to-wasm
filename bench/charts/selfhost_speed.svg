@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="306" viewBox="0 0 960 306" role="img" aria-labelledby="title">
+<title id="title">Building goosew from source at -O2</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="304" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Building goosew from source at -O2</text>
+<text x="28.00" y="79.00" text-anchor="start" font-size="16" font-weight="700" fill="#50647a">Build path</text>
+<text x="266.00" y="79.00" text-anchor="start" font-size="16" font-weight="700" fill="#50647a">Build speed relative to upstream</text>
+<text x="924.00" y="79.00" text-anchor="end" font-size="16" font-weight="700" fill="#50647a">Elapsed</text>
+<path d="M28.00 92.00 L930.00 92.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="28.00" y="137.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">Direct Wasm64</text>
+<rect x="266.00" y="109.00" width="414.00" height="44.00" rx="2" fill="#f0f5f9"/>
+<rect x="266.00" y="109.00" width="414.00" height="44.00" rx="2" fill="#16c46b"/>
+<text x="778.00" y="138.00" text-anchor="end" font-size="22" font-weight="700" fill="#00723f">427×</text>
+<text x="924.00" y="137.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">0.98 s</text>
+<text x="28.00" y="203.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">Native via wtime-aot</text>
+<rect x="266.00" y="175.00" width="414.00" height="44.00" rx="2" fill="#f0f5f9"/>
+<rect x="266.00" y="175.00" width="230.34" height="44.00" rx="2" fill="#16c46b"/><rect x="266.00" y="175.00" width="230.34" height="44.00" rx="2" fill="url(#stripe)"/>
+<text x="778.00" y="204.00" text-anchor="end" font-size="22" font-weight="700" fill="#00723f">238×</text>
+<text x="924.00" y="203.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">1.76 s</text>
+<text x="28.00" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">Upstream + Clang</text>
+<rect x="266.00" y="241.00" width="414.00" height="44.00" rx="2" fill="#f0f5f9"/>
+<rect x="266.00" y="241.00" width="0.97" height="44.00" rx="2" fill="#4397f5"/>
+<text x="778.00" y="270.00" text-anchor="end" font-size="22" font-weight="700" fill="#155cae">1×</text>
+<text x="924.00" y="269.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">418.24 s</text>
+</g>
+</svg>

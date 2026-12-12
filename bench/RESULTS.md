@@ -2,13 +2,25 @@
 
 [One compiler build](#one-compiler-build) · [Examples](#example-builds) · [Portable compiler](#portable-compiler) · [Large projects](#large-projects) · [Runtime](#program-runtime) · [Threads](#thread-scaling) · [Throughput](#compiler-throughput)
 
-All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 self-builds used the same compiler and sources as the December 11 run, with CPU contention measured for each trial. The December 12 examples compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
+All runs used a Ryzen 7 7800X3D on Linux. Compare results within a workload because the inputs, system load and timing boundaries vary. The December 12 comparison with upstream uses the compiler sources at `aeb051c`. The separate low-contention run uses the same compiler and sources as the December 11 run. The December 12 examples compare against upstream Goose v2026.6. The V8 and wtime guest and batch measurements are from December 11. December 8 comparisons used frozen sources and upstream v2026.5 where shown.
 
 Times are medians unless noted. Paired diagonal cuts mark a skipped range on an axis and the bars that cross it. The numbers above those bars give the full times.
 
 ## One compiler build
 
-In this low-contention reference run, each build reads and checks the full compiler source tree, optimizes it and writes the same Wasm64 module. Native `goosew` with eight jobs took **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**.
+### Build speed against upstream Goose
+
+On the same source tree, the native Linux x64 build through wtime-aot took **1.76 s** including Wasm generation, compared with **418.24 s** for upstream Goose v2026.6 and Clang. Direct Wasm64 took **0.98 s**. All three outputs rebuilt the same Wasm64 compiler byte for byte.
+
+![Build speed at -O2 relative to upstream Goose, 427× for Direct Wasm64 and 238× for native via wtime-aot](charts/selfhost_speed.svg)
+
+The chart uses one upstream run and the median of five runs per `goosew` target with similar background CPU use. Longer bars mean faster builds. [Commands, timings and load measurements](results/2026-12-12/selfhost-speed/README.md)
+
+### Running the compiler natively or in wtime-aot
+
+This separate test uses an earlier source snapshot. Here wtime-aot runs the portable compiler, and every build produces a Wasm64 module.
+
+Under low contention, native `goosew` with eight jobs took **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**.
 
 ![Median time to rebuild the compiler natively or inside wtime-aot](charts/self_compile.svg)
 
