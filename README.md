@@ -109,6 +109,8 @@ In a separate low-contention test on an earlier source snapshot, native `goosew`
 
 For a **native Linux x64 executable**, the [optional Goose worker](selfhost/aot-jobs/README.md) starts generating code while the main thread checks lifetimes. With eight jobs and the in-process wtime library, the median fell from **1.958 s to 1.598 s**. All [eight matched pairs](bench/results/2026-12-12/aot-jobs/README.md) produced byte-identical executables.
 
+For smaller programs the optional compiler can skip worker startup and keep all eight jobs available for individual stages. With explicit `--jobs 8`, [four examples took 18–24% less time](bench/results/2026-12-12/aot-selection/README.md) than with the previous worker policy. The compiler self-build still uses the worker.
+
 ### Cold startup on wtime-aot
 
 The [experimental ShortRun host](bench/results/2026-12-12/aot-startup/README.md) used **17% fewer instructions at startup** and **9% fewer for a full two-job rebuild** than the wtime v0.1.17 host. Against stock wtime v0.12.0, the reductions were **23%** and **14%**. The startup test runs the compiler with `--help`. The full rebuild includes startup.

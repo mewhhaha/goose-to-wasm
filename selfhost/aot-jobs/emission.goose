@@ -62,3 +62,8 @@ fn aot_trace(label: const u8[:], elapsed: i64) {
         write_stderr(line);
     }
 }
+
+fn aot_force_worker() -> bool {
+    var mode: u8[>..] = [];
+    return env("GOOSEW_AOT_WORKER", mode) && same_bytes(mode, "force");
+}

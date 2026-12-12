@@ -17,7 +17,8 @@ env -u WTIME_AOT_BIN -u GOOSEW_WTIME_AOT_LIB GOOSEW_DAEMON=0 GOOSEW_JOB_TRACE=1 
 
 Look for `job used` on stderr. Remove `GOOSEW_JOB_TRACE` for normal diagnostics. The `send`, `checked` and `used` timestamps count nanoseconds since the split. The `optimize`, `wasm` and `aot` durations are worker time. They overlap the parent and cannot be added to the total.
 
-- With automatic jobs, a build needs at least 32,768 parsed nodes and four available jobs to try the worker. Explicit `--jobs 4` or higher also tries small inputs. Use `--jobs 1` for the serial path.
+- Both explicit and automatic job counts require at least four jobs and 32,768 parsed nodes to try the worker. If the checker finishes lifetime analysis on its fast path, the driver continues without copying the compiler tables. The ordinary path can still use all requested jobs for the parallel stages. Use `--jobs 1` for serial compilation.
+- To exercise worker launch on small or value-only inputs, set `GOOSEW_AOT_WORKER=force` with `--jobs 8`. This diagnostic override bypasses only those two scheduling decisions. All validation and other eligibility checks still apply.
 - The worker is for a single `-O2 --target aot-x64` build. Watch, daemon, cache, profile, debug, statistics, dependency, library and run modes use ordinary compilation. So do coroutines, checkfree promises, an older library without the new entry points, or an external CLI selected via `WTIME_AOT_BIN`.
 - Use a separate output directory. The standard driver's existing collision check can miss two spellings of the same path, including an absolute output paired with a relative input.
 
@@ -32,7 +33,9 @@ Look for `job used` on stderr. Remove `GOOSEW_JOB_TRACE` for normal diagnostics.
 
 ## Verify the build
 
-The differential check takes a normal native compiler, its standard wtime library and the optional compiler. It compares output and diagnostics, exercises publication and fallback paths, and runs an emitted program. With `--source` it also builds a full compiler twice, compares the executables and uses the new one to rebuild the reference Wasm module. Give it a directory containing `selfhost`, `stdlib` and `native`.
+The [worker selection measurements](../../bench/results/2026-12-12/aot-selection/README.md) compare explicit eight-job builds across four examples, three generated programs and a compiler self-build.
+
+The differential check takes a normal native compiler, its standard wtime library and the optional compiler. It compares default and forced scheduling against the standard compiler, checks diagnostics and output publication, and runs the generated 100-function and 4,000-function programs. With `--source` it also builds a full compiler twice, compares the executables and uses the new one to rebuild the reference Wasm module. Give it a directory containing `selfhost`, `stdlib` and `native`.
 
 ```sh
 cargo build --manifest-path host/wtime-aot-ffi/Cargo.toml --release --locked

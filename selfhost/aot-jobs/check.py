@@ -14,16 +14,26 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "selfhost/wasm-jobs"))
 CASES = runpy.run_path(str(ROOT / "selfhost/wasm-jobs/check.py"))["CASES"]
 CASES["collision"] = ("fn main() { print(7); }\n", "output would overwrite")
-CASES["chain"] = ("".join(f"fn add_{i}(x: i64) -> i64 {{ return x + {i}; }}\n" for i in range(100)) +
-                  "fn main() { var x: i64 = 0; " + "".join(f"x = add_{i}(x); " for i in range(100)) +
-                  "print(x); }\n", "")
+
+
+def chain(count):
+    helpers = "".join(f"fn add_{i}(x: i64) -> i64 {{ return x + {i}; }}\n" for i in range(count))
+    calls = "".join(f"x = add_{i}(x); " for i in range(count))
+    return helpers + "fn main() { var x: i64 = 0; " + calls + "print(x); }\n"
+
+
+CASES["chain"] = (chain(100), "")
+CASES["large_values"] = (chain(4000), "")
 WIDE = ["--wasm-memory64", "--wasm-max-pages", "4194304"]
 
 
-def run(cmd, cwd, lib=None, trace=False):
+def run(cmd, cwd, lib=None, trace=False, force=False):
     env = dict(os.environ, GOOSEW_DAEMON="0")
     for key in ("WTIME_AOT_BIN", "WTIME_AOT_TIMINGS", "GOOSEW_JOB_TRACE", "GOOSEW_WTIME_AOT_LIB"):
         env.pop(key, None)
+    env.pop("GOOSEW_AOT_WORKER", None)
+    if force:
+        env["GOOSEW_AOT_WORKER"] = "force"
     if lib:
         env["GOOSEW_WTIME_AOT_LIB"] = str(lib)
     if trace:
@@ -39,14 +49,16 @@ def compare(args, cwd):
         (cwd / src).write_text(source)
         out = cwd / (src if name == "collision" else "out")
         initial = source.encode() if name == "collision" else b"previous build"
-        variants = [("stock", args.stock, args.library, "8"), ("thread", args.compiler, None, "8")]
+        variants = [("stock", args.stock, args.library, "8"), ("default", args.compiler, None, "8"),
+                    ("thread", args.compiler, None, "8")]
         if name == "chain":
             variants += [("one", args.compiler, None, "1"), ("auto", args.compiler, None, "auto"),
                          ("oldLibrary", args.compiler, args.library, "8")]
         for mode, compiler, lib, jobs in variants:
             out.write_bytes(initial)
             flags = [src, "--stdlib", ROOT/"stdlib", "--jobs", jobs, "--target", "aot-x64", "-O2", "-o", out.name]
-            proc = run([compiler, *flags], cwd, lib, trace=mode != "stock")
+            proc = run([compiler, *flags], cwd, lib, trace=mode != "stock",
+                       force=mode in {"thread", "oldLibrary", "one"})
             stderr = proc.stderr.splitlines(keepends=True)
             steps = [line.split()[1].decode() for line in stderr if line.startswith(b"job ")]
             err = b"".join(line for line in stderr if not line.startswith(b"job "))
@@ -57,7 +69,7 @@ def compare(args, cwd):
             if proc.returncode != expected or error.encode() not in err or (out.read_bytes() == initial) != bool(error):
                 raise RuntimeError(name, mode, proc.returncode, proc.stderr)
             if mode == "thread":
-                expect = {"chain":"used", "embed":"used", "lifetime":"discarded", "proof":"discarded",
+                expect = {"chain":"used", "large_values":"used", "embed":"used", "lifetime":"discarded", "proof":"discarded",
                           "workers":"discarded"}.get(name)
                 if expect and expect not in steps:
                     raise RuntimeError(name, expect, steps)
@@ -73,7 +85,8 @@ def compare(args, cwd):
                     raise RuntimeError("Expected output rejection after preparation", steps)
                 path = "rejected"
             results[name]["paths"][mode] = path
-            if name == "chain" and subprocess.check_output([out], cwd=cwd, timeout=10).strip() != b"4950":
+            expected_sum = {"chain": b"4950", "large_values": b"7998000"}.get(name)
+            if expected_sum and subprocess.check_output([out], cwd=cwd, timeout=10).strip() != expected_sum:
                 raise RuntimeError("Wrong result from generated executable")
     return results
 

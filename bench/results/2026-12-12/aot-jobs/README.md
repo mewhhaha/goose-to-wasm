@@ -50,7 +50,7 @@ Ten differential cases compare diagnostics, status and output. They cover parse,
 
 ## Remaining work
 
-With matched load the transfer took a median 21 ms. Even eliminating the entire transfer could only close about 3.6% of the remaining 598 ms gap to one second. The next small experiment is to test a size cutoff on more projects, which could avoid launch costs on small explicit-job builds. The larger opportunity lies in wtime. The call to wtime took a median 964 ms at matched load and 3.167 s under heavier contention. Reducing the work of [building the intermediate representation and allocating registers](../wtime-refresh/trace.txt) could benefit all standalone builds. This requires changes to the engine and output comparisons at full optimization. Its speedup is unmeasured.
+With matched load the transfer took a median 21 ms. Even eliminating the entire transfer could only close about 3.6% of the remaining 598 ms gap to one second. The [follow-up measurements](../aot-selection/README.md) cover the size cutoff and lifetime fast path for explicit job counts. The larger opportunity lies in wtime. The call to wtime took a median 964 ms at matched load and 3.167 s under heavier contention. Reducing the work of [building the intermediate representation and allocating registers](../wtime-refresh/trace.txt) could benefit all standalone builds. This requires changes to the engine and output comparisons at full optimization. Its speedup is unmeasured.
 
 ## Reproduce the comparison
 

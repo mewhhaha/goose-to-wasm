@@ -1,0 +1,2185 @@
+{
+  "sha256": {
+    "before": "0780eded793a2a29bc8f8919a483f1c9248eec97093a6ebf2cf44d73016d1792",
+    "after": "2cf4417eaff2be4e95bbd3ef83682b328e02284da5bd79eb0a4882d33098da9b",
+    "library": "9a4944b6f4fc1bacc514ec93285b59337f15ec6791de6d7b799d7606a84c077c"
+  },
+  "cases": {
+    "sieve": [
+      {
+        "before": {
+          "wall_ms": 21.62423502886668,
+          "cpu_ms": 17.631,
+          "other_cpus": 11.208211512951527,
+          "instructions": 56510169,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 12.350939970929176,
+          "cpu_ms": 13.004,
+          "other_cpus": 10.282294319012909,
+          "instructions": 55838491,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.705627013929188,
+          "cpu_ms": 12.104999999999999,
+          "other_cpus": 9.278959628818283,
+          "instructions": 55795640,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 16.95940300123766,
+          "cpu_ms": 18.378999999999998,
+          "other_cpus": 9.529875545914715,
+          "instructions": 55973143,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 13.312013004906476,
+          "cpu_ms": 17.183999999999997,
+          "other_cpus": 9.225952535136365,
+          "instructions": 56024127,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 9.765671042259783,
+          "cpu_ms": 12.003,
+          "other_cpus": 9.010850301992054,
+          "instructions": 55805380,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 11.198610009159893,
+          "cpu_ms": 12.638,
+          "other_cpus": 11.373018618043625,
+          "instructions": 55818894,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 16.01835002657026,
+          "cpu_ms": 17.716999999999995,
+          "other_cpus": 8.258216338601965,
+          "instructions": 55992251,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 18.61549000022933,
+          "cpu_ms": 18.414,
+          "other_cpus": 9.754564609967122,
+          "instructions": 56016759,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 11.407427955418825,
+          "cpu_ms": 13.183,
+          "other_cpus": 10.240432863359073,
+          "instructions": 55827256,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.055368999019265,
+          "cpu_ms": 11.857,
+          "other_cpus": 10.754752002584452,
+          "instructions": 55796439,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 15.091047971509397,
+          "cpu_ms": 17.236,
+          "other_cpus": 8.7975335039916,
+          "instructions": 56005777,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 13.755997992120683,
+          "cpu_ms": 17.366,
+          "other_cpus": 8.914947499105352,
+          "instructions": 55985943,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 11.696374975144863,
+          "cpu_ms": 13.370999999999999,
+          "other_cpus": 12.536277284865768,
+          "instructions": 55794728,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.311347024980932,
+          "cpu_ms": 12.063,
+          "other_cpus": 8.528177732753095,
+          "instructions": 55807375,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 16.99769200058654,
+          "cpu_ms": 19.36,
+          "other_cpus": 10.039009998429927,
+          "instructions": 56014859,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 13.196243031416088,
+          "cpu_ms": 16.882,
+          "other_cpus": 11.603150972121323,
+          "instructions": 55815225,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 11.692615982610732,
+          "cpu_ms": 13.079999999999998,
+          "other_cpus": 9.999473177099532,
+          "instructions": 55808444,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.186358005739748,
+          "cpu_ms": 12.152999999999999,
+          "other_cpus": 9.605690281777965,
+          "instructions": 55798774,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 15.367084997706115,
+          "cpu_ms": 16.466,
+          "other_cpus": 10.641836103543291,
+          "instructions": 56002010,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 17.38198898965493,
+          "cpu_ms": 18.298,
+          "other_cpus": 11.028772373336592,
+          "instructions": 56009322,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 12.111212010495365,
+          "cpu_ms": 12.33,
+          "other_cpus": 11.367152997368498,
+          "instructions": 55801167,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 15.894811018370092,
+          "cpu_ms": 14.991,
+          "other_cpus": 11.010448628466758,
+          "instructions": 55674036,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 16.563355980906636,
+          "cpu_ms": 17.902,
+          "other_cpus": 8.579058499979356,
+          "instructions": 55999912,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 14.835189969744533,
+          "cpu_ms": 18.476,
+          "other_cpus": 8.865676824840325,
+          "instructions": 56000407,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 10.815832007210702,
+          "cpu_ms": 12.376,
+          "other_cpus": 10.875168922987555,
+          "instructions": 55809199,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 9.823781030718237,
+          "cpu_ms": 11.625,
+          "other_cpus": 10.013965046859605,
+          "instructions": 55802946,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 14.84735996928066,
+          "cpu_ms": 17.607000000000003,
+          "other_cpus": 10.263979621537263,
+          "instructions": 56002216,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 19.395262992475182,
+          "cpu_ms": 17.605,
+          "other_cpus": 8.88851056110995,
+          "instructions": 56008955,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "after": {
+          "wall_ms": 11.73397502861917,
+          "cpu_ms": 12.719,
+          "other_cpus": 10.847219257507886,
+          "instructions": 55776889,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.09509203908965,
+          "cpu_ms": 13.370999999999999,
+          "other_cpus": 8.815889930159164,
+          "instructions": 55808436,
+          "worker": false,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        },
+        "before": {
+          "wall_ms": 19.255973980762064,
+          "cpu_ms": 19.081999999999997,
+          "other_cpus": 10.953379984419067,
+          "instructions": 55954128,
+          "worker": true,
+          "sha256": "eced15a06ff1dd0c8b1352a4ddb226545314db84836dcfb46b09471df33f8a20"
+        }
+      }
+    ],
+    "sudoku": [
+      {
+        "before": {
+          "wall_ms": 14.838759962003678,
+          "cpu_ms": 18.965,
+          "other_cpus": 8.830589634335865,
+          "instructions": 60720294,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 11.186069983523339,
+          "cpu_ms": 13.925,
+          "other_cpus": 9.482776369896058,
+          "instructions": 60460991,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.673998018726707,
+          "cpu_ms": 14.804999999999998,
+          "other_cpus": 9.878098427392072,
+          "instructions": 60427045,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 17.54359801998362,
+          "cpu_ms": 19.087,
+          "other_cpus": 8.60216927870735,
+          "instructions": 60655705,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 14.56671196501702,
+          "cpu_ms": 18.576999999999998,
+          "other_cpus": 9.022145866227048,
+          "instructions": 60636081,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 13.649179018102586,
+          "cpu_ms": 15.069999999999999,
+          "other_cpus": 10.618221046406067,
+          "instructions": 60469429,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.349716001655906,
+          "cpu_ms": 13.744,
+          "other_cpus": 10.266561912883237,
+          "instructions": 60459928,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 15.193767030723393,
+          "cpu_ms": 18.563999999999997,
+          "other_cpus": 8.65065257622355,
+          "instructions": 60614052,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 16.789893968962133,
+          "cpu_ms": 19.421999999999997,
+          "other_cpus": 9.563967481370197,
+          "instructions": 60658448,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 10.083318047691137,
+          "cpu_ms": 13.384,
+          "other_cpus": 8.590029560057907,
+          "instructions": 60406051,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 11.461136979050934,
+          "cpu_ms": 13.292,
+          "other_cpus": 11.927961436701036,
+          "instructions": 60427286,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 18.18059297511354,
+          "cpu_ms": 20.575,
+          "other_cpus": 12.069188298261015,
+          "instructions": 60577363,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 31.083787966053933,
+          "cpu_ms": 19.698,
+          "other_cpus": 12.878160171324284,
+          "instructions": 60268208,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 17.884894972667098,
+          "cpu_ms": 16.694,
+          "other_cpus": 13.044862737888815,
+          "instructions": 60421450,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.450685978867114,
+          "cpu_ms": 13.88,
+          "other_cpus": 10.154357362411385,
+          "instructions": 60486391,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 17.017052974551916,
+          "cpu_ms": 20.057,
+          "other_cpus": 8.811337671083582,
+          "instructions": 60606597,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 15.71229298133403,
+          "cpu_ms": 18.913,
+          "other_cpus": 9.615846670999193,
+          "instructions": 60671817,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 9.509962983429432,
+          "cpu_ms": 13.154,
+          "other_cpus": 8.080578229893025,
+          "instructions": 60517203,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.064177971798927,
+          "cpu_ms": 12.561,
+          "other_cpus": 7.694518151488646,
+          "instructions": 60508740,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 17.19366101315245,
+          "cpu_ms": 16.93,
+          "other_cpus": 11.810748148211136,
+          "instructions": 60484602,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 13.665908947587013,
+          "cpu_ms": 18.61,
+          "other_cpus": 9.614435484005421,
+          "instructions": 60664591,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 14.417883998248726,
+          "cpu_ms": 15.088000000000001,
+          "other_cpus": 10.050850746656959,
+          "instructions": 60530241,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 11.096379952505231,
+          "cpu_ms": 14.102,
+          "other_cpus": 10.4446675748585,
+          "instructions": 60315094,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 14.291284023784101,
+          "cpu_ms": 18.833000000000002,
+          "other_cpus": 9.877838805893541,
+          "instructions": 60674026,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 16.434977005701512,
+          "cpu_ms": 17.913999999999998,
+          "other_cpus": 10.47071742888672,
+          "instructions": 60651070,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 12.725966982543468,
+          "cpu_ms": 14.196999999999997,
+          "other_cpus": 9.099740714956372,
+          "instructions": 60526745,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.234110967256129,
+          "cpu_ms": 14.117999999999999,
+          "other_cpus": 10.289427688476986,
+          "instructions": 60475526,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 19.31406295625493,
+          "cpu_ms": 19.323,
+          "other_cpus": 12.461230998077962,
+          "instructions": 60508364,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 18.071483995299786,
+          "cpu_ms": 20.589999999999996,
+          "other_cpus": 12.141227585280387,
+          "instructions": 60639094,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "after": {
+          "wall_ms": 14.159586047753692,
+          "cpu_ms": 14.637999999999998,
+          "other_cpus": 10.972213410867417,
+          "instructions": 60241445,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 13.129603990819305,
+          "cpu_ms": 15.825,
+          "other_cpus": 13.265822797542874,
+          "instructions": 60408809,
+          "worker": false,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        },
+        "before": {
+          "wall_ms": 20.88175097014755,
+          "cpu_ms": 19.088,
+          "other_cpus": 12.494737649200884,
+          "instructions": 60289941,
+          "worker": true,
+          "sha256": "8a041cb059dcfad76b0fc14f8c68593ea39d10aaaddd8e4e6222018cb7280186"
+        }
+      }
+    ],
+    "maze": [
+      {
+        "before": {
+          "wall_ms": 24.755269987508655,
+          "cpu_ms": 30.705999999999996,
+          "other_cpus": 12.090112538684796,
+          "instructions": 111190059,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 22.881584998685867,
+          "cpu_ms": 24.41,
+          "other_cpus": 11.170117806201743,
+          "instructions": 111043574,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 19.99508898006752,
+          "cpu_ms": 24.783,
+          "other_cpus": 11.263615792083336,
+          "instructions": 110945185,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 26.91135200439021,
+          "cpu_ms": 31.921,
+          "other_cpus": 12.191100619876847,
+          "instructions": 111084631,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 21.94994199089706,
+          "cpu_ms": 30.176,
+          "other_cpus": 11.381533497060953,
+          "instructions": 111038477,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 20.080758025869727,
+          "cpu_ms": 25.805999999999997,
+          "other_cpus": 11.662607542384842,
+          "instructions": 111032403,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 18.9945159945637,
+          "cpu_ms": 24.460999999999995,
+          "other_cpus": 11.873900870364377,
+          "instructions": 111020829,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 25.906430964823812,
+          "cpu_ms": 31.858999999999998,
+          "other_cpus": 10.350364371327434,
+          "instructions": 111130650,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 27.26085897302255,
+          "cpu_ms": 31.886,
+          "other_cpus": 11.669258117475625,
+          "instructions": 111029660,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 17.59937801398337,
+          "cpu_ms": 23.836999999999996,
+          "other_cpus": 10.577817000966373,
+          "instructions": 111085142,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 18.10534403193742,
+          "cpu_ms": 24.541999999999998,
+          "other_cpus": 11.34792023940281,
+          "instructions": 110986285,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 19.246054987888783,
+          "cpu_ms": 28.121,
+          "other_cpus": 9.450196432984896,
+          "instructions": 111183273,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 21.69809496263042,
+          "cpu_ms": 31.974999999999998,
+          "other_cpus": 10.508987087078335,
+          "instructions": 111119368,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 18.340970971621573,
+          "cpu_ms": 23.421999999999997,
+          "other_cpus": 9.082289069356927,
+          "instructions": 111061603,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 17.646017018705606,
+          "cpu_ms": 24.743,
+          "other_cpus": 10.49851645084361,
+          "instructions": 110985313,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 20.682403002865613,
+          "cpu_ms": 28.462,
+          "other_cpus": 9.260916149130356,
+          "instructions": 111215642,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 24.185265006963164,
+          "cpu_ms": 31.72,
+          "other_cpus": 10.26575478732433,
+          "instructions": 111187778,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 17.11449201684445,
+          "cpu_ms": 23.475999999999996,
+          "other_cpus": 9.729999568799597,
+          "instructions": 111074773,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 16.085160023067147,
+          "cpu_ms": 23.826,
+          "other_cpus": 9.087506727683861,
+          "instructions": 111022769,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 19.7776309796609,
+          "cpu_ms": 29.447999999999997,
+          "other_cpus": 10.140344927439441,
+          "instructions": 111176870,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 19.110545981675386,
+          "cpu_ms": 27.680999999999997,
+          "other_cpus": 8.493687220270672,
+          "instructions": 111166845,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 17.826466006226838,
+          "cpu_ms": 25.172,
+          "other_cpus": 10.368179531388114,
+          "instructions": 110988291,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 16.9813220272772,
+          "cpu_ms": 24.326,
+          "other_cpus": 10.93401324493451,
+          "instructions": 111046483,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 22.454527963418514,
+          "cpu_ms": 30.002000000000002,
+          "other_cpus": 9.352144936326523,
+          "instructions": 111103619,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 21.618415019474924,
+          "cpu_ms": 30.813999999999997,
+          "other_cpus": 10.13885614660217,
+          "instructions": 111200494,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 15.156207024119794,
+          "cpu_ms": 23.796999999999997,
+          "other_cpus": 10.306206538761566,
+          "instructions": 111064866,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 19.82449000934139,
+          "cpu_ms": 26.040999999999997,
+          "other_cpus": 9.279381203555037,
+          "instructions": 111088149,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 22.1420309972018,
+          "cpu_ms": 30.322999999999997,
+          "other_cpus": 9.469637180852322,
+          "instructions": 111184241,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 19.638671015854925,
+          "cpu_ms": 28.307,
+          "other_cpus": 9.760996558786035,
+          "instructions": 111215999,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "after": {
+          "wall_ms": 15.888591995462775,
+          "cpu_ms": 23.032999999999998,
+          "other_cpus": 9.249844162872508,
+          "instructions": 111096793,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 18.95260694436729,
+          "cpu_ms": 24.876999999999995,
+          "other_cpus": 9.767680008673722,
+          "instructions": 116807348,
+          "worker": false,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        },
+        "before": {
+          "wall_ms": 21.25180803705007,
+          "cpu_ms": 29.569,
+          "other_cpus": 8.960696409456828,
+          "instructions": 111193179,
+          "worker": true,
+          "sha256": "33571e926747318883091eedc36e6e5eb9ff1c09b098d825c51942c506af82b4"
+        }
+      }
+    ],
+    "vm": [
+      {
+        "before": {
+          "wall_ms": 14.95527900988236,
+          "cpu_ms": 19.674999999999997,
+          "other_cpus": 8.04565396727433,
+          "instructions": 75582868,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 11.785634036641568,
+          "cpu_ms": 15.368,
+          "other_cpus": 9.726417752721725,
+          "instructions": 75391626,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 11.648665997199714,
+          "cpu_ms": 14.663999999999998,
+          "other_cpus": 9.901219583080804,
+          "instructions": 75388342,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 14.322415052447468,
+          "cpu_ms": 19.490000000000002,
+          "other_cpus": 9.810496318845384,
+          "instructions": 75548495,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 16.147209971677512,
+          "cpu_ms": 21.467,
+          "other_cpus": 10.437282988189938,
+          "instructions": 75483164,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 12.394500023219734,
+          "cpu_ms": 15.512,
+          "other_cpus": 9.23700025606201,
+          "instructions": 75354968,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.859415961429477,
+          "cpu_ms": 15.628,
+          "other_cpus": 9.67166786605445,
+          "instructions": 75395303,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 18.06886401027441,
+          "cpu_ms": 22.212,
+          "other_cpus": 10.392905710949295,
+          "instructions": 75492659,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 15.78882202738896,
+          "cpu_ms": 19.991,
+          "other_cpus": 10.134321588858173,
+          "instructions": 75484644,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 11.159839981701225,
+          "cpu_ms": 14.616999999999997,
+          "other_cpus": 8.54698635991599,
+          "instructions": 75382493,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 13.14274303149432,
+          "cpu_ms": 16.663999999999998,
+          "other_cpus": 10.90609468454956,
+          "instructions": 75388765,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 15.476654982194304,
+          "cpu_ms": 18.976,
+          "other_cpus": 11.050449864061815,
+          "instructions": 75573549,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 18.86031700996682,
+          "cpu_ms": 21.155,
+          "other_cpus": 9.482608383080361,
+          "instructions": 75455109,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 14.550321968272328,
+          "cpu_ms": 16.916,
+          "other_cpus": 9.146464263613119,
+          "instructions": 75358750,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.071893026586622,
+          "cpu_ms": 15.657999999999998,
+          "other_cpus": 11.128494893965565,
+          "instructions": 75329286,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 16.44127699546516,
+          "cpu_ms": 19.802,
+          "other_cpus": 10.960097564388471,
+          "instructions": 75531532,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 19.714379974175245,
+          "cpu_ms": 22.980999999999998,
+          "other_cpus": 12.529889367162841,
+          "instructions": 75558538,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 12.034151994157583,
+          "cpu_ms": 15.45,
+          "other_cpus": 10.349711403915498,
+          "instructions": 75291857,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.889665027614683,
+          "cpu_ms": 16.666,
+          "other_cpus": 11.12007174811011,
+          "instructions": 75353481,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 19.37746297335252,
+          "cpu_ms": 21.894,
+          "other_cpus": 11.255653038306487,
+          "instructions": 75349042,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 21.10873896162957,
+          "cpu_ms": 21.163,
+          "other_cpus": 11.788340386934063,
+          "instructions": 75574894,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 13.704188982956111,
+          "cpu_ms": 16.305999999999997,
+          "other_cpus": 11.94481484007507,
+          "instructions": 75385759,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.319790024776012,
+          "cpu_ms": 14.716999999999999,
+          "other_cpus": 10.16924800491175,
+          "instructions": 75395612,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 17.514889012090862,
+          "cpu_ms": 20.200999999999997,
+          "other_cpus": 8.55266623854054,
+          "instructions": 75554975,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 18.108723976183683,
+          "cpu_ms": 19.852999999999998,
+          "other_cpus": 11.052518125257782,
+          "instructions": 75542536,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 14.53913195291534,
+          "cpu_ms": 14.979,
+          "other_cpus": 9.974529471130666,
+          "instructions": 75359434,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.359595995396376,
+          "cpu_ms": 13.741,
+          "other_cpus": 7.36119438295437,
+          "instructions": 75417875,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 14.514952956233174,
+          "cpu_ms": 19.149,
+          "other_cpus": 7.63702097108548,
+          "instructions": 75564484,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 14.436942990869284,
+          "cpu_ms": 19.972,
+          "other_cpus": 7.621281039748445,
+          "instructions": 75566116,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "after": {
+          "wall_ms": 10.243566997814924,
+          "cpu_ms": 14.062,
+          "other_cpus": 9.365682883990528,
+          "instructions": 75305427,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.977761005051434,
+          "cpu_ms": 14.152999999999999,
+          "other_cpus": 6.909150218891382,
+          "instructions": 75401611,
+          "worker": false,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        },
+        "before": {
+          "wall_ms": 19.223664014134556,
+          "cpu_ms": 22.14,
+          "other_cpus": 9.772330593409224,
+          "instructions": 75532495,
+          "worker": true,
+          "sha256": "763f117fb8d4bc8d31a716250ace028b70e637a1d4800b4e1802d9a77baf5041"
+        }
+      }
+    ],
+    "chain100": [
+      {
+        "before": {
+          "wall_ms": 13.131572981365025,
+          "cpu_ms": 15.396999999999998,
+          "other_cpus": 10.250333324934727,
+          "instructions": 34990512,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 9.74856101674959,
+          "cpu_ms": 14.236,
+          "other_cpus": 9.823398520569029,
+          "instructions": 34883250,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 13.758059008978307,
+          "cpu_ms": 14.286,
+          "other_cpus": 11.318020954606181,
+          "instructions": 34858504,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 13.029305031523108,
+          "cpu_ms": 16.544999999999998,
+          "other_cpus": 10.242679834725385,
+          "instructions": 35019518,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 16.301777970511466,
+          "cpu_ms": 17.682,
+          "other_cpus": 12.410793493693536,
+          "instructions": 34964999,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 12.19882199075073,
+          "cpu_ms": 14.977999999999998,
+          "other_cpus": 10.248694523551382,
+          "instructions": 34935286,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 12.596877990290523,
+          "cpu_ms": 16.214,
+          "other_cpus": 9.032873082423789,
+          "instructions": 34942146,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 13.107674021739513,
+          "cpu_ms": 15.405,
+          "other_cpus": 10.268412205219436,
+          "instructions": 35031854,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 11.924733000341803,
+          "cpu_ms": 19.198,
+          "other_cpus": 8.453187179022741,
+          "instructions": 35028650,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 13.00233497750014,
+          "cpu_ms": 15.468,
+          "other_cpus": 10.346756958628454,
+          "instructions": 34803910,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.875862033572048,
+          "cpu_ms": 14.671999999999997,
+          "other_cpus": 11.523500366547283,
+          "instructions": 34867376,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 17.41268899058923,
+          "cpu_ms": 17.930999999999997,
+          "other_cpus": 9.307522808361096,
+          "instructions": 34969140,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 17.05242198659107,
+          "cpu_ms": 16.944999999999997,
+          "other_cpus": 11.321265689680514,
+          "instructions": 34925866,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 11.428787023760378,
+          "cpu_ms": 14.334,
+          "other_cpus": 9.245600595415747,
+          "instructions": 34910352,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 10.361796012148261,
+          "cpu_ms": 14.668000000000001,
+          "other_cpus": 10.165419175926248,
+          "instructions": 34854837,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 13.488620985299349,
+          "cpu_ms": 14.937,
+          "other_cpus": 10.013106606973903,
+          "instructions": 34988992,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 12.407429981976748,
+          "cpu_ms": 17.998,
+          "other_cpus": 8.221041767709238,
+          "instructions": 35054816,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 12.19846197636798,
+          "cpu_ms": 15.737000000000002,
+          "other_cpus": 10.186776016377197,
+          "instructions": 34864293,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 8.481410972308367,
+          "cpu_ms": 15.511999999999999,
+          "other_cpus": 11.140599177536245,
+          "instructions": 34891726,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 19.1605850122869,
+          "cpu_ms": 14.525,
+          "other_cpus": 12.289551694220165,
+          "instructions": 34850196,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 16.195459000300616,
+          "cpu_ms": 18.199,
+          "other_cpus": 9.990516473278351,
+          "instructions": 35025363,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 12.380980013404042,
+          "cpu_ms": 14.639,
+          "other_cpus": 13.356050955237981,
+          "instructions": 34862831,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 14.743209991138428,
+          "cpu_ms": 12.884,
+          "other_cpus": 11.335116319179134,
+          "instructions": 34864322,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 17.873374978080392,
+          "cpu_ms": 17.575,
+          "other_cpus": 12.4444879751846,
+          "instructions": 34881552,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 15.62628400279209,
+          "cpu_ms": 16.022,
+          "other_cpus": 11.773624485550169,
+          "instructions": 34936187,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 15.544333960860968,
+          "cpu_ms": 13.028999999999998,
+          "other_cpus": 11.384920086619047,
+          "instructions": 34775792,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 15.595744014717638,
+          "cpu_ms": 13.929,
+          "other_cpus": 11.930883180554865,
+          "instructions": 34786827,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 16.706524998880923,
+          "cpu_ms": 14.246,
+          "other_cpus": 11.118649747082442,
+          "instructions": 34917869,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 15.934670984279364,
+          "cpu_ms": 17.854,
+          "other_cpus": 12.05836006185147,
+          "instructions": 34935200,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "after": {
+          "wall_ms": 13.023745035752654,
+          "cpu_ms": 12.043,
+          "other_cpus": 12.128385459932778,
+          "instructions": 34839946,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 16.04432996828109,
+          "cpu_ms": 13.076,
+          "other_cpus": 12.273744079812424,
+          "instructions": 34793063,
+          "worker": false,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        },
+        "before": {
+          "wall_ms": 20.232576003763825,
+          "cpu_ms": 15.564,
+          "other_cpus": 12.081308873563174,
+          "instructions": 34852221,
+          "worker": true,
+          "sha256": "e793e4799e0aa3d214dbc55fde722ffe69246449492a9b7ef08ecac057742ca9"
+        }
+      }
+    ],
+    "chain1000": [
+      {
+        "before": {
+          "wall_ms": 39.35107099823654,
+          "cpu_ms": 40.95799999999999,
+          "other_cpus": 12.681789526379518,
+          "instructions": 145862531,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 28.0996430083178,
+          "cpu_ms": 32.626000000000005,
+          "other_cpus": 11.294591883831247,
+          "instructions": 145353515,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 31.065638992004097,
+          "cpu_ms": 34.617999999999995,
+          "other_cpus": 11.117814129301152,
+          "instructions": 144852994,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 34.73956004017964,
+          "cpu_ms": 38.798,
+          "other_cpus": 12.412419716120002,
+          "instructions": 145852023,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 32.03549096360803,
+          "cpu_ms": 38.556999999999995,
+          "other_cpus": 11.594734113428641,
+          "instructions": 145942596,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 25.058438011910766,
+          "cpu_ms": 31.142999999999997,
+          "other_cpus": 11.128267449205461,
+          "instructions": 145011143,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 25.837510998826474,
+          "cpu_ms": 34.861,
+          "other_cpus": 10.648819852205426,
+          "instructions": 145357818,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 31.530305044725537,
+          "cpu_ms": 36.399,
+          "other_cpus": 11.848949744895595,
+          "instructions": 145908886,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 39.17815297609195,
+          "cpu_ms": 40.903999999999996,
+          "other_cpus": 10.952430560825865,
+          "instructions": 145894853,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 28.662468015681952,
+          "cpu_ms": 35.056,
+          "other_cpus": 11.685804583488851,
+          "instructions": 145266186,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 28.040573990438133,
+          "cpu_ms": 33.414,
+          "other_cpus": 11.29028243031893,
+          "instructions": 143678785,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 27.142209990415722,
+          "cpu_ms": 34.434,
+          "other_cpus": 10.521103482952558,
+          "instructions": 145926162,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 30.812261044047773,
+          "cpu_ms": 38.742,
+          "other_cpus": 10.426303977184906,
+          "instructions": 146001297,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 31.144469045102596,
+          "cpu_ms": 35.053,
+          "other_cpus": 10.754622261394063,
+          "instructions": 144843151,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 29.585210024379194,
+          "cpu_ms": 39.044999999999995,
+          "other_cpus": 11.186501620445155,
+          "instructions": 145307126,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 39.36574200633913,
+          "cpu_ms": 40.724999999999994,
+          "other_cpus": 10.904786200543713,
+          "instructions": 145641595,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 39.57833000458777,
+          "cpu_ms": 40.897999999999996,
+          "other_cpus": 11.852496049099008,
+          "instructions": 145844586,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 32.059391029179096,
+          "cpu_ms": 37.833999999999996,
+          "other_cpus": 11.608642216886839,
+          "instructions": 145353658,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 26.500686013605446,
+          "cpu_ms": 32.391,
+          "other_cpus": 10.47554013056584,
+          "instructions": 144347733,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 34.101273980923,
+          "cpu_ms": 40.361999999999995,
+          "other_cpus": 11.132663265621767,
+          "instructions": 145881705,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 30.819420993793756,
+          "cpu_ms": 37.468,
+          "other_cpus": 11.763102232837937,
+          "instructions": 145871598,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 28.855687007308006,
+          "cpu_ms": 34.275,
+          "other_cpus": 10.941517351958094,
+          "instructions": 145355909,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 28.914475988131016,
+          "cpu_ms": 32.897999999999996,
+          "other_cpus": 11.312741756201483,
+          "instructions": 145360187,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 31.912321981508285,
+          "cpu_ms": 38.832,
+          "other_cpus": 11.004150688283985,
+          "instructions": 145974177,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 34.5523509895429,
+          "cpu_ms": 39.65299999999999,
+          "other_cpus": 11.297263109123158,
+          "instructions": 145949682,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 24.928649014327675,
+          "cpu_ms": 32.346,
+          "other_cpus": 12.341382787096288,
+          "instructions": 145264393,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 28.489308955613524,
+          "cpu_ms": 32.967999999999996,
+          "other_cpus": 10.777095385576965,
+          "instructions": 145371102,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 32.09192003123462,
+          "cpu_ms": 36.759,
+          "other_cpus": 11.630372989615788,
+          "instructions": 145803033,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 31.96979098720476,
+          "cpu_ms": 37.739,
+          "other_cpus": 11.018558121677126,
+          "instructions": 145931711,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "after": {
+          "wall_ms": 23.075054050423205,
+          "cpu_ms": 33.614,
+          "other_cpus": 10.677591458270966,
+          "instructions": 145386643,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 32.55686699412763,
+          "cpu_ms": 35.988,
+          "other_cpus": 11.795115297634734,
+          "instructions": 145414429,
+          "worker": false,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        },
+        "before": {
+          "wall_ms": 36.04684898164123,
+          "cpu_ms": 39.974999999999994,
+          "other_cpus": 10.819947123074428,
+          "instructions": 145952275,
+          "worker": true,
+          "sha256": "48e8b24562fe3d4503e3d2e88a39aba582416de1c9ace0dd39d8fe6c5dba7fbf"
+        }
+      }
+    ],
+    "chain4000": [
+      {
+        "before": {
+          "wall_ms": 72.97897001262754,
+          "cpu_ms": 103.288,
+          "other_cpus": 10.231879125330188,
+          "instructions": 515237607,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 68.74014402274042,
+          "cpu_ms": 92.637,
+          "other_cpus": 11.308719397716038,
+          "instructions": 510139157,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 68.54310602648184,
+          "cpu_ms": 94.09899999999999,
+          "other_cpus": 10.882217677670429,
+          "instructions": 510822265,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 70.98046701867133,
+          "cpu_ms": 94.92699999999999,
+          "other_cpus": 10.355989904212874,
+          "instructions": 515511117,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 85.90953599195927,
+          "cpu_ms": 104.82699999999998,
+          "other_cpus": 11.93316886517724,
+          "instructions": 515344575,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 64.66720800381154,
+          "cpu_ms": 90.01799999999999,
+          "other_cpus": 10.66973542428601,
+          "instructions": 512411437,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 65.13473397353664,
+          "cpu_ms": 93.944,
+          "other_cpus": 10.532874829989709,
+          "instructions": 512902274,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 83.95909203682095,
+          "cpu_ms": 106.958,
+          "other_cpus": 11.827688651726076,
+          "instructions": 515461141,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 72.22694699885324,
+          "cpu_ms": 101.285,
+          "other_cpus": 10.643049884015355,
+          "instructions": 515525340,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 71.30755402613431,
+          "cpu_ms": 99.92299999999999,
+          "other_cpus": 11.07984996709915,
+          "instructions": 512865181,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 72.66562298173085,
+          "cpu_ms": 93.97500000000001,
+          "other_cpus": 12.055563057545179,
+          "instructions": 510672047,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 78.13244900899008,
+          "cpu_ms": 100.314,
+          "other_cpus": 11.00293169952768,
+          "instructions": 515745644,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 73.5960750025697,
+          "cpu_ms": 99.73199999999999,
+          "other_cpus": 10.330279163337172,
+          "instructions": 515656540,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 84.2321389936842,
+          "cpu_ms": 98.67799999999998,
+          "other_cpus": 13.193562614456162,
+          "instructions": 509453563,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 109.09178800648078,
+          "cpu_ms": 95.661,
+          "other_cpus": 13.972994922297653,
+          "instructions": 509100258,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 104.30651798378676,
+          "cpu_ms": 113.95899999999999,
+          "other_cpus": 12.808796861514796,
+          "instructions": 511552459,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 93.76963297836483,
+          "cpu_ms": 107.06599999999999,
+          "other_cpus": 12.50867645035719,
+          "instructions": 515567968,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 72.99284101463854,
+          "cpu_ms": 93.363,
+          "other_cpus": 11.872904080948775,
+          "instructions": 510777973,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 69.7093170019798,
+          "cpu_ms": 91.83800000000001,
+          "other_cpus": 11.88021968619782,
+          "instructions": 509547445,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 76.40101300785318,
+          "cpu_ms": 99.90499999999999,
+          "other_cpus": 10.734085421631745,
+          "instructions": 515667700,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 72.54268403630704,
+          "cpu_ms": 100.86399999999999,
+          "other_cpus": 10.740380098126641,
+          "instructions": 515490537,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 65.53536100545898,
+          "cpu_ms": 94.60199999999999,
+          "other_cpus": 10.305856100531239,
+          "instructions": 513333879,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 69.89445601357147,
+          "cpu_ms": 94.967,
+          "other_cpus": 10.373254781815774,
+          "instructions": 511347670,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 68.97497299360111,
+          "cpu_ms": 99.97899999999998,
+          "other_cpus": 11.01879373222739,
+          "instructions": 515491793,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 78.63105501746759,
+          "cpu_ms": 104.08000000000001,
+          "other_cpus": 11.393971501475782,
+          "instructions": 515214365,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 72.67145300284028,
+          "cpu_ms": 94.167,
+          "other_cpus": 10.813503341642665,
+          "instructions": 513164791,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 53.39450901374221,
+          "cpu_ms": 84.21999999999998,
+          "other_cpus": 10.783505842669923,
+          "instructions": 510902466,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 85.61485901009291,
+          "cpu_ms": 104.99099999999999,
+          "other_cpus": 11.621919507872263,
+          "instructions": 515303246,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 87.19870599452406,
+          "cpu_ms": 106.275,
+          "other_cpus": 13.001626423927469,
+          "instructions": 515418155,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "after": {
+          "wall_ms": 79.45258897962049,
+          "cpu_ms": 99.744,
+          "other_cpus": 12.71520554681453,
+          "instructions": 514468032,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 84.3681389815174,
+          "cpu_ms": 101.26199999999999,
+          "other_cpus": 12.193441888218107,
+          "instructions": 511200002,
+          "worker": false,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        },
+        "before": {
+          "wall_ms": 86.18444402236491,
+          "cpu_ms": 107.211,
+          "other_cpus": 11.63538282897342,
+          "instructions": 515396564,
+          "worker": true,
+          "sha256": "c0b1d11a4e48c6bce23270a2e5f7b529a18506bd41493e36aa2c14781425dc1c"
+        }
+      }
+    ],
+    "selfhost": [
+      {
+        "before": {
+          "wall_ms": 1826.2275549932383,
+          "cpu_ms": 6206.936,
+          "other_cpus": 11.484365101612594,
+          "instructions": 39961697840,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "after": {
+          "wall_ms": 1819.0939840278588,
+          "cpu_ms": 6160.822999999999,
+          "other_cpus": 11.791131842792108,
+          "instructions": 39984486544,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 1885.2138739894144,
+          "cpu_ms": 6229.3279999999995,
+          "other_cpus": 12.00960395660598,
+          "instructions": 39976943057,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "before": {
+          "wall_ms": 1662.3230300028808,
+          "cpu_ms": 6141.281,
+          "other_cpus": 11.134249279981876,
+          "instructions": 39963839962,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 1589.7630819818005,
+          "cpu_ms": 6059.661999999999,
+          "other_cpus": 10.611856691818648,
+          "instructions": 39970839248,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "after": {
+          "wall_ms": 1907.2246699943207,
+          "cpu_ms": 6169.402,
+          "other_cpus": 11.535399235489042,
+          "instructions": 39970404685,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 1767.139338015113,
+          "cpu_ms": 6197.066000000001,
+          "other_cpus": 11.194891978468416,
+          "instructions": 39977533617,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "before": {
+          "wall_ms": 1699.5876809814945,
+          "cpu_ms": 6119.416,
+          "other_cpus": 11.091268906518573,
+          "instructions": 39976170917,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 1956.5147510147654,
+          "cpu_ms": 6331.629999999999,
+          "other_cpus": 12.01032089734404,
+          "instructions": 39977353696,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "after": {
+          "wall_ms": 1918.525638000574,
+          "cpu_ms": 6293.923,
+          "other_cpus": 12.074937410847266,
+          "instructions": 39977578251,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 1890.2226670179516,
+          "cpu_ms": 6198.335,
+          "other_cpus": 11.793142357751115,
+          "instructions": 39969901558,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "before": {
+          "wall_ms": 2065.83178503206,
+          "cpu_ms": 6263.212,
+          "other_cpus": 12.259850092146186,
+          "instructions": 39965592597,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      },
+      {
+        "before": {
+          "wall_ms": 1789.1613799729384,
+          "cpu_ms": 6188.906999999999,
+          "other_cpus": 11.60381239645374,
+          "instructions": 39972626191,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "after": {
+          "wall_ms": 1833.2600480061956,
+          "cpu_ms": 6138.955,
+          "other_cpus": 11.7119472620488,
+          "instructions": 39963230734,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      },
+      {
+        "after": {
+          "wall_ms": 1824.5947289979085,
+          "cpu_ms": 6216.134,
+          "other_cpus": 11.7636347725958,
+          "instructions": 39965057136,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        },
+        "before": {
+          "wall_ms": 1805.6657220004126,
+          "cpu_ms": 6173.929999999999,
+          "other_cpus": 11.578040024436888,
+          "instructions": 39977939727,
+          "worker": true,
+          "sha256": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+        }
+      }
+    ]
+  }
+}

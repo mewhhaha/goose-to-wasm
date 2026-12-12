@@ -1,0 +1,133 @@
+{
+  "head": "31905d82208950530f31beb26d6fe6b451b45524",
+  "dirty": true,
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "a952d911a86a04fd43bef101ce99f91468fa070156211028d7eb9fb3f29a4d56",
+    "next_generation_c_sha256": "1c7b29c5ff0034f895dda5a4b3147c74209687e99dc05bb7d110598c7bde110e",
+    "third_generation_c_sha256": "1c7b29c5ff0034f895dda5a4b3147c74209687e99dc05bb7d110598c7bde110e",
+    "executable_sha256": "14875681eceaf3e861b87c96351a0516c7d2019fc75d8576cc317a4f97e7e3d4",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": true,
+      "build-next-generation": true
+    }
+  },
+  "since": "origin/main",
+  "units_pass": false,
+  "first_run": {
+    "status": "failed",
+    "stages": [
+      {
+        "stage": "bootstrap",
+        "exit": 0,
+        "seconds": 1.9
+      },
+      {
+        "stage": "conformance",
+        "exit": -2,
+        "seconds": 383.6,
+        "summary": null,
+        "gaps": null,
+        "native_cache": null
+      },
+      {
+        "stage": "native-checks",
+        "exit": 0,
+        "seconds": 15.5,
+        "summary": "54 steps ok"
+      },
+      {
+        "stage": "conformance-memory64",
+        "exit": 0,
+        "seconds": 66.7,
+        "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+        "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+        "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+      },
+      {
+        "stage": "equivalence",
+        "exit": 0,
+        "seconds": 81.6,
+        "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 79.329, \"candidate\": 78.177}}",
+        "differing": []
+      },
+      {
+        "stage": "unit-tests",
+        "exit": 1,
+        "seconds": 183.0
+      }
+    ],
+    "unit_result": [
+      "Ran 247 tests",
+      "FAILED (failures=1, skipped=2)",
+      "test_memory64_growth_uses_runner_limit: unknown option: --memory-limit-mib"
+    ]
+  },
+  "notes": [
+    "The first conformance process was stopped after an identical suite completed using unchanged fixtures in the 2d16f91 checkout. The absolute paths allow reuse of GCC artifacts.",
+    "One unit test failed because the local AOT host predated --memory-limit-mib. Repeated the affected host, thread and CLI checks with the pinned runner from wtime-refresh."
+  ],
+  "reruns": {
+    "conformance": {
+      "fixture_checkout": "2d16f91db94afa740bb44f000f3b8887231c6e2b",
+      "jobs": 6,
+      "result": [
+        "{'native_builds': 3822, 'cache_hits': 3758}",
+        "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+        "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}"
+      ]
+    },
+    "runner_sha256": "4ebc5761f7a3fd829a13e623fa68f1580efa6e36e57ee861fb6b30643e625fcb",
+    "recheck": [
+      "test_bounded_file_reads (tests.test_wtime_host.GsOsRealpathTests.test_bounded_file_reads) ... ok",
+      "test_gs_os_realpath_all_targets_and_hosts (tests.test_wtime_host.GsOsRealpathTests.test_gs_os_realpath_all_targets_and_hosts) ... ok",
+      "test_rejects_invalid_relative_copies_and_forwarded_views (tests.test_wtime_host.GsOsRealpathTests.test_rejects_invalid_relative_copies_and_forwarded_views) ... ok",
+      "test_relative_comparison (tests.test_wtime_host.GsOsRealpathTests.test_relative_comparison) ... ok",
+      "test_relative_image_offsets (tests.test_wtime_host.GsOsRealpathTests.test_relative_image_offsets) ... ok",
+      "test_library_reachable_program_skips_unreachable_and_exports_entry (tests.test_wtime_host.LibraryReachableWasmTests.test_library_reachable_program_skips_unreachable_and_exports_entry) ... ok",
+      "test_entry_and_squid_externs_wasm64 (tests.test_wtime_host.WtimeAotHostExecutionTests.test_entry_and_squid_externs_wasm64) ... ok",
+      "test_goosew_cache_dir_wires_wtime_aot_inc_cache (tests.test_wtime_host.WtimeAotHostExecutionTests.test_goosew_cache_dir_wires_wtime_aot_inc_cache) ... ok",
+      "test_inc_cache_edited_module_reuses_and_matches_cold (tests.test_wtime_host.WtimeAotHostExecutionTests.test_inc_cache_edited_module_reuses_and_matches_cold) ... ok",
+      "test_memory64_growth_uses_runner_limit (tests.test_wtime_host.WtimeAotHostExecutionTests.test_memory64_growth_uses_runner_limit) ... ok",
+      "test_module_list_starts_fresh_guests_and_stops_at_failure (tests.test_wtime_host.WtimeAotHostExecutionTests.test_module_list_starts_fresh_guests_and_stops_at_failure) ... ok",
+      "test_wasm32_and_wasm64_fast_cache_and_timing (tests.test_wtime_host.WtimeAotHostExecutionTests.test_wasm32_and_wasm64_fast_cache_and_timing) ... ok",
+      "test_entry_i64_exit_code_negative_sleep_and_stdlib_math (tests.test_wtime_host.WtimeHostExecutionTests.test_entry_i64_exit_code_negative_sleep_and_stdlib_math) ... ok",
+      "test_f64_digits_random_bytes_stdin_max_and_f32_math (tests.test_wtime_host.WtimeHostExecutionTests.test_f64_digits_random_bytes_stdin_max_and_f32_math) ... ok",
+      "test_squid_extern_args_and_fs_roundtrip (tests.test_wtime_host.WtimeHostExecutionTests.test_squid_extern_args_and_fs_roundtrip) ... ok",
+      "test_wasm32_and_wasm64_all_execution_policies (tests.test_wtime_host.WtimeHostExecutionTests.test_wasm32_and_wasm64_all_execution_policies) ... ok",
+      "test_wasm32_and_wasm64_args_floats_and_os_externs (tests.test_wtime_host.WtimeHostExecutionTests.test_wasm32_and_wasm64_args_floats_and_os_externs) ... ok",
+      "",
+      "----------------------------------------------------------------------",
+      "Ran 17 tests in 10.871s",
+      "",
+      "OK"
+    ],
+    "threads": [
+      "test_contained_abort_and_self_wait (tests.test_wasm_threads.DirectWasmThreadsTests.test_contained_abort_and_self_wait) ... ok",
+      "test_host_controlled_threads_and_rich_queues (tests.test_wasm_threads.DirectWasmThreadsTests.test_host_controlled_threads_and_rich_queues) ... ok",
+      "test_independent_worker_memories_exceed_single_module_cap (tests.test_wasm_threads.DirectWasmThreadsTests.test_independent_worker_memories_exceed_single_module_cap) ... ok",
+      "test_js_fatal_exit_and_abort_wake_blocked_worker (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_fatal_exit_and_abort_wake_blocked_worker) ... ok",
+      "test_js_queue_transport_modes_and_spill_fifo (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_queue_transport_modes_and_spill_fifo) ... ok",
+      "test_js_transferables_and_non_coi_fallback_contract (tests.test_wasm_threads.DirectWasmThreadsTests.test_js_transferables_and_non_coi_fallback_contract) ... ok",
+      "test_large_queue_packet_with_many_regions (tests.test_wasm_threads.DirectWasmThreadsTests.test_large_queue_packet_with_many_regions) ... ok",
+      "test_non_threaded_module_has_no_thread_abi (tests.test_wasm_threads.DirectWasmThreadsTests.test_non_threaded_module_has_no_thread_abi) ... ok",
+      "test_worker_region_profile_merges_worker_peaks (tests.test_wasm_threads.DirectWasmThreadsTests.test_worker_region_profile_merges_worker_peaks) ... ok",
+      "",
+      "----------------------------------------------------------------------",
+      "Ran 9 tests in 6.240s",
+      "",
+      "OK"
+    ],
+    "cli": [
+      "test_runner_modes_with_wasm_direct (tests.test_cli_outputs.AotAndRunnerCliTests.test_runner_modes_with_wasm_direct) ... ok",
+      "",
+      "----------------------------------------------------------------------",
+      "Ran 1 test in 0.121s",
+      "",
+      "OK"
+    ]
+  },
+  "result": "All required stages passed including reruns"
+}
