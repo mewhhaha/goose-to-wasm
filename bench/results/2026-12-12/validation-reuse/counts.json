@@ -1,0 +1,37 @@
+{
+  "profile": {
+    "concrete_evaluations": 327,
+    "class_calls": 19574,
+    "holder_queries": 129223,
+    "same_state_rescans": 57923,
+    "distinct_class_targets": 2965,
+    "evaluations_per_target": {
+      "1": 2965
+    }
+  },
+  "base": {
+    "visit": 379107,
+    "used": 309701,
+    "end": 100603,
+    "unused": 69364,
+    "scans_by_first_mismatch": {
+      "key": 26237,
+      "future": 51985,
+      "frame": 13366,
+      "local": 9015
+    }
+  },
+  "reuse": {
+    "visit": 200885,
+    "used": 155348,
+    "end": 51842,
+    "unused": 45495,
+    "retry": 57777,
+    "scans_by_first_mismatch": {
+      "key": 26237,
+      "future": 3224,
+      "frame": 13366,
+      "local": 9015
+    }
+  }
+}
