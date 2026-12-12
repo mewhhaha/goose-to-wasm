@@ -1,0 +1,110 @@
+[
+  {
+    "host": "compact",
+    "guest": "stage4",
+    "round": 1,
+    "size": 6625921,
+    "instructions": 9962964675,
+    "sha256": "2bfdd13006261d7386aa63e92f63ed1a2b95f81a6e32acb51d1b87f4ff5d1c2c",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "compact",
+    "guest": "pf4",
+    "round": 1,
+    "size": 6161367,
+    "instructions": 9196621429,
+    "sha256": "66fdeade71b6838e5177ee2b3a86a526a63c6b00f9f66f99fd5d60e52ed70e03",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "compact",
+    "guest": "pf16",
+    "round": 1,
+    "size": 6196279,
+    "instructions": 9232743654,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "stock",
+    "guest": "stage4",
+    "round": 1,
+    "size": 6625921,
+    "instructions": 16270334328,
+    "sha256": "2bfdd13006261d7386aa63e92f63ed1a2b95f81a6e32acb51d1b87f4ff5d1c2c",
+    "host_sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  {
+    "host": "stock",
+    "guest": "pf4",
+    "round": 1,
+    "size": 6161367,
+    "instructions": 15149968507,
+    "sha256": "66fdeade71b6838e5177ee2b3a86a526a63c6b00f9f66f99fd5d60e52ed70e03",
+    "host_sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  {
+    "host": "stock",
+    "guest": "pf16",
+    "round": 1,
+    "size": 6196279,
+    "instructions": 15142880395,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  {
+    "host": "stock",
+    "guest": "pf16",
+    "round": 2,
+    "size": 6196279,
+    "instructions": 15151027298,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  {
+    "host": "stock",
+    "guest": "pf4",
+    "round": 2,
+    "size": 6161367,
+    "instructions": 15153017209,
+    "sha256": "66fdeade71b6838e5177ee2b3a86a526a63c6b00f9f66f99fd5d60e52ed70e03",
+    "host_sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  {
+    "host": "stock",
+    "guest": "stage4",
+    "round": 2,
+    "size": 6625921,
+    "instructions": 16271725881,
+    "sha256": "2bfdd13006261d7386aa63e92f63ed1a2b95f81a6e32acb51d1b87f4ff5d1c2c",
+    "host_sha256": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb"
+  },
+  {
+    "host": "compact",
+    "guest": "pf16",
+    "round": 2,
+    "size": 6196279,
+    "instructions": 9233025170,
+    "sha256": "0e92b9c23cdc8f6cd8ab0afe9f96273a1525d3cc776c37264330733e9c3c8bad",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "compact",
+    "guest": "pf4",
+    "round": 2,
+    "size": 6161367,
+    "instructions": 9195245699,
+    "sha256": "66fdeade71b6838e5177ee2b3a86a526a63c6b00f9f66f99fd5d60e52ed70e03",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  },
+  {
+    "host": "compact",
+    "guest": "stage4",
+    "round": 2,
+    "size": 6625921,
+    "instructions": 9969081696,
+    "sha256": "2bfdd13006261d7386aa63e92f63ed1a2b95f81a6e32acb51d1b87f4ff5d1c2c",
+    "host_sha256": "c1aa52b30dd17a0f5254b7dbe761a7fc161c5e4756f97d83287a5fa19d9193c9"
+  }
+]

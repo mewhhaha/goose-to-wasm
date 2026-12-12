@@ -1857,7 +1857,7 @@ fn cg_sroa_struct(p: Program&, id: i64) -> i64 {
         if (fn_n.flags & F_PAD) == 0 {
             if fn_n.integer < 0 || !cg_local_slot_type(p, fn_n.type_id) { return 0; }
             count += 1;
-            if count > 4 { return 0; }
+            if count > 16 || count > 4 && !p.wasm_outline { return 0; }
         }
         field = fn_n.next;
     }
@@ -2004,7 +2004,7 @@ recursive fn cg_emit_into_sroa(p: Program&, m: CgModule&, f: CgBody&, node: i64,
     if node < 0 { cg_sroa_zero(p, f, id, base_local); return; }
     let n: const Node& = p.nodes[node];
     if n.kind == N_RECORD && n.type_id == id && !cg_record_has_self(p, node) && !cg_record_has_extern(p, node) {
-        var seen: bool[4] = [false; 4];
+        var seen: bool[16] = [false; 16];
         if fresh {
             var binding = n.first;
             while binding >= 0 {
@@ -2030,7 +2030,7 @@ recursive fn cg_emit_into_sroa(p: Program&, m: CgModule&, f: CgBody&, node: i64,
             }
             return;
         }
-        var temps: i64[4] = [-1; 4];
+        var temps: i64[16] = [-1; 16];
         var binding = n.first;
         while binding >= 0 {
             let field = p.nodes[binding].symbol;
@@ -10099,7 +10099,7 @@ fn cg_check_region_inputs(p: Program&, m: CgModule&, ps: CgPrescan&) {
     }
     m.region_memo.resize(p.nodes.len, 0);
 }
-fn cg_collect(p: Program&, m: CgModule&) {
+fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
     cg_root_layouts(p);
     for host in 0..9 { m.imports.push(CgImport { signature: cg_host_signature(m, host), host: host }); }
     var checked_fns: i64[>..] = [];
@@ -10325,7 +10325,12 @@ fn cg_collect(p: Program&, m: CgModule&) {
             m.resolve_slice_helper = thunk_base; thunk_base += 1;
         }
     }
-    if m.regions_enabled {
+    // A type can carry a publishable frame even when no emitted code maps
+    // one. On the first attempt omit the unused helpers so ordinary field
+    // loads can fold their offsets. cg_map_frame abandons that attempt on
+    // the first actual mapping, before any body is committed.
+    m.omit_publications = m.regions_enabled && !allow_publications;
+    if m.regions_enabled && !(p.wasm_outline && m.omit_publications) {
         m.header_helper = thunk_base; thunk_base += 1;
         var frames = false; for type_id in 0..p.types.len { if cg_frame_owner(p, type_id) { frames = true; } }
         if frames { m.prefix_helper = thunk_base; thunk_base += 1; }
@@ -11621,8 +11626,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             signatures: signatures, signature_bytes: signature_bytes, signature_slots: signature_slots, segments: segments, segment_slots: segment_slots, data: data, globals: globals, global_symbols: global_symbols, symbol_next: binding_next, global_regions: global_regions, region_functions: region_functions, region_calls: region_calls, region_memo: region_memo, abort_helpers: abort_helpers,
             thread_workers: thread_workers,
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
-        cg_collect(p, m); if p.diagnostics.len > 0 { return; }
-        m.omit_publications = m.regions_enabled && !allow_publications;
+        cg_collect(p, m, allow_publications); if p.diagnostics.len > 0 { return; }
         cg_compute_header_pure(p, m);
         var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
         if m.empty_region >= 0 { body_count++; } if m.append_bytes >= 0 { body_count++; } if m.extend_memory >= 0 { body_count++; }

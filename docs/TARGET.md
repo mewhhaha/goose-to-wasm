@@ -300,6 +300,17 @@ Existing destinations, published headers and nonempty initializers retain the
 usual setup. The compiler tests available memory inline and calls the memory
 helper only when the program needs more pages.
 
+This option also lets the compiler keep up to 16 fields of an eligible record
+in separate Wasm locals. The default limit is four. The existing checks for
+field types, address use and escaping values still apply. An assignment reads
+the original fields before overwriting them.
+
+A module can declare types that could forward array updates without ever
+creating a destination for them. With this option the first emission attempt
+omits the forwarding helpers, allowing more field loads to use constant
+offsets directly. If an operation needs to register a destination, the
+compiler retries with the full helpers before returning any module.
+
 For bundled programs with ordinary array headers, the backend records whether
 any construction needs to forward updates to another header. Once all functions
 and global initializers have been emitted, it can remove the forwarding calls

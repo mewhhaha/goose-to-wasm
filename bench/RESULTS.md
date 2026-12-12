@@ -10,11 +10,11 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ### Build speed against upstream Goose
 
-The native Linux x64 build through the wtime-aot v0.14.0 CLI took **1.26 s** including Wasm generation, compared with **292.65 s** for upstream Goose v2026.6 and Clang. Direct Wasm64 took **0.71 s**. All three outputs rebuilt the same Wasm64 compiler byte for byte.
+The native Linux x64 build through the wtime-aot v0.14.0 CLI took **1.02 s** including Wasm generation, compared with **292.65 s** for upstream Goose v2026.6 and Clang. Direct Wasm64 took **0.56 s**. All three outputs rebuilt the same Wasm64 compiler byte for byte.
 
-![Building goosew at -O2 took 0.71 s for Direct Wasm64 (412×), 1.26 s for native x64 via wtime-aot (232×) and 292.65 s with upstream Goose and Clang (1×)](charts/selfhost_speed.svg)
+![Building goosew at -O2 took 0.56 s for Direct Wasm64 (524×), 1.02 s for native x64 via wtime-aot (288×) and 292.65 s with upstream Goose and Clang (1×)](charts/selfhost_speed.svg)
 
-Longer bars mean faster builds. The [comparison](results/2026-12-12/outlined/README.md#building-from-the-same-source-with-upstream-goose) uses one upstream run and five runs per `goosew` target matched for background CPU use.
+Longer bars mean faster builds. The [comparison](results/2026-12-12/fields/README.md#building-from-the-same-source-with-upstream-goose) uses one upstream run and five runs per `goosew` target matched for background CPU use.
 
 ### Overlapping checks and native code generation
 
@@ -26,23 +26,23 @@ The black lines show the fastest and slowest runs. Shorter bars mean faster buil
 
 ### Running the compiler natively or in wtime-aot
 
-Each process compiled the same full source tree to Wasm64 at `-O2`. Native `goosew` took **0.685 s** with eight jobs. The portable compiler used three jobs and took **1.317 s** on the experimental FastCompile runner, **1.503 s** on regular wtime-aot and **1.457 s** on V8.
+Each process compiled the same full source tree to Wasm64 at `-O2`. Native `goosew` took **0.551 s** with eight jobs. With three jobs, the portable compiler took **0.909 s** on the experimental FastCompile runner, **1.139 s** on regular wtime-aot and **1.255 s** on V8.
 
 ![Full compiler rebuilds in fresh processes, with and without cached engine code](charts/self_compile.svg)
 
-Bars show medians of eight runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [Reference runs](results/2026-12-12/outlined/README.md#reference-runs) · [Earlier low-contention test](results/2026-12-12/self-compile/README.md) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+Bars show medians of eight runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [Reference runs](results/2026-12-12/fields/README.md#reference-runs) · [Earlier low-contention test](results/2026-12-12/self-compile/README.md) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
 ### Cold startup on wtime-aot
 
-In [ten paired cold builds](results/2026-12-12/outlined/README.md), the compact compiler brought the median time on FastCompile from **1.470 s to 1.179 s**. It shares code for setting up arrays and avoids unnecessary array layout checks on the bundled hosts. Median guest execution time fell from 1.137 s to 1.002 s. The output stayed byte-identical.
+In [ten pairs of cold builds](results/2026-12-12/fields/README.md), the portable compiler cut the median time on FastCompile from **1.000 s to 0.909 s**. More record fields stay in Wasm locals, and the compiler can fold field offsets into loads when arrays never forward updates to other headers. Median guest execution time fell from 0.850 s to 0.767 s. The output stayed byte-identical.
 
-![Regular at 1.503 s, FastCompile at 1.282 s with two jobs and 1.317 s with three](charts/aot_time.svg)
+![Regular at 1.139 s, FastCompile at 0.922 s with two jobs and 0.909 s with three](charts/aot_time.svg)
 
 The chart uses the full comparison above. Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. The [third job](../selfhost/wasm-jobs/README.md#parallel-body-finalization) finishes functions during emission. It helps when emission holds up the build.
 
-FastCompile used **39% fewer instructions** than regular wtime-aot at startup with `--help` and **12% fewer** for a full rebuild including startup.
+FastCompile used **39% fewer instructions** than regular wtime-aot at startup with `--help` and **13% fewer** for a full rebuild including startup.
 
-![Startup used 16.28 and 9.97 billion instructions. A full build used 33.68 and 29.74 billion](charts/aot_instructions.svg)
+![Startup used 15.15 and 9.23 billion instructions. A full build used 30.53 and 26.46 billion](charts/aot_instructions.svg)
 
 ### Compiler validation
 

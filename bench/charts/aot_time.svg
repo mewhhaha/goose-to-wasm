@@ -12,37 +12,33 @@
 <text x="337.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Guest and other costs</text>
 <path d="M239.00 97.00 L239.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="239.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.0</text>
-<path d="M321.00 97.00 L321.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="321.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.25</text>
-<path d="M403.00 97.00 L403.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="403.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
-<path d="M485.00 97.00 L485.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="485.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.75</text>
-<path d="M567.00 97.00 L567.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="567.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.0</text>
-<path d="M649.00 97.00 L649.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="649.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.25</text>
-<path d="M731.00 97.00 L731.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="731.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M353.80 97.00 L353.80 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="353.80" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.25</text>
+<path d="M468.60 97.00 L468.60 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="468.60" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M583.40 97.00 L583.40 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="583.40" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.75</text>
+<path d="M698.20 97.00 L698.20 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="698.20" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.0</text>
 <path d="M813.00 97.00 L813.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="813.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.75</text>
+<text x="813.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.25</text>
 <text x="224.00" y="132.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Regular · 3 jobs</text>
-<rect x="239.00" y="107.00" width="111.94" height="38.00" rx="2" fill="#4397f5"/>
-<text x="294.97" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.34</text>
-<rect x="350.94" y="107.00" width="381.18" height="38.00" rx="2" fill="#16c46b"/><rect x="350.94" y="107.00" width="381.18" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="541.53" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">1.16</text>
-<text x="742.12" y="132.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.503 s</text>
+<rect x="239.00" y="107.00" width="100.70" height="38.00" rx="2" fill="#4397f5"/>
+<text x="289.35" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.22</text>
+<rect x="339.70" y="107.00" width="422.46" height="38.00" rx="2" fill="#16c46b"/><rect x="339.70" y="107.00" width="422.46" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="550.93" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.92</text>
+<text x="772.16" y="132.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.139 s</text>
 <text x="224.00" y="190.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">FastCompile · 2 jobs</text>
-<rect x="239.00" y="165.00" width="50.24" height="38.00" rx="2" fill="#4397f5"/>
-<text x="264.12" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.15</text>
-<rect x="289.24" y="165.00" width="370.33" height="38.00" rx="2" fill="#16c46b"/><rect x="289.24" y="165.00" width="370.33" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="474.41" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">1.13</text>
-<text x="669.57" y="190.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.282 s</text>
+<rect x="239.00" y="165.00" width="52.01" height="38.00" rx="2" fill="#4397f5"/>
+<text x="265.00" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.11</text>
+<rect x="291.01" y="165.00" width="371.44" height="38.00" rx="2" fill="#16c46b"/><rect x="291.01" y="165.00" width="371.44" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="476.73" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.81</text>
+<text x="672.45" y="190.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.922 s</text>
 <text x="224.00" y="248.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">FastCompile · 3 jobs</text>
-<rect x="239.00" y="223.00" width="59.47" height="38.00" rx="2" fill="#4397f5"/>
-<text x="268.73" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.18</text>
-<rect x="298.47" y="223.00" width="372.62" height="38.00" rx="2" fill="#16c46b"/><rect x="298.47" y="223.00" width="372.62" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="484.78" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">1.14</text>
-<text x="681.09" y="248.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.317 s</text>
+<rect x="239.00" y="223.00" width="52.33" height="38.00" rx="2" fill="#4397f5"/>
+<text x="265.17" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.11</text>
+<rect x="291.33" y="223.00" width="365.05" height="38.00" rx="2" fill="#16c46b"/><rect x="291.33" y="223.00" width="365.05" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="473.86" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.79</text>
+<text x="666.38" y="248.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.909 s</text>
 </g>
 </svg>

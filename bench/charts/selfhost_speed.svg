@@ -13,16 +13,16 @@
 <text x="28.00" y="137.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">Direct Wasm64</text>
 <rect x="266.00" y="109.00" width="414.00" height="44.00" rx="2" fill="#f0f5f9"/>
 <rect x="266.00" y="109.00" width="414.00" height="44.00" rx="2" fill="#16c46b"/>
-<text x="778.00" y="138.00" text-anchor="end" font-size="22" font-weight="700" fill="#00723f">412×</text>
-<text x="924.00" y="137.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">0.71 s</text>
+<text x="778.00" y="138.00" text-anchor="end" font-size="22" font-weight="700" fill="#00723f">524×</text>
+<text x="924.00" y="137.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">0.56 s</text>
 <text x="28.00" y="203.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">Native via wtime-aot</text>
 <rect x="266.00" y="175.00" width="414.00" height="44.00" rx="2" fill="#f0f5f9"/>
-<rect x="266.00" y="175.00" width="232.53" height="44.00" rx="2" fill="#16c46b"/><rect x="266.00" y="175.00" width="232.53" height="44.00" rx="2" fill="url(#stripe)"/>
-<text x="778.00" y="204.00" text-anchor="end" font-size="22" font-weight="700" fill="#00723f">232×</text>
-<text x="924.00" y="203.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">1.26 s</text>
+<rect x="266.00" y="175.00" width="227.66" height="44.00" rx="2" fill="#16c46b"/><rect x="266.00" y="175.00" width="227.66" height="44.00" rx="2" fill="url(#stripe)"/>
+<text x="778.00" y="204.00" text-anchor="end" font-size="22" font-weight="700" fill="#00723f">288×</text>
+<text x="924.00" y="203.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">1.02 s</text>
 <text x="28.00" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">Upstream + Clang</text>
 <rect x="266.00" y="241.00" width="414.00" height="44.00" rx="2" fill="#f0f5f9"/>
-<rect x="266.00" y="241.00" width="1.00" height="44.00" rx="2" fill="#4397f5"/>
+<rect x="266.00" y="241.00" width="0.79" height="44.00" rx="2" fill="#4397f5"/>
 <text x="778.00" y="270.00" text-anchor="end" font-size="22" font-weight="700" fill="#155cae">1×</text>
 <text x="924.00" y="269.00" text-anchor="end" font-size="18" font-weight="700" fill="#11273f">292.65 s</text>
 </g>
