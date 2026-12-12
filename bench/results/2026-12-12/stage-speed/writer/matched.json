@@ -1,0 +1,498 @@
+{
+  "pin": "0eed9a5485db7a77426656537a6be75a01aea4b2",
+  "sha256": {
+    "runner": "8a5596a2f5bda425e2d3132b65f631d0ffb353b46c81bf1d30b063c7a9ef5ddc",
+    "before": "6245300bc079e73595d896f7cb11b6731a1e80f84ebabf828b3a1cd062d18b33",
+    "before.wasm": "1f45aab3362310512cc628721e4c14bee0eb7e39e53bbdac0902d2302abe3115",
+    "before-worker.wasm": "623e546e3253718209f37131eb9d05651c9f2138686f6fa651a29fde0d83fc5b",
+    "after": "0dfa743b3dd10c950b4a4b5f0f82e7be27a91829be59ca7e60c95c5cae16b538",
+    "after.wasm": "023f524822c148319f1cc06c11565fe51aa4f9ff74e47093165a445c523e6ac3",
+    "after-worker.wasm": "6e7808c53ded4153c0b95f9a7a8d8dfaccd3c16b710880b134d7a07133b6d2fc"
+  },
+  "pairs": [
+    {
+      "mode": "worker",
+      "round": 2,
+      "after": {
+        "wall": 2.117409784987103,
+        "cpu": 6.725156,
+        "other_cpus": 8.68742750242244,
+        "instructions": 53141212508,
+        "rss_kib": 1513280,
+        "worker": true,
+        "worker_send_ns": 28542048,
+        "worker_join_ns": 75827492,
+        "worker_optimize_ns": 200361362,
+        "worker_backend_ns": 682279957,
+        "parse_ns": 78854185,
+        "typecheck_ns": 1320647557,
+        "lifetime_ns": 877971957,
+        "optimize_ns": 560,
+        "backend_ns": 5054420
+      },
+      "before": {
+        "wall": 2.246106147998944,
+        "cpu": 6.897547,
+        "other_cpus": 8.972173028420935,
+        "instructions": 54122751292,
+        "rss_kib": 1517716,
+        "worker": true,
+        "worker_send_ns": 26443241,
+        "worker_join_ns": 33028111,
+        "worker_optimize_ns": 190483511,
+        "worker_backend_ns": 777927050,
+        "parse_ns": 79260362,
+        "typecheck_ns": 1366828440,
+        "lifetime_ns": 1005151220,
+        "optimize_ns": 390,
+        "backend_ns": 5612376
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "mode": "serial",
+      "round": 1,
+      "before": {
+        "wall": 3.014748015004443,
+        "cpu": 6.633013,
+        "other_cpus": 10.00647047444929,
+        "instructions": 53233014875,
+        "rss_kib": 1058216,
+        "worker": false,
+        "parse_ns": 85457865,
+        "typecheck_ns": 1306739083,
+        "lifetime_ns": 977364561,
+        "optimize_ns": 182472819,
+        "backend_ns": 702128062
+      },
+      "after": {
+        "wall": 2.934608730021864,
+        "cpu": 6.655275,
+        "other_cpus": 9.103334535434408,
+        "instructions": 52249476747,
+        "rss_kib": 1050752,
+        "worker": false,
+        "parse_ns": 94348431,
+        "typecheck_ns": 1255338114,
+        "lifetime_ns": 914888219,
+        "optimize_ns": 186791172,
+        "backend_ns": 685683332
+      }
+    },
+    {
+      "mode": "serial",
+      "round": 1,
+      "before": {
+        "wall": 3.0548627650132403,
+        "cpu": 6.676358,
+        "other_cpus": 9.559723053509437,
+        "instructions": 53227680626,
+        "rss_kib": 1053472,
+        "worker": false,
+        "parse_ns": 83876674,
+        "typecheck_ns": 1290561332,
+        "lifetime_ns": 972181764,
+        "optimize_ns": 183444493,
+        "backend_ns": 691577847
+      },
+      "after": {
+        "wall": 3.1161301270185504,
+        "cpu": 6.837597,
+        "other_cpus": 10.89248574882312,
+        "instructions": 52255658906,
+        "rss_kib": 1061820,
+        "worker": false,
+        "parse_ns": 87432842,
+        "typecheck_ns": 1449163536,
+        "lifetime_ns": 1047340010,
+        "optimize_ns": 211824682,
+        "backend_ns": 665053137
+      }
+    },
+    {
+      "mode": "serial",
+      "round": 1,
+      "before": {
+        "wall": 2.4460729509883095,
+        "cpu": 6.124531,
+        "other_cpus": 6.8131528919870314,
+        "instructions": 53234522569,
+        "rss_kib": 1054448,
+        "worker": false,
+        "parse_ns": 71892186,
+        "typecheck_ns": 1034587768,
+        "lifetime_ns": 766525325,
+        "optimize_ns": 163217195,
+        "backend_ns": 644274133
+      },
+      "after": {
+        "wall": 3.0719356359913945,
+        "cpu": 6.769532,
+        "other_cpus": 10.89881819388933,
+        "instructions": 52250396922,
+        "rss_kib": 1066836,
+        "worker": false,
+        "parse_ns": 87855799,
+        "typecheck_ns": 1402042761,
+        "lifetime_ns": 1073845021,
+        "optimize_ns": 248319152,
+        "backend_ns": 736175599
+      }
+    },
+    {
+      "mode": "worker",
+      "round": 1,
+      "before": {
+        "wall": 2.4843782620155253,
+        "cpu": 7.3546629999999995,
+        "other_cpus": 12.230559840535756,
+        "instructions": 54135986601,
+        "rss_kib": 1542616,
+        "worker": true,
+        "worker_send_ns": 28955015,
+        "worker_join_ns": 11528341,
+        "worker_optimize_ns": 240084992,
+        "worker_backend_ns": 878685969,
+        "parse_ns": 80006258,
+        "typecheck_ns": 1599559430,
+        "lifetime_ns": 1180218261,
+        "optimize_ns": 680,
+        "backend_ns": 5849274
+      },
+      "after": {
+        "wall": 2.103756358992541,
+        "cpu": 6.681249,
+        "other_cpus": 9.387375546429062,
+        "instructions": 53137846913,
+        "rss_kib": 1508032,
+        "worker": true,
+        "worker_send_ns": 28276799,
+        "worker_join_ns": 74064253,
+        "worker_optimize_ns": 175302993,
+        "worker_backend_ns": 699734239,
+        "parse_ns": 88902204,
+        "typecheck_ns": 1288439717,
+        "lifetime_ns": 864312706,
+        "optimize_ns": 480,
+        "backend_ns": 6675000
+      }
+    },
+    {
+      "mode": "worker",
+      "round": 1,
+      "before": {
+        "wall": 2.484815861011157,
+        "cpu": 7.365086,
+        "other_cpus": 11.503835937540124,
+        "instructions": 54118960725,
+        "rss_kib": 1554364,
+        "worker": true,
+        "worker_send_ns": 29106475,
+        "worker_join_ns": 17379,
+        "worker_optimize_ns": 238536871,
+        "worker_backend_ns": 850293011,
+        "parse_ns": 90081256,
+        "typecheck_ns": 1590979453,
+        "lifetime_ns": 1188486831,
+        "optimize_ns": 390,
+        "backend_ns": 5355838
+      },
+      "after": {
+        "wall": 2.2293250529910438,
+        "cpu": 7.086969000000001,
+        "other_cpus": 9.851874660709159,
+        "instructions": 53146401104,
+        "rss_kib": 1537180,
+        "worker": true,
+        "worker_send_ns": 30462736,
+        "worker_join_ns": 12230,
+        "worker_optimize_ns": 238319193,
+        "worker_backend_ns": 740904561,
+        "parse_ns": 93823513,
+        "typecheck_ns": 1404467069,
+        "lifetime_ns": 1050349925,
+        "optimize_ns": 530,
+        "backend_ns": 5870715
+      }
+    },
+    {
+      "mode": "worker",
+      "round": 1,
+      "before": {
+        "wall": 2.1697752029867843,
+        "cpu": 6.9569790000000005,
+        "other_cpus": 8.965454565587395,
+        "instructions": 54120280547,
+        "rss_kib": 1555616,
+        "worker": true,
+        "worker_send_ns": 38046111,
+        "worker_join_ns": 53209249,
+        "worker_optimize_ns": 194942514,
+        "worker_backend_ns": 792828988,
+        "parse_ns": 79868829,
+        "typecheck_ns": 1387776829,
+        "lifetime_ns": 999205513,
+        "optimize_ns": 670,
+        "backend_ns": 5768475
+      },
+      "after": {
+        "wall": 2.200221690000035,
+        "cpu": 7.060156,
+        "other_cpus": 9.730766721044242,
+        "instructions": 53146952381,
+        "rss_kib": 1524776,
+        "worker": true,
+        "worker_send_ns": 29205603,
+        "worker_join_ns": 41248821,
+        "worker_optimize_ns": 237320589,
+        "worker_backend_ns": 797471190,
+        "parse_ns": 74356561,
+        "typecheck_ns": 1428676264,
+        "lifetime_ns": 1067382013,
+        "optimize_ns": 750,
+        "backend_ns": 5818855
+      }
+    },
+    {
+      "mode": "native",
+      "round": 1,
+      "before": {
+        "wall": 1.0479014800221194,
+        "cpu": 1.774488,
+        "other_cpus": 10.06345749194493,
+        "instructions": 10299297871,
+        "rss_kib": 636600,
+        "worker": false,
+        "parse_ns": 76800846,
+        "typecheck_ns": 746746486,
+        "lifetime_ns": 544924033,
+        "optimize_ns": 104628170,
+        "backend_ns": 78186208
+      },
+      "after": {
+        "wall": 1.172503848996712,
+        "cpu": 1.7391269999999999,
+        "other_cpus": 11.130771989437996,
+        "instructions": 9743081307,
+        "rss_kib": 633980,
+        "worker": false,
+        "parse_ns": 50822123,
+        "typecheck_ns": 717992900,
+        "lifetime_ns": 537320889,
+        "optimize_ns": 136467927,
+        "backend_ns": 175481392
+      }
+    },
+    {
+      "mode": "native",
+      "round": 1,
+      "before": {
+        "wall": 1.2995771820133086,
+        "cpu": 1.7847069999999998,
+        "other_cpus": 13.177588247203635,
+        "instructions": 10299071991,
+        "rss_kib": 630316,
+        "worker": false,
+        "parse_ns": 88893714,
+        "typecheck_ns": 798035827,
+        "lifetime_ns": 539912444,
+        "optimize_ns": 165685421,
+        "backend_ns": 164854866
+      },
+      "after": {
+        "wall": 1.2604940289747901,
+        "cpu": 1.7523009999999999,
+        "other_cpus": 12.77887767005408,
+        "instructions": 9743291443,
+        "rss_kib": 624588,
+        "worker": false,
+        "parse_ns": 100331875,
+        "typecheck_ns": 913845449,
+        "lifetime_ns": 546581733,
+        "optimize_ns": 115542183,
+        "backend_ns": 84427041
+      }
+    },
+    {
+      "mode": "native",
+      "round": 1,
+      "before": {
+        "wall": 0.9498571419971995,
+        "cpu": 1.703986,
+        "other_cpus": 10.26050504771441,
+        "instructions": 10299306605,
+        "rss_kib": 618568,
+        "worker": false,
+        "parse_ns": 50031668,
+        "typecheck_ns": 673562828,
+        "lifetime_ns": 495469862,
+        "optimize_ns": 108927773,
+        "backend_ns": 79508111
+      },
+      "after": {
+        "wall": 0.9268793709925376,
+        "cpu": 1.6460199999999998,
+        "other_cpus": 9.832973184255593,
+        "instructions": 9743146326,
+        "rss_kib": 631764,
+        "worker": false,
+        "parse_ns": 49858059,
+        "typecheck_ns": 657185257,
+        "lifetime_ns": 480257024,
+        "optimize_ns": 107853449,
+        "backend_ns": 73423228
+      }
+    },
+    {
+      "mode": "single",
+      "round": 1,
+      "before": {
+        "wall": 1.2951400099846069,
+        "cpu": 1.210892,
+        "other_cpus": 10.901607464142739,
+        "instructions": 8522730253,
+        "rss_kib": 405724,
+        "worker": false,
+        "parse_ns": 52759332,
+        "typecheck_ns": 757163544,
+        "lifetime_ns": 576775052,
+        "optimize_ns": 162348541,
+        "backend_ns": 299901342
+      },
+      "after": {
+        "wall": 1.5184678429795895,
+        "cpu": 1.36361,
+        "other_cpus": 14.25541548342414,
+        "instructions": 8100056540,
+        "rss_kib": 406396,
+        "worker": false,
+        "parse_ns": 64636781,
+        "typecheck_ns": 901817212,
+        "lifetime_ns": 669211725,
+        "optimize_ns": 162412220,
+        "backend_ns": 367864812
+      }
+    },
+    {
+      "mode": "single",
+      "round": 1,
+      "before": {
+        "wall": 1.4480748290079646,
+        "cpu": 1.343457,
+        "other_cpus": 13.2496902892595,
+        "instructions": 8522833684,
+        "rss_kib": 405644,
+        "worker": false,
+        "parse_ns": 75080917,
+        "typecheck_ns": 883363564,
+        "lifetime_ns": 660343228,
+        "optimize_ns": 154830486,
+        "backend_ns": 307454146
+      },
+      "after": {
+        "wall": 1.2255236610071734,
+        "cpu": 1.161154,
+        "other_cpus": 10.092702730735397,
+        "instructions": 8100058330,
+        "rss_kib": 406096,
+        "worker": false,
+        "parse_ns": 63978064,
+        "typecheck_ns": 746293320,
+        "lifetime_ns": 546373525,
+        "optimize_ns": 131369618,
+        "backend_ns": 264494896
+      }
+    },
+    {
+      "mode": "single",
+      "round": 1,
+      "before": {
+        "wall": 1.214567197021097,
+        "cpu": 1.1447740000000002,
+        "other_cpus": 9.802031562556495,
+        "instructions": 8522851083,
+        "rss_kib": 405484,
+        "worker": false,
+        "parse_ns": 61711438,
+        "typecheck_ns": 731122322,
+        "lifetime_ns": 549465677,
+        "optimize_ns": 145571112,
+        "backend_ns": 257690537
+      },
+      "after": {
+        "wall": 1.1575842310267035,
+        "cpu": 1.100946,
+        "other_cpus": 9.6140338661236,
+        "instructions": 8099796127,
+        "rss_kib": 406328,
+        "worker": false,
+        "parse_ns": 56917967,
+        "typecheck_ns": 700169088,
+        "lifetime_ns": 517057333,
+        "optimize_ns": 132261323,
+        "backend_ns": 251492794
+      }
+    },
+    {
+      "mode": "native",
+      "round": 2,
+      "after": {
+        "wall": 1.4663674400071613,
+        "cpu": 1.7622639999999998,
+        "other_cpus": 13.814911220287117,
+        "instructions": 9743046262,
+        "rss_kib": 632936,
+        "worker": false,
+        "parse_ns": 51237901,
+        "typecheck_ns": 1033065922,
+        "lifetime_ns": 800220476,
+        "optimize_ns": 168989781,
+        "backend_ns": 152085874
+      },
+      "before": {
+        "wall": 1.4621706960024312,
+        "cpu": 1.771093,
+        "other_cpus": 14.511921937707474,
+        "instructions": 10299205716,
+        "rss_kib": 625840,
+        "worker": false,
+        "parse_ns": 110915852,
+        "typecheck_ns": 983016034,
+        "lifetime_ns": 727261366,
+        "optimize_ns": 144233700,
+        "backend_ns": 165400643
+      }
+    },
+    {
+      "mode": "native",
+      "round": 2,
+      "after": {
+        "wall": 1.5880887170205824,
+        "cpu": 1.749911,
+        "other_cpus": 14.659186700667314,
+        "instructions": 9743344147,
+        "rss_kib": 621696,
+        "worker": false,
+        "parse_ns": 88378167,
+        "typecheck_ns": 1095041209,
+        "lifetime_ns": 772834221,
+        "optimize_ns": 198932431,
+        "backend_ns": 148560485
+      },
+      "before": {
+        "wall": 1.6990747379895765,
+        "cpu": 1.8512,
+        "other_cpus": 14.73084111039158,
+        "instructions": 10298888541,
+        "rss_kib": 633960,
+        "worker": false,
+        "parse_ns": 105986341,
+        "typecheck_ns": 1150259536,
+        "lifetime_ns": 892699499,
+        "optimize_ns": 188367895,
+        "backend_ns": 200303902
+      }
+    }
+  ]
+}

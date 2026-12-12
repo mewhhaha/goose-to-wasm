@@ -103,7 +103,7 @@ Native `goosew` with eight jobs rebuilt the full compiler in **0.565 s**. Runnin
 
 ![Median full rebuild time for native goosew and the Wasm64 compiler running in wtime-aot](bench/charts/self_compile.svg)
 
-The cold run includes translating the compiler to machine code. The cached run reuses that code and still recompiles every Goose source file.
+The cold run includes translating the compiler to machine code. The cached run reuses that code and still recompiles every Goose source file. We measured [reference type caching](bench/results/2026-12-12/stage-speed/README.md) separately under heavier load.
 
 ### Building small programs
 

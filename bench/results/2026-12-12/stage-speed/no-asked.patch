@@ -1,0 +1,43 @@
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -6727,8 +6727,7 @@
+             }
+         }
+     }
+-    l.asked.clear();
+-    var heads: i32[32] = [0; 32];
++
+     var exact_local_shrink = false;
+     if l.sets[receiver.place].count == 1 {
+         let sa = l.alts[l.sets[receiver.place].first];
+@@ -6843,15 +6842,8 @@
+         var a = cell_type; var b = place; var c = -2;
+         if reference { a = p.types[cell_type].element; b = l.cells[candidate].live_refs; }
+         else { c = l.roots[root].live_contents; }
+-        var into = false; var known = false; var known_glob = false;
+-        let bucket = (a ^ (b << 1) ^ (b >> 4) ^ c) & 31;
+-        var at = heads[bucket];
+-        while at > 0 {
+-            let old: const LifeAsked& = l.asked[(at as i64) - 1];
+-            if old.a == a && old.b == b && old.c == c { known = true; into = old.into; known_glob = old.all_global; break; }
+-            at = old.next;
+-        }
+-        if !known {
++        var into = false;
++        {
+             var value = LifeValue { type_id: cell_type as i32 };
+             if reference { value.refs = b as i32; } else { value.place = b as i32; value.contents = c as i32; }
+             l.last_walk_global = true;
+@@ -6866,12 +6858,6 @@
+                 }
+             }
+             if is_glob && !this_glob { all_glob_walks_global = false; }
+-            if l.asked.len < 64 {
+-                l.asked.push(LifeAsked { a: a, b: b, c: c, into: into, next: heads[bucket], all_global: this_glob });
+-                heads[bucket] = l.asked.len as i32;
+-            }
+-        } else if is_glob && !known_glob {
+-            all_glob_walks_global = false;
+         }
+         if into {
+             any_into = true;

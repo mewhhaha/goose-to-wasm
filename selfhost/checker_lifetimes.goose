@@ -210,6 +210,9 @@ struct LifeGlobalShrinkClean {
     all: bool = false,
 }
 struct LifeOvSlot { gen: i32 = 0, root: i32 = -1, comp: i32 = -1, tt: i32 = -1, flags: u8 = 0, ans: bool = false }
+struct LifeWalkPlan {
+    first: i64 = -1, element: i64 = -1, start: i64 = 0, flags: u8 = 0
+}
 struct LifeWalkElem { type_id: i32 = -1, flags: u8 = 0 }
 struct LifeWalk { root: i64, type_id: i64 }
 struct LifeWalkSlot { root: i32 = -1, type_id: i32 = -1, gen: i32 = 0 }
@@ -571,6 +574,7 @@ root struct Lifetimes {
     // live_words[w / 64] while live_bits[w] is not zero.
     live_bits: u64[>..] = [], live_words: u64[>..] = [], holder_bits: u64[>..] = [],
     live_holder_bits: u64[>..] = [], live_holder_words: u64[>..] = [],
+    walk_plans: LifeWalkPlan[>..] = [],
     walk_work: LifeWalk[>..] = [], walk_scanned: i64[>..] = [],
     walk_seen: LifeWalkSlot[>..] = [], walk_seen_count: i64 = 0, walk_gen: i64 = 0, walk_elems: LifeWalkElem[>..] = [], last_walk_global: bool = false,
     shrink_safe: LifeWalkSlot[>..] = [], shrink_safe_count: i64 = 0, shrink_safe_gen: i64 = 0, shrink_safe_global: bool = true,
@@ -5724,6 +5728,41 @@ fn life_holder_list(p: const Program&, l: Lifetimes&, holder: i64) {
     var found: i64[>..] = []; life_holder_scan(p, l.kills[..], holder, -1, found);
     l.holder_starts[holder] = l.holder_refs.len; l.holder_counts[holder] = found.len; l.holder_refs.append(found);
 }
+// A nonempty range in holder_refs is append-only. Once types are frozen,
+// its element classifications depend only on the target element. Live roots,
+// overlap and visibility still have to be checked on every walk.
+fn life_walk_plan(p: const Program&, l: Lifetimes&, first: i64, count: i64, listed: bool, element: i64) -> LifeWalkPlan {
+    var slot: i64 = -1;
+    if listed && l.nodes_prepared {
+        if l.walk_plans.len == 0 {
+            l.walk_plans.resize(if l.par_val_worker || p.nodes.len < 32768 { 128 } else { 2048 }, LifeWalkPlan {});
+        }
+        slot = (first * 257 + element * 31 + (first >> 4)) & (l.walk_plans.len - 1);
+        let old = l.walk_plans[slot];
+        if old.first == first && old.element == element { return old; }
+    }
+    // Bound the space occupied by old and displaced plans. A larger single
+    // walk still fits in the same growable scratch array as before.
+    if l.walk_elems.len + count > 65536 {
+        l.walk_elems.clear();
+        l.walk_plans.clear(); slot = -1;
+    }
+    var plan = LifeWalkPlan { first: first, element: element, start: l.walk_elems.len };
+    for item in 0..count {
+        let ty = if listed { l.holder_refs[first + item] } else { l.walk_scanned[item] };
+        let t: const Type& = p.types[ty];
+        let elem = t.element;
+        var flags: u8 = 0;
+        if life_contains_memo(p, l, element, elem) { flags |= 1; }
+        if life_tf_holds(p, l, elem) { flags |= 2; }
+        if l.has_byteview && t.kind == TY_SLICE && elem == TYPE_U8 { flags |= 4; }
+        plan.flags |= flags;
+        l.walk_elems.push(LifeWalkElem { type_id: elem as i32, flags: flags });
+    }
+    if slot >= 0 { l.walk_plans[slot] = plan; }
+    return plan;
+}
+
 fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i64, target: i64, element: i64, slot_safe: bool, use_safe: bool = false, settled: bool = false) -> bool {
     l.last_walk_global = false;
     var slot: i64 = -1;
@@ -5796,22 +5835,11 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
         } else {
             l.walk_scanned.clear(); life_holder_scan(p, l.kills[..], held.type_id, first_kill, l.walk_scanned); count = l.walk_scanned.len;
         }
-        l.walk_elems.clear();
-        var any_reaches = false; var any_leads = false; var has_any_ref = false; var any_u8_slice = false;
-        for item in 0..count {
-            var ty = 0; if listed { ty = l.holder_refs[first + item]; } else { ty = l.walk_scanned[item]; }
-            let t: const Type& = p.types[ty];
-            has_any_ref = true;
-            let elem = t.element;
-            let is_u8_slice = l.has_byteview && t.kind == TY_SLICE && elem == TYPE_U8;
-            if is_u8_slice { any_u8_slice = true; }
-            var fl: u8 = 0;
-            if life_contains_memo(p, l, element, elem) { fl |= 1; any_reaches = true; }
-            if life_tf_holds(p, l, elem) { fl |= 2; any_leads = true; }
-            if is_u8_slice { fl |= 4; }
-            l.walk_elems.push(LifeWalkElem { type_id: elem as i32, flags: fl });
-        }
-        if !has_any_ref { continue; }
+        if count == 0 { continue; }
+        let plan = life_walk_plan(p, l, first, count, listed, element);
+        let any_reaches = (plan.flags & 1) != 0;
+        let any_leads = (plan.flags & 2) != 0;
+        let any_u8_slice = (plan.flags & 4) != 0;
         var holding: i64 = live_contents;
         if class_frame >= 0 && l.frames[class_frame].stored_first >= 0 { holding = life_join(l, holding, life_class_stores(p, l, held.root)); }
         if !any_reaches && !any_leads && !life_has_bytes(l, holding) && !(any_u8_slice && life_has_class_root(l, holding)) { continue; }
@@ -5825,7 +5853,7 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
                 if orig.byteview {
                     if life_shrink_alt_overlaps(p, l, orig, target, slot_safe, use_safe) { return true; }
                     if !can_lead { continue; }
-                    for e in l.walk_elems {
+                    for e in l.walk_elems[plan.start..plan.start + count] {
                         if (e.flags & 2) == 0 { continue; }
                         let elem = e.type_id as i64;
                         if use_safe && life_walk_set_has(l.shrink_safe, l.shrink_safe_gen, orig.root as i64, elem) { skipped_safe = true; }
@@ -5848,7 +5876,7 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
                 let overlaps = may_reach && life_shrink_alt_overlaps(p, l, orig, target, slot_safe, use_safe);
                 if !overlaps && !can_lead { continue; }
                 let gbound = life_is_global_bound(l, orig);
-                for e in l.walk_elems {
+                for e in l.walk_elems[plan.start..plan.start + count] {
                     let want_ov = overlaps && (e.flags & 1) != 0;
                     let want_ld = can_lead && (e.flags & 2) != 0;
                     if !want_ov && !want_ld { continue; }
@@ -5866,7 +5894,7 @@ fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i6
                 all_global = false;
                 let orig_tt = orig.target_type as i64;
                 let gbound = !orig.byteview && life_is_global_bound(l, orig);
-                for e in l.walk_elems {
+                for e in l.walk_elems[plan.start..plan.start + count] {
                     let reaches = (e.flags & 1) != 0;
                     let leads = (e.flags & 2) != 0;
                     let may_bv = (e.flags & 4) != 0;

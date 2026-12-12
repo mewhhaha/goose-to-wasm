@@ -1,0 +1,80 @@
+{
+  "schema": "goose-qualification-v1",
+  "started": "2026-12-12T11:25:28+0100",
+  "head": "dd0e32d26c941c5f96382593bad116a940c5b91d",
+  "dirty": true,
+  "since": "dd0e32d",
+  "units_pass": false,
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 2.4
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 171.1,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 15.0,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 70.2,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 83.1,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 82.472, \"candidate\": 78.266}}",
+      "differing": []
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 1,
+      "seconds": 140.8
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "6101b741153351a0921b118be4419e5117353784d0373b458c7594eb4e8616e1",
+    "next_generation_c_sha256": "02872c4842f3b52fd1fc89c21ca7f3ac8ce11290ed7727eb2c8bac3332bf3875",
+    "third_generation_c_sha256": "02872c4842f3b52fd1fc89c21ca7f3ac8ce11290ed7727eb2c8bac3332bf3875",
+    "executable_sha256": "0dfa743b3dd10c950b4a4b5f0f82e7be27a91829be59ca7e60c95c5cae16b538",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": true,
+      "build-next-generation": true
+    }
+  },
+  "seconds": 173.6,
+  "status": "failed",
+  "failed": [
+    "unit-tests"
+  ],
+  "unit_suite_rerun": {
+    "compiler_sha256": "0dfa743b3dd10c950b4a4b5f0f82e7be27a91829be59ca7e60c95c5cae16b538",
+    "exit": 0,
+    "fixes": [
+      "Use a copy of scripts so Node resolves the entry point",
+      "Set PYTHON to the absolute virtualenv interpreter path"
+    ],
+    "result": [
+      "Ran 246 tests in 108.109s",
+      "",
+      "OK (skipped=7)"
+    ]
+  }
+}

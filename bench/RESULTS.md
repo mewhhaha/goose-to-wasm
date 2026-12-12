@@ -12,7 +12,7 @@ Every run reads and checks the full compiler source tree, optimizes it and write
 
 ![Median time to rebuild the compiler natively or inside wtime-aot](charts/self_compile.svg)
 
-The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. [Run details and raw data](results/2026-12-12/self-compile/README.md) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. We measured [reference type caching](results/2026-12-12/stage-speed/README.md) separately under heavier load. [Run details and raw data](results/2026-12-12/self-compile/README.md) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
 ### Experimental workers
 
