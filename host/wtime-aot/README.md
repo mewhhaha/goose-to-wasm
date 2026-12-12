@@ -43,6 +43,8 @@ goose-wtime-aot --module-list edits.txt --inc-cache .aot --entry squid_goose_mai
 
 The standard Wasm compiler below runs its compilation stages serially. To use `--jobs auto` with this host, build the [optional two-job compiler](../../selfhost/wasm-jobs/README.md).
 
+Each worker runs on a host thread with its own Wasm memory. The host releases the temporary argument buffer after copying it into the worker. [Self-build measurements](../../bench/results/2026-12-12/cow-jobs/README.md) compare peak memory and time with experimental copy-on-write mappings.
+
 From the repository root, build a Wasm64 compiler with enough space for its
 fixed data regions. Then use that compiler to compile the same sources again.
 This assumes a current native `goosew` on PATH and the release host built above.

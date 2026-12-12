@@ -1,0 +1,96 @@
+--- a/host/threads.rs
++++ b/host/threads.rs
+@@ -27 +27 @@
+-pub type WorkerRunner = Arc<dyn Fn(i64, i32, Vec<u8>, bool) -> WorkerOutcome + Send + Sync>;
++pub type WorkerRunner = Arc<dyn Fn(i64, i32, crate::packet::Packet, bool) -> WorkerOutcome + Send + Sync>;
+@@ -205 +205 @@
+-    pub fn spawn(self: &Arc<Self>, worker_id: i32, packet: Vec<u8>, contained: bool) -> Result<i64, String> {
++    pub fn spawn(self: &Arc<Self>, worker_id: i32, packet: crate::packet::Packet, contained: bool) -> Result<i64, String> {
+--- a/host/wtime-aot/src/main.rs
++++ b/host/wtime-aot/src/main.rs
+@@ -11,0 +12 @@
++mod packet;
+@@ -64,0 +66 @@
++    scratch: Option<File>,
+@@ -87,0 +90 @@
++            scratch: None,
+@@ -422 +425,25 @@
+-            let packet = if len > 0 { read_mem(caller, ptr, len)? } else { Vec::new() };
++            let start = std::time::Instant::now();
++            let packet = if std::env::var_os("GOOSE_COW").is_some() && len >= 1024 * 1024 {
++                let mem = get_mem(caller)?;
++                if mem.ty(&*caller).is_shared() || !mem.ty(&*caller).is_64() {
++                    return Err(host_err("expected private memory64"));
++                }
++                let offset = ptr as usize;
++                // The first large spawn consumes the single-use scratch backing.
++                // Later spawns snapshot the current bytes, including any rewrites.
++                let backing = caller.data_mut().scratch.take().map(|file| (file, offset));
++                if backing.is_some() && offset.saturating_add(len) > 1 << 30 {
++                    return Err(host_err("packet outside the experimental scratch range"));
++                }
++                let data = mem.data_mut(&mut *caller);
++                let bytes = data.get_mut(offset..offset.saturating_add(len))
++                    .ok_or_else(|| host_err("bad packet"))?;
++                // SAFETY: this experiment uses private fixed-base wtime memory.
++                // The caller has stopped in the import and this range is in bounds.
++                unsafe { packet::Packet::capture(bytes, backing) }.map_err(|e| host_err(e.to_string()))?
++            } else {
++                packet::Packet::Copy(read_mem(caller, ptr, len)?)
++            };
++            if std::env::var_os("GOOSE_PACKET_STATS").is_some() {
++                eprintln!("capture {len} {}", start.elapsed().as_nanos());
++            }
+@@ -1533,0 +1561,5 @@
++    // This runner is only for the two pinned, single-memory benchmark guests.
++    if bytes.as_slice() != include_bytes!("../../../jobs.wasm").as_slice()
++        && bytes.as_slice() != include_bytes!("../../../lean.wasm").as_slice() {
++        return Err("unsupported benchmark guest".into());
++    }
+@@ -1599,0 +1632,7 @@
++    if std::env::var_os("GOOSE_DIRECT").is_some() {
++        let file = packet::new_image().map_err(|e| e.to_string())?;
++        file.set_len(1 << 30).map_err(|e| e.to_string())?;
++        *wtime_aot_host::memory::SCRATCH.lock().unwrap() =
++            Some(file.try_clone().map_err(|e| e.to_string())?);
++        host_state.scratch = Some(file);
++    }
+@@ -1770 +1809 @@
+-    packet: Vec<u8>,
++    packet: packet::Packet,
+@@ -1800 +1839,7 @@
+-    let ptr_val = if packet.is_empty() {
++    let len = packet.len();
++    let space = packet.space();
++    if space > i32::MAX as usize {
++        return threads::WorkerOutcome::Abort("packet too large".into());
++    }
++    let start = std::time::Instant::now();
++    let ptr_val = if len == 0 {
+@@ -1807 +1852 @@
+-        if let Err(e) = alloc.call(&mut store, &[Val::I32(packet.len() as i32)], &mut results) {
++        if let Err(e) = alloc.call(&mut store, &[Val::I32(space as i32)], &mut results) {
+@@ -1816 +1861 @@
+-        if ptr_usize.saturating_add(packet.len()) > data.len() {
++        let Some(dst) = data.get_mut(ptr_usize..ptr_usize.saturating_add(space)) else {
+@@ -1818,3 +1863,8 @@
+-        }
+-        data[ptr_usize..ptr_usize + packet.len()].copy_from_slice(&packet);
+-        results[0]
++        };
++        // SAFETY: fresh instance of the same private-memory module. Wasm is
++        // stopped and the entire requested scratch allocation is in bounds.
++        let delta = match unsafe { packet.deliver(dst) } {
++            Ok(delta) => delta,
++            Err(e) => return threads::WorkerOutcome::Abort(e.to_string()),
++        };
++        if is_64 { Val::I64((ptr_usize + delta) as i64) } else { results[0] }
+@@ -1822 +1872,7 @@
+-    match worker_fn.call(&mut store, &[Val::I32(worker_id), ptr_val, Val::I32(packet.len() as i32)], &mut []) {
++    if std::env::var_os("GOOSE_PACKET_STATS").is_some() {
++        eprintln!("deliver {len} {}", start.elapsed().as_nanos());
++    }
++    if std::env::var_os("GOOSE_KEEP").is_none() {
++        drop(packet);
++    }
++    match worker_fn.call(&mut store, &[Val::I32(worker_id), ptr_val, Val::I32(len as i32)], &mut []) {

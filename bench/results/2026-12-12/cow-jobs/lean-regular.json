@@ -1,0 +1,216 @@
+{
+  "sha256": {
+    "lean.wasm": "76fe933dcb4c9ed9431975f7493114a343789315ea3eff3d5eb4a243a5cbe08d",
+    "base.wasm": "1f45aab3362310512cc628721e4c14bee0eb7e39e53bbdac0902d2302abe3115",
+    "keep": "a2eb957af939f8f631508ceafa0a3546e473c588933d56664d1e25cc72b8bd8d",
+    "drop": "8a5596a2f5bda425e2d3132b65f631d0ffb353b46c81bf1d30b063c7a9ef5ddc"
+  },
+  "memory": [
+    {
+      "keep": {
+        "peak_pss_kib": 3346321,
+        "samples": 105
+      },
+      "drop": {
+        "peak_pss_kib": 2782069,
+        "samples": 81
+      }
+    },
+    {
+      "drop": {
+        "peak_pss_kib": 2839983,
+        "samples": 74
+      },
+      "keep": {
+        "peak_pss_kib": 3384537,
+        "samples": 71
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "keep": {
+        "wall": 2.8123676,
+        "cpu": 8.395721,
+        "system": 0.746842,
+        "minor_faults": 230411,
+        "background_cpus": 10.3763757,
+        "pressure": 0.2945022,
+        "worker_send": 0.0313716,
+        "worker_join": 1.18e-05,
+        "worker_optimize": 0.210019,
+        "worker_backend": 0.8731179,
+        "life_send": 0.1163828,
+        "life_wait": 0.2545226,
+        "life_local": 0.1816738,
+        "life_remote": 0.3607871,
+        "life_split": 0.5525792,
+        "parse": 0.0871616,
+        "typecheck": 1.854235,
+        "lifetime": 1.466617,
+        "optimize": 3e-07,
+        "backend": 0.0058371
+      },
+      "drop": {
+        "wall": 3.3843083,
+        "cpu": 8.395695,
+        "system": 0.727972,
+        "minor_faults": 231017,
+        "background_cpus": 11.2464089,
+        "pressure": 0.4950995,
+        "worker_send": 0.0301148,
+        "worker_join": 1.54e-05,
+        "worker_optimize": 0.1967354,
+        "worker_backend": 0.9258908,
+        "life_send": 0.1492796,
+        "life_wait": 0.4464272,
+        "life_local": 0.253655,
+        "life_remote": 0.6323586,
+        "life_split": 0.8493619,
+        "parse": 0.0893742,
+        "typecheck": 2.2679582,
+        "lifetime": 1.919623,
+        "optimize": 3e-07,
+        "backend": 0.0212046
+      }
+    },
+    {
+      "drop": {
+        "wall": 4.8659143,
+        "cpu": 9.065094,
+        "system": 0.735901,
+        "minor_faults": 228304,
+        "background_cpus": 14.0676753,
+        "pressure": 0.7985671,
+        "worker_send": 0.0477106,
+        "worker_join": 1.36e-05,
+        "worker_optimize": 0.5213468,
+        "worker_backend": 1.5223303,
+        "life_send": 0.1475562,
+        "life_wait": 0.6147318,
+        "life_local": 0.2567003,
+        "life_remote": 0.7470573,
+        "life_split": 1.0189883,
+        "parse": 0.1440248,
+        "typecheck": 3.0487931,
+        "lifetime": 2.4410271,
+        "optimize": 2e-07,
+        "backend": 0.0062638
+      },
+      "keep": {
+        "wall": 5.3704804,
+        "cpu": 9.120089,
+        "system": 0.734782,
+        "minor_faults": 230365,
+        "background_cpus": 14.2476865,
+        "pressure": 0.8039831,
+        "worker_send": 0.0707736,
+        "worker_join": 1.6e-05,
+        "worker_optimize": 0.417701,
+        "worker_backend": 1.7768409,
+        "life_send": 0.1814112,
+        "life_wait": 0.5168361,
+        "life_local": 0.3195652,
+        "life_remote": 0.7546785,
+        "life_split": 1.0178124,
+        "parse": 0.2344604,
+        "typecheck": 3.5238499,
+        "lifetime": 2.58989,
+        "optimize": 3e-07,
+        "backend": 0.0061705
+      }
+    },
+    {
+      "keep": {
+        "wall": 5.2922404,
+        "cpu": 9.114461,
+        "system": 0.787042,
+        "minor_faults": 231139,
+        "background_cpus": 14.2269436,
+        "pressure": 0.7753407,
+        "worker_send": 0.0302268,
+        "worker_join": 1.33e-05,
+        "worker_optimize": 0.2827849,
+        "worker_backend": 1.4807859,
+        "life_send": 0.1884134,
+        "life_wait": 0.502571,
+        "life_local": 0.291582,
+        "life_remote": 0.6577415,
+        "life_split": 0.9825664,
+        "parse": 0.2718443,
+        "typecheck": 3.4242159,
+        "lifetime": 2.7550177,
+        "optimize": 3e-07,
+        "backend": 0.0068256
+      },
+      "drop": {
+        "wall": 5.3559363,
+        "cpu": 9.215923,
+        "system": 0.77043,
+        "minor_faults": 231118,
+        "background_cpus": 14.234853,
+        "pressure": 0.7894626,
+        "worker_send": 0.040145,
+        "worker_join": 1.54e-05,
+        "worker_optimize": 0.2937984,
+        "worker_backend": 1.3159796,
+        "life_send": 0.1352903,
+        "life_wait": 0.7964887,
+        "life_local": 0.2621708,
+        "life_remote": 0.9085206,
+        "life_split": 1.1939499,
+        "parse": 0.2279046,
+        "typecheck": 3.4811349,
+        "lifetime": 2.7238502,
+        "optimize": 7e-07,
+        "backend": 0.0078095
+      }
+    },
+    {
+      "drop": {
+        "wall": 4.6704235,
+        "cpu": 9.113705,
+        "system": 0.751922,
+        "minor_faults": 230438,
+        "background_cpus": 14.0207866,
+        "pressure": 0.7782332,
+        "worker_send": 0.0517217,
+        "worker_join": 1.3e-05,
+        "worker_optimize": 0.467315,
+        "worker_backend": 1.5818568,
+        "life_send": 0.1360488,
+        "life_wait": 0.4982834,
+        "life_local": 0.2422373,
+        "life_remote": 0.6536072,
+        "life_split": 0.8765695,
+        "parse": 0.132888,
+        "typecheck": 3.0440029,
+        "lifetime": 2.2803554,
+        "optimize": 3e-07,
+        "backend": 0.0075884
+      },
+      "keep": {
+        "wall": 5.4716364,
+        "cpu": 9.191053,
+        "system": 0.783347,
+        "minor_faults": 229534,
+        "background_cpus": 14.2746829,
+        "pressure": 0.7996677,
+        "worker_send": 0.0433094,
+        "worker_join": 1.36e-05,
+        "worker_optimize": 0.3311631,
+        "worker_backend": 1.5049522,
+        "life_send": 0.1743886,
+        "life_wait": 0.528621,
+        "life_local": 0.3214225,
+        "life_remote": 0.7152587,
+        "life_split": 1.0244321,
+        "parse": 0.2121463,
+        "typecheck": 3.5820272,
+        "lifetime": 2.7819947,
+        "optimize": 2e-07,
+        "backend": 0.0104951
+      }
+    }
+  ]
+}

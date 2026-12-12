@@ -1797,6 +1797,7 @@ fn run_worker_wtime_aot(
         return threads::WorkerOutcome::Abort("worker module missing goose.worker export (line 0)".into());
     };
     let is_64 = matches!(worker_fn.ty(&store).params().nth(1), Some(ValType::I64));
+    let packet_len = packet.len();
     let ptr_val = if packet.is_empty() {
         if is_64 { Val::I64(0) } else { Val::I32(0) }
     } else {
@@ -1804,7 +1805,7 @@ fn run_worker_wtime_aot(
             return threads::WorkerOutcome::Abort("worker module missing goose.packet_alloc export (line 0)".into());
         };
         let mut results = [Val::I64(0)];
-        if let Err(e) = alloc.call(&mut store, &[Val::I32(packet.len() as i32)], &mut results) {
+        if let Err(e) = alloc.call(&mut store, &[Val::I32(packet_len as i32)], &mut results) {
             return threads::WorkerOutcome::Abort(format!("{e} (line 0)"));
         }
         let ptr_usize = match results[0] {
@@ -1813,13 +1814,15 @@ fn run_worker_wtime_aot(
             _ => return threads::WorkerOutcome::Abort("goose.packet_alloc did not return address (line 0)".into()),
         };
         let data = mem.data_mut(&mut store);
-        if ptr_usize.saturating_add(packet.len()) > data.len() {
+        if ptr_usize.saturating_add(packet_len) > data.len() {
             return threads::WorkerOutcome::Abort("packet overflows worker memory (line 0)".into());
         }
-        data[ptr_usize..ptr_usize + packet.len()].copy_from_slice(&packet);
+        data[ptr_usize..ptr_usize + packet_len].copy_from_slice(&packet);
         results[0]
     };
-    match worker_fn.call(&mut store, &[Val::I32(worker_id), ptr_val, Val::I32(packet.len() as i32)], &mut []) {
+    // The guest owns its copy now. Release the host buffer before the worker runs.
+    drop(packet);
+    match worker_fn.call(&mut store, &[Val::I32(worker_id), ptr_val, Val::I32(packet_len as i32)], &mut []) {
         Ok(()) => threads::WorkerOutcome::Ok,
         Err(err) => {
             if let Some(code) = store.data().exit_code {

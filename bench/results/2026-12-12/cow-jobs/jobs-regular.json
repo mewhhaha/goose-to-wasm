@@ -1,0 +1,176 @@
+{
+  "sha256": {
+    "jobs.wasm": "623e546e3253718209f37131eb9d05651c9f2138686f6fa651a29fde0d83fc5b",
+    "base.wasm": "1f45aab3362310512cc628721e4c14bee0eb7e39e53bbdac0902d2302abe3115",
+    "keep": "a2eb957af939f8f631508ceafa0a3546e473c588933d56664d1e25cc72b8bd8d",
+    "drop": "8a5596a2f5bda425e2d3132b65f631d0ffb353b46c81bf1d30b063c7a9ef5ddc"
+  },
+  "memory": [
+    {
+      "keep": {
+        "peak_pss_kib": 1636337,
+        "samples": 79
+      },
+      "drop": {
+        "peak_pss_kib": 1537623,
+        "samples": 82
+      }
+    },
+    {
+      "drop": {
+        "peak_pss_kib": 1521241,
+        "samples": 77
+      },
+      "keep": {
+        "peak_pss_kib": 1621752,
+        "samples": 79
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "keep": {
+        "wall": 2.5039763,
+        "cpu": 7.020859,
+        "system": 0.523319,
+        "minor_faults": 188682,
+        "background_cpus": 8.8370391,
+        "pressure": 0.2825315,
+        "worker_send": 0.02826,
+        "worker_join": 1.12e-05,
+        "worker_optimize": 0.1870555,
+        "worker_backend": 0.7675997,
+        "parse": 0.1211893,
+        "typecheck": 1.3704318,
+        "lifetime": 1.0223187,
+        "optimize": 2e-07,
+        "backend": 0.0051776
+      },
+      "drop": {
+        "wall": 2.0039301,
+        "cpu": 6.570964,
+        "system": 0.492276,
+        "minor_faults": 187692,
+        "background_cpus": 6.1616714,
+        "pressure": 0.1584012,
+        "worker_send": 0.0233467,
+        "worker_join": 0.0568129,
+        "worker_optimize": 0.1770887,
+        "worker_backend": 0.7284774,
+        "parse": 0.085355,
+        "typecheck": 1.2960801,
+        "lifetime": 0.9115678,
+        "optimize": 4e-07,
+        "backend": 0.0046961
+      }
+    },
+    {
+      "drop": {
+        "wall": 2.0169773,
+        "cpu": 6.616932,
+        "system": 0.479346,
+        "minor_faults": 185218,
+        "background_cpus": 6.4361666,
+        "pressure": 0.1649213,
+        "worker_send": 0.0264975,
+        "worker_join": 0.0409251,
+        "worker_optimize": 0.1748148,
+        "worker_backend": 0.7135553,
+        "parse": 0.0807944,
+        "typecheck": 1.2983389,
+        "lifetime": 0.9113001,
+        "optimize": 4e-07,
+        "backend": 0.0052537
+      },
+      "keep": {
+        "wall": 2.0131549,
+        "cpu": 6.567193,
+        "system": 0.465965,
+        "minor_faults": 187882,
+        "background_cpus": 6.3540077,
+        "pressure": 0.1692775,
+        "worker_send": 0.0260141,
+        "worker_join": 0.0285533,
+        "worker_optimize": 0.1748204,
+        "worker_backend": 0.7106095,
+        "parse": 0.0816416,
+        "typecheck": 1.2988502,
+        "lifetime": 0.9234195,
+        "optimize": 4e-07,
+        "backend": 0.0054545
+      }
+    },
+    {
+      "keep": {
+        "wall": 2.0102865,
+        "cpu": 6.588104,
+        "system": 0.493257,
+        "minor_faults": 187994,
+        "background_cpus": 6.352521,
+        "pressure": 0.1649252,
+        "worker_send": 0.0246929,
+        "worker_join": 0.0386224,
+        "worker_optimize": 0.1726086,
+        "worker_backend": 0.7283868,
+        "parse": 0.0749435,
+        "typecheck": 1.2838745,
+        "lifetime": 0.9232317,
+        "optimize": 2.5e-06,
+        "backend": 0.0054246
+      },
+      "drop": {
+        "wall": 2.1324566,
+        "cpu": 6.864805,
+        "system": 0.556338,
+        "minor_faults": 191825,
+        "background_cpus": 8.2313864,
+        "pressure": 0.2113813,
+        "worker_send": 0.0257041,
+        "worker_join": 1.33e-05,
+        "worker_optimize": 0.2149751,
+        "worker_backend": 0.7804939,
+        "parse": 0.0866777,
+        "typecheck": 1.4079777,
+        "lifetime": 1.0695648,
+        "optimize": 6e-07,
+        "backend": 0.0069539
+      }
+    },
+    {
+      "drop": {
+        "wall": 2.2789214,
+        "cpu": 6.991874,
+        "system": 0.568605,
+        "minor_faults": 186237,
+        "background_cpus": 9.1649456,
+        "pressure": 0.2370876,
+        "worker_send": 0.0273775,
+        "worker_join": 0.0149148,
+        "worker_optimize": 0.2323354,
+        "worker_backend": 0.8434007,
+        "parse": 0.0776399,
+        "typecheck": 1.485912,
+        "lifetime": 1.1342832,
+        "optimize": 4e-07,
+        "backend": 0.0055468
+      },
+      "keep": {
+        "wall": 2.2161617,
+        "cpu": 6.759593,
+        "system": 0.509566,
+        "minor_faults": 191457,
+        "background_cpus": 7.9546731,
+        "pressure": 0.2163761,
+        "worker_send": 0.0259937,
+        "worker_join": 0.0628826,
+        "worker_optimize": 0.1944729,
+        "worker_backend": 0.7455018,
+        "parse": 0.0860574,
+        "typecheck": 1.3604943,
+        "lifetime": 0.9514229,
+        "optimize": 7e-07,
+        "backend": 0.0070898
+      }
+    }
+  ]
+}

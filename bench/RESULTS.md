@@ -32,6 +32,8 @@ The [optional two-job compiler](../selfhost/wasm-jobs/README.md) parses and type
 
 ### Worker memory
 
+The [ordinary two-job compiler on wtime-aot](results/2026-12-12/cow-jobs/README.md) used **97 MiB less** sampled peak memory when the host released its temporary argument buffer as soon as the worker received it. Copy-on-write saved more memory in a separate experiment. Neither approach reliably shortened the self-build.
+
 With four workers, mapping saved **647 MiB** of sampled peak memory. Copying took 1.701 s at the median and mapping took 1.667 s. This separate run sampled Linux proportional set size about every 20 ms.
 
 ![Peak memory with copied and privately mapped inputs](charts/worker_memory.svg)
