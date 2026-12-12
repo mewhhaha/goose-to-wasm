@@ -4,6 +4,7 @@
 
 ## December 12, 2026
 
+- [One-shot wtime compilation in the native Goose worker](results/2026-12-12/aot-oneshot/README.md)
 - [Native builds with a Goose worker, Linux fork and the standard compiler](results/2026-12-12/aot-jobs/README.md)
 - [Overlapping lifetime checks and Linux x64 code generation through wtime-aot](results/2026-12-12/aot-overlap/README.md)
 - [wtime revision comparison for native builds and the Wasm compiler](results/2026-12-12/wtime-refresh/README.md)

@@ -81,12 +81,32 @@
          let inc_dir = inc_root.map(|root| {
              let sub = root.join("wtime-aot").join("a64-inc");
              let _ = fs::create_dir_all(&sub);
-@@ -178,23 +218,44 @@
-             ..Default::default()
-         };
+@@ -163,38 +203,65 @@
+             let _ = fs::create_dir_all(&sub);
+             sub
+         });
+-        let isa = x64::resolve_x64_isa("native")
+-            .map(|(_, isa)| isa)
+-            .unwrap_or_else(|_| X64CompileOptions::default().isa);
+-        let opts = X64CompileOptions {
+-            target: x64::module::X64Target::StandaloneExec,
+-            isa,
+-            opt,
+-            optimize_for_size: opt_size,
+-            verify: false,
+-            jobs: jobs_usize,
+-            inc_cache_dir: inc_dir,
+-            cache_key_salt: Some(fp),
+-            ..Default::default()
+-        };
++        let mut opts = x64_options(jobs_usize, opt_level);
++        opts.inc_cache_dir = inc_dir;
++        opts.cache_key_salt = Some(fp);
          sess.compile_x64(wasm, &opts)
 -    };
--
++    }
++}
+
 -    let elf_bytes = match compiled {
 -        Ok(img) => img,
 -        Err(X64CompileError::AdmissionRejected(msg)) => {
@@ -98,16 +118,23 @@
 -            return 1;
 -        }
 -    };
--
--    if let Err(msg) = write_output_atomic(Path::new(out_str), &elf_bytes) {
--        write_err(err_buf, err_cap, &msg);
--        return 1;
--    }
--    0
--}
++fn x64_options(jobs: usize, level: i32) -> X64CompileOptions {
++    let isa = x64::resolve_x64_isa("native")
++        .map(|(_, isa)| isa)
++        .unwrap_or_else(|_| X64CompileOptions::default().isa);
++    X64CompileOptions {
++        target: x64::module::X64Target::StandaloneExec,
++        isa,
++        opt: level > 0,
++        optimize_for_size: level == 1,
++        verify: false,
++        jobs,
++        ..Default::default()
 +    }
 +}
-+
+
+-    if let Err(msg) = write_output_atomic(Path::new(out_str), &elf_bytes) {
+-        write_err(err_buf, err_cap, &msg);
 +// One speculative build per session. A worker cannot publish an output file.
 +// The parent takes ownership only after thread_wait and semantic checks.
 +#[unsafe(no_mangle)]
@@ -120,9 +147,11 @@
 +    if session.is_null() || wasm.is_null() || len == 0 {
 +        return std::ptr::null_mut();
 +    }
-+    let sess = unsafe { &*(session as *const WtimeAotSession) };
 +    let bytes = unsafe { slice::from_raw_parts(wasm, len) };
-+    match compile_elf(sess, 0, 2, jobs, std::ptr::null(), 0, bytes) {
++    // This worker runs only for a single uncached build. A resident session
++    // would retain code and validation metadata until process exit.
++    let opts = x64_options(jobs.max(0) as usize, 2);
++    match x64::compile_wasm_to_x64_so(bytes, &opts) {
 +        Ok(img) => Box::into_raw(Box::new(img)).cast(),
 +        Err(_) => std::ptr::null_mut(),
 +    }
@@ -135,8 +164,9 @@
 +    len: usize,
 +) -> i32 {
 +    if image.is_null() {
-+        return 1;
-+    }
+         return 1;
+     }
+-    0
 +    let bytes = unsafe { Box::from_raw(image.cast::<Vec<u8>>()) };
 +    if output.is_null() || len == 0 {
 +        return 0;
@@ -145,4 +175,4 @@
 +        return 1;
 +    };
 +    i32::from(write_output_atomic(Path::new(path), &bytes).is_err())
-+}
+ }

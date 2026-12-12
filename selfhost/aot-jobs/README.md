@@ -29,11 +29,13 @@ Look for `job used` on stderr. Remove `GOOSEW_JOB_TRACE` for normal diagnostics.
 1. The [driver](driver.patch) parses and type checks once. The [emitter](emission.goose) receives independent arrays of typed nodes, symbols and related tables. Links between them are indices.
 2. The [private generator](generator.patch) puts array descriptors in the launch packet. The sender waits on a [condition variable](snapshot.h) until the worker has copied all 19 tables directly to its own data stacks. A contained abort also wakes the sender. The copy finishes before either side can change a table. Only this driver uses the specialized launch.
 3. The parent uses one job for lifetimes and thread globals. The emitter has the remaining jobs for optimization, Wasm emission and then wtime. The native compiler pool picks up its dispatch owner's globals under the pool lock. Only one side can dispatch work to the pool at a time.
-4. The [wtime wrapper](ffi.patch) returns an in-memory image without receiving an output path. The parent joins the emitter, checks diagnostics and output paths, and either publishes the image atomically or frees it through the [native bridge](bridge.patch). A missing lifetime proof, warning, contained failure or wtime error can require a second pass on the checked program. This preserves diagnostics at the cost of extra work on those inputs.
+4. For this single build, the [wtime wrapper](ffi.patch) calls the standalone x64 compiler without retaining compiled functions or a validation index for another invocation. It returns an in-memory image without receiving an output path. The parent joins the emitter, checks diagnostics and output paths, and either publishes the image atomically or frees it through the [native bridge](bridge.patch). A missing lifetime proof, warning, contained failure or wtime error can require a second pass on the checked program. This preserves diagnostics at the cost of extra work on those inputs.
 
 ## Verify the build
 
 The [worker selection measurements](../../bench/results/2026-12-12/aot-selection/README.md) compare explicit eight-job builds across four examples, three generated programs and a compiler self-build.
+
+In a [separate comparison](../../bench/results/2026-12-12/aot-oneshot/README.md), avoiding session bookkeeping reduced paired median self-build time by 1.8% and peak RSS by 2.3%. Repeated builds through the ordinary export still use the wtime session.
 
 An [experiment with early function batches](../../bench/results/2026-12-12/aot-stream/README.md) found no reliable speedup on the compiler self-build. This driver sends the complete Wasm module to wtime.
 
