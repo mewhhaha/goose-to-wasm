@@ -1,0 +1,155 @@
+--- a/tools/wtime-aot/src/x64/regalloc.rs
++++ b/tools/wtime-aot/src/x64/regalloc.rs
+@@ -2628,66 +2628,7 @@
+                 let bb = &ir.blocks[bid as usize];
+                 let bs = block_start[oi];
+                 let be = block_end[oi];
+-                let mut t = bs + 2;
+-                for inst in &bb.insts {
+-                    inst.op.for_each_use(&ir.val_pool, |v| {
+-                        let c = cb_id[v.0 as usize];
+-                        if c != u32::MAX {
+-                            last_use_in_blk[c as usize] = (oi_u32, t);
+-                        }
+-                    });
+-                    t += 2;
+-                }
+-                let pos_term = t;
+-                match bb.term {
+-                    Term::CallCatch {
+-                        args, catch_args, ..
+-                    } => {
+-                        for &v in ir.pool_slice(args) {
+-                            let c = cb_id[v.0 as usize];
+-                            if c != u32::MAX {
+-                                last_use_in_blk[c as usize] = (oi_u32, pos_term);
+-                            }
+-                        }
+-                        for &v in ir.pool_slice(catch_args) {
+-                            let c = cb_id[v.0 as usize];
+-                            if c != u32::MAX {
+-                                last_use_in_blk[c as usize] = (oi_u32, pos_term + 1);
+-                            }
+-                        }
+-                    }
+-                    Term::CallIndirectCatch {
+-                        idx,
+-                        args,
+-                        catch_args,
+-                        ..
+-                    } => {
+-                        let ci = cb_id[idx.0 as usize];
+-                        if ci != u32::MAX {
+-                            last_use_in_blk[ci as usize] = (oi_u32, pos_term);
+-                        }
+-                        for &v in ir.pool_slice(args) {
+-                            let c = cb_id[v.0 as usize];
+-                            if c != u32::MAX {
+-                                last_use_in_blk[c as usize] = (oi_u32, pos_term);
+-                            }
+-                        }
+-                        for &v in ir.pool_slice(catch_args) {
+-                            let c = cb_id[v.0 as usize];
+-                            if c != u32::MAX {
+-                                last_use_in_blk[c as usize] = (oi_u32, pos_term + 1);
+-                            }
+-                        }
+-                    }
+-                    _ => {
+-                        bb.term.for_each_use(&ir.val_pool, &ir.br_tables, |v| {
+-                            let c = cb_id[v.0 as usize];
+-                            if c != u32::MAX {
+-                                last_use_in_blk[c as usize] = (oi_u32, pos_term);
+-                            }
+-                        });
+-                    }
+-                }
++                let mut scanned = false;
+                 for w in 0..words {
+                     let mut bits = live_in[oi * words + w]
+                         | live_out[oi * words + w]
+@@ -2705,10 +2646,81 @@
+                         let is_out = (live_out[oi * words + w] & (1u64 << tz)) != 0;
+                         let e = if is_out {
+                             be
+-                        } else if last_use_in_blk[c].0 == oi_u32 {
+-                            last_use_in_blk[c].1.max(s + 1)
++                        } else if last_use[vi] < be {
++                            // If no later block uses this value, its final
++                            // use was already recorded in the position pass.
++                            last_use[vi].max(s + 1)
+                         } else {
+-                            s + 1
++                            // Only need block-local ends for values that
++                            // die here but are also live in a later block.
++                            if !scanned {
++                                scanned = true;
++                                let mut t = bs + 2;
++                                for inst in &bb.insts {
++                                    inst.op.for_each_use(&ir.val_pool, |v| {
++                                        let c = cb_id[v.0 as usize];
++                                        if c != u32::MAX {
++                                            last_use_in_blk[c as usize] = (oi_u32, t);
++                                        }
++                                    });
++                                    t += 2;
++                                }
++                                let pos_term = t;
++                                match bb.term {
++                                    Term::CallCatch {
++                                        args, catch_args, ..
++                                    } => {
++                                        for &v in ir.pool_slice(args) {
++                                            let c = cb_id[v.0 as usize];
++                                            if c != u32::MAX {
++                                                last_use_in_blk[c as usize] = (oi_u32, pos_term);
++                                            }
++                                        }
++                                        for &v in ir.pool_slice(catch_args) {
++                                            let c = cb_id[v.0 as usize];
++                                            if c != u32::MAX {
++                                                last_use_in_blk[c as usize] = (oi_u32, pos_term + 1);
++                                            }
++                                        }
++                                    }
++                                    Term::CallIndirectCatch {
++                                        idx,
++                                        args,
++                                        catch_args,
++                                        ..
++                                    } => {
++                                        let ci = cb_id[idx.0 as usize];
++                                        if ci != u32::MAX {
++                                            last_use_in_blk[ci as usize] = (oi_u32, pos_term);
++                                        }
++                                        for &v in ir.pool_slice(args) {
++                                            let c = cb_id[v.0 as usize];
++                                            if c != u32::MAX {
++                                                last_use_in_blk[c as usize] = (oi_u32, pos_term);
++                                            }
++                                        }
++                                        for &v in ir.pool_slice(catch_args) {
++                                            let c = cb_id[v.0 as usize];
++                                            if c != u32::MAX {
++                                                last_use_in_blk[c as usize] = (oi_u32, pos_term + 1);
++                                            }
++                                        }
++                                    }
++                                    _ => {
++                                        bb.term.for_each_use(&ir.val_pool, &ir.br_tables, |v| {
++                                            let c = cb_id[v.0 as usize];
++                                            if c != u32::MAX {
++                                                last_use_in_blk[c as usize] = (oi_u32, pos_term);
++                                            }
++                                        });
++                                    }
++                                }
++                            }
++                            if last_use_in_blk[c].0 == oi_u32 {
++                                last_use_in_blk[c].1.max(s + 1)
++                            } else {
++                                s + 1
++                            }
+                         };
+                         if s < cb_hull[c].0 {
+                             cb_hull[c].0 = s;

@@ -10,6 +10,7 @@ DEC8 = BENCH / "results/2026-12-08"
 PORTABLE = BENCH / "results/2026-12-11/readme"
 REBUILD = BENCH / "results/2026-12-12/self-compile"
 COLD = REBUILD.parent / "cold-tiers"
+CHECKS = REBUILD.parent / "shrink-checks"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -226,20 +227,20 @@ def build_speed():
 
 
 def self_builds():
-    controls = read(COLD / "controls.json")["runs"]
+    controls = read(CHECKS / "controls.json")["runs"]
     modes = [
         ("Native · 1 job", "native-1", (GREEN, False)),
         ("Native · 8 jobs", "native-8", (GREEN, True)),
-        ("V8 · cold", "v8-2", (MANGO, False)),
-        ("wtime-aot · cold", "regular-2", (BLUE, False)),
-        ("FastCompile · cold", "quick-2", (JADE, True)),
-        ("wtime-aot · cached", "prepared-2", (BLUE, True)),
+        ("V8 · cold", "v8-3", (MANGO, False)),
+        ("wtime-aot · cold", "regular-3", (BLUE, False)),
+        ("FastCompile · cold", "quick-3", (JADE, True)),
+        ("wtime-aot · cached", "prepared-3", (BLUE, True)),
     ]
     samples = [[r["wall"] for r in controls if r["mode"] == key] for _, key, _ in modes]
     yield "self_compile", horizontal(
         "Full Wasm64 rebuild · seconds",
         [(label, median(times), style) for (label, _, style), times in zip(modes, samples, strict=True)],
-        [0, .5, 1, 1.5, 2, 2.5], "{:.3f} s",
+        [0, 0.5, 1, 1.5, 2, 2.5, 3], "{:.3f} s",
         ranges=[(min(times), max(times)) for times in samples])
 
     # Keep worker results with their own same-run serial control.
@@ -271,9 +272,9 @@ def self_builds():
 
 
 def cold_builds():
-    startup = read(COLD / "startup.json")
-    builds = read(COLD / "idle.json")
-    hosts = {"standard": "stock", "quick": "verified"}
+    startup = read(CHECKS / "startup.json")
+    builds = read(CHECKS / "controls.json")
+    hosts = {"regular-3": "stock", "quick-3": "quick"}
     if any(r["sha256"] != builds["sha256"][r["host"]] for r in startup):
         raise ValueError("Startup and rebuild host binaries differ")
 
@@ -288,20 +289,19 @@ def cold_builds():
         range(0, 61, 10), "{:.2f}")
 
     # Keep translation and total time from the same two middle trials.
-    builds = read(REBUILD.parent / "online-emission" / "triples.json")
     rows = []
-    for mode, name in [("standard", "Regular · 2 jobs"), ("quick", "FastCompile · 2 jobs"),
-                       ("pipeline", "FastCompile · 3 jobs")]:
+    for mode, name in [("regular-3", "Regular · 3 jobs"), ("quick-2", "FastCompile · 2 jobs"),
+                       ("quick-3", "FastCompile · 3 jobs")]:
         runs = sorted((r for r in builds["runs"] if r["mode"] == mode), key=lambda r: r["wall"])
         if sorted(r["round"] for r in runs) != list(range(1, 9)):
             raise ValueError(f"Incomplete or duplicate {mode} trials")
-        if any(r["jobs"] != (3 if mode == "pipeline" else 2) or
-               r["finalized"] != (2913 if mode == "pipeline" else 0) for r in runs):
+        if any(r["jobs"] != (3 if mode.endswith("-3") else 2) or
+               r["finalized"] != (2913 if mode.endswith("-3") else 0) for r in runs):
             raise ValueError(f"Unexpected worker selection for {mode}")
         engine = median(r["compile_ns"] for r in runs[3:5]) / 1e9
         rows.append((name, (engine, median(r["wall"] for r in runs) - engine), None))
     yield "aot_time", horizontal(
-        "Cold Wasm64 self-build under load · seconds", rows, [0, 0.5, 1, 1.5, 2, 2.5, 3], "{:.3f} s",
+        "Cold Wasm64 rebuild · seconds", rows, [0, 0.5, 1, 1.5, 2], "{:.3f} s",
         [("Engine translation", (BLUE, False)), ("Guest and other costs", (GREEN, True))])
 
 

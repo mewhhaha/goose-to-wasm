@@ -1,0 +1,1161 @@
+{
+  "sha256": {
+    "compiler": "9857669b612ec95f24516535ce550ee8143da4368390983b0ce5a3adda640880",
+    "before": "d69420b9c02383eef370fb6ad8c60eda37569f6b22887e802ef89206cdc2803c",
+    "after": "24d7742c8a770111980dae984ec05c727f87751ee5e6a7a21b7f2e3522a28f85"
+  },
+  "runs": [
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 1,
+      "run_ns": 12340
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 1,
+      "run_ns": 13080
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 2,
+      "run_ns": 9250
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 2,
+      "run_ns": 7510
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 3,
+      "run_ns": 6340
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 3,
+      "run_ns": 8270
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 4,
+      "run_ns": 6420
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 4,
+      "run_ns": 23690
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 5,
+      "run_ns": 5930
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 5,
+      "run_ns": 7800
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 6,
+      "run_ns": 6330
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 6,
+      "run_ns": 7670
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 7,
+      "run_ns": 7270
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 7,
+      "run_ns": 8740
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 8,
+      "run_ns": 6530
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 8,
+      "run_ns": 7160
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 9,
+      "run_ns": 146189
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 9,
+      "run_ns": 8170
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 10,
+      "run_ns": 6180
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 10,
+      "run_ns": 11310
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 11,
+      "run_ns": 6250
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 11,
+      "run_ns": 9370
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 12,
+      "run_ns": 6100
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 12,
+      "run_ns": 7049
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 1,
+      "run_ns": 652326
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 1,
+      "run_ns": 626976
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 2,
+      "run_ns": 689266
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 2,
+      "run_ns": 1065583
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 3,
+      "run_ns": 659815
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 3,
+      "run_ns": 759805
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 4,
+      "run_ns": 702835
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 4,
+      "run_ns": 754625
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 5,
+      "run_ns": 789875
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 5,
+      "run_ns": 617766
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 6,
+      "run_ns": 661715
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 6,
+      "run_ns": 653526
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 7,
+      "run_ns": 2043007
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 7,
+      "run_ns": 638916
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 8,
+      "run_ns": 725795
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 8,
+      "run_ns": 776825
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 9,
+      "run_ns": 818224
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 9,
+      "run_ns": 694065
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 10,
+      "run_ns": 671485
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 10,
+      "run_ns": 545316
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 11,
+      "run_ns": 672106
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 11,
+      "run_ns": 654845
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 12,
+      "run_ns": 690745
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 12,
+      "run_ns": 679076
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 1,
+      "run_ns": 4964377
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 1,
+      "run_ns": 7002873
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 2,
+      "run_ns": 4400691
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 2,
+      "run_ns": 5185726
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 3,
+      "run_ns": 6494557
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 3,
+      "run_ns": 5664672
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 4,
+      "run_ns": 6120620
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 4,
+      "run_ns": 5157786
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 5,
+      "run_ns": 8188485
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 5,
+      "run_ns": 4400011
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 6,
+      "run_ns": 3284348
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 6,
+      "run_ns": 3766095
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 7,
+      "run_ns": 5220095
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 7,
+      "run_ns": 4197072
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 8,
+      "run_ns": 4276132
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 8,
+      "run_ns": 5121047
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 9,
+      "run_ns": 4990507
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 9,
+      "run_ns": 5981881
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 10,
+      "run_ns": 5201475
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 10,
+      "run_ns": 4656479
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 11,
+      "run_ns": 7934627
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 11,
+      "run_ns": 5299085
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 12,
+      "run_ns": 4945857
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 12,
+      "run_ns": 4802778
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 1,
+      "run_ns": 307968
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 1,
+      "run_ns": 285479
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 2,
+      "run_ns": 238358
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 2,
+      "run_ns": 260379
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 3,
+      "run_ns": 265088
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 3,
+      "run_ns": 340038
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 4,
+      "run_ns": 292908
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 4,
+      "run_ns": 271268
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 5,
+      "run_ns": 286719
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 5,
+      "run_ns": 251638
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 6,
+      "run_ns": 352958
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 6,
+      "run_ns": 232368
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 7,
+      "run_ns": 284628
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 7,
+      "run_ns": 309378
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 8,
+      "run_ns": 241288
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 8,
+      "run_ns": 362868
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 9,
+      "run_ns": 557587
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 9,
+      "run_ns": 692925
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 10,
+      "run_ns": 277378
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 10,
+      "run_ns": 283968
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 11,
+      "run_ns": 276289
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 11,
+      "run_ns": 377597
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 12,
+      "run_ns": 288568
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 12,
+      "run_ns": 245739
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 1,
+      "run_ns": 3922064
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 1,
+      "run_ns": 3014459
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 2,
+      "run_ns": 3326218
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 2,
+      "run_ns": 3504387
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 3,
+      "run_ns": 2997340
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 3,
+      "run_ns": 3613236
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 4,
+      "run_ns": 3437587
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 4,
+      "run_ns": 3170849
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 5,
+      "run_ns": 3080119
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 5,
+      "run_ns": 4722479
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 6,
+      "run_ns": 4721739
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 6,
+      "run_ns": 3699265
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 7,
+      "run_ns": 2272155
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 7,
+      "run_ns": 2510333
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 8,
+      "run_ns": 4299921
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 8,
+      "run_ns": 3428377
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 9,
+      "run_ns": 4645729
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 9,
+      "run_ns": 3489267
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 10,
+      "run_ns": 3276248
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 10,
+      "run_ns": 3388048
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 11,
+      "run_ns": 3247968
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 11,
+      "run_ns": 3597496
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 12,
+      "run_ns": 3685636
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 12,
+      "run_ns": 5012247
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 1,
+      "run_ns": 243498
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 1,
+      "run_ns": 427337
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 2,
+      "run_ns": 320778
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 2,
+      "run_ns": 385587
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 3,
+      "run_ns": 233549
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 3,
+      "run_ns": 250908
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 4,
+      "run_ns": 251809
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 4,
+      "run_ns": 294649
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 5,
+      "run_ns": 281088
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 5,
+      "run_ns": 275438
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 6,
+      "run_ns": 260599
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 6,
+      "run_ns": 333978
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 7,
+      "run_ns": 332877
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 7,
+      "run_ns": 282738
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 8,
+      "run_ns": 316938
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 8,
+      "run_ns": 311818
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 9,
+      "run_ns": 932014
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 9,
+      "run_ns": 363118
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 10,
+      "run_ns": 286908
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 10,
+      "run_ns": 493767
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 11,
+      "run_ns": 276958
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 11,
+      "run_ns": 384528
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 12,
+      "run_ns": 310368
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 12,
+      "run_ns": 388097
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 1,
+      "run_ns": 373838
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 1,
+      "run_ns": 292248
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 2,
+      "run_ns": 1590120
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 2,
+      "run_ns": 335468
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 3,
+      "run_ns": 287868
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 3,
+      "run_ns": 1971767
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 4,
+      "run_ns": 337238
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 4,
+      "run_ns": 373757
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 5,
+      "run_ns": 331618
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 5,
+      "run_ns": 276588
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 6,
+      "run_ns": 261898
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 6,
+      "run_ns": 274788
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 7,
+      "run_ns": 257558
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 7,
+      "run_ns": 302148
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 8,
+      "run_ns": 322028
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 8,
+      "run_ns": 309778
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 9,
+      "run_ns": 307308
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 9,
+      "run_ns": 370507
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 10,
+      "run_ns": 305598
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 10,
+      "run_ns": 332408
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 11,
+      "run_ns": 306958
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 11,
+      "run_ns": 273999
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 12,
+      "run_ns": 268969
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 12,
+      "run_ns": 281608
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 1,
+      "run_ns": 148358640
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 1,
+      "run_ns": 205730110
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 2,
+      "run_ns": 125763379
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 2,
+      "run_ns": 201219370
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 3,
+      "run_ns": 130207269
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 3,
+      "run_ns": 153999422
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 4,
+      "run_ns": 154648448
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 4,
+      "run_ns": 121034080
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 5,
+      "run_ns": 199936608
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 5,
+      "run_ns": 147657124
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 6,
+      "run_ns": 177150279
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 6,
+      "run_ns": 132089517
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 7,
+      "run_ns": 274187218
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 7,
+      "run_ns": 250630614
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 8,
+      "run_ns": 263033861
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 8,
+      "run_ns": 256746503
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 9,
+      "run_ns": 129583043
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 9,
+      "run_ns": 241720243
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 10,
+      "run_ns": 260454529
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 10,
+      "run_ns": 141443705
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 11,
+      "run_ns": 164148936
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 11,
+      "run_ns": 214907210
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 12,
+      "run_ns": 150820593
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 12,
+      "run_ns": 135893692
+    }
+  ]
+}

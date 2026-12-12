@@ -60,8 +60,11 @@ edition = "2024"
 wtime-aot-host = {{ path = "../engine/tools/wtime-aot/host" }}
 ''')
     if check:
-        run('cargo', '+1.99.0', 'test', '--locked', '--release', '--test', 'fast_compile' if quick else 'short_run',
-            cwd=engine / 'tools/wtime-aot/host')
+        tests = ('cargo', '+1.99.0', 'test', '--locked', '--release', '--test')
+        host = engine / 'tools/wtime-aot/host'
+        run(*tests, 'fast_compile' if quick else 'short_run', cwd=host)
+        if quick:
+            run(*tests, 'store_suite', 'memory_copy_uses_resolved_ranges', cwd=host)
     run('cargo', '+1.99.1', 'build', '--locked', '--release', cwd=runner)
     return Path(os.environ['CARGO_TARGET_DIR']) / 'release' / NAME
 

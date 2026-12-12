@@ -593,6 +593,7 @@ root struct Lifetimes {
     settled_global_epoch: i64 = -1, settled_global_refs: i64 = -1, settled_global_live: i64 = -1,
     cls_dep_tainted: bool = false, cls_min_back: i64 = 9223372036854775807, cls_child_rev: i64 = 0,
     live_epoch: i64 = 0, holder_grow_epoch: i64 = 0, global_live_epoch: i64 = 0,
+    static_refs_epoch: i64 = -1, static_refs_only: bool = false,
     build_holds: i64 = 0, construct_holds: i64 = 0, format_holds: i64 = 0,
     nodes_prepared: bool = false, has_captures: bool = true, has_byteview: bool = true, has_readonly: bool = false,
     mod_local_prov: i32[>..] = [],
@@ -6630,6 +6631,43 @@ inline fn life_future_hash_match(fh: const LifeFutureHash&, fhash: u64, outer_fh
            top_last == fh.top_last && top_frame == fh.top_frame &&
            top_scope == fh.top_scope && top_loop == fh.top_loop && fh.top_step >= top_step;
 }
+// A plain reference to root zero (for example a string literal) aliases
+// no array. A nested reference can still reach another owner. Recheck the
+// live global holders only when validation changes liveness or live refs.
+fn life_static_global_refs(p: const Program&, l: Lifetimes&) -> bool {
+    if l.has_global_capture || l.par_val_worker { return false; }
+    if l.static_refs_epoch == l.global_live_epoch { return l.static_refs_only; }
+    l.static_refs_epoch = l.global_live_epoch;
+    l.static_refs_only = false;
+    for word, wi in l.live_glob_holder_bits {
+        var bits = word;
+        while bits != 0 {
+            let ci = l.holder_glob_cells[(wi << 6) + ctz(bits)] as i64;
+            if ci < 0 { return false; }
+            let ty = l.cell_keys[ci].type_id;
+            if !life_tf_is_ref(p, l, ty) { return false; }
+            let refs = l.cells[ci].live_refs;
+            if refs != 0 && (refs != l.roots[0].plain_set || life_tf_holds(p, l, p.types[ty].element)) { return false; }
+            bits &= bits - 1;
+        }
+    }
+    l.static_refs_only = true;
+    return true;
+}
+
+// Prove a negative answer to life_points_into before asking which paths
+// read a local. Keep nested references and potential byte views on the
+// full path, which also records alias assumptions for class frames.
+fn life_disjoint_ref(p: const Program&, l: Lifetimes&, ty: i64, refs: i64, array: const Type&) -> bool {
+    let t: const Type& = p.types[ty];
+    if array.array_kind == A_GROWSHRINK {
+        if t.kind == TY_REF && t.element >= 0 && p.types[t.element].kind == TY_SLICE { return false; }
+    } else if life_tf_holds(p, l, t.element) { return false; }
+    if refs == l.roots[0].plain_set { return true; }
+    if l.has_byteview && t.kind == TY_SLICE && t.element == TYPE_U8 { return false; }
+    return !life_contains_memo(p, l, array.element, t.element) && !life_has_bytes(l, refs);
+}
+
 fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver: const LifeValue&, balanced: bool = false) {
     if given_receiver.type_id < 0 { return; }
     let array: const Type& = p.types[given_receiver.type_id];
@@ -6741,8 +6779,8 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     }
     var gclean_slot: i64 = -1;
     var target_act: i64 = -1;
-    var skip_globals = exact_local_shrink || checked_globals;
-    var globals_all_safe = exact_local_shrink || checked_globals;
+    var skip_globals = exact_local_shrink || checked_globals || life_static_global_refs(p, l);
+    var globals_all_safe = skip_globals;
     if !skip_globals && cacheable {
         target_act = life_target_activation(l, receiver.place);
         if target_act >= 0 {
@@ -6849,6 +6887,8 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
             if hidx < 0 || (l.future_glob_bits[hidx >> 6] & ((1 as u64) << (hidx & 63))) == 0 {
                 tracked = false; all_checked = false; all_glob_checked = false; continue;
             }
+        } else if reference && life_disjoint_ref(p, l, cell_type, l.cells[candidate].live_refs, array) {
+            continue;
         } else if !life_used_after(p, l, l.cells[candidate]) {
             omitted = if omitted == -1 { candidate } else { -2 };
             all_checked = false; continue;
@@ -23200,7 +23240,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     l.live_contents_stamp += 1;
     l.val_base_live_stamp = l.live_contents_stamp;
     for index in 0..l.cells.len { life_set_live(l, index, false); }
-    l.live_epoch += 1; l.holder_grow_epoch += 1; l.global_live_epoch = 1; l.gcell_any_val_epoch = 1; l.held_epoch += 1;
+    l.live_epoch += 1; l.holder_grow_epoch += 1; l.global_live_epoch = 1; l.static_refs_epoch = -1; l.gcell_any_val_epoch = 1; l.held_epoch += 1;
     var par_val_merged: i64 = 0;
     if allow_par_val && p.jobs > 1 && l.class_list.len >= 128 && !l.isl.loaded {
         par_val_merged = life_par_validate(p, l);

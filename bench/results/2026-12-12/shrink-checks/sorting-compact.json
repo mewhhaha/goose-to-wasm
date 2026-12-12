@@ -1,0 +1,873 @@
+{
+  "sha256": {
+    "before": "a0ce2776041303de2791d9c39270f189004c3af74ea558d19bf41aed37d2bf55",
+    "after": "495874d27a91284e944ccb2594811f9233714d75e9a054e908982a6027c997a8",
+    "wasm": "e532bb8c3c4946ab3bd776636a72e4475da43701a4c8f2b35bac07ab627def3c"
+  },
+  "runs": [
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 1,
+      "core": 7,
+      "run_ns": 72479507,
+      "cpu_ns": 69750998,
+      "retired": 1911044305
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 1,
+      "core": 7,
+      "run_ns": 93125674,
+      "cpu_ns": 86618714,
+      "retired": 1911044754
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 2,
+      "core": 7,
+      "run_ns": 105850787,
+      "cpu_ns": 95189531,
+      "retired": 1911044367
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 2,
+      "core": 7,
+      "run_ns": 103428419,
+      "cpu_ns": 85594721,
+      "retired": 1911044774
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 3,
+      "core": 6,
+      "run_ns": 100737059,
+      "cpu_ns": 95617380,
+      "retired": 1911044595
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 3,
+      "core": 6,
+      "run_ns": 113377431,
+      "cpu_ns": 103587437,
+      "retired": 1911044739
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 4,
+      "core": 7,
+      "run_ns": 95884792,
+      "cpu_ns": 92743627,
+      "retired": 1911044495
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 4,
+      "core": 7,
+      "run_ns": 88094907,
+      "cpu_ns": 79496566,
+      "retired": 1911044379
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 5,
+      "core": 5,
+      "run_ns": 80132422,
+      "cpu_ns": 75304802,
+      "retired": 1911044632
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 5,
+      "core": 5,
+      "run_ns": 85301618,
+      "cpu_ns": 79932645,
+      "retired": 1911044427
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 6,
+      "core": 7,
+      "run_ns": 88117396,
+      "cpu_ns": 80575673,
+      "retired": 1911044375
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 6,
+      "core": 7,
+      "run_ns": 118167458,
+      "cpu_ns": 92571859,
+      "retired": 1911044471
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 7,
+      "core": 15,
+      "run_ns": 133901498,
+      "cpu_ns": 107134123,
+      "retired": 1911044458
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 7,
+      "core": 15,
+      "run_ns": 95760070,
+      "cpu_ns": 85828240,
+      "retired": 1911044359
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 8,
+      "core": 2,
+      "run_ns": 93853561,
+      "cpu_ns": 79903033,
+      "retired": 1911044359
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 8,
+      "core": 2,
+      "run_ns": 118600106,
+      "cpu_ns": 97387050,
+      "retired": 1911044608
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 9,
+      "core": 6,
+      "run_ns": 92269442,
+      "cpu_ns": 85080340,
+      "retired": 1911044481
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 9,
+      "core": 6,
+      "run_ns": 104070195,
+      "cpu_ns": 98044042,
+      "retired": 1911044435
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 10,
+      "core": 12,
+      "run_ns": 74496093,
+      "cpu_ns": 62538153,
+      "retired": 1911044344
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 10,
+      "core": 12,
+      "run_ns": 114293528,
+      "cpu_ns": 84984911,
+      "retired": 1911044761
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 11,
+      "core": 7,
+      "run_ns": 79513089,
+      "cpu_ns": 76597673,
+      "retired": 1911044542
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 11,
+      "core": 7,
+      "run_ns": 85654306,
+      "cpu_ns": 78485186,
+      "retired": 1911044765
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 12,
+      "core": 5,
+      "run_ns": 96047639,
+      "cpu_ns": 81794615,
+      "retired": 1911044457
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 12,
+      "core": 5,
+      "run_ns": 85064435,
+      "cpu_ns": 79746276,
+      "retired": 1911044634
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 13,
+      "core": 3,
+      "run_ns": 97421557,
+      "cpu_ns": 90866257,
+      "retired": 1911044741
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 13,
+      "core": 3,
+      "run_ns": 104548843,
+      "cpu_ns": 98903624,
+      "retired": 1911044469
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 14,
+      "core": 14,
+      "run_ns": 118514943,
+      "cpu_ns": 85799922,
+      "retired": 1911044352
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 14,
+      "core": 14,
+      "run_ns": 96489568,
+      "cpu_ns": 88808264,
+      "retired": 1911044627
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 15,
+      "core": 4,
+      "run_ns": 104644812,
+      "cpu_ns": 81537368,
+      "retired": 1911044960
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 15,
+      "core": 4,
+      "run_ns": 85069025,
+      "cpu_ns": 71057196,
+      "retired": 1911044665
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 16,
+      "core": 7,
+      "run_ns": 85839134,
+      "cpu_ns": 79880632,
+      "retired": 1911044655
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 16,
+      "core": 7,
+      "run_ns": 76164250,
+      "cpu_ns": 73477269,
+      "retired": 1911044596
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 17,
+      "core": 8,
+      "run_ns": 105242431,
+      "cpu_ns": 103322819,
+      "retired": 1911044451
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 17,
+      "core": 8,
+      "run_ns": 103599472,
+      "cpu_ns": 100927857,
+      "retired": 1911044457
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 18,
+      "core": 4,
+      "run_ns": 75337860,
+      "cpu_ns": 62468196,
+      "retired": 1911044402
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 18,
+      "core": 4,
+      "run_ns": 82809865,
+      "cpu_ns": 66609259,
+      "retired": 1911044750
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 19,
+      "core": 7,
+      "run_ns": 74669150,
+      "cpu_ns": 71953080,
+      "retired": 1911044353
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 19,
+      "core": 7,
+      "run_ns": 73077022,
+      "cpu_ns": 71011219,
+      "retired": 1911044320
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 20,
+      "core": 4,
+      "run_ns": 88429501,
+      "cpu_ns": 68736846,
+      "retired": 1911044450
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 20,
+      "core": 4,
+      "run_ns": 90395170,
+      "cpu_ns": 74168192,
+      "retired": 1911044468
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 21,
+      "core": 6,
+      "run_ns": 70347663,
+      "cpu_ns": 69202827,
+      "retired": 1911044330
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 21,
+      "core": 6,
+      "run_ns": 76005849,
+      "cpu_ns": 74278522,
+      "retired": 1911044296
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 22,
+      "core": 7,
+      "run_ns": 69915083,
+      "cpu_ns": 69054846,
+      "retired": 1911044309
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 22,
+      "core": 7,
+      "run_ns": 84454043,
+      "cpu_ns": 82015508,
+      "retired": 1911044358
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 23,
+      "core": 6,
+      "run_ns": 71054402,
+      "cpu_ns": 68415215,
+      "retired": 1911044318
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 23,
+      "core": 6,
+      "run_ns": 63798546,
+      "cpu_ns": 62393819,
+      "retired": 1911044256
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 24,
+      "core": 4,
+      "run_ns": 89463159,
+      "cpu_ns": 83551460,
+      "retired": 1911044351
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 24,
+      "core": 4,
+      "run_ns": 75460178,
+      "cpu_ns": 71060269,
+      "retired": 1911044343
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 25,
+      "core": 3,
+      "run_ns": 78588717,
+      "cpu_ns": 65028621,
+      "retired": 1911044834
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 25,
+      "core": 3,
+      "run_ns": 94098845,
+      "cpu_ns": 72401997,
+      "retired": 1911044494
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 26,
+      "core": 6,
+      "run_ns": 65928654,
+      "cpu_ns": 64901550,
+      "retired": 1911044671
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 26,
+      "core": 6,
+      "run_ns": 63877156,
+      "cpu_ns": 63370430,
+      "retired": 1911044411
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 27,
+      "core": 8,
+      "run_ns": 148621727,
+      "cpu_ns": 117935549,
+      "retired": 1911044696
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 27,
+      "core": 8,
+      "run_ns": 140019203,
+      "cpu_ns": 107715924,
+      "retired": 1911044762
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 28,
+      "core": 6,
+      "run_ns": 69306151,
+      "cpu_ns": 65824453,
+      "retired": 1911044311
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 28,
+      "core": 6,
+      "run_ns": 63672325,
+      "cpu_ns": 63179781,
+      "retired": 1911044511
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 29,
+      "core": 8,
+      "run_ns": 109108984,
+      "cpu_ns": 108050314,
+      "retired": 1911044504
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 29,
+      "core": 8,
+      "run_ns": 113542080,
+      "cpu_ns": 112373257,
+      "retired": 1911044756
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 30,
+      "core": 14,
+      "run_ns": 60027757,
+      "cpu_ns": 59415116,
+      "retired": 1911044266
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 30,
+      "core": 14,
+      "run_ns": 66575813,
+      "cpu_ns": 65181183,
+      "retired": 1911044346
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 31,
+      "core": 14,
+      "run_ns": 63600135,
+      "cpu_ns": 61597356,
+      "retired": 1911044390
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 31,
+      "core": 14,
+      "run_ns": 62690826,
+      "cpu_ns": 61954480,
+      "retired": 1911044281
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 32,
+      "core": 1,
+      "run_ns": 58949418,
+      "cpu_ns": 58557496,
+      "retired": 1911044231
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 32,
+      "core": 1,
+      "run_ns": 58998598,
+      "cpu_ns": 58567056,
+      "retired": 1911044258
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 33,
+      "core": 14,
+      "run_ns": 61365746,
+      "cpu_ns": 59096056,
+      "retired": 1911044315
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 33,
+      "core": 14,
+      "run_ns": 57745099,
+      "cpu_ns": 57490364,
+      "retired": 1911044216
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 34,
+      "core": 8,
+      "run_ns": 109467071,
+      "cpu_ns": 108287884,
+      "retired": 1911044393
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 34,
+      "core": 8,
+      "run_ns": 113965268,
+      "cpu_ns": 112412706,
+      "retired": 1911044621
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 35,
+      "core": 8,
+      "run_ns": 114775517,
+      "cpu_ns": 113979529,
+      "retired": 1911044398
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 35,
+      "core": 8,
+      "run_ns": 109722491,
+      "cpu_ns": 108678844,
+      "retired": 1911044743
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 36,
+      "core": 8,
+      "run_ns": 111167659,
+      "cpu_ns": 108852911,
+      "retired": 1911044395
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 36,
+      "core": 8,
+      "run_ns": 135629691,
+      "cpu_ns": 109993603,
+      "retired": 1911044619
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 37,
+      "core": 6,
+      "run_ns": 62007674,
+      "cpu_ns": 61036009,
+      "retired": 1911044310
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 37,
+      "core": 6,
+      "run_ns": 62232083,
+      "cpu_ns": 61473057,
+      "retired": 1911044259
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 38,
+      "core": 6,
+      "run_ns": 62103954,
+      "cpu_ns": 60564656,
+      "retired": 1911044259
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 38,
+      "core": 6,
+      "run_ns": 63717864,
+      "cpu_ns": 63130461,
+      "retired": 1911044280
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 39,
+      "core": 8,
+      "run_ns": 134602241,
+      "cpu_ns": 111642289,
+      "retired": 1911044562
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 39,
+      "core": 8,
+      "run_ns": 139770016,
+      "cpu_ns": 113359702,
+      "retired": 1911044852
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 40,
+      "core": 14,
+      "run_ns": 61477734,
+      "cpu_ns": 58990275,
+      "retired": 1911044648
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 40,
+      "core": 14,
+      "run_ns": 63302972,
+      "cpu_ns": 62118279,
+      "retired": 1911044546
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 41,
+      "core": 6,
+      "run_ns": 64624351,
+      "cpu_ns": 63145449,
+      "retired": 1911044644
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 41,
+      "core": 6,
+      "run_ns": 61707974,
+      "cpu_ns": 60780488,
+      "retired": 1911044606
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 42,
+      "core": 8,
+      "run_ns": 142457093,
+      "cpu_ns": 111674821,
+      "retired": 1911044834
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 42,
+      "core": 8,
+      "run_ns": 152418665,
+      "cpu_ns": 119576294,
+      "retired": 1911044812
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 43,
+      "core": 6,
+      "run_ns": 65873041,
+      "cpu_ns": 64127268,
+      "retired": 1911044325
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 43,
+      "core": 6,
+      "run_ns": 74000304,
+      "cpu_ns": 68605286,
+      "retired": 1911044312
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 44,
+      "core": 3,
+      "run_ns": 68112488,
+      "cpu_ns": 65825724,
+      "retired": 1911044265
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 44,
+      "core": 3,
+      "run_ns": 68964818,
+      "cpu_ns": 66353815,
+      "retired": 1911044474
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 45,
+      "core": 14,
+      "run_ns": 66185629,
+      "cpu_ns": 64158382,
+      "retired": 1911044316
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 45,
+      "core": 14,
+      "run_ns": 71487826,
+      "cpu_ns": 68648367,
+      "retired": 1911044428
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 46,
+      "core": 1,
+      "run_ns": 73354844,
+      "cpu_ns": 70649330,
+      "retired": 1911044685
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 46,
+      "core": 1,
+      "run_ns": 75450023,
+      "cpu_ns": 69339126,
+      "retired": 1911044338
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 47,
+      "core": 2,
+      "run_ns": 69247327,
+      "cpu_ns": 65846635,
+      "retired": 1911044328
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 47,
+      "core": 2,
+      "run_ns": 94873767,
+      "cpu_ns": 81063158,
+      "retired": 1911044438
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 48,
+      "core": 8,
+      "run_ns": 132899847,
+      "cpu_ns": 106247840,
+      "retired": 1911044584
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 48,
+      "core": 8,
+      "run_ns": 147626316,
+      "cpu_ns": 102404490,
+      "retired": 1911044923
+    }
+  ]
+}

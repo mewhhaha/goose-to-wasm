@@ -1,0 +1,101 @@
+--- a/tools/wtime-aot/src/x64/compile/baseline/emit/call.rs
++++ b/tools/wtime-aot/src/x64/compile/baseline/emit/call.rs
+@@ -16,6 +16,9 @@
+         pc: u32,
+         rest: &[Op],
+     ) -> Option<()> {
++        if self.layout.is_store && (table.is_some() || (index as usize) < self.m.imports.len()) {
++            return None;
++        }
+         let (sig, indirect) = if let Some(table) = table {
+             let ci = self.layout.ci_tables[*self.m.ci_index.get(&(table, index))?];
+             if ci.dyn_table_desc_off >= 0 || ci.is_call_ref {
+@@ -44,6 +47,16 @@
+             let toob = *self.table_oob.get_or_insert_with(|| self.a.new_label());
+             let bad = *self.bad_call.get_or_insert_with(|| self.a.new_label());
+             crate::x64::lower::emit_static_dispatch(&mut self.a, ci, toob, bad, false, false);
++        } else if self.layout.is_store {
++            use crate::x64::layout::{OFF_MEM_BASE, OFF_MEM_RESERVE_BYTES};
++            let slot = bytes.checked_add(ret_bytes)?;
++            self.outgoing = self.outgoing.max(slot.checked_add(16)?);
++            self.a.mov_mr(true, Mem::base_disp(Rsp, slot), R15);
++            self.a.call_reloc(RelocTarget::Func(index));
++            self.a.mov_rm(true, R15, Mem::base_disp(Rsp, slot));
++            self.a.mov_rm(true, R14, Mem::base_disp(R15, OFF_MEM_BASE));
++            self.a.mov_rm(true, R10, Mem::base_disp(R15, OFF_MEM_RESERVE_BYTES));
++            self.a.mov_rm(true, R13, Mem::base_disp(R10, 8));
+         } else {
+             self.a.call_reloc(RelocTarget::Func(index));
+         }
+--- a/tools/wtime-aot/src/x64/compile/baseline/emit/memory.rs
++++ b/tools/wtime-aot/src/x64/compile/baseline/emit/memory.rs
+@@ -99,8 +99,8 @@
+         // A constant load or store within the declared minimum requires
+         // neither an address register nor a run-time check.
+         if let Some(&Top::Constant(c)) = self.pending.last() {
+-            let addr = u64::from(c as u32) + offset;
+-            if addr + size <= self.layout.mem_min_bytes
++            let addr = if self.layout.memory64 { c } else { u64::from(c as u32) }.checked_add(offset)?;
++            if addr.checked_add(size)? <= self.layout.mem_min_bytes
+                 && let Ok(disp) = i32::try_from(addr)
+             {
+                 self.pending.pop();
+@@ -118,7 +118,7 @@
+             self.height -= 1;
+             reg
+         } else {
+-            self.pop(Rax, false);
++            self.pop(Rax, self.layout.memory64);
+             Rax
+         };
+         let mem = Mem::indexed(R14, index, 1, offset as i32);
+@@ -141,7 +141,13 @@
+         // memory32 address plus a positive i32 end cannot overflow u64.
+         // Larger static offsets and memory64 use the full lowering pipeline.
+         let trap = *self.oob.get_or_insert_with(|| self.a.new_label());
+-        if let Some(cap) = self.layout.fixed_mem_bytes {
++        if self.layout.memory64 {
++            self.a.mov_rr(true, R11, index);
++            self.a.add_ri(true, R11, end);
++            self.a.jcc(Cond::B, trap);
++            self.a.cmp_rr(true, R11, R13);
++            self.a.jcc(Cond::A, trap);
++        } else if let Some(cap) = self.layout.fixed_mem_bytes {
+             if cap < end as u64 {
+                 self.a.jmp(trap);
+             } else if let Ok(limit) = u32::try_from(cap - end as u64) {
+--- a/tools/wtime-aot/src/x64/compile/baseline/emit.rs
++++ b/tools/wtime-aot/src/x64/compile/baseline/emit.rs
+@@ -1298,7 +1298,7 @@
+                 self.a.shr_imm(true, Rax, self.layout.mem_page_size_log2);
+                 self.result();
+             }
+-            0x40 if arg == 0 => {
++            0x40 if arg == 0 && !self.layout.is_store => {
+                 self.flush();
+                 self.pop(Rdi, false);
+                 self.a.call_reloc(RelocTarget::Helper(HELPER_MEM_GROW));
+@@ -1311,9 +1311,9 @@
+                     return Option::None;
+                 }
+                 self.flush();
+-                self.pop(Rdx, false);
+-                self.pop(Rsi, false);
+-                self.pop(Rdi, false);
++                self.pop(Rdx, self.layout.memory64);
++                self.pop(Rsi, self.layout.memory64 && op == 0xfc0a);
++                self.pop(Rdi, self.layout.memory64);
+                 self.a.call_reloc(RelocTarget::Helper(if op == 0xfc0a {
+                     HELPER_MEM_COPY
+                 } else {
+--- a/tools/wtime-aot/src/x64/compile/baseline/mod.rs
++++ b/tools/wtime-aot/src/x64/compile/baseline/mod.rs
+@@ -208,7 +208,7 @@
+             // The direct emitter assumes memory32 and a standalone context.
+             // Store modules keep the common checked SSA lowering, including
+             // memory64 addressing, host imports and runtime traps.
+-            if !optimize_hot && opts.target != crate::x64::module::X64Target::StoreCdylib {
++            if !optimize_hot && (!layout.is_store || layout.memory64 && !layout.use_guard_pages && layout.fixed_mem_bytes.is_none()) {
+                 scratch.program.lower_body(&body.instructions);
+                 if let Some(asm) =
+                     emit::compile(&body, &scratch.program, module, layout, ro, fi, budget)?

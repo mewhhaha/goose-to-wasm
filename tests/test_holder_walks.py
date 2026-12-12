@@ -35,6 +35,35 @@ fn main() { choose(true, a); choose(false, a); }
                               result.stderr)
                 self.assertIn("else {", result.stderr)
 
+    def test_literal_global_rebound_to_array_after_an_earlier_shrink(self):
+        source = self.work / "global_view.goose"
+        # Put the mutable view beyond the first word of live globals.
+        padding = "".join(f'var g{i}: const u8[:] = "fixed";\n' for i in range(67))
+        program = """var source: u8[>..] = [7];
+var text: const u8[:] = "static";
+fn choose(skip: bool, value: u8[>..]&) {
+    if skip { value.clear(); print(0); }
+    else { value.clear(); print(text); }
+}
+fn main() {
+    choose(true, source);
+    source.push(7);
+    text = NEW_VIEW;
+    choose(false, source);
+}
+"""
+        for view, status in [('"another literal"', 0), ("source[..]", 1)]:
+            with self.subTest(view=view):
+                source.write_text(padding + program.replace("NEW_VIEW", view))
+                result = subprocess.run([goose_stats.GOOSE, source, "--check"], capture_output=True, text=True)
+                self.assertEqual(result.returncode, status, result.stderr)
+                if status:
+                    # Check the precise branch diagnostic even if the global
+                    # store also raises a whole-program error.
+                    self.assertIn("array shrink invalidates a reference or holder that is used afterward: `text`",
+                                  result.stderr)
+                    self.assertIn("else { value.clear(); print(text); }", result.stderr)
+
     def test_shrink_with_many_distinct_live_views(self):
         source = self.work / "many_views.goose"
         count = 72

@@ -103,11 +103,11 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ### Rebuilding the compiler
 
-Native `goosew` rebuilt the compiler as Wasm64 in **0.680 s** with eight jobs. The portable compiler used two jobs and took **1.950 s** on wtime-aot, **1.764 s** on the experimental FastCompile runner and **1.619 s** on V8. Only the cached bar reuses engine machine code. All [28 builds](bench/results/2026-12-12/cold-tiers/README.md#reference-runs) compiled every source file at `-O2` and wrote identical bytes.
+Native `goosew` rebuilt the compiler as Wasm64 in **0.692 s** with eight jobs. The portable compiler used three jobs and took **1.528 s** on the experimental FastCompile runner, **1.884 s** on regular wtime-aot and **2.014 s** on V8. All [56 builds](bench/results/2026-12-12/shrink-checks/README.md#reference-runs) compiled the full source tree at `-O2` and wrote identical bytes.
 
-![Full Wasm64 builds with native goosew, V8 and wtime-aot, including a 1.345 s prepared run](bench/charts/self_compile.svg)
+![Full Wasm64 builds with native goosew, V8 and wtime-aot, including a 1.172 s prepared run](bench/charts/self_compile.svg)
 
-Bars show medians and black lines span four runs. Other work used about four logical CPUs. The [earlier 0.565 s native result](bench/results/2026-12-12/self-compile/README.md) used different sources and a quieter machine.
+Bars show medians and black lines span eight runs. Only the cached bar reuses engine machine code. Background work varied from one run to the next. The [earlier 0.565 s native result](bench/results/2026-12-12/self-compile/README.md) used different sources and a quieter machine.
 
 For a **native Linux x64 executable**, the [optional Goose worker](selfhost/aot-jobs/README.md) starts generating code while the main thread checks lifetimes. With eight jobs and the same wtime revision, the median fell from **1.193 s to 0.937 s**. The worker finished sooner in [all eight matched pairs](bench/results/2026-12-12/cold-tiers/README.md#linux-x64-output). Every build produced the same executable.
 
@@ -115,11 +115,11 @@ For smaller programs the optional compiler can skip worker startup and keep all 
 
 ### Cold startup on wtime-aot
 
-[FastCompile](host/wtime-aot/README.md#experimental-cold-runner) spends less time translating the portable compiler before it starts. In [eight lighter-load pairs](bench/results/2026-12-12/cold-tiers/README.md), it cut median rebuild time from **1.840 s to 1.639 s** with two jobs. Compute-heavy programs can run slower, so the regular runner remains the default.
+In [eight paired trials](bench/results/2026-12-12/shrink-checks/README.md), the portable compiler's median rebuild time fell from **1.576 s to 1.477 s**. It skips redundant checks on references and uses a faster copy for disjoint memory ranges. Each process translated the compiler from Wasm before reading the sources.
 
-The [optional third job](selfhost/wasm-jobs/README.md#parallel-body-finalization) finishes each function while the emitter starts the next. With about 11 other logical CPUs busy, it reduced emission time by **18.6%** and full rebuild time by **2.9%** on FastCompile. Those are median changes within [eight rounds](bench/RESULTS.md#cold-startup-on-wtime-aot). The chart shows all three configurations under that heavier load.
+The chart splits engine translation from the rest of each build in the 56-build comparison above. The [third job](selfhost/wasm-jobs/README.md#parallel-body-finalization) finishes functions during emission. It helps when emission holds up the build. Background work used about 4.5 logical CPUs in both FastCompile configurations. [FastCompile](host/wtime-aot/README.md#experimental-cold-runner) remains optional because compute-heavy programs can run slower.
 
-![Cold Wasm64 rebuilds under load with two and three compiler jobs](bench/charts/aot_time.svg)
+![Cold rebuild time split between engine translation and the rest of the build](bench/charts/aot_time.svg)
 
 ### Building small programs
 

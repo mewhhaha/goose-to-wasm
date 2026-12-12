@@ -28,23 +28,23 @@ The black lines show the fastest and slowest runs. Shorter bars mean faster buil
 
 ### Running the compiler natively or in wtime-aot
 
-Each process compiled the same full source tree to Wasm64 at `-O2`. Native `goosew` took **0.680 s** with eight jobs. The portable compiler used two jobs with private Wasm memories. It took **1.619 s on V8**, **1.950 s on wtime-aot** and **1.764 s on FastCompile**. Background work used about four logical CPUs.
+Each process compiled the same full source tree to Wasm64 at `-O2`. Native `goosew` took **0.692 s** with eight jobs. The portable compiler used three jobs with private Wasm memories. It took **2.014 s on V8**, **1.884 s on wtime-aot** and **1.528 s on FastCompile**.
 
 ![Full compiler rebuilds in fresh processes, with and without cached engine code](charts/self_compile.svg)
 
-Bars show medians of four runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [Reference runs](results/2026-12-12/cold-tiers/README.md#reference-runs) · [Earlier low-contention test](results/2026-12-12/self-compile/README.md) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+Bars show medians of eight runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [Reference runs](results/2026-12-12/shrink-checks/README.md#reference-runs) · [Earlier low-contention test](results/2026-12-12/self-compile/README.md) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
 ### Cold startup on wtime-aot
 
-In [eight rounds under load](results/2026-12-12/online-emission/README.md), two-job FastCompile finished sooner than the regular runner every time. Adding the [third job](../selfhost/wasm-jobs/README.md#parallel-body-finalization) reduced emission time in all eight rounds. The whole build finished sooner in five. The parent still has to finish lifetime checks even when emission finishes first.
+In [eight paired trials](results/2026-12-12/shrink-checks/README.md), faster reference checks and faster memory copies brought median cold self-build time down from **1.576 s to 1.477 s**. Both versions ran with three jobs. Median guest execution time fell from **1.244 s to 1.139 s**.
 
-![Regular at 2.751 s, FastCompile at 2.426 s and FastCompile with a third job at 2.333 s](charts/aot_time.svg)
+![Regular at 1.884 s, FastCompile at 1.497 s with two jobs and 1.528 s with three](charts/aot_time.svg)
 
-The chart shows median elapsed times. Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. Background work used 10–11 logical CPUs, including native conformance builds. Compare the three bars within this run.
+The chart uses the full comparison above. Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. Background work used about 4.5 logical CPUs in both FastCompile configurations. The [third job](../selfhost/wasm-jobs/README.md#parallel-body-finalization) can finish emission earlier while lifetime checks still determine when the build ends.
 
-In [eight separate pairs under lighter load](results/2026-12-12/cold-tiers/README.md), both hosts used two compiler jobs. FastCompile reduced median elapsed time from **1.840 s to 1.639 s**. It used **35% fewer instructions** at startup with `--help` and **15% fewer** for a full rebuild including startup.
+Compared with regular wtime-aot, FastCompile used **35% fewer instructions** at startup with `--help` and **19% fewer** for a full rebuild including startup.
 
-![Startup fell from 33.97 to 22.09 billion instructions and a full build from 54.53 to 46.37 billion](charts/aot_instructions.svg)
+![Startup fell from 34.08 to 22.03 billion instructions and a full build from 53.82 to 43.79 billion](charts/aot_instructions.svg)
 
 ### Compiler validation
 

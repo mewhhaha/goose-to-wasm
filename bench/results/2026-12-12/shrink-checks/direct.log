@@ -1,0 +1,5 @@
+wtime-aot x64 baseline: direct=248/2955 ops=23998/4674721 hot=0 fallback=2707
+wtime-aot x64 timings: validate=62.76ms admit=6.91ms compile=371.14ms link=11.45ms total=454.23ms (fns=2955 workers=16 text=25431628B guest_text=25004332B rodata=693488B)
+wtime-aot x64 baseline: direct=277/2955 ops=92404/4674721 hot=0 fallback=2678
+wtime-aot x64 timings: validate=34.05ms admit=3.81ms compile=273.89ms link=11.39ms total=325.19ms (fns=2955 workers=16 text=25546316B guest_text=25119020B rodata=693488B)
+goose-wtime-aot: wtime-aot runtime error in _start: out of bounds memory access

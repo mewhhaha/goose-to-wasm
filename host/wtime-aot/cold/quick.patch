@@ -1,19 +1,20 @@
 diff --git a/tools/wtime-aot/host/src/config.rs b/tools/wtime-aot/host/src/config.rs
-index 3f7f2d2..64cc2a2 100644
+index 3f7f2d2..0e59c9c 100644
 --- a/tools/wtime-aot/host/src/config.rs
 +++ b/tools/wtime-aot/host/src/config.rs
-@@ -26,6 +26,10 @@ pub enum OptLevel {
+@@ -26,6 +26,11 @@ pub enum OptLevel {
      /// Reduce x64 compilation work for short-lived modules. Retain normal
      /// optimization for cached builds, profiles and custom layouts.
      ShortRun,
-+    /// Compile eligible uncached x64 Store modules with one independent SSA
-+    /// pass per function. Reduces compilation work at the cost of slower
-+    /// guest execution. Unsupported configurations retain normal optimization.
++    /// Reduce compilation work for eligible uncached x64 Store modules.
++    /// Optimize selected nested loops and small helpers within a bounded
++    /// search. Other functions may run more slowly. Unsupported configurations
++    /// retain normal optimization.
 +    FastCompile,
  }
 
  #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-@@ -651,7 +655,7 @@ impl Config {
+@@ -651,7 +656,7 @@ impl Config {
      }
 
      /// Sets the native AOT optimization level (`OptLevel::None`, `OptLevel::Speed`,
@@ -55,10 +56,10 @@ index 6a9e78b..fbb8ef2 100644
      Module::validate(engine, wasm_bytes)?;
 diff --git a/tools/wtime-aot/host/tests/fast_compile.rs b/tools/wtime-aot/host/tests/fast_compile.rs
 new file mode 100644
-index 0000000..4210830
+index 0000000..8eff212
 --- /dev/null
 +++ b/tools/wtime-aot/host/tests/fast_compile.rs
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,144 @@
 +#![cfg(target_arch = "x86_64")]
 +
 +use wtime_aot_host::{Config, Engine, Linker, Module, OptLevel, Store, Trap};
@@ -116,11 +117,106 @@ index 0000000..4210830
 +        assert_eq!(next.call(&mut store, 0).unwrap(), 2);
 +    }
 +}
++
++#[test]
++fn fast_compile_preserves_checks_on_sibling_paths_and_wider_accesses() {
++    for ty in ["i32", "i64"] {
++        let wasm = wat::parse_str(format!(
++            r#"(module
++            (memory {ty} 1 2)
++            (func (export "access") (param $addr i32) (param $side i32) (result i32)
++              (local $p {ty})
++              (local.set $p {address})
++              (drop (i32.load8_u (local.get $p)))
++              (if (local.get $side)
++                (then (i32.store offset=1 (local.get $p) (i32.const 77)))
++                (else (drop (i32.load offset=1 (local.get $p)))))
++              (i32.load8_u (local.get $p))))"#,
++            address = if ty == "i64" {
++                "(i64.extend_i32_u (local.get $addr))"
++            } else {
++                "(local.get $addr)"
++            }
++        ))
++        .unwrap();
++        let mut config = Config::new();
++        config.opt_level(OptLevel::FastCompile);
++        let engine = Engine::new(&config).unwrap();
++        let module = Module::new(&engine, wasm).unwrap();
++        let mut store = Store::new(&engine, ());
++        let instance = Linker::new(&engine)
++            .instantiate(&mut store, &module)
++            .unwrap();
++        let access = instance
++            .get_typed_func::<(i32, i32), i32>(&mut store, "access")
++            .unwrap();
++        for side in [0, 1] {
++            assert_eq!(access.call(&mut store, (65531, side)).unwrap(), 0);
++            let err = access.call(&mut store, (65532, side)).unwrap_err();
++            assert_eq!(err.downcast_ref::<Trap>(), Some(&Trap::MemoryOutOfBounds));
++        }
++    }
++}
++
++#[test]
++fn fast_compile_nested_loops_keep_helper_traps_and_store_effects() {
++    // The exported wrapper reaches the kernel through a direct call. A
++    // trapping load in the inner loop must leave all prior stores visible.
++    let wasm = wat::parse_str(
++        r#"(module
++        (memory i64 1 2)
++        (func $read (param i64) (result i32) (i32.load8_u (local.get 0)))
++        (func $rows (param $addr i64)
++            (local $row i32) (local $col i32)
++            (loop $outer
++                (local.set $col (i32.const 0))
++                (block
++                    (loop $inner
++                        (i32.store (i64.const 0)
++                            (i32.add (i32.load (i64.const 0))
++                                (i32.add (call $read (local.get $addr)) (i32.const 1))))
++                        (local.set $addr (i64.add (local.get $addr) (i64.const 1)))
++                        (local.set $col (i32.add (local.get $col) (i32.const 1)))
++                        (br_if $inner (i32.lt_u (local.get $col) (i32.const 3)))))
++                (local.set $row (i32.add (local.get $row) (i32.const 1)))
++                (br_if $outer (i32.lt_u (local.get $row) (i32.const 2)))))
++        (func (export "run") (param i64) (call $rows (local.get 0)))
++        (func (export "count") (result i32) (i32.load (i64.const 0))))"#,
++    )
++    .unwrap();
++    let mut config = Config::new();
++    config.opt_level(OptLevel::FastCompile);
++    let engine = Engine::new(&config).unwrap();
++    let module = Module::new(&engine, wasm).unwrap();
++    let mut store = Store::new(&engine, ());
++    let instance = Linker::new(&engine)
++        .instantiate(&mut store, &module)
++        .unwrap();
++    let run = instance
++        .get_typed_func::<i64, ()>(&mut store, "run")
++        .unwrap();
++    let count = instance
++        .get_typed_func::<(), i32>(&mut store, "count")
++        .unwrap();
++    run.call(&mut store, 65530).unwrap();
++    assert_eq!(count.call(&mut store, ()).unwrap(), 6);
++    let err = run.call(&mut store, 65532).unwrap_err();
++    assert_eq!(err.downcast_ref::<Trap>(), Some(&Trap::MemoryOutOfBounds));
++    assert_eq!(count.call(&mut store, ()).unwrap(), 10);
++}
 diff --git a/tools/wtime-aot/src/x64/compile/baseline/mod.rs b/tools/wtime-aot/src/x64/compile/baseline/mod.rs
-index e507ab1..6f33c80 100644
+index e507ab1..b8b07fa 100644
 --- a/tools/wtime-aot/src/x64/compile/baseline/mod.rs
 +++ b/tools/wtime-aot/src/x64/compile/baseline/mod.rs
-@@ -18,18 +18,34 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+@@ -5,6 +5,7 @@ mod cache;
+ pub(super) use cache::{Reuse, empty_cache, snapshot, snapshot_ref};
+ mod emit;
+ mod numeric;
++mod store;
+ use super::ops::{self, Program};
+
+ use super::{RodataConsts, ValidatedBacking, X64CompileOptions};
+@@ -18,18 +19,34 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
  use std::sync::{Mutex, OnceLock};
 
  pub(super) fn eligible(m: &X64Module, opts: &X64CompileOptions) -> bool {
@@ -159,7 +255,43 @@ index e507ab1..6f33c80 100644
          && !opts.consume_fuel
          && !opts.spectre_mitigations
          && opts.pgo_gen_path.is_none()
-@@ -185,7 +201,10 @@ impl Plan {
+@@ -43,6 +60,7 @@ pub(super) fn eligible_options(opts: &X64CompileOptions) -> bool {
+ struct Scratch {
+     program: Program,
+     lowering: OptIrScratch,
++    store: store::Scratch,
+     opt: opt::Stage2Scratch,
+     alloc: RegallocScratch,
+ }
+@@ -101,8 +119,10 @@ struct Plan {
+     hot: Vec<bool>,
+ }
+
++const MAX_LEAF_INSTRUCTIONS: usize = 64;
++
+ impl Plan {
+-    fn prepare_profile(
++    fn prepare_optimization(
+         &mut self,
+         compiler: &Compiler<'_>,
+         entries: Option<Vec<bool>>,
+@@ -117,12 +137,12 @@ impl Plan {
+                 .map(|i| profile.is_some_and(|p| p.is_hot_func(i)))
+                 .collect(),
+         };
+-        // Keep only small, read-only, frequently called helpers for inlining.
++        // Only inline small, read-only helpers from the selected set.
+         // An online sample may use projected validation, so request full
+         // instructions only for the selected bodies.
+         let mut scratch = OptIrScratch::default();
+-        for (i, &frequent) in hot.iter().enumerate() {
+-            if !frequent || compiler.instruction_count(i) > 64 {
++        for (i, &selected) in hot.iter().enumerate() {
++            if !selected || compiler.instruction_count(i) > MAX_LEAF_INSTRUCTIONS {
+                 continue;
+             }
+             budget.check_deadline()?;
+@@ -185,7 +205,10 @@ impl Plan {
              compiler.body(i)?
          } else {
              let body = compiler.body(i)?;
@@ -171,6 +303,249 @@ index e507ab1..6f33c80 100644
                  scratch.program.lower_body(&body.instructions);
                  if let Some(asm) =
                      emit::compile(&body, &scratch.program, module, layout, ro, fi, budget)?
+@@ -237,7 +260,7 @@ impl Plan {
+                 .map_err(Clone::clone)?
+                 .as_ref()
+                 .ok_or("x64: cannot allocate baseline effect summary")?;
+-            // Profile counts choose the tier. Do not feed edge IDs from a
++            // Selection is per function. Do not feed edge IDs from a
+             // different inlining plan into loop expansion or block placement.
+             opt::optimize_func_stage2_with_pgo(
+                 &mut ir,
+@@ -257,7 +280,11 @@ impl Plan {
+         } else {
+             // Fallback bodies still need coherent control flow and SSA,
+             // but do not pay for speculative loop expansion or scheduling.
+-            opt::prune_early_block_params(&mut ir, Some(budget))?;
++            if opts.target == crate::x64::module::X64Target::StoreCdylib {
++                scratch.store.prune(&mut ir, budget)?;
++            } else {
++                opt::prune_early_block_params(&mut ir, Some(budget))?;
++            }
+         }
+         if opts.verify {
+             verify_ir(&ir, module)?;
+@@ -337,7 +364,7 @@ impl Compiler<'_> {
+             }
+         }
+         let mut plan = Plan::default();
+-        plan.prepare_profile(self, Some(hot))?;
++        plan.prepare_optimization(self, Some(hot))?;
+         // A scene change can make hundreds of functions hot together.
+         // Leave cores for the guest and renderer. Small batches stay serial.
+         let workers = super::resolve_jobs(self.opts.jobs)
+@@ -368,7 +395,11 @@ impl Compiler<'_> {
+             ..Plan::default()
+         };
+         if self.opts.effective_pgo_profile().is_some() {
+-            plan.prepare_profile(self, None)?;
++            plan.prepare_optimization(self, None)?;
++        } else if self.opts.target == crate::x64::module::X64Target::StoreCdylib
++            && let Some(entries) = store::select_kernels(&decoded.code, self.module, self.budget)?
++        {
++            plan.prepare_optimization(self, Some(entries))?;
+         }
+         let selected: Vec<_> = (0..decoded.code.len()).collect();
+         self.finish(self.compile_batch(&plan, &selected, workers))
+diff --git a/tools/wtime-aot/src/x64/compile/baseline/store.rs b/tools/wtime-aot/src/x64/compile/baseline/store.rs
+new file mode 100644
+index 0000000..bdf3414
+--- /dev/null
++++ b/tools/wtime-aot/src/x64/compile/baseline/store.rs
+@@ -0,0 +1,193 @@
++//! Select Store kernels for optimization and reuse memory checks in other Store bodies.
++
++use crate::x64::ir::{IrFunc, Op};
++use crate::x64::module::CompileBudget;
++use crate::x64::opt::{CfgDom, CfgScratch, PruneScratch, prune_early_block_params_with_scratch};
++
++#[derive(Default)]
++pub(super) struct Scratch {
++    dom: CfgDom,
++    cfg: CfgScratch,
++    params: PruneScratch,
++    checked_end: Vec<u64>,
++    undo: Vec<(usize, u64)>,
++    work: Vec<Visit>,
++}
++
++enum Visit {
++    Enter(u32),
++    Leave(usize),
++}
++
++impl Scratch {
++    pub(super) fn prune(&mut self, ir: &mut IrFunc, budget: &CompileBudget) -> Result<(), String> {
++        prune_early_block_params_with_scratch(
++            ir,
++            Some(budget),
++            &mut self.dom,
++            &mut self.cfg,
++            &mut self.params,
++        )?;
++        // Lowering already handles checks within one basic block.
++        if ir.blocks.len() <= 1 {
++            return Ok(());
++        }
++        // A successful access proves that the same SSA address is safe up to
++        // its end offset. Memory can grow across a call but cannot shrink.
++        // Reuse pruning's dominator tree and undo facts before visiting siblings.
++        self.checked_end.clear();
++        self.checked_end.resize(ir.val_tys.len(), 0);
++        self.work.clear();
++        self.undo.clear();
++        self.work.push(Visit::Enter(0));
++        while let Some(visit) = self.work.pop() {
++            let block = match visit {
++                Visit::Enter(b) => b,
++                Visit::Leave(mark) => {
++                    for (addr, old) in self.undo.drain(mark..).rev() {
++                        self.checked_end[addr] = old;
++                    }
++                    continue;
++                }
++            };
++            if block.is_multiple_of(256) {
++                budget.check_deadline()?;
++            }
++            self.work.push(Visit::Leave(self.undo.len()));
++            for (i, inst) in ir.blocks[block as usize].insts.iter_mut().enumerate() {
++                if i & 4095 == 4095 {
++                    budget.check_deadline()?;
++                }
++                let (addr, end, checked) = match &mut inst.op {
++                    Op::BoundsCheck { addr, end_off, .. } => (*addr, Some(*end_off), None),
++                    Op::Load {
++                        addr,
++                        offset,
++                        kind,
++                        checked,
++                    } => (*addr, offset.checked_add(kind.bytes()), Some(checked)),
++                    Op::Store {
++                        addr,
++                        offset,
++                        kind,
++                        checked,
++                        ..
++                    } => (*addr, offset.checked_add(kind.bytes()), Some(checked)),
++                    _ => continue,
++                };
++                let Some(end) = end else { continue };
++                let key = addr.0 as usize;
++                let prev = self.checked_end[key];
++                if end > prev {
++                    self.undo.push((key, prev));
++                    self.checked_end[key] = end;
++                } else if let Some(flag) = checked {
++                    *flag = true;
++                }
++            }
++            self.work.extend(
++                self.dom
++                    .dom_children(block)
++                    .iter()
++                    .copied()
++                    .map(Visit::Enter),
++            );
++        }
++        Ok(())
++    }
++}
++
++/// Prefer nested loops close to Store entry points. A table can contain an
++/// entire application, so follow direct calls only, in breadth-first order.
++/// This is a compilation hint. Every other body still gets checked SSA code.
++pub(super) fn select_kernels(
++    bodies: &[wtime_validate::FunctionBody],
++    module: &crate::x64::module::X64Module,
++    budget: &CompileBudget,
++) -> Result<Option<Vec<bool>>, String> {
++    // The optimizer uses one bit per (function, global) pair even when
++    // conservative about all calls. Keep that optional table within 8 MiB.
++    let functions = module.imports.len() + bodies.len();
++    if functions.saturating_mul(module.globals.len().div_ceil(64)) > 1 << 20 {
++        return Ok(None);
++    }
++
++    // Inspect at most 1/32 of a large module. Allow one kernel in a small
++    // module, and keep giant initializers off the optimizing path.
++    const MAX_BODY: usize = 8192;
++    let total: usize = bodies.iter().map(|b| b.instructions.len()).sum();
++    let mut remaining = (total / 32).clamp(MAX_BODY, 128 * 1024);
++    let mut visited = vec![false; bodies.len()];
++    // Bound the number of tiny helpers that can be lowered serially
++    // before scheduling the workers. Each definition enters the queue once.
++    const MAX_CANDIDATES: usize = 1024;
++    let mut queue = Vec::new();
++    let mut selected = vec![false; bodies.len()];
++    let mut found_kernel = false;
++    let mut enqueue = |queue: &mut Vec<usize>, func: usize| {
++        if queue.len() < MAX_CANDIDATES
++            && let Some(i) = func.checked_sub(module.imports.len())
++            && let Some(seen) = visited.get_mut(i)
++            && !*seen
++        {
++            *seen = true;
++            queue.push(i);
++        }
++    };
++    for &(_, func) in &module.exported_funcs {
++        enqueue(&mut queue, func);
++    }
++    if let Some(start) = module.start {
++        enqueue(&mut queue, start as usize);
++    }
++
++    let mut next = 0;
++    while let Some(&i) = queue.get(next) {
++        next += 1;
++        budget.check_deadline()?;
++        let ops = &bodies[i].instructions;
++        if ops.len() > remaining.min(MAX_BODY) {
++            continue;
++        }
++        remaining -= ops.len();
++        let nested = scan_body(ops, |func| enqueue(&mut queue, func));
++        found_kernel |= nested;
++        selected[i] = nested || ops.len() <= super::MAX_LEAF_INSTRUCTIONS;
++    }
++    Ok(found_kernel.then_some(selected))
++}
++
++/// Track the outer loop through blocks and ifs so sequential loops are
++/// distinct from nested ones. The input is already fully validated.
++fn scan_body(ops: &[wtime_validate::Instruction], mut visit: impl FnMut(usize)) -> bool {
++    use wtime_validate::Immediate;
++    let mut depth = 0;
++    let mut outer = None;
++    let mut nested = false;
++    for ins in ops {
++        match ins.opcode {
++            0x02 | 0x04 | 0x1f => depth += 1,
++            0x03 => {
++                if outer.is_some() {
++                    nested = true;
++                } else {
++                    outer = Some(depth);
++                }
++                depth += 1;
++            }
++            0x0b if depth > 0 => {
++                depth -= 1;
++                if outer == Some(depth) {
++                    outer = None;
++                }
++            }
++            0x10 | 0x12 => {
++                if let Immediate::Index(func) = ins.immediate {
++                    visit(func as usize);
++                }
++            }
++            _ => {}
++        }
++    }
++    nested
++}
 diff --git a/tools/wtime-aot/src/x64/compile/mod.rs b/tools/wtime-aot/src/x64/compile/mod.rs
 index c9baf60..3a9260c 100644
 --- a/tools/wtime-aot/src/x64/compile/mod.rs
@@ -200,3 +575,229 @@ index 978f117..ade1768 100644
          || n == 0
          || !module.dyn_tables.is_empty()
          || !module.extra_memories.is_empty()
+diff --git a/tools/wtime-aot/host/tests/store_suite.rs b/tools/wtime-aot/host/tests/store_suite.rs
+index 54ba036..f626299 100644
+--- a/tools/wtime-aot/host/tests/store_suite.rs
++++ b/tools/wtime-aot/host/tests/store_suite.rs
+@@ -33,6 +33,69 @@ fn default_engine() -> Engine {
+     Engine::new(&cfg).expect("engine")
+ }
+
++#[cfg(target_arch = "x86_64")]
++#[test]
++fn memory_copy_uses_resolved_ranges_and_checks_bounds_before_skipping() {
++    let mut cfg = Config::new();
++    cfg.wasm_memory64(true).wasm_multi_memory(true);
++    let engine = Engine::new(&cfg).unwrap();
++    let module = Module::new(
++        &engine,
++        parse_wat(
++            r#"(module
++              (memory $a (export "a") i64 1 1)
++              (memory $b (export "b") i64 1 1)
++              (func (export "aa") (param i64 i64 i64)
++                (memory.copy $a $a (local.get 0) (local.get 1) (local.get 2)))
++              (func (export "bb") (param i64 i64 i64)
++                (memory.copy $b $b (local.get 0) (local.get 1) (local.get 2)))
++              (func (export "ab") (param i64 i64 i64)
++                (memory.copy $b $a (local.get 0) (local.get 1) (local.get 2))))"#,
++        ),
++    )
++    .unwrap();
++    let mut store = Store::new(&engine, ());
++    let instance = Linker::new(&engine)
++        .instantiate(&mut store, &module)
++        .unwrap();
++    let initial: [u8; 128] = std::array::from_fn(|i| i as u8);
++    let mut actual = [0; 128];
++    for (name, memory) in [("aa", "a"), ("bb", "b")] {
++        let copy = instance
++            .get_typed_func::<(i64, i64, i64), ()>(&mut store, name)
++            .unwrap();
++        let mem = instance.get_memory(&mut store, memory).unwrap();
++        for (dst, src, len) in [(0, 7, 65), (7, 0, 65), (32, 0, 32), (65, 0, 63), (4, 4, 60)] {
++            mem.write(&mut store, 0, &initial).unwrap();
++            let mut expected = initial;
++            expected.copy_within(src..src + len, dst);
++            copy.call(&mut store, (dst as i64, src as i64, len as i64))
++                .unwrap();
++            mem.read(&store, 0, &mut actual).unwrap();
++            assert_eq!(actual, expected, "{name} {dst} <- {src} ({len})");
++        }
++        copy.call(&mut store, (65536, 65536, 0)).unwrap();
++        for args in [
++            (65536, 65536, 1),
++            (65537, 65537, 0),
++            (0, 65535, 2),
++            (-1, 0, 1),
++        ] {
++            let err = copy.call(&mut store, args).unwrap_err();
++            assert_eq!(err.downcast_ref::<Trap>(), Some(&Trap::MemoryOutOfBounds));
++        }
++    }
++    // Equal offsets in different memories still require a copy.
++    let b = instance.get_memory(&mut store, "b").unwrap();
++    b.write(&mut store, 0, &[0; 128]).unwrap();
++    let copy = instance
++        .get_typed_func::<(i64, i64, i64), ()>(&mut store, "ab")
++        .unwrap();
++    copy.call(&mut store, (0, 0, 128)).unwrap();
++    b.read(&store, 0, &mut actual).unwrap();
++    assert_eq!(actual, initial);
++}
++
+ #[cfg(target_arch = "x86_64")]
+ #[test]
+ fn precompile_layout_preserves_function_identity_and_calls() {
+diff --git a/tools/wtime-aot/src/x64/asm/scalar.rs b/tools/wtime-aot/src/x64/asm/scalar.rs
+index fbf6b91..2d4748f 100644
+--- a/tools/wtime-aot/src/x64/asm/scalar.rs
++++ b/tools/wtime-aot/src/x64/asm/scalar.rs
+@@ -882,6 +882,14 @@ impl Asm {
+         });
+     }
+
++    pub fn dec(&mut self, is64: bool, r: Gp) {
++        self.outline_gp(r != Gp::Rsp, |asm| {
++            asm.rex(is64, 0, 0, r.hi(), false);
++            asm.emit_u8(0xff);
++            asm.modrm_reg(1, r.lo());
++        });
++    }
++
+     pub fn neg(&mut self, is64: bool, r: Gp) {
+         self.outline_gp(r != Gp::Rsp, |asm| {
+             asm.rex(is64, 0, 0, r.hi(), false);
+diff --git a/tools/wtime-aot/src/x64/store_rt.rs b/tools/wtime-aot/src/x64/store_rt.rs
+index a8fb573..9fc97df 100644
+--- a/tools/wtime-aot/src/x64/store_rt.rs
++++ b/tools/wtime-aot/src/x64/store_rt.rs
+@@ -2015,12 +2015,37 @@ fn emit_store_extra_mem_grow(has_avx512: bool) -> Result<Asm, String> {
+     Ok(a)
+ }
+
++// Rdi and Rsi are the resolved, checked end addresses. Their distance
++// equals that of the start addresses. Reuse the ends from the bounds
++// checks so the overlap test fits in the existing helper space.
++fn emit_store_copy_bytes(a: &mut Asm) {
++    let lbl_bwd = a.new_label();
++    let lbl_done = a.new_label();
++    a.mov_rr(true, Gp::Rcx, Gp::Rdx);
++    a.mov_rr(true, Gp::Rax, Gp::Rdi);
++    a.sub_rr(true, Gp::Rax, Gp::Rsi);
++    a.jcc(Cond::E, lbl_done);
++    // Only 0 < dst - src < len (unsigned) needs a backward copy.
++    // A zero length always takes the no-access REP path or exits above.
++    a.cmp_rr(true, Gp::Rax, Gp::Rcx);
++    a.jcc(Cond::B, lbl_bwd);
++    a.sub_rr(true, Gp::Rdi, Gp::Rcx);
++    a.sub_rr(true, Gp::Rsi, Gp::Rcx);
++    a.rep_movsb();
++    a.jmp(lbl_done);
++    a.bind(lbl_bwd);
++    a.dec(true, Gp::Rdi);
++    a.dec(true, Gp::Rsi);
++    a.std_dir();
++    a.rep_movsb();
++    a.cld();
++    a.bind(lbl_done);
++}
++
+ /// `HELPER_MEM_COPY`: `Rdi = dst, Rsi = src, Rdx = len` on memory 0 -> `R11d = 0 | TRAP_OOB`.
+ fn emit_store_mem_copy(memory64: bool, spectre: bool) -> Result<Asm, String> {
+     let mut a = Asm::with_capacity(160);
+     let lbl_oob = a.new_label();
+-    let lbl_bwd = a.new_label();
+-    let lbl_done = a.new_label();
+     if !memory64 {
+         a.mov_rr(false, Gp::Rdi, Gp::Rdi);
+         a.mov_rr(false, Gp::Rsi, Gp::Rsi);
+@@ -2032,35 +2057,20 @@ fn emit_store_mem_copy(memory64: bool, spectre: bool) -> Result<Asm, String> {
+         Mem::base_disp(Gp::R15, OFF_MEM_RESERVE_BYTES),
+     );
+     a.mov_rm(true, Gp::R13, Mem::base_disp(Gp::R10, 8));
+-    a.mov_rr(true, Gp::Rax, Gp::Rdi);
+-    a.add_rr(true, Gp::Rax, Gp::Rdx);
++    a.add_rr(true, Gp::Rdi, Gp::Rdx);
+     a.jcc(Cond::B, lbl_oob);
+-    a.cmp_rr(true, Gp::Rax, Gp::R13);
++    a.cmp_rr(true, Gp::Rdi, Gp::R13);
+     a.jcc(Cond::A, lbl_oob);
+-    a.mov_rr(true, Gp::Rax, Gp::Rsi);
+-    a.add_rr(true, Gp::Rax, Gp::Rdx);
++    a.add_rr(true, Gp::Rsi, Gp::Rdx);
+     a.jcc(Cond::B, lbl_oob);
+-    a.cmp_rr(true, Gp::Rax, Gp::R13);
++    a.cmp_rr(true, Gp::Rsi, Gp::R13);
+     a.jcc(Cond::A, lbl_oob);
+     if spectre {
+         a.lfence();
+     }
+-    a.test_rr(true, Gp::Rdx, Gp::Rdx);
+-    a.jcc(Cond::E, lbl_done);
+     a.add_rr(true, Gp::Rdi, Gp::R14);
+     a.add_rr(true, Gp::Rsi, Gp::R14);
+-    a.mov_rr(true, Gp::Rcx, Gp::Rdx);
+-    a.cmp_rr(true, Gp::Rdi, Gp::Rsi);
+-    a.jcc(Cond::A, lbl_bwd);
+-    a.rep_movsb();
+-    a.jmp(lbl_done);
+-    a.bind(lbl_bwd);
+-    a.lea(true, Gp::Rdi, Mem::indexed(Gp::Rdi, Gp::Rcx, 1, -1));
+-    a.lea(true, Gp::Rsi, Mem::indexed(Gp::Rsi, Gp::Rcx, 1, -1));
+-    a.std_dir();
+-    a.rep_movsb();
+-    a.cld();
+-    a.bind(lbl_done);
++    emit_store_copy_bytes(&mut a);
+     a.xor_rr(false, Gp::R11, Gp::R11);
+     a.ret();
+     a.bind(lbl_oob);
+@@ -2113,42 +2123,25 @@ fn emit_store_mem_fill(memory64: bool, spectre: bool) -> Result<Asm, String> {
+ fn emit_store_extra_mem_copy(spectre: bool) -> Result<Asm, String> {
+     let mut a = Asm::with_capacity(200);
+     let lbl_oob = a.new_label();
+-    let lbl_bwd = a.new_label();
+-    let lbl_done = a.new_label();
+     a.mov_rm(true, Gp::R10, Mem::base_disp(Gp::R15, OFF_STORE_MEM_DESCS));
+     a.mov_rr(false, Gp::Rcx, Gp::Rcx);
+     a.mov_rr(false, Gp::R8, Gp::R8);
+     a.mov_rm(true, Gp::R9, Mem::indexed(Gp::R10, Gp::Rcx, 8, 0)); // dst_desc
+     a.mov_rm(true, Gp::R10, Mem::indexed(Gp::R10, Gp::R8, 8, 0)); // src_desc
+-    a.mov_rr(true, Gp::Rax, Gp::Rdi);
+-    a.add_rr(true, Gp::Rax, Gp::Rdx);
++    a.add_rr(true, Gp::Rdi, Gp::Rdx);
+     a.jcc(Cond::B, lbl_oob);
+-    a.cmp_rm(true, Gp::Rax, Mem::base_disp(Gp::R9, 8));
++    a.cmp_rm(true, Gp::Rdi, Mem::base_disp(Gp::R9, 8));
+     a.jcc(Cond::A, lbl_oob);
+-    a.mov_rr(true, Gp::Rax, Gp::Rsi);
+-    a.add_rr(true, Gp::Rax, Gp::Rdx);
++    a.add_rr(true, Gp::Rsi, Gp::Rdx);
+     a.jcc(Cond::B, lbl_oob);
+-    a.cmp_rm(true, Gp::Rax, Mem::base_disp(Gp::R10, 8));
++    a.cmp_rm(true, Gp::Rsi, Mem::base_disp(Gp::R10, 8));
+     a.jcc(Cond::A, lbl_oob);
+     if spectre {
+         a.lfence();
+     }
+-    a.test_rr(true, Gp::Rdx, Gp::Rdx);
+-    a.jcc(Cond::E, lbl_done);
+     a.add_rm(true, Gp::Rdi, Mem::base_disp(Gp::R9, 0));
+     a.add_rm(true, Gp::Rsi, Mem::base_disp(Gp::R10, 0));
+-    a.mov_rr(true, Gp::Rcx, Gp::Rdx);
+-    a.cmp_rr(true, Gp::Rdi, Gp::Rsi);
+-    a.jcc(Cond::A, lbl_bwd);
+-    a.rep_movsb();
+-    a.jmp(lbl_done);
+-    a.bind(lbl_bwd);
+-    a.lea(true, Gp::Rdi, Mem::indexed(Gp::Rdi, Gp::Rcx, 1, -1));
+-    a.lea(true, Gp::Rsi, Mem::indexed(Gp::Rsi, Gp::Rcx, 1, -1));
+-    a.std_dir();
+-    a.rep_movsb();
+-    a.cld();
+-    a.bind(lbl_done);
++    emit_store_copy_bytes(&mut a);
+     a.xor_rr(false, Gp::R11, Gp::R11);
+     a.ret();
+     a.bind(lbl_oob);

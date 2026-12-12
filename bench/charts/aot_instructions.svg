@@ -25,14 +25,14 @@
 <path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">60</text>
 <text x="285.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Startup with --help</text>
-<rect x="213.50" y="240.86" width="70.00" height="168.14" rx="2" fill="#4397f5"/>
-<text x="248.50" y="231.86" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">33.97</text>
-<rect x="287.50" y="299.67" width="70.00" height="109.33" rx="2" fill="#16c46b"/><rect x="287.50" y="299.67" width="70.00" height="109.33" rx="2" fill="url(#stripe)"/>
-<text x="322.50" y="290.67" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">22.09</text>
+<rect x="213.50" y="240.31" width="70.00" height="168.69" rx="2" fill="#4397f5"/>
+<text x="248.50" y="231.31" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">34.08</text>
+<rect x="287.50" y="299.94" width="70.00" height="109.06" rx="2" fill="#16c46b"/><rect x="287.50" y="299.94" width="70.00" height="109.06" rx="2" fill="url(#stripe)"/>
+<text x="322.50" y="290.94" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">22.03</text>
 <text x="720.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Full compiler rebuild</text>
-<rect x="648.50" y="139.08" width="70.00" height="269.92" rx="2" fill="#4397f5"/>
-<text x="683.50" y="130.08" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">54.53</text>
-<rect x="722.50" y="179.46" width="70.00" height="229.54" rx="2" fill="#16c46b"/><rect x="722.50" y="179.46" width="70.00" height="229.54" rx="2" fill="url(#stripe)"/>
-<text x="757.50" y="170.46" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">46.37</text>
+<rect x="648.50" y="142.61" width="70.00" height="266.39" rx="2" fill="#4397f5"/>
+<text x="683.50" y="133.61" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">53.82</text>
+<rect x="722.50" y="192.22" width="70.00" height="216.78" rx="2" fill="#16c46b"/><rect x="722.50" y="192.22" width="70.00" height="216.78" rx="2" fill="url(#stripe)"/>
+<text x="757.50" y="183.22" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">43.79</text>
 </g>
 </svg>

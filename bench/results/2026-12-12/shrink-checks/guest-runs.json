@@ -1,0 +1,1737 @@
+{
+  "sha256": {
+    "compiler": "9857669b612ec95f24516535ce550ee8143da4368390983b0ce5a3adda640880",
+    "before": "a0ce2776041303de2791d9c39270f189004c3af74ea558d19bf41aed37d2bf55",
+    "after": "d4f52fc928f5437ce4c7f30c20d4ab0a256600b939d52703a8831be9a53105ed"
+  },
+  "runs": [
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 1,
+      "run_ns": 14760,
+      "cpu_ns": 32700,
+      "retired": 6302
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 1,
+      "run_ns": 16950,
+      "cpu_ns": 36730,
+      "retired": 6272
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 2,
+      "run_ns": 15899,
+      "cpu_ns": 35970,
+      "retired": 6393
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 2,
+      "run_ns": 17780,
+      "cpu_ns": 41650,
+      "retired": 6235
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 3,
+      "run_ns": 18300,
+      "cpu_ns": 40830,
+      "retired": 6235
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 3,
+      "run_ns": 15949,
+      "cpu_ns": 36820,
+      "retired": 6408
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 4,
+      "run_ns": 17210,
+      "cpu_ns": 37970,
+      "retired": 6209
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 4,
+      "run_ns": 17210,
+      "cpu_ns": 39110,
+      "retired": 6272
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 5,
+      "run_ns": 15590,
+      "cpu_ns": 35190,
+      "retired": 6324
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 5,
+      "run_ns": 15730,
+      "cpu_ns": 36570,
+      "retired": 6370
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 6,
+      "run_ns": 16660,
+      "cpu_ns": 37980,
+      "retired": 6235
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 6,
+      "run_ns": 17080,
+      "cpu_ns": 40600,
+      "retired": 6172
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 7,
+      "run_ns": 15460,
+      "cpu_ns": 35820,
+      "retired": 6268
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 7,
+      "run_ns": 15660,
+      "cpu_ns": 40020,
+      "retired": 6173
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 8,
+      "run_ns": 17190,
+      "cpu_ns": 39180,
+      "retired": 6438
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 8,
+      "run_ns": 18240,
+      "cpu_ns": 40980,
+      "retired": 6272
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 9,
+      "run_ns": 21850,
+      "cpu_ns": 46310,
+      "retired": 6286
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 9,
+      "run_ns": 20400,
+      "cpu_ns": 46560,
+      "retired": 6296
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 10,
+      "run_ns": 17680,
+      "cpu_ns": 39620,
+      "retired": 6267
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 10,
+      "run_ns": 23650,
+      "cpu_ns": 57540,
+      "retired": 6235
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 11,
+      "run_ns": 19060,
+      "cpu_ns": 38080,
+      "retired": 6273
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 11,
+      "run_ns": 20860,
+      "cpu_ns": 47740,
+      "retired": 6281
+    },
+    {
+      "name": "squares",
+      "host": "after",
+      "round": 12,
+      "run_ns": 17430,
+      "cpu_ns": 38650,
+      "retired": 6341
+    },
+    {
+      "name": "squares",
+      "host": "before",
+      "round": 12,
+      "run_ns": 16440,
+      "cpu_ns": 35410,
+      "retired": 6341
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 1,
+      "run_ns": 2232136,
+      "cpu_ns": 724482,
+      "retired": 5303638
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 1,
+      "run_ns": 611806,
+      "cpu_ns": 632231,
+      "retired": 5303540
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 2,
+      "run_ns": 680015,
+      "cpu_ns": 696461,
+      "retired": 5303508
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 2,
+      "run_ns": 686395,
+      "cpu_ns": 710041,
+      "retired": 5303316
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 3,
+      "run_ns": 694925,
+      "cpu_ns": 713991,
+      "retired": 5303147
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 3,
+      "run_ns": 654156,
+      "cpu_ns": 680731,
+      "retired": 5303614
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 4,
+      "run_ns": 688565,
+      "cpu_ns": 710370,
+      "retired": 5303333
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 4,
+      "run_ns": 686876,
+      "cpu_ns": 708530,
+      "retired": 5303314
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 5,
+      "run_ns": 706726,
+      "cpu_ns": 723841,
+      "retired": 5303489
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 5,
+      "run_ns": 771195,
+      "cpu_ns": 791401,
+      "retired": 5303517
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 6,
+      "run_ns": 676676,
+      "cpu_ns": 674361,
+      "retired": 5303335
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 6,
+      "run_ns": 3017350,
+      "cpu_ns": 694701,
+      "retired": 5303440
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 7,
+      "run_ns": 617065,
+      "cpu_ns": 638071,
+      "retired": 5303314
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 7,
+      "run_ns": 738085,
+      "cpu_ns": 650240,
+      "retired": 5303494
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 8,
+      "run_ns": 645056,
+      "cpu_ns": 662910,
+      "retired": 5303332
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 8,
+      "run_ns": 2116656,
+      "cpu_ns": 747461,
+      "retired": 5303470
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 9,
+      "run_ns": 604866,
+      "cpu_ns": 632511,
+      "retired": 5303315
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 9,
+      "run_ns": 677076,
+      "cpu_ns": 695631,
+      "retired": 5303573
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 10,
+      "run_ns": 718125,
+      "cpu_ns": 730831,
+      "retired": 5303334
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 10,
+      "run_ns": 729405,
+      "cpu_ns": 752750,
+      "retired": 5303484
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 11,
+      "run_ns": 687656,
+      "cpu_ns": 701270,
+      "retired": 5303473
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 11,
+      "run_ns": 619646,
+      "cpu_ns": 638620,
+      "retired": 5303321
+    },
+    {
+      "name": "sieve",
+      "host": "after",
+      "round": 12,
+      "run_ns": 1869587,
+      "cpu_ns": 679331,
+      "retired": 5303460
+    },
+    {
+      "name": "sieve",
+      "host": "before",
+      "round": 12,
+      "run_ns": 2022947,
+      "cpu_ns": 640461,
+      "retired": 5303542
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 1,
+      "run_ns": 26351167,
+      "cpu_ns": 4289866,
+      "retired": 48512287
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 1,
+      "run_ns": 15235870,
+      "cpu_ns": 4621584,
+      "retired": 48512675
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 2,
+      "run_ns": 8361185,
+      "cpu_ns": 4621934,
+      "retired": 48512399
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 2,
+      "run_ns": 16531951,
+      "cpu_ns": 4655673,
+      "retired": 48512421
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 3,
+      "run_ns": 24274151,
+      "cpu_ns": 5021254,
+      "retired": 48512368
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 3,
+      "run_ns": 30885808,
+      "cpu_ns": 4399034,
+      "retired": 48512526
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 4,
+      "run_ns": 28448833,
+      "cpu_ns": 4467674,
+      "retired": 48512395
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 4,
+      "run_ns": 21765617,
+      "cpu_ns": 4562205,
+      "retired": 48512278
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 5,
+      "run_ns": 20408576,
+      "cpu_ns": 4445852,
+      "retired": 48512340
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 5,
+      "run_ns": 22093535,
+      "cpu_ns": 4491874,
+      "retired": 48512400
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 6,
+      "run_ns": 9653827,
+      "cpu_ns": 4232483,
+      "retired": 48512397
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 6,
+      "run_ns": 13153124,
+      "cpu_ns": 4158072,
+      "retired": 48512369
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 7,
+      "run_ns": 14326476,
+      "cpu_ns": 4291685,
+      "retired": 48512272
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 7,
+      "run_ns": 25616062,
+      "cpu_ns": 4339385,
+      "retired": 48512399
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 8,
+      "run_ns": 14722314,
+      "cpu_ns": 4195674,
+      "retired": 48512393
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 8,
+      "run_ns": 15049431,
+      "cpu_ns": 4428724,
+      "retired": 48512370
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 9,
+      "run_ns": 21167001,
+      "cpu_ns": 4481415,
+      "retired": 48512259
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 9,
+      "run_ns": 18486548,
+      "cpu_ns": 4698326,
+      "retired": 48512396
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 10,
+      "run_ns": 11813513,
+      "cpu_ns": 4359296,
+      "retired": 48512493
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 10,
+      "run_ns": 17830322,
+      "cpu_ns": 4166465,
+      "retired": 48512271
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 11,
+      "run_ns": 25580432,
+      "cpu_ns": 4680055,
+      "retired": 48512277
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 11,
+      "run_ns": 22525862,
+      "cpu_ns": 4594875,
+      "retired": 48512388
+    },
+    {
+      "name": "sudoku",
+      "host": "after",
+      "round": 12,
+      "run_ns": 15350219,
+      "cpu_ns": 4476965,
+      "retired": 48512498
+    },
+    {
+      "name": "sudoku",
+      "host": "before",
+      "round": 12,
+      "run_ns": 8157096,
+      "cpu_ns": 4713075,
+      "retired": 48512370
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 1,
+      "run_ns": 306898,
+      "cpu_ns": 330570,
+      "retired": 118343
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 1,
+      "run_ns": 353508,
+      "cpu_ns": 379241,
+      "retired": 118278
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 2,
+      "run_ns": 285548,
+      "cpu_ns": 310940,
+      "retired": 118279
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 2,
+      "run_ns": 676385,
+      "cpu_ns": 333770,
+      "retired": 118326
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 3,
+      "run_ns": 765535,
+      "cpu_ns": 348081,
+      "retired": 118487
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 3,
+      "run_ns": 3168199,
+      "cpu_ns": 351030,
+      "retired": 118340
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 4,
+      "run_ns": 359178,
+      "cpu_ns": 312050,
+      "retired": 118345
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 4,
+      "run_ns": 290129,
+      "cpu_ns": 313151,
+      "retired": 118448
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 5,
+      "run_ns": 269759,
+      "cpu_ns": 293060,
+      "retired": 118582
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 5,
+      "run_ns": 270988,
+      "cpu_ns": 297610,
+      "retired": 118380
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 6,
+      "run_ns": 200739,
+      "cpu_ns": 224110,
+      "retired": 118428
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 6,
+      "run_ns": 375327,
+      "cpu_ns": 403940,
+      "retired": 118411
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 7,
+      "run_ns": 572516,
+      "cpu_ns": 338650,
+      "retired": 118266
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 7,
+      "run_ns": 339618,
+      "cpu_ns": 362150,
+      "retired": 118278
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 8,
+      "run_ns": 349998,
+      "cpu_ns": 373020,
+      "retired": 118278
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 8,
+      "run_ns": 485967,
+      "cpu_ns": 395110,
+      "retired": 118549
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 9,
+      "run_ns": 1791668,
+      "cpu_ns": 362080,
+      "retired": 118499
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 9,
+      "run_ns": 274629,
+      "cpu_ns": 293361,
+      "retired": 118429
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 10,
+      "run_ns": 305848,
+      "cpu_ns": 326541,
+      "retired": 118364
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 10,
+      "run_ns": 1412741,
+      "cpu_ns": 304150,
+      "retired": 118389
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 11,
+      "run_ns": 311778,
+      "cpu_ns": 331280,
+      "retired": 118348
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 11,
+      "run_ns": 292248,
+      "cpu_ns": 321901,
+      "retired": 118124
+    },
+    {
+      "name": "vm",
+      "host": "after",
+      "round": 12,
+      "run_ns": 602117,
+      "cpu_ns": 313100,
+      "retired": 118339
+    },
+    {
+      "name": "vm",
+      "host": "before",
+      "round": 12,
+      "run_ns": 337717,
+      "cpu_ns": 359860,
+      "retired": 118432
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 1,
+      "run_ns": 9053120,
+      "cpu_ns": 3276752,
+      "retired": 42088551
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 1,
+      "run_ns": 4021873,
+      "cpu_ns": 2910142,
+      "retired": 42088787
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 2,
+      "run_ns": 9416238,
+      "cpu_ns": 2889473,
+      "retired": 42088911
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 2,
+      "run_ns": 13328923,
+      "cpu_ns": 3249772,
+      "retired": 42088408
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 3,
+      "run_ns": 6398658,
+      "cpu_ns": 3050253,
+      "retired": 42088474
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 3,
+      "run_ns": 8022998,
+      "cpu_ns": 2916042,
+      "retired": 42088381
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 4,
+      "run_ns": 12784636,
+      "cpu_ns": 3155032,
+      "retired": 42088862
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 4,
+      "run_ns": 13069355,
+      "cpu_ns": 3155322,
+      "retired": 42088131
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 5,
+      "run_ns": 18017511,
+      "cpu_ns": 3406003,
+      "retired": 42088543
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 5,
+      "run_ns": 7089054,
+      "cpu_ns": 2979683,
+      "retired": 42088699
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 6,
+      "run_ns": 5917981,
+      "cpu_ns": 3314232,
+      "retired": 42088788
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 6,
+      "run_ns": 11426525,
+      "cpu_ns": 3178861,
+      "retired": 42088733
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 7,
+      "run_ns": 19319853,
+      "cpu_ns": 3294984,
+      "retired": 42088131
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 7,
+      "run_ns": 3995234,
+      "cpu_ns": 3273304,
+      "retired": 42089028
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 8,
+      "run_ns": 3623426,
+      "cpu_ns": 3410543,
+      "retired": 42088772
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 8,
+      "run_ns": 6673276,
+      "cpu_ns": 3390713,
+      "retired": 42088519
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 9,
+      "run_ns": 4324941,
+      "cpu_ns": 3408883,
+      "retired": 42088515
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 9,
+      "run_ns": 5741712,
+      "cpu_ns": 3323894,
+      "retired": 42088744
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 10,
+      "run_ns": 8704303,
+      "cpu_ns": 3772344,
+      "retired": 42088712
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 10,
+      "run_ns": 7815999,
+      "cpu_ns": 3471574,
+      "retired": 42088442
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 11,
+      "run_ns": 6626737,
+      "cpu_ns": 3312402,
+      "retired": 42088502
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 11,
+      "run_ns": 6988214,
+      "cpu_ns": 3043494,
+      "retired": 42088690
+    },
+    {
+      "name": "life",
+      "host": "after",
+      "round": 12,
+      "run_ns": 6018330,
+      "cpu_ns": 3005093,
+      "retired": 42088772
+    },
+    {
+      "name": "life",
+      "host": "before",
+      "round": 12,
+      "run_ns": 6554237,
+      "cpu_ns": 3304334,
+      "retired": 42088120
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 1,
+      "run_ns": 333207,
+      "cpu_ns": 360850,
+      "retired": 104157
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 1,
+      "run_ns": 301338,
+      "cpu_ns": 330460,
+      "retired": 104197
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 2,
+      "run_ns": 377847,
+      "cpu_ns": 415601,
+      "retired": 104264
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 2,
+      "run_ns": 301308,
+      "cpu_ns": 326461,
+      "retired": 104009
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 3,
+      "run_ns": 288188,
+      "cpu_ns": 314821,
+      "retired": 104147
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 3,
+      "run_ns": 505707,
+      "cpu_ns": 336001,
+      "retired": 104125
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 4,
+      "run_ns": 276318,
+      "cpu_ns": 303171,
+      "retired": 104371
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 4,
+      "run_ns": 762375,
+      "cpu_ns": 380150,
+      "retired": 104126
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 5,
+      "run_ns": 317658,
+      "cpu_ns": 350390,
+      "retired": 104093
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 5,
+      "run_ns": 279868,
+      "cpu_ns": 301610,
+      "retired": 104175
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 6,
+      "run_ns": 295938,
+      "cpu_ns": 318950,
+      "retired": 104170
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 6,
+      "run_ns": 327187,
+      "cpu_ns": 383100,
+      "retired": 104215
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 7,
+      "run_ns": 302439,
+      "cpu_ns": 329141,
+      "retired": 104449
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 7,
+      "run_ns": 290948,
+      "cpu_ns": 332031,
+      "retired": 104004
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 8,
+      "run_ns": 276219,
+      "cpu_ns": 302770,
+      "retired": 104179
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 8,
+      "run_ns": 330948,
+      "cpu_ns": 359251,
+      "retired": 104315
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 9,
+      "run_ns": 308458,
+      "cpu_ns": 320800,
+      "retired": 104292
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 9,
+      "run_ns": 328208,
+      "cpu_ns": 361420,
+      "retired": 104336
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 10,
+      "run_ns": 329788,
+      "cpu_ns": 361000,
+      "retired": 104208
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 10,
+      "run_ns": 356168,
+      "cpu_ns": 393730,
+      "retired": 104240
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 11,
+      "run_ns": 293158,
+      "cpu_ns": 315900,
+      "retired": 103985
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 11,
+      "run_ns": 312998,
+      "cpu_ns": 348430,
+      "retired": 104003
+    },
+    {
+      "name": "tour",
+      "host": "after",
+      "round": 12,
+      "run_ns": 415087,
+      "cpu_ns": 441891,
+      "retired": 104319
+    },
+    {
+      "name": "tour",
+      "host": "before",
+      "round": 12,
+      "run_ns": 282638,
+      "cpu_ns": 306181,
+      "retired": 104036
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 1,
+      "run_ns": 2105716,
+      "cpu_ns": 355831,
+      "retired": 232169
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 1,
+      "run_ns": 312038,
+      "cpu_ns": 341400,
+      "retired": 232461
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 2,
+      "run_ns": 270228,
+      "cpu_ns": 294380,
+      "retired": 232251
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 2,
+      "run_ns": 800094,
+      "cpu_ns": 304800,
+      "retired": 232169
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 3,
+      "run_ns": 288458,
+      "cpu_ns": 314410,
+      "retired": 232264
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 3,
+      "run_ns": 263989,
+      "cpu_ns": 284190,
+      "retired": 232251
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 4,
+      "run_ns": 279218,
+      "cpu_ns": 302440,
+      "retired": 232251
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 4,
+      "run_ns": 278868,
+      "cpu_ns": 302900,
+      "retired": 232156
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 5,
+      "run_ns": 312868,
+      "cpu_ns": 371760,
+      "retired": 232333
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 5,
+      "run_ns": 272019,
+      "cpu_ns": 299080,
+      "retired": 232322
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 6,
+      "run_ns": 2507643,
+      "cpu_ns": 322150,
+      "retired": 232251
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 6,
+      "run_ns": 599056,
+      "cpu_ns": 346761,
+      "retired": 232167
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 7,
+      "run_ns": 321648,
+      "cpu_ns": 348460,
+      "retired": 232167
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 7,
+      "run_ns": 295108,
+      "cpu_ns": 322560,
+      "retired": 232322
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 8,
+      "run_ns": 275898,
+      "cpu_ns": 306911,
+      "retired": 232397
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 8,
+      "run_ns": 319648,
+      "cpu_ns": 351650,
+      "retired": 232167
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 9,
+      "run_ns": 355107,
+      "cpu_ns": 387970,
+      "retired": 232167
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 9,
+      "run_ns": 6141839,
+      "cpu_ns": 365560,
+      "retired": 232252
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 10,
+      "run_ns": 275748,
+      "cpu_ns": 302230,
+      "retired": 232251
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 10,
+      "run_ns": 312138,
+      "cpu_ns": 342490,
+      "retired": 232167
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 11,
+      "run_ns": 255168,
+      "cpu_ns": 281160,
+      "retired": 232167
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 11,
+      "run_ns": 320918,
+      "cpu_ns": 348591,
+      "retired": 232251
+    },
+    {
+      "name": "maze",
+      "host": "after",
+      "round": 12,
+      "run_ns": 1729209,
+      "cpu_ns": 336201,
+      "retired": 232251
+    },
+    {
+      "name": "maze",
+      "host": "before",
+      "round": 12,
+      "run_ns": 292568,
+      "cpu_ns": 318841,
+      "retired": 232323
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 1,
+      "run_ns": 224748785,
+      "cpu_ns": 87667807,
+      "retired": 1911044444
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 1,
+      "run_ns": 308268837,
+      "cpu_ns": 103079713,
+      "retired": 1911044545
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 2,
+      "run_ns": 357798693,
+      "cpu_ns": 97974735,
+      "retired": 1911044464
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 2,
+      "run_ns": 306115392,
+      "cpu_ns": 92579938,
+      "retired": 1911044905
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 3,
+      "run_ns": 133509844,
+      "cpu_ns": 111409239,
+      "retired": 1911044539
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 3,
+      "run_ns": 110632384,
+      "cpu_ns": 95307969,
+      "retired": 1911044549
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 4,
+      "run_ns": 164856848,
+      "cpu_ns": 101660560,
+      "retired": 1911044505
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 4,
+      "run_ns": 186542166,
+      "cpu_ns": 103254311,
+      "retired": 1911044726
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 5,
+      "run_ns": 157957014,
+      "cpu_ns": 104721094,
+      "retired": 1911044448
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 5,
+      "run_ns": 353174693,
+      "cpu_ns": 105919508,
+      "retired": 1911044851
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 6,
+      "run_ns": 249470423,
+      "cpu_ns": 100790878,
+      "retired": 1911044539
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 6,
+      "run_ns": 306677628,
+      "cpu_ns": 95822018,
+      "retired": 1911044502
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 7,
+      "run_ns": 176310403,
+      "cpu_ns": 105961886,
+      "retired": 1911044498
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 7,
+      "run_ns": 213641138,
+      "cpu_ns": 104430891,
+      "retired": 1911044953
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 8,
+      "run_ns": 270128767,
+      "cpu_ns": 100387016,
+      "retired": 1911044470
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 8,
+      "run_ns": 131492178,
+      "cpu_ns": 97043015,
+      "retired": 1911044517
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 9,
+      "run_ns": 216861508,
+      "cpu_ns": 96073010,
+      "retired": 1911044535
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 9,
+      "run_ns": 220787121,
+      "cpu_ns": 102580441,
+      "retired": 1911044897
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 10,
+      "run_ns": 139487655,
+      "cpu_ns": 105294761,
+      "retired": 1911044512
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 10,
+      "run_ns": 211527473,
+      "cpu_ns": 100964868,
+      "retired": 1911044465
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 11,
+      "run_ns": 240826300,
+      "cpu_ns": 92767458,
+      "retired": 1911044411
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 11,
+      "run_ns": 396866426,
+      "cpu_ns": 104112831,
+      "retired": 1911044608
+    },
+    {
+      "name": "sorting",
+      "host": "after",
+      "round": 12,
+      "run_ns": 232920012,
+      "cpu_ns": 115376495,
+      "retired": 1911044739
+    },
+    {
+      "name": "sorting",
+      "host": "before",
+      "round": 12,
+      "run_ns": 204936045,
+      "cpu_ns": 99476387,
+      "retired": 1911044980
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 1,
+      "run_ns": 5874344888,
+      "cpu_ns": 2252104743,
+      "retired": 17764551662
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 1,
+      "run_ns": 5948202871,
+      "cpu_ns": 2241955608,
+      "retired": 17764551245
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 2,
+      "run_ns": 6667763621,
+      "cpu_ns": 2238363811,
+      "retired": 17764551890
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 2,
+      "run_ns": 5925093279,
+      "cpu_ns": 2228537822,
+      "retired": 17764551525
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 3,
+      "run_ns": 4622515073,
+      "cpu_ns": 2223986777,
+      "retired": 17764551024
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 3,
+      "run_ns": 4884446202,
+      "cpu_ns": 2226163671,
+      "retired": 17764551698
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 4,
+      "run_ns": 3553572967,
+      "cpu_ns": 2218541288,
+      "retired": 17764551069
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 4,
+      "run_ns": 4633305286,
+      "cpu_ns": 2228192777,
+      "retired": 17764550961
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 5,
+      "run_ns": 5335693559,
+      "cpu_ns": 2226032175,
+      "retired": 17764550533
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 5,
+      "run_ns": 4715751036,
+      "cpu_ns": 2231734143,
+      "retired": 17764551826
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 6,
+      "run_ns": 5328042391,
+      "cpu_ns": 2231878568,
+      "retired": 17764551535
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 6,
+      "run_ns": 4573053620,
+      "cpu_ns": 2229610191,
+      "retired": 17764550681
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 7,
+      "run_ns": 4343083669,
+      "cpu_ns": 2227625340,
+      "retired": 17764551099
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 7,
+      "run_ns": 4555386054,
+      "cpu_ns": 2230752374,
+      "retired": 17764551382
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 8,
+      "run_ns": 4053370003,
+      "cpu_ns": 2235112561,
+      "retired": 17764551251
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 8,
+      "run_ns": 4541755810,
+      "cpu_ns": 2238110066,
+      "retired": 17764552139
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 9,
+      "run_ns": 5721763805,
+      "cpu_ns": 2235348619,
+      "retired": 17764551947
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 9,
+      "run_ns": 4553890300,
+      "cpu_ns": 2250872168,
+      "retired": 17764551491
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 10,
+      "run_ns": 3812137836,
+      "cpu_ns": 2235410384,
+      "retired": 17764551280
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 10,
+      "run_ns": 3706288780,
+      "cpu_ns": 2228128593,
+      "retired": 17764551185
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 11,
+      "run_ns": 2593560719,
+      "cpu_ns": 2228875934,
+      "retired": 17764551526
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 11,
+      "run_ns": 2412877862,
+      "cpu_ns": 2209408520,
+      "retired": 17764552332
+    },
+    {
+      "name": "mandelbrot",
+      "host": "after",
+      "round": 12,
+      "run_ns": 2401560118,
+      "cpu_ns": 2193400283,
+      "retired": 17764552099
+    },
+    {
+      "name": "mandelbrot",
+      "host": "before",
+      "round": 12,
+      "run_ns": 2346064991,
+      "cpu_ns": 2184839262,
+      "retired": 17764553165
+    }
+  ]
+}
