@@ -99,7 +99,9 @@ struct CgModule {
     spc_delete: i64 = -1, spc_insert: i64 = -1, spc_near: i64 = -1, spc_release: i64 = -1,
     spc_place: i64 = -1, spc_free: i64 = -1, spc_regrow: i64 = -1, spc_trim: i64 = -1,
     owner_view: i64 = -1, update_length: i64 = -1,
-    format_f32: i64 = -1, format_f64: i64 = -1, raw_append: i64 = -1, raw_append_type: i64 = -1,
+    format_f32: i64 = -1, format_f64: i64 = -1,
+    empty_region: i64 = -1, extend_memory: i64 = -1, append_bytes: i64 = -1, byte_owner: i64 = -1,
+    raw_append: i64 = -1, raw_append_type: i64 = -1,
     has_threads: bool = false,
     imp_hw_threads: i64 = -1, imp_thread_spawn: i64 = -1, imp_thread_wait: i64 = -1,
     imp_qput: i64 = -1, imp_qget: i64 = -1, imp_qpoll: i64 = -1, imp_qlimit: i64 = -1,
@@ -3265,6 +3267,24 @@ fn cg_prepare_named_prefix(p: Program&, m: CgModule&, f: CgBody&, node: i64, sym
     f.active_node = saved_node; f.active_destination = saved_destination; f.raw_node = saved_raw;
     f.receiving.push(CgReceiving { slot: -1, ordinal: 0, destination: named, symbol: symbol, prefix: prefix });
 }
+// A fresh growable array with no elements has no serialized prefix.
+// Opening its region already sets the data pointer and clears the length,
+// capacity, mode and image. A named destination or a publication can
+// address an existing header, so those still use full construction.
+fn cg_empty_region(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64,
+                   region: i64, binding: i64, init: i64) -> bool {
+    if m.empty_region < 0 || !m.omit_publications || region >= 0 || cg_type_kind(p, id) != TY_ARRAY { return false; }
+    let kind = p.types[id].array_kind;
+    if kind != A_GROW && kind != A_GROWSHRINK { return false; }
+    if init >= 0 {
+        let n: const Node& = p.nodes[init];
+        if n.kind != N_ARRAY || n.first >= 0 || n.right >= 0 || n.third >= 0 { return false; }
+    }
+    cg_get(f, owner); cg_diagnostic_line(p, m, f, binding); wb_op(f.code, 0x10, m.empty_region);
+    f.acquisitions++; f.region_live += 1;
+    if f.region_live > f.region_peak { f.region_peak = f.region_live; }
+    return true;
+}
 recursive fn cg_region_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i64, binding: i64) {
     let n: const Node& = p.nodes[node]; let symbol = p.nodes[binding].symbol; let id = p.symbols[symbol].type_id;
     cg_symbol_address(p, m, f, symbol, binding); let address = cg_save(f, wa()); let global = m.global_regions[symbol];
@@ -3284,6 +3304,7 @@ recursive fn cg_region_declaration(p: Program&, m: CgModule&, f: CgBody&, node: 
         }
         receiving = cg_destination(f, id, address, target.lifetime, false, false, false, target.entry, target.construction);
     } else {
+        if cg_empty_region(p, m, f, id, address, global, binding, n.right) { return; }
         let header = cg_region_acquire(p, m, f, id, address, global, binding); let entry = cg_region_cursor(f, header);
         var lifetime = CG_BLOCK_OWNER; if global >= 0 { lifetime = CG_STATIC; }
         receiving = cg_destination(f, id, address, lifetime, false, false, false, entry, -1);
@@ -3317,6 +3338,7 @@ recursive fn cg_root_declaration(p: Program&, m: CgModule&, f: CgBody&, node: i6
         let value = cg_record_initializer(p, init, field); let component = n.type_id;
         cg_get(f, owner); wa_add(f.code, n.integer); let address = cg_save(f, wa());
         if m.regions_enabled && cg_region_value(p, component) {
+            if cg_empty_region(p, m, f, component, address, region, binding, value) { field = n.next; continue; }
             let header = cg_region_acquire(p, m, f, component, address, region, binding); let entry = cg_region_cursor(f, header);
             var lifetime = CG_BLOCK_OWNER; if region >= 0 { lifetime = CG_STATIC; }
             let receiving = cg_destination(f, component, address, lifetime, false, false, false, entry, -1);
@@ -5206,28 +5228,11 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
     if builtin == 25 {
         let saved_raw = f.raw_node; if !region || grow { f.raw_node = arg; } cg_expr(p, m, f, arg); f.raw_node = saved_raw;
         cg_pack_view(p, m, f, p.nodes[arg].type_id, node); let view = cg_save(f, ws());
-        cg_get(f, view); ws_len(f.code); let added = cg_save(f, wa());
-        cg_array_length(p, m, f, id, base, len_node); let old = cg_save(f, wa());
-        var count = -1;
-        if region {
-            cg_get(f, old); wa_extend(f.code); cg_get(f, added); wa_extend(f.code); wb_byte(f.code, 0x7c); let wide = cg_save(f, 0x7e);
-            cg_get(f, wide); wb_i64(f.code, wn_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
-            cg_get(f, wide); wa_wrap(f.code); count = cg_save(f, wa());
-        } else {
-            cg_get(f, old); cg_get(f, added); wa_op(f.code, 0x6a); count = cg_save(f, wa());
-            cg_get(f, count); cg_get(f, old); wa_op(f.code, 0x49); cg_trap_if(p, m, f, node, "array length overflow");
+        if m.append_bytes >= 0 && region_grow && cg_raw_append_type(p, id) && cg_append_literal(p, arg) {
+            cg_get(f, base); cg_get(f, view); cg_diagnostic_line(p, m, f, node); wb_op(f.code, 0x10, m.append_bytes);
+            return;
         }
-        var reserved = CgReserved { cursor: -1, limit: -1, top: -1 };
-        if region_grow {
-            let bytes = cg_region_array_bytes(p, m, f, id, added, node); reserved = cg_region_reserve_at(p, m, f, base, bytes, node); cg_get(f, reserved.cursor);
-        } else {
-            if region { cg_get(f, count); cg_owner_read_capacity(p, m, f, base); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded"); }
-            else { cg_array_reserve(p, m, f, id, base, count, node); }
-            cg_array_element(p, m, f, id, base, old);
-        }
-        cg_get(f, view); ws_ptr(f.code); cg_get(f, added); cg_scale_index(f, stride); wb_copy(f.code);
-        if region_grow { cg_region_publish_at(f, reserved.limit, reserved.top); }
-        cg_array_set_length(p, m, f, id, base, count, len_node); return;
+        cg_append_view(p, m, f, id, base, view, stride, node, region, region_grow); return;
     }
     cg_to(p, m, f, arg, TYPE_U64); let requested = cg_save(f, 0x7e);
     if !cg_unsigned(p, p.nodes[arg].type_id) { cg_get(f, requested); wb_i64(f.code, 0); wb_byte(f.code, 0x53); cg_trap_if(p, m, f, node, if builtin == 27 { "negative pop count" } else { "negative array count" }); }
@@ -5266,6 +5271,47 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         cg_get(f, old); cg_get(f, count); wa_op(f.code, 0x6b); let removed = cg_save(f, wa()); let bytes = cg_region_array_bytes(p, m, f, id, removed, node); cg_region_rewind(p, m, f, base, bytes, node);
     }
     cg_end(f); cg_array_set_length(p, m, f, id, base, count, len_node);
+}
+// Follow inlined arguments for the size heuristic only. The caller still
+// evaluates the actual slice and passes it through the same checked append.
+fn cg_append_literal(p: Program&, arg: i64) -> bool {
+    var at = arg;
+    for _i in 0..8 {
+        if at < 0 { return false; }
+        let n: const Node& = p.nodes[at];
+        if n.kind == N_STRING { return true; }
+        if n.kind != N_NAME || n.symbol < 0 { return false; }
+        let id = p.symbols[n.symbol].node;
+        if id < 0 || p.nodes[id].kind != N_VARIABLE { return false; }
+        at = p.nodes[id].right;
+    }
+    return false;
+}
+fn cg_append_view(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, view: i64,
+                  stride: i64, node: i64, region: bool, region_grow: bool) {
+    let len_node = if region { node } else { -1 };
+    cg_get(f, view); ws_len(f.code); let added = cg_save(f, wa());
+    cg_array_length(p, m, f, id, base, len_node); let old = cg_save(f, wa());
+    var count = -1;
+    if region {
+        cg_get(f, old); wa_extend(f.code); cg_get(f, added); wa_extend(f.code); wb_byte(f.code, 0x7c); let wide = cg_save(f, 0x7e);
+        cg_get(f, wide); wb_i64(f.code, wn_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
+        cg_get(f, wide); wa_wrap(f.code); count = cg_save(f, wa());
+    } else {
+        cg_get(f, old); cg_get(f, added); wa_op(f.code, 0x6a); count = cg_save(f, wa());
+        cg_get(f, count); cg_get(f, old); wa_op(f.code, 0x49); cg_trap_if(p, m, f, node, "array length overflow");
+    }
+    var reserved = CgReserved { cursor: -1, limit: -1, top: -1 };
+    if region_grow {
+        let bytes = cg_region_array_bytes(p, m, f, id, added, node); reserved = cg_region_reserve_at(p, m, f, base, bytes, node); cg_get(f, reserved.cursor);
+    } else {
+        if region { cg_get(f, count); cg_owner_read_capacity(p, m, f, base); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded"); }
+        else { cg_array_reserve(p, m, f, id, base, count, node); }
+        cg_array_element(p, m, f, id, base, old);
+    }
+    cg_get(f, view); ws_ptr(f.code); cg_get(f, added); cg_scale_index(f, stride); wb_copy(f.code);
+    if region_grow { cg_region_publish_at(f, reserved.limit, reserved.top); }
+    cg_array_set_length(p, m, f, id, base, count, len_node);
 }
 fn cg_raw_append_type(p: Program&, id: i64) -> bool {
     return cg_type_kind(p, id) == TY_ARRAY && p.types[id].array_kind == A_GROW &&
@@ -7149,10 +7195,17 @@ fn cg_ensure_memory(p: Program&, m: CgModule&, f: CgBody&, top: i64, node: i64) 
     // top is an address local. Page counts are address-sized: memory.size
     // gives and memory.grow takes and gives an i64 with cg_wide.
     cg_get(f, top); wb_op(f.code, 0x3f, 0); wa_const(f.code, 16); wa_op(f.code, 0x74); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
+    // Check the current size inline. Only the cold memory.grow path calls out.
+    if m.extend_memory >= 0 {
+        cg_get(f, top); cg_diagnostic_line(p, m, f, node); wb_op(f.code, 0x10, m.extend_memory);
+    } else { cg_extend_memory(p, m, f, top, node); }
+    cg_end(f);
+}
+fn cg_extend_memory(p: Program&, m: CgModule&, f: CgBody&, top: i64, node: i64) {
     cg_get(f, top); wa_const(f.code, 16); wa_op(f.code, 0x76);
     cg_get(f, top); wa_const(f.code, 65535); wa_op(f.code, 0x71); wa_op(f.code, 0x45); wb_byte(f.code, 0x45); wa_from_i32(f.code); wa_op(f.code, 0x6a);
     wb_op(f.code, 0x3f, 0); wa_op(f.code, 0x6b); wb_op(f.code, 0x40, 0); wa_const(f.code, -1); wa_op(f.code, 0x46);
-    cg_trap_if(p, m, f, node, "linear memory exhausted"); cg_end(f);
+    cg_trap_if(p, m, f, node, "linear memory exhausted");
 }
 // A scalar can live in a Wasm local unless code can observe its address.
 let CG_ADDRESS_TAKEN: i64 = 512;
@@ -8975,7 +9028,8 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
     var diag: i64 = if kind < 11 && checked { params - 1 } else { -1 };
     if kind == 11 {
         if arg == m.update_length { params = 3; diag = 2; }
-        else if arg == m.owner_view { params = 2; diag = 1; }
+        else if arg == m.append_bytes { params = 3; diag = 2; }
+        else if arg == m.extend_memory || arg == m.empty_region || arg == m.owner_view { params = 2; diag = 1; }
         else { diag = 3; }
     }
     var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: params, diagnostic_line: diag, defers: defers, abandons: abandons };
@@ -8991,7 +9045,17 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
     else if kind == 9 { cg_sp_body_regrow(p, m, f, checked); }
     else if kind == 10 { cg_emit_spc_trim_body(p, m, f); }
     else if kind == 11 {
-        if arg == m.update_length { cg_update_image_length(p, m, f, 0, 1, -1); }
+        if arg == m.empty_region {
+            cg_region_open(p, m, f, 0, -1, -1);
+            // Keep the reservation check even for zero bytes.
+            wb_i64(code, 0); let zero = cg_save(f, 0x7e);
+            cg_region_reserve(p, m, f, 0, zero, -1);
+        }
+        else if arg == m.append_bytes {
+            cg_append_view(p, m, f, m.byte_owner, 0, 1, 1, -1, true, true);
+        }
+        else if arg == m.extend_memory { cg_extend_memory(p, m, f, 0, -1); }
+        else if arg == m.update_length { cg_update_image_length(p, m, f, 0, 1, -1); }
         else if arg == m.owner_view { cg_owner_read_base(p, m, f, 0, -1); wa_extend(code); cg_owner_read_length(p, m, f, 0, -1); wa_extend(code); ws_pack(f); }
         else { cg_format_bytes_inline(p, m, f, m.raw_append_type, 0, 1, 2, -1); }
     } else {
@@ -10296,6 +10360,13 @@ fn cg_collect(p: Program&, m: CgModule&) {
     if m.has_threads { m.worker_region_fn = m.region_functions.len; m.region_functions.push(RegionFunction { entry: true }); }
     m.ordinary_owners = cg_ordinary_owner_module(p, m);
     m.safe_refs = p.optimization >= 2 && cg_safe_refs_module(p, m);
+    if p.wasm_outline && m.regions_enabled { m.empty_region = thunk_base; thunk_base++; }
+    if p.wasm_outline && m.regions_enabled && m.ordinary_owners && ps.helpers.owner_mutations > 1 {
+        for _t, id in p.types {
+            if cg_raw_append_type(p, id) { m.byte_owner = id; m.append_bytes = thunk_base; thunk_base++; break; }
+        }
+    }
+    if p.wasm_outline && p.initial_pages != p.maximum_pages { m.extend_memory = thunk_base; thunk_base++; }
     if ps.helpers.raw_appends > 1 { m.raw_append_type = ps.helpers.raw_append_type; m.raw_append = thunk_base; thunk_base++; }
     if !m.ordinary_owners && ps.helpers.owner_indexes > 1 { m.owner_view = thunk_base; thunk_base++; }
     if !m.ordinary_owners && ps.helpers.owner_mutations > 1 { m.update_length = thunk_base; thunk_base++; }
@@ -10516,7 +10587,8 @@ fn cg_bundled_host_import(p: Program&, function: i64) -> bool {
     else if same_bytes(name, "gs_find_pair") { params = "sbib"; result = TYPE_I64; }
     else if same_bytes(name, "gs_os_read_file_range") { params = "siio"; result = TYPE_I64; }
     else if same_bytes(name, "gs_os_read_file") || same_bytes(name, "gs_os_getenv") { params = "so"; result = TYPE_BOOL; }
-    else if same_bytes(name, "gs_os_write_file") { params = "ss"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_write_file") || same_bytes(name, "gs_os_write_file_atomic") { params = "ss"; result = TYPE_BOOL; }
+    else if same_bytes(name, "gs_os_remove_file") || same_bytes(name, "gs_os_make_dir") { params = "s"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_file_exists") || same_bytes(name, "gs_os_is_dir") { params = "s"; result = TYPE_BOOL; }
     else if same_bytes(name, "gs_os_write_stdout") || same_bytes(name, "gs_os_write_stderr") { params = "s"; }
     else if same_bytes(name, "gs_os_arg_count") || same_bytes(name, "gs_os_clock_ns") { result = TYPE_I64; }
@@ -10817,6 +10889,7 @@ fn cg_watch_module_hash(p: Program&, m: const CgModule&) -> u64, u64 {
     cache_sp_i64(sp, m.spc_free); cache_sp_i64(sp, m.spc_regrow); cache_sp_i64(sp, m.spc_trim);
     cache_sp_i64(sp, m.owner_view); cache_sp_i64(sp, m.update_length);
     cache_sp_i64(sp, m.format_f32); cache_sp_i64(sp, m.format_f64);
+    if p.wasm_outline { cache_sp_i64(sp, m.extend_memory); cache_sp_i64(sp, m.empty_region); cache_sp_i64(sp, m.append_bytes); }
     cache_sp_i64(sp, m.raw_append); cache_sp_i64(sp, m.raw_append_type);
     cache_sp_i64(sp, m.imports.len);
     for imp in m.imports {
@@ -11551,7 +11624,9 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
         cg_collect(p, m); if p.diagnostics.len > 0 { return; }
         m.omit_publications = m.regions_enabled && !allow_publications;
         cg_compute_header_pure(p, m);
-        var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; } if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; }
+        var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
+        if m.empty_region >= 0 { body_count++; } if m.append_bytes >= 0 { body_count++; } if m.extend_memory >= 0 { body_count++; }
+        if m.raw_append >= 0 { body_count++; } if m.owner_view >= 0 { body_count++; } if m.update_length >= 0 { body_count++; } if m.spans_alloc >= 0 { body_count += 10; } if m.spc_place >= 0 { body_count += 11; } if m.host_reserve >= 0 { body_count++; } if m.has_threads { body_count += 2; }
         m.abort_base = m.imports.len + body_count;
         if (p.jobs > 1 && m.functions.len >= 64) || (cg_ws_want_capture && p.jobs >= 1 && m.functions.len >= 1) {
             if cg_emit_parallel(p, m, out, body_count, ws_store) && !retried_cache {
@@ -11608,6 +11683,9 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
         if m.header_helper >= 0 { body.clear(); cg_header_publish_body(body); wb_u(bodies, body.len); wb_raw(bodies, body); }
         if m.prefix_helper >= 0 { body.clear(); cg_prefix_mapping_body(body); wb_u(bodies, body.len); wb_raw(bodies, body); }
         let saved_abort = m.abort_base; m.abort_base = -1;
+        if m.empty_region >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.empty_region); }
+        if m.append_bytes >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.append_bytes); }
+        if m.extend_memory >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.extend_memory); }
         if m.raw_append >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.raw_append); }
         if m.owner_view >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.owner_view); }
         if m.update_length >= 0 { cg_emit_helper(p, m, bodies, body, 11, false, m.update_length); }
@@ -11641,6 +11719,8 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     let forward_signature = if m.forward_helper >= 0 { cg_sig_str(m, "aaa>") } else { -1 };
     let header_signature = if m.header_helper >= 0 { cg_sig_str(m, "aa>") } else { -1 };
     let prefix_signature = if m.prefix_helper >= 0 { cg_sig_str(m, "aa>a") } else { -1 };
+    let append_bytes_signature = if m.append_bytes >= 0 { cg_sig_str(m, "asi>") } else { -1 };
+    let region_signature = if m.empty_region >= 0 || m.extend_memory >= 0 { cg_sig_str(m, "ai>") } else { -1 };
     let append_signature = if m.raw_append >= 0 { cg_sig_str(m, "aaai>") } else { -1 };
     let view_signature = if m.owner_view >= 0 { cg_sig_str(m, "ai>s") } else { -1 };
     let update_signature = if m.update_length >= 0 { cg_sig_str(m, "aai>") } else { -1 };
@@ -11677,7 +11757,9 @@ fn cg_finish_module(p: Program&, m: CgModule&, out: u8[>..]&, body_count: i64, b
     wb_section(out, 2, section); section.clear();
     wb_u(section, total_bodies); for item in m.functions { wb_u(section, item.signature); }
     wb_u(section, start_signature);
-    wb_u(section, allocator_signature); wb_u(section, wrap_signature); if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); } if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); } for _ in m.abort_helpers { wb_u(section, abort_signature); }
+    wb_u(section, allocator_signature); wb_u(section, wrap_signature); if m.resolver >= 0 { wb_u(section, allocator_signature); wb_u(section, forward_signature); } if m.copy_both_helper >= 0 { wb_u(section, forward_signature); wb_u(section, forward_signature); wb_u(section, forward_signature); } if m.resolve_slice_helper >= 0 { wb_u(section, resolve_slice_signature); } if m.header_helper >= 0 { wb_u(section, header_signature); } if m.prefix_helper >= 0 { wb_u(section, prefix_signature); }
+    if m.empty_region >= 0 { wb_u(section, region_signature); } if m.append_bytes >= 0 { wb_u(section, append_bytes_signature); } if m.extend_memory >= 0 { wb_u(section, region_signature); }
+    if m.raw_append >= 0 { wb_u(section, append_signature); } if m.owner_view >= 0 { wb_u(section, view_signature); } if m.update_length >= 0 { wb_u(section, update_signature); } if m.spans_alloc >= 0 { wb_u(section, allocator_signature); wb_u(section, sp_new_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_del_sig); wb_u(section, sp_fix_sig); wb_u(section, sp_near_sig); wb_u(section, sp_near_sig); wb_u(section, sp_alloc_sig); wb_u(section, sp_near_sig); wb_u(section, sp_regrow_sig); } if m.spc_place >= 0 { wb_u(section, spc_push_sig); wb_u(section, spc_new_sig); wb_u(section, spc_fix_sig); wb_u(section, spc_del_sig); wb_u(section, spc_ins_sig); wb_u(section, spc_near_sig); wb_u(section, spc_near_sig); wb_u(section, spc_place_sig); wb_u(section, spc_near_sig); wb_u(section, spc_regrow_sig); wb_u(section, spc_trim_sig); } for item in m.functions { if item.table_index >= 0 { wb_u(section, item.closure_signature); } } if m.host_reserve >= 0 { wb_u(section, reserve_signature); } if m.has_threads { wb_u(section, packet_alloc_signature); wb_u(section, worker_entry_signature); } for _ in m.abort_helpers { wb_u(section, abort_signature); }
     wb_section(out, 3, section); section.clear();
     wb_u(section, 1); wb_byte(section, 0x70); wb_byte(section, 0); wb_u(section, m.thunk_count); wb_section(out, 4, section); section.clear();
     var initial_pages = p.initial_pages; let static_pages = (m.next_data + 65535) / 65536;
@@ -11760,7 +11842,9 @@ struct CgWsMeta {
     spc_delete: i64 = -1, spc_insert: i64 = -1, spc_near: i64 = -1, spc_release: i64 = -1,
     spc_place: i64 = -1, spc_free: i64 = -1, spc_regrow: i64 = -1, spc_trim: i64 = -1,
     owner_view: i64 = -1, update_length: i64 = -1,
-    format_f32: i64 = -1, format_f64: i64 = -1, raw_append: i64 = -1, raw_append_type: i64 = -1,
+    format_f32: i64 = -1, format_f64: i64 = -1,
+    empty_region: i64 = -1, extend_memory: i64 = -1, append_bytes: i64 = -1,
+    raw_append: i64 = -1, raw_append_type: i64 = -1,
     cnt_pool: i64 = 0, cnt_slice_pool: i64 = 0, cnt_fmt1: i64 = 0, cnt_fmt2: i64 = 0,
     cnt_raw_append: i64 = 0, cnt_owner_idx: i64 = 0, cnt_owner_mut: i64 = 0,
     cnt_maps_headers: i64 = 0, cnt_region_owns: i64 = 0,
@@ -12063,6 +12147,7 @@ fn cg_ws_finalize_capture(p: const Program&, m: const CgModule&, store: CgWsModu
     cg_ws_meta.spc_free = m.spc_free; cg_ws_meta.spc_regrow = m.spc_regrow; cg_ws_meta.spc_trim = m.spc_trim;
     cg_ws_meta.owner_view = m.owner_view; cg_ws_meta.update_length = m.update_length;
     cg_ws_meta.format_f32 = m.format_f32; cg_ws_meta.format_f64 = m.format_f64;
+    cg_ws_meta.extend_memory = m.extend_memory; cg_ws_meta.empty_region = m.empty_region; cg_ws_meta.append_bytes = m.append_bytes;
     cg_ws_meta.raw_append = m.raw_append; cg_ws_meta.raw_append_type = m.raw_append_type;
 
     cg_ws_has_captures = m.captures.len > 0;
@@ -12442,6 +12527,8 @@ fn cg_ws_check_helper_totals(d_pool: i64, d_sp: i64, d_f1: i64, d_f2: i64, d_ra:
     if (cg_ws_meta.cnt_raw_append + d_ra > 1) != (cg_ws_meta.cnt_raw_append > 1) { return false; }
     if !cg_ws_meta.ordinary_owners {
         if (cg_ws_meta.cnt_owner_idx + d_oi > 1) != (cg_ws_meta.cnt_owner_idx > 1) { return false; }
+    }
+    if !cg_ws_meta.ordinary_owners || cg_ws_meta.empty_region >= 0 {
         if (cg_ws_meta.cnt_owner_mut + d_om > 1) != (cg_ws_meta.cnt_owner_mut > 1) { return false; }
     }
     if (cg_ws_meta.cnt_maps_headers + d_mh > 0) != (cg_ws_meta.cnt_maps_headers > 0) { return false; }
@@ -12511,6 +12598,7 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         spc_free: cg_ws_meta.spc_free, spc_regrow: cg_ws_meta.spc_regrow, spc_trim: cg_ws_meta.spc_trim,
         owner_view: cg_ws_meta.owner_view, update_length: cg_ws_meta.update_length,
         format_f32: cg_ws_meta.format_f32, format_f64: cg_ws_meta.format_f64,
+        extend_memory: cg_ws_meta.extend_memory, empty_region: cg_ws_meta.empty_region, append_bytes: cg_ws_meta.append_bytes,
         raw_append: cg_ws_meta.raw_append, raw_append_type: cg_ws_meta.raw_append_type,
     };
 
@@ -14166,6 +14254,12 @@ fn cg_region_reserve(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: 
 }
 fn cg_region_acquire(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64, global_region: i64, node: i64) -> i64 {
     let header = cg_region_header(p, f, id, owner);
+    let base = cg_region_open(p, m, f, header, global_region, node);
+    if cg_enum_image(p, id) { cg_set_enum_anchor(f, owner, base); }
+    else if cg_image_owner(p, id) { cg_set_record_anchor(p, m, f, id, owner, base, node); }
+    return header;
+}
+fn cg_region_open(p: Program&, m: CgModule&, f: CgBody&, header: i64, global_region: i64, node: i64) -> i64 {
     if global_region >= 0 { wb_i32(f.code, global_region); } else { wb_op(f.code, 0x23, 3); }
     let region = cg_save(f, 0x7f); cg_get(f, region); wb_op(f.code, 0x23, 8); wb_byte(f.code, 0x4f); cg_trap_if(p, m, f, node, "data-region count exhausted");
     if global_region < 0 {
@@ -14173,7 +14267,7 @@ fn cg_region_acquire(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64,
         f.acquisitions++; f.region_live += 1; if f.region_live > f.region_peak { f.region_peak = f.region_live; }
     }
     // The region table (global 9) holds where each region starts, and after
-    // the last where memory ends. The region's own three words end it.
+    // the last where memory ends. The region's own four words end it.
     wb_op(f.code, 0x23, 9); cg_get(f, region); wa_from_i32(f.code); wa_const(f.code, wa_bytes()); wa_op(f.code, 0x6c); wa_op(f.code, 0x6a); let entry = cg_save(f, wa());
     cg_get(f, entry); wa_load(f.code, 0); let base = cg_save(f, wa());
     cg_get(f, entry); wa_load(f.code, ww(1)); let end = cg_save(f, wa()); cg_ensure_memory(p, m, f, end, node);
@@ -14184,9 +14278,7 @@ fn cg_region_acquire(p: Program&, m: CgModule&, f: CgBody&, id: i64, owner: i64,
     cg_get(f, limit); wa_const(f.code, 0); wa_store(f.code, ww(1));
     cg_get(f, limit); cg_get(f, base); wa_store(f.code, ww(2));
     cg_region_publish(f, header, base);
-    if cg_enum_image(p, id) { cg_set_enum_anchor(f, owner, base); }
-    else if cg_image_owner(p, id) { cg_set_record_anchor(p, m, f, id, owner, base, node); }
-    return header;
+    return base;
 }
 fn cg_array_prefix_plan(p: Program&, f: CgBody&, id: i64, count: i64, node: i64) -> i64, i64 {
     var mode = 0; var width = 0;

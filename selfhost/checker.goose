@@ -19,6 +19,9 @@ struct CheckScope {
     parent: i64, function_node: i64, depth: i64 = 0, namespace_node: i64 = -1, frame_root: i64 = 0,
     first_variable: i64 = -1, outer_exits: i64 = -1, decl_count: i32 = 0,
     has_fn_or_type: bool = false, has_namespace: bool = false,
+    // Negative name filters. Extra bits (including after a watch rollback)
+    // can only cost a normal lookup. All declarations use check_link_symbol.
+    linked_keys: u64 = 0, frame_keys: u64 = 0,
     small_decls: i32[4] = [-1; 4], small_hashes: i32[4] = [0; 4],
     serial: i64 = 0, var_base: i64 = 0, linear_claims: bool = false,
     has_defer: bool = false, defer_token: i64 = -1,
@@ -584,6 +587,10 @@ fn check_link_table(p: Program&, c: Checker&, symbol: i64, scope: i64, h: i64) {
 fn check_link_symbol(p: Program&, c: Checker&, symbol: i64, scope: i64) {
     if scope < 0 { return; }
     let h = token_ident_key(p, p.symbols[symbol].name_token);
+    let bit = (1 as u64) << (h & 63);
+    c.scopes[scope].linked_keys |= bit;
+    let frame = c.scopes[scope].frame_root;
+    if frame > 0 { c.scopes[frame].frame_keys |= bit; }
     let cnt = c.scopes[scope].decl_count as i64;
     if cnt < 4 {
         c.scopes[scope].small_decls[cnt] = symbol as i32;
@@ -664,14 +671,21 @@ inline fn check_lookup(p: Program&, c: Checker&, token: i64, scope: i64, role: i
 }
 fn check_lookup_hashed(p: Program&, c: Checker&, token: i64, scope: i64, hash: i64, role: i64) -> i64 {
     var current = scope;
+    let bit = (1 as u64) << (hash & 63);
     let h32 = hash as! i32;
     while current > 0 && c.scopes[current].namespace_node < 0 {
         let function_node = c.scopes[current].function_node;
+        let frame = c.scopes[current].frame_root;
+        // The frame mask also covers inner blocks. Empty means we can
+        // continue at the enclosing function without probing each block.
+        if frame > 0 && function_node >= 0 && (c.scopes[frame].frame_keys & bit) == 0 {
+            current = c.scopes[frame].parent; continue;
+        }
         var at = current; var parameter = -1; var function_symbol = -1; var type_symbol = -1;
         while at > 0 && c.scopes[at].namespace_node < 0 && c.scopes[at].function_node == function_node {
             let sc: const CheckScope& = c.scopes[at];
             let cnt = sc.decl_count as i64;
-            if cnt > 0 && (role != S_TYPE || sc.has_fn_or_type) {
+            if (sc.linked_keys & bit) != 0 && (role != S_TYPE || sc.has_fn_or_type) {
                 let found = if cnt <= 4 { check_lookup_small_scope(p, sc, token, h32, role) } else { check_lookup_scope_hashed(p, c, token, at, hash, role) };
                 if found >= 0 {
                     let symbol: const Symbol& = p.symbols[found];
@@ -6572,7 +6586,9 @@ fn check_replay_outer_exits(p: Program&, c: Checker&, function_node: i64) {
 fn check_push_return_root(c: Checker&, value: CheckReturnRoot) {
     let id = c.return_roots.len; c.return_roots.push(value);
     if value.function_node < 0 { return; }
-    while c.return_root_lists.len <= value.function_node { c.return_root_lists.push(CheckEffectList {}); }
+    if c.return_root_lists.len <= value.function_node {
+        c.return_root_lists.resize(value.function_node + 1, CheckEffectList {});
+    }
     let last = c.return_root_lists[value.function_node].last;
     if last < 0 { c.return_root_lists[value.function_node].first = id; } else { c.return_roots[last].next = id; }
     c.return_root_lists[value.function_node].last = id;
@@ -8187,7 +8203,10 @@ recursive fn check_predeclare(p: Program&, c: Checker&, first: i64) {
             } else {
                 check_declare(p, c, node, c.scope);
                 let saved = check_enter(c, c.function_node); namespace_scope = c.scope;
-                c.scopes[namespace_scope].namespace_node = node; c.scope = saved;
+                c.scopes[namespace_scope].namespace_node = node;
+                // A namespace ends the local walk even for an absent name.
+                c.scopes[c.scopes[namespace_scope].frame_root].frame_keys = ~(0 as u64);
+                c.scope = saved;
             }
             p.nodes[node].scope = namespace_scope as i32;
             let saved = c.scope; c.scope = namespace_scope;
@@ -14481,7 +14500,12 @@ recursive fn check_statement(p: Program&, c: Checker&, node: i64) {
     if kind == N_VARIABLE { check_variable(p, c, node); }
     else if kind == N_FUNCTION {
         let n_ty = p.nodes[node].type_id; let n_sym = p.nodes[node].symbol;
-        if n_ty >= 0 { c.scopes[p.nodes[node].scope].parent = c.scope; }
+        if n_ty >= 0 {
+            let child = p.nodes[node].scope;
+            let frame = c.scopes[child].frame_root;
+            if child != frame { c.scopes[frame].frame_keys = ~(0 as u64); }
+            c.scopes[child].parent = c.scope;
+        }
         else { p.nodes[node].scope = c.scope as i32; }
         if n_sym >= 0 { p.symbols[n_sym].index = 1; }
         check_prepare_function(p, c, node);

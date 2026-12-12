@@ -4,6 +4,7 @@
 
 ## December 12, 2026
 
+- [Smaller Wasm compiler and cold self-builds on both wtime-aot hosts](results/2026-12-12/outlined/README.md)
 - [Skipping redundant lifetime lookups and accelerating disjoint memory copies](results/2026-12-12/shrink-checks/README.md)
 - [Parallel Wasm body finalization and runtime tiering](results/2026-12-12/online-emission/README.md)
 - [FastCompile, lifetime effects, worker traffic and deferred layout constants](results/2026-12-12/cold-tiers/README.md)

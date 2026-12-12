@@ -13626,10 +13626,16 @@ fn life_prep_bodies_chunk(ctx: const LifeBatchCtx&, out: LifePrepOut&, events: i
         let start = nodes[fn_id].right;
         if start < 0 || start >= node_count || nodes[start].next >= 0 { continue; }
         work.clear(); b_globals.clear(); b_calls.clear(); b_caps.clear(); b_owners.clear();
-        work.push(start);
-        var at = 0;
-        while at < work.len {
-            let cur = work[at]; at += 1;
+        // Visit the next child directly and keep only pending siblings.
+        // Calls, captures and globals are sorted below. Only membership
+        // matters for the set of enclosing functions.
+        var item: i64 = start;
+        loop {
+            if item < 0 {
+                if work.len == 0 { break; }
+                item = work.pop();
+            }
+            let cur = item;
             let n: const Node& = nodes[cur];
             if n.kind == N_NAME && n.symbol >= 0 && n.symbol < sym_count {
                 let flags = symbols[n.symbol].flags;
@@ -13656,12 +13662,12 @@ fn life_prep_bodies_chunk(ctx: const LifeBatchCtx&, out: LifePrepOut&, events: i
                     if !listed { b_owners.push(owner); }
                 }
             }
-            if n.next >= 0 { work.push(n.next); }
+            item = n.next;
             if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE || n.kind == N_IMPORT { continue; }
-            if n.first >= 0 { work.push(n.first); }
-            if n.left >= 0 { work.push(n.left); }
-            if n.right >= 0 { work.push(n.right); }
-            if n.third >= 0 { work.push(n.third); }
+            if n.first >= 0 { if item >= 0 { work.push(item); } item = n.first; }
+            if n.third >= 0 { if item >= 0 { work.push(item); } item = n.third; }
+            if n.right >= 0 { if item >= 0 { work.push(item); } item = n.right; }
+            if n.left >= 0 { if item >= 0 { work.push(item); } item = n.left; }
             if n.kind == N_CALL && n.symbol >= 0 && n.symbol < sym_count && (symbols[n.symbol].flags & S_BUILTIN) == 0 {
                 let callee = symbols[n.symbol].node;
                 if callee >= 0 && callee < node_count && nodes[callee].right >= 0 { b_calls.push(nodes[callee].right); }

@@ -1403,6 +1403,42 @@ fn main() {
         observed = self.run_module("wasmtime", self.work / "large64.wasm", "--")
         self.assertEqual((observed.returncode, observed.stdout), (0, b"4294967312\n7\n4294967316\n120\n20\n"), observed.stderr)
 
+    def test_outlined_region_setup(self):
+        # Exercise both growable array kinds, a recycled slot
+        # and a nonempty initializer. Cache keys must distinguish the modes.
+        source = self.work / "outline.goose"
+        source.write_text("""inline fn add(out: u8[>..]&, text: const u8[:]) { out.append(text); }
+root struct State {
+    values: i64[>..] = [], slots: i64[>..<] = [], seed: i64[>..] = [41]
+}
+fn main() {
+    var state = State {};
+    var message: u8[>..] = [];
+    add(message, "a"); message.append("bc"); message.append("");
+    message.append(message[..]);
+    for i in 3 {
+        var row: i64[>..] = [];
+        row.push(state.seed[0] + i);
+        state.values.push(row[0]);
+        state.slots.push(i);
+    }
+    state.slots.clear();
+    state.slots.push(7);
+    print(state.values[1], " ", state.slots[0], " ", len(state.values), " ", message[..]);
+}
+""")
+        plain, small = self.work / "plain.wasm", self.work / "out.wasm"
+        for memory in ([], ["--wasm-memory64"]):
+            with self.subTest(memory=memory):
+                options = ["--wasm-initial-pages", "1", "--wasm-max-pages", "128",
+                           "--cache-dir", self.work / "outline-cache", *memory]
+                self.emit(source, plain, *options)
+                self.emit(source, small, *options, "--wasm-outline")
+                self.assertLess(small.stat().st_size, plain.stat().st_size)
+                for engine in ("v8", "wasmtime"):
+                    observed = self.run_module(engine, small)
+                    self.assertEqual((observed.returncode, observed.stdout), (0, b"42 7 3 abcabc\n"), observed.stderr)
+
     def test_region_profile(self):
         # Eight arrays live at once in 96 pages: an equal share is 699 KB, and
         # one array needs 2 MB. A profile of what each region held, taken where
@@ -1424,6 +1460,9 @@ fn main() {
                 refused = self.run_module("v8", self.work / "equal.wasm")
                 self.assertEqual(refused.returncode, 1)
                 self.assertIn("data region exhausted", refused.stderr.decode())
+                self.emit(source, self.work / "outlined.wasm", *small, "--wasm-outline")
+                other = self.run_module("v8", self.work / "outlined.wasm")
+                self.assertEqual((other.returncode, other.stderr), (refused.returncode, refused.stderr))
                 self.emit(source, self.work / "roomy.wasm", "--wasm-max-pages", "1024", "--wasm-region-stats", *memory)
                 for engine in ("v8", "wasmtime"):
                     profile.unlink(missing_ok=True)

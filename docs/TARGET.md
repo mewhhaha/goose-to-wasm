@@ -284,12 +284,21 @@ can omit this check when the checked types and casts rule out encoded controls.
 Public exports, library builds and nonintrinsic user imports preserve host access
 to image headers.
 
-Use `--wasm-bundled-host` to compile a program specifically for the bundled
-Wasmtime or Node host. It allows this specialization for a recognized subset of
-their standard imports with matching signatures. They read values, return scalars
-or fill byte arrays using `goose.reserve`. Other imports and public exports still
-use the general representation. Use the default for custom host implementations
-that can edit array headers.
+Use `--wasm-bundled-host` for programs that run on the bundled Node, Wasmtime,
+wtime or wtime-aot hosts. Their standard imports read values, return scalars or
+fill byte arrays using `goose.reserve`. The compiler recognizes matching
+signatures for operations including `write_file_atomic`, `delete_file` and
+`make_dir`. An unfamiliar import, an incompatible signature or a public export
+keeps the general representation. Use the default for custom hosts that can
+edit array headers.
+
+With `--wasm-outline`, generated functions can call shared helpers to open
+fresh empty growable arrays, append string literals to ordinary growable byte
+arrays and add memory pages. The caller still evaluates the source slice. The
+helper checks the region limit and reports failures at the caller's location.
+Existing destinations, published headers and nonempty initializers retain the
+usual setup. The compiler tests available memory inline and calls the memory
+helper only when the program needs more pages.
 
 For bundled programs with ordinary array headers, the backend records whether
 any construction needs to forward updates to another header. Once all functions

@@ -1,6 +1,7 @@
 """Generate the README and benchmark guide SVGs from the recorded trials."""
 import argparse
 from html import escape
+from math import ceil
 import json
 from pathlib import Path
 from statistics import median
@@ -10,7 +11,7 @@ DEC8 = BENCH / "results/2026-12-08"
 PORTABLE = BENCH / "results/2026-12-11/readme"
 REBUILD = BENCH / "results/2026-12-12/self-compile"
 COLD = REBUILD.parent / "cold-tiers"
-CHECKS = REBUILD.parent / "shrink-checks"
+CHECKS = REBUILD.parent / "outlined"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -179,9 +180,9 @@ def scaling(title, counts, runs, maximum):
 
 
 def build_speed():
-    folder = REBUILD.parent / "selfhost-speed"
-    upstream, = (r for r in read(folder / "results.json")["trials"] if r["mode"] == "upstream")
-    trials = read(folder / "matched.json")["trials"]
+    builds = read(CHECKS / "front.json")
+    upstream = builds["reference"]
+    trials = builds["trials"]
     rows = [
         ("Direct Wasm64", "direct", (GREEN, False)),
         ("Native via wtime-aot", "aot", (GREEN, True)),
@@ -237,10 +238,11 @@ def self_builds():
         ("wtime-aot · cached", "prepared-3", (BLUE, True)),
     ]
     samples = [[r["wall"] for r in controls if r["mode"] == key] for _, key, _ in modes]
+    half_seconds = ceil(2 * max(max(sample) for sample in samples))
     yield "self_compile", horizontal(
         "Full Wasm64 rebuild · seconds",
         [(label, median(times), style) for (label, _, style), times in zip(modes, samples, strict=True)],
-        [0, 0.5, 1, 1.5, 2, 2.5, 3], "{:.3f} s",
+        [tick / 2 for tick in range(half_seconds + 1)], "{:.3f} s",
         ranges=[(min(times), max(times)) for times in samples])
 
     # Keep worker results with their own same-run serial control.
@@ -286,7 +288,7 @@ def cold_builds():
         [("Startup with --help", counts(startup, "host", hosts.values())),
          ("Full compiler rebuild", counts(builds["runs"], "mode", hosts))],
         [("Regular", (BLUE, False)), ("FastCompile", (GREEN, True))],
-        range(0, 61, 10), "{:.2f}")
+        range(0, 41, 10), "{:.2f}")
 
     # Keep translation and total time from the same two middle trials.
     rows = []
@@ -300,8 +302,10 @@ def cold_builds():
             raise ValueError(f"Unexpected worker selection for {mode}")
         engine = median(r["compile_ns"] for r in runs[3:5]) / 1e9
         rows.append((name, (engine, median(r["wall"] for r in runs) - engine), None))
+    quarter_seconds = ceil(4 * max(sum(values) for _, values, _ in rows))
     yield "aot_time", horizontal(
-        "Cold Wasm64 rebuild · seconds", rows, [0, 0.5, 1, 1.5, 2], "{:.3f} s",
+        "Cold Wasm64 rebuild · seconds", rows,
+        [tick / 4 for tick in range(quarter_seconds + 1)], "{:.3f} s",
         [("Engine translation", (BLUE, False)), ("Guest and other costs", (GREEN, True))])
 
 

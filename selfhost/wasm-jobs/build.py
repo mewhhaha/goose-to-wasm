@@ -55,7 +55,7 @@ def stage_sources(root, source=ROOT, pipeline=False):
             codegen.write((HERE / "finalize.goose").read_text())
 
 
-def build(native, output, v8, source=ROOT, pipeline=False):
+def build(native, output, v8, source=ROOT, pipeline=False, outline=False, bundled_host=False):
     output = output.resolve()
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as tmp:
@@ -64,7 +64,9 @@ def build(native, output, v8, source=ROOT, pipeline=False):
         guest = root / "compiler.wasm"
         subprocess.run([native.resolve(strict=True), "selfhost/main.goose", "--stdlib", "stdlib",
                         "--wasm-memory64", "--wasm-max-pages", "262144" if v8 else "4194304",
-                        "-O2", "-o", guest], cwd=root, env=dict(os.environ, GOOSEW_DAEMON="0"), check=True)
+                        "-O2", *(["--wasm-outline"] if outline else []),
+                        *(["--wasm-bundled-host"] if bundled_host else []), "-o", guest],
+                       cwd=root, env=dict(os.environ, GOOSEW_DAEMON="0"), check=True)
         if v8:
             v8_layout(guest)
         guest.replace(output)
@@ -75,6 +77,9 @@ if __name__ == "__main__":
     cli.add_argument("--compiler", type=Path, default=ROOT / "build/bin/goosew")
     cli.add_argument("--v8", action="store_true", help="use the experimental 16 GiB V8 layout")
     cli.add_argument("--pipeline", action="store_true", help="enable a body finalizer for explicit --jobs >= 3")
+    cli.add_argument("--bundled-host", action="store_true", help="use the bundled host contract for the compiler")
+    cli.add_argument("--outline", action="store_true", help="share region setup, byte append and memory growth code in the compiler")
     cli.add_argument("-o", type=Path, required=True)
     args = cli.parse_args()
-    build(args.compiler, args.o, args.v8, pipeline=args.pipeline)
+    build(args.compiler, args.o, args.v8, pipeline=args.pipeline, outline=args.outline,
+          bundled_host=args.bundled_host)

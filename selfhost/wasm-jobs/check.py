@@ -51,11 +51,15 @@ def compile_case(cwd, cmd, source, flags, error, jobs, worker):
                 wasm=sha256(out.read_bytes()).hexdigest() if out.exists() else None)
 
 
-def check(native, aot_guest, v8_guest, tmp, pipeline=False):
+def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
+          runner=None, cache=True, bundled_host=False):
     stage_sources(tmp, pipeline=pipeline)
     (tmp / "message.txt").write_text("worker input\n")
-    hosts = {"aot": ([ROOT / "host/wtime-aot/target/release/goose-wtime-aot",
-                      "--memory-limit-mib", "262144", "--cache", tmp / "test.cache"], aot_guest),
+    aot = [runner or ROOT / "host/wtime-aot/target/release/goose-wtime-aot",
+           "--memory-limit-mib", "262144"]
+    if cache:
+        aot.extend(["--cache", tmp / "test.cache"])
+    hosts = {"aot": (aot, aot_guest),
              "v8": (["node", ROOT / "scripts/run_wasm.mjs"], v8_guest)}
     report = {}
     for name, (source, error) in CASES.items():
@@ -95,10 +99,15 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False):
                 report[f"{engine}_threads{threads}_jobs{jobs}"] = dict(observed, finalized=count)
 
     # Rebuild the worker-enabled compiler itself, including its thread_fn.
-    # Both engines emit the ordinary sparse wtime-aot guest.
+    # Both engines must reproduce the input AOT guest with the same codegen options.
+    build_flags = [*WIDE, "-O2"]
+    if outline:
+        build_flags.append("--wasm-outline")
+    if bundled_host:
+        build_flags.append("--wasm-bundled-host")
     for engine, (host, guest) in hosts.items():
         cmd = [*host, "--threads", "8", guest, "--"]
-        result = compile_case(tmp, cmd, "selfhost/main.goose", [*WIDE, "-O2"], "", "3" if pipeline else "auto", True)
+        result = compile_case(tmp, cmd, "selfhost/main.goose", build_flags, "", "3" if pipeline else "auto", True)
         if result["wasm"] != sha256(aot_guest.read_bytes()).hexdigest():
             raise ValueError(engine, "Self-build mismatch", result)
         if pipeline:
@@ -115,9 +124,14 @@ if __name__ == "__main__":
     os.environ["GOOSEW_DAEMON"] = "0"
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--pipeline", action="store_true", help="check guests built with --pipeline")
+    cli.add_argument("--bundled-host", action="store_true", help="use the bundled host contract for the compiler")
+    cli.add_argument("--outline", action="store_true", help="check guests built with --outline")
+    cli.add_argument("--runner", type=Path, help="path to a different goose-wtime-aot executable")
+    cli.add_argument("--no-cache", action="store_true", help="translate the compiler on every invocation")
     cli.add_argument("paths", type=Path, nargs=4, metavar="PATH")
     args = cli.parse_args()
     native, aot, v8, out = [path.resolve() for path in args.paths]
     with TemporaryDirectory(dir=aot.parent) as temp:
-        data = check(native, aot, v8, Path(temp), args.pipeline)
+        data = check(native, aot, v8, Path(temp), args.pipeline, args.outline,
+                     args.runner.resolve() if args.runner else None, not args.no_cache, args.bundled_host)
     out.write_text(json.dumps(data, indent=2) + "\n")
