@@ -26,6 +26,7 @@ typedef struct {
     const char *base_name;
     int local;
     int dirty;
+    int writing;
     int has_stat;
     uint64_t dev;
     uint64_t ino;
@@ -123,6 +124,23 @@ static int g_watch_add_dir(const char *dir_path) {
     return idx;
 }
 
+static void g_watch_mark_change(GWatchProbe *p, unsigned mask) {
+    p->dirty = 1;
+    if (mask & (IN_CLOSE_WRITE | IN_MOVED_TO | IN_MOVED_FROM | IN_DELETE |
+                IN_DELETE_SELF | IN_MOVE_SELF | IN_IGNORED)) {
+        p->writing = 0;
+    } else if ((mask & (IN_MODIFY | IN_CREATE)) && !(mask & IN_ISDIR)) {
+        p->writing = 1;
+    }
+}
+
+static int g_watch_writing(void) {
+    for (size_t j = 0; j < g_watch_count; ++j) {
+        if (g_watch_probes[j].writing) return 1;
+    }
+    return 0;
+}
+
 static int g_watch_drain_inotify(void) {
     int overflow = 0;
     union { struct inotify_event alignment; char bytes[16384]; } buf;
@@ -144,13 +162,13 @@ static int g_watch_drain_inotify(void) {
                 for (size_t j = 0; j < g_watch_count; ++j) {
                     GWatchProbe *p = &g_watch_probes[j];
                     if (p->extra_wd >= 0 && p->extra_wd == e->wd) {
-                        p->dirty = 1;
+                        g_watch_mark_change(p, e->mask);
                         if (dir_lost) { p->local = 0; g_watch_poll = 1; }
                         continue;
                     }
                     if (p->dir_idx < 0 || g_watch_dirs[p->dir_idx].wd != e->wd) continue;
                     if (dir_lost || e->len == 0 || p->base_name[0] == 0 || strcmp(e->name, p->base_name) == 0) {
-                        p->dirty = 1;
+                        g_watch_mark_change(p, e->mask);
                         if (dir_lost) { p->local = 0; g_watch_poll = 1; }
                     }
                 }
@@ -251,9 +269,16 @@ static void g_watch_wait_events(void) {
     int full = polled < 0 || g_watch_ms() >= g_watch_deadline;
     if (polled > 0) {
         if (g_watch_drain_inotify()) full = 1;
-        /* Coalesce back-to-back events already ready in the kernel buffer. */
-        while (poll(&item, 1, 0) > 0) {
-            if (g_watch_drain_inotify()) full = 1;
+        /* Truncation can wake us before a save has written any bytes.
+           Return immediately for a closed file or atomic replacement. Bound
+           the wait for writers that keep their descriptors open. */
+        if (g_watch_writing()) {
+            int64_t end = g_watch_ms() + 16;
+            do {
+                int64_t left = end - g_watch_ms();
+                if (left <= 0 || poll(&item, 1, (int)left) <= 0) break;
+                if (g_watch_drain_inotify()) full = 1;
+            } while (g_watch_writing());
         }
     }
     if (full || g_watch_poll) {
@@ -281,6 +306,7 @@ static int g_watch_events(GSlice paths, int setup) {
         GWatchProbe *probe = &g_watch_probes[g_watch_cursor++];
         int dirty = probe->dirty;
         probe->dirty = 0;
+        probe->writing = 0;
         if (dirty) g_watch_record_stat(probe);
         return dirty;
     }
