@@ -35,6 +35,8 @@ Look for `job used` on stderr. Remove `GOOSEW_JOB_TRACE` for normal diagnostics.
 
 The [worker selection measurements](../../bench/results/2026-12-12/aot-selection/README.md) compare explicit eight-job builds across four examples, three generated programs and a compiler self-build.
 
+An [experiment with early function batches](../../bench/results/2026-12-12/aot-stream/README.md) found no reliable speedup on the compiler self-build. This driver sends the complete Wasm module to wtime.
+
 The differential check takes a normal native compiler, its standard wtime library and the optional compiler. It compares default and forced scheduling against the standard compiler, checks diagnostics and output publication, and runs the generated 100-function and 4,000-function programs. With `--source` it also builds a full compiler twice, compares the executables and uses the new one to rebuild the reference Wasm module. Give it a directory containing `selfhost`, `stdlib` and `native`.
 
 ```sh

@@ -1,0 +1,360 @@
+{
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "max_other": 12,
+  "max_delta": 1,
+  "precheck": [
+    8.59629704165869,
+    10.586067868893165,
+    14.823893652446806,
+    15.280816158155265,
+    15.540905917226628,
+    15.681249767650074,
+    15.92817344933474,
+    15.824277409798087,
+    15.902539832116606,
+    15.957270909756831,
+    15.971282943823264,
+    15.843513507451796,
+    15.72994024663126,
+    15.044251575770348,
+    15.119018506686132,
+    14.87501251221262,
+    14.973941962597461,
+    14.944079275063945,
+    14.913274262698307,
+    14.144226991581476,
+    11.914830953198754,
+    14.404556575474706,
+    14.053507617022351,
+    14.42862340484072,
+    13.904832983900908,
+    14.608291090146482,
+    15.304779014839164,
+    15.453305576889349,
+    15.66107431193824,
+    15.743646995176219,
+    15.761137386268162,
+    15.971788678182453,
+    15.969290537844628,
+    15.971660398382777,
+    15.874831182526462,
+    15.984147114792735,
+    15.990561806836364,
+    15.984969881361854,
+    15.966216365454923,
+    15.981108877713899,
+    15.985029039834002,
+    16.024566325758304,
+    15.973444418722249,
+    15.97233145976845,
+    15.98661260258799,
+    15.961721532213891,
+    15.971310515516741,
+    15.94670150341727,
+    15.93174773690458,
+    15.943105824196795,
+    15.798858252059881,
+    15.60632628308705,
+    15.002188456768458,
+    13.508767500122373,
+    13.273401805102933,
+    12.124366788461574,
+    14.272490229528524,
+    12.878594915261143,
+    10.995782962876898,
+    13.332519613484621,
+    11.654985617191636,
+    12.69288910045613,
+    15.00382804101555
+  ],
+  "rounds": [
+    {
+      "stock": {
+        "wall": 1.6661078020115383,
+        "cpu": 5.983382,
+        "other": 10.093355291742466,
+        "insns": 39979535645,
+        "rss": 1137408,
+        "trace": [
+          "job send 19663453",
+          "job checked 823693153",
+          "wtime-aot x64 timings: validate=76.90ms admit=8.49ms ssa_opt=3498.11ms(cpu) [l5a=1102.06+o5c=2396.06] inline_eff=39.61ms regalloc=2534.82ms(cpu) elide=0.60ms emit=540.62ms(cpu) link=15.12ms total=1122.66ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 132527208",
+          "job wasm 120676135",
+          "job aot 1122830577",
+          "job used 1405285490"
+        ]
+      },
+      "8s": {
+        "wall": 1.5141191420261748,
+        "cpu": 5.9290270000000005,
+        "other": 9.86776574258556,
+        "insns": 40138386949,
+        "rss": 1215232,
+        "trace": [
+          "job send 20033220",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 128.471025ms join 113.269\u00b5s",
+          "job checked 821720226",
+          "wtime-aot x64 timings: validate=52.16ms admit=6.69ms ssa_opt=3107.90ms(cpu) [l5a=835.45+o5c=2272.45] inline_eff=43.79ms regalloc=2314.66ms(cpu) elide=0.42ms emit=436.81ms(cpu) link=15.94ms total=992.25ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 112745457",
+          "job wasm 112686217",
+          "job aot 992392415",
+          "job used 1247066149"
+        ]
+      }
+    },
+    {
+      "8s": {
+        "wall": 1.8951048650196753,
+        "cpu": 6.37158,
+        "other": 11.143668294984526,
+        "insns": 40153977952,
+        "rss": 1223456,
+        "trace": [
+          "job send 29611588",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 152.729418ms join 95.869\u00b5s",
+          "job checked 977943840",
+          "wtime-aot x64 timings: validate=63.48ms admit=8.12ms ssa_opt=3739.21ms(cpu) [l5a=1289.44+o5c=2449.77] inline_eff=72.70ms regalloc=2348.11ms(cpu) elide=1.21ms emit=699.16ms(cpu) link=30.26ms total=1208.49ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 174366598",
+          "job wasm 137663826",
+          "job aot 1208633003",
+          "job used 1560815846"
+        ]
+      },
+      "stock": {
+        "wall": 2.0375065529951826,
+        "cpu": 6.265711,
+        "other": 11.771392324968247,
+        "insns": 39970599612,
+        "rss": 1136956,
+        "trace": [
+          "job send 24749199",
+          "job checked 809704883",
+          "wtime-aot x64 timings: validate=111.70ms admit=10.33ms ssa_opt=4192.26ms(cpu) [l5a=1075.89+o5c=3116.37] inline_eff=61.16ms regalloc=2772.61ms(cpu) elide=0.85ms emit=599.25ms(cpu) link=27.39ms total=1356.37ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 159157707",
+          "job wasm 120661176",
+          "job aot 1356698262",
+          "job used 1678648602"
+        ]
+      }
+    },
+    {
+      "stock": {
+        "wall": 1.7278909090091474,
+        "cpu": 6.074109999999999,
+        "other": 11.410378917580658,
+        "insns": 39974423199,
+        "rss": 1124296,
+        "trace": [
+          "job send 24343832",
+          "job checked 853207274",
+          "wtime-aot x64 timings: validate=122.06ms admit=10.56ms ssa_opt=3226.51ms(cpu) [l5a=1025.24+o5c=2201.27] inline_eff=65.17ms regalloc=2173.64ms(cpu) elide=1.15ms emit=511.59ms(cpu) link=20.73ms total=1115.75ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 131810706",
+          "job wasm 116879043",
+          "job aot 1116194141",
+          "job used 1401881940"
+        ]
+      },
+      "8s": {
+        "wall": 1.9202755040023476,
+        "cpu": 6.1383469999999996,
+        "other": 11.686683995760157,
+        "insns": 40145143567,
+        "rss": 1189380,
+        "trace": [
+          "job send 20811136",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 145.795705ms join 117.679\u00b5s",
+          "job checked 789364478",
+          "wtime-aot x64 timings: validate=69.28ms admit=9.76ms ssa_opt=3973.00ms(cpu) [l5a=1360.01+o5c=2612.99] inline_eff=87.95ms regalloc=2412.38ms(cpu) elide=0.57ms emit=617.57ms(cpu) link=21.14ms total=1272.51ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 141400884",
+          "job wasm 124262525",
+          "job aot 1272698488",
+          "job used 1578842205"
+        ]
+      }
+    },
+    {
+      "8s": {
+        "wall": 1.7628674859879538,
+        "cpu": 6.25699,
+        "other": 11.176682397611241,
+        "insns": 40141749135,
+        "rss": 1206992,
+        "trace": [
+          "job send 35498621",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 165.850856ms join 180.728\u00b5s",
+          "job checked 907098397",
+          "wtime-aot x64 timings: validate=64.08ms admit=17.46ms ssa_opt=2942.40ms(cpu) [l5a=1004.10+o5c=1938.29] inline_eff=56.28ms regalloc=1955.83ms(cpu) elide=1.43ms emit=529.32ms(cpu) link=17.63ms total=983.46ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 172019046",
+          "job wasm 146061145",
+          "job aot 983722010",
+          "job used 1346828610"
+        ]
+      },
+      "stock": {
+        "wall": 1.5460657509975135,
+        "cpu": 6.138823,
+        "other": 10.252589186303098,
+        "insns": 39978598545,
+        "rss": 1140840,
+        "trace": [
+          "job send 20618757",
+          "job checked 787713760",
+          "wtime-aot x64 timings: validate=79.86ms admit=8.18ms ssa_opt=2910.22ms(cpu) [l5a=1043.58+o5c=1866.64] inline_eff=39.95ms regalloc=1843.17ms(cpu) elide=0.63ms emit=493.98ms(cpu) link=24.48ms total=944.21ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 139875755",
+          "job wasm 100925906",
+          "job aot 944443596",
+          "job used 1217165580"
+        ]
+      }
+    },
+    {
+      "stock": {
+        "wall": 1.7918728510267101,
+        "cpu": 6.210832,
+        "other": 10.960134804546774,
+        "insns": 39959338346,
+        "rss": 1139900,
+        "trace": [
+          "job send 22065437",
+          "job checked 825654716",
+          "wtime-aot x64 timings: validate=99.33ms admit=9.98ms ssa_opt=3444.28ms(cpu) [l5a=1108.45+o5c=2335.83] inline_eff=74.06ms regalloc=2363.71ms(cpu) elide=0.87ms emit=529.09ms(cpu) link=21.88ms total=1159.95ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 144813973",
+          "job wasm 117956306",
+          "job aot 1160211550",
+          "job used 1460041229"
+        ]
+      },
+      "8s": {
+        "wall": 1.6518478890066035,
+        "cpu": 6.173294,
+        "other": 10.434802208260276,
+        "insns": 40139187210,
+        "rss": 1221080,
+        "trace": [
+          "job send 23639537",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 134.41967ms join 106.339\u00b5s",
+          "job checked 852388053",
+          "wtime-aot x64 timings: validate=51.50ms admit=7.12ms ssa_opt=3065.59ms(cpu) [l5a=957.90+o5c=2107.69] inline_eff=60.34ms regalloc=2056.40ms(cpu) elide=0.61ms emit=592.92ms(cpu) link=19.04ms total=1009.29ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 148704407",
+          "job wasm 129779580",
+          "job aot 1009638845",
+          "job used 1325162953"
+        ]
+      }
+    },
+    {
+      "8s": {
+        "wall": 1.738520700018853,
+        "cpu": 6.093939,
+        "other": 11.076118334331202,
+        "insns": 40149408030,
+        "rss": 1211488,
+        "trace": [
+          "job send 24291953",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 148.468259ms join 116.449\u00b5s",
+          "job checked 916567339",
+          "wtime-aot x64 timings: validate=66.22ms admit=7.83ms ssa_opt=3529.78ms(cpu) [l5a=1297.59+o5c=2232.19] inline_eff=69.08ms regalloc=2116.05ms(cpu) elide=0.69ms emit=586.80ms(cpu) link=21.19ms total=1113.50ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 132548012",
+          "job wasm 117027403",
+          "job aot 1113906932",
+          "job used 1400662346"
+        ]
+      },
+      "stock": {
+        "wall": 1.6974073769524693,
+        "cpu": 6.139308,
+        "other": 11.023100437849145,
+        "insns": 39961603200,
+        "rss": 1131604,
+        "trace": [
+          "job send 21195333",
+          "job checked 777477769",
+          "wtime-aot x64 timings: validate=117.81ms admit=11.70ms ssa_opt=2980.25ms(cpu) [l5a=999.33+o5c=1980.91] inline_eff=68.60ms regalloc=1939.32ms(cpu) elide=0.79ms emit=654.38ms(cpu) link=17.36ms total=1068.41ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 146531862",
+          "job wasm 119025600",
+          "job aot 1068750325",
+          "job used 1366330169"
+        ]
+      }
+    },
+    {
+      "stock": {
+        "wall": 1.6594722540467046,
+        "cpu": 6.026673,
+        "other": 10.71022848179922,
+        "insns": 39976699447,
+        "rss": 1130564,
+        "trace": [
+          "job send 21699610",
+          "job checked 830346919",
+          "wtime-aot x64 timings: validate=68.98ms admit=5.76ms ssa_opt=3123.39ms(cpu) [l5a=1152.13+o5c=1971.26] inline_eff=42.44ms regalloc=1986.34ms(cpu) elide=0.83ms emit=503.59ms(cpu) link=22.07ms total=986.25ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 167462287",
+          "job wasm 133423887",
+          "job aot 986483998",
+          "job used 1321950718"
+        ]
+      },
+      "8s": {
+        "wall": 1.725639506999869,
+        "cpu": 6.186727,
+        "other": 10.907998410823787,
+        "insns": 40147761337,
+        "rss": 1204696,
+        "trace": [
+          "job send 20547667",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 138.251916ms join 125.709\u00b5s",
+          "job checked 741109236",
+          "wtime-aot x64 timings: validate=61.00ms admit=8.89ms ssa_opt=3085.49ms(cpu) [l5a=987.94+o5c=2097.55] inline_eff=67.08ms regalloc=2133.67ms(cpu) elide=0.74ms emit=784.01ms(cpu) link=26.54ms total=1084.43ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 133011579",
+          "job wasm 113348897",
+          "job aot 1084736743",
+          "job used 1368066451"
+        ]
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "8s": {
+        "wall": 1.4244089070125483,
+        "cpu": 5.845077,
+        "other": 9.242376213012902,
+        "insns": 40140349101,
+        "rss": 1209092,
+        "trace": [
+          "job send 19679732",
+          "job prefix 120 accepted 120 bytes 86763 valid true dirty 740 elapsed 114.626755ms join 78.21\u00b5s",
+          "job checked 740319926",
+          "wtime-aot x64 timings: validate=45.59ms admit=7.26ms ssa_opt=2674.97ms(cpu) [l5a=905.21+o5c=1769.76] inline_eff=46.88ms regalloc=1778.20ms(cpu) elide=0.80ms emit=504.67ms(cpu) link=17.34ms total=868.59ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 125857981",
+          "job wasm 97477077",
+          "job aot 868816520",
+          "job used 1130959645"
+        ]
+      },
+      "stock": {
+        "wall": 1.7549015389522538,
+        "cpu": 6.013417,
+        "other": 11.480178547193306,
+        "insns": 39962074442,
+        "rss": 1131628,
+        "trace": [
+          "job send 26425838",
+          "job checked 784838627",
+          "wtime-aot x64 timings: validate=62.79ms admit=6.16ms ssa_opt=3163.54ms(cpu) [l5a=915.93+o5c=2247.60] inline_eff=49.64ms regalloc=2129.08ms(cpu) elide=0.66ms emit=681.08ms(cpu) link=24.61ms total=1046.71ms (fns=2941 reused=0 workers=7 text=19165417B guest_text=19007081B rodata=652576B)",
+          "job optimize 140821015",
+          "job wasm 90810219",
+          "job aot 1046918423",
+          "job used 1320906541"
+        ]
+      }
+    }
+  ],
+  "binaries": {
+    "stock/goosew-aot-jobs": "2cf4417eaff2be4e95bbd3ef83682b328e02284da5bd79eb0a4882d33098da9b",
+    "stock/libgoose_wtime_aot.so": "9a4944b6f4fc1bacc514ec93285b59337f15ec6791de6d7b799d7606a84c077c",
+    "lab/goosew-aot-jobs": "77aed134c5689426b25ec2f0f3b1772c01fd7748720633b95461bb43de9d81ab",
+    "lab/libgoose_wtime_aot.so": "6dce5addfcd3bd093a702d732d88ba88f0e299d37322abdc960db1ead043ec3f"
+  }
+}

@@ -1,0 +1,21 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,4 +9,4 @@
+ crate-type = ["cdylib"]
+ 
+ [dependencies]
+-wtime-aot = { git = "https://github.com/mewhhaha/wtime", rev = "2dc65a8183da132842d2317e9bb56d0d79fca216" }
++wtime-aot = {path = '../../w/tools/wtime-aot'}
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -259,3 +259,10 @@
+     };
+     i32::from(write_output_atomic(Path::new(path), &bytes).is_err())
+ }
++
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn early(ptr:*const u8,len:usize,n:usize,_jobs:usize) {
++    if !ptr.is_null() && len>0 {
++        x64::start_prefix(unsafe { slice::from_raw_parts(ptr,len) }.to_vec(),n);
++    }
++}
