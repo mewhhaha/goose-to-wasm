@@ -1,0 +1,49 @@
+# A Wasm compiler with parallel jobs
+
+This optional compiler uses Goose's ordinary `thread_fn` and typed queues. It reads, parses and type checks each program once. The parent checks lifetimes and thread globals while a worker optimizes the typed program and generates Wasm. Only the parent can report diagnostics or write output.
+
+Use the same `--jobs` or `-j` argument as native `goosew`. The two independent tasks can use **at most two compiler threads**. A larger job count leaves the extra capacity unused. This build does not implement native's shared-memory pool across all compiler stages.
+
+| Setting | Behavior |
+| --- | --- |
+| `--jobs auto` or omitted | Try the worker at 32,768 parsed nodes or more on a multithreaded host. |
+| `--jobs 1` or host `--threads 1` | Always compile serially. |
+| `--jobs 2` through `--jobs 64` | Try the worker even for small programs if two host threads are available. |
+
+The threshold is a heuristic. Use one job for small inputs or tight memory limits. `--threads` controls the host's reported capacity. Pass it before `--` and pass the compiler's `--jobs` after it.
+
+## Build and run
+
+Start at the repository root with a [bootstrapped compiler](../README.md#bootstrap), Python 3 and GNU patch. The builder applies [the driver changes](driver.patch) to a temporary source copy, adds [the worker](emission.goose) and compiles that copy. The native compiler and the default portable bundle keep their existing behavior.
+
+For [wtime-aot](../../host/wtime-aot/README.md#build), use the sparse memory64 configuration. The 256 GiB limit applies to each instance's virtual address space.
+
+```sh
+python3 selfhost/wasm-jobs/build.py -o build/jobs.wasm
+host/wtime-aot/target/release/goose-wtime-aot --threads 8 --memory-limit-mib 262144 \
+  build/jobs.wasm -- selfhost/main.goose --stdlib stdlib --jobs auto \
+  --wasm-memory64 --wasm-max-pages 4194304 -O2 --wasm-stats build/aot.json -o build/aot-out.wasm
+```
+
+For Node 26 with V8, install WABT for `wasm-objdump`. The `--v8` build gives outer local arrays more space under the engine's 16 GiB ceiling. This experimental fixed layout uses the [same static rule as the earlier tests](../../bench/results/2026-12-12/goose-workers/README.md#controls-and-verification). It can exhaust a region on other workloads. Both examples emit the same large memory64 output. V8 only executes the compiler built with the smaller ceiling.
+
+```sh
+python3 selfhost/wasm-jobs/build.py --v8 -o build/vjobs.wasm
+node scripts/run_wasm.mjs --threads 8 build/vjobs.wasm -- selfhost/main.goose --stdlib stdlib \
+  --jobs 8 --wasm-memory64 --wasm-max-pages 4194304 -O2 --wasm-stats build/v8.json -o build/v8-out.wasm
+cmp build/aot-out.wasm build/v8-out.wasm
+```
+
+## Verification and limits
+
+The launch packet holds an independent copy of the checked arrays. Copying stable IDs preserves links without sharing mutable memory. If the worker traps, needs an unavailable lifetime proof or reports diagnostics, the parent runs the ordinary backend on its fully checked program. A lifetime error prevents output publication. Coroutines and checkfree promises use serial compilation, as do watch sessions, active build caches, region profiles and other targets.
+
+When the compiler attempts a worker, `--wasm-stats` includes `worker_used`. A false value means the parent handled emission. The worker's optimization and backend timings overlap the parent’s checking interval. The parent reports its own node and type counts and includes the launch and join in checking time. Its backend time includes receiving the bytes. Adding worker and parent times would double-count the overlap.
+
+Run the differential checks after building both guests. They compare diagnostics, output bytes, the serial and parallel paths and a rebuild of this compiler with its own worker enabled.
+
+```sh
+python3 selfhost/wasm-jobs/check.py build/bin/goosew build/jobs.wasm build/vjobs.wasm build/job-checks.json
+```
+
+[Measured self-builds and tradeoffs](../../bench/results/2026-12-12/typed-workers/README.md)

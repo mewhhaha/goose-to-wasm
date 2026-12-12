@@ -26,6 +26,8 @@ All six worker configurations beat the serial control in every round. The eight-
 
 A [separate two-thread experiment](results/2026-12-12/goose-workers/README.md) uses ordinary Goose queues on the existing hosts. One worker validates lifetimes while the main instance generates Wasm. Across six rounds under heavier load, the median paired speedup over the corresponding serial compiler was **1.31× on wtime-aot** and **1.27× on V8**. Peak memory rose by about 605 and 905 MiB respectively. Both V8 configurations use an experimental fixed memory layout.
 
+The [optional two-job compiler](../selfhost/wasm-jobs/README.md) parses and type checks once, then sends the typed program to a worker for code generation. The [comparison on both hosts](results/2026-12-12/typed-workers/README.md) includes native builds, the earlier worker and one-job controls. Heavy CPU contention makes these times unsuitable for comparison with the chart above.
+
 ### Worker memory
 
 With four workers, mapping saved **647 MiB** of sampled peak memory. Copying took 1.701 s at the median and mapping took 1.667 s. This separate run sampled Linux proportional set size about every 20 ms.
