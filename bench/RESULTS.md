@@ -24,6 +24,8 @@ Each bar shows the median total in seconds. To keep the pieces of the bar consis
 
 All six worker configurations beat the serial control in every round. The eight-worker run with lighter engine optimization had the lowest median at **1.569 s**. The serial control took **1.971 s**. The [earlier measurements under load](results/2026-12-11/private-mappings/README.md) were less consistent. These configurations require special compiler images and runners.
 
+A [separate two-thread experiment](results/2026-12-12/goose-workers/README.md) uses ordinary Goose queues on the existing hosts. One worker validates lifetimes while the main instance generates Wasm. Across six rounds under heavier load, the median paired speedup over the corresponding serial compiler was **1.31× on wtime-aot** and **1.27× on V8**. Peak memory rose by about 605 and 905 MiB respectively. Both V8 configurations use an experimental fixed memory layout.
+
 ### Worker memory
 
 With four workers, mapping saved **647 MiB** of sampled peak memory. Copying took 1.701 s at the median and mapping took 1.667 s. This separate run sampled Linux proportional set size about every 20 ms.
