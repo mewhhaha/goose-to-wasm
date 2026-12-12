@@ -1,0 +1,139 @@
+{
+  "input": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "elf": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa",
+  "sha256": {
+    "thread/first": "b872428692836612ba4fe2a71982b34f34d064c8bff7eed170d24662888eb973",
+    "thread/ffi/target/release/libgoose_wtime_aot.so": "9a4944b6f4fc1bacc514ec93285b59337f15ec6791de6d7b799d7606a84c077c",
+    "thread/direct": "906272ab8c494a4cec326dec95682dfcdfa66e618c1dfaefb52d06e48803b350"
+  },
+  "rounds": [
+    [
+      {
+        "mode": "first",
+        "wall": 1.690044235001551,
+        "cpu": 5.836577999999999,
+        "other_cpus": 9.59940672791004,
+        "instructions": 39970858046,
+        "trace_ms": {
+          "send": 29.86242,
+          "checked": 663.828143,
+          "optimize": 154.199509,
+          "wasm": 276.217516,
+          "aot": 901.481817,
+          "used": 1416.223378
+        }
+      },
+      {
+        "mode": "direct",
+        "wall": 1.4381648240087088,
+        "cpu": 5.966704,
+        "other_cpus": 9.46574118118999,
+        "instructions": 39962313509,
+        "trace_ms": {
+          "send": 22.308896,
+          "checked": 718.661871,
+          "optimize": 133.472609,
+          "wasm": 90.82913,
+          "aot": 885.088415,
+          "used": 1145.236372
+        }
+      }
+    ],
+    [
+      {
+        "mode": "direct",
+        "wall": 1.4532518009946216,
+        "cpu": 5.987303,
+        "other_cpus": 9.55973148665382,
+        "instructions": 39974088464,
+        "trace_ms": {
+          "send": 21.074506,
+          "checked": 728.967644,
+          "optimize": 125.784986,
+          "wasm": 108.623516,
+          "aot": 904.005795,
+          "used": 1170.34146
+        }
+      },
+      {
+        "mode": "first",
+        "wall": 1.825550306995865,
+        "cpu": 5.936379,
+        "other_cpus": 10.223558851516762,
+        "instructions": 39970726508,
+        "trace_ms": {
+          "send": 34.503361,
+          "checked": 672.132703,
+          "optimize": 153.386498,
+          "wasm": 320.636825,
+          "aot": 981.630937,
+          "used": 1548.308426
+        }
+      }
+    ],
+    [
+      {
+        "mode": "direct",
+        "wall": 1.8726824299956206,
+        "cpu": 6.160698,
+        "other_cpus": 11.624662917345637,
+        "instructions": 39974749169,
+        "trace_ms": {
+          "send": 21.257145,
+          "checked": 788.686476,
+          "optimize": 153.592617,
+          "wasm": 130.398998,
+          "aot": 1157.750995,
+          "used": 1482.555336
+        }
+      },
+      {
+        "mode": "first",
+        "wall": 2.2146249799989164,
+        "cpu": 6.1528659999999995,
+        "other_cpus": 12.641930012022614,
+        "instructions": 39956423261,
+        "trace_ms": {
+          "send": 38.923302,
+          "checked": 801.562739,
+          "optimize": 204.910933,
+          "wasm": 347.15845,
+          "aot": 1170.672883,
+          "used": 1818.437916
+        }
+      }
+    ],
+    [
+      {
+        "mode": "first",
+        "wall": 2.565388051996706,
+        "cpu": 6.2285260000000005,
+        "other_cpus": 13.312400817220338,
+        "instructions": 39969783867,
+        "trace_ms": {
+          "send": 38.382417,
+          "checked": 962.453213,
+          "optimize": 172.529626,
+          "wasm": 377.956656,
+          "aot": 1546.40236,
+          "used": 2202.368527
+        }
+      },
+      {
+        "mode": "direct",
+        "wall": 2.912932681996608,
+        "cpu": 6.318129000000001,
+        "other_cpus": 13.78400237263664,
+        "instructions": 39958658348,
+        "trace_ms": {
+          "send": 33.48887,
+          "checked": 1458.252633,
+          "optimize": 203.734287,
+          "wasm": 183.66903,
+          "aot": 2029.051511,
+          "used": 2470.498
+        }
+      }
+    ]
+  ]
+}

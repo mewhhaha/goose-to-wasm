@@ -20,11 +20,11 @@ The chart used the external wtime-aot v0.12.0 CLI. A [separate comparison](resul
 
 ### Overlapping checks and native code generation
 
-One job checked lifetimes while seven generated Wasm and then compiled it to Linux x64 using the in-process wtime library. This experimental build finished first in all eight pairs. The median time saving within a pair was **19.5%**. The executable stayed identical.
+One job checks lifetimes while seven generate Wasm and compile it for Linux x64. The [optional Goose worker](../selfhost/aot-jobs/README.md) keeps both tasks in one process. It finished ahead of the standard compiler in **all eight matched pairs**. Every executable was identical.
 
-![Median Linux x64 self-build at -O2, 1.850 seconds standard and 1.470 seconds with overlap](charts/aot_overlap.svg)
+![Median Linux x64 self-build at matched load, 1.958 seconds standard and 1.598 seconds with the Goose worker](charts/aot_overlap.svg)
 
-The black lines show the fastest and slowest runs. Shorter bars mean faster builds. Both paths used eight jobs under similar load in this [separate experiment](results/2026-12-12/aot-overlap/README.md). The upstream chart above uses the external CLI.
+The black lines show the fastest and slowest runs. Shorter bars mean faster builds. Both paths use the in-process wtime library. The [three-way comparison under heavier load](results/2026-12-12/aot-jobs/README.md#comparing-the-three-paths-under-heavier-load) also includes the earlier Linux fork prototype. The worker won 9 of 12 rounds against standard and 5 of 12 against fork.
 
 ### Running the compiler natively or in wtime-aot
 

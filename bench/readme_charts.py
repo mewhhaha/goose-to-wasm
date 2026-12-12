@@ -209,13 +209,20 @@ def build_speed():
                      text(924, y + 6, f"{seconds[key]:.2f} s", 18, bold=True, align="end")])
     yield "selfhost_speed", svg("Building goosew from source at -O2", 306, body)
 
-    pairs = read(REBUILD.parent / "aot-overlap/overlap1-pairs.json")["pairs"]
-    modes = [("Standard", "stock", (BLUE, False)), ("Overlap · prototype", "overlap1", (GREEN, True))]
-    times = [[r["wall"] for pair in pairs for r in pair if r["mode"] == key] for _, key, _ in modes]
-    yield "aot_overlap", horizontal(
-        "Building the Linux x64 compiler via wtime-aot (seconds)",
-        [(label, median(t), style) for (label, _, style), t in zip(modes, times, strict=True)],
-        [0, 0.5, 1, 1.5, 2, 2.5], "{:.3f} s", ranges=[(min(t), max(t)) for t in times])
+    folder = REBUILD.parent / "aot-jobs"
+    stock, fork, worker = (("Standard", "stock", (BLUE, False)), ("Linux fork", "fork", (JADE, False)),
+                           ("Goose worker", "new", (GREEN, True)))
+    for name, title, groups, modes, ticks in [
+        ("aot_overlap", "Linux x64 self-build at matched load (seconds)",
+         read(folder / "matched.json")["pairs"], [stock, worker], [0, 0.5, 1, 1.5, 2, 2.5]),
+        ("aot_contention", "Linux x64 self-build under heavy CPU load (seconds)",
+         read(folder / "rounds.json")["rounds"], [stock, fork, worker], range(10)),
+    ]:
+        times = [[trial["wall"] for group in groups for trial in group if trial["mode"] == key]
+                 for _, key, _ in modes]
+        yield name, horizontal(
+            title, [(label, median(t), style) for (label, _, style), t in zip(modes, times, strict=True)],
+            ticks, "{:.3f} s", ranges=[(min(t), max(t)) for t in times])
 
 
 def self_builds():

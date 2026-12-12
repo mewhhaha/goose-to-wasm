@@ -107,7 +107,7 @@ In a separate low-contention test on an earlier source snapshot, native `goosew`
 
 ![Full compiler rebuilds under low contention, including 0.770 s for native with one job](bench/charts/self_compile.svg)
 
-For a **native Linux x64 executable**, an [experimental build](bench/results/2026-12-12/aot-overlap/README.md) starts generating code while Goose checks lifetimes. With eight jobs and a busy machine, the median fell from **1.850 s to 1.470 s**. All eight paired builds produced identical executables. The standard compiler still runs these stages in sequence.
+For a **native Linux x64 executable**, the [optional Goose worker](selfhost/aot-jobs/README.md) starts generating code while the main thread checks lifetimes. With eight jobs and the in-process wtime library, the median fell from **1.958 s to 1.598 s**. All [eight matched pairs](bench/results/2026-12-12/aot-jobs/README.md) produced byte-identical executables.
 
 ### Cold startup on wtime-aot
 

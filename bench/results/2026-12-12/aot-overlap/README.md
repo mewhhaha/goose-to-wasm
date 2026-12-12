@@ -2,7 +2,7 @@
 
 The Linux x64 prototype cut the median self-build from **1.850 s to 1.470 s** with full `-O2`. It won all eight matched pairs. The median of the individual speedups was **1.24×**. The output was byte-identical to the standard build. This measures a native compiler **producing** an executable through wtime-aot. It says nothing about running the portable compiler inside wtime-aot.
 
-![Standard and overlapping native builds in seconds](../../../charts/aot_overlap.svg)
+A [separate comparison under heavier load](../aot-jobs/README.md) includes the one-process Goose worker.
 
 The standard compiler remains unchanged. This experiment depends on Linux process isolation, a private build of the wtime library and a restricted set of driver options. We tested one large project on a busy machine. The result is still **470 ms above one second** under these conditions.
 

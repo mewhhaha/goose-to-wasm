@@ -1,0 +1,148 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -6,11 +6,11 @@
+ use std::io::Write;
+ use std::path::{Path, PathBuf};
+ use std::slice;
++use std::sync::OnceLock;
+ use std::sync::atomic::{AtomicU64, Ordering};
+-use std::sync::OnceLock;
++use wtime_aot::WtimeAotSession;
+ use wtime_aot::aarch64::A64CompileOptions;
+ use wtime_aot::x64::{self, X64CompileError, X64CompileOptions};
+-use wtime_aot::WtimeAotSession;
+
+ static NEXT_OUT_SEQ: AtomicU64 = AtomicU64::new(0);
+ static FFI_FINGERPRINT: OnceLock<[u8; 32]> = OnceLock::new();
+@@ -111,8 +111,13 @@
+     err_buf: *mut u8,
+     err_cap: usize,
+ ) -> i32 {
+-    if session.is_null() || wasm_ptr.is_null() || wasm_len == 0 || out_ptr.is_null() || out_len == 0 {
+-        write_err(err_buf, err_cap, "invalid arguments to goose_wtime_emit_elf");
++    if session.is_null() || wasm_ptr.is_null() || wasm_len == 0 || out_ptr.is_null() || out_len == 0
++    {
++        write_err(
++            err_buf,
++            err_cap,
++            "invalid arguments to goose_wtime_emit_elf",
++        );
+         return 1;
+     }
+     let sess = unsafe { &*(session as *const WtimeAotSession) };
+@@ -125,6 +130,41 @@
+             return 1;
+         }
+     };
++    let elf_bytes = match compile_elf(
++        sess,
++        arch,
++        opt_level,
++        jobs,
++        inc_cache_ptr,
++        inc_cache_len,
++        wasm,
++    ) {
++        Ok(img) => img,
++        Err(X64CompileError::AdmissionRejected(msg)) => {
++            write_err(err_buf, err_cap, &msg);
++            return 2;
++        }
++        Err(X64CompileError::Failed(msg)) => {
++            write_err(err_buf, err_cap, &msg);
++            return 1;
++        }
++    };
++    if let Err(msg) = write_output_atomic(Path::new(out_str), &elf_bytes) {
++        write_err(err_buf, err_cap, &msg);
++        return 1;
++    }
++    0
++}
++
++fn compile_elf(
++    sess: &WtimeAotSession,
++    arch: i32,
++    opt_level: i32,
++    jobs: i32,
++    inc_cache_ptr: *const u8,
++    inc_cache_len: usize,
++    wasm: &[u8],
++) -> Result<Vec<u8>, X64CompileError> {
+     let inc_root = if !inc_cache_ptr.is_null() && inc_cache_len > 0 {
+         let dir_bytes = unsafe { slice::from_raw_parts(inc_cache_ptr, inc_cache_len) };
+         match std::str::from_utf8(dir_bytes) {
+@@ -140,7 +180,7 @@
+     let opt_size = opt_level == 1;
+     let fp = ffi_fingerprint();
+
+-    let compiled = if arch == 1 {
++    if arch == 1 {
+         let inc_dir = inc_root.map(|root| {
+             let sub = root.join("wtime-aot").join("a64-inc");
+             let _ = fs::create_dir_all(&sub);
+@@ -178,23 +218,44 @@
+             ..Default::default()
+         };
+         sess.compile_x64(wasm, &opts)
+-    };
+-
+-    let elf_bytes = match compiled {
+-        Ok(img) => img,
+-        Err(X64CompileError::AdmissionRejected(msg)) => {
+-            write_err(err_buf, err_cap, &msg);
+-            return 2;
+-        }
+-        Err(X64CompileError::Failed(msg)) => {
+-            write_err(err_buf, err_cap, &msg);
+-            return 1;
+-        }
+-    };
+-
+-    if let Err(msg) = write_output_atomic(Path::new(out_str), &elf_bytes) {
+-        write_err(err_buf, err_cap, &msg);
+-        return 1;
+-    }
+-    0
+-}
++    }
++}
++
++// One speculative build per session. A worker cannot publish an output file.
++// The parent takes ownership only after thread_wait and semantic checks.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn goose_wtime_prepare_x64(
++    session: *mut c_void,
++    jobs: i32,
++    wasm: *const u8,
++    len: usize,
++) -> *mut c_void {
++    if session.is_null() || wasm.is_null() || len == 0 {
++        return std::ptr::null_mut();
++    }
++    let sess = unsafe { &*(session as *const WtimeAotSession) };
++    let bytes = unsafe { slice::from_raw_parts(wasm, len) };
++    match compile_elf(sess, 0, 2, jobs, std::ptr::null(), 0, bytes) {
++        Ok(img) => Box::into_raw(Box::new(img)).cast(),
++        Err(_) => std::ptr::null_mut(),
++    }
++}
++
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn goose_wtime_finish_x64(
++    image: *mut c_void,
++    output: *const u8,
++    len: usize,
++) -> i32 {
++    if image.is_null() {
++        return 1;
++    }
++    let bytes = unsafe { Box::from_raw(image.cast::<Vec<u8>>()) };
++    if output.is_null() || len == 0 {
++        return 0;
++    }
++    let Ok(path) = std::str::from_utf8(unsafe { slice::from_raw_parts(output, len) }) else {
++        return 1;
++    };
++    i32::from(write_output_atomic(Path::new(path), &bytes).is_err())
++}

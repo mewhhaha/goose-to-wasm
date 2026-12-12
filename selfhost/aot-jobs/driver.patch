@@ -1,0 +1,78 @@
+--- a/selfhost/driver.goose
++++ b/selfhost/driver.goose
+@@ -3,6 +3,7 @@
+ import parallel;
+ import sources;
+ import checker;
++import checker_validation;
+ import optimizer;
+ import codegen;
+ import codegen_c;
+@@ -1860,6 +1861,51 @@
+                             else if watch_chk_was_replaying { watch_chk_rollback_replay(); }
+                         }
+                     }
++                } else if o.target == 2 && !daemon_serve && !session_mode && !o.watch && !o.run &&
++                          o.optimization == 2 && !o.check && !o.dump_ir && !o.shared && !o.library &&
++                          !o.debug && !o.region_stats && o.stats_arg < 0 && o.dependencies_arg < 0 &&
++                          o.cache_dir_arg < 0 && o.profile_arg < 0 && o.emit_runtime_arg < 0 &&
++                          o.header_arg < 0 && o.c_split_dir_arg < 0 && p.jobs >= 4 &&
++                          (p.nodes.len >= 32768 || o.jobs > 0) && gp_wtime_aot_emit(-1, 0, 0, "", "", "") == 1 {
++                    var sp: i64[>..] = []; var sd: i64[>..] = [];
++                    var sf: i64[>..] = []; var pr: i64[>..] = [];
++                    if check_program_types(p, false, sp, sd, sf, pr) && p.diagnostics.len == 0 {
++                        let split = clock_ns();
++                        var tid: i64 = -1;
++                        if p.coro.decls.len == 0 && !p.has_checked_checkfree && !p.saw_inline_checkfree && p.warnings.len == 0 {
++                            tid = thread_spawn_contained(emit_checked, o, EmitHeader { jobs: p.jobs - 1,
++                                entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
++                                type_indexed: p.type_indexed, type_scan_stamp: p.type_scan_stamp
++                            }, text, messages, sources, tokens, nodes, types, symbols, type_properties,
++                            builtin_symbols, type_buckets, type_links, type_scan_marks, type_holds, enum_fixed_cache,
++                            node_extra_slots, node_extra_direct, node_extras, token_columns, inline_sites);
++                        }
++                        let orig_jobs = p.jobs;
++                        if tid >= 0 { p.jobs = 1; aot_trace("send", clock_ns() - split); }
++                        check_lifetimes(p, sp, sd, sf, pr);
++                        if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
++                        p.jobs = orig_jobs;
++                        if tid >= 0 {
++                            aot_trace("checked", clock_ns() - split);
++                            var err: u8[>..] = [];
++                            var prepared = false;
++                            if thread_wait(tid, err) {
++                                let result = qget<EmitResult>();
++                                prepared = result.valid;
++                                aot_trace("optimize", result.optimize);
++                                aot_trace("wasm", result.backend);
++                                aot_trace("aot", result.native_ns);
++                            }
++                            let clean = p.diagnostics.len == 0 && p.warnings.len == 0;
++                            let publish = prepared && clean &&
++                                driver_outputs_distinct(p, paths[output_start..output_end], "", "", "", "", "", "", aot_wasm_path);
++                            let dest: const u8[:] = if publish { paths[output_start..output_end] } else { "" };
++                            let rc = gp_wtime_aot_emit(-3, 0, 0, "", "", dest);
++                            if prepared && clean && !publish { code = 1; break; }
++                            if publish && rc == 0 { aot_trace("used", clock_ns() - split); code = 0; break; }
++                            aot_trace("discarded", clock_ns() - split);
++                        }
++                    }
+                 } else {
+                     check_program(p);
+                 }
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -12965,6 +12965,7 @@
+             if n.symbol == candidate { return true; }
+             let symbol: const Symbol& = p.symbols[n.symbol];
+             if (symbol.flags & (S_GLOBAL | S_PARAMETER | S_FUNCTION | S_BUILTIN | S_TYPE)) == 0 && (life_is_ref(p, symbol.type_id) || life_holds(p, symbol.type_id)) {
++                emission_needs_proof = true;
+                 var proof = symbol.provenance; if proof == -1 { return true; }
+                 while proof >= 0 { if p.nodes[proof].symbol == candidate { return true; } proof = p.nodes[proof].next; }
+             }
+@@ -23252,3 +23253,5 @@
+     }
+     return 0;
+ }
++
++var emission_needs_proof = false;

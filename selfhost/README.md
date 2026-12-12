@@ -18,6 +18,8 @@ Snapshot 91 supplies the seed and Clang 23 profile for `v2026.6-2`. It upgrades 
 
 ## Development
 
+The [experimental native compiler](aot-jobs/README.md) overlaps lifetime checking and Linux x64 code generation through wtime-aot in a single process.
+
 The [optional Wasm compiler](wasm-jobs/README.md) supports up to two concurrent jobs through ordinary Goose threads on wtime-aot and V8. The guide covers building the compiler, selecting jobs and verifying output against native `goosew`.
 
 ```sh
