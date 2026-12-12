@@ -1,0 +1,184 @@
+{
+  "rejected": "Different scheduling classes observed with ps. The control ran at idle priority and the experimental host at normal priority. Excluded from all results.",
+  "sha256": {
+    "jobs.wasm": "623e546e3253718209f37131eb9d05651c9f2138686f6fa651a29fde0d83fc5b",
+    "jobs-tables.wasm": "162485c38463829cf06d607e8ae068e0449ee2fc2818f007642817d559044e29",
+    "runner": "eb50cac92cc20d19a16c1f379d0486bb8f6de7d341fed54cedfd0dd6f4bcc133",
+    "base.wasm": "1f45aab3362310512cc628721e4c14bee0eb7e39e53bbdac0902d2302abe3115",
+    "generator.wasm": "611d0aba6a09a644bf67c6bd41e09cdb448e4a6db06d2f5a5a0f3f0072ed827d",
+    "goose-wtime-aot": "8a5596a2f5bda425e2d3132b65f631d0ffb353b46c81bf1d30b063c7a9ef5ddc"
+  },
+  "memory": [],
+  "rounds": [
+    {
+      "regular": {
+        "wall": 13.3190615,
+        "cpu": 8.713237,
+        "system": 0.768438,
+        "minor_faults": 278986,
+        "background_cpus": 15.3444015,
+        "pressure": 0.9622046,
+        "worker_send": 0.1939938,
+        "worker_join": 1.2874513,
+        "worker_optimize": 1.6190664,
+        "worker_backend": 4.8855399,
+        "parse": 0.5614018,
+        "typecheck": 9.2909798,
+        "lifetime": 5.8173758,
+        "optimize": 8e-07,
+        "backend": 0.0403192
+      },
+      "copy": {
+        "wall": 2.8878123,
+        "cpu": 7.510229,
+        "system": 0.657671,
+        "minor_faults": 233028,
+        "background_cpus": 13.3930131,
+        "pressure": 0.8377334,
+        "worker_send": 0.0346129,
+        "worker_join": 2.08e-05,
+        "worker_optimize": 0.276889,
+        "worker_backend": 0.8409554,
+        "parse": 0.098574,
+        "typecheck": 1.698906,
+        "lifetime": 1.2519976,
+        "optimize": 2e-07,
+        "backend": 0.0082314
+      },
+      "direct": {
+        "wall": 3.1023521,
+        "cpu": 7.885252,
+        "system": 0.836529,
+        "minor_faults": 265435,
+        "background_cpus": 13.4483026,
+        "pressure": 0.800822,
+        "worker_send": 0.005824,
+        "worker_join": 2.28e-05,
+        "worker_optimize": 0.3250238,
+        "worker_backend": 0.900716,
+        "parse": 0.1561217,
+        "typecheck": 1.8352032,
+        "lifetime": 1.3440544,
+        "optimize": 3e-07,
+        "backend": 0.021701
+      },
+      "huge": {
+        "wall": 3.0452937,
+        "cpu": 7.804948,
+        "system": 0.691341,
+        "minor_faults": 221701,
+        "background_cpus": 13.4343897,
+        "pressure": 0.817679,
+        "worker_send": 0.000669,
+        "worker_join": 1.76e-05,
+        "worker_optimize": 0.3299661,
+        "worker_backend": 0.9403774,
+        "parse": 0.1072365,
+        "typecheck": 1.7886018,
+        "lifetime": 1.3232253,
+        "optimize": 3e-07,
+        "backend": 0.0101567
+      }
+    },
+    {
+      "copy": {
+        "wall": 3.1227852,
+        "cpu": 7.689691,
+        "system": 0.662492,
+        "minor_faults": 224689,
+        "background_cpus": 13.5347334,
+        "pressure": 0.8222238,
+        "worker_send": 0.0230259,
+        "worker_join": 1.67e-05,
+        "worker_optimize": 0.2804397,
+        "worker_backend": 0.9200648,
+        "parse": 0.1151013,
+        "typecheck": 1.7408609,
+        "lifetime": 1.2729072,
+        "optimize": 2e-07,
+        "backend": 0.0078852
+      },
+      "direct": {
+        "wall": 3.2144257,
+        "cpu": 7.962284,
+        "system": 0.837701,
+        "minor_faults": 266397,
+        "background_cpus": 13.5152203,
+        "pressure": 0.8191674,
+        "worker_send": 0.0059983,
+        "worker_join": 1.68e-05,
+        "worker_optimize": 0.3169886,
+        "worker_backend": 0.9583482,
+        "parse": 0.15512,
+        "typecheck": 1.8719918,
+        "lifetime": 1.3589263,
+        "optimize": 5e-07,
+        "backend": 0.0232169
+      },
+      "huge": {
+        "wall": 3.2055378,
+        "cpu": 7.7375,
+        "system": 0.668709,
+        "minor_faults": 204857,
+        "background_cpus": 13.5826037,
+        "pressure": 0.8106168,
+        "worker_send": 0.0007249,
+        "worker_join": 2.15e-05,
+        "worker_optimize": 0.3053552,
+        "worker_backend": 0.9165091,
+        "parse": 0.1104965,
+        "typecheck": 1.8119634,
+        "lifetime": 1.3506847,
+        "optimize": 3e-07,
+        "backend": 0.0091481
+      },
+      "regular": {
+        "wall": 13.2791814,
+        "cpu": 8.684838,
+        "system": 0.596579,
+        "minor_faults": 186592,
+        "background_cpus": 15.3444274,
+        "pressure": 0.9753226,
+        "worker_send": 0.1025455,
+        "worker_join": 1.92e-05,
+        "worker_optimize": 1.3732074,
+        "worker_backend": 5.0073879,
+        "parse": 0.4745216,
+        "typecheck": 9.126666,
+        "lifetime": 7.3985944,
+        "optimize": 3e-07,
+        "backend": 0.0191072
+      }
+    }
+  ],
+  "spawns": {
+    "regular": [],
+    "copy": [
+      {
+        "packet": 1741,
+        "tables": 19,
+        "direct": 0,
+        "copied": 108415291,
+        "reused": 0
+      }
+    ],
+    "direct": [
+      {
+        "packet": 1741,
+        "tables": 19,
+        "direct": 107132784,
+        "copied": 1282507,
+        "reused": 0
+      }
+    ],
+    "huge": [
+      {
+        "packet": 1741,
+        "tables": 19,
+        "direct": 107132784,
+        "copied": 1282507,
+        "reused": 0
+      }
+    ]
+  }
+}

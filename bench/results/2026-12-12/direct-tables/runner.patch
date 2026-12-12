@@ -1,0 +1,66 @@
+--- a/host/threads.rs
++++ b/host/threads.rs
+@@ -27 +27 @@
+-pub type WorkerRunner = Arc<dyn Fn(i64, i32, Vec<u8>, bool) -> WorkerOutcome + Send + Sync>;
++pub type WorkerRunner = Arc<dyn Fn(i64, i32, crate::tables::Bundle, bool) -> WorkerOutcome + Send + Sync>;
+@@ -205 +205 @@
+-    pub fn spawn(self: &Arc<Self>, worker_id: i32, packet: Vec<u8>, contained: bool) -> Result<i64, String> {
++    pub fn spawn(self: &Arc<Self>, worker_id: i32, packet: crate::tables::Bundle, contained: bool) -> Result<i64, String> {
+--- a/host/wtime-aot/src/main.rs
++++ b/host/wtime-aot/src/main.rs
+@@ -11,0 +12,2 @@
++mod packet;
++mod tables;
+@@ -64,0 +67 @@
++    tables: tables::Tables,
+@@ -87,0 +91 @@
++            tables: tables::Tables::default(),
+@@ -417 +421 @@
+-        ("goose", "thread_spawn") => {
++        ("goose", "thread_spawn" | "thread_tables") => {
+@@ -421,0 +426,17 @@
++            if worker_id == -2 || worker_id == -1 {
++                let mem = get_mem(caller)?;
++                let start = ptr as usize;
++                if !mem.ty(&*caller).is_64() || mem.ty(&*caller).is_shared() {
++                    return Err(host_err("expected private memory64"));
++                }
++                let mut tables = std::mem::take(&mut caller.data_mut().tables);
++                let bytes = mem.data_mut(&mut *caller).get_mut(start..start.saturating_add(len))
++                    .ok_or_else(|| host_err("bad table range"))?;
++                // SAFETY: pinned single-memory guests, suspended in a host import.
++                let result = unsafe {
++                    if worker_id == -2 { tables.publish(start, bytes) } else { tables.receive(bytes) }
++                };
++                caller.data_mut().tables = tables;
++                result.map_err(|e| host_err(e.to_string()))?;
++                return Ok(Out::Int(0));
++            }
+@@ -422,0 +444,8 @@
++            let t = &mut caller.data_mut().tables;
++            if std::env::var_os("TABLE_STATS").is_some() {
++                eprintln!("spawn {len} {} {} {} {}", t.pending.len(), t.shared, t.copied, t.reused);
++            }
++            t.shared = 0;
++            t.copied = 0;
++            t.reused = 0;
++            let packet = (packet, std::mem::take(&mut t.pending));
+@@ -1533,0 +1563,5 @@
++    if ![include_bytes!("../../../jobs.wasm").as_slice(), include_bytes!("../../../lean.wasm").as_slice(),
++         include_bytes!("../../../jobs-tables.wasm").as_slice(), include_bytes!("../../../lean-tables.wasm").as_slice()]
++        .contains(&bytes.as_slice()) || opts.cache.is_some() || opts.inc_cache.is_some() {
++        return Err("only the uncached benchmark guests are supported".into());
++    }
+@@ -1599,0 +1634,7 @@
++    if std::env::var_os("TABLE_DIRECT").is_some() {
++        let file = packet::new_image().map_err(|e| e.to_string())?;
++        file.set_len(1 << 38).map_err(|e| e.to_string())?;
++        *wtime_aot_host::memory::SCRATCH.lock().unwrap() =
++            Some(file.try_clone().map_err(|e| e.to_string())?);
++        host_state.tables.backing = Some(file);
++    }
+@@ -1770 +1811 @@
+-    packet: Vec<u8>,
++    (packet, pending): tables::Bundle,
+@@ -1776,0 +1818 @@
++    host_state.tables.pending = pending;
