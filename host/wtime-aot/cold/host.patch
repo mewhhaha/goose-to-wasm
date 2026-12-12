@@ -1,0 +1,44 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -31,7 +31,7 @@
+ };
+
+ const USAGE: &str = "\
+-usage: goose-wtime-aot (module.wasm | --module-list FILE) [--entry NAME] [--fast] [--cache PATH]
++usage: goose-wtime-aot-cold (module.wasm | --module-list FILE) [--entry NAME] [--fast] [--cache PATH]
+                        [--inc-cache DIR] [--memory-limit-mib N] [--timing-json PATH] [-- program arguments...]
+
+ --memory-limit-mib sets the linear memory limit per instance (default 16384).
+@@ -1403,7 +1403,7 @@
+         h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ u64::from(b);
+     }
+     let mode = if fast { "opt0" } else { "opt2" };
+-    format!("wtaot-v1:{mode}:{}:{h1:016x}{h2:016x}\n", bytes.len())
++    format!("wtaot-cold-v1:{mode}:{}:{h1:016x}{h2:016x}\n", bytes.len())
+ }
+
+ fn parse_args() -> Result<Options, String> {
+@@ -1515,6 +1515,8 @@
+         .parallel_compilation(true);
+     if opts.fast {
+         cfg.cranelift_opt_level(OptLevel::None);
++    } else if opts.cache.is_none() && opts.inc_cache.is_none() {
++        cfg.opt_level(OptLevel::ShortRun);
+     } else {
+         cfg.cranelift_opt_level(OptLevel::Speed);
+     }
+@@ -1694,7 +1696,13 @@
+     let _ = io::stderr().flush();
+
+     if opts.timing_json.is_some() {
+-        let opt_str = if opts.fast { "wtime-aot x64 O0" } else { "wtime-aot x64 O2" };
++        let opt_str = if opts.fast {
++            "wtime-aot x64 O0"
++        } else if opts.cache.is_none() && opts.inc_cache.is_none() {
++            "wtime-aot x64 short run"
++        } else {
++            "wtime-aot x64 O2"
++        };
+         let compile_inst = compile_ns.saturating_add(instantiate_ns);
+         let total = compile_inst.saturating_add(run_ns);
+         let json = format!(

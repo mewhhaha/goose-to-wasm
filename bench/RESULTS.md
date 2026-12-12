@@ -14,6 +14,8 @@ Every run reads and checks the full compiler source tree, optimizes it and write
 
 The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. We measured [reference type caching](results/2026-12-12/stage-speed/README.md) separately under heavier load. [Run details and raw data](results/2026-12-12/self-compile/README.md) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
+The [experimental cold wtime-aot runner](results/2026-12-12/aot-startup/README.md) reduced startup instructions by 17% and CPU time in 14 of 14 back-to-back two-job comparisons. Median paired rebuild time rose 7.9% with 16 logical CPUs available and fell 6.9% with four available. It remains optional.
+
 [Reusing array shrink checks](results/2026-12-12/validation-reuse/README.md) cut cold two-job wtime-aot rebuild time in all six pairs. Median paired time fell 2.94% and peak memory rose 1.57%. Two-job V8 took 3.94% longer. The cold one-job timing was inconclusive.
 
 [Replaying lifetime operations](results/2026-12-12/lifetime-ops/README.md) reduced lifetime checking instructions by 0.78% and whole-process instructions by about 0.03% on cold wtime-aot builds. The prototype is available separately.

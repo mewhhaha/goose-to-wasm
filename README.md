@@ -105,6 +105,8 @@ Native `goosew` with eight jobs rebuilt the full compiler in **0.565 s**. Runnin
 
 The cold run includes translating the compiler to machine code. The cached run reuses that code and still recompiles every Goose source file. In a [separate comparison under heavier load](bench/results/2026-12-12/validation-reuse/README.md), reusing array shrink checks cut the median paired rebuild time by 2.94% on two-job wtime-aot. Two-job V8 took 3.94% longer.
 
+The [experimental cold runner](bench/results/2026-12-12/aot-startup/README.md) reduced wtime-aot startup instructions by 17%. Two-job rebuilds ran faster with four CPUs available and slower with 16 in a separate test under load.
+
 ### Building small programs
 
 Across eight examples at `-O2`, the median was **5.22 ms** for a Wasm module and **13.45 ms** for a standalone Linux x64 executable through wtime-aot. Both Clang paths produce Linux executables. Upstream refers to Goose v2026.6.

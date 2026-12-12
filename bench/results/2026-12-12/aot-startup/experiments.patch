@@ -1,0 +1,42 @@
+--- a/tools/wtime-aot/host/src/module.rs
++++ b/tools/wtime-aot/host/src/module.rs
+@@ -1827,7 +1827,16 @@
+     defined_order: &[u32],
+     outline: &crate::NativeOutlinePlan,
+ ) -> Result<Vec<u8>> {
+-    Module::validate(engine, wasm_bytes)?;
++    // The full x64 pipeline validates the exact same bytes with these limits.
++    // Keep host validation for restricted feature sets and incremental builds.
++    if !cfg!(target_arch = "x86_64")
++        || engine.validation_features() != wtime_aot::x64::module::x64_validate_features()
++        || engine.config().cache.is_some()
++        || engine.inner.aot_session.is_some()
++        || std::env::var_os("EXPERIMENT_DOUBLE").is_some()
++    {
++        Module::validate(engine, wasm_bytes)?;
++    }
+     if !cfg!(any(
+         all(
+             target_arch = "x86_64",
+--- a/tools/wtime-aot/src/x64/opt/stage2.rs
++++ b/tools/wtime-aot/src/x64/opt/stage2.rs
+@@ -193,6 +193,19 @@
+         }
+         cfg.reset(early_state == 0);
+         cfg.prune(ir, budget)?;
++        static MODE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
++        let mode = MODE.get_or_init(|| std::env::var("EXPERIMENT_MODE").unwrap_or_default());
++        if (mode == "straight" && !ir.blocks.iter().any(|b| b.is_loop_header))
++            || (mode == "large" && ir.blocks.len() > 256)
++            || mode == "lean"
++        {
++            if early_state == 0 { cfg.prune_params(ir, budget)?; }
++            let gvn = run_gvn(ir, &mut cfg, module, effects, allow_bce, budget, scratch)?;
++            if early_state != 2 || gvn.changed_ir || gvn.changed_cfg {
++                cfg.optimize_ir(ir, budget, &mut scratch.opt_ir)?;
++            }
++            return Ok(());
++        }
+         if ir.blocks.len() == 1 {
+             let euclid_changed = fold_euclidean_pow2_rem(ir, scratch);
+             let pre_arr = lower_small_const_array_news(ir, module)?;

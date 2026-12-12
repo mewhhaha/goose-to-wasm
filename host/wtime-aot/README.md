@@ -66,3 +66,20 @@ space. Raising the host limit alone cannot enlarge regions in a module that
 was built with a smaller maximum. Set this higher bound only for trusted
 workloads with sufficient address space. See the [full-build measurements](../../bench/results/2026-12-11/selfhost-wtime-aot/README.md)
 for resident memory and the difference between cold and precompiled runs.
+
+### Experimental cold runner
+
+For one-off self-builds on Linux x86-64, try the [shorter optimization pass](../../bench/results/2026-12-12/aot-startup/README.md). It targets the time from launching the host to finishing the guest. The standard runner remains the default.
+
+```sh
+python3 -B host/wtime-aot/cold/build.py --check
+python3 -B selfhost/wasm-jobs/build.py --compiler build/bin/goosew -o build/jobs.wasm
+GOOSEW_DAEMON=0 host/wtime-aot/target/release/goose-wtime-aot-cold \
+  --threads 8 --memory-limit-mib 262144 --timing-json build/cold.json build/jobs.wasm -- \
+  selfhost/main.goose --stdlib stdlib --wasm-memory64 --wasm-max-pages 4194304 \
+  -O2 --jobs 2 --wasm-stats build/rebuild.json -o build/rebuilt.wasm
+```
+
+The [builder](cold/build.py) fetches wtime v0.12.0 at `627aaef` and applies [the engine changes](cold/wtime.patch) and [host changes](cold/host.patch) in a temporary directory. Pass `--wtime /path/to/wtime` to read that exact commit from a local Git checkout. It needs Git, tar, GNU patch and Rust 1.99.1. The optional `--check` also runs the new engine tests with Rust 1.99.0. Use `-o PATH` to choose another binary location.
+
+The experimental binary uses the short pass on uncached builds. It still validates all functions and keeps value numbering, register allocation and native code generation. It skips several loop and vector optimizations, which can slow down long-running programs. `--fast`, `--cache` and `--inc-cache` retain their existing optimization choices. Use separate cache paths for the two runners.

@@ -1,0 +1,67 @@
+diff --git a/host/wtime-aot/Cargo.lock b/host/wtime-aot/Cargo.lock
+index 8e3b216..1feca57 100644
+--- a/host/wtime-aot/Cargo.lock
++++ b/host/wtime-aot/Cargo.lock
+@@ -94,8 +94,8 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+ [[package]]
+ name = "wtime-aot"
+-version = "0.1.17"
+-source = "git+https://github.com/mewhhaha/wtime?rev=58fac262e258579772f3b4535919c4a6e9f5e458#58fac262e258579772f3b4535919c4a6e9f5e458"
++version = "0.12.0"
++source = "git+https://github.com/mewhhaha/wtime?rev=627aaef5efbfff5e188bbeb0fe7940c724411dce#627aaef5efbfff5e188bbeb0fe7940c724411dce"
+ dependencies = [
+  "sha2",
+  "wtime-types",
+@@ -104,10 +104,11 @@ dependencies = [
+
+ [[package]]
+ name = "wtime-aot-host"
+-version = "0.1.17"
+-source = "git+https://github.com/mewhhaha/wtime?rev=58fac262e258579772f3b4535919c4a6e9f5e458#58fac262e258579772f3b4535919c4a6e9f5e458"
++version = "0.12.0"
++source = "git+https://github.com/mewhhaha/wtime?rev=627aaef5efbfff5e188bbeb0fe7940c724411dce#627aaef5efbfff5e188bbeb0fe7940c724411dce"
+ dependencies = [
+  "libc",
++ "sha2",
+  "wtime-aot",
+  "wtime-types",
+  "wtime-validate",
+@@ -115,21 +116,21 @@ dependencies = [
+
+ [[package]]
+ name = "wtime-decode"
+-version = "0.1.17"
+-source = "git+https://github.com/mewhhaha/wtime?rev=58fac262e258579772f3b4535919c4a6e9f5e458#58fac262e258579772f3b4535919c4a6e9f5e458"
++version = "0.12.0"
++source = "git+https://github.com/mewhhaha/wtime?rev=627aaef5efbfff5e188bbeb0fe7940c724411dce#627aaef5efbfff5e188bbeb0fe7940c724411dce"
+ dependencies = [
+  "wtime-types",
+ ]
+
+ [[package]]
+ name = "wtime-types"
+-version = "0.1.17"
+-source = "git+https://github.com/mewhhaha/wtime?rev=58fac262e258579772f3b4535919c4a6e9f5e458#58fac262e258579772f3b4535919c4a6e9f5e458"
++version = "0.12.0"
++source = "git+https://github.com/mewhhaha/wtime?rev=627aaef5efbfff5e188bbeb0fe7940c724411dce#627aaef5efbfff5e188bbeb0fe7940c724411dce"
+
+ [[package]]
+ name = "wtime-validate"
+-version = "0.1.17"
+-source = "git+https://github.com/mewhhaha/wtime?rev=58fac262e258579772f3b4535919c4a6e9f5e458#58fac262e258579772f3b4535919c4a6e9f5e458"
++version = "0.12.0"
++source = "git+https://github.com/mewhhaha/wtime?rev=627aaef5efbfff5e188bbeb0fe7940c724411dce#627aaef5efbfff5e188bbeb0fe7940c724411dce"
+ dependencies = [
+  "wtime-decode",
+  "wtime-types",
+diff --git a/host/wtime-aot/Cargo.toml b/host/wtime-aot/Cargo.toml
+index 6c2a942..bf06dfd 100644
+--- a/host/wtime-aot/Cargo.toml
++++ b/host/wtime-aot/Cargo.toml
+@@ -6,4 +6,4 @@ rust-version = "1.99"
+ description = "Direct Goose Wasm32/Wasm64 and squid-lang Wasm64 runner backed by wtime-aot StoreCdylib x86-64 AOT (zero Clang/LLVM)"
+
+ [dependencies]
+-wtime-aot-host = { git = "https://github.com/mewhhaha/wtime", rev = "58fac262e258579772f3b4535919c4a6e9f5e458" }
++wtime-aot-host = { git = "https://github.com/mewhhaha/wtime", rev = "627aaef5efbfff5e188bbeb0fe7940c724411dce" }
