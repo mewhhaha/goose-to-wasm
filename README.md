@@ -99,13 +99,17 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ### Rebuilding the compiler
 
-Native `goosew` with eight jobs rebuilt the full compiler in **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**. All 32 measured builds in the [December 12 comparison](bench/results/2026-12-12/self-compile/README.md) produced identical Wasm64 output.
+With little background work, native `goosew` rebuilt the compiler in **0.565 s** with eight jobs. The portable compiler took **2.045 s** in a cold wtime-aot process and **1.675 s** with the engine’s machine code cached. All [32 builds](bench/results/2026-12-12/self-compile/README.md) compiled every source file at `-O2` and produced identical Wasm64 output. Bars show medians and black lines span the eight trials for each configuration.
 
-![Median full rebuild time for native goosew and the Wasm64 compiler running in wtime-aot](bench/charts/self_compile.svg)
+![Full compiler rebuilds under low contention, including 0.770 s for native with one job](bench/charts/self_compile.svg)
 
-The cold run includes translating the compiler to machine code. The cached run reuses that code and still recompiles every Goose source file. In a [separate comparison under heavier load](bench/results/2026-12-12/validation-reuse/README.md), reusing array shrink checks cut the median paired rebuild time by 2.94% on two-job wtime-aot. Two-job V8 took 3.94% longer.
+### Cold startup on wtime-aot
 
-The [experimental cold runner](bench/results/2026-12-12/aot-startup/README.md) reduced wtime-aot startup instructions by 17%. Two-job rebuilds ran faster with four CPUs available and slower with 16 in a separate test under load.
+The [experimental ShortRun host](bench/results/2026-12-12/aot-startup/README.md) used **17% fewer instructions at startup** and **9% fewer for a full two-job rebuild** than the default host. Against stock wtime v0.12.0, the reductions were **23%** and **14%**. The startup test runs the compiler with `--help`. The full rebuild includes startup.
+
+![Billions of instructions for startup and a full rebuild on the default host, stock wtime v0.12.0 and ShortRun](bench/charts/aot_instructions.svg)
+
+ShortRun used less CPU time in all 14 paired builds against the default host. [Elapsed time fell 6.9% with four CPUs available and rose 7.9% with 16](bench/RESULTS.md#cold-startup-on-wtime-aot). These trials ran under heavier load than the reference builds above.
 
 ### Building small programs
 
@@ -117,7 +121,7 @@ Here’s how much time each example took with the two fastest targets. The [per-
 
 ![Build times for eight examples as Wasm modules and standalone x64 executables](bench/charts/everyday_dev_loop.svg)
 
-Both suites used an unprofiled compiler on a Ryzen 7 7800X3D running Linux. [Raw timings, load and output checks](bench/results/2026-12-12/self-compile/README.md)
+These benchmarks used an unprofiled compiler on a Ryzen 7 7800X3D running Linux. [Raw timings, load and output checks](bench/results/2026-12-12/self-compile/README.md)
 
 [**All performance charts**](bench/RESULTS.md) · [Program runtime](bench/RESULTS.md#program-runtime) · [V8 and wtime](bench/RESULTS.md#portable-compiler) · [Large projects](bench/RESULTS.md#large-projects) · [Thread scaling](bench/RESULTS.md#thread-scaling) · [Archive](bench/ARCHIVE.md)
 

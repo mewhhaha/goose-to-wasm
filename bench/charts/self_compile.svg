@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title">
-<title id="title">One full compiler rebuild to Wasm64 at -O2</title>
+<title id="title">Full Wasm64 rebuild · low contention</title>
 <defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
 <path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
 </pattern></defs>
 <rect x="1" y="1" width="958" height="338" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">One full compiler rebuild to Wasm64 at -O2</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Full Wasm64 rebuild · low contention</text>
 <path d="M239.00 60.00 L239.00 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="239.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
 <path d="M353.80 60.00 L353.80 292.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
@@ -20,15 +20,27 @@
 <text x="813.00" y="318.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2.5</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Native · 1 job</text>
 <rect x="239.00" y="70.00" width="176.74" height="38.00" rx="2" fill="#16c46b"/>
-<text x="425.74" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.770 s</text>
+<path d="M408.02 89.00 L474.91 89.00" stroke="#11273f" stroke-width="2"/>
+<path d="M408.02 83.00 L408.02 95.00" stroke="#11273f" stroke-width="2"/>
+<path d="M474.91 83.00 L474.91 95.00" stroke="#11273f" stroke-width="2"/>
+<text x="484.91" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.770 s</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Native · 8 jobs</text>
 <rect x="239.00" y="128.00" width="129.76" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="129.76" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="378.76" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.565 s</text>
+<path d="M364.91 147.00 L372.90 147.00" stroke="#11273f" stroke-width="2"/>
+<path d="M364.91 141.00 L364.91 153.00" stroke="#11273f" stroke-width="2"/>
+<path d="M372.90 141.00 L372.90 153.00" stroke="#11273f" stroke-width="2"/>
+<text x="382.90" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.565 s</text>
 <text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · cold</text>
 <rect x="239.00" y="186.00" width="469.62" height="38.00" rx="2" fill="#4397f5"/>
-<text x="718.62" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.045 s</text>
+<path d="M691.42 205.00 L722.42 205.00" stroke="#11273f" stroke-width="2"/>
+<path d="M691.42 199.00 L691.42 211.00" stroke="#11273f" stroke-width="2"/>
+<path d="M722.42 199.00 L722.42 211.00" stroke="#11273f" stroke-width="2"/>
+<text x="732.42" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">2.045 s</text>
 <text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · cached</text>
 <rect x="239.00" y="244.00" width="384.52" height="38.00" rx="2" fill="#4397f5"/><rect x="239.00" y="244.00" width="384.52" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="633.52" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.675 s</text>
+<path d="M612.85 263.00 L649.34 263.00" stroke="#11273f" stroke-width="2"/>
+<path d="M612.85 257.00 L612.85 269.00" stroke="#11273f" stroke-width="2"/>
+<path d="M649.34 257.00 L649.34 269.00" stroke="#11273f" stroke-width="2"/>
+<text x="659.34" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.675 s</text>
 </g>
 </svg>

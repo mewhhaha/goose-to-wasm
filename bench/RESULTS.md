@@ -8,13 +8,27 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ## One compiler build
 
-Every run reads and checks the full compiler source tree, optimizes it and writes the same Wasm64 module. Native `goosew` with eight jobs took **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**.
+In this low-contention reference run, each build reads and checks the full compiler source tree, optimizes it and writes the same Wasm64 module. Native `goosew` with eight jobs took **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**.
 
 ![Median time to rebuild the compiler natively or inside wtime-aot](charts/self_compile.svg)
 
-The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. We measured [reference type caching](results/2026-12-12/stage-speed/README.md) separately under heavier load. [Run details and raw data](results/2026-12-12/self-compile/README.md) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+Each bar shows the median of eight runs. The black line spans the fastest and slowest runs. The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. We measured [reference type caching](results/2026-12-12/stage-speed/README.md) separately under heavier load. [Run details and raw data](results/2026-12-12/self-compile/README.md) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
-The [experimental cold wtime-aot runner](results/2026-12-12/aot-startup/README.md) reduced startup instructions by 17% and CPU time in 14 of 14 back-to-back two-job comparisons. Median paired rebuild time rose 7.9% with 16 logical CPUs available and fell 6.9% with four available. It remains optional.
+### Cold startup on wtime-aot
+
+The [two-job compiler](../selfhost/wasm-jobs/README.md) ran in fresh processes under heavier load. The default host pins wtime [`58fac26`](https://github.com/mewhhaha/wtime/commit/58fac262e258579772f3b4535919c4a6e9f5e458). The other two hosts use stock v0.12.0 and the same release with [ShortRun](https://github.com/mewhhaha/wtime/pull/1) enabled. We measured startup by running the compiler with `--help` twice per host. Each of the six full builds per host includes startup.
+
+![ShortRun used 26.82 billion instructions at startup and 47.77 billion for a full rebuild](charts/aot_instructions.svg)
+
+Compared with stock v0.12.0, ShortRun reduced CPU time by **14.66%** (median paired change). It finished sooner in three of six pairs. [Full measurements and commands](results/2026-12-12/aot-startup/README.md)
+
+A [separate test](results/2026-12-12/aot-startup/README.md#two-runner-checks) ran ShortRun and the default host back to back, alternating which ran first. Both used two compiler jobs. Each bar shows the median percentage change within pairs. Bars to the left show time saved. CPU time sums the time spent on all threads.
+
+![ShortRun cut elapsed time by 6.89% with four CPUs and increased it by 7.89% with 16. CPU time fell by 8.03% and 6.61% respectively.](charts/aot_time.svg)
+
+ShortRun used less CPU time in all 14 pairs. It finished sooner in four of six pairs with four CPUs available and three of eight with 16. Other processes shared the CPUs throughout.
+
+### Compiler validation
 
 [Reusing array shrink checks](results/2026-12-12/validation-reuse/README.md) cut cold two-job wtime-aot rebuild time in all six pairs. Median paired time fell 2.94% and peak memory rose 1.57%. Two-job V8 took 3.94% longer. The cold one-job timing was inconclusive.
 

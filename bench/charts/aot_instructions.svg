@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title">
+<title id="title">Two-job wtime-aot · billions of instructions</title>
+<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
+<path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
+</pattern></defs>
+<rect x="1" y="1" width="958" height="458" rx="12" fill="white" stroke="#d9e2ec"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Two-job wtime-aot · billions of instructions</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#4397f5"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Default host</text>
+<rect x="233.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#ffae32"/>
+<text x="268.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Stock v0.12.0</text>
+<rect x="447.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/><rect x="447.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="482.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">ShortRun · experimental</text>
+<path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
+<text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M68.00 359.50 L938.00 359.50" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="365.50" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">10</text>
+<path d="M68.00 310.00 L938.00 310.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="316.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">20</text>
+<path d="M68.00 260.50 L938.00 260.50" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="266.50" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">30</text>
+<path d="M68.00 211.00 L938.00 211.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="217.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">40</text>
+<path d="M68.00 161.50 L938.00 161.50" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="167.50" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">50</text>
+<path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">60</text>
+<text x="285.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Startup with --help</text>
+<rect x="176.50" y="249.01" width="70.00" height="159.99" rx="2" fill="#4397f5"/>
+<text x="211.50" y="240.01" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">32.32</text>
+<rect x="250.50" y="236.19" width="70.00" height="172.81" rx="2" fill="#ffae32"/>
+<text x="285.50" y="227.19" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">34.91</text>
+<rect x="324.50" y="276.22" width="70.00" height="132.78" rx="2" fill="#16c46b"/><rect x="324.50" y="276.22" width="70.00" height="132.78" rx="2" fill="url(#stripe)"/>
+<text x="359.50" y="267.22" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">26.82</text>
+<text x="720.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Full compiler rebuild</text>
+<rect x="611.50" y="148.63" width="70.00" height="260.37" rx="2" fill="#4397f5"/>
+<text x="646.50" y="139.63" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">52.60</text>
+<rect x="685.50" y="134.48" width="70.00" height="274.52" rx="2" fill="#ffae32"/>
+<text x="720.50" y="125.48" text-anchor="middle" font-size="16" font-weight="700" fill="#994800">55.46</text>
+<rect x="759.50" y="172.54" width="70.00" height="236.46" rx="2" fill="#16c46b"/><rect x="759.50" y="172.54" width="70.00" height="236.46" rx="2" fill="url(#stripe)"/>
+<text x="794.50" y="163.54" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">47.77</text>
+</g>
+</svg>

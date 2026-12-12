@@ -9,6 +9,7 @@ BENCH = Path(__file__).resolve().parent
 DEC8 = BENCH / "results/2026-12-08"
 PORTABLE = BENCH / "results/2026-12-11/readme"
 REBUILD = BENCH / "results/2026-12-12/self-compile"
+STARTUP = REBUILD.parent / "aot-startup"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -63,7 +64,7 @@ def svg(title, height, body):
     ])
 
 
-def horizontal(title, rows, ticks, fmt, parts=()):
+def horizontal(title, rows, ticks, fmt, parts=(), *, ranges=()):
     """One linear axis for all bars. Stacked rows contain measured components."""
     body = legend(parts)
     left, top, width, step = 239, 97 if parts else 60, 574, 58
@@ -88,6 +89,13 @@ def horizontal(title, rows, ticks, fmt, parts=()):
             if parts and w >= 46 and w < width * total / ticks[-1] - 1:
                 body.append(text(x + w / 2, y + 6, f"{v:.2f}", 15, "#061d30", True, "middle"))
             x += w
+        if ranges:
+            low, high = ranges[i]
+            lo, hi = (left + width * v / ticks[-1] for v in (low, high))
+            body.extend([line(lo, y, hi, y, INK, 2),
+                         line(lo, y - 6, lo, y + 6, INK, 2),
+                         line(hi, y - 6, hi, y + 6, INK, 2)])
+            x = hi
         body.append(text(x + 10, y + 6, fmt.format(total), 18, bold=True))
     return svg(title, bottom + 48, body)
 
@@ -175,10 +183,12 @@ def self_builds():
         ("Native · 1 job", "native1", (GREEN, False)), ("Native · 8 jobs", "native8", (GREEN, True)),
         ("wtime-aot · cold", "stock", (BLUE, False)), ("wtime-aot · cached", "precompiled", (BLUE, True)),
     ]
+    samples = [[r[key]["wall"] for r in rounds] for _, key, _ in standard]
     yield "self_compile", horizontal(
-        "One full compiler rebuild to Wasm64 at -O2",
-        [(label, median(r[key]["wall"] for r in rounds), style) for label, key, style in standard],
-        [0, .5, 1, 1.5, 2, 2.5], "{:.3f} s")
+        "Full Wasm64 rebuild · low contention",
+        [(label, median(times), style) for (label, _, style), times in zip(standard, samples)],
+        [0, .5, 1, 1.5, 2, 2.5], "{:.3f} s",
+        ranges=[(min(times), max(times)) for times in samples])
 
     # Keep worker results with their own same-run serial control.
     data = read(REBUILD / "workers.json")
@@ -206,6 +216,52 @@ def self_builds():
         [(label, data["memory"][k]["peak_pss_kib"] / 1024,
           (MANGO, True) if k == "copy4" else (BLUE if k == "stock" else GREEN, False))
          for label, k in variants if k in data["memory"]], range(0, 2001, 400), "{:,.0f} MiB")
+
+
+def cold_builds():
+    # The help control and the complete rebuild are independent measurements.
+    startup = read(STARTUP / "startup.json")
+    builds = read(STARTUP / "results.json")
+    workers = [r for r in builds["runs"] if r["guest"] == "worker"]
+    hosts = ("old", "current", "cold")
+    if any(r["sha256"] != builds["sha256"][r["host"]] for r in startup):
+        raise ValueError("Startup and rebuild host binaries differ")
+    yield "aot_instructions", grouped(
+        "Two-job wtime-aot · billions of instructions",
+        [(label, [median(r["instructions"] for r in runs if r["host"] == h) / 1e9
+                  for h in hosts])
+         for label, runs in [("Startup with --help", startup), ("Full compiler rebuild", workers)]],
+        [("Default host", (BLUE, False)), ("Stock v0.12.0", (MANGO, False)),
+         ("ShortRun · experimental", (GREEN, True))],
+        range(0, 61, 10), "{:.2f}")
+
+    # Pair by round. Ratios of the independent medians can give a different answer.
+    body = []
+    center, scale = 555, 28
+    for tick in (-10, -5, 0, 5, 10):
+        x = center + tick * scale
+        body.extend([line(x, 64, x, 318, GRID if tick else MUTED, 1 if tick else 2,
+                          "4 4" if tick else ""),
+                     text(x, 344, f"{tick:+}%" if tick else "0%", 16, MUTED, align="middle")])
+    for i, (cpus, filename) in enumerate([(4, "four.json"), (16, "adjacent.json")]):
+        runs = read(STARTUP / filename)["runs"]
+        regular = {r["round"]: r for r in runs if r["host"] == "old"}
+        short = {r["round"]: r for r in runs if r["host"] == "cold"}
+        if regular.keys() != short.keys() or len(regular) * 2 != len(runs):
+            raise ValueError(f"Incomplete or duplicate pairs in {filename}")
+        top = 96 + 134 * i
+        body.append(text(26, top + 33, f"{cpus} CPUs", 18, bold=True))
+        for j, (metric, label) in enumerate([("wall", "Elapsed"), ("cpu", "CPU time")]):
+            change = 100 * median(short[k][metric] / regular[k][metric] - 1 for k in regular)
+            y = top + j * 54
+            offset = change * scale
+            if abs(change) > 10:
+                raise ValueError(f"Expand the axis for {filename}")
+            color, pad, align = (GREEN, -10, "end") if change < 0 else (MANGO, 10, "start")
+            body.extend([text(226, y + 6, label, 17, bold=True, align="end"),
+                         bar(center + min(0, offset), y - 19, abs(offset), 38, (color, metric == "cpu")),
+                         text(center + offset + pad, y + 6, f"{change:+.2f}%", 18, LABEL[color], True, align)])
+    yield "aot_time", svg("ShortRun vs. default host · paired time change", 366, body)
 
 
 def examples():
@@ -366,7 +422,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if a chart is missing or stale")
     args = parser.parse_args()
-    for suite in (self_builds, examples, hosted, large, threading):
+    for suite in (self_builds, cold_builds, examples, hosted, large, threading):
         for name, svg in suite():
             path = BENCH / "charts" / (name + ".svg")
             if args.check:
