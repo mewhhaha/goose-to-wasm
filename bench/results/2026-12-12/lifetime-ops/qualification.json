@@ -1,0 +1,70 @@
+{
+  "schema": "goose-qualification-v1",
+  "started": "2026-12-12T12:30:19+0100",
+  "head": "e2f94310a4b0ef549cd4fb147383d7ca76588717",
+  "dirty": true,
+  "since": "e2f9431",
+  "units_pass": false,
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 252.0
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 338.6,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 3758}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 23.8,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 110.9,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 139.4,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 138.145, \"candidate\": 130.76}}",
+      "differing": []
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 0,
+      "seconds": 257.2,
+      "result": [
+        "Ran 246 tests in 257.019s",
+        "",
+        "OK (skipped=7)"
+      ]
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "88379299ea9664ddf9cea0733e55ef3af44557d8781766ad153a1a070145c3c8",
+    "next_generation_c_sha256": "97ed49e6467761f9e19387b4f78d1649351aa1d1d93f4a085f31ec22ee539b9b",
+    "third_generation_c_sha256": "97ed49e6467761f9e19387b4f78d1649351aa1d1d93f4a085f31ec22ee539b9b",
+    "executable_sha256": "6608e1ab0728356a6be7a15b434a0d6b255e12c145e93d7da2664783dfab24cb",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": false,
+      "build-next-generation": false
+    }
+  },
+  "seconds": 590.9,
+  "status": "passed",
+  "failed": []
+}

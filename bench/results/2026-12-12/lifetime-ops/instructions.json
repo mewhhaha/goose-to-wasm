@@ -1,0 +1,65 @@
+{
+  "base": {
+    "guest_sha256": "cb53405562e1d67a27b49991888320eb379dfb3fd31e5ca513fe3865d7310f61",
+    "lifetime": 8003597871,
+    "phases": {
+      "guest_sha256": "e56023eafa35b664acfc5913c10b467ea2931798445dbb4ae1706ac48d44c5a2",
+      "lifetime": 8003636544,
+      "lines": [
+        "setup 15994345",
+        "nodes 455588863",
+        "bodies 170091117",
+        "modular 64031748",
+        "tables 5216012",
+        "discovery 3213193412",
+        "validation 3949304990",
+        "global_checks 117918723"
+      ]
+    },
+    "passes": {
+      "guest_sha256": "60a86a32951a3e5d3dd59b60a3438272e9945851bbc345cfebb237932774b8ae",
+      "lifetime": 8003617076,
+      "lines": [
+        "pass 1 2902835441",
+        "pass 2 302705504",
+        "pass 3 7653131"
+      ]
+    }
+  },
+  "v1": {
+    "guest_sha256": "cde63b23c374c20442135ad34749c6efc4bd2f780d8a5a3a1aab61eaf10d0975",
+    "lifetime": 7967042306
+  },
+  "v2": {
+    "guest_sha256": "8cfa1fbef510a30e3ca1953876ef239086141a081b43ae8e51cb6e6b37ef501e",
+    "lifetime": 7952591570
+  },
+  "slim": {
+    "guest_sha256": "fa2fc3c2729ec936dd23721f669643d11398c247fa2b3190d785d454966ba091",
+    "lifetime": 7941379798,
+    "phases": {
+      "guest_sha256": "54ea8faa22aa1bcdbc7ff4b640259909fb09d1c874965786633375a8167bb9c6",
+      "lifetime": 7941416114,
+      "lines": [
+        "setup 15995174",
+        "nodes 455588749",
+        "bodies 170091182",
+        "modular 64031835",
+        "tables 5215506",
+        "discovery 3150779864",
+        "validation 3949497757",
+        "global_checks 117918720"
+      ]
+    },
+    "passes": {
+      "guest_sha256": "b6986d9f658b2a7b8435d5252066454ab79bfadc0a21fa6aae8497d0a6b632b4",
+      "lifetime": 7951546715,
+      "lines": [
+        "pass 1 2857509390",
+        "pass 2 295770645",
+        "pass 3 7640717",
+        "blocks 6516 ops 61744 runs 29768 build 31370795"
+      ]
+    }
+  }
+}

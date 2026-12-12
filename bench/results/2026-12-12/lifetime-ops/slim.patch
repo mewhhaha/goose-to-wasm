@@ -1,0 +1,144 @@
+diff --git a/selfhost/checker_lifetimes.goose b/selfhost/checker_lifetimes.goose
+index 32f8610..1090976 100644
+--- a/selfhost/checker_lifetimes.goose
++++ b/selfhost/checker_lifetimes.goose
+@@ -654,6 +654,7 @@ root struct Lifetimes {
+     chk_dep_roots: i32[>..] = [], chk_dep_stack: i32[>..] = [], chk_dep_recording: bool = false,
+     chk_saw_unsealed: bool = false, chk_hit_inactive: bool = false, in_class_check: bool = false, chk_dep_overflow: bool = false, chk_island: i64 = -1,
+     held_own_memo: LifeHeldOwn[>..] = [], held_own_recorded: i64 = 0,
++    ops: LifeOp[>..] = [], op_keys: i32[>..] = [], op_starts: i32[>..] = [], op_count: i64 = 0,
+     node_body: i32[>..] = [], span_slots: LifeSpanSlot[>..] = [], span_count: i64 = 0, body_work: i64[>..] = [], body_reached: i64[>..] = [],
+     live_concrete_holders: i64 = 0,
+     local_holder_bits: u64[>..] = [], local_holder_words: u64[>..] = [],
+@@ -11257,6 +11258,123 @@ fn life_storage_path(p: const Program&, node: i64) -> bool {
+
+ // Void-returning evaluator for statements, conditions and discarded operands.
+ // Avoids materializing and copying 72-byte LifeValue structs on hot paths.
++// Discovery only. Compile the shape of each void block once, then run its
++// effects against the current frame. No cell, place or reference is cached.
++struct LifeOp { node: i32, code: u8 }
++let LIFE_OP_END: u8 = 0;
++let LIFE_OP_ENTER: u8 = 2;
++let LIFE_OP_EXIT: u8 = 3;
++let LIFE_OP_SCOPE: u8 = 4;
++let LIFE_OP_VALUE: u8 = 5;
++
++recursive fn life_compile_void(p: const Program&, l: Lifetimes&, node: i64) {
++    var cur = node;
++    loop {
++        if cur < 0 || (l.ro.node_flags[cur] & NF_INERT) != 0 { return; }
++        let n: const Node& = p.nodes[cur];
++        let k = n.kind;
++        if k == N_EXPR_STMT || k == N_GUARD || k == N_CAST ||
++           k == N_UNARY && n.integer != T_BITAND && n.integer != T_MUL { cur = n.left; continue; }
++        if k == N_DEFER { cur = n.right; continue; }
++        if k == N_BINARY || k == N_RANGE {
++            life_compile_void(p, l, n.left);
++            cur = n.right; continue;
++        }
++        if k == N_VARIABLE && n.first < 0 && n.symbol >= 0 && n.symbol < l.ro.sym_flags.len &&
++           (l.ro.sym_flags[n.symbol] & SF_SCALAR_LOCAL) != 0 { cur = n.right; continue; }
++        if k == N_BLOCK && (n.flags & F_EARLY) == 0 && (n.type_id < 0 || n.type_id == TYPE_VOID) {
++            let start = l.ops.len;
++            l.ops.push(LifeOp { node: n.scope, code: LIFE_OP_SCOPE });
++            life_compile_children(p, l, n.first);
++            if l.ops.len == start + 2 && (n.scope < 0 || l.ro.scope_has_cell[n.scope] == 0) { l.ops.resize(start); }
++            return;
++        }
++        if k == N_IF && (n.type_id < 0 || n.type_id == TYPE_VOID) {
++            life_compile_void(p, l, n.left);
++            let start = l.ops.len;
++            l.ops.push(LifeOp { node: -1, code: LIFE_OP_ENTER });
++            life_compile_void(p, l, n.right);
++            life_compile_void(p, l, n.third);
++            if l.ops.len == start + 1 { l.ops.resize(start); }
++            else { l.ops.push(LifeOp { node: -1, code: LIFE_OP_EXIT }); }
++            return;
++        }
++        if k == N_CALL && n.symbol >= 0 && (n.flags & F_DISPATCH) == 0 {
++            let sym: const Symbol& = p.symbols[n.symbol];
++            if (sym.flags & S_BUILTIN) == 0 && sym.node >= 0 {
++                let id = sym.node;
++                if (l.ro.node_flags[id] & NF_FN_INERT) != 0 ||
++                   id < l.ro.fn_mod_idx.len && l.ro.fn_mod_idx[id] >= 0 &&
++                   (!l.has_readonly || l.ro.mod_summaries[l.ro.fn_mod_idx[id] as i64].mut_written_mask == 0) {
++                    var arg = n.first;
++                    while arg >= 0 { life_compile_void(p, l, arg); arg = p.nodes[arg].next; }
++                    return;
++                }
++            }
++        }
++        if k == N_INTEGER || k == N_FLOAT || k == N_NULL || k == N_BOOL || k == N_STRING ||
++           k == N_EMPTY || k == N_FUNCTION || k == N_FUNCTION_VALUE || k == N_IMPORT { return; }
++        var code = LIFE_OP_VALUE;
++        if k == N_CALL || k == N_VARIABLE || k == N_RETURN || k == N_ASSIGN { code = k as u8; }
++        l.ops.push(LifeOp { node: cur as i32, code: code });
++        return;
++    }
++}
++
++recursive fn life_compile_children(p: const Program&, l: Lifetimes&, first: i64) {
++    var child = first;
++    while child >= 0 {
++        let n: const Node& = p.nodes[child];
++        if n.kind == N_DEFER {
++            if n.right >= 0 { l.ops.push(LifeOp { node: child as i32, code: N_DEFER as u8 }); }
++        } else {
++            life_compile_void(p, l, child);
++        }
++        child = n.next;
++    }
++    l.ops.push(LifeOp { node: -1, code: LIFE_OP_END });
++}
++
++recursive fn life_run_children(p: const Program&, l: Lifetimes&, start: i64) -> i64 {
++    var pc = start;
++    loop {
++        // Nested calls can append more blocks. Keep only the offset across calls.
++        let op = l.ops[pc]; pc++;
++        let code = op.code;
++        if code == LIFE_OP_END { return pc; }
++        if code == LIFE_OP_ENTER { l.conditional++; continue; }
++        if code == LIFE_OP_EXIT { l.conditional -= 1; continue; }
++        let node = op.node as i64;
++        if code == N_CALL { life_call(p, l, node, p.nodes[node], 0, -1); }
++        else if code == N_VARIABLE { life_eval_variable(p, l, node, p.nodes[node]); }
++        else if code == N_ASSIGN { life_eval_assign(p, l, node, p.nodes[node]); }
++        else if code == N_RETURN { life_eval_return(p, l, p.nodes[node]); }
++        else if code == LIFE_OP_SCOPE {
++            let saved = l.scope;
++            if node >= 0 { l.scope = node; }
++            let mark = l.defers.len;
++            pc = life_run_children(p, l, pc);
++            if l.defers.len > mark { life_run_defers(p, l, mark, true, -1, -2); }
++            if node >= 0 && l.ro.scope_has_cell[node] != 0 { life_leave_scope(l, node); }
++            l.scope = saved;
++        }
++        else if code == N_DEFER {
++            l.defers.push(LifeDefer { node: op.node, scope: l.scope as i32, frame: l.frame as i32 });
++            l.pending_defers = l.defers.len - l.defer_floor;
++        } else { life_eval(p, l, node); }
++    }
++}
++
++recursive fn life_run_ops(p: const Program&, l: Lifetimes&, blk: i64) {
++    var pc = life_i32map_get(l.op_keys[..], l.op_starts[..], blk);
++    if pc < 0 {
++        pc = l.ops.len;
++        life_compile_children(p, l, p.nodes[blk].first);
++        life_i32map_set(l.op_keys, l.op_starts, l.op_count, blk, pc);
++    }
++    life_run_children(p, l, pc);
++}
++
+ recursive fn life_eval_void(p: const Program&, l: Lifetimes&, node: i64) {
+     var cur = node;
+     loop {
+@@ -11344,6 +11462,7 @@ recursive fn life_eval_void(p: const Program&, l: Lifetimes&, node: i64) {
+         if !disc { l.future_seq_gen += 1; blk_seq = l.future_seq_gen; }
+         let defer_mark = l.defers.len;
+         var child = n.first;
++        if disc && l.nodes_prepared && l.types_frozen { life_run_ops(p, l, cur); child = -1; }
+         while child >= 0 {
+             let stmt: const Node& = p.nodes[child];
+             let next = stmt.next;
