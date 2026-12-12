@@ -7,7 +7,7 @@
 <g font-family="DejaVu Sans, sans-serif">
 <text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Two-job wtime-aot · billions of instructions</text>
 <rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#4397f5"/>
-<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Default host</text>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">v0.1.17 host</text>
 <rect x="233.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#ffae32"/>
 <text x="268.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Stock v0.12.0</text>
 <rect x="447.50" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/><rect x="447.50" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>

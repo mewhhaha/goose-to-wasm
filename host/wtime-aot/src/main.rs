@@ -1403,7 +1403,7 @@ fn stamp_of(bytes: &[u8], fast: bool) -> String {
         h2 = h2.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ u64::from(b);
     }
     let mode = if fast { "opt0" } else { "opt2" };
-    format!("wtaot-v1:{mode}:{}:{h1:016x}{h2:016x}\n", bytes.len())
+    format!("wtaot-2dc65a81:{mode}:{}:{h1:016x}{h2:016x}\n", bytes.len())
 }
 
 fn parse_args() -> Result<Options, String> {

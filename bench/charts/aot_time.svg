@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="366" viewBox="0 0 960 366" role="img" aria-labelledby="title">
-<title id="title">ShortRun vs. default host · paired time change</title>
+<title id="title">ShortRun vs. v0.1.17 host · paired time change</title>
 <defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
 <path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
 </pattern></defs>
 <rect x="1" y="1" width="958" height="364" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">ShortRun vs. default host · paired time change</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">ShortRun vs. v0.1.17 host · paired time change</text>
 <path d="M275.00 64.00 L275.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="275.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">-10%</text>
 <path d="M415.00 64.00 L415.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>

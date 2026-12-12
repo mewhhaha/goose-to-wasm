@@ -6,7 +6,7 @@
 
 ![Building goosew at -O2 took 0.98 s for Direct Wasm64 (427×), 1.76 s for native x64 via wtime-aot (238×) and 418.24 s with upstream Goose and Clang (1×)](bench/charts/selfhost_speed.svg)
 
-For this self-build, `goosew` produced a native Linux x64 executable through wtime-aot **238× faster** than upstream Goose v2026.6 with Clang. Stopping at a portable Wasm64 module gave a **427× speedup** over the same baseline. [Measurements and output checks](bench/results/2026-12-12/selfhost-speed/README.md) cover five builds per `goosew` target and one upstream run under similar CPU load.
+For this self-build, `goosew` produced a native Linux x64 executable through the wtime-aot v0.12.0 CLI **238× faster** than upstream Goose v2026.6 with Clang. Stopping at a portable Wasm64 module gave a **427× speedup** over the same baseline. [Measurements and output checks](bench/results/2026-12-12/selfhost-speed/README.md) cover five builds per `goosew` target and one upstream run under similar CPU load.
 
 ## Install
 
@@ -107,13 +107,15 @@ In a separate low-contention test on an earlier source snapshot, native `goosew`
 
 ![Full compiler rebuilds under low contention, including 0.770 s for native with one job](bench/charts/self_compile.svg)
 
+The [wtime update](bench/results/2026-12-12/wtime-refresh/README.md) affected two different tasks. Building a standalone executable used **1.4% fewer instructions**. Running the two-job Wasm compiler in the standard host used **5.4% more**. These counts measure CPU work. Elapsed time also depends on how busy the machine is.
+
 ### Cold startup on wtime-aot
 
-The [experimental ShortRun host](bench/results/2026-12-12/aot-startup/README.md) used **17% fewer instructions at startup** and **9% fewer for a full two-job rebuild** than the default host. Against stock wtime v0.12.0, the reductions were **23%** and **14%**. The startup test runs the compiler with `--help`. The full rebuild includes startup.
+The [experimental ShortRun host](bench/results/2026-12-12/aot-startup/README.md) used **17% fewer instructions at startup** and **9% fewer for a full two-job rebuild** than the wtime v0.1.17 host. Against stock wtime v0.12.0, the reductions were **23%** and **14%**. The startup test runs the compiler with `--help`. The full rebuild includes startup.
 
-![Billions of instructions for startup and a full rebuild on the default host, stock wtime v0.12.0 and ShortRun](bench/charts/aot_instructions.svg)
+![Billions of instructions for startup and a full rebuild on the v0.1.17 host, stock wtime v0.12.0 and ShortRun](bench/charts/aot_instructions.svg)
 
-ShortRun used less CPU time in all 14 paired builds against the default host. [Elapsed time fell 6.9% with four CPUs available and rose 7.9% with 16](bench/RESULTS.md#cold-startup-on-wtime-aot). These trials ran under heavier load than the reference builds above.
+ShortRun used less CPU time in all 14 paired builds against the v0.1.17 host. [Elapsed time fell 6.9% with four CPUs available and rose 7.9% with 16](bench/RESULTS.md#cold-startup-on-wtime-aot). These trials ran under heavier load than the reference builds above.
 
 ### Building small programs
 

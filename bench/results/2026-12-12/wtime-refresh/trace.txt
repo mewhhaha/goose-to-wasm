@@ -1,0 +1,6 @@
+old
+wtime-aot x64 timings: validate=320.76ms admit=63.64ms ssa_opt=22695.99ms(cpu) [l5a=7323.88+o5c=15372.11] inline_eff=183.09ms regalloc=12689.99ms(cpu) elide=1.04ms emit=2692.74ms(cpu) link=59.03ms total=5616.68ms (fns=2941 reused=0 workers=8 text=19165417B guest_text=19007081B rodata=652576B)
+new
+wtime-aot x64 timings: validate=314.61ms admit=32.12ms ssa_opt=17412.77ms(cpu) [l5a=6453.02+o5c=10959.75] inline_eff=281.90ms regalloc=9782.91ms(cpu) elide=5.91ms emit=2035.87ms(cpu) link=77.73ms total=4680.04ms (fns=2941 reused=0 workers=8 text=19165417B guest_text=19007081B rodata=652576B)
+lto
+wtime-aot x64 timings: validate=499.52ms admit=31.35ms ssa_opt=25782.11ms(cpu) [l5a=8041.18+o5c=17740.93] inline_eff=160.29ms regalloc=13975.04ms(cpu) elide=0.96ms emit=3806.68ms(cpu) link=107.91ms total=7142.12ms (fns=2941 reused=0 workers=8 text=19165417B guest_text=19007081B rodata=652576B)

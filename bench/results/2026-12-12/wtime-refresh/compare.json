@@ -1,0 +1,72 @@
+{
+  "source": "aeb051c4d6aace8fea3663910425b069433c6cba",
+  "idle": false,
+  "sha256": {
+    "new/libgoose_wtime_aot.so": "ee0af88b3f8f2ceaa1737e5f13b151b19b114a5e240b043496ca9e90b99d2dec",
+    "goosew": "2e0b472013307def7a24eec6fe37f90b8cc86ac3a0461b42d57517b22abbc004",
+    "lto/libgoose_wtime_aot.so": "ccdda0d95b730a311ee5d8b9d0c382db9de61f9e1baa9bc9d2ac2848adc13d4d"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "mode": "new",
+      "wall": 3.134477935003815,
+      "cpu": 6.586486,
+      "instructions": 41419027114,
+      "other_cpus": 13.818414070275011,
+      "rss_kib": 1123372,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+    },
+    {
+      "round": 1,
+      "mode": "lto",
+      "wall": 3.8916936989990063,
+      "cpu": 6.670964,
+      "instructions": 39964435276,
+      "other_cpus": 14.230060298469624,
+      "rss_kib": 1127384,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+    },
+    {
+      "round": 2,
+      "mode": "lto",
+      "wall": 4.533041292976122,
+      "cpu": 6.831431,
+      "instructions": 39976072593,
+      "other_cpus": 14.464586744802165,
+      "rss_kib": 1130720,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+    },
+    {
+      "round": 2,
+      "mode": "new",
+      "wall": 4.098135980020743,
+      "cpu": 7.046073,
+      "instructions": 41413565451,
+      "other_cpus": 14.236698656279986,
+      "rss_kib": 1133752,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+    },
+    {
+      "round": 3,
+      "mode": "lto",
+      "wall": 4.463058216992067,
+      "cpu": 6.8355760000000005,
+      "instructions": 39964301220,
+      "other_cpus": 14.520183436838451,
+      "rss_kib": 1115488,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+    },
+    {
+      "round": 3,
+      "mode": "new",
+      "wall": 4.875209046993405,
+      "cpu": 7.259672,
+      "instructions": 41416648632,
+      "other_cpus": 14.491753547184492,
+      "rss_kib": 1138284,
+      "output": "7651dd93a2895569d333fc581d4c7bb97331b05ac5e55c6b8ad33b6a09bcc9aa"
+    }
+  ],
+  "excluded": []
+}

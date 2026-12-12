@@ -4,13 +4,14 @@
 
 ## Build
 
-Requires Rust `1.99+` and fetches the pinned wtime host source through Cargo:
+The runner and the optional in-process compiler library both use [wtime `2dc65a8`](https://github.com/mewhhaha/wtime/commit/2dc65a8183da132842d2317e9bb56d0d79fca216). Build with Rust 1.99 or later.
 
 ```sh
-cargo +1.99.1 build --release --manifest-path host/wtime-aot/Cargo.toml
+cargo +1.99.1 build --locked --release --manifest-path host/wtime-aot/Cargo.toml
+cargo +1.99.1 build --locked --release --manifest-path host/wtime-aot-ffi/Cargo.toml
 ```
 
-The binary is `host/wtime-aot/target/release/goose-wtime-aot`.
+Use `host/wtime-aot/target/release/goose-wtime-aot` to **run** a Wasm module. To **build** a standalone Linux executable with `goosew --target aot-x64`, set `GOOSEW_WTIME_AOT_LIB` to the absolute path of `host/wtime-aot-ffi/target/release/libgoose_wtime_aot.so`. Unset `WTIME_AOT_BIN` first because it selects an external CLI. See the [self-build comparison](../../bench/results/2026-12-12/wtime-refresh/README.md).
 
 ## Usage
 
@@ -80,6 +81,6 @@ GOOSEW_DAEMON=0 host/wtime-aot/target/release/goose-wtime-aot-cold \
   -O2 --jobs 2 --wasm-stats build/rebuild.json -o build/rebuilt.wasm
 ```
 
-The [builder](cold/build.py) fetches wtime v0.12.0 at `627aaef` and applies [the engine changes](cold/wtime.patch) and [host changes](cold/host.patch) in a temporary directory. Pass `--wtime /path/to/wtime` to read that exact commit from a local Git checkout. It needs Git, tar, GNU patch and Rust 1.99.1. The optional `--check` also runs the new engine tests with Rust 1.99.0. Use `-o PATH` to choose another binary location.
+The [builder](cold/build.py) reads the runner's pinned wtime revision from `Cargo.lock`. That revision includes ShortRun. The builder applies only the [runner patch](cold/host.patch) in a temporary directory. Pass `--wtime /path/to/wtime` to read that exact commit from a local Git checkout. It needs Git, tar, GNU patch and Rust 1.99.1. The optional `--check` also runs the ShortRun engine tests with Rust 1.99.0. Use `-o PATH` to choose another binary location.
 
 The experimental binary uses the short pass on uncached builds. It still validates all functions and keeps value numbering, register allocation and native code generation. It skips several loop and vector optimizations, which can slow down long-running programs. `--fast`, `--cache` and `--inc-cache` retain their existing optimization choices. Use separate cache paths for the two runners.

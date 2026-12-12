@@ -1108,7 +1108,7 @@ fn driver_aot_build(o: const DriverOptions&, wasm_bytes_in: const u8[:], aot_was
         var ffi_dir: u8[>..] = []; var ffi_cached: u8[>..] = [];
         let can_cache_ffi = cache_dir.len > 0 && !o.watch;
         if can_cache_ffi {
-            driver_aot_cache_path(cache_dir, "ffi-v1:dd42e745", o.optimization, o.target, wasm_bytes, win, ffi_dir, ffi_cached);
+            driver_aot_cache_path(cache_dir, "ffi-v1:2dc65a81", o.optimization, o.target, wasm_bytes, win, ffi_dir, ffi_cached);
             if driver_has_file(ffi_cached) && driver_aot_cache_copy(ffi_cached, output_path, true, win) {
                 if wasm_bytes_in.len == 0 && aot_wasm_path.len > 0 { delete_file(aot_wasm_path); }
                 return 0;

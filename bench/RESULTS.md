@@ -16,6 +16,8 @@ On the same source tree, the native Linux x64 build through wtime-aot took **1.7
 
 The chart uses one upstream run and the median of five runs per `goosew` target with similar background CPU use. Longer bars mean faster builds. [Commands, timings and load measurements](results/2026-12-12/selfhost-speed/README.md)
 
+The chart used the external wtime-aot v0.12.0 CLI. A [separate comparison](results/2026-12-12/wtime-refresh/README.md) tested the old and updated in-process libraries against that CLI. All three produced the same x64 executable.
+
 ### Running the compiler natively or in wtime-aot
 
 This separate test uses an earlier source snapshot. Here wtime-aot runs the portable compiler, and every build produces a Wasm64 module.
@@ -28,13 +30,13 @@ Each bar shows the median of eight runs. The black line spans the fastest and sl
 
 ### Cold startup on wtime-aot
 
-The [two-job compiler](../selfhost/wasm-jobs/README.md) ran in fresh processes under heavier load. The default host pins wtime [`58fac26`](https://github.com/mewhhaha/wtime/commit/58fac262e258579772f3b4535919c4a6e9f5e458). The other two hosts use stock v0.12.0 and the same release with [ShortRun](https://github.com/mewhhaha/wtime/pull/1) enabled. We measured startup by running the compiler with `--help` twice per host. Each of the six full builds per host includes startup.
+The [two-job compiler](../selfhost/wasm-jobs/README.md) ran in fresh processes under heavier load. The v0.1.17 host in this experiment used wtime [`58fac26`](https://github.com/mewhhaha/wtime/commit/58fac262e258579772f3b4535919c4a6e9f5e458). The other two hosts use stock v0.12.0 and the same release with [ShortRun](https://github.com/mewhhaha/wtime/pull/1) enabled. We measured startup by running the compiler with `--help` twice per host. Each of the six full builds per host includes startup.
 
 ![ShortRun used 26.82 billion instructions at startup and 47.77 billion for a full rebuild](charts/aot_instructions.svg)
 
 Compared with stock v0.12.0, ShortRun reduced CPU time by **14.66%** (median paired change). It finished sooner in three of six pairs. [Full measurements and commands](results/2026-12-12/aot-startup/README.md)
 
-A [separate test](results/2026-12-12/aot-startup/README.md#two-runner-checks) ran ShortRun and the default host back to back, alternating which ran first. Both used two compiler jobs. Each bar shows the median percentage change within pairs. Bars to the left show time saved. CPU time sums the time spent on all threads.
+A [separate test](results/2026-12-12/aot-startup/README.md#two-runner-checks) ran ShortRun and the v0.1.17 host back to back, alternating which ran first. Both used two compiler jobs. Each bar shows the median percentage change within pairs. Bars to the left show time saved. CPU time sums the time spent on all threads.
 
 ![ShortRun cut elapsed time by 6.89% with four CPUs and increased it by 7.89% with 16. CPU time fell by 8.03% and 6.61% respectively.](charts/aot_time.svg)
 

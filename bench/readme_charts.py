@@ -264,7 +264,7 @@ def cold_builds():
         [(label, [median(r["instructions"] for r in runs if r["host"] == h) / 1e9
                   for h in hosts])
          for label, runs in [("Startup with --help", startup), ("Full compiler rebuild", workers)]],
-        [("Default host", (BLUE, False)), ("Stock v0.12.0", (MANGO, False)),
+        [("v0.1.17 host", (BLUE, False)), ("Stock v0.12.0", (MANGO, False)),
          ("ShortRun · experimental", (GREEN, True))],
         range(0, 61, 10), "{:.2f}")
 
@@ -294,7 +294,7 @@ def cold_builds():
             body.extend([text(226, y + 6, label, 17, bold=True, align="end"),
                          bar(center + min(0, offset), y - 19, abs(offset), 38, (color, metric == "cpu")),
                          text(center + offset + pad, y + 6, f"{change:+.2f}%", 18, LABEL[color], True, align)])
-    yield "aot_time", svg("ShortRun vs. default host · paired time change", 366, body)
+    yield "aot_time", svg("ShortRun vs. v0.1.17 host · paired time change", 366, body)
 
 
 def examples():

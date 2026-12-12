@@ -9,8 +9,9 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 HOST = HERE.parent
-REV = '627aaef5efbfff5e188bbeb0fe7940c724411dce'
 REPO = 'https://github.com/mewhhaha/wtime'
+# Use the same engine as the normal runner. ShortRun is upstream now.
+REV = (HOST / 'Cargo.lock').read_text().split(f'git+{REPO}?rev=', 1)[1].split('#', 1)[0]
 NAME = 'goose-wtime-aot-cold'
 
 
@@ -35,8 +36,7 @@ def build(directory, source, check):
     for file in ('file_range.rs', 'threads.rs', 'wtime/src/float.rs'):
         (directory / file).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(HOST.parent / file, directory / file)
-    for tree, patch in [(engine, 'wtime.patch'), (runner, 'host.patch')]:
-        run('patch', '--batch', '--fuzz=0', '-p1', '-i', HERE / patch, cwd=tree)
+    run('patch', '--batch', '--fuzz=0', '-p1', '-i', HERE / 'host.patch', cwd=runner)
     shutil.copyfile(HERE / 'Cargo.lock.in', runner / 'Cargo.lock')
     (runner / 'Cargo.toml').write_text(f'''[package]
 name = "{NAME}"

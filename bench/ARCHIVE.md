@@ -4,6 +4,7 @@
 
 ## December 12, 2026
 
+- [wtime revision comparison for native builds and the Wasm compiler](results/2026-12-12/wtime-refresh/README.md)
 - [Self-host build speed against upstream Goose v2026.6 and Clang](results/2026-12-12/selfhost-speed/README.md)
 - [Full compiler rebuilds under low contention, experimental workers and example programs](results/2026-12-12/self-compile/README.md)
 

@@ -17,7 +17,7 @@ The short pass removed about 5.50 billion startup instructions compared with the
 
 The engine's existing counting baseline and online promotion path exclude both Memory64 and the Store interface used by Goose. Enabling those paths would require changes to memory addressing, the calling convention and how optimized functions become available to independent worker instances.
 
-The [experiment](../../../../host/wtime-aot/cold/wtime.patch) instead implements a shorter x64 optimization pass in wtime v0.12.0. The regular Store loader validates input before calling the x64 compiler, which validates the same bytes again. When the enabled features match exactly and the compiler will examine every function, the new path relies on that full x64 validation. It keeps the original path for restricted features, caches, profiles and custom layouts.
+The [experiment](wtime.patch) instead implements a shorter x64 optimization pass in wtime v0.12.0. The regular Store loader validates input before calling the x64 compiler, which validates the same bytes again. When the enabled features match exactly and the compiler will examine every function, the new path relies on that full x64 validation. It keeps the original path for restricted features, caches, profiles and custom layouts.
 
 After inlining, the new pass removes unreachable code and redundant block parameters. It uses global value numbering to reuse calculations, then cleans up dead instructions. It leaves out expensive loop and vector passes. Every function still gets machine code before the guest starts. This works with Memory64, host threads and private memories without a training profile or any previous build.
 
@@ -83,7 +83,7 @@ The engine tests exercise malformed bodies, a disabled Memory64 feature, a Memor
 
 ## Reproduction
 
-Use an unprofiled native `goosew` from the measured commit. Set `BASE` to its absolute path and `OUT` to a new absolute scratch directory. The Linux x86-64 harness needs access to retired user instruction counters. Use the same checkout of this repository for all the scripts. The [builder](../../../../host/wtime-aot/cold/build.py) stages an isolated copy of wtime at the v0.12.0 tag, `627aaef5efbfff5e188bbeb0fe7940c724411dce`.
+Use an unprofiled native `goosew` from the measured commit. Set `BASE` to its absolute path and `OUT` to a new absolute scratch directory. The Linux x86-64 harness needs access to retired user instruction counters. Use the [original experiment checkout](https://github.com/mewhhaha/goose-to-wasm/tree/5eae93e955855b9bc87c6c678087792ac7468ca0) for all scripts and host builds. Its [builder](https://github.com/mewhhaha/goose-to-wasm/blob/5eae93e955855b9bc87c6c678087792ac7468ca0/host/wtime-aot/cold/build.py) stages an isolated copy of wtime at the v0.12.0 tag, `627aaef5efbfff5e188bbeb0fe7940c724411dce`.
 
 ```sh
 export GOOSEW_DAEMON=0
