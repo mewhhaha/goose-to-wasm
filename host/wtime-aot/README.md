@@ -70,17 +70,17 @@ for resident memory and the difference between cold and precompiled runs.
 
 ### Experimental cold runner
 
-For one-off self-builds on Linux x86-64, try the [shorter optimization pass](../../bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler). It targets the time from launching the host to finishing the guest. The standard runner remains the default.
+For one-off compiler rebuilds on Linux x86-64, try [FastCompile](../../bench/results/2026-12-12/cold-tiers/README.md). It lowers each function independently after validation, including Memory64 functions. This cuts the time before the program starts. The generated code can be slower, particularly inside tight loops. Keep the standard runner for long-running programs.
 
 ```sh
-python3 -B host/wtime-aot/cold/build.py --check
+python3 -B host/wtime-aot/cold/build.py --quick --check
 python3 -B selfhost/wasm-jobs/build.py --compiler build/bin/goosew -o build/jobs.wasm
-GOOSEW_DAEMON=0 host/wtime-aot/target/release/goose-wtime-aot-cold \
+GOOSEW_DAEMON=0 host/wtime-aot/target/release/goose-wtime-aot-quick \
   --threads 8 --memory-limit-mib 262144 --timing-json build/cold.json build/jobs.wasm -- \
   selfhost/main.goose --stdlib stdlib --wasm-memory64 --wasm-max-pages 4194304 \
   -O2 --jobs 2 --wasm-stats build/rebuild.json -o build/rebuilt.wasm
 ```
 
-The [builder](cold/build.py) reads the runner's pinned wtime revision from `Cargo.lock`. That revision includes ShortRun. The builder applies only the [runner patch](cold/host.patch) in a temporary directory. Pass `--wtime /path/to/wtime` to read that exact commit from a local Git checkout. It needs Git, tar, GNU patch and Rust 1.99.1. The optional `--check` also runs the ShortRun engine tests with Rust 1.99.0. Use `-o PATH` to choose another binary location.
+The [builder](cold/build.py) reads the wtime revision from `Cargo.lock` and applies the [runner patch](cold/host.patch) in a temporary directory. With `--quick` it also applies the [engine patch](cold/quick.patch) from [wtime PR #4](https://github.com/mewhhaha/wtime/pull/4). Without `--quick` it builds the earlier [ShortRun](../../bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) runner named `goose-wtime-aot-cold`. The main runner and the compiler's `-O2` setting stay unchanged.
 
-The experimental binary uses the short pass on uncached builds. It still validates all functions and keeps value numbering, register allocation and native code generation. It skips several loop and vector optimizations, which can slow down long-running programs. `--fast`, `--cache` and `--inc-cache` retain their existing optimization choices. Use separate cache paths for the two runners.
+Use Git, tar, GNU patch and Rust 1.99.1. The optional `--check` runs the selected engine tests with Rust 1.99.0. Pass `--wtime /path/to/wtime` to read the pinned commit from an existing checkout, or `-o PATH` to select the binary location. The experimental modes apply only to eligible uncached modules. `--fast`, `--cache` and `--inc-cache` keep their usual optimization choices. Give each runner its own cache paths.

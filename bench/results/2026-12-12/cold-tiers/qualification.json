@@ -1,0 +1,65 @@
+{
+  "schema": "goose-qualification-v1",
+  "started": "2026-12-12T19:22:51+0100",
+  "head": "9acf8018ba6191c2d1baffa9c3ed7f7cfc46c695",
+  "dirty": true,
+  "since": "origin/main",
+  "units_pass": false,
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 2.3
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 215.4,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 1952}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 24.1,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 65.3,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 80.9,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 120.434, \"candidate\": 116.745}}",
+      "differing": []
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 0,
+      "seconds": 184.4
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "generated_c_sha256": "9217c5b7f1fa2275e34c4794052365f3ef5fdf0c36d4b5a7e5385fdec111264f",
+    "next_generation_c_sha256": "373cb4f4f2f98d4f3f3b38773737288906447c0e61a274b9403ac4f1b817ee35",
+    "third_generation_c_sha256": "373cb4f4f2f98d4f3f3b38773737288906447c0e61a274b9403ac4f1b817ee35",
+    "executable_sha256": "8679d8eba415de82b21541532f8502882bc3769de482df53d46a1808ddac4011",
+    "profile_used": false,
+    "cached": {
+      "build-seed": true,
+      "build-goose": true,
+      "build-next-generation": true
+    }
+  },
+  "seconds": 217.9,
+  "status": "passed",
+  "failed": []
+}

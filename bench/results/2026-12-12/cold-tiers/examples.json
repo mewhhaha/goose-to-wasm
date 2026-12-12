@@ -1,0 +1,1561 @@
+{
+  "compiler": "2e0b472013307def7a24eec6fe37f90b8cc86ac3a0461b42d57517b22abbc004",
+  "regular": "dacd6d3c7e773fd0ba271fc90d770a6795afb8eabd8b0db1ab97d56eb3c1cbbb",
+  "quick": "3f75adfc141c9bee802d25490cddeb98b36ecd46fd1afdf7b35d2ac9b8a554f3",
+  "modules": {
+    "sorting-32": "e532bb8c3c4946ab3bd776636a72e4475da43701a4c8f2b35bac07ab627def3c",
+    "sorting-64": "9acf79f98ab90004b55681dd55e4b09f6dd5625f7989eb08ae9680df220dab80",
+    "life-32": "d66f23c2d691e745b1d70064655320e1da5085514d4a80fffac75ac6c86ba44f",
+    "life-64": "0b3be0c30f4153e5a15a9e7ba81eec29cc41895742b79ee2c707fa44e0e31934",
+    "sudoku-32": "6669f0672c4336aac2efe377665e3e99c3627b030e6cdce0ca15061121947424",
+    "sudoku-64": "269f850d6c052397fde0bd5b2487641ce8cc74b3994ad3228bf2abb6269f676d",
+    "sieve-32": "e984ea591af4e9225a2a64e0440d9f95cadb534ee36783ebabf682a31e807605",
+    "sieve-64": "ccd0dcc705d8a4878febd8d7e9fdd6245dd90c0d9039e3415c1e8fd53e3f7e39",
+    "maze-32": "d2048241266079050c4116416d2d8c123f6682b40401471d437eb1f9e25cbb40",
+    "maze-64": "d695fd94309212d92eca0fe507084c143927b618917dbed509597a6aa8bdd17f",
+    "squares-32": "d59594238f1a9cbc7d84c586e5bcc77eed24cee1c93b4cbda4f27ed86fac7a69",
+    "squares-64": "7bc61ed63f858c1f6398e94f20849a0eeb63269fd058245801c98c2726aee5c6",
+    "tour-32": "8d60a5ab2bdc23e66d72267585e8c7876358339a3b844c25537ec9cd33509822",
+    "tour-64": "f6df6f3d39e43204dc51d876a9cb1e9cbe8ef0ecb54e8f6f9df65fa3237b6e0c",
+    "vm-32": "5db7b9798df5e72d1b12fc8636108f73f2d13dc92a55423e0561603b3385f7c7",
+    "vm-64": "eab07292969f0bdd37a136a5a94af9d8d909d866b708a7fe4cd47e78fb3c5ca5"
+  },
+  "runs": [
+    {
+      "case": "sorting-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 130831625,
+      "compile_ns": 17387397,
+      "run_ns": 109581178
+    },
+    {
+      "case": "sorting-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 314237670,
+      "compile_ns": 17258197,
+      "run_ns": 288820393
+    },
+    {
+      "case": "sorting-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 343555497,
+      "compile_ns": 30410445,
+      "run_ns": 305800160
+    },
+    {
+      "case": "sorting-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 212792232,
+      "compile_ns": 39164242,
+      "run_ns": 161759559
+    },
+    {
+      "case": "sorting-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 275751624,
+      "compile_ns": 59893321,
+      "run_ns": 206526206
+    },
+    {
+      "case": "sorting-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 333506700,
+      "compile_ns": 57308538,
+      "run_ns": 268751662
+    },
+    {
+      "case": "sorting-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 310847136,
+      "compile_ns": 34334234,
+      "run_ns": 260493212
+    },
+    {
+      "case": "sorting-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 165218439,
+      "compile_ns": 38964123,
+      "run_ns": 117572927
+    },
+    {
+      "case": "sorting-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 188817949,
+      "compile_ns": 48999907,
+      "run_ns": 130273495
+    },
+    {
+      "case": "sorting-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 368297001,
+      "compile_ns": 31357191,
+      "run_ns": 323211374
+    },
+    {
+      "case": "sorting-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 223796212,
+      "compile_ns": 23330612,
+      "run_ns": 191447863
+    },
+    {
+      "case": "sorting-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 163228762,
+      "compile_ns": 37668126,
+      "run_ns": 120025360
+    },
+    {
+      "case": "sorting-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 241979855,
+      "compile_ns": 40162559,
+      "run_ns": 191370232
+    },
+    {
+      "case": "sorting-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 310052905,
+      "compile_ns": 22661023,
+      "run_ns": 277701836
+    },
+    {
+      "case": "sorting-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 233314077,
+      "compile_ns": 18333854,
+      "run_ns": 209918945
+    },
+    {
+      "case": "sorting-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 195530032,
+      "compile_ns": 36097650,
+      "run_ns": 150153634
+    },
+    {
+      "case": "sorting-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 313358865,
+      "compile_ns": 59568581,
+      "run_ns": 245553215
+    },
+    {
+      "case": "sorting-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 198998151,
+      "compile_ns": 21860215,
+      "run_ns": 170791982
+    },
+    {
+      "case": "sorting-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 184972826,
+      "compile_ns": 14075315,
+      "run_ns": 161495346
+    },
+    {
+      "case": "sorting-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 205708474,
+      "compile_ns": 33541835,
+      "run_ns": 161103427
+    },
+    {
+      "case": "sorting-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 288269307,
+      "compile_ns": 40701248,
+      "run_ns": 234784340
+    },
+    {
+      "case": "sorting-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 230699321,
+      "compile_ns": 22536514,
+      "run_ns": 197598193
+    },
+    {
+      "case": "sorting-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 180221637,
+      "compile_ns": 12970987,
+      "run_ns": 160600447
+    },
+    {
+      "case": "sorting-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 183604869,
+      "compile_ns": 36859398,
+      "run_ns": 143238991
+    },
+    {
+      "case": "life-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 43696691,
+      "compile_ns": 28531408,
+      "run_ns": 5838925
+    },
+    {
+      "case": "life-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 71520911,
+      "compile_ns": 25490876,
+      "run_ns": 38867643
+    },
+    {
+      "case": "life-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 36244469,
+      "compile_ns": 9698756,
+      "run_ns": 22961563
+    },
+    {
+      "case": "life-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 62881011,
+      "compile_ns": 40200629,
+      "run_ns": 10835513
+    },
+    {
+      "case": "life-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 62114494,
+      "compile_ns": 37297036,
+      "run_ns": 14909753
+    },
+    {
+      "case": "life-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 30330403,
+      "compile_ns": 5767285,
+      "run_ns": 19637971
+    },
+    {
+      "case": "life-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 37206586,
+      "compile_ns": 6229384,
+      "run_ns": 24884218
+    },
+    {
+      "case": "life-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 29083627,
+      "compile_ns": 20699078,
+      "run_ns": 3077593
+    },
+    {
+      "case": "life-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 29732965,
+      "compile_ns": 19612741,
+      "run_ns": 5998805
+    },
+    {
+      "case": "life-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 34226024,
+      "compile_ns": 14911173,
+      "run_ns": 13767376
+    },
+    {
+      "case": "life-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 42046214,
+      "compile_ns": 17096207,
+      "run_ns": 20144229
+    },
+    {
+      "case": "life-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 29726635,
+      "compile_ns": 22380043,
+      "run_ns": 4579699
+    },
+    {
+      "case": "life-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 21737605,
+      "compile_ns": 14582854,
+      "run_ns": 4290639
+    },
+    {
+      "case": "life-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 32764907,
+      "compile_ns": 10855293,
+      "run_ns": 18246704
+    },
+    {
+      "case": "life-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 39266511,
+      "compile_ns": 9683726,
+      "run_ns": 24034899
+    },
+    {
+      "case": "life-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 46216563,
+      "compile_ns": 30606033,
+      "run_ns": 8487099
+    },
+    {
+      "case": "life-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 26236164,
+      "compile_ns": 18205844,
+      "run_ns": 4472209
+    },
+    {
+      "case": "life-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 35605980,
+      "compile_ns": 10637233,
+      "run_ns": 13443376
+    },
+    {
+      "case": "life-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 56960326,
+      "compile_ns": 11186002,
+      "run_ns": 32192279
+    },
+    {
+      "case": "life-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 30590013,
+      "compile_ns": 19104562,
+      "run_ns": 6303914
+    },
+    {
+      "case": "life-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 37823705,
+      "compile_ns": 27328881,
+      "run_ns": 4869888
+    },
+    {
+      "case": "life-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 50186374,
+      "compile_ns": 16690638,
+      "run_ns": 26917292
+    },
+    {
+      "case": "life-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 89170216,
+      "compile_ns": 22698213,
+      "run_ns": 57117496
+    },
+    {
+      "case": "life-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 34163554,
+      "compile_ns": 19670961,
+      "run_ns": 4793128
+    },
+    {
+      "case": "sudoku-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 37699275,
+      "compile_ns": 15993550,
+      "run_ns": 12971837
+    },
+    {
+      "case": "sudoku-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 34789432,
+      "compile_ns": 11276192,
+      "run_ns": 16617818
+    },
+    {
+      "case": "sudoku-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 38931782,
+      "compile_ns": 8058170,
+      "run_ns": 23558950
+    },
+    {
+      "case": "sudoku-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 30456274,
+      "compile_ns": 18561673,
+      "run_ns": 7039322
+    },
+    {
+      "case": "sudoku-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 29102397,
+      "compile_ns": 16874367,
+      "run_ns": 5664856
+    },
+    {
+      "case": "sudoku-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 14479644,
+      "compile_ns": 4596739,
+      "run_ns": 7541711
+    },
+    {
+      "case": "sudoku-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 12694928,
+      "compile_ns": 2507334,
+      "run_ns": 7603021
+    },
+    {
+      "case": "sudoku-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 20391318,
+      "compile_ns": 11006612,
+      "run_ns": 5361186
+    },
+    {
+      "case": "sudoku-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 14192694,
+      "compile_ns": 6411524,
+      "run_ns": 5144987
+    },
+    {
+      "case": "sudoku-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 12943377,
+      "compile_ns": 2907923,
+      "run_ns": 5467496
+    },
+    {
+      "case": "sudoku-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 12854397,
+      "compile_ns": 3049653,
+      "run_ns": 5373226
+    },
+    {
+      "case": "sudoku-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 21289146,
+      "compile_ns": 13283916,
+      "run_ns": 4805408
+    },
+    {
+      "case": "sudoku-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 15681791,
+      "compile_ns": 8620148,
+      "run_ns": 4805268
+    },
+    {
+      "case": "sudoku-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 12408099,
+      "compile_ns": 4030240,
+      "run_ns": 6022605
+    },
+    {
+      "case": "sudoku-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 12299009,
+      "compile_ns": 4218969,
+      "run_ns": 5651765
+    },
+    {
+      "case": "sudoku-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 17166877,
+      "compile_ns": 6252264,
+      "run_ns": 6690763
+    },
+    {
+      "case": "sudoku-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 19557470,
+      "compile_ns": 9266806,
+      "run_ns": 6439944
+    },
+    {
+      "case": "sudoku-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 14592063,
+      "compile_ns": 4239459,
+      "run_ns": 7701771
+    },
+    {
+      "case": "sudoku-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 12996907,
+      "compile_ns": 3223512,
+      "run_ns": 6021355
+    },
+    {
+      "case": "sudoku-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 14790083,
+      "compile_ns": 6264364,
+      "run_ns": 5070117
+    },
+    {
+      "case": "sudoku-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 13199067,
+      "compile_ns": 5935225,
+      "run_ns": 5143187
+    },
+    {
+      "case": "sudoku-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 9951805,
+      "compile_ns": 2342874,
+      "run_ns": 5883766
+    },
+    {
+      "case": "sudoku-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 10201194,
+      "compile_ns": 2086055,
+      "run_ns": 6018424
+    },
+    {
+      "case": "sudoku-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 11091282,
+      "compile_ns": 4647348,
+      "run_ns": 4773538
+    },
+    {
+      "case": "sieve-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 9341226,
+      "compile_ns": 6926663,
+      "run_ns": 712999
+    },
+    {
+      "case": "sieve-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 4920308,
+      "compile_ns": 2410124,
+      "run_ns": 665579
+    },
+    {
+      "case": "sieve-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 5090217,
+      "compile_ns": 2685343,
+      "run_ns": 674948
+    },
+    {
+      "case": "sieve-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 9849875,
+      "compile_ns": 6114535,
+      "run_ns": 1945975
+    },
+    {
+      "case": "sieve-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 10742683,
+      "compile_ns": 8344639,
+      "run_ns": 619509
+    },
+    {
+      "case": "sieve-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 6459153,
+      "compile_ns": 2870203,
+      "run_ns": 1094188
+    },
+    {
+      "case": "sieve-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 9329877,
+      "compile_ns": 6926093,
+      "run_ns": 682878
+    },
+    {
+      "case": "sieve-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 9409466,
+      "compile_ns": 6617423,
+      "run_ns": 723188
+    },
+    {
+      "case": "sieve-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 8342499,
+      "compile_ns": 5676946,
+      "run_ns": 713438
+    },
+    {
+      "case": "sieve-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 9855315,
+      "compile_ns": 5884235,
+      "run_ns": 767208
+    },
+    {
+      "case": "sieve-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 5565186,
+      "compile_ns": 2954193,
+      "run_ns": 828918
+    },
+    {
+      "case": "sieve-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 10413654,
+      "compile_ns": 7484551,
+      "run_ns": 686468
+    },
+    {
+      "case": "sieve-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 7425712,
+      "compile_ns": 4750238,
+      "run_ns": 741518
+    },
+    {
+      "case": "sieve-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 5254376,
+      "compile_ns": 2052965,
+      "run_ns": 843048
+    },
+    {
+      "case": "sieve-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 5375656,
+      "compile_ns": 2385174,
+      "run_ns": 787558
+    },
+    {
+      "case": "sieve-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 12814298,
+      "compile_ns": 7768651,
+      "run_ns": 716368
+    },
+    {
+      "case": "sieve-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 10618243,
+      "compile_ns": 6598034,
+      "run_ns": 757138
+    },
+    {
+      "case": "sieve-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 5192847,
+      "compile_ns": 2848993,
+      "run_ns": 683808
+    },
+    {
+      "case": "sieve-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 6921313,
+      "compile_ns": 3927310,
+      "run_ns": 844778
+    },
+    {
+      "case": "sieve-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 7342062,
+      "compile_ns": 4716858,
+      "run_ns": 741538
+    },
+    {
+      "case": "sieve-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 7250821,
+      "compile_ns": 4637168,
+      "run_ns": 766768
+    },
+    {
+      "case": "sieve-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 7097532,
+      "compile_ns": 3074142,
+      "run_ns": 786068
+    },
+    {
+      "case": "sieve-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 7948110,
+      "compile_ns": 5306376,
+      "run_ns": 861168
+    },
+    {
+      "case": "sieve-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 16354189,
+      "compile_ns": 11896290,
+      "run_ns": 744628
+    },
+    {
+      "case": "maze-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 17347556,
+      "compile_ns": 12280829,
+      "run_ns": 353229
+    },
+    {
+      "case": "maze-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 10527123,
+      "compile_ns": 6243394,
+      "run_ns": 315009
+    },
+    {
+      "case": "maze-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 9422916,
+      "compile_ns": 6358674,
+      "run_ns": 290969
+    },
+    {
+      "case": "maze-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 22433813,
+      "compile_ns": 16499569,
+      "run_ns": 304590
+    },
+    {
+      "case": "maze-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 26265203,
+      "compile_ns": 22563893,
+      "run_ns": 319470
+    },
+    {
+      "case": "maze-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 14476353,
+      "compile_ns": 8239729,
+      "run_ns": 294629
+    },
+    {
+      "case": "maze-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 14912682,
+      "compile_ns": 11658910,
+      "run_ns": 546479
+    },
+    {
+      "case": "maze-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 18384384,
+      "compile_ns": 14989483,
+      "run_ns": 342760
+    },
+    {
+      "case": "maze-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 26256684,
+      "compile_ns": 21726995,
+      "run_ns": 439349
+    },
+    {
+      "case": "maze-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 9223456,
+      "compile_ns": 6138065,
+      "run_ns": 297109
+    },
+    {
+      "case": "maze-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 11140262,
+      "compile_ns": 7456691,
+      "run_ns": 549668
+    },
+    {
+      "case": "maze-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 28077009,
+      "compile_ns": 23940180,
+      "run_ns": 344320
+    },
+    {
+      "case": "maze-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 19283761,
+      "compile_ns": 16800448,
+      "run_ns": 278849
+    },
+    {
+      "case": "maze-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 9961644,
+      "compile_ns": 7459331,
+      "run_ns": 289739
+    },
+    {
+      "case": "maze-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 12477178,
+      "compile_ns": 7932390,
+      "run_ns": 374709
+    },
+    {
+      "case": "maze-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 31313991,
+      "compile_ns": 26104945,
+      "run_ns": 339940
+    },
+    {
+      "case": "maze-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 31700050,
+      "compile_ns": 25216266,
+      "run_ns": 315299
+    },
+    {
+      "case": "maze-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 14196275,
+      "compile_ns": 7161742,
+      "run_ns": 306929
+    },
+    {
+      "case": "maze-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 20173049,
+      "compile_ns": 14622823,
+      "run_ns": 288949
+    },
+    {
+      "case": "maze-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 33270996,
+      "compile_ns": 24111059,
+      "run_ns": 269619
+    },
+    {
+      "case": "maze-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 23824239,
+      "compile_ns": 19344551,
+      "run_ns": 295069
+    },
+    {
+      "case": "maze-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 18643843,
+      "compile_ns": 15032522,
+      "run_ns": 307299
+    },
+    {
+      "case": "maze-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 8449178,
+      "compile_ns": 5832346,
+      "run_ns": 290630
+    },
+    {
+      "case": "maze-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 21721585,
+      "compile_ns": 19307552,
+      "run_ns": 303949
+    },
+    {
+      "case": "squares-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 5258347,
+      "compile_ns": 3135302,
+      "run_ns": 17550
+    },
+    {
+      "case": "squares-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 3917080,
+      "compile_ns": 2147394,
+      "run_ns": 15770
+    },
+    {
+      "case": "squares-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 9895785,
+      "compile_ns": 2537684,
+      "run_ns": 12200
+    },
+    {
+      "case": "squares-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 22178744,
+      "compile_ns": 13008617,
+      "run_ns": 16500
+    },
+    {
+      "case": "squares-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 16600978,
+      "compile_ns": 5230277,
+      "run_ns": 21980
+    },
+    {
+      "case": "squares-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 3531071,
+      "compile_ns": 1212127,
+      "run_ns": 17480
+    },
+    {
+      "case": "squares-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 6575613,
+      "compile_ns": 2362604,
+      "run_ns": 15890
+    },
+    {
+      "case": "squares-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 5808645,
+      "compile_ns": 2592503,
+      "run_ns": 17010
+    },
+    {
+      "case": "squares-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 6736553,
+      "compile_ns": 3971620,
+      "run_ns": 12940
+    },
+    {
+      "case": "squares-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 7493142,
+      "compile_ns": 2527644,
+      "run_ns": 15930
+    },
+    {
+      "case": "squares-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 5241957,
+      "compile_ns": 1180117,
+      "run_ns": 11320
+    },
+    {
+      "case": "squares-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 6461383,
+      "compile_ns": 4954478,
+      "run_ns": 35010
+    },
+    {
+      "case": "squares-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 4523589,
+      "compile_ns": 1761865,
+      "run_ns": 13770
+    },
+    {
+      "case": "squares-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 4200719,
+      "compile_ns": 2451543,
+      "run_ns": 15480
+    },
+    {
+      "case": "squares-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 2303124,
+      "compile_ns": 889068,
+      "run_ns": 6040
+    },
+    {
+      "case": "squares-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 3285361,
+      "compile_ns": 1562456,
+      "run_ns": 27230
+    },
+    {
+      "case": "squares-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 3024452,
+      "compile_ns": 1531526,
+      "run_ns": 9140
+    },
+    {
+      "case": "squares-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 2971353,
+      "compile_ns": 1638856,
+      "run_ns": 10120
+    },
+    {
+      "case": "squares-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 2231364,
+      "compile_ns": 1005688,
+      "run_ns": 5440
+    },
+    {
+      "case": "squares-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 2675753,
+      "compile_ns": 1507936,
+      "run_ns": 11470
+    },
+    {
+      "case": "squares-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 4142979,
+      "compile_ns": 1385317,
+      "run_ns": 7870
+    },
+    {
+      "case": "squares-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 4271729,
+      "compile_ns": 1118288,
+      "run_ns": 17800
+    },
+    {
+      "case": "squares-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 3603941,
+      "compile_ns": 1004958,
+      "run_ns": 9340
+    },
+    {
+      "case": "squares-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 2877073,
+      "compile_ns": 1710705,
+      "run_ns": 12130
+    },
+    {
+      "case": "tour-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 15901560,
+      "compile_ns": 12977477,
+      "run_ns": 416679
+    },
+    {
+      "case": "tour-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 13409086,
+      "compile_ns": 9719146,
+      "run_ns": 221380
+    },
+    {
+      "case": "tour-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 10168174,
+      "compile_ns": 7969050,
+      "run_ns": 309550
+    },
+    {
+      "case": "tour-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 17346456,
+      "compile_ns": 14142944,
+      "run_ns": 348269
+    },
+    {
+      "case": "tour-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 14565973,
+      "compile_ns": 11092002,
+      "run_ns": 289549
+    },
+    {
+      "case": "tour-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 9731635,
+      "compile_ns": 6286904,
+      "run_ns": 326029
+    },
+    {
+      "case": "tour-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 12155749,
+      "compile_ns": 9596315,
+      "run_ns": 319479
+    },
+    {
+      "case": "tour-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 25202536,
+      "compile_ns": 21196006,
+      "run_ns": 297359
+    },
+    {
+      "case": "tour-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 16285668,
+      "compile_ns": 13677035,
+      "run_ns": 299059
+    },
+    {
+      "case": "tour-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 10689073,
+      "compile_ns": 7240222,
+      "run_ns": 310840
+    },
+    {
+      "case": "tour-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 16472078,
+      "compile_ns": 12514349,
+      "run_ns": 335150
+    },
+    {
+      "case": "tour-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 19389011,
+      "compile_ns": 14414044,
+      "run_ns": 281489
+    },
+    {
+      "case": "tour-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 26746472,
+      "compile_ns": 22222994,
+      "run_ns": 381469
+    },
+    {
+      "case": "tour-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 12968947,
+      "compile_ns": 10188634,
+      "run_ns": 344419
+    },
+    {
+      "case": "tour-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 12248789,
+      "compile_ns": 9441286,
+      "run_ns": 385009
+    },
+    {
+      "case": "tour-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 18008264,
+      "compile_ns": 14548413,
+      "run_ns": 302990
+    },
+    {
+      "case": "tour-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 17370776,
+      "compile_ns": 12904018,
+      "run_ns": 337319
+    },
+    {
+      "case": "tour-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 15211512,
+      "compile_ns": 10746653,
+      "run_ns": 279250
+    },
+    {
+      "case": "tour-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 14131204,
+      "compile_ns": 10360214,
+      "run_ns": 280829
+    },
+    {
+      "case": "tour-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 22117214,
+      "compile_ns": 19276791,
+      "run_ns": 297339
+    },
+    {
+      "case": "tour-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 15393571,
+      "compile_ns": 12955018,
+      "run_ns": 315179
+    },
+    {
+      "case": "tour-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 13048857,
+      "compile_ns": 10514573,
+      "run_ns": 305219
+    },
+    {
+      "case": "tour-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 14575144,
+      "compile_ns": 11896511,
+      "run_ns": 320860
+    },
+    {
+      "case": "tour-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 26055104,
+      "compile_ns": 18854273,
+      "run_ns": 296749
+    },
+    {
+      "case": "vm-32",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 14865922,
+      "compile_ns": 11938689,
+      "run_ns": 379489
+    },
+    {
+      "case": "vm-32",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 10206284,
+      "compile_ns": 7347332,
+      "run_ns": 382629
+    },
+    {
+      "case": "vm-32",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 8238569,
+      "compile_ns": 5647845,
+      "run_ns": 243540
+    },
+    {
+      "case": "vm-32",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 12218549,
+      "compile_ns": 9333066,
+      "run_ns": 407189
+    },
+    {
+      "case": "vm-32",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 15534561,
+      "compile_ns": 12961587,
+      "run_ns": 227569
+    },
+    {
+      "case": "vm-32",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 7111102,
+      "compile_ns": 4633588,
+      "run_ns": 364909
+    },
+    {
+      "case": "vm-32",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 10398134,
+      "compile_ns": 7285572,
+      "run_ns": 326239
+    },
+    {
+      "case": "vm-32",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 11076722,
+      "compile_ns": 7094932,
+      "run_ns": 425099
+    },
+    {
+      "case": "vm-32",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 9183367,
+      "compile_ns": 6172424,
+      "run_ns": 306729
+    },
+    {
+      "case": "vm-32",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 8380629,
+      "compile_ns": 4925177,
+      "run_ns": 294509
+    },
+    {
+      "case": "vm-32",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 6774443,
+      "compile_ns": 4136329,
+      "run_ns": 272760
+    },
+    {
+      "case": "vm-32",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 14333504,
+      "compile_ns": 11848460,
+      "run_ns": 307120
+    },
+    {
+      "case": "vm-64",
+      "round": 1,
+      "mode": "regular",
+      "wall_ns": 13962525,
+      "compile_ns": 9776755,
+      "run_ns": 352099
+    },
+    {
+      "case": "vm-64",
+      "round": 1,
+      "mode": "quick",
+      "wall_ns": 9288386,
+      "compile_ns": 5565736,
+      "run_ns": 1085127
+    },
+    {
+      "case": "vm-64",
+      "round": 2,
+      "mode": "quick",
+      "wall_ns": 6263234,
+      "compile_ns": 4056290,
+      "run_ns": 215259
+    },
+    {
+      "case": "vm-64",
+      "round": 2,
+      "mode": "regular",
+      "wall_ns": 12333369,
+      "compile_ns": 8463138,
+      "run_ns": 277450
+    },
+    {
+      "case": "vm-64",
+      "round": 3,
+      "mode": "regular",
+      "wall_ns": 11309062,
+      "compile_ns": 8257019,
+      "run_ns": 298139
+    },
+    {
+      "case": "vm-64",
+      "round": 3,
+      "mode": "quick",
+      "wall_ns": 7024623,
+      "compile_ns": 3864280,
+      "run_ns": 275699
+    },
+    {
+      "case": "vm-64",
+      "round": 4,
+      "mode": "quick",
+      "wall_ns": 6498484,
+      "compile_ns": 4188299,
+      "run_ns": 426069
+    },
+    {
+      "case": "vm-64",
+      "round": 4,
+      "mode": "regular",
+      "wall_ns": 8326609,
+      "compile_ns": 5697346,
+      "run_ns": 291669
+    },
+    {
+      "case": "vm-64",
+      "round": 5,
+      "mode": "regular",
+      "wall_ns": 6261434,
+      "compile_ns": 4505598,
+      "run_ns": 278380
+    },
+    {
+      "case": "vm-64",
+      "round": 5,
+      "mode": "quick",
+      "wall_ns": 6646413,
+      "compile_ns": 4916207,
+      "run_ns": 236619
+    },
+    {
+      "case": "vm-64",
+      "round": 6,
+      "mode": "quick",
+      "wall_ns": 5046387,
+      "compile_ns": 3190262,
+      "run_ns": 311589
+    },
+    {
+      "case": "vm-64",
+      "round": 6,
+      "mode": "regular",
+      "wall_ns": 7354941,
+      "compile_ns": 5435447,
+      "run_ns": 295809
+    }
+  ]
+}

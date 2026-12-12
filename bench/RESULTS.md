@@ -20,33 +20,29 @@ The chart used the external wtime-aot v0.12.0 CLI. A [separate comparison](resul
 
 ### Overlapping checks and native code generation
 
-One job checks lifetimes while seven generate Wasm and compile it for Linux x64. The [optional Goose worker](../selfhost/aot-jobs/README.md) finished ahead of the standard compiler in [all eight matched pairs](results/2026-12-12/wtime-013/README.md#building-a-native-executable). Median paired elapsed time fell **24.0%**. Both paths use wtime `21fc8ba` in the same process as the compiler. Every executable was identical.
+One job checks lifetimes while seven generate Wasm and compile it for Linux x64. The [optional Goose worker](../selfhost/aot-jobs/README.md) finished ahead of the standard compiler in [all eight matched pairs](results/2026-12-12/cold-tiers/README.md#linux-x64-output). Median paired elapsed time fell **21.7%**. Both paths use wtime `21fc8ba` in the same process as the compiler. Every executable was identical.
 
-![Median Linux x64 self-build at matched load, 1.685 seconds standard and 1.279 seconds with the Goose worker](charts/aot_overlap.svg)
+![Median Linux x64 self-build at matched load, 1.193 seconds standard and 0.937 seconds with the Goose worker](charts/aot_overlap.svg)
 
 The black lines show the fastest and slowest runs. Shorter bars mean faster builds. A [separate comparison](results/2026-12-12/aot-oneshot/README.md) isolated the cost of retaining compiled functions after a single build. Skipping that work saved 1.8% in elapsed time and 2.3% in peak memory.
 
 ### Running the compiler natively or in wtime-aot
 
-This separate test uses an earlier source snapshot. Here wtime-aot runs the portable compiler, and every build produces a Wasm64 module.
+Each process compiled the same full source tree to Wasm64 at `-O2`. Native `goosew` took **0.680 s** with eight jobs. The portable compiler used two jobs with private Wasm memories. It took **1.619 s on V8**, **1.950 s on wtime-aot** and **1.764 s on FastCompile**. Background work used about four logical CPUs.
 
-Under low contention, native `goosew` with eight jobs took **0.565 s**. Running the portable compiler in a cold wtime-aot process took **2.045 s**.
+![Full compiler rebuilds in fresh processes, with and without cached engine code](charts/self_compile.svg)
 
-![Median time to rebuild the compiler natively or inside wtime-aot](charts/self_compile.svg)
-
-Each bar shows the median of eight runs. The black line spans the fastest and slowest runs. The cold run includes translating the Wasm compiler to machine code. The cached run reuses that code and still compiles every Goose source file. We measured [reference type caching](results/2026-12-12/stage-speed/README.md) separately under heavier load. [Run details and raw data](results/2026-12-12/self-compile/README.md) · [Memory limit for this workload](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+Bars show medians of four runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [Reference runs](results/2026-12-12/cold-tiers/README.md#reference-runs) · [Earlier low-contention test](results/2026-12-12/self-compile/README.md) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
 ### Cold startup on wtime-aot
 
-The [two-job compiler](../selfhost/wasm-jobs/README.md) ran in fresh processes under heavy load. Switching from wtime v0.12.0 to [`21fc8ba`](results/2026-12-12/wtime-013/README.md) reduced user instructions by 1.7% for a full build. We measured startup with `--help` twice per host. Each of the six full builds per host includes startup.
+In [eight separate pairs](results/2026-12-12/cold-tiers/README.md), FastCompile finished all eight rebuilds sooner. It cut the time spent translating the compiler by **49.0%**. The resulting machine code ran the compiler **7.1% longer**. Overall, builds took **11.0% less time** by the median of within-pair changes. Background work used a median of 3.1 CPUs during regular builds and 2.9 during FastCompile builds.
 
-![ShortRun used 25.88 billion instructions at startup and 46.85 billion for a full compiler rebuild](charts/aot_instructions.svg)
+![Regular runner at 1.840 s and FastCompile at 1.639 s](charts/aot_time.svg)
 
-In [back-to-back trials](results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) both runners used `21fc8ba`. We alternated which ran first. Each bar shows the median percentage change within pairs. Bars to the left show time saved. CPU time sums the time spent on all threads.
+Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. We measured startup separately with `--help`. FastCompile used **35% fewer instructions** at startup and **15% fewer** for a full rebuild including startup.
 
-![ShortRun increased elapsed time by 34.42% with four CPUs and 4.88% with 16. CPU time fell by 10.61% and 13.06% respectively.](charts/aot_time.svg)
-
-ShortRun used less CPU time in all 12 pairs and finished sooner in one of six pairs at each CPU setting. Other processes shared the CPUs. The four-CPU runs in particular varied widely, so these elapsed times may differ on an idle machine.
+![Startup fell from 33.97 to 22.09 billion instructions and a full build from 54.53 to 46.37 billion](charts/aot_instructions.svg)
 
 ### Compiler validation
 

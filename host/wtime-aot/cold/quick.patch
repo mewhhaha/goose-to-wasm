@@ -1,0 +1,202 @@
+diff --git a/tools/wtime-aot/host/src/config.rs b/tools/wtime-aot/host/src/config.rs
+index 3f7f2d2..64cc2a2 100644
+--- a/tools/wtime-aot/host/src/config.rs
++++ b/tools/wtime-aot/host/src/config.rs
+@@ -26,6 +26,10 @@ pub enum OptLevel {
+     /// Reduce x64 compilation work for short-lived modules. Retain normal
+     /// optimization for cached builds, profiles and custom layouts.
+     ShortRun,
++    /// Compile eligible uncached x64 Store modules with one independent SSA
++    /// pass per function. Reduces compilation work at the cost of slower
++    /// guest execution. Unsupported configurations retain normal optimization.
++    FastCompile,
+ }
+
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+@@ -651,7 +655,7 @@ impl Config {
+     }
+
+     /// Sets the native AOT optimization level (`OptLevel::None`, `OptLevel::Speed`,
+-    /// `OptLevel::SpeedAndSize`, or `OptLevel::ShortRun`). Native alias for [`Self::cranelift_opt_level`].
++    /// `OptLevel::SpeedAndSize`, `OptLevel::ShortRun`, or `OptLevel::FastCompile`). Native alias for [`Self::cranelift_opt_level`].
+     pub fn opt_level(&mut self, level: OptLevel) -> &mut Self {
+         self.opt_level = level;
+         self
+diff --git a/tools/wtime-aot/host/src/module.rs b/tools/wtime-aot/host/src/module.rs
+index 6a9e78b..fbb8ef2 100644
+--- a/tools/wtime-aot/host/src/module.rs
++++ b/tools/wtime-aot/host/src/module.rs
+@@ -1828,8 +1828,10 @@ pub(crate) fn compile_wasm_so(
+     outline: &crate::NativeOutlinePlan,
+ ) -> Result<Vec<u8>> {
+     #[cfg(target_arch = "x86_64")]
+-    if engine.config().opt_level == OptLevel::ShortRun
+-        && engine.config().cache.is_none()
++    if matches!(
++        engine.config().opt_level,
++        OptLevel::ShortRun | OptLevel::FastCompile
++    ) && engine.config().cache.is_none()
+         && engine.config().artifact_cache_dir.is_none()
+         && engine.inner.aot_session.is_none()
+         && engine.config().pgo_profile.is_none()
+@@ -1840,7 +1842,12 @@ pub(crate) fn compile_wasm_so(
+         // This path always validates the complete binary under the engine's
+         // exact feature set and limits. It never consults a validation cache.
+         let opts = x64_store_options(engine, policy);
+-        return wtime_aot::x64::compile_wasm_to_x64_short_run(wasm_bytes, &opts)
++        let compile = if engine.config().opt_level == OptLevel::FastCompile {
++            wtime_aot::x64::compile_wasm_to_x64_baseline
++        } else {
++            wtime_aot::x64::compile_wasm_to_x64_short_run
++        };
++        return compile(wasm_bytes, &opts)
+             .map_err(|e| Error::msg(format!("wtime-aot x64 compile failed: {e}")));
+     }
+     Module::validate(engine, wasm_bytes)?;
+diff --git a/tools/wtime-aot/host/tests/fast_compile.rs b/tools/wtime-aot/host/tests/fast_compile.rs
+new file mode 100644
+index 0000000..4210830
+--- /dev/null
++++ b/tools/wtime-aot/host/tests/fast_compile.rs
+@@ -0,0 +1,57 @@
++#![cfg(target_arch = "x86_64")]
++
++use wtime_aot_host::{Config, Engine, Linker, Module, OptLevel, Store, Trap};
++
++#[test]
++fn fast_compile_validates_all_bodies_and_respects_disabled_features() {
++    let mut config = Config::new();
++    config.opt_level(OptLevel::FastCompile);
++    let engine = Engine::new(&config).unwrap();
++    // Even the unexported function must be checked.
++    let bad =
++        wat::parse_str("(module (func (export \"run\")) (func (result i32) i64.const 1))").unwrap();
++    assert!(Module::new(&engine, bad).is_err());
++    let bytes = wat::parse_str("(module (memory i64 1))").unwrap();
++    assert!(Module::new(&engine, &bytes).is_ok());
++    config.wasm_memory64(false);
++    assert!(Module::new(&Engine::new(&config).unwrap(), bytes).is_err());
++}
++
++#[test]
++fn fast_compile_keeps_memory64_addresses_and_instance_state() {
++    let wasm = wat::parse_str(
++        r#"(module
++        (import "env" "inc" (func $inc (param i32) (result i32)))
++        (memory i64 1 2)
++        (func (export "next") (param $where i64) (result i32)
++          local.get $where
++          local.get $where
++          i32.load
++          call $inc
++          i32.store
++          local.get $where
++          i32.load))"#,
++    )
++    .unwrap();
++    let mut config = Config::new();
++    config.opt_level(OptLevel::FastCompile);
++    let engine = Engine::new(&config).unwrap();
++    let module = Module::new(&engine, wasm).unwrap();
++    let mut linker = Linker::new(&engine);
++    linker
++        .func_wrap("env", "inc", |v: i32| -> i32 { v + 1 })
++        .unwrap();
++    for _ in 0..2 {
++        let mut store = Store::new(&engine, ());
++        let instance = linker.instantiate(&mut store, &module).unwrap();
++        let next = instance
++            .get_typed_func::<i64, i32>(&mut store, "next")
++            .unwrap();
++        assert_eq!(next.call(&mut store, 0).unwrap(), 1);
++        for address in [65533, 1_i64 << 32, -1] {
++            let err = next.call(&mut store, address).unwrap_err();
++            assert_eq!(err.downcast_ref::<Trap>(), Some(&Trap::MemoryOutOfBounds));
++        }
++        assert_eq!(next.call(&mut store, 0).unwrap(), 2);
++    }
++}
+diff --git a/tools/wtime-aot/src/x64/compile/baseline/mod.rs b/tools/wtime-aot/src/x64/compile/baseline/mod.rs
+index e507ab1..6f33c80 100644
+--- a/tools/wtime-aot/src/x64/compile/baseline/mod.rs
++++ b/tools/wtime-aot/src/x64/compile/baseline/mod.rs
+@@ -18,18 +18,34 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ use std::sync::{Mutex, OnceLock};
+
+ pub(super) fn eligible(m: &X64Module, opts: &X64CompileOptions) -> bool {
+-    eligible_options(opts)
++    let store = opts.target == crate::x64::module::X64Target::StoreCdylib;
++    // The Store path uses full decoded bodies and SSA throughout. Keep
++    // sessions, profiles and special layouts on the optimizing pipeline.
++    let supported = if store {
++        standard_options(opts)
++            && opts.effective_pgo_profile().is_none()
++            && opts.inc_cache_dir.is_none()
++            && opts.cache_key_salt.is_none()
++            && m.extra_memories.is_empty()
++            && m.imported_globals.is_empty()
++            && !m.uses_call_ref
++    } else {
++        eligible_options(opts) && !m.memory64
++    };
++    supported
+         && !m.uses_gc
+         && !m.uses_exceptions
+         && !m.uses_continuations
+         && !m.uses_threads
+-        && !m.memory64
+         && !m.memory_shared
+ }
+
+ pub(super) fn eligible_options(opts: &X64CompileOptions) -> bool {
+-    opts.target != crate::x64::module::X64Target::StoreCdylib
+-        && !opts.debug_info
++    opts.target != crate::x64::module::X64Target::StoreCdylib && standard_options(opts)
++}
++
++fn standard_options(opts: &X64CompileOptions) -> bool {
++    !opts.debug_info
+         && !opts.consume_fuel
+         && !opts.spectre_mitigations
+         && opts.pgo_gen_path.is_none()
+@@ -185,7 +201,10 @@ impl Plan {
+             compiler.body(i)?
+         } else {
+             let body = compiler.body(i)?;
+-            if !optimize_hot {
++            // The direct emitter assumes memory32 and a standalone context.
++            // Store modules keep the common checked SSA lowering, including
++            // memory64 addressing, host imports and runtime traps.
++            if !optimize_hot && opts.target != crate::x64::module::X64Target::StoreCdylib {
+                 scratch.program.lower_body(&body.instructions);
+                 if let Some(asm) =
+                     emit::compile(&body, &scratch.program, module, layout, ro, fi, budget)?
+diff --git a/tools/wtime-aot/src/x64/compile/mod.rs b/tools/wtime-aot/src/x64/compile/mod.rs
+index c9baf60..3a9260c 100644
+--- a/tools/wtime-aot/src/x64/compile/mod.rs
++++ b/tools/wtime-aot/src/x64/compile/mod.rs
+@@ -563,7 +563,9 @@ pub fn compile_wasm_to_x64_short_run(
+ }
+
+ /// Compiles eligible scalar and SIMD functions directly after a local lifetime scan.
+-/// Large parallel builds use projected validation to bound retained instruction storage.
++/// Eligible Store modules use full validation and per-function SSA lowering,
++/// including for memory64. They never enter the direct memory32 emitter.
++/// Large standalone builds use projected validation to bound instruction storage.
+ /// A matching PGO profile selects hot functions for SSA optimization. Unsupported
+ /// bodies use SSA too. Modules needing GC, special instrumentation or custom IR
+ /// limits use the regular pipeline. This entry point skips incremental IR caching.
+diff --git a/tools/wtime-aot/src/x64/compile/tiering.rs b/tools/wtime-aot/src/x64/compile/tiering.rs
+index 978f117..ade1768 100644
+--- a/tools/wtime-aot/src/x64/compile/tiering.rs
++++ b/tools/wtime-aot/src/x64/compile/tiering.rs
+@@ -39,7 +39,8 @@ pub(super) fn reserve_slots(
+     n: usize,
+ ) -> Result<(), X64CompileError> {
+     use X64CompileError::AdmissionRejected;
+-    if !baseline::eligible(module, opts)
++    if opts.target == crate::x64::module::X64Target::StoreCdylib
++        || !baseline::eligible(module, opts)
+         || n == 0
+         || !module.dyn_tables.is_empty()
+         || !module.extra_memories.is_empty()

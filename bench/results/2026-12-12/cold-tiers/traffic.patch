@@ -1,0 +1,18 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -419,6 +419,7 @@
+             let ptr = arg_u64(args, 1)?;
+             let len = arg_u64(args, 2)? as usize;
+             let contained = arg_i64(args, 3)? != 0;
++            eprintln!("spawn {worker_id} {len}");
+             let packet = if len > 0 { read_mem(caller, ptr, len)? } else { Vec::new() };
+             let rt = caller.data().threads.clone().ok_or_else(|| host_err("thread runtime not initialized"))?;
+             let id = rt.spawn(worker_id, packet, contained).map_err(host_err)?;
+@@ -445,6 +446,7 @@
+             let qkey = arg_i64(args, 0)? as i32;
+             let ptr = arg_u64(args, 1)?;
+             let len = arg_u64(args, 2)? as usize;
++            eprintln!("qput {qkey} {len}");
+             let bytes = if len > 0 { read_mem(caller, ptr, len)? } else { Vec::new() };
+             let rt = caller.data().threads.clone().ok_or_else(|| host_err("thread runtime not initialized"))?;
+             Ok(Out::Int(i64::from(rt.qput(qkey, bytes))))

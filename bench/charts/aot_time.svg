@@ -1,38 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="366" viewBox="0 0 960 366" role="img" aria-labelledby="title">
-<title id="title">ShortRun vs. regular wtime-aot · 21fc8ba</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="261" viewBox="0 0 960 261" role="img" aria-labelledby="title">
+<title id="title">Cold Wasm64 self-build · seconds</title>
 <defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse">
 <path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="white" stroke-opacity=".33" stroke-width="3"/>
 </pattern></defs>
-<rect x="1" y="1" width="958" height="364" rx="12" fill="white" stroke="#d9e2ec"/>
+<rect x="1" y="1" width="958" height="259" rx="12" fill="white" stroke="#d9e2ec"/>
 <g font-family="DejaVu Sans, sans-serif">
-<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">ShortRun vs. regular wtime-aot · 21fc8ba</text>
-<path d="M295.00 64.00 L295.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="295.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">-20%</text>
-<path d="M385.00 64.00 L385.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="385.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">-10%</text>
-<path d="M475.00 64.00 L475.00 318.00" stroke="#50647a" stroke-width="2"/>
-<text x="475.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0%</text>
-<path d="M565.00 64.00 L565.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="565.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">+10%</text>
-<path d="M655.00 64.00 L655.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="655.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">+20%</text>
-<path d="M745.00 64.00 L745.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="745.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">+30%</text>
-<path d="M835.00 64.00 L835.00 318.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="835.00" y="344.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">+40%</text>
-<text x="26.00" y="129.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">4 CPUs</text>
-<text x="226.00" y="102.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Elapsed</text>
-<rect x="475.00" y="77.00" width="309.82" height="38.00" rx="2" fill="#ffae32"/>
-<text x="794.82" y="102.00" text-anchor="start" font-size="18" font-weight="700" fill="#994800">+34.42%</text>
-<text x="226.00" y="156.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">CPU time</text>
-<rect x="379.49" y="131.00" width="95.51" height="38.00" rx="2" fill="#16c46b"/><rect x="379.49" y="131.00" width="95.51" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="369.49" y="156.00" text-anchor="end" font-size="18" font-weight="700" fill="#00723f">-10.61%</text>
-<text x="26.00" y="263.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">16 CPUs</text>
-<text x="226.00" y="236.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Elapsed</text>
-<rect x="475.00" y="211.00" width="43.95" height="38.00" rx="2" fill="#ffae32"/>
-<text x="528.95" y="236.00" text-anchor="start" font-size="18" font-weight="700" fill="#994800">+4.88%</text>
-<text x="226.00" y="290.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">CPU time</text>
-<rect x="357.50" y="265.00" width="117.50" height="38.00" rx="2" fill="#16c46b"/><rect x="357.50" y="265.00" width="117.50" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="347.50" y="290.00" text-anchor="end" font-size="18" font-weight="700" fill="#00723f">-13.06%</text>
+<text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Cold Wasm64 self-build · seconds</text>
+<rect x="30.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#4397f5"/>
+<text x="65.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Engine translation</text>
+<rect x="302.00" y="62.00" width="26.00" height="17.00" rx="2" fill="#16c46b"/><rect x="302.00" y="62.00" width="26.00" height="17.00" rx="2" fill="url(#stripe)"/>
+<text x="337.00" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">Guest and other costs</text>
+<path d="M239.00 97.00 L239.00 213.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="239.00" y="239.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
+<path d="M353.80 97.00 L353.80 213.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="353.80" y="239.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M468.60 97.00 L468.60 213.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="468.60" y="239.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
+<path d="M583.40 97.00 L583.40 213.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="583.40" y="239.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M698.20 97.00 L698.20 213.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="698.20" y="239.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<path d="M813.00 97.00 L813.00 213.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="813.00" y="239.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2.5</text>
+<text x="224.00" y="132.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Regular</text>
+<rect x="239.00" y="107.00" width="127.11" height="38.00" rx="2" fill="#4397f5"/>
+<text x="302.56" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.55</text>
+<rect x="366.11" y="107.00" width="295.43" height="38.00" rx="2" fill="#16c46b"/><rect x="366.11" y="107.00" width="295.43" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="513.83" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">1.29</text>
+<text x="671.55" y="132.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.840 s</text>
+<text x="224.00" y="190.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">FastCompile</text>
+<rect x="239.00" y="165.00" width="61.97" height="38.00" rx="2" fill="#4397f5"/>
+<text x="269.99" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.27</text>
+<rect x="300.97" y="165.00" width="314.36" height="38.00" rx="2" fill="#16c46b"/><rect x="300.97" y="165.00" width="314.36" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="458.15" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">1.37</text>
+<text x="625.33" y="190.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.639 s</text>
 </g>
 </svg>

@@ -103,21 +103,21 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ### Rebuilding the compiler
 
-In a separate low-contention test on an earlier source snapshot, native `goosew` rebuilt the compiler in **0.565 s** with eight jobs. The portable compiler took **2.045 s** in a cold wtime-aot process and **1.675 s** with the engine’s machine code cached. All [32 builds](bench/results/2026-12-12/self-compile/README.md) compiled every source file at `-O2` and produced identical Wasm64 output. Bars show medians and black lines span the eight trials for each configuration.
+Native `goosew` rebuilt the compiler as Wasm64 in **0.680 s** with eight jobs. The portable compiler used two jobs and took **1.950 s** on wtime-aot, **1.764 s** on the experimental FastCompile runner and **1.619 s** on V8. Only the cached bar reuses engine machine code. All [28 builds](bench/results/2026-12-12/cold-tiers/README.md#reference-runs) compiled every source file at `-O2` and wrote identical bytes.
 
-![Full compiler rebuilds under low contention, including 0.770 s for native with one job](bench/charts/self_compile.svg)
+![Full Wasm64 builds with native goosew, V8 and wtime-aot, including a 1.345 s prepared run](bench/charts/self_compile.svg)
 
-For a **native Linux x64 executable**, the [optional Goose worker](selfhost/aot-jobs/README.md) starts generating code while the main thread checks lifetimes. With eight jobs and the same wtime revision, the median fell from **1.685 s to 1.279 s**. The worker finished sooner in [all eight matched pairs](bench/results/2026-12-12/wtime-013/README.md#building-a-native-executable). Every build produced the same executable.
+Bars show medians and black lines span four runs. Other work used about four logical CPUs. The [earlier 0.565 s native result](bench/results/2026-12-12/self-compile/README.md) used different sources and a quieter machine.
+
+For a **native Linux x64 executable**, the [optional Goose worker](selfhost/aot-jobs/README.md) starts generating code while the main thread checks lifetimes. With eight jobs and the same wtime revision, the median fell from **1.193 s to 0.937 s**. The worker finished sooner in [all eight matched pairs](bench/results/2026-12-12/cold-tiers/README.md#linux-x64-output). Every build produced the same executable.
 
 For smaller programs the optional compiler can skip worker startup and keep all eight jobs available for individual stages. With explicit `--jobs 8`, [four examples took 18–24% less time](bench/results/2026-12-12/aot-selection/README.md) than with the previous worker policy. The compiler self-build still uses the worker.
 
 ### Cold startup on wtime-aot
 
-Running the portable compiler on [wtime `21fc8ba`](bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) took **1.7% fewer instructions** than on v0.12.0. Elapsed time barely changed. The experimental ShortRun host cut instructions by another **24% at startup** and **14% for a full rebuild**. Startup runs the compiler with `--help`. The two-job rebuild includes startup.
+[FastCompile](host/wtime-aot/README.md#experimental-cold-runner) spends less time optimizing the portable compiler before it starts. In a separate [eight-pair test](bench/RESULTS.md#cold-startup-on-wtime-aot) under lighter load, it finished every rebuild sooner. Median elapsed time fell from **1.840 s to 1.639 s**. Compute-heavy programs can run slower, so the regular runner remains the default.
 
-![Startup and full rebuild instructions in billions for wtime v0.12.0, revision 21fc8ba and ShortRun at the same revision](bench/charts/aot_instructions.svg)
-
-ShortRun used less CPU time in all 12 head-to-head builds but [finished later in 10](bench/RESULTS.md#cold-startup-on-wtime-aot). These tests ran on a busy machine. The regular runner remains the default.
+![Cold Wasm64 builds showing time spent translating the compiler and running it](bench/charts/aot_time.svg)
 
 ### Building small programs
 

@@ -1,0 +1,18 @@
+--- a/tools/wtime-aot/src/x64/compile/pipeline.rs
++++ b/tools/wtime-aot/src/x64/compile/pipeline.rs
+@@ -1369,6 +1369,7 @@
+                     }
+                 }
+                 for (bi, mut ir) in local_batch.drain(..) {
++                    let probe_start = std::time::Instant::now();
+                     if failed.load(Ordering::Acquire) {
+                         break 'outer;
+                     }
+@@ -1417,6 +1418,7 @@
+                                 &mut ra_scratch,
+                             )?;
+                             loc_ra = loc_ra.saturating_add(tr.elapsed().as_nanos() as u64);
++                            eprintln!("probe {} {} {} {}", bi, ir.val_tys.len(), probe_start.elapsed().as_nanos(), tr.elapsed().as_nanos());
+                             if opts.verify {
+                                 verify_alloc_with_config(&ir, &alloc, alloc_cfg)?;
+                             }

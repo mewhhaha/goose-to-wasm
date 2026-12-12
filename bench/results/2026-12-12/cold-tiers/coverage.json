@@ -1,0 +1,20 @@
+{
+  "all": {
+    "functions": 2950,
+    "body_bytes": 9495795,
+    "optimization_and_allocation_ns": 11126140576,
+    "allocation_ns": 5241392351
+  },
+  "entered": {
+    "functions": 988,
+    "body_bytes": 3777870,
+    "optimization_and_allocation_ns": 4667598084,
+    "allocation_ns": 2143678108
+  },
+  "uncalled": {
+    "functions": 1962,
+    "body_bytes": 5717925,
+    "optimization_and_allocation_ns": 6458542492,
+    "allocation_ns": 3097714243
+  }
+}

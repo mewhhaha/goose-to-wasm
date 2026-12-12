@@ -9,7 +9,7 @@ BENCH = Path(__file__).resolve().parent
 DEC8 = BENCH / "results/2026-12-08"
 PORTABLE = BENCH / "results/2026-12-11/readme"
 REBUILD = BENCH / "results/2026-12-12/self-compile"
-AOT_RUN = REBUILD.parent / "wtime-013"
+COLD = REBUILD.parent / "cold-tiers"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -214,7 +214,7 @@ def build_speed():
                            ("Goose worker", "new", (GREEN, True)))
     for name, title, groups, modes, ticks in [
         ("aot_overlap", "Linux x64 self-build at matched load (seconds)",
-         read(AOT_RUN / "comparison.json")["pairs"], [stock, worker], [0, 0.5, 1, 1.5, 2]),
+         read(COLD / "native.json")["pairs"], [stock, worker], [0, 0.5, 1, 1.5]),
         ("aot_contention", "Linux x64 self-build under heavy CPU load (seconds)",
          read(folder / "rounds.json")["rounds"], [stock, fork, worker], range(10)),
     ]:
@@ -226,15 +226,19 @@ def build_speed():
 
 
 def self_builds():
-    rounds = read(REBUILD / "repeat.json")["rounds"]
-    standard = [
-        ("Native · 1 job", "native1", (GREEN, False)), ("Native · 8 jobs", "native8", (GREEN, True)),
-        ("wtime-aot · cold", "stock", (BLUE, False)), ("wtime-aot · cached", "precompiled", (BLUE, True)),
+    controls = read(COLD / "controls.json")["runs"]
+    modes = [
+        ("Native · 1 job", "native-1", (GREEN, False)),
+        ("Native · 8 jobs", "native-8", (GREEN, True)),
+        ("V8 · cold", "v8-2", (MANGO, False)),
+        ("wtime-aot · cold", "regular-2", (BLUE, False)),
+        ("FastCompile · cold", "quick-2", (JADE, True)),
+        ("wtime-aot · cached", "prepared-2", (BLUE, True)),
     ]
-    samples = [[r[key]["wall"] for r in rounds] for _, key, _ in standard]
+    samples = [[r["wall"] for r in controls if r["mode"] == key] for _, key, _ in modes]
     yield "self_compile", horizontal(
-        "Full Wasm64 rebuild · low contention",
-        [(label, median(times), style) for (label, _, style), times in zip(standard, samples)],
+        "Full Wasm64 rebuild · seconds",
+        [(label, median(times), style) for (label, _, style), times in zip(modes, samples, strict=True)],
         [0, .5, 1, 1.5, 2, 2.5], "{:.3f} s",
         ranges=[(min(times), max(times)) for times in samples])
 
@@ -267,50 +271,33 @@ def self_builds():
 
 
 def cold_builds():
-    # The help control and the complete rebuild are independent measurements.
-    startup = read(AOT_RUN / "startup.json")
-    builds = read(AOT_RUN / "three.json")
-    hosts = {"old": "old/runner", "current": "new/runner", "cold": "new/cold"}
-    if any(r["sha256"] != builds["sha256"][hosts[r["host"]]] for r in startup):
+    startup = read(COLD / "startup.json")
+    builds = read(COLD / "idle.json")
+    hosts = {"standard": "stock", "quick": "verified"}
+    if any(r["sha256"] != builds["sha256"][r["host"]] for r in startup):
         raise ValueError("Startup and rebuild host binaries differ")
+
     def counts(rows, field, keys):
         return [median(r["instructions"] for r in rows if r[field] == key) / 1e9 for key in keys]
 
     yield "aot_instructions", grouped(
-        "Two-job wtime-aot · billions of instructions",
-        [("Startup with --help", counts(startup, "host", hosts)),
-         ("Full compiler rebuild", counts(builds["runs"], "mode", ("host-old", "host-new", "host-cold")))],
-        [("Stock v0.12.0", (BLUE, False)), ("Stock 21fc8ba", (MANGO, False)),
-         ("ShortRun 21fc8ba", (GREEN, True))],
+        "Cold wtime-aot · billions of instructions",
+        [("Startup with --help", counts(startup, "host", hosts.values())),
+         ("Full compiler rebuild", counts(builds["runs"], "mode", hosts))],
+        [("Regular", (BLUE, False)), ("FastCompile", (GREEN, True))],
         range(0, 61, 10), "{:.2f}")
 
-    # Pair by round. Ratios of the independent medians can give a different answer.
-    body = []
-    center, scale = 475, 9
-    for tick in (-20, -10, 0, 10, 20, 30, 40):
-        x = center + tick * scale
-        body.extend([line(x, 64, x, 318, GRID if tick else MUTED, 1 if tick else 2,
-                          "4 4" if tick else ""),
-                     text(x, 344, f"{tick:+}%" if tick else "0%", 16, MUTED, align="middle")])
-    for i, (cpus, filename) in enumerate([(4, "four.json"), (16, "adjacent.json")]):
-        runs = read(AOT_RUN / filename)["runs"]
-        regular = {r["round"]: r for r in runs if r["mode"] == "host-new"}
-        short = {r["round"]: r for r in runs if r["mode"] == "host-cold"}
-        if regular.keys() != short.keys() or len(regular) * 2 != len(runs):
-            raise ValueError(f"Incomplete or duplicate pairs in {filename}")
-        top = 96 + 134 * i
-        body.append(text(26, top + 33, f"{cpus} CPUs", 18, bold=True))
-        for j, (metric, label) in enumerate([("wall", "Elapsed"), ("cpu", "CPU time")]):
-            change = 100 * median(short[k][metric] / regular[k][metric] - 1 for k in regular)
-            y = top + j * 54
-            offset = change * scale
-            if not -20 <= change <= 40:
-                raise ValueError(f"Expand the axis for {filename}")
-            color, pad, align = (GREEN, -10, "end") if change < 0 else (MANGO, 10, "start")
-            body.extend([text(226, y + 6, label, 17, bold=True, align="end"),
-                         bar(center + min(0, offset), y - 19, abs(offset), 38, (color, metric == "cpu")),
-                         text(center + offset + pad, y + 6, f"{change:+.2f}%", 18, LABEL[color], True, align)])
-    yield "aot_time", svg("ShortRun vs. regular wtime-aot · 21fc8ba", 366, body)
+    # Keep both components from the same trials so the stack adds up to median elapsed time.
+    rows = []
+    for mode, name in [("standard", "Regular"), ("quick", "FastCompile")]:
+        runs = sorted((r for r in builds["runs"] if r["mode"] == mode), key=lambda r: r["wall"])
+        if sorted(r["round"] for r in runs) != list(range(1, 9)):
+            raise ValueError(f"Incomplete or duplicate {mode} trials")
+        engine = median(r["compile_ns"] for r in runs[3:5]) / 1e9
+        rows.append((name, (engine, median(r["wall"] for r in runs) - engine), None))
+    yield "aot_time", horizontal(
+        "Cold Wasm64 self-build · seconds", rows, [0, 0.5, 1, 1.5, 2, 2.5], "{:.3f} s",
+        [("Engine translation", (BLUE, False)), ("Guest and other costs", (GREEN, True))])
 
 
 def examples():

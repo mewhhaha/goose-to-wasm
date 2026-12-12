@@ -8,25 +8,23 @@
 <text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Linux x64 self-build at matched load (seconds)</text>
 <path d="M239.00 60.00 L239.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="239.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0</text>
-<path d="M382.50 60.00 L382.50 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="382.50" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
-<path d="M526.00 60.00 L526.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="526.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
-<path d="M669.50 60.00 L669.50 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="669.50" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M430.33 60.00 L430.33 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="430.33" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M621.67 60.00 L621.67 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="621.67" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1</text>
 <path d="M813.00 60.00 L813.00 176.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="813.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2</text>
+<text x="813.00" y="202.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Standard</text>
-<rect x="239.00" y="70.00" width="483.61" height="38.00" rx="2" fill="#4397f5"/>
-<path d="M697.61 89.00 L742.87 89.00" stroke="#11273f" stroke-width="2"/>
-<path d="M697.61 83.00 L697.61 95.00" stroke="#11273f" stroke-width="2"/>
-<path d="M742.87 83.00 L742.87 95.00" stroke="#11273f" stroke-width="2"/>
-<text x="752.87" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.685 s</text>
+<rect x="239.00" y="70.00" width="456.54" height="38.00" rx="2" fill="#4397f5"/>
+<path d="M660.64 89.00 L710.18 89.00" stroke="#11273f" stroke-width="2"/>
+<path d="M660.64 83.00 L660.64 95.00" stroke="#11273f" stroke-width="2"/>
+<path d="M710.18 83.00 L710.18 95.00" stroke="#11273f" stroke-width="2"/>
+<text x="720.18" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.193 s</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Goose worker</text>
-<rect x="239.00" y="128.00" width="367.03" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="367.03" height="38.00" rx="2" fill="url(#stripe)"/>
-<path d="M598.55 147.00 L631.12 147.00" stroke="#11273f" stroke-width="2"/>
-<path d="M598.55 141.00 L598.55 153.00" stroke="#11273f" stroke-width="2"/>
-<path d="M631.12 141.00 L631.12 153.00" stroke="#11273f" stroke-width="2"/>
-<text x="641.12" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.279 s</text>
+<rect x="239.00" y="128.00" width="358.46" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="358.46" height="38.00" rx="2" fill="url(#stripe)"/>
+<path d="M577.44 147.00 L611.25 147.00" stroke="#11273f" stroke-width="2"/>
+<path d="M577.44 141.00 L577.44 153.00" stroke="#11273f" stroke-width="2"/>
+<path d="M611.25 141.00 L611.25 153.00" stroke="#11273f" stroke-width="2"/>
+<text x="621.25" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.937 s</text>
 </g>
 </svg>
