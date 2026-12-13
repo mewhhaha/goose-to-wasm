@@ -1,0 +1,123 @@
+{
+  "compiler": "503f7f7d31a3e611bad98923bdf46129c8be3c6c4f308ddf37261dbcc6b8521f",
+  "runner": "3fa87135ccf51090ad85f63369d2c8a2e3440342f52aa4ab612f34ed1d70263f",
+  "cases": {
+    "stage37g": {
+      "parse": 744035970,
+      "type": 2198914837,
+      "lifetime": 3623183007,
+      "send": 5173718,
+      "opt": 1617933980,
+      "emit": 2747096602,
+      "sha256": "a63c63e1f6e9bccc25d2a25bf0bbb7c623a1b1d55ca9e3522bba2561dea9a9e0"
+    },
+    "f40basic": {
+      "parse": 744036121,
+      "type": 1870988081,
+      "lifetime": 3623182942,
+      "send": 5172562,
+      "opt": 1617934031,
+      "emit": 2747110044,
+      "sha256": "de8850c7d606d598c56478f5f0c7543209d2ec900a7e750827fb796c62bba0e1"
+    },
+    "f40choice": {
+      "parse": 744036095,
+      "type": 1866639896,
+      "lifetime": 3623183026,
+      "send": 5173914,
+      "opt": 1617934088,
+      "emit": 2747085293,
+      "sha256": "3abfa5a05eca4f855da22f9a116a6869f449e8124e580ea238b346ee4bb96bf6"
+    },
+    "f41split": {
+      "parse": 744037034,
+      "type": 1883016497,
+      "lifetime": 3623182939,
+      "send": 5172477,
+      "opt": 1617934002,
+      "emit": 2747082595,
+      "sha256": "5e2fd686dca0cf08e2ba3372718f34c57825f66f9dd6351baaade0fc971e6a0f"
+    },
+    "f41tree": {
+      "parse": 744044905,
+      "type": 1888765393,
+      "lifetime": 3623183046,
+      "send": 5172587,
+      "opt": 1617934014,
+      "emit": 2747083210,
+      "sha256": "a70a893faa956d4a5250025d1a8dfc343a1928789a376b65d517c55701b23933"
+    },
+    "f41tight": {
+      "parse": 744039264,
+      "type": 1828595105,
+      "lifetime": 3623182890,
+      "send": 5172542,
+      "opt": 1617934008,
+      "emit": 2747111913,
+      "sha256": "1044ea7f8d97fdbe9b496f890d2840893d4457dd14a198ad44acef4d3c13c876"
+    },
+    "f42names": {
+      "parse": 744056609,
+      "type": 1765796941,
+      "lifetime": 3623182879,
+      "send": 5172807,
+      "opt": 1617933985,
+      "emit": 2747092565,
+      "sha256": "168c5074fa5a025a4ef26f4847da968854fe137b645141973201bdc857238fd4"
+    },
+    "f42args_stages": {
+      "parse": 744036442,
+      "type": 1746898886,
+      "lifetime": 3623183164,
+      "send": 5172679,
+      "opt": 1617934061,
+      "emit": 2747099929,
+      "sha256": "cf6c12eb9c010a565e6db0989577cff482ba0c97a233ca82babcb009544518ca"
+    },
+    "f43names_nodecay_join": {
+      "parse": 744039645,
+      "type": 1743715914,
+      "lifetime": 3623196341,
+      "send": 5173012,
+      "opt": 1617943609,
+      "emit": 2747099909,
+      "sha256": "9918e14f1d4104815af16ff46dff921dd695271ffa78f4f6e692ed5d98c6debe"
+    },
+    "f45safe": {
+      "parse": 744036237,
+      "type": 1769161261,
+      "lifetime": 3623182987,
+      "send": 5172690,
+      "opt": 1617933995,
+      "emit": 2747013768,
+      "sha256": "837b5cd7a88d832af13be98253697afe62aa75ac4e5563d0fdcd4c35d4b207bd"
+    },
+    "f45int": {
+      "parse": 744037887,
+      "type": 1739085212,
+      "lifetime": 3623183002,
+      "send": 5173605,
+      "opt": 1617933959,
+      "emit": 2747113880,
+      "sha256": "bfda70dfb6b9728419945258f04ed79f0363ef305a398a2dd11b7499941e4331"
+    },
+    "f45leaf": {
+      "parse": 744036025,
+      "type": 1772596092,
+      "lifetime": 3623183152,
+      "send": 5173626,
+      "opt": 1617934100,
+      "emit": 2747091431,
+      "sha256": "6b85c4e45d06ea88af5c291aefbebf42c8464922a77109193a0b05a1a76b0c07"
+    },
+    "stage45g": {
+      "parse": 744036188,
+      "type": 1773695522,
+      "lifetime": 3623183081,
+      "send": 5173135,
+      "opt": 1617934019,
+      "emit": 2747078233,
+      "sha256": "5cf9c1ab1568d7f1e226775957ee752214d0b51f2263c391f6b772ffda4a8f79"
+    }
+  }
+}

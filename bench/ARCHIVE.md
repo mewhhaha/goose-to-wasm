@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Checking scalar expressions and arguments](results/2026-12-13/arguments/README.md)
+
 - [Faster lifetime checks, inlining and Wasm emission](results/2026-12-13/body-checks/README.md)
 
 - [Scanning identifiers and checking local names](results/2026-12-13/names/README.md)
