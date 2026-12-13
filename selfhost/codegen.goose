@@ -145,7 +145,7 @@ struct CgBody {
     // User and start functions use wb_reuse_body. Scalar and hand-written
     // helper bodies use their own encoding paths.
     events: WbEvent[>..]&, record_events: bool = false,
-    code: u8[>..]&, locals: i64[>..]&, slots: CgSlot[>..]&, addresses: CgFrameAddress[>..]&,
+    code: WbCode, locals: i64[>..]&, slots: CgSlot[>..]&, addresses: CgFrameAddress[>..]&,
     labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&, work: i64[>..]&, raw_slots: i64[>..]&, sequences: CgSequence[>..]&,
     constructions: CgConstruction[>..]&, construction_destinations: CgDestination[>..]&, receiving: CgReceiving[>..]&,
     hoists: CgHoist[>..]&,
@@ -279,7 +279,7 @@ fn cg_slot_size(p: Program&, id: i64) -> i64 {
     if cg_relative_type(p, id) && p.types[id].length_storage == 0 { return 10; }
     return cg_size(p, id);
 }
-fn cg_normalize(p: Program&, out: u8[>..]&, id: i64) {
+fn cg_normalize(p: Program&, out: WbCode&, id: i64) {
     if cg_type_kind(p, id) == TY_BOOL { wb_byte(out, 0x45); wb_byte(out, 0x45); return; }
     if cg_type_kind(p, id) != TY_INT { return; }
     let width = p.types[id].count;
@@ -292,7 +292,7 @@ fn cg_normalize(p: Program&, out: u8[>..]&, id: i64) {
         else { wb_byte(out, 0xc1); }
     }
 }
-fn cg_load_fixed(p: Program&, out: u8[>..]&, id: i64, offset: i64) -> bool {
+fn cg_load_fixed(p: Program&, out: WbCode&, id: i64, offset: i64) -> bool {
     if cg_aggregate(p, id) { wa_add(out, offset); return true; }
     let kind = cg_type_kind(p, id);
     if kind == TY_INT {
@@ -309,7 +309,7 @@ fn cg_load_fixed(p: Program&, out: u8[>..]&, id: i64, offset: i64) -> bool {
     if w == 0x7c { wb_mem(out, 0x2b, 3, offset); return true; }
     return false;
 }
-fn cg_store(p: Program&, out: u8[>..]&, id: i64, offset: i64) -> bool {
+fn cg_store(p: Program&, out: WbCode&, id: i64, offset: i64) -> bool {
     if cg_aggregate(p, id) || p.types[id].storage == 1 { return false; }
     let kind = cg_type_kind(p, id);
     if kind == TY_BOOL || kind == TY_INT && p.types[id].count == 8 { wb_mem(out, 0x3a, 0, offset); return true; }
@@ -330,7 +330,7 @@ fn cg_local(f: CgBody&, wasm_type: i64) -> i64 {
 // An event carries the original byte offset, operand and opcode. Locals in
 // the incoming signature do not take part in slot reuse.
 inline fn cg_record(f: CgBody&, opcode: i64, operand: i64) {
-    if f.record_events { f.events.push(WbEvent { start: f.code.len as i32, operand: operand as i32, opcode: opcode as u8 }); }
+    if f.record_events { f.events.push(WbEvent { start: wb_code_len(f.code) as i32, operand: operand as i32, opcode: opcode as u8 }); }
 }
 inline fn cg_control(f: CgBody&, opcode: i64) {
     cg_record(f, opcode, 0);
@@ -371,21 +371,23 @@ inline fn ws() -> i64 { if cg_wide { return 0x7b; } return 0x7e; }
 inline fn wc_bytes() -> i64 { if cg_wide { return 48; } return 24; }
 // Keep address and slice writers as calls when the compiler builds itself.
 // An address or size constant.
-fn wa_const(out: u8[>..]&, value: i64) { if cg_wide { wb_i64(out, value); } else { wb_i32(out, value); } }
+fn wa_const<Sink>(out: Sink&, value: i64) { if cg_wide { wb_i64(out, value); } else { wb_i32(out, value); } }
 // An i32 instruction on addresses: the i64 one of the same name with cg_wide.
-fn wa_op(out: u8[>..]&, op: i64) {
+fn wa_op<Sink>(out: Sink&, op: i64) {
     var opcode = op;
     if cg_wide { if op >= 0x45 && op <= 0x4f { opcode = op + 0x0b; } else if op >= 0x67 && op <= 0x78 { opcode = op + 0x12; } }
     wb_byte(out, opcode);
 }
 // Adds a constant offset to the address on the stack.
-fn wa_add(out: u8[>..]&, offset: i64) { if offset != 0 { wa_const(out, offset); wa_op(out, 0x6a); } }
+fn wa_add<Sink>(out: Sink&, offset: i64) { if offset != 0 { wa_const(out, offset); wa_op(out, 0x6a); } }
 // Loads and stores an address-sized word.
-fn wa_load(out: u8[>..]&, offset: i64) { if cg_wide { wb_mem(out, 0x29, 3, offset); } else { wb_mem(out, 0x28, 2, offset); } }
-fn wa_store(out: u8[>..]&, offset: i64) { if cg_wide { wb_mem(out, 0x37, 3, offset); } else { wb_mem(out, 0x36, 2, offset); } }
+fn wa_load<Sink>(out: Sink&, offset: i64) { if cg_wide { wb_mem(out, 0x29, 3, offset); } else { wb_mem(out, 0x28, 2, offset); } }
+fn wa_store<Sink>(out: Sink&, offset: i64) { if cg_wide { wb_mem(out, 0x37, 3, offset); } else { wb_mem(out, 0x36, 2, offset); } }
 // Word k of a control (base, raw length, limit, raw capacity, image base, mode).
 fn wc_load(out: u8[>..]&, word: i64) { if cg_wide { wb_mem(out, 0x29, 3, word * 8); } else { wb_mem(out, 0x28, 2, word * 4); } }
+fn wc_load(out: WbCode&, word: i64) { if cg_wide { wb_mem(out, 0x29, 3, word * 8); } else { wb_mem(out, 0x28, 2, word * 4); } }
 fn wc_store(out: u8[>..]&, word: i64) { if cg_wide { wb_mem(out, 0x37, 3, word * 8); } else { wb_mem(out, 0x36, 2, word * 4); } }
+fn wc_store(out: WbCode&, word: i64) { if cg_wide { wb_mem(out, 0x37, 3, word * 8); } else { wb_mem(out, 0x36, 2, word * 4); } }
 // The bytes of an address-sized word, and of k of them. A structure the
 // backend lays out itself as u32 words (controls, effect records and their
 // metadata, capture environments, cursor tables) keeps its word order with
@@ -398,21 +400,32 @@ inline fn wn_limit() -> i64 { if cg_wide { return 4611686018427387903; } return 
 inline fn ww(words: i64) -> i64 { return words * wa_bytes(); }
 // Signed i64.extend of an address-sized number.
 inline fn wa_extend_s(out: u8[>..]&) { if !cg_wide { wb_byte(out, 0xac); } }
+inline fn wa_extend_s(out: WbCode&) { if !cg_wide { wb_byte(out, 0xac); } }
 // i64 to address (i32.wrap_i64), address to i64 (i64.extend_i32_u), and an
 // i32 count to and from an address-sized one: nothing where they are the same.
 inline fn wa_wrap(out: u8[>..]&) { if !cg_wide { wb_byte(out, 0xa7); } }
+inline fn wa_wrap(out: WbCode&) { if !cg_wide { wb_byte(out, 0xa7); } }
 inline fn wa_extend(out: u8[>..]&) { if !cg_wide { wb_byte(out, 0xad); } }
+inline fn wa_extend(out: WbCode&) { if !cg_wide { wb_byte(out, 0xad); } }
 inline fn wa_from_i32(out: u8[>..]&) { if cg_wide { wb_byte(out, 0xad); } }
+inline fn wa_from_i32(out: WbCode&) { if cg_wide { wb_byte(out, 0xad); } }
 inline fn wa_to_i32(out: u8[>..]&) { if cg_wide { wb_byte(out, 0xa7); } }
+inline fn wa_to_i32(out: WbCode&) { if cg_wide { wb_byte(out, 0xa7); } }
 // An address as a condition: nonzero.
 inline fn wa_truth(out: u8[>..]&) { if cg_wide { wb_byte(out, 0x50); wb_byte(out, 0x45); } }
+inline fn wa_truth(out: WbCode&) { if cg_wide { wb_pair(out, 0x50, 0x45); } }
 // A slice on the stack: its pointer (an address), its count as an i64, its
 // count as an address-sized number.
 fn ws_ptr(out: u8[>..]&) { if cg_wide { wb_byte(out, 0xfd); wb_u(out, 0x1d); wb_byte(out, 0); } else { wb_byte(out, 0xa7); } }
+fn ws_ptr(out: WbCode&) { if cg_wide { wb_triplet(out, 0xfd, 0x1d, 0); } else { wb_byte(out, 0xa7); } }
 fn ws_count(out: u8[>..]&) { if cg_wide { wb_byte(out, 0xfd); wb_u(out, 0x1d); wb_byte(out, 1); } else { wb_i64(out, 32); wb_byte(out, 0x88); } }
+fn ws_count(out: WbCode&) { if cg_wide { wb_triplet(out, 0xfd, 0x1d, 1); } else { wb_i64(out, 32); wb_byte(out, 0x88); } }
 fn ws_len(out: u8[>..]&) { ws_count(out); wa_wrap(out); }
+fn ws_len(out: WbCode&) { ws_count(out); wa_wrap(out); }
 fn ws_load(out: u8[>..]&, offset: i64) { if cg_wide { wb_byte(out, 0xfd); wb_u(out, 0); wb_u(out, 3); wb_u(out, offset); } else { wb_mem(out, 0x29, 3, offset); } }
+fn ws_load(out: WbCode&, offset: i64) { if cg_wide { wb_triplet(out, 0xfd, 0, 3); wb_u(out, offset); } else { wb_mem(out, 0x29, 3, offset); } }
 fn ws_store(out: u8[>..]&, offset: i64) { if cg_wide { wb_byte(out, 0xfd); wb_u(out, 0x0b); wb_u(out, 3); wb_u(out, offset); } else { wb_mem(out, 0x37, 3, offset); } }
+fn ws_store(out: WbCode&, offset: i64) { if cg_wide { wb_triplet(out, 0xfd, 0x0b, 3); wb_u(out, offset); } else { wb_mem(out, 0x37, 3, offset); } }
 // Makes a slice of the pointer and the count on the stack, both i64 (the
 // pointer after wa_extend).
 fn ws_pack(f: CgBody&) {
@@ -420,7 +433,7 @@ fn ws_pack(f: CgBody&) {
     let count = cg_save(f, 0x7e); wb_byte(f.code, 0xfd); wb_u(f.code, 0x12); cg_get(f, count); wb_byte(f.code, 0xfd); wb_u(f.code, 0x1e); wb_byte(f.code, 1);
 }
 fn cg_begin(f: CgBody&, opcode: i64, result: i64) -> i64 {
-    cg_control(f, opcode); wb_byte(f.code, result);
+    cg_record(f, opcode, 0); wb_pair(f.code, opcode as u8, result as u8);
     f.serial++; f.labels.push(f.serial); return f.serial;
 }
 fn cg_end(f: CgBody&) { cg_control(f, 0x0b); f.labels.pop(); }
@@ -436,7 +449,7 @@ fn cg_branch(p: Program&, f: CgBody&, label: i64, conditional: bool) {
     }
     cg_body_fail(p, f, f.function, "wasm: branch target is outside this function");
 }
-fn cg_zero(out: u8[>..]&, wasm_type: i64) {
+fn cg_zero(out: WbCode&, wasm_type: i64) {
     if wasm_type == 0x7f { wb_i32(out, 0); }
     else if wasm_type == 0x7e { wb_i64(out, 0); }
     else if wasm_type == 0x7d { wb_f32(out, 0.0); }
@@ -595,14 +608,14 @@ fn cg_deferred_immediate(m: CgModule&, f: CgBody&, request: i64, encoding: u8) {
     var width = 5;
     if encoding == CG_ENC_I64 || encoding == CG_ENC_SLICE32 { width = 10; }
     if encoding == CG_ENC_SLICE64 { width = 8; }
-    let item = CgFixup { raw_off: f.code.len, dummy_len: width as u8, req_idx: request, enc_kind: encoding };
+    let item = CgFixup { raw_off: wb_code_len(f.code), dummy_len: width as u8, req_idx: request, enc_kind: encoding };
     let index = m.batch.fixups_len;
     if index == m.batch.fixups.len { m.batch.fixups.push(item); }
     else { m.batch.fixups[index] = item; }
     m.batch.fixups_len++;
-    if encoding == CG_ENC_SLICE64 { f.code.append(CG_PAD_SLICE64); }
-    else if width == 10 { f.code.append(CG_PAD_I64); }
-    else { f.code.append(CG_PAD_U32); }
+    if encoding == CG_ENC_SLICE64 { wb_raw(f.code, CG_PAD_SLICE64); }
+    else if width == 10 { wb_raw(f.code, CG_PAD_I64); }
+    else { wb_raw(f.code, CG_PAD_U32); }
 }
 fn cg_data_reference(m: CgModule&, bytes: u8[:]) -> i64 {
     if m.batch.active { return cg_defer_bytes(m, CG_REQ_DATA, bytes); }
@@ -1972,17 +1985,26 @@ fn cg_sroa_field_type(p: Program&, struct_id: i64, target_fi: i64) -> i64 {
     }
     return -1;
 }
-fn cg_sroa_has_padding(p: Program&, id: i64) -> bool {
-    let size = cg_size(p, id);
+// A scalarized record already has every field value in a local. Store
+// its final field first so a Wasm engine can reuse that access's bounds
+// check for earlier offsets. Keep the existing order for up to four
+// fields and the existing clearing path for records with padding.
+fn cg_sroa_store_layout(p: Program&, id: i64) -> bool, i64, i64 {
     var total: i64 = 0;
+    var index: i64 = -1;
+    var last: i64 = -1;
     var field = p.types[id].first;
     while field >= 0 {
-        let fn_n: const Node& = p.nodes[field];
-        if (fn_n.flags & F_PAD) != 0 { return true; }
-        total += cg_size(p, fn_n.type_id);
-        field = fn_n.next;
+        let n: const Node& = p.nodes[field];
+        if (n.flags & F_PAD) != 0 { return true, -1, -1; }
+        total += cg_size(p, n.type_id);
+        index += 1;
+        last = field;
+        field = n.next;
     }
-    return total != size;
+    if total != cg_size(p, id) { return true, -1, -1; }
+    if !p.wasm_outline || p.optimization < 2 || index < 4 { return false, -1, -1; }
+    return false, last, index;
 }
 fn cg_record_has_self(p: Program&, node: i64) -> bool {
     if node < 0 || p.nodes[node].kind != N_RECORD { return false; }
@@ -2042,10 +2064,16 @@ fn cg_sroa_load_from_addr(p: Program&, f: CgBody&, id: i64, addr_local: i64, bas
     }
 }
 fn cg_sroa_store_to_addr(p: Program&, f: CgBody&, id: i64, base_local: i64, addr_local: i64) {
-    if cg_sroa_has_padding(p, id) { cg_get(f, addr_local); cg_clear_bytes(p, f, cg_size(p, id)); }
+    let padding, last, index = cg_sroa_store_layout(p, id);
+    if padding { cg_get(f, addr_local); cg_clear_bytes(p, f, cg_size(p, id)); }
+    if last >= 0 {
+        let n: const Node& = p.nodes[last];
+        cg_get(f, addr_local); cg_get(f, base_local + index);
+        cg_store(p, f.code, n.type_id, n.integer);
+    }
     var fi: i64 = 0;
     var field = p.types[id].first;
-    while field >= 0 {
+    while field >= 0 && field != last {
         let fn_n: const Node& = p.nodes[field];
         if (fn_n.flags & F_PAD) == 0 {
             cg_get(f, addr_local);
@@ -5212,6 +5240,40 @@ recursive fn cg_range_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
     }
     cg_get(f, result); cg_convert(p, m, f, TYPE_I64, n.type_id, node);
 }
+// A byte destination always repeats its low byte. For wider integers
+// only use literals with the same byte at every position. Keep the
+// conversion itself so its evaluation and any traps precede reservation.
+fn cg_resize_repeats_byte(p: Program&, elem: i64, node: i64) -> bool {
+    let t: const Type& = p.types[elem];
+    if t.kind == TY_BOOL { return true; }
+    if t.kind != TY_INT || t.storage != 0 || t.index_type >= 0 { return false; }
+    if t.count == 8 { return true; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_INTEGER && n.integer == 0 { return true; }
+    if cg_type_kind(p, n.type_id) != TY_INT || cg_unsigned(p, n.type_id) { return false; }
+    if n.kind == N_INTEGER { return n.integer == -1; }
+    return n.kind == N_UNARY && n.integer == T_MINUS && n.left >= 0 &&
+           p.nodes[n.left].kind == N_INTEGER && p.nodes[n.left].integer == 1;
+}
+// A fresh plain record has a fixed layout. Start with one copy at the
+// end of the checked allocation, then double the initialized suffix.
+// Every bulk copy is disjoint with its destination below its source.
+fn cg_repeat_image(p: Program&, m: CgModule&, f: CgBody&, destination: i64, top: i64, stride: i64,
+                   element: i64, fill: i64, node: i64) {
+    cg_get(f, top); wa_const(f.code, stride); wa_op(f.code, 0x6b); let start = cg_save(f, wa());
+    cg_get(f, fill); cg_write_value(p, m, f, element, start, node);
+    let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
+    cg_get(f, start); cg_get(f, destination); wa_op(f.code, 0x6b); let remaining = cg_tee(f, wa());
+    wa_op(f.code, 0x45); cg_branch(p, f, done, true);
+    cg_get(f, top); cg_get(f, start); wa_op(f.code, 0x6b); let ready = cg_save(f, wa());
+    // next = start - min(remaining, ready), always a whole number of records.
+    cg_get(f, start); cg_get(f, remaining); cg_get(f, ready); cg_get(f, remaining); cg_get(f, ready);
+    wa_op(f.code, 0x49); wb_byte(f.code, 0x1b);
+    let bytes = cg_tee(f, wa()); wa_op(f.code, 0x6b); let next = cg_tee(f, wa());
+    cg_get(f, start); cg_get(f, bytes); wb_copy(f.code);
+    cg_get(f, next); cg_set(f, start);
+    cg_branch(p, f, again, false); cg_end(f); cg_end(f);
+}
 recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, builtin: i64) {
     let n: const Node& = p.nodes[node]; let receiver = n.first;
     if receiver < 0 { cg_body_fail(p, f, node, "wasm: array builtin has no receiver"); return; }
@@ -5341,16 +5403,51 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
             cg_get(f, count); cg_get(f, old); wa_op(f.code, 0x6b); added = cg_save(f, wa());
             if region_grow { let bytes = cg_region_array_bytes(p, m, f, id, added, node); reserved = cg_region_reserve_at(p, m, f, base, bytes, node); destination = reserved.cursor; }
             else { cg_get(f, count); cg_owner_read_capacity(p, m, f, base); wa_op(f.code, 0x4b); cg_trap_if(p, m, f, node, "limited array capacity exceeded"); cg_array_element(p, m, f, id, base, old); destination = cg_save(f, wa()); }
-            wa_const(f.code, 0);
         } else {
-            cg_array_reserve(p, m, f, id, base, count, node); cg_get(f, old);
+            cg_array_reserve(p, m, f, id, base, count, node);
         }
-        let index = cg_save(f, wa()); let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
-        cg_get(f, index); cg_get(f, if region { added } else { count }); wa_op(f.code, 0x4f); cg_branch(p, f, done, true);
-        if region { cg_get(f, destination); cg_get(f, index); cg_scale_index(f, stride); wa_op(f.code, 0x6a); }
-        else { cg_array_element(p, m, f, id, base, index); }
-        let location = cg_save(f, wa()); cg_get(f, fill_value); cg_write_value(p, m, f, element, location, node);
-        cg_get(f, index); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, index); cg_branch(p, f, again, false); cg_end(f); cg_end(f);
+        let bulk = region_grow && p.wasm_outline && p.optimization >= 2 &&
+                   m.safe_refs && m.resolver < 0 && m.prefix_helper < 0;
+        // Avoid a second path in the generated code for fixed sizes
+        // below one Wasm page. A dynamic size can grow past that point.
+        let scalar = bulk && stride > 0 &&
+                     (p.nodes[arg].kind != N_INTEGER || p.nodes[arg].integer >= 65536 / stride) &&
+                     cg_resize_repeats_byte(p, element, fill_node);
+        let image = bulk && stride > 0 && p.nodes[fill_node].kind == N_RECORD &&
+                    p.nodes[fill_node].type_id == element && cg_type_kind(p, element) == TY_STRUCT &&
+                    cg_plain_fixed_aggregate(p, element) && !cg_frame_owner(p, element);
+        // The small path advances through the reserved bytes. Growth
+        // and a non-wrapping end were checked before the first store.
+        // Keep short runs out of the bulk helpers on both hosts.
+        let threshold = if scalar { 16 } else { 64 };
+        if scalar || image {
+            let branch = p.nodes[arg].kind != N_INTEGER || p.nodes[arg].integer >= threshold;
+            if branch {
+                cg_get(f, added); wa_const(f.code, threshold); wa_op(f.code, 0x4f); cg_begin(f, 0x04, 0x40);
+                if scalar {
+                    cg_get(f, destination); cg_get(f, fill_value);
+                    if cg_wasm_type(p, element) == 0x7e { wb_byte(f.code, 0xa7); }
+                    cg_get(f, added); cg_scale_index(f, stride); wb_fill(f.code);
+                } else {
+                    cg_repeat_image(p, m, f, destination, reserved.top, stride, element, fill_value, node);
+                }
+                cg_control(f, 0x05);
+            }
+            let loop_top = cg_begin(f, 0x03, 0x40);
+            cg_get(f, fill_value); cg_write_value(p, m, f, element, destination, node);
+            cg_get(f, destination); wa_const(f.code, stride); wa_op(f.code, 0x6a); cg_set(f, destination);
+            cg_get(f, destination); cg_get(f, reserved.top); wa_op(f.code, 0x49);
+            cg_branch(p, f, loop_top, true); cg_end(f);
+            if branch { cg_end(f); }
+        } else {
+            if region { wa_const(f.code, 0); } else { cg_get(f, old); }
+            let index = cg_save(f, wa()); let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
+            cg_get(f, index); cg_get(f, if region { added } else { count }); wa_op(f.code, 0x4f); cg_branch(p, f, done, true);
+            if region { cg_get(f, destination); cg_get(f, index); cg_scale_index(f, stride); wa_op(f.code, 0x6a); }
+            else { cg_array_element(p, m, f, id, base, index); }
+            let location = cg_save(f, wa()); cg_get(f, fill_value); cg_write_value(p, m, f, element, location, node);
+            cg_get(f, index); wa_const(f.code, 1); wa_op(f.code, 0x6a); cg_set(f, index); cg_branch(p, f, again, false); cg_end(f); cg_end(f);
+        }
         if region_grow { cg_region_publish_at(f, reserved.limit, reserved.top); }
     }
     if region_grow {
@@ -6611,13 +6708,13 @@ fn cg_emit_packet_alloc(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = [];
     var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = [];
     var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 1, defers: defers, abandons: abandons };
+    var f = CgBody { events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 1, defers: defers, abandons: abandons };
     wa_const(f.code, 0); let res = cg_save(f, wa());
     cg_get(f, 0); cg_begin(f, 0x04, 0x40);
     cg_get(f, 0); wa_from_i32(f.code); f.scratch = true; cg_allocate(p, m, f, -1); f.scratch = false; cg_set(f, res);
     cg_end(f);
     cg_get(f, res);
-    out.clear(); wb_byte(f.code, 0x0b); wb_body(out, f.locals, f.code);
+    out.clear(); wb_byte(f.code, 0x0b); wb_code_flush(f.code); wb_body(out, locals, code);
     wb_u(bodies, out.len); wb_raw(bodies, out);
 }
 
@@ -6628,7 +6725,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
     var destinations: i64[>..] = []; var work: i64[>..] = []; var raw_slots: i64[>..] = []; var sequences: CgSequence[>..] = [];
     var constructions: CgConstruction[>..] = []; var construction_destinations: CgDestination[>..] = [];
     var receiving: CgReceiving[>..] = []; var defers: i64[>..] = []; var abandons: CgAbandon[>..] = []; var hoists: CgHoist[>..] = [];
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons };
+    var f = CgBody { events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: 3, function_index: m.worker_region_fn, defers: defers, abandons: abandons };
     f.frame = cg_local(f, wa());
     let done = cg_begin(f, 0x02, 0x40);
     var globals: bool[>..] = [];
@@ -6713,12 +6810,14 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
         var pre_raw: i64[>..] = []; var pre_seqs: CgSequence[>..] = []; var pre_cons: CgConstruction[>..] = [];
         var pre_cdests: CgDestination[>..] = []; var pre_recv: CgReceiving[>..] = []; var pre_defs: i64[>..] = [];
         var pre_abands: CgAbandon[>..] = []; var pre_hoists: CgHoist[>..] = [];
-        var pf = CgBody { events: pre_events, code: pre_code, locals: locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, params: 3, defers: pre_defs, abandons: pre_abands };
+        var pf = CgBody { events: pre_events, code: WbCode { backing: pre_code }, locals: f.locals, slots: pre_slots, addresses: pre_addrs, labels: pre_labels, exits: pre_exits, results: pre_results, destinations: pre_dests, work: pre_work, raw_slots: pre_raw, sequences: pre_seqs, constructions: pre_cons, construction_destinations: pre_cdests, receiving: pre_recv, hoists: pre_hoists, params: 3, defers: pre_defs, abandons: pre_abands };
         wa_const(pf.code, cg_align(worker_frame_bytes, 8));
         pf.scratch = true; cg_allocate(p, m, pf, -1); pf.scratch = false;
         cg_set(pf, worker_frame);
+        wb_code_flush(pf.code);
         final_code.append(pre_code);
     }
+    wb_code_flush(f.code);
     final_code.append(code);
     out.clear(); wb_body(out, locals, final_code);
     wb_u(bodies, out.len); wb_raw(bodies, out);
@@ -7060,9 +7159,9 @@ recursive fn cg_expr_name(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             if sl.value { cg_get(f, sl.local); return; }
             if sl.sroa_count > 0 { cg_sroa_materialize(p, f, sym); return; }
             if sl.incoming >= 0 {
-                let start = f.code.len;
+                let start = wb_code_len(f.code);
                 cg_get(f, sl.local); cg_load_fixed(p, f.code, p.symbols[sym].type_id, 0);
-                cg_push_parameter_use(m, CgParameterUse { symbol: sym, start: start, end: f.code.len });
+                cg_push_parameter_use(m, CgParameterUse { symbol: sym, start: start, end: wb_code_len(f.code) });
                 return;
             }
         }
@@ -8191,13 +8290,13 @@ fn cg_parameter_copies(p: Program&, m: CgModule&, f: CgBody&) {
         if symbol < 0 { cg_body_fail(p, f, param, "wasm: parameter has no storage symbol"); return; }
         let id = p.nodes[param].type_id;
         if f.slots[cg_slot_at(f, symbol)].local == index { param = p.nodes[param].next; index++; continue; }
-        let start = f.code.len;
+        let start = wb_code_len(f.code);
         if f.slots[cg_slot_at(f, symbol)].value { cg_get(f, index); cg_scalar_slot_store(p, f, symbol); }
         else if m.regions_enabled && cg_region_value(p, id) { cg_get(f, f.slots[cg_slot_at(f, symbol)].local); cg_get(f, index); wa_const(f.code, cg_size(p, id)); wb_copy(f.code); }
         else { cg_get(f, index); cg_write_value_ex(p, m, f, id, f.slots[cg_slot_at(f, symbol)].local, param, false); }
         if f.coro_inst < 0 && !f.slots[cg_slot_at(f, symbol)].value && m.prefix_helper < 0 && m.resolver < 0 && cg_type_kind(p, id) == TY_REF && !cg_relative_type(p, id) {
             f.slots[cg_slot_at(f, symbol)].incoming = index;
-            cg_push_parameter_use(m, CgParameterUse { symbol: symbol, start: start, end: f.code.len, initial: true });
+            cg_push_parameter_use(m, CgParameterUse { symbol: symbol, start: start, end: wb_code_len(f.code), initial: true });
         }
         param = p.nodes[param].next; index++;
     }
@@ -8324,7 +8423,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     scratch.labels.clear(); scratch.exits.clear(); scratch.results.clear(); scratch.destinations.clear();
     scratch.work.clear(); scratch.raw_slots.clear(); scratch.sequences.clear();
     scratch.constructions.clear(); scratch.construction_destinations.clear(); scratch.receiving.clear(); scratch.defers.clear(); scratch.abandons.clear(); scratch.hoists.clear();
-    var f = CgBody { events: scratch.events, code: scratch.code, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, record_events: true, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons };
+    var f = CgBody { events: scratch.events, code: WbCode { backing: scratch.code }, locals: scratch.locals, slots: slots, addresses: scratch.addresses, labels: scratch.labels, exits: scratch.exits, results: scratch.results, destinations: scratch.destinations, work: scratch.work, raw_slots: scratch.raw_slots, sequences: scratch.sequences, constructions: scratch.constructions, construction_destinations: scratch.construction_destinations, receiving: scratch.receiving, hoists: scratch.hoists, record_events: true, slot_base: slot_base, parallel: m.batch.active, function: function, function_index: function_index, elements: elements, defers: scratch.defers, abandons: scratch.abandons };
     if function >= 0 && function_index >= 0 && function_index < m.functions.len && m.functions[function_index].node == function {
         f.no_print = m.functions[function_index].no_print;
     }
@@ -8367,6 +8466,7 @@ fn cg_emit_function(p: Program&, m: CgModule&, function: i64, function_index: i6
     } else { m.region_functions[function_index].own = f.region_peak; }
 }
 fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&) {
+    wb_code_flush(f.code);
     // Frame size includes literals and call snapshots discovered recursively.
     // Emit the reservation only after that size has become final.
     scratch.body.clear(); var cursor = 0;
@@ -8400,7 +8500,8 @@ fn cg_finish_body(p: Program&, m: CgModule&, f: CgBody&, scratch: CgEmitScratch&
     }
     let body_fixup_count = m.batch.fixups_len;
     let body_event_count = scratch.events.len;
-    scratch.body.append(scratch.code[cursor..]); scratch.code.clear(); cg_emit_prelude(p, m, f);
+    scratch.body.append(scratch.code[cursor..]); scratch.code.clear(); f.code.base = 0; cg_emit_prelude(p, m, f);
+    wb_code_flush(f.code);
     let prelude_bytes = scratch.code.len;
     if f.failed { return; }
     if m.batch.fixups_len > 0 {
@@ -8568,7 +8669,7 @@ fn cg_sp_emit_newroot(p: Program&, m: CgModule&, f: CgBody&, a_loc: i64, b_loc: 
     cg_get(f, tree); cg_get(f, tree); wb_mem(f.code, 0x29, 3, 8); wb_i64(f.code, 1); wb_byte(f.code, 0x7c); wb_mem(f.code, 0x37, 3, 8);
 }
 fn cg_emit_pool_state_body(p: Program&, m: CgModule&, f: CgBody&) {
-    let code: u8[>..]& = f.code;
+    let code: WbCode& = f.code;
     var eshift = 3; if cg_wide { eshift = 4; }
     wb_op(code, 0x23, m.pool_global); let map = cg_save(f, wa());
     cg_get(f, map); wa_op(code, 0x45); cg_begin(f, 0x04, 0x40);
@@ -8628,7 +8729,7 @@ fn cg_emit_pool_state_body(p: Program&, m: CgModule&, f: CgBody&) {
     cg_get(f, st);
 }
 fn cg_sp_body_newnode(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code;
+    let code: WbCode& = f.code;
     if checked {
         let id = m.spc_nodes_type;
         cg_get(f, 1); wb_mem(code, 0x29, 3, 16); let chain = cg_save(f, 0x7e);
@@ -8664,7 +8765,7 @@ fn cg_sp_body_newnode(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
 }
 fn cg_sp_body_fix(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     // Params: 0: state/nodes, 1: path, 2: h, 3: l, 4: was, 5: now [, 6: at]
-    let code: u8[>..]& = f.code;
+    let code: WbCode& = f.code;
     cg_sp_load_base(p, m, f, checked); let base = cg_save(f, wa());
     let done = cg_begin(f, 0x02, 0x40); let again = cg_begin(f, 0x03, 0x40);
     cg_get(f, 3); wb_i64(code, 0); wb_byte(code, 0x57); cg_branch(p, f, done, true);
@@ -8695,7 +8796,7 @@ fn cg_sp_body_fix(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_branch(p, f, again, false); cg_end(f); cg_end(f);
 }
 fn cg_sp_body_delete(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code; let off = if checked { 1 } else { 0 };
+    let code: WbCode& = f.code; let off = if checked { 1 } else { 0 };
     let path = 1 + off; let h = 2 + off; let k = 3 + off; let at = 5;
     cg_sp_load_base(p, m, f, checked); let base = cg_save(f, wa());
     let tree = if checked { 1 } else { base };
@@ -8746,7 +8847,7 @@ fn cg_sp_body_delete(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_branch(p, f, ragain, false); cg_end(f); cg_end(f);
 }
 fn cg_sp_body_insert(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code; let off = if checked { 1 } else { 0 };
+    let code: WbCode& = f.code; let off = if checked { 1 } else { 0 };
     let path = 1 + off; let h = 2 + off; let k = 3 + off; let idx = 4 + off; let cnt = 5 + off; let at = 7;
     cg_sp_load_base(p, m, f, checked); let base = cg_save(f, wa());
     cg_sp_load64(f, path, h, 0); let lf_id = cg_save(f, 0x7e);
@@ -8821,7 +8922,7 @@ fn cg_sp_body_insert(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_branch(p, f, aagain, false); cg_end(f); cg_end(f);
 }
 fn cg_sp_body_near(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code; let off = if checked { 1 } else { 0 };
+    let code: WbCode& = f.code; let off = if checked { 1 } else { 0 };
     let idx = 1 + off; let end_p = 2 + off; let sc = m.span_scratch;
     wa_const(code, sc); let pnode = cg_save(f, wa());
     wa_const(code, sc + 384); let qnode = cg_save(f, wa());
@@ -8905,7 +9006,7 @@ fn cg_sp_body_near(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     wa_const(code, sc + 976); wb_i64(code, 2); wb_mem(code, 0x37, 3, 0);
 }
 fn cg_sp_body_release(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code; let off = if checked { 1 } else { 0 };
+    let code: WbCode& = f.code; let off = if checked { 1 } else { 0 };
     let idx = 1 + off; let cnt = 2 + off; let at = 4; let sc = m.span_scratch;
     wa_const(code, sc); let pnode = cg_save(f, wa());
     wa_const(code, sc + 384); let qnode = cg_save(f, wa());
@@ -8949,7 +9050,7 @@ fn cg_sp_body_release(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_end(f); cg_end(f);
 }
 fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code; let off = if checked { 1 } else { 0 };
+    let code: WbCode& = f.code; let off = if checked { 1 } else { 0 };
     let len_p = 1 + off; let cnt = 2 + off; let at = 4; let sc = m.span_scratch;
     cg_sp_resolve_params(m, f, checked);
     var nlen = -1;
@@ -9087,7 +9188,7 @@ fn cg_sp_body_alloc(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_get(f, idx);
 }
 fn cg_sp_body_free(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code; let off = if checked { 1 } else { 0 };
+    let code: WbCode& = f.code; let off = if checked { 1 } else { 0 };
     let idx = 1 + off; let cnt = 2 + off; let at = 4;
     cg_get(f, cnt); wb_i64(code, 0); wb_byte(code, 0x57); cg_begin(f, 0x04, 0x40); wb_byte(code, 0x0f); cg_end(f);
     cg_sp_resolve_params(m, f, checked);
@@ -9106,7 +9207,7 @@ fn cg_sp_body_free(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_call_2(m, f, idx, cnt, m.spans_release, m.spc_release, checked, at);
 }
 fn cg_sp_body_regrow(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
-    let code: u8[>..]& = f.code; let off = if checked { 1 } else { 0 };
+    let code: WbCode& = f.code; let off = if checked { 1 } else { 0 };
     let len_p = 1 + off; let idx = 2 + off; let ol = 3 + off; let cnt = 4 + off; let at = 6; let sc = m.span_scratch;
     cg_sp_resolve_params(m, f, checked);
     cg_sp_empty_cond(p, m, f, checked); cg_begin(f, 0x04, 0x40);
@@ -9142,7 +9243,7 @@ fn cg_sp_body_regrow(p: Program&, m: CgModule&, f: CgBody&, checked: bool) {
     cg_sp_call_2(m, f, len_p, cnt, m.spans_alloc, m.spc_place, checked, at);
 }
 fn cg_emit_spc_push_body(p: Program&, m: CgModule&, f: CgBody&) {
-    let code: u8[>..]& = f.code; let id = m.spc_nodes_type;
+    let code: WbCode& = f.code; let id = m.spc_nodes_type;
     cg_array_length(p, m, f, id, 0); let old = cg_save(f, wa());
     cg_get(f, old); wa_extend(code); wb_i64(code, 1); wb_byte(code, 0x7c); let wide = cg_save(f, 0x7e);
     cg_get(f, wide); wb_i64(code, wn_limit()); wb_byte(code, 0x56);
@@ -9162,7 +9263,7 @@ fn cg_emit_spc_push_body(p: Program&, m: CgModule&, f: CgBody&) {
     cg_get(f, old); wa_extend(code);
 }
 fn cg_emit_spc_trim_body(p: Program&, m: CgModule&, f: CgBody&) {
-    let code: u8[>..]& = f.code; let id = m.spc_nodes_type;
+    let code: WbCode& = f.code; let id = m.spc_nodes_type;
     cg_sp_resolve_params(m, f, true);
     cg_array_length(p, m, f, id, 0); wa_extend(code); let nlen = cg_save(f, 0x7e);
     cg_get(f, 2); ws_count(code); let items_len = cg_save(f, 0x7e);
@@ -9250,7 +9351,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         else if arg == m.extend_memory || arg == m.empty_region || arg == m.owner_view { params = 2; diag = 1; }
         else { diag = 3; }
     }
-    var f = CgBody { events: events, code: code, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: params, diagnostic_line: diag, defers: defers, abandons: abandons };
+    var f = CgBody { events: events, code: WbCode { backing: code }, locals: locals, slots: slots, addresses: addresses, labels: labels, exits: exits, results: results, destinations: destinations, work: work, raw_slots: raw_slots, sequences: sequences, constructions: constructions, construction_destinations: construction_destinations, receiving: receiving, hoists: hoists, params: params, diagnostic_line: diag, defers: defers, abandons: abandons };
     if kind == 0 { if checked { cg_emit_spc_push_body(p, m, f); } else { cg_emit_pool_state_body(p, m, f); } }
     else if kind == 1 { cg_sp_body_newnode(p, m, f, checked); }
     else if kind == 2 { cg_sp_body_fix(p, m, f, checked); }
@@ -9266,7 +9367,7 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         if arg == m.empty_region {
             cg_region_open(p, m, f, 0, -1, -1);
             // Keep the reservation check even for zero bytes.
-            wb_i64(code, 0); let zero = cg_save(f, 0x7e);
+            wb_i64(f.code, 0); let zero = cg_save(f, 0x7e);
             cg_region_reserve(p, m, f, 0, zero, -1);
         }
         else if arg == m.append_bytes {
@@ -9274,20 +9375,20 @@ fn cg_emit_helper(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..]&, ki
         }
         else if arg == m.extend_memory { cg_extend_memory(p, m, f, 0, -1); }
         else if arg == m.update_length { cg_update_image_length(p, m, f, 0, 1, -1); }
-        else if arg == m.owner_view { cg_owner_read_base(p, m, f, 0, -1); wa_extend(code); cg_owner_read_length(p, m, f, 0, -1); wa_extend(code); ws_pack(f); }
+        else if arg == m.owner_view { cg_owner_read_base(p, m, f, 0, -1); wa_extend(f.code); cg_owner_read_length(p, m, f, 0, -1); wa_extend(f.code); ws_pack(f); }
         else { cg_format_bytes_inline(p, m, f, m.raw_append_type, 0, 1, 2, -1); }
     } else {
         // goose.reserve(control, count) -> address, exported for a host.
         let id = m.host_reserve_type;
         cg_array_length(p, m, f, id, 0); let old = cg_save(f, wa());
-        cg_get(f, old); wa_extend(code); cg_get(f, 1); wa_extend(code); wb_byte(code, 0x7c); let wide = cg_save(f, 0x7e);
-        if cg_wide { cg_get(f, wide); cg_get(f, old); wb_byte(code, 0x54); } else { cg_get(f, wide); wb_i64(code, 4294967295); wb_byte(code, 0x56); }
-        cg_trap_if(p, m, f, -1, "array length overflow"); cg_get(f, wide); wa_wrap(code); let count = cg_save(f, wa());
-        cg_get(f, 1); wa_extend(code); let bytes = cg_save(f, 0x7e); let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
+        cg_get(f, old); wa_extend(f.code); cg_get(f, 1); wa_extend(f.code); wb_byte(f.code, 0x7c); let wide = cg_save(f, 0x7e);
+        if cg_wide { cg_get(f, wide); cg_get(f, old); wb_byte(f.code, 0x54); } else { cg_get(f, wide); wb_i64(f.code, 4294967295); wb_byte(f.code, 0x56); }
+        cg_trap_if(p, m, f, -1, "array length overflow"); cg_get(f, wide); wa_wrap(f.code); let count = cg_save(f, wa());
+        cg_get(f, 1); wa_extend(f.code); let bytes = cg_save(f, 0x7e); let reserved = cg_region_reserve_at(p, m, f, 0, bytes, -1);
         cg_region_publish_at(f, reserved.limit, reserved.top); cg_array_set_length(p, m, f, id, 0, count);
         cg_get(f, reserved.cursor);
     }
-    out.clear(); wb_byte(code, 0x0b); wb_body(out, locals, code);
+    out.clear(); wb_byte(f.code, 0x0b); wb_code_flush(f.code); wb_body(out, locals, code);
     wb_u(bodies, out.len); wb_raw(bodies, out);
 }
 fn cg_allocate(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
@@ -9810,7 +9911,14 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
             } else {
                 let tr = cg_prescan_type_reg(p, ps, tid);
                 if tr == 1 { ps.region_ok = false; }
-                else if tr >= 3 { cg_scan_region(m, ps, node, 2); return CG_SCAN_MAY_OWN; }
+                else if tr >= 3 {
+                    // Code 3 means the reference points at an owner. Reading
+                    // the reference itself acquires no region. Keep MAY_OWN
+                    // for the enclosing operation, which can still make a copy.
+                    let mark = if p.wasm_outline && tr == 3 { 1 } else { 2 };
+                    cg_scan_region(m, ps, node, mark as u8);
+                    return CG_SCAN_MAY_OWN;
+                }
                 else { cg_scan_region(m, ps, node, 1); }
             }
         }
@@ -10023,7 +10131,16 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
     }
     if primary && ps.cur_region && ps.region_ok {
         var memo: u8 = 1;
-        if (ownership & CG_SCAN_MAY_OWN) != 0 { memo = 2; }
+        if (ownership & CG_SCAN_MAY_OWN) != 0 {
+            // The subtree flag includes references to owners. For outlined
+            // expressions leave positive entries unset so cg_may_region can
+            // check conversions, parameter types and builtin semantics before
+            // deciding whether to save the region cursor. Keep the enclosing
+            // statement's conservative flag, including in parallel scans.
+            if p.wasm_outline && (kind == N_MEMBER || kind == N_INDEX || kind == N_BINARY ||
+               kind == N_UNARY || kind == N_SLICE || kind == N_CALL) { return ownership; }
+            memo = 2;
+        }
         cg_scan_region(m, ps, node, memo);
         return ownership;
     }
@@ -11483,11 +11600,11 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
     var sc_results: i64[>..] = []; var sc_destinations: i64[>..] = []; var sc_work: i64[>..] = []; var sc_raw_slots: i64[>..] = [];
     var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
     var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
-    var rw_first: i32[>..] = []; var rw_last: i32[>..] = [];
-    var rw_written: i32[>..] = []; var rw_arm: i32[>..] = []; var rw_stamp: i32[>..] = []; var rw_loop_end: i32[>..] = [];
+    var rw_locals: WbLocal[>..] = [];
+    var rw_loop_end: i32[>..] = [];
     var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
-    var rw_head: i32[>..] = []; var rw_next: i32[>..] = []; var rw_kinds: i64[>..] = [];
-    var rw_ends: i32[>..] = []; var rw_reads: i32[>..] = []; var rw_action: u8[>..] = [];
+    var rw_head: i32[>..] = []; var rw_kinds: i64[>..] = [];
+    var rw_ends: i32[>..] = [];
     var rw_epoch: i32 = 1;
     let wc = watch_cache;
     for b in begin..end {
@@ -11514,13 +11631,13 @@ fn cg_emit_batch_bodies(p: Program&, m: CgModule&, buckets: WasmBatchOut[:], beg
                 constructions: sc_constructions, construction_destinations: sc_construction_destinations,
                 receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
                 reuse: WbReuseScratch {
-                    first: rw_first, last: rw_last, written: rw_written, arm: rw_arm, stamp: rw_stamp,
+                    locals: rw_locals,
                     loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-                    head: rw_head, next: rw_next, kinds: rw_kinds, ends: rw_ends, reads: rw_reads, action: rw_action,
+                    head: rw_head, kinds: rw_kinds, ends: rw_ends,
                     epoch: rw_epoch,
                 },
             };
-            var f = CgBody { events: emit_scratch.events, code: emit_scratch.code, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, record_events: true, slot_base: slot_base, parallel: true, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons };
+            var f = CgBody { events: emit_scratch.events, code: WbCode { backing: sc_code }, locals: emit_scratch.locals, slots: slots, addresses: emit_scratch.addresses, labels: emit_scratch.labels, exits: emit_scratch.exits, results: emit_scratch.results, destinations: emit_scratch.destinations, work: emit_scratch.work, raw_slots: emit_scratch.raw_slots, sequences: emit_scratch.sequences, constructions: emit_scratch.constructions, construction_destinations: emit_scratch.construction_destinations, receiving: emit_scratch.receiving, hoists: emit_scratch.hoists, record_events: true, slot_base: slot_base, parallel: true, function: item.node, function_index: index, elements: item.elements, defers: emit_scratch.defers, abandons: emit_scratch.abandons };
             cg_prepare_function(p, m, f, item.node);
             f.done = cg_begin(f, 0x02, 0x40);
             if !f.failed { cg_parameter_copies(p, m, f); }
@@ -11548,11 +11665,11 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
     var sc_results: i64[>..] = []; var sc_destinations: i64[>..] = []; var sc_work: i64[>..] = []; var sc_raw_slots: i64[>..] = [];
     var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
     var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = []; var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
-    var rw_first: i32[>..] = []; var rw_last: i32[>..] = [];
-    var rw_written: i32[>..] = []; var rw_arm: i32[>..] = []; var rw_stamp: i32[>..] = []; var rw_loop_end: i32[>..] = [];
+    var rw_locals: WbLocal[>..] = [];
+    var rw_loop_end: i32[>..] = [];
     var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
-    var rw_head: i32[>..] = []; var rw_next: i32[>..] = []; var rw_kinds: i64[>..] = [];
-    var rw_ends: i32[>..] = []; var rw_reads: i32[>..] = []; var rw_action: u8[>..] = [];
+    var rw_head: i32[>..] = []; var rw_kinds: i64[>..] = [];
+    var rw_ends: i32[>..] = [];
     var emit_scratch = CgEmitScratch {
         events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
         labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
@@ -11560,9 +11677,9 @@ fn cg_emit_user_bodies(p: Program&, m: CgModule&, bodies: u8[>..]&, buckets: Was
         constructions: sc_constructions, construction_destinations: sc_construction_destinations,
         receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
         reuse: WbReuseScratch {
-            first: rw_first, last: rw_last, written: rw_written, arm: rw_arm, stamp: rw_stamp,
+            locals: rw_locals,
             loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-            head: rw_head, next: rw_next, kinds: rw_kinds, ends: rw_ends, reads: rw_reads, action: rw_action,
+            head: rw_head, kinds: rw_kinds, ends: rw_ends,
         },
     };
     let body: u8[>..]& = emit_scratch.body;
@@ -12991,10 +13108,10 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
         var sc_sequences: CgSequence[>..] = []; var sc_constructions: CgConstruction[>..] = [];
         var sc_construction_destinations: CgDestination[>..] = []; var sc_receiving: CgReceiving[>..] = [];
         var sc_defers: i64[>..] = []; var sc_abandons: CgAbandon[>..] = []; var sc_hoists: CgHoist[>..] = [];
-        var rw_first: i32[>..] = []; var rw_last: i32[>..] = []; var rw_written: i32[>..] = []; var rw_arm: i32[>..] = [];
-        var rw_stamp: i32[>..] = []; var rw_loop_end: i32[>..] = []; var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = [];
-        var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = []; var rw_head: i32[>..] = []; var rw_next: i32[>..] = [];
-        var rw_kinds: i64[>..] = []; var rw_ends: i32[>..] = []; var rw_reads: i32[>..] = []; var rw_action: u8[>..] = [];
+        var rw_locals: WbLocal[>..] = [];
+        var rw_loop_end: i32[>..] = []; var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = [];
+        var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = []; var rw_head: i32[>..] = [];
+        var rw_kinds: i64[>..] = []; var rw_ends: i32[>..] = [];
         var emit_scratch = CgEmitScratch {
             events: sc_events, code: sc_code, body: sc_body, locals: sc_locals, addresses: sc_addresses,
             labels: sc_labels, exits: sc_exits, results: sc_results, destinations: sc_destinations,
@@ -13002,9 +13119,9 @@ fn cg_ws_splice_emit_bodies(p: Program&, store: const CgWsModuleStore&, edited_i
             constructions: sc_constructions, construction_destinations: sc_construction_destinations,
             receiving: sc_receiving, defers: sc_defers, abandons: sc_abandons, hoists: sc_hoists,
             reuse: WbReuseScratch {
-                first: rw_first, last: rw_last, written: rw_written, arm: rw_arm, stamp: rw_stamp,
+                locals: rw_locals,
                 loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-                head: rw_head, next: rw_next, kinds: rw_kinds, ends: rw_ends, reads: rw_reads, action: rw_action,
+                head: rw_head, kinds: rw_kinds, ends: rw_ends,
             },
         };
         var resolved: i64[>..] = [];
@@ -14435,7 +14552,7 @@ recursive fn cg_construct_array(p: Program&, m: CgModule&, f: CgBody&, node: i64
 }
 // 64-bit memory, regions and images. Stores the address-sized count on the
 // stack as an unsigned integer of 1, 2, 4 or 8 bytes, unaligned, at offset.
-fn wG_store_count(out: u8[>..]&, bytes: i64, offset: i64) {
+fn wG_store_count(out: WbCode&, bytes: i64, offset: i64) {
     if cg_wide {
         if bytes == 1 { wb_mem(out, 0x3c, 0, offset); } else if bytes == 2 { wb_mem(out, 0x3d, 0, offset); }
         else if bytes == 4 { wb_mem(out, 0x3e, 0, offset); } else { wb_mem(out, 0x37, 0, offset); }

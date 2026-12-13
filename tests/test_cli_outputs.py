@@ -454,6 +454,34 @@ fn main() {
             return preamble + decls + "fn main() {\n" + roots + "\n" + body + "}\n"
 
         cases = [
+            ("repeated field reads still use the original array after a recursive call",
+             wrap(
+                 "struct Box { data: i64[:] }\n"
+                 "recursive fn read(b: Box&, depth: i64) -> i64 {\n"
+                 "    let v = b.data.len + b.data[0] + b.data.len + b.data[0];\n"
+                 "    if depth > 0 { return read(b, depth - 1) + v; }\n"
+                 "    return v;\n"
+                 "}\n"
+                 "fn use_box(h: Box&, other: i64[>..]&) {\n"
+                 "    print(h.data[0], h.data[0], read(h, 3));\n"
+                 "    let v = h.data; other.clear(); print(v[0], h.data[0]);\n"
+                 "}\n",
+                 "    var a: i64[>..] = [41]; var b: i64[>..] = [42];\n"
+                 "    var h = Box { data: a[..] }; use_box(h, b);\n",
+             ), ""),
+            ("negative: a call rebinds a field between repeated reads",
+             wrap(
+                 "struct Box { data: i64[:] }\n"
+                 "fn change(h: Box&, s: i64[:]) { h.data = s; }\n"
+                 "fn use_box(h: Box&, other: i64[>..]&) {\n"
+                 "    print(h.data[0], h.data[0], h.data.len, h.data[0]);\n"
+                 "    change(h, other[..]);\n"
+                 "    print(h.data[0], h.data[0]);\n"
+                 "    let v = h.data; other.clear(); print(v[0], h.data[0]);\n"
+                 "}\n",
+                 "    var a: i64[>..] = [41]; var b: i64[>..] = [42];\n"
+                 "    var h = Box { data: a[..] }; use_box(h, b);\n",
+             ), "array shrink invalidates a reference or holder"),
             ("negative: byteview slice ref across class shrink",
              wrap(
                  "fn peek(p: const u8[:]&, xs: i64[>..<]&) {\n"
@@ -1403,6 +1431,73 @@ fn main() {
         observed = self.run_module("wasmtime", self.work / "large64.wasm", "--")
         self.assertEqual((observed.returncode, observed.stdout), (0, b"4294967312\n7\n4294967316\n120\n20\n"), observed.stderr)
 
+    def test_outlined_resize_preserves_prefix_and_evaluates_fill_once(self):
+        source = self.work / "resize.goose"
+        source.write_text("""struct Cell { code: i32 = -76, live: bool = true, epoch: i16 = 257 }
+struct Board { tag: u8, value: Cell }
+fn next(count: i64&) -> u8 {
+    count += 1;
+    return (count + 127) as u8;
+}
+fn main() {
+    var calls: i64 = 0;
+    var bytes: u8[>..<] = [66];
+    bytes.resize(8194, next(calls));
+    bytes.resize(4, next(calls));
+    bytes.resize(4, next(calls));
+    bytes.resize(8195, next(calls));
+    print(calls, " ", bytes[0], " ", bytes[3], " ", bytes[4], " ", bytes[8194]);
+    var flags: bool[>..] = [];
+    flags.resize(1051, true);
+    flags.resize(2441, false);
+    print(flags[1050], " ", flags[1051]);
+    var words: i16[>..] = [7];
+    words.resize(5001, -1);
+    words.resize(6001, 257);
+    words.resize(6002, 0);
+    print(words[0], " ", words[5000], " ", words[5001], " ", words[6001]);
+    var ints: i64[>..] = [];
+    ints.resize(1026, -1);
+    ints.resize(1028, 65537);
+    print(ints[1025], " ", ints[1026]);
+    var cells: Cell[>..<] = [Cell { code: 123 }];
+    for n in [2,3,7,9,15,16,17,6331,4,4,8910] {
+        cells.resize(n, Cell { code: n as i32 });
+        print(cells[0].code, " ", cells[1].code, " ", cells[n-1].code, " ", cells[n-1].epoch, " ", cells[n-1].live);
+    }
+    cells[3].code = 222;
+    print(cells[3].code, " ", cells[4].code, " ", cells[513].code);
+    var boards: Board[>..] = [];
+    boards.resize(5003, Board { tag: 255, value: Cell {} });
+    print(boards[4999].tag, " ", boards[5002].value.code, " ", boards[5001].value.epoch);
+}
+""")
+        expected = b"""4 66 128 131 131
+true false
+7 -1 257 0
+-1 65537
+123 2 2 257 true
+123 2 3 257 true
+123 2 7 257 true
+123 2 9 257 true
+123 2 15 257 true
+123 2 16 257 true
+123 2 17 257 true
+123 2 6331 257 true
+123 2 7 257 true
+123 2 7 257 true
+123 2 8910 257 true
+222 8910 8910
+255 -76 257
+"""
+        for memory in ((), ("--wasm-memory64",)):
+            with self.subTest(memory=memory):
+                module = self.work / "resize.wasm"
+                self.emit(source, module, *memory, "--wasm-outline", "--wasm-max-pages", "4096")
+                observed = self.run_module("v8", module)
+                self.assertEqual(observed.returncode, 0, observed.stderr)
+                self.assertEqual(observed.stdout, expected)
+
     def test_outlined_region_setup(self):
         # Exercise both growable array kinds, a recycled slot
         # and a nonempty initializer. Cache keys must distinguish the modes.
@@ -1571,6 +1666,43 @@ class AuditRegressionTests(unittest.TestCase):
         else:
             raise AssertionError(host)
         return subprocess.run(list(map(str, command)), cwd=ROOT, input=stdin, capture_output=True, timeout=60)
+
+    def test_inlined_record_fields_keep_their_declarations(self):
+        # The second and third calls need fresh symbols for parameters and
+        # locals. A field ID can have the same number as one of those symbols.
+        source = self.work / "record.goose"
+        source.write_text("""\
+fn seed() -> i64 { return 11 - 7 - 3; }
+struct Row { a: i64, b: i64, c: i64 }
+inline fn row(u: i64, p: i64, q: i64) -> Row {
+    let v = u + p;
+    let w = p + q;
+    let t = q + u;
+    return Row { a: v, b: w, c: t };
+}
+fn main() {
+    var a = seed();
+    let x = row(a, 2, 3);
+    a += 8;
+    let y = row(a, 7, 6);
+    let z = row(y.a - 2, 20, x.c);
+    print(x.a, " ", x.b, " ", x.c, " ", y.a, " ", y.b, " ", y.c, " ", z.a, " ", z.b, " ", z.c);
+}
+""")
+        expected = "3 5 4 16 13 15 34 24 18\n"
+        with self.subTest(target="native"):
+            ran = subprocess.run(
+                [COMPILER, source, "--stdlib", SOURCE_STDLIB, "--target", "native", "-O2", "--run"],
+                cwd=self.work, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual((ran.returncode, ran.stdout), (0, expected), ran.stderr)
+        for tag, flags in (("wasm32", ()), ("wasm64", ("--wasm-memory64",))):
+            with self.subTest(target=tag):
+                module = self.work / f"record-{tag}.wasm"
+                built = self._compile(source, "wasm-direct", "-O2", module, *flags)
+                self.assertEqual(built.returncode, 0, built.stderr)
+                ran = self._run_wasm("wasmtime", module)
+                self.assertEqual((ran.returncode, ran.stdout), (0, expected.encode()), ran.stderr)
 
     def test_u64_for_range_and_count_loops(self):
         source = self.work / "u64_loops.goose"

@@ -109,6 +109,37 @@ struct OptDepEvent { kind: i64, key: i64 }
 struct OptDepSummary { first: i64, end: i64 = 0, valid: bool = true }
 struct OptDepSummarySlots { normal: i64 = -1, strict: i64 = -1 }
 struct OptDepWatch { summary: i64, next: i64 }
+// Only cache the first complete, caller-independent copy of a body.
+// Stop adding entries after 4 MiB of nodes. Keep unusually large bodies
+// on the ordinary path even if a single inline request was explicit.
+let OPT_COPY_NODES: i64 = 65536;
+let OPT_COPY_FIRST: i32 = 1;
+let OPT_COPY_LAST: i32 = 2;
+let OPT_COPY_NEXT: i32 = 4;
+let OPT_COPY_LEFT: i32 = 8;
+let OPT_COPY_RIGHT: i32 = 16;
+let OPT_COPY_THIRD: i32 = 32;
+let OPT_COPY_LINKS: i32 = 63;
+let OPT_COPY_EXIT: i32 = 64;
+let OPT_COPY_JUMP: i32 = 128;
+let OPT_COPY_LOCAL: i32 = 256;
+let OPT_COPY_EXTRA: i32 = 512;
+let OPT_COPY_EARLY: i32 = 1024;
+
+struct OptInlineBody {
+    base: i64, old_symbol: i64, start: i64, end: i64,
+    patch: i64, patch_end: i64, extra: i64,
+}
+struct OptInlinePatch { at: i32, mask: i32, local: i32 = -1 }
+root struct OptInlineCopies {
+    // A zero slot is untried, -1 is unsuitable and a positive slot is body index + 1.
+    slots: i32[>..] = [],
+    bodies: OptInlineBody[>..] = [],
+    nodes: Node[>..] = [],
+    patches: OptInlinePatch[>..] = [],
+    extras: NodeExtra[>..] = [],
+}
+
 root struct OptDependencyCache {
     slots: OptDepSummarySlots[>..] = [],
     summaries: OptDepSummary[>..] = [],
@@ -118,6 +149,7 @@ root struct OptDependencyCache {
 }
 struct OptBodyResult { first: i64 = 0, end: i64 = 0, needs_serial: bool = true }
 struct Optimizer {
+    copies: OptInlineCopies&,
     first_free_slots: const i64[:], inline_calls: bool, track_bounds: bool,
     facts: OptFact[>..]&, function_states: u8[>..]&, fn_inline_cost: i16[>..]&, maps: OptMap[>..]&, node_maps: OptNodeMap[>..]&, dependency_seen: u32[>..]&, proof_old: i64[>..]&, proof_new: i64[>..]&,
     inlined_blocks: i64[>..]&,
@@ -383,12 +415,15 @@ inline fn opt_collect_name_owner(p: Program&, c: OptCollector&, sym: i64) {
         if oi >= 0 { opt_collect_dep_val(c, (-1 - (oi as i64)) as i32); }
     }
 }
-fn opt_collect_fact(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
+inline fn opt_collect_fact(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
     if c.slots.len == 0 {
         c.facts[symbol].flags |= flags;
         c.facts[symbol].calls += calls;
         return;
     }
+    opt_collect_delta(c, symbol, flags, calls);
+}
+fn opt_collect_delta(c: OptCollector&, symbol: i64, flags: u32, calls: i32) {
     let mask = c.slots.len - 1;
     var slot = (symbol ^ (symbol >> 11)) & mask;
     while c.slots[slot] >= 0 {
@@ -1058,6 +1093,113 @@ fn opt_mapped_symbol(o: Optimizer&, symbol: i64, map_start: i64) -> i64 {
 fn opt_copy_fact(o: Optimizer&, from: i64, to: i64) {
     opt_fact(o, from); opt_fact(o, to); o.facts[to] = o.facts[from]; o.facts[to].literal = -1;
 }
+fn opt_clone_local(p: Program&, o: Optimizer&, result: i64, original: i64) {
+    var symbol = p.symbols[original];
+    symbol.node = result; symbol.owner = o.current_function; symbol.scope = -2;
+    symbol.slot = o.next_slot; o.next_slot++; symbol.next = -1; symbol.flags &= ~(S_PARAMETER | S_GLOBAL | S_CAPTURE);
+    let id = p.symbols.len; p.symbols.push(symbol); p.nodes[result].symbol = id as i32;
+    opt_push_map(o, original, id); opt_copy_fact(o, original, id);
+}
+// Freeze a completed callee's first copy before optimizing it in the caller.
+// Its temporary symbols and body nodes are consecutive. Only the block exit,
+// instance-local references, fields with extras and local slots need patching.
+fn opt_remember_body(p: Program&, o: Optimizer&, symbol: i64, body: i64,
+                     target: i64, old_symbol: i64, locals: i64) {
+    let c: OptInlineCopies& = o.copies;
+    if symbol >= c.slots.len { c.slots.resize(p.symbols.len, 0); }
+    c.slots[symbol] = -1;
+    let start = c.nodes.len; let patch = c.patches.len; let extra = c.extras.len;
+    let count = p.nodes.len - body;
+    if count > 1024 || c.nodes.len + count > OPT_COPY_NODES { return; }
+    var next = locals; var ok = true;
+    for id in body..p.nodes.len {
+        let n: const Node& = p.nodes[id];
+        let k = n.kind; let sym = n.symbol;
+        // Nonlocal exits and inlined library locations can depend on
+        // the caller. A record's right link refers to its declaration.
+        if k == N_RETURN || library_token(p, n.token) { ok = false; break; }
+        var flags: i32 = 0; var local: i32 = -1;
+        if n.first >= 0 { flags |= OPT_COPY_FIRST; }
+        if n.last >= 0 { flags |= OPT_COPY_LAST; }
+        if n.next >= 0 { flags |= OPT_COPY_NEXT; }
+        if n.left >= 0 { flags |= OPT_COPY_LEFT; }
+        if n.right >= 0 && k != N_RECORD { flags |= OPT_COPY_RIGHT; }
+        if n.third >= 0 { flags |= OPT_COPY_THIRD; }
+        if k == N_BREAK || k == N_CONTINUE {
+            if sym == target { flags |= OPT_COPY_EXIT; }
+            else if sym >= body { flags |= OPT_COPY_JUMP; }
+            else { ok = false; break; }
+        } else if k == N_NAME || k == N_BINDING || k == N_VARIABLE {
+            // A field initializer uses the field node ID in its symbol
+            // slot. Relocate a binding only when it defines that symbol.
+            // A destructuring variable refers to one of its child bindings.
+            if sym >= old_symbol && sym < p.symbols.len &&
+               (k != N_BINDING || p.symbols[sym].node == id) {
+                flags |= OPT_COPY_LOCAL;
+                if k != N_NAME && p.symbols[sym].node == id {
+                    if next >= o.maps_len || o.maps[next].to != sym { ok = false; break; }
+                    local = o.maps[next].from as i32; next++;
+                }
+            } else if k == N_NAME && sym >= 0 && sym < p.symbols.len {
+                let v: const Symbol& = p.symbols[sym];
+                if v.owner >= 0 && (v.flags & (S_FUNCTION | S_TYPE | S_GLOBAL)) == 0 { ok = false; break; }
+            }
+        }
+        if (n.flags & F_HAS_EXTRA) != 0 {
+            flags |= OPT_COPY_EXTRA; c.extras.push(node_extra_get(p, id));
+            if k == N_BLOCK && (n.flags & F_EARLY) != 0 && node_origin(p, id) >= 0 { flags |= OPT_COPY_EARLY; }
+        }
+        if flags != 0 {
+            c.patches.push(OptInlinePatch { at: (id - body) as i32, mask: flags, local: local });
+        }
+    }
+    if !ok || next != o.maps_len {
+        c.patches.resize(patch, OptInlinePatch { at: 0, mask: 0 });
+        c.extras.resize(extra, NodeExtra {}); return;
+    }
+    c.nodes.append(p.nodes[body..]);
+    c.bodies.push(OptInlineBody { base: body, old_symbol: old_symbol, start: start, end: c.nodes.len,
+                                  patch: patch, patch_end: c.patches.len, extra: extra });
+    c.slots[symbol] = c.bodies.len as i32;
+}
+// As in opt_clone, allocate fresh locals in definition order and
+// reinstall extras before re-running the caller's optimization pass.
+fn opt_apply_body(p: Program&, o: Optimizer&, index: i64, target: i64, first_symbol: i64) -> i64 {
+    let c: OptInlineCopies& = o.copies;
+    let t = c.bodies[index];
+    let base = p.nodes.len; let offset = (base - t.base) as i32;
+    let symbol_offset = (first_symbol - t.old_symbol) as i32;
+    p.nodes.append(c.nodes[t.start..t.end]);
+    var e = t.extra;
+    for patch in c.patches[t.patch..t.patch_end] {
+        let id = base + patch.at; let m = patch.mask;
+        let n: Node& = p.nodes[id];
+        if (m & OPT_COPY_LINKS) != 0 {
+            if (m & OPT_COPY_FIRST) != 0 { n.first += offset; }
+            if (m & OPT_COPY_LAST) != 0 { n.last += offset; }
+            if (m & OPT_COPY_NEXT) != 0 { n.next += offset; }
+            if (m & OPT_COPY_LEFT) != 0 { n.left += offset; }
+            if (m & OPT_COPY_RIGHT) != 0 { n.right += offset; }
+            if (m & OPT_COPY_THIRD) != 0 { n.third += offset; }
+        }
+        if m <= OPT_COPY_LINKS { continue; }
+        if (m & (OPT_COPY_EXIT | OPT_COPY_JUMP)) != 0 {
+            if (m & OPT_COPY_EXIT) != 0 { n.symbol = target as i32; }
+            else { n.symbol += offset; }
+            if o.track_bounds && n.kind == N_BREAK { opt_mark_break(o, n.symbol); }
+        }
+        if (m & OPT_COPY_LOCAL) != 0 {
+            n.symbol += symbol_offset;
+            if patch.local >= 0 { opt_clone_local(p, o, id, patch.local); }
+        }
+        if (m & OPT_COPY_EXTRA) != 0 {
+            node_extra_put(p, id, c.extras[e]); e++;
+            if (m & OPT_COPY_EARLY) != 0 { o.inlined_blocks.push(id); }
+        }
+    }
+    return base;
+}
+
 recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) -> i64 {
     if node < 0 { return -1; }
     var n = p.nodes[node]; let first = n.first; let left = n.left; let right = n.right; let third = n.third;
@@ -1083,11 +1225,7 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) ->
     }
     if n.kind == N_BLOCK && (n.flags & F_EARLY) != 0 && node_origin(p, node) >= 0 { o.inlined_blocks.push(result); }
     if (n.kind == N_BINDING || n.kind == N_VARIABLE) && n.symbol >= 0 && n.symbol < p.symbols.len && p.symbols[n.symbol].node == node {
-        var symbol = p.symbols[n.symbol]; let original = n.symbol;
-        symbol.node = result; symbol.owner = o.current_function; symbol.scope = -2;
-        symbol.slot = o.next_slot; o.next_slot++; symbol.next = -1; symbol.flags &= ~(S_PARAMETER | S_GLOBAL | S_CAPTURE);
-        let id = p.symbols.len; p.symbols.push(symbol); p.nodes[result].symbol = id as i32;
-        opt_push_map(o, original, id); opt_copy_fact(o, original, id);
+        opt_clone_local(p, o, result, n.symbol);
     }
     var child = first;
     // Each clone has next == -1. Link the children in source order.
@@ -1360,6 +1498,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     let inline_body = new_node(p, N_BLOCK, call_tok); p.nodes[inline_body].flags = F_CHECKED | F_EARLY | (call_flags & F_DIVERGES);
     p.nodes[inline_body].type_id = call_ty; p.nodes[inline_body].scope = call_scope;
     set_node_origin(p, inline_body, callee_node); p.nodes[inline_body].symbol = call_symbol;
+    let first_symbol = p.symbols.len;
     var formal = callee_first; var argument = call_first;
     while formal >= 0 {
         let next = p.nodes[argument].next;
@@ -1374,27 +1513,46 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         formal = p.nodes[formal].next; argument = next;
     }
     o.full_exit_walk = opt_ws_recording; o.flat_body = !opt_ws_recording;
-    let body = opt_clone(p, o, callee_right, map_start); o.site = outer_site;
-    // Only the returns rewritten by opt_fix_inline can target the new
-    // wrapper. Send them directly to its final location when both walks
-    // cover the same returns. Preserve the full walk for watch rollback,
-    // implicit arguments and lists that are not simple expression trees.
-    let exits_ready = !o.full_exit_walk;
-    let target = if exits_ready { node } else { inline_body };
-    if o.flat_body && body >= 0 {
-        // The entire map is ready now, even for forward references.
-        // Capture processing can append more nodes after this slice.
-        let end = p.nodes.len;
-        for at in body..end {
-            if opt_fix_needed(p.nodes[at].kind) {
-                opt_fix_symbol(p, o, at, call_symbol, target, map_start, node_start);
-            }
-        }
+    var body = -1; var exits_ready = true;
+    let saved = if call_symbol >= 0 && call_symbol < o.copies.slots.len { o.copies.slots[call_symbol] } else { 0 };
+    if saved > 0 && !opt_ws_recording {
+        body = opt_apply_body(p, o, saved - 1, node, first_symbol);
+        o.site = outer_site;
     } else {
-        opt_fix_inline(p, o, body, call_symbol, target, map_start, node_start);
+        let locals = o.maps_len;
+        body = opt_clone(p, o, callee_right, map_start);
+        let end = p.nodes.len; o.site = outer_site;
+        // Only the returns rewritten by opt_fix_inline can target the new
+        // wrapper. Send them directly to its final location when both walks
+        // cover the same returns. Preserve the full walk for watch rollback,
+        // implicit arguments and lists that are not simple expression trees.
+        exits_ready = !o.full_exit_walk;
+        let target = if exits_ready { node } else { inline_body };
+        if o.flat_body && body >= 0 {
+            // The entire map is ready now, even for forward references.
+            // Capture processing can append more nodes after this slice.
+            for at in body..end {
+                if opt_fix_needed(p.nodes[at].kind) {
+                    opt_fix_symbol(p, o, at, call_symbol, target, map_start, node_start);
+                }
+            }
+        } else {
+            opt_fix_inline(p, o, body, call_symbol, target, map_start, node_start);
+        }
+        // Every callee here is OPT_DONE. No default arguments, extra
+        // exits, watch records or appended captures may need a second walk.
+        if saved == 0 && exits_ready && body >= 0 && call_symbol >= 0 && end == p.nodes.len &&
+           ((callee_flags & F_INLINE) != 0 || call_symbol < o.facts.len && o.facts[call_symbol].calls > 1) {
+            opt_remember_body(p, o, call_symbol, body, node, first_symbol, locals);
+        }
     }
-    var child = p.nodes[body].first;
-    while child >= 0 { let next = p.nodes[child].next; p.nodes[child].next = -1; append_child(p, inline_body, child); child = next; }
+    let first = p.nodes[body].first;
+    if first >= 0 {
+        let last = p.nodes[inline_body].last;
+        if last >= 0 { p.nodes[last].next = first; }
+        else { p.nodes[inline_body].first = first; }
+        p.nodes[inline_body].last = p.nodes[body].last;
+    }
     let proof_start = o.proof_len;
     for index in map_start..o.maps_len {
         let at = o.proof_len;
@@ -1485,10 +1643,18 @@ fn opt_fold_binary(p: Program&, o: Optimizer&, node: i64, n: const Node&) {
 }
 
 inline fn opt_name(p: Program&, o: Optimizer&, node: i64, sym: i64) {
-    if sym >= 0 && sym < o.facts.len && (o.facts[sym].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 {
+    if sym >= 0 && sym < o.facts.len {
         let literal = o.facts[sym].literal;
-        if literal >= 0 { opt_replace(p, o, node, literal, true); }
+        if literal >= 0 && (o.facts[sym].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 { opt_replace(p, o, node, literal, true); }
     }
+}
+let OPT_NODE_DONE: u64 =
+    (1 as u64) << N_INTEGER | (1 as u64) << N_STRING | (1 as u64) << N_BOOL |
+    (1 as u64) << N_NULL | (1 as u64) << N_EMPTY | (1 as u64) << N_CONTINUE |
+    (1 as u64) << N_FUNCTION | (1 as u64) << N_FUNCTION_VALUE | (1 as u64) << N_STRUCT |
+    (1 as u64) << N_ENUM | (1 as u64) << N_ALIAS | (1 as u64) << N_PATTERN;
+inline fn opt_finished(k: i64) -> bool {
+    return k >= 0 && k < 64 && ((OPT_NODE_DONE >> (k as u64)) & 1) != 0;
 }
 // Names can be folded immediately, before setting up recursion for
 // non-leaves. Apply the same depth limit as opt_node.
@@ -1499,16 +1665,20 @@ inline fn opt_descend(p: Program&, o: Optimizer&, node: i64, depth: i64) -> bool
         if depth <= 512 { opt_name(p, o, node, n.symbol); }
         return false;
     }
-    return k != N_INTEGER && (k < N_STRING || k > N_NULL) && k != N_EMPTY && k != N_CONTINUE;
+    return !opt_finished(k);
 }
 recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
     if node < 0 || depth > 512 { return; }
     let entry: const Node& = p.nodes[node];
     let kind = entry.kind;
     if kind == N_NAME { opt_name(p, o, node, entry.symbol); return; }
+    if kind == N_MEMBER && entry.first < 0 && entry.right < 0 && entry.third < 0 {
+        let receiver = entry.left;
+        if receiver >= 0 && opt_descend(p, o, receiver, depth + 1) { opt_node(p, o, receiver, depth + 1); }
+        return;
+    }
+    if opt_finished(kind) { return; }
     // Checked float literals keep their value when propagation widens their type.
-    if kind == N_INTEGER || kind >= N_STRING && kind <= N_NULL || kind == N_EMPTY || kind == N_CONTINUE ||
-       kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { return; }
     if kind == N_FLOAT {
         opt_ws_note_node(p, node);
         set_node_float(p.nodes[node], opt_float_value(p, entry.type_id, node_float(entry)));
@@ -1567,11 +1737,15 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
             opt_node(p, o, p.nodes[target_id].right, depth + 1);
         }
     }
-    let in_loop = kind == N_FOR || kind == N_WHILE || kind == N_LOOP;
-    let right_cold = kind == N_IF && opt_branch_cold(p, right) && (third < 0 || !opt_branch_cold(p, third));
-    let third_cold = kind == N_IF && third >= 0 && opt_branch_cold(p, third) && !opt_branch_cold(p, right);
+    // Classify both arms before either can be rewritten or inlined.
+    var right_cold = false; var third_cold = false;
+    if kind == N_IF {
+        let r = opt_branch_cold(p, right); let t = opt_branch_cold(p, third);
+        right_cold = r && !t; third_cold = t && !r;
+    }
     if right >= 0 {
         if opt_descend(p, o, right, depth + 1) {
+            let in_loop = kind == N_FOR || kind == N_WHILE || kind == N_LOOP;
             if in_loop { o.loop_depth += 1; }
             if right_cold { o.cold_depth += 1; }
             opt_node(p, o, right, depth + 1);
@@ -4504,7 +4678,9 @@ fn optimize_program(p: Program&) {
             if symbol.slot >= slots[symbol.owner] { slots[symbol.owner] = symbol.slot + 1; }
         }
     }
+    var copies = OptInlineCopies {};
     var o = Optimizer {
+        copies: copies,
         first_free_slots: slots[..], inline_calls: inline_calls,
         track_bounds: p.optimization > 0 || p.has_checked_checkfree,
         facts: optimizer_facts, function_states: function_states, fn_inline_cost: fn_inline_cost, maps: optimizer_maps,
@@ -4651,7 +4827,9 @@ fn opt_ws_try_single_fn(p: Program&, fn_node: i64, old_body: i64, new_body: i64,
     var empty_deps: u32[>..] = []; var empty_po: i64[>..] = []; var empty_pn: i64[>..] = [];
     var empty_inl: i64[>..] = [];
     var dep_cache = OptDependencyCache {};
+    var copies = OptInlineCopies {};
     var o = Optimizer {
+        copies: copies,
         first_free_slots: empty_slots[..], inline_calls: false, track_bounds: false,
         facts: opt_ws_facts, function_states: empty_states, fn_inline_cost: empty_cost, maps: empty_maps,
         node_maps: empty_nmaps, dependency_seen: empty_deps, proof_old: empty_po, proof_new: empty_pn,

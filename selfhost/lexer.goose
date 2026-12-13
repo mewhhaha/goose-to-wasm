@@ -278,13 +278,16 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
     let source_u16 = source_id as u16;
     let skeleton = l.skeleton;
     let intern = l.intern_names;
+    let tokens: Token[>..]& = p.tokens;
     let raw: const u8[:] = p.text[..l.end];
     let raw_len = raw.len;
     var at = l.at;
     var line = l.line;
     loop {
+        // Skip a single space between adjacent tokens in this iteration.
+        if at < raw_len && raw[at] == ' ' { at += 1; }
         if at >= raw_len {
-            p.tokens.push(Token { start: at as i32, end: at as i32, line: line as i32,
+            tokens.push(Token { start: at as i32, end: at as i32, line: line as i32,
                 source: source_u16, kind: T_EOF as u8 });
             return;
         }
@@ -300,8 +303,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
             let start = at;
             at += 1;
             let kind = LEX_PUNCT[c];
-            let token_id = p.tokens.len;
-            p.tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
                 source: source_u16, kind: kind });
             if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
             continue;
@@ -382,8 +385,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                     }
                 }
             }
-            let token_id = p.tokens.len;
-            p.tokens.push(Token {
+            let token_id = tokens.len;
+            tokens.push(Token {
                 integer: h as i64, start: start as i32, end: at as i32,
                 text_start: (meta & 0xffffffff) as i32, line: line as i32,
                 source: source_u16, kind: kw as u8, flags: (meta >> 32) as u8,
@@ -413,8 +416,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                     at += 1; kind = k2;
                 }
             }
-            let token_id = p.tokens.len;
-            p.tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
                 source: source_u16, kind: kind as u8 });
             if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
             continue;
@@ -440,8 +443,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
             }
             if simple {
                 at = nat;
-                let token_id = p.tokens.len;
-                p.tokens.push(Token { integer: bits as! i64, start: start as i32, end: at as i32,
+                let token_id = tokens.len;
+                tokens.push(Token { integer: bits as! i64, start: start as i32, end: at as i32,
                     line: line as i32, source: source_u16, kind: T_INTLIT as u8 });
                 if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
                 continue;
@@ -470,8 +473,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                         } else { lex_take(p, l); }
                     }
                     if depth != 0 {
-                        let t = p.tokens.len;
-                        p.tokens.push(Token { start: start as i32, end: l.at as i32, line: l.line as i32,
+                        let t = tokens.len;
+                        tokens.push(Token { start: start as i32, end: l.at as i32, line: l.line as i32,
                             source: source_u16, kind: T_EOF as u8 });
                         diagnose(p, t, "unterminated /* comment");
                     }
@@ -480,16 +483,16 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                 }
                 if d == '=' {
                     let start = at; at += 2;
-                    let token_id = p.tokens.len;
-                    p.tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+                    let token_id = tokens.len;
+                    tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
                         source: source_u16, kind: T_DIVEQ as u8 });
                     if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
                     continue;
                 }
             }
             let start = at; at += 1;
-            let token_id = p.tokens.len;
-            p.tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
                 source: source_u16, kind: T_DIV as u8 });
             if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }
             continue;
@@ -503,8 +506,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
             let start = at;
             let val = raw[at + 1] as i64;
             at += 3;
-            let token_id = p.tokens.len;
-            p.tokens.push(Token {
+            let token_id = tokens.len;
+            tokens.push(Token {
                 integer: val, start: start as i32, end: at as i32,
                 line: line as i32, source: source_u16, kind: T_INTLIT as u8,
             });
@@ -513,8 +516,8 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
         }
         if c != 0 && cls != 5 && c != '"' && c != '\'' {
             let start = at; at += 1;
-            let token_id = p.tokens.len;
-            p.tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
+            let token_id = tokens.len;
+            tokens.push(Token { start: start as i32, end: at as i32, line: line as i32,
                 source: source_u16, kind: T_INVALID as u8 });
             diagnose(p, token_id, "illegal character in source text");
             if skeleton { l.at = at; l.line = line; lex_skeleton(p, l, token_id); at = l.at; line = l.line; }

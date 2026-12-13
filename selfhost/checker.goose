@@ -410,11 +410,12 @@ fn check_interval_at(c: Checker&, list: CheckList&, index: i64) -> CheckInterval
 
 fn check_enter(c: Checker&, function_node: i64) -> i64 {
     let saved = c.scope;
-    let id = c.scopes.len; var frame_root = id;
-    if c.scopes[saved].function_node == function_node { frame_root = c.scopes[saved].frame_root; }
+    let id = c.scopes.len; let parent: const CheckScope& = c.scopes[saved];
+    let frame_root = if parent.function_node == function_node { parent.frame_root } else { id };
+    let depth = parent.depth + 1;
     c.scope_serial += 1;
     c.scopes.push(CheckScope { parent: saved, function_node: function_node,
-        depth: c.scopes[saved].depth + 1, frame_root: frame_root,
+        depth: depth, frame_root: frame_root,
         serial: c.scope_serial, var_base: c.variables.len });
     c.scope = id;
     return saved;
@@ -422,11 +423,17 @@ fn check_enter(c: Checker&, function_node: i64) -> i64 {
 inline fn check_name_mark(c: Checker&) -> CheckNameMark {
     return CheckNameMark { scope: c.active_scope, stamp: c.active_stamp, trail: c.name_undo.len };
 }
-fn check_restore_names(c: Checker&, mark: CheckNameMark) {
-    while c.name_undo.len > mark.trail {
+// Keep the early exits below free of stack slots for aggregate temporaries.
+// The slow paths own those copies. Mark them recursive so that -O2 keeps
+// single-use helpers out of the callers that normally skip them.
+recursive fn check_restore_names_slow(c: Checker&, trail: i64) {
+    while c.name_undo.len > trail {
         let u = c.name_undo.pop();
         c.active_names[u.id] = u.old;
     }
+}
+inline fn check_restore_names(c: Checker&, mark: CheckNameMark) {
+    if c.name_undo.len > mark.trail { check_restore_names_slow(c, mark.trail); }
     c.active_scope = mark.scope;
     c.active_stamp = mark.stamp;
 }
@@ -503,7 +510,13 @@ fn check_list_count(p: Program&, first: i64) -> i64 {
     while n >= 0 { result += 1; n = p.nodes[n].next; }
     return result;
 }
-recursive fn check_same_type(p: Program&, a: i64, b: i64) -> bool {
+// The built-in prefix ends at TYPE_STRING and has one ID per type.
+inline fn check_same_type(p: Program&, a: i64, b: i64) -> bool {
+    if a == b { return true; }
+    if a <= TYPE_STRING && b <= TYPE_STRING { return false; }
+    return check_same_type_slow(p, a, b);
+}
+recursive fn check_same_type_slow(p: Program&, a: i64, b: i64) -> bool {
     if a == b { return true; }
     if a < 0 || b < 0 { return false; }
     let at: const Type& = p.types[a]; let bt: const Type& = p.types[b];
@@ -513,20 +526,20 @@ recursive fn check_same_type(p: Program&, a: i64, b: i64) -> bool {
         return at.declaration == bt.declaration;
     }
     if at.kind == TY_NAME {
-        return check_same_type(p, at.element, bt.element) &&
+        return check_same_type_slow(p, at.element, bt.element) &&
             at.declaration >= 0 && bt.declaration >= 0 &&
             same_name(p, p.nodes[at.declaration].token, p.nodes[bt.declaration].token);
     }
     if at.kind == TY_ARRAY || at.kind == TY_REF || at.kind == TY_SLICE {
         return at.count == bt.count && at.array_kind == bt.array_kind &&
-            check_same_type(p, at.element, bt.element);
+            check_same_type_slow(p, at.element, bt.element);
     }
     if at.kind == TY_FN || at.kind == TY_TUPLE {
         if at.element < 0 && bt.element >= 0 || at.element >= 0 && bt.element < 0 { return false; }
-        if !check_same_type(p, at.element, bt.element) { return false; }
+        if !check_same_type_slow(p, at.element, bt.element) { return false; }
         var ap = at.first; var bp = bt.first;
         while ap >= 0 && bp >= 0 {
-            if !check_same_type(p, p.nodes[ap].type_id, p.nodes[bp].type_id) { return false; }
+            if !check_same_type_slow(p, p.nodes[ap].type_id, p.nodes[bp].type_id) { return false; }
             ap = p.nodes[ap].next; bp = p.nodes[bp].next;
         }
         return ap < 0 && bp < 0;
@@ -1009,7 +1022,7 @@ fn check_declare(p: Program&, c: Checker&, node: i64, scope: i64) -> i64 {
     }
     return id;
 }
-fn check_root_head(c: Checker&, value: i64) -> i64 {
+inline fn check_root_head(c: Checker&, value: i64) -> i64 {
     if value >= 0 { if value >= c.root_nodes.len { return -1; } return c.root_nodes[value] as i64; }
     let index = -value - 1; if index >= c.root_symbols.len { return -1; } return c.root_symbols[index] as i64;
 }
@@ -1029,9 +1042,12 @@ fn check_add_root(c: Checker&, value: i64, root: i64, kind: i64 = 0) {
     while at >= 0 { let old: const CheckRoot& = c.roots[at]; if old.root == r32 && old.kind == k32 { return; } at = old.next as i64; }
     let id = c.roots.len; c.roots.push(CheckRoot { value: value as i32, root: r32, kind: k32, next: first as i32 }); check_root_index(c, value, id);
 }
-fn check_copy_roots(c: Checker&, destination: i64, source: i64) {
+inline fn check_copy_roots(c: Checker&, destination: i64, source: i64) {
     let src_head = check_root_head(c, source);
     if src_head < 0 { return; }
+    check_copy_roots_slow(c, destination, src_head);
+}
+recursive fn check_copy_roots_slow(c: Checker&, destination: i64, src_head: i64) {
     let dst_head = check_root_head(c, destination);
     if dst_head == src_head { return; }
     // c.roots lists are immutable persistent cons-lists; share head in O(1) when destination is empty.
@@ -1066,10 +1082,13 @@ fn check_reference_kind(p: Program&, node: i64) -> i64 {
     return 0;
 }
 
-fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
+inline fn check_type_property(p: Program&, ty: i64, property: i64) -> i64 {
     if ty < 12 { return 0; }
     let key = ty * 8 + property;
     if key < p.type_properties.len && p.type_properties[key] != 0 { return (p.type_properties[key] as i64) - 1; }
+    return check_type_property_slow(p, ty, property, key);
+}
+recursive fn check_type_property_slow(p: Program&, ty: i64, property: i64, key: i64) -> i64 {
     let t: const Type& = p.types[ty];
     if t.kind == TY_REF && property != 0 {
         var r = 0;
@@ -1298,7 +1317,7 @@ fn check_effect_remove(c: Checker&, function_node: i64, root: i64, kind: i64) {
         idx = ((idx as u64 + 1) & mask) as i64;
     }
 }
-fn check_note_effect(p: Program&, c: Checker&, root: i64, kind: i64) {
+inline fn check_note_effect(p: Program&, c: Checker&, root: i64, kind: i64) {
     let function_node = c.function_node;
     if function_node < 0 || root < 0 { return; }
     // Effects on a function's own non-parameter locals are never read by callers,
@@ -1307,6 +1326,9 @@ fn check_note_effect(p: Program&, c: Checker&, root: i64, kind: i64) {
     if rs.owner == function_node && (rs.flags & S_PARAMETER) == 0 { return; }
     if c.eff_fn0 == function_node && c.eff_root0 == root && c.eff_kind0 == kind { return; }
     if c.eff_fn1 == function_node && c.eff_root1 == root && c.eff_kind1 == kind { return; }
+    check_note_effect_slow(p, c, function_node, root, kind);
+}
+recursive fn check_note_effect_slow(p: Program&, c: Checker&, function_node: i64, root: i64, kind: i64) {
     if c.effect_lists.len <= function_node { c.effect_lists.resize(function_node + 1, CheckEffectList {}); }
     let cnt = c.effect_lists[function_node].count as i64;
     if cnt <= 16 {
@@ -2092,6 +2114,9 @@ recursive fn check_resolve_type(p: Program&, c: Checker&, syntax: i64) -> i64 {
         return -1;
     }
     if p.nodes[syntax].type_id >= 0 { return p.nodes[syntax].type_id; }
+    return check_resolve_type_slow(p, c, syntax);
+}
+recursive fn check_resolve_type_slow(p: Program&, c: Checker&, syntax: i64) -> i64 {
     let n_kind = p.nodes[syntax].kind; let n_left = p.nodes[syntax].left;
     let n_right = p.nodes[syntax].right; let n_third = p.nodes[syntax].third;
     let n_first = p.nodes[syntax].first; let n_tok = p.nodes[syntax].token;
@@ -2464,8 +2489,14 @@ recursive fn check_variable_enum_type(p: Program&, c: Checker&, base: i64) -> i6
 }
 recursive fn check_layout_nominal(p: Program&, c: Checker&, type_id: i64) {
     if type_id < 0 { return; }
-    let t = p.types[type_id]; let declaration = t.declaration;
+    let t: const Type& = p.types[type_id];
     if t.is_coro_state { return; }
+    if t.declaration >= 0 && (p.nodes[t.declaration].flags & F_CHECKED) != 0 &&
+       (t.flags & F_VARIABLE_MODE) == 0 && p.nodes[t.declaration].kind != N_VARIANT { return; }
+    check_layout_nominal_slow(p, c, type_id);
+}
+recursive fn check_layout_nominal_slow(p: Program&, c: Checker&, type_id: i64) {
+    let t = p.types[type_id]; let declaration = t.declaration;
     if t.kind == TY_ENUM && (t.flags & F_VARIABLE_MODE) != 0 {
         var plain = -1;
         for candidate, id in p.types { if candidate.kind == TY_ENUM && candidate.declaration == declaration && (candidate.flags & F_VARIABLE_MODE) == 0 { plain = id; break; } }
@@ -2850,8 +2881,12 @@ fn check_own_local(p: Program&, c: Checker&, node: i64) -> bool {
     return symbol.owner == c.function_node && (symbol.flags & S_GLOBAL) == 0 &&
         symbol.type_id >= 0 && p.types[symbol.type_id].kind != TY_REF;
 }
-fn check_slot_value(p: Program&, c: Checker&, value: i64, expected: i64, aggregate_slot: bool = false) {
-    if value < 0 || expected < 0 { return; }
+inline fn check_slot_value(p: Program&, c: Checker&, value: i64, expected: i64, aggregate_slot: bool = false) {
+    // TYPE_STRING is a slice. Storing one in an aggregate must still check its roots.
+    if value < 0 || expected < TYPE_STRING { return; }
+    check_slot_value_slow(p, c, value, expected, aggregate_slot);
+}
+recursive fn check_slot_value_slow(p: Program&, c: Checker&, value: i64, expected: i64, aggregate_slot: bool) {
     let t: const Type& = p.types[expected];
     if aggregate_slot && check_contains_refs(p, expected, 0) {
         var root_at = check_root_head(c, value);
@@ -2890,7 +2925,11 @@ fn check_loaded_type(p: Program&, ty: i64) -> i64 {
     }
     return check_plain_value_type(p, ty);
 }
-fn check_read_value_type(p: Program&, c: Checker&, node: i64, ty: i64) -> i64 {
+inline fn check_read_value_type(p: Program&, c: Checker&, node: i64, ty: i64) -> i64 {
+    if ty <= TYPE_STRING { return ty; }
+    return check_read_value_type_slow(p, c, node, ty);
+}
+recursive fn check_read_value_type_slow(p: Program&, c: Checker&, node: i64, ty: i64) -> i64 {
     // Varint storage can still bind a reference to its encoded cell.
     // Numeric decay follows that decision in check_value.
     var value = check_plain_value_type(p, ty);
@@ -2915,9 +2954,11 @@ fn check_index_value(p: Program&, node: i64, fallback: i64) -> i64 {
     return fallback;
 }
 
-fn check_numeric_value_type(p: Program&, ty: i64) -> i64 {
-    if ty < 0 { return ty; }
-    if ty <= TYPE_F64 { return ty; }
+inline fn check_numeric_value_type(p: Program&, ty: i64) -> i64 {
+    if ty <= TYPE_STRING { return ty; }
+    return check_numeric_value_type_slow(p, ty);
+}
+recursive fn check_numeric_value_type_slow(p: Program&, ty: i64) -> i64 {
     let t: const Type& = p.types[ty];
     if t.kind == TY_FLOAT { if t.count == 32 { return TYPE_F32; } return TYPE_F64; }
     if t.kind != TY_INT { return ty; }
@@ -3075,10 +3116,12 @@ inline fn check_flex_possible(p: const Program&, node: i64) -> bool {
     if n.kind == N_UNARY { return n.integer == T_BITNOT; }
     return n.kind == N_BINARY || n.kind == N_BLOCK || n.kind == N_IF || n.kind == N_MATCH;
 }
-inline fn check_flex_fits(p: Program&, c: Checker&, node: i64, destination: i64) -> bool {
-    if !check_flex_possible(p, node) { return false; }
+recursive fn check_flex_fits_slow(p: Program&, c: Checker&, node: i64, destination: i64) -> bool {
     let value = check_flex_integer(p, c, node);
     return value.valid && value.flexible && value.minimum >= check_min(destination) && value.maximum <= check_max(destination);
+}
+inline fn check_flex_fits(p: Program&, c: Checker&, node: i64, destination: i64) -> bool {
+    return check_flex_possible(p, node) && check_flex_fits_slow(p, c, node, destination);
 }
 recursive fn check_retype_integer(p: Program&, c: Checker&, node: i64, type_id: i64) {
     if node < 0 { return; } let n = p.nodes[node];
@@ -3336,6 +3379,13 @@ inline fn check_width_constant(p: Program&, c: Checker&, node: i64, expected: i6
     if !check_width_possible(p, node) { return CheckConstant {}; }
     return check_width_constant_slow(p, c, node, expected);
 }
+recursive fn check_width_valid_slow(p: Program&, c: Checker&, node: i64, expected: i64) -> bool {
+    return check_width_constant_slow(p, c, node, expected).valid;
+}
+recursive fn check_constant_fits_expr(p: Program&, c: Checker&, node: i64, dst: i64) -> bool {
+    // A u64 constant above i64.max is held as a negative value. It fits only u64.
+    let k = check_constant(p, c, node, 0); return k.valid && check_constant_fits(k, dst);
+}
 fn check_width_constant_slow(p: Program&, c: Checker&, node: i64, expected: i64) -> CheckConstant {
     let destination = check_numeric_value_type(p, expected);
     if !check_integer(destination) { return CheckConstant {}; }
@@ -3516,7 +3566,7 @@ recursive fn check_conversion(p: Program&, c: Checker&, expression: i64, source_
     if check_integer(destination) && check_flex_fits(p, c, expression, destination) { return 1; }
     if check_literal_parameter(p, expression) && (check_integer(source) || check_float(source)) &&
        (check_float(destination) || check_integer(source) && check_integer(destination)) { return 1; }
-    if check_width_constant(p, c, expression, destination).valid { return 1; }
+    if check_width_possible(p, expression) && check_width_valid_slow(p, c, expression, destination) { return 1; }
     let sk = p.types[source].kind; let dk = p.types[destination].kind;
     if sk == TY_GENERIC || dk == TY_GENERIC { return 1; }
     if sk == TY_BOOL && dk == TY_BOOL { return 1; }
@@ -3526,11 +3576,7 @@ recursive fn check_conversion(p: Program&, c: Checker&, expression: i64, source_
         if n_int >= check_min(destination) && n_int <= check_max(destination) { return 1; }
         return -1;
     }
-    if check_integer(destination) && check_literal_tree(p, expression, 0) {
-        let constant = check_constant(p, c, expression, 0);
-        // A u64 constant above i64.max is held as a negative value; it fits only u64.
-        if constant.valid && check_constant_fits(constant, destination) { return 1; }
-    }
+    if check_integer(destination) && check_literal_tree(p, expression, 0) && check_constant_fits_expr(p, c, expression, destination) { return 1; }
     if check_float(destination) && check_float_literal_tree(p, expression, 0) { return 1; }
     if check_integer(source) && check_float(destination) { return 4; }
     if source == TYPE_F32 && destination == TYPE_F64 { return 2; }
@@ -4064,8 +4110,11 @@ fn check_wrap_borrow(p: Program&, c: Checker&, node: i64, ref_ty: i64, writable_
     check_wrap_unary(p, node, T_BITAND, ref_ty);
     check_add_root(c, node, root, root_kind);
 }
-fn check_project_result(p: Program&, c: Checker&, node: i64, type_id: i64) -> i64 {
-    if type_id < 0 || p.types[type_id].kind != TY_TUPLE { return type_id; }
+inline fn check_project_result(p: Program&, c: Checker&, node: i64, type_id: i64) -> i64 {
+    if type_id <= TYPE_STRING || p.types[type_id].kind != TY_TUPLE { return type_id; }
+    return check_project_result_slow(p, c, node, type_id);
+}
+recursive fn check_project_result_slow(p: Program&, c: Checker&, node: i64, type_id: i64) -> i64 {
     let first = p.types[type_id].first;
     if first < 0 { diagnose(p, p.nodes[node].token, "a scalar context requires at least one result"); return -1; }
     let selected = check_loaded_type(p, p.nodes[first].type_id);
@@ -4086,7 +4135,7 @@ recursive fn check_single_expression(p: Program&, c: Checker&, node: i64, expect
     return check_project_result(p, c, node, ty);
 }
 recursive fn check_value(p: Program&, c: Checker&, node: i64, expected: i64, keep_tuple: bool = false) -> i64 {
-    let tuple_result = keep_tuple || expected >= 0 && p.types[expected].kind == TY_TUPLE;
+    let tuple_result = keep_tuple || expected > TYPE_STRING && p.types[expected].kind == TY_TUPLE;
     let saved = c.tuple_context; c.tuple_context = tuple_result;
     var ty = check_expression(p, c, node, expected); c.tuple_context = saved;
     if !c.reachable { return -1; }
@@ -4192,6 +4241,10 @@ fn check_logical_record(c: Checker&, node: i64, narrowed: CheckList&) {
     }
 }
 
+recursive fn check_narrow_nonnull_type(p: Program&, c: Checker&, vi: i64, loaded: i64) {
+    var copy = p.types[loaded]; copy.flags &= ~TF_OPTIONAL;
+    check_set_narrowed(c, vi, intern_type(p, copy));
+}
 recursive fn check_narrow_condition(p: Program&, c: Checker&, node: i64, sense: bool, linear_only: bool = false) {
     if node < 0 { return; }
     let kind = p.nodes[node].kind;
@@ -4225,8 +4278,7 @@ recursive fn check_narrow_condition(p: Program&, c: Checker&, node: i64, sense: 
     if linear_only { return; }
     let loaded = check_loaded_type(p, declared);
     if (p.types[loaded].flags & TF_OPTIONAL) == 0 { check_set_narrowed(c, vi, loaded); return; }
-    var copy = p.types[loaded]; copy.flags &= ~TF_OPTIONAL;
-    check_set_narrowed(c, vi, intern_type(p, copy));
+    check_narrow_nonnull_type(p, c, vi, loaded);
 }
 
 recursive fn check_condition(p: Program&, c: Checker&, node: i64) {
@@ -5770,6 +5822,9 @@ recursive fn check_obvious_void_body(p: Program&, body: i64) -> bool {
 
 recursive fn check_prepare_function(p: Program&, c: Checker&, function_node: i64) {
     if p.nodes[function_node].type_id >= 0 { return; }
+    check_prepare_function_slow(p, c, function_node);
+}
+recursive fn check_prepare_function_slow(p: Program&, c: Checker&, function_node: i64) {
     // Result inference below reads the body of a recursive function without a declared result.
     if (p.nodes[function_node].flags & F_RECURSIVE) != 0 && p.nodes[function_node].left < 0 { parse_deferred_body(p, function_node); }
     let n = p.nodes[function_node];
@@ -5839,7 +5894,7 @@ recursive fn check_prepare_function(p: Program&, c: Checker&, function_node: i64
     c.scope = saved_scope; c.function_node = saved_function; c.next_slot = saved_slot;
 }
 fn check_has_generic(p: Program&, ty: i64, depth: i64) -> bool { return check_type_property(p, ty, 0) != 0; }
-fn check_environment_head(c: Checker&, function_node: i64) -> i64 {
+inline fn check_environment_head(c: Checker&, function_node: i64) -> i64 {
     if function_node < 0 || function_node >= c.environment_heads.len { return -1; }
     return c.environment_heads[function_node];
 }
@@ -5855,21 +5910,28 @@ fn check_environment_add(p: Program&, c: Checker&, value: CheckEnvironment) {
     var entry = value; entry.next = head;
     let id = c.environments.len; c.environments.push(entry); c.environment_heads[function_node] = id;
 }
+recursive fn check_environment_note_slow(p: Program&, c: Checker&, symbol: i64) {
+    let vi = check_variable_index(c, symbol); if vi < 0 { return; }
+    let v: const CheckVariable& = c.variables[vi];
+    check_environment_add(p, c, CheckEnvironment { symbol: symbol, assigned: v.assigned, maybeassigned: v.maybeassigned, narrowed: v.narrowed, readonly: v.readonly, lin_state: v.lin_state, lin_empty: v.lin_empty });
+}
 inline fn check_environment_note(p: Program&, c: Checker&, symbol: i64) {
     if symbol < 0 || c.function_node < 0 { return; }
     let s: const Symbol& = p.symbols[symbol];
     if s.owner == c.function_node || (s.flags & (S_TYPE | S_FUNCTION)) != 0 { return; }
     if (s.flags & S_GLOBAL) != 0 && !c.optional_globals { return; }
-    let vi = check_variable_index(c, symbol); if vi < 0 { return; }
-    let v: const CheckVariable& = c.variables[vi];
-    check_environment_add(p, c, CheckEnvironment { symbol: symbol, assigned: v.assigned, maybeassigned: v.maybeassigned, narrowed: v.narrowed, readonly: v.readonly, lin_state: v.lin_state, lin_empty: v.lin_empty });
+    check_environment_note_slow(p, c, symbol);
 }
 fn check_environment_callee(p: Program&, c: Checker&, function_node: i64) {
     if function_node == c.function_node { return; }
     var at = check_environment_head(c, function_node);
     while at >= 0 { let value = c.environments[at]; at = value.next; check_environment_add(p, c, value); }
 }
-fn check_environment_same(p: Program&, c: Checker&, function_node: i64, token: i64) -> bool {
+inline fn check_environment_same(p: Program&, c: Checker&, function_node: i64, token: i64) -> bool {
+    if check_environment_head(c, function_node) < 0 { return true; }
+    return check_environment_same_slow(p, c, function_node, token);
+}
+recursive fn check_environment_same_slow(p: Program&, c: Checker&, function_node: i64, token: i64) -> bool {
     var active = false;
     for index in 0..c.checking_count { if c.checking[index].function_node == function_node { active = true; } }
     var at = check_environment_head(c, function_node);
@@ -7170,7 +7232,7 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
         n_first = receiver; callee_node = name;
     }
     let callee_kind = p.nodes[callee_node].kind; let callee_tok = p.nodes[callee_node].token;
-    if callee_kind == N_NAME { check_parameter_default_name(p, c, callee_node, member); }
+    if callee_kind == N_NAME && c.parameter_default_function >= 0 { check_parameter_default_name(p, c, callee_node, member); }
     if node_expansion_binding(p, callee_node) == -2 { diagnose(p, callee_tok, "const for binding is not a callable function"); return -1; }
     if callee_kind == N_FUNCTION_VALUE { check_expression(p, c, callee_node, -1); }
     if callee_kind != N_NAME && callee_kind != N_FUNCTION_VALUE {
@@ -7273,10 +7335,14 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
         if best < 0 { diag_call_mismatch(p, c, n_tok, callee_node, args, candidates, false); return -1; }
     }
     if ambiguous { diag_call_mismatch(p, c, n_tok, callee_node, args, candidates, true); return -1; }
-    let contextual = check_context_float_choice(p, c, node, callee_node, args, candidates, choice, expected);
+    // Only the chosen declaration's own type parameters can change this result.
+    var contextual = choice;
+    if p.nodes[p.symbols[best].node].third >= 0 {
+        contextual = check_context_float_choice(p, c, node, callee_node, args, candidates, choice, expected);
+    }
     best = contextual.symbol; best_bindings = contextual.bindings;
     let original = p.symbols[best].node;
-    if (member || callee_kind == N_NAME && !via_value) && (n_flags & F_SYNTHETIC) == 0 {
+    if (p.nodes[original].flags & F_DEPRECATED) != 0 && (member || callee_kind == N_NAME && !via_value) && (n_flags & F_SYNTHETIC) == 0 {
         check_warn_deprecated_fn(p, n_tok, original);
     }
     // A block call produces its own temporary value. Only numeric literal
@@ -7347,7 +7413,7 @@ recursive fn check_call(p: Program&, c: Checker&, node: i64, expected: i64) -> i
     if lib_inst { pop_instantiation(p); }
     for ai in alias_base..c.lin_alias_stack.len { c.variables[c.lin_alias_stack[ai]].linear_alias = -1; }
     if c.lin_alias_stack.len > alias_base { c.lin_alias_stack.resize(alias_base, -1); }
-    check_literal_arguments(p, c, function_node, args);
+    if c.literal_uses.len > 0 { check_literal_arguments(p, c, function_node, args); }
     let type_id = p.symbols[best].type_id;
     let result = p.types[type_id].element;
     if c.linear_used {
@@ -8752,15 +8818,18 @@ inline fn check_local_read(p: Program&, c: Checker&, node: i64, tok: i64) -> i64
     if info.owner != c.function_node || (info.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) != 0 || ty < 0 { return -1; }
     let vi = check_variable_index(c, sym);
     if vi < 0 || !c.variables[vi].assigned || c.variables[vi].narrowed >= 0 { return -1; }
-    let kind = p.types[ty].kind;
-    if ty > TYPE_STRING && (p.types[ty].flags & TF_CONST) != 0 && kind != TY_REF && kind != TY_SLICE { return -1; }
+    let is_int = if ty <= TYPE_STRING { check_integer(ty) } else {
+        let t: const Type& = p.types[ty];
+        if (t.flags & TF_CONST) != 0 && t.kind != TY_REF && t.kind != TY_SLICE { return -1; }
+        t.kind == TY_INT
+    };
     p.nodes[node].symbol = sym as i32;
     p.nodes[node].scope = c.scope as i32;
     p.nodes[node].type_id = ty as i32;
     p.nodes[node].flags |= F_CHECKED | F_REACHABLE;
     check_copy_roots(c, node, -sym - 10);
-    check_nonnegative_set(c, node, if kind == TY_INT && c.variables[vi].nonnegative >= -1 { sym } else { -2 });
-    if ty > TYPE_STRING && type_holds_linear(p, ty) { lin_note_fresh(p, c, node, ty); }
+    check_nonnegative_set(c, node, if is_int && c.variables[vi].nonnegative >= -1 { sym } else { -2 });
+    // A name cannot create a fresh linear handle (see lin_note_fresh).
     return ty;
 }
 
@@ -14347,6 +14416,14 @@ fn wchk_mark_scc_backedge(p: const Program&, target_fi: i64) {
 
 recursive fn check_function(p: Program&, c: Checker&, function_node: i64) {
     if function_node < 0 { return; }
+    // The watch path still records edges to functions already checked.
+    if !watch_chk_rec_active && c.watch_inplace_target < 0 &&
+       p.nodes[function_node].type_id >= 0 && (p.nodes[function_node].flags & (F_CHECKED | F_REACHABLE)) == (F_CHECKED | F_REACHABLE) {
+        return;
+    }
+    check_function_slow(p, c, function_node);
+}
+recursive fn check_function_slow(p: Program&, c: Checker&, function_node: i64) {
     check_prepare_function(p, c, function_node);
     var n_flags = p.nodes[function_node].flags; let n_tok = p.nodes[function_node].token;
     let n_ty = p.nodes[function_node].type_id; let n_right = p.nodes[function_node].right;
@@ -15544,14 +15621,20 @@ fn check_namespace_scope(p: Program&, c: Checker&, token: i64) -> i64 {
 // §7.16 Stackless coroutines (coro fn, yield, resume, result; upstream v2026.6)
 // =========================================================================
 
-inline fn coro_path_push(c: Checker&, node: i64, idx: i64, pos: i64) -> i64 {
-    if c.cur_coro < 0 { return -1; }
+recursive fn coro_path_push_slow(c: Checker&, node: i64, idx: i64, pos: i64) -> i64 {
     let saved = c.coro_path.len;
     c.coro_path.push(CoroPathEntry { node: node as i32, idx: idx as i32, pos: pos as i32, fn_node: c.function_node as i32 });
     return saved;
 }
+inline fn coro_path_push(c: Checker&, node: i64, idx: i64, pos: i64) -> i64 {
+    if c.cur_coro < 0 { return -1; }
+    return coro_path_push_slow(c, node, idx, pos);
+}
+recursive fn coro_path_pop_slow(c: Checker&, saved: i64) {
+    c.coro_path.resize(saved, CoroPathEntry {});
+}
 inline fn coro_path_pop(c: Checker&, saved: i64) {
-    if saved >= 0 && c.coro_path.len > saved { c.coro_path.resize(saved, CoroPathEntry {}); }
+    if saved >= 0 && c.coro_path.len > saved { coro_path_pop_slow(c, saved); }
 }
 
 recursive fn coro_holds_frame_walk(p: Program&, ty: i64, stamp: i64) -> bool {

@@ -293,6 +293,23 @@ fn main() {
 """
         self.check_matches_native(source, "hit3\n11200422500008\n")
 
+    def test_overlapping_locals_cross_index_width(self):
+        # Keep i64 and boolean locals live across the 127/128 boundary.
+        # Requests and last uses run in opposite orders, so assigning slots
+        # can grow some immediates while shrinking others.
+        body = ["fn sum_slots(x: i64) -> i64 {", "var sum: i64 = 0;"]
+        for i in range(150):
+            body.append(f"var a{i}: i64 = x + {i};")
+            if i % 7 == 0:
+                body.append(f"let b{i}: bool = a{i} >= x;")
+        for i in reversed(range(150)):
+            if i % 7 == 0:
+                body.append(f"if b{i} {{ a{i}++; }}")
+            body.append(f"sum += a{i};")
+        body += ["return sum;", "}", "fn main() { print(sum_slots(17)); }"]
+        expected = sum(17 + i + (i % 7 == 0) for i in range(150))
+        self.check_matches_native("\n".join(body), f"{expected}\n")
+
     def test_outlined_abort_preserves_message_and_line(self):
         source = """fn read_at(a: i64[:], i: i64) -> i64 {
     return a[i];

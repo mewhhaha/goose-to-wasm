@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Faster parser, type checking, lifetime prep fusion, and Wasm emission](results/2026-12-13/prep-fusion/README.md)
+
 - [Fewer repeated walks in the compiler](results/2026-12-13/scans/README.md)
 
 - [Checking scalar expressions and arguments](results/2026-12-13/arguments/README.md)

@@ -6,7 +6,7 @@ import expansion_bind;
 struct ParseCursor {
     source: i64, at: i64, end: i64, tokens: const Token[:], kind: u8 = 0,
     no_record: bool = false, statement: bool = false, ended: bool = false,
-    for_binding: bool = false, half_angle: bool = false,
+    for_binding: bool = false,
     namespace_token: i64 = -1, file_namespace: i64 = -1,
     root: i64 = -1, has_ns_alias: bool = false,
     declaration_seen: bool = false, function: i64 = -1,
@@ -19,7 +19,6 @@ struct ParseCursor {
     in_coro: i64 = 0, yield_value: bool = false,
 }
 inline fn parse_kind(c: ParseCursor&) -> i64 {
-    if c.half_angle { return T_GT; }
     return c.kind;
 }
 inline fn parse_refresh(c: ParseCursor&) {
@@ -43,7 +42,6 @@ inline fn parse_ahead(c: ParseCursor&, ahead: i64 = 1) -> i64 {
 }
 inline fn parse_next(c: ParseCursor&) -> i64 {
     let token = c.at;
-    c.half_angle = false;
     let next = token + 1;
     if next < c.end {
         c.at = next;
@@ -102,7 +100,7 @@ inline fn parse_append_node(p: Program&, node: Node) -> i64 {
 fn parse_rewind(p: Program&, count: i64) {
     for i in count..p.nodes.len { p.nodes[i] = Node { kind: N_EMPTY as i32 }; }
 }
-fn parse_link(p: Program&, first: i64&, last: i64&, node: i64) {
+inline fn parse_link(p: Program&, first: i64&, last: i64&, node: i64) {
     if node < 0 { return; }
     if first < 0 { first = node; } else { p.nodes[last].next = node as i32; }
     last = node;
@@ -206,7 +204,9 @@ fn parse_storage_name(p: Program&, c: ParseCursor&) -> i64 {
 }
 fn parse_angle_end(p: Program&, c: ParseCursor&) {
     if parse_accept(c, T_GT) { return; }
-    if parse_kind(c) == T_SHR { c.half_angle = true; return; }
+    // Consume the first half of >> here. Leave the token intact for
+    // tentative parsing and expose the second > through the cursor.
+    if parse_kind(c) == T_SHR { c.kind = T_GT as u8; return; }
     parse_error(p, c, "expected > to close type argument list");
 }
 inline fn parse_duplicate(p: Program&, c: ParseCursor&, first: i64, token: i64) {
@@ -377,22 +377,25 @@ recursive fn parse_type(p: Program&, c: ParseCursor&) -> i64 {
 recursive fn parse_type_list(p: Program&, c: ParseCursor&, closing: i64) -> i64 {
     var first: i64 = -1; var last: i64 = -1;
     while parse_kind(c) != closing && parse_kind(c) != T_EOF && !(closing == T_GT && parse_kind(c) == T_SHR) {
-        let at = c.at; let half = c.half_angle;
+        let at = c.at; let before = c.kind;
         let item = parse_type(p, c); parse_link(p, first, last, item);
-        if at == c.at && half == c.half_angle { parse_error(p, c, "type list made no progress"); break; }
+        if at == c.at && before == c.kind { parse_error(p, c, "type list made no progress"); break; }
         if !parse_accept(c, T_COMMA) { break; }
     }
     return first;
 }
-// Indexed by token kind from T_DOTEQ through T_OROR.
-let PARSE_PRECEDENCE: u8[35] = [
-    3, 3, 9, 9, 10, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    3, 3, 4, 4, 4, 4, 8, 8, 0, 0, 0, 0, 7, 5, 6, 2, 1,
+// Indexed by token kind through T_AS. A zero ends this expression.
+// Binary operators have precedence 1..10. Postfix operators bind even
+// inside a unary operand.
+let PARSE_POSTFIX: i64 = 11;
+let PARSE_PRECEDENCE: u8[T_AS + 1] = [
+    0, 0, 0, 0, 0, 11, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0,
+    11, 0, 0, 3, 3, 9, 9, 10, 10, 10, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 3, 3, 4, 4, 4, 4, 8, 8, 0, 0, 0,
+    0, 7, 5, 6, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 11,
 ];
-inline fn parse_precedence(kind: i64) -> i64 {
-    if kind < T_DOTEQ || kind > T_OROR { return 0; }
-    return PARSE_PRECEDENCE[kind - T_DOTEQ];
-}
 recursive fn parse_subexpr(p: Program&, c: ParseCursor&, restricted: bool) -> i64 {
     let no_record = c.no_record; let statement = c.statement; let ended = c.ended; let yv = c.yield_value;
     c.no_record = restricted; c.statement = false; c.ended = false; c.yield_value = false;
@@ -400,37 +403,115 @@ recursive fn parse_subexpr(p: Program&, c: ParseCursor&, restricted: bool) -> i6
     c.no_record = no_record; c.statement = statement; c.ended = ended; c.yield_value = yv;
     return id;
 }
-recursive fn parse_binary(p: Program&, c: ParseCursor&, minimum: i64) -> i64 {
-    var left = parse_unary(p, c);
-    loop {
-        if c.ended { return left; }
-        let precedence = parse_precedence(parse_kind(c));
-        if precedence == 0 || precedence < minimum { return left; }
-        let op = c.kind;
+inline fn parse_simple_name(p: Program&, c: ParseCursor&, token: i64) -> i64 {
+    return parse_append_node(p, Node {
+        integer: token, kind: N_NAME as i32, token: token as i32,
+        scope: c.namespace_token as i32, aux: 1,
+    });
+}
+// At the start of an expression control forms can stand alone. For a
+// binary right operand start above the operator so ties associate left.
+recursive fn parse_expr(p: Program&, c: ParseCursor&, minimum: i64 = 0) -> i64 {
+    let prefix = parse_kind(c);
+    if minimum == 0 {
+        if c.in_coro > 0 && prefix == T_IDENT && c.tokens[c.at].flags == CTX_YIELD { return parse_yield(p, c); }
+        if (prefix == T_LCURLY || prefix >= T_IF) && (prefix < T_TRUE || prefix > T_SELF) {
+            return parse_control(p, c);
+        }
+    }
+    // A recursive operand consumes its own trailing postfix operators.
+    // Once we form a unary or binary expression, only infix operators
+    // can follow at this depth.
+    var left: i64 = -1; var postfix = true;
+    // Ordinary names need a single lookahead. Leave qualification, type
+    // arguments, records and invalid-token recovery to parse_primary.
+    if prefix == T_IDENT && c.in_coro == 0 && c.at + 1 < c.end {
+        let at = c.at; let ahead = c.tokens[at + 1].kind;
+        if ahead != T_COLONCOLON && ahead != T_INVALID && ahead != T_LT && ahead != T_LCURLY {
+            c.at = at + 1; c.kind = ahead;
+            left = parse_simple_name(p, c, at);
+        } else { left = parse_primary(p, c); }
+    } else if prefix == T_INTLIT {
+        let at = parse_next(c);
+        let tok: const Token& = c.tokens[at];
+        left = parse_append_node(p, Node {
+            integer: tok.integer, flags: if (tok.flags & 1) != 0 { F_UNSIGNED } else { 0 },
+            kind: N_INTEGER as i32, token: at as i32, scope: c.namespace_token as i32,
+        });
+    } else if prefix == T_MINUS || prefix == T_NOT || prefix == T_BITNOT || prefix == T_BITAND {
         let token = parse_next(c);
         let statement = c.statement; let ended = c.ended;
         c.statement = false; c.ended = false;
-        let right = parse_binary(p, c, precedence + 1);
+        let operand = parse_expr(p, c, PARSE_POSTFIX); postfix = false;
         c.statement = statement; c.ended = ended;
+        left = parse_append_node(p, Node {
+            integer: prefix, kind: N_UNARY as i32, token: token as i32, left: operand as i32,
+        });
+    } else { left = parse_primary(p, c); }
+    loop {
+        if c.ended { return left; }
+        let kind = parse_kind(c);
+        if kind > T_AS { return left; }
+        let precedence: i64 = PARSE_PRECEDENCE[kind];
+        if precedence == 0 || precedence < minimum { return left; }
+        if precedence == PARSE_POSTFIX {
+            if !postfix { return left; }
+            if kind == T_LPAREN { left = parse_call(p, c, left); }
+            else if kind == T_LBRACKET {
+                let token = parse_next(c); var low: i64 = -1; var high: i64 = -1; var flags: i64 = 0;
+                if parse_kind(c) != T_DOTDOT {
+                    if parse_accept(c, T_XOR) { flags |= F_FROM_END; }
+                    low = parse_subexpr(p, c, false);
+                }
+                var node_kind = N_INDEX;
+                if parse_accept(c, T_DOTDOT) {
+                    node_kind = N_SLICE;
+                    if parse_kind(c) != T_RBRACKET {
+                        if parse_accept(c, T_XOR) { flags |= F_TO_END; }
+                        high = parse_subexpr(p, c, false);
+                    }
+                } else if flags != 0 { parse_error(p, c, "^ bounds are only valid in slices"); }
+                parse_expect_close(p, c, T_RBRACKET, token, "expected ] after index or slice");
+                left = parse_append_node(p, Node {
+                    flags: flags, kind: node_kind as i32, token: token as i32,
+                    left: left as i32, right: low as i32, third: high as i32,
+                });
+            } else if kind == T_DOT {
+                parse_next(c);
+                let token = parse_expect(p, c, T_IDENT, "expected field or variant name");
+                let id = parse_append_node(p, Node {
+                    kind: N_MEMBER as i32, token: token as i32, left: left as i32,
+                    scope: c.namespace_token as i32,
+                });
+                // x.f<T>(a) calls f<T>(x, a), by the rule f<T>( follows; else a comparison.
+                var arguments: i64 = -1;
+                if parse_kind(c) == T_LT { arguments = parse_type_arguments(p, c, true); }
+                if arguments >= 0 { p.nodes[id].first = arguments as i32; left = parse_call(p, c, id); }
+                else if parse_kind(c) == T_LCURLY && !c.no_record && p.nodes[left].kind == N_NAME {
+                    p.nodes[id].kind = N_TYPE_NAME as i32; p.nodes[left].kind = N_TYPE_NAME as i32;
+                    left = parse_record(p, c, id);
+                } else { left = id; }
+            } else if kind == T_AS && !c.yield_value {
+                let token = parse_next(c); let unchecked = parse_accept(c, T_NOT);
+                let type_node = parse_type(p, c); let id = parse_node(p, N_CAST, token);
+                p.nodes[id].left = left as i32; p.nodes[id].right = type_node as i32;
+                if unchecked { p.nodes[id].flags = F_UNSIGNED; }
+                left = id;
+            } else { return left; }
+            continue;
+        }
+        postfix = false;
+        // Preserve the original token even after consuming half of >>.
+        let op = c.tokens[c.at].kind;
+        let token = parse_next(c);
+        let statement = c.statement; c.statement = false;
+        let right = parse_expr(p, c, precedence + 1);
+        c.statement = statement; c.ended = false;
         left = parse_append_node(p, Node {
             integer: op, kind: N_BINARY as i32, token: token as i32,
             left: left as i32, right: right as i32,
         });
     }
-}
-recursive fn parse_unary(p: Program&, c: ParseCursor&) -> i64 {
-    let kind = parse_kind(c);
-    if kind == T_MINUS || kind == T_NOT || kind == T_BITNOT || kind == T_BITAND {
-        let token = parse_next(c);
-        let statement = c.statement; let ended = c.ended;
-        c.statement = false; c.ended = false;
-        let value = parse_unary(p, c);
-        c.statement = statement; c.ended = ended;
-        return parse_append_node(p, Node {
-            integer: kind, kind: N_UNARY as i32, token: token as i32, left: value as i32,
-        });
-    }
-    return parse_postfix(p, c);
 }
 recursive fn parse_expr_list(p: Program&, c: ParseCursor&, closing: i64) -> i64 {
     var first: i64 = -1; var last: i64 = -1;
@@ -501,52 +582,6 @@ recursive fn parse_call(p: Program&, c: ParseCursor&, callee: i64) -> i64 {
     }
     return call;
 }
-recursive fn parse_postfix(p: Program&, c: ParseCursor&) -> i64 {
-    var value = parse_primary(p, c);
-    loop {
-        if c.ended { return value; }
-        let kind = parse_kind(c);
-        if kind == T_LPAREN { value = parse_call(p, c, value); }
-        else if kind == T_LBRACKET {
-            let token = parse_next(c); var low: i64 = -1; var high: i64 = -1; var flags: i64 = 0;
-            if parse_kind(c) != T_DOTDOT {
-                if parse_accept(c, T_XOR) { flags |= F_FROM_END; }
-                low = parse_subexpr(p, c, false);
-            }
-            var node_kind = N_INDEX;
-            if parse_accept(c, T_DOTDOT) {
-                node_kind = N_SLICE;
-                if parse_kind(c) != T_RBRACKET {
-                    if parse_accept(c, T_XOR) { flags |= F_TO_END; }
-                    high = parse_subexpr(p, c, false);
-                }
-            } else if flags != 0 { parse_error(p, c, "^ bounds are only valid in slices"); }
-            parse_expect_close(p, c, T_RBRACKET, token, "expected ] after index or slice");
-            value = parse_append_node(p, Node {
-                flags: flags, kind: node_kind as i32, token: token as i32,
-                left: value as i32, right: low as i32, third: high as i32,
-            });
-        } else if kind == T_DOT {
-            parse_next(c);
-            let token = parse_expect(p, c, T_IDENT, "expected field or variant name");
-            let id = parse_node(p, N_MEMBER, token); p.nodes[id].left = value as i32; p.nodes[id].scope = c.namespace_token as i32;
-            // x.f<T>(a) calls f<T>(x, a), by the rule f<T>( follows; else a comparison.
-            var arguments: i64 = -1;
-            if parse_kind(c) == T_LT { arguments = parse_type_arguments(p, c, true); }
-            if arguments >= 0 { p.nodes[id].first = arguments as i32; value = parse_call(p, c, id); }
-            else if parse_kind(c) == T_LCURLY && !c.no_record && p.nodes[value].kind == N_NAME {
-                p.nodes[id].kind = N_TYPE_NAME as i32; p.nodes[value].kind = N_TYPE_NAME as i32;
-                value = parse_record(p, c, id);
-            } else { value = id; }
-        } else if kind == T_AS && !c.yield_value {
-            let token = parse_next(c); let unchecked = parse_accept(c, T_NOT);
-            let type_node = parse_type(p, c); let id = parse_node(p, N_CAST, token);
-            p.nodes[id].left = value as i32; p.nodes[id].right = type_node as i32;
-            if unchecked { p.nodes[id].flags = F_UNSIGNED; }
-            value = id;
-        } else { return value; }
-    }
-}
 recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
     let kind = parse_kind(c); let token = c.at;
     if c.const_condition && kind == T_IDENT && parse_ahead(c) == T_LT && (token_is(p, c.at, "has_default") || token_is(p, c.at, "same") || token_is(p, c.at, "holds_linear")) {
@@ -570,10 +605,7 @@ recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
         var id: i64 = -1;
         if kind == T_IDENT && (c.at + 1 >= c.end || (c.tokens[c.at + 1].kind != T_COLONCOLON && c.tokens[c.at + 1].kind != T_INVALID)) {
             let tok = parse_next(c);
-            id = parse_append_node(p, Node {
-                integer: tok, kind: N_NAME as i32, token: tok as i32,
-                scope: c.namespace_token as i32, aux: 1,
-            });
+            id = parse_simple_name(p, c, tok);
         } else {
             id = parse_qualified(p, c);
         }
@@ -602,17 +634,15 @@ recursive fn parse_primary(p: Program&, c: ParseCursor&) -> i64 {
         }
         return id;
     }
-    if kind == T_INTLIT || kind == T_FLTLIT || kind == T_STRLIT || kind == T_TRUE || kind == T_FALSE || kind == T_NULLLIT || kind == T_SELF {
-        parse_next(c); var node_kind = N_INTEGER;
-        if kind == T_FLTLIT { node_kind = N_FLOAT; }
-        else if kind == T_STRLIT { node_kind = N_STRING; }
+    if kind == T_FLTLIT || kind == T_STRLIT || kind == T_TRUE ||
+       kind == T_FALSE || kind == T_NULLLIT || kind == T_SELF {
+        parse_next(c); var node_kind = N_FLOAT;
+        if kind == T_STRLIT { node_kind = N_STRING; }
         else if kind == T_TRUE || kind == T_FALSE { node_kind = N_BOOL; }
         else if kind == T_NULLLIT { node_kind = N_NULL; }
         else if kind == T_SELF { node_kind = N_NAME; }
-        let literal = p.tokens[token];
-        var flags: i64 = 0;
-        if kind == T_INTLIT && (literal.flags & 1) != 0 { flags = F_UNSIGNED; }
-        if kind == T_STRLIT { flags = literal.flags; }
+        let literal: const Token& = c.tokens[token];
+        let flags: i64 = if kind == T_STRLIT { literal.flags as i64 } else { 0 };
         return parse_append_node(p, Node {
             integer: if kind == T_TRUE { 1 } else { literal.integer },
             flags: flags,
@@ -686,11 +716,8 @@ recursive fn parse_yield(p: Program&, c: ParseCursor&) -> i64 {
     }
     return id;
 }
-recursive fn parse_expr(p: Program&, c: ParseCursor&) -> i64 {
+recursive fn parse_control(p: Program&, c: ParseCursor&) -> i64 {
     let token = c.at; let kind = parse_kind(c); var id: i64 = -1;
-    if c.in_coro > 0 && kind == T_IDENT && c.tokens[c.at].flags == CTX_YIELD { return parse_yield(p, c); }
-    // Most expressions start with an operand. Skip the control forms.
-    if (kind < T_IF && kind != T_LCURLY) || (kind >= T_TRUE && kind <= T_SELF) { return parse_binary(p, c, 1); }
     if kind == T_IF {
         parse_next(c); let condition = parse_subexpr(p, c, true); let yes = parse_block(p, c);
         var no: i64 = -1;
@@ -733,7 +760,7 @@ recursive fn parse_expr(p: Program&, c: ParseCursor&) -> i64 {
     } else if kind == T_DEFER {
         parse_error(p, c, "defer is a statement: it runs its body when the block it is in ends");
         return parse_node(p, N_EMPTY, parse_next(c));
-    } else { return parse_binary(p, c, 1); }
+    } else { return parse_expr(p, c, 1); }
     if c.statement { c.ended = true; } return id;
 }
 recursive fn parse_for(p: Program&, c: ParseCursor&) -> i64 {

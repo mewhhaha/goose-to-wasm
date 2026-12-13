@@ -29,6 +29,28 @@ fn main() { print(choose(true)[0], choose(false)[1]); }
     "coro": ("""coro fn once(x: i64) yield i64 { yield x; }
 fn main() { var c = once { 4 }; let v, more = resume(c); print(v, more); }
 """, ""),
+    "slot_borrow": ("""struct Holder { s: const u8[:] }
+fn main() {
+    var gs: u8[>..<] = [];
+    gs.push(65);
+    var h = Holder { s: gs[..] };
+    print(h.s);
+}
+""", "a reference into grow-shrink storage cannot be stored in an aggregate slot"),
+    "linear_slot": ("""import slot_pool;
+
+struct Item { val: i64 }
+struct Holder { slot: linear Item? }
+
+fn main() {
+    var pool: slot_pool<Item> = slot_pool<Item> {};
+    var h = Holder { slot: pool.take(Item { val: 42 }) };
+    let first: linear Item? = take(h.slot);
+    if first { print(first.val); pool.release(first); }
+    let again: linear Item? = take(h.slot);
+    if again { pool.release(again); }
+}
+""", ""),
     "sorting": ((ROOT / "examples/sorting.goose").read_text(), ""),
 }
 

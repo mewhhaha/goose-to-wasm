@@ -29,15 +29,15 @@ fn cg_receive_bodies(bodies: u8[>..]&, expected: i64) {
 
 thread_fn cg_finalize_bodies(batch: i64) {
     var output: u8[>..] = []; var body: u8[>..] = []; var fixes: CgFixup[>..] = [];
-    var rw_first: i32[>..] = []; var rw_last: i32[>..] = [];
-    var rw_written: i32[>..] = []; var rw_arm: i32[>..] = []; var rw_stamp: i32[>..] = []; var rw_loop_end: i32[>..] = [];
+    var rw_locals: WbLocal[>..] = [];
+    var rw_loop_end: i32[>..] = [];
     var rw_frames: WbFrame[>..] = []; var rw_undo: i32[>..] = []; var rw_covers: i32[>..] = []; var rw_active_loops: i32[>..] = [];
-    var rw_head: i32[>..] = []; var rw_next: i32[>..] = []; var rw_kinds: i64[>..] = [];
-    var rw_ends: i32[>..] = []; var rw_reads: i32[>..] = []; var rw_action: u8[>..] = [];
+    var rw_head: i32[>..] = []; var rw_kinds: i64[>..] = [];
+    var rw_ends: i32[>..] = [];
     var reuse = WbReuseScratch {
-        first: rw_first, last: rw_last, written: rw_written, arm: rw_arm, stamp: rw_stamp,
+        locals: rw_locals,
         loop_end: rw_loop_end, frames: rw_frames, undo: rw_undo, covers: rw_covers, active_loops: rw_active_loops,
-        head: rw_head, next: rw_next, kinds: rw_kinds, ends: rw_ends, reads: rw_reads, action: rw_action,
+        head: rw_head, kinds: rw_kinds, ends: rw_ends,
     };
     var n = 0;
     while true {
