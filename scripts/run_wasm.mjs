@@ -654,10 +654,10 @@ export async function runModule(bytes, input = "", programArguments = ["program"
             return {
               currentRunId: null,
               currentContained: false,
-              run(runId, workerId, payload, workerContained) {
+              run(runId, workerId, payload, workerContained, arrays) {
                 const owned = ensureOwnedBytes(payload);
-                const xfer = transferListFor(owned);
-                const msg = { type: "run_worker", runId, workerId, packet: owned, contained: workerContained };
+                const xfer = transferListFor(owned, arrays);
+                const msg = { type: "run_worker", runId, workerId, packet: owned, contained: workerContained, arrays };
                 if (xfer.length > 0) worker.postMessage(msg, xfer);
                 else worker.postMessage(msg);
               },
@@ -677,6 +677,7 @@ export async function runModule(bytes, input = "", programArguments = ["program"
         getMemory: () => instance.exports.memory,
         getPacketAlloc: () => instance.exports["goose.packet_alloc"],
         selfRunId: options.workerCall ? options.workerCall.runId : null,
+        arrays: options.workerCall?.arrays,
         onFatal: (fatal) => {
           if (fatal.kind === "exit") throw new ProgramExit(fatal.code);
           throw new Error(fatal.message);
@@ -856,7 +857,7 @@ if (!isMainThread && workerData && workerData.gooseThreadWorker) {
       runModule(workerData.module, Buffer.alloc(0), workerData.programArguments, workerData.resourceDir, {
         rpcClient,
         contained: msg.contained,
-        workerCall: { runId: msg.runId, workerId: msg.workerId, packet },
+        workerCall: { runId: msg.runId, workerId: msg.workerId, packet, arrays: msg.arrays },
         onStdout: (chunk) => {
           const owned = ensureOwnedBytes(chunk);
           const xfer = transferListFor(owned);

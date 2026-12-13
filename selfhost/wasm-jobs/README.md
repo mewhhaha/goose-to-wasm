@@ -49,6 +49,26 @@ python3 selfhost/wasm-jobs/check.py --pipeline --outline --bundled-host --no-cac
 
 Use `--runner PATH` on the last command to check a different wtime-aot host. The check compares diagnostics, program output files and the compiler's own bytes across native, wtime-aot and V8.
 
+## Transferring compiler tables
+
+With `--worker-arrays`, the host copies large syntax and type tables into their
+final regions in a worker. This saves space for the tables in both the
+sending and receiving packets. Smaller arrays (under 64 KiB) stay in the
+packet. Each worker keeps a private copy. The option
+builds the compiler with [two additional host imports](../../docs/TARGET.md#separate-worker-arrays).
+Rebuild the runner first and use the matching JavaScript host for V8.
+
+```sh
+python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host --worker-arrays -o build/tables.wasm
+python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host --worker-arrays --v8 -o build/vtables.wasm
+python3 selfhost/wasm-jobs/check.py --pipeline --outline --bundled-host --worker-arrays --no-cache \
+  build/bin/goosew build/tables.wasm build/vtables.wasm build/tables-checks.json
+```
+
+Programs built with these compilers still use the ordinary thread interface
+by default. To try the same transfer method for your own program, pass
+`--wasm-memory64 --wasm-worker-arrays` when you compile it.
+
 ## Parallel body finalization
 
 Build with `--pipeline`, then request at least three jobs on a host reporting at least three threads. Automatic scheduling keeps the two-job policy. The third worker runs only when the emitter has at least 512 user functions to process. This cutoff is a heuristic. See the [full rebuild measurements and limits](../../bench/results/2026-12-12/online-emission/README.md).

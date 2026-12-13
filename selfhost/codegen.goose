@@ -27,6 +27,8 @@ let CG_QPUT: i64 = 14;
 let CG_QGET: i64 = 15;
 let CG_QPOLL: i64 = 16;
 let CG_QLIMIT: i64 = 17;
+let CG_THREAD_SPAWNV: i64 = 18;
+let CG_THREAD_ARRAY: i64 = 19;
 struct CgSignature { start: i64, count: i64 }
 struct CgImport { symbol: i64 = -1, signature: i64 = 0, host: i64 = -1 }
 struct CgFunction {
@@ -103,6 +105,7 @@ struct CgModule {
     empty_region: i64 = -1, extend_memory: i64 = -1, append_bytes: i64 = -1, byte_owner: i64 = -1,
     raw_append: i64 = -1, raw_append_type: i64 = -1,
     has_threads: bool = false,
+    imp_thread_spawnv: i64 = -1, imp_thread_array: i64 = -1,
     imp_hw_threads: i64 = -1, imp_thread_spawn: i64 = -1, imp_thread_wait: i64 = -1,
     imp_qput: i64 = -1, imp_qget: i64 = -1, imp_qpoll: i64 = -1, imp_qlimit: i64 = -1,
     packet_alloc: i64 = -1, worker_entry: i64 = -1, worker_region_fn: i64 = -1,
@@ -5890,7 +5893,40 @@ recursive fn cg_wire_size(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: i
     cg_body_fail(p, f, node, "wasm: unsupported type in thread/queue serialization");
 }
 
-recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: i64, val_is_addr: bool, cursor: i64, node: i64) {
+// Below one Wasm page a separate host call can cost more than the copy.
+// The sender and receiver see the same element count and stride.
+let CG_WORKER_ARRAY_MIN: i64 = 65536;
+
+fn cg_large_worker_array(f: CgBody&, bytes: i64) {
+    cg_get(f, bytes); wb_i64(f.code, CG_WORKER_ARRAY_MIN); wb_byte(f.code, 0x5a);
+    cg_begin(f, 0x04, 0x40);
+}
+
+// Only top-level growable arrays with a fixed wire image can cross as
+// separate byte ranges. Nested values, slices and globals keep their format.
+fn cg_worker_array_type(p: Program&, id: i64) -> bool {
+    if !cg_owner(p, id) || p.types[id].array_kind != A_GROW { return false; }
+    let element = p.types[id].element;
+    return cg_wire_is_flat_fixed(p, element) && !cg_encoded_scalar(p, element) && cg_size(p, element) > 0;
+}
+
+fn cg_needs_worker_arrays(p: Program&, m: CgModule&) -> bool {
+    for index in m.thread_workers {
+        var formal = p.nodes[m.functions[index].node].first;
+        while formal >= 0 {
+            if cg_worker_array_type(p, p.nodes[formal].type_id) { return true; }
+            formal = p.nodes[formal].next;
+        }
+    }
+    return false;
+}
+
+inline fn cg_worker_array(p: Program&, m: CgModule&, id: i64) -> bool {
+    return m.imp_thread_spawnv >= 0 && m.regions_enabled && cg_worker_array_type(p, id);
+}
+
+recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: i64, val_is_addr: bool, cursor: i64, node: i64,
+                           descriptor: i64 = -1) {
     if id < 0 || id >= p.types.len || p.types[id].kind == TY_VOID { return; }
     if cg_wire_is_flat_fixed(p, id) {
         let sz = cg_size(p, id);
@@ -5942,10 +5978,19 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
         let elem = p.types[id].element;
         if cg_wire_is_flat_fixed(p, elem) {
             cg_get(f, count); wb_i64(f.code, cg_size(p, elem)); wb_byte(f.code, 0x7e); wa_wrap(f.code); let nbytes = cg_save(f, wa());
+            if descriptor >= 0 {
+                cg_large_worker_array(f, nbytes);
+                // Leave the count in the packet. Only the parent host sees the address.
+                cg_get(f, descriptor); cg_get(f, base); cg_resolve_pointer(m, f); wb_mem(f.code, 0x37, 0, 0);
+                cg_get(f, descriptor); cg_get(f, nbytes); wb_mem(f.code, 0x37, 0, 8);
+                cg_wire_advance(f, descriptor, 16);
+                cg_control(f, 0x05);
+            }
             cg_get(f, nbytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
             cg_get(f, cursor); cg_get(f, base); cg_resolve_pointer(m, f); cg_get(f, nbytes); wb_copy(f.code);
             cg_get(f, cursor); cg_get(f, nbytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
+            if descriptor >= 0 { cg_end(f); }
             return;
         }
         wb_i64(f.code, 0); let idx = cg_save(f, 0x7e);
@@ -6016,7 +6061,8 @@ recursive fn cg_wire_write(p: Program&, m: CgModule&, f: CgBody&, id: i64, val: 
 
 // Reads a value of type `id` from `cursor` into memory address `dst`, advancing `cursor`.
 // When `existing_region` is true and `m.regions_enabled`, `dst`'s region is already acquired.
-recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i64, existing_region: bool, cursor: i64, node: i64) {
+recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i64, existing_region: bool, cursor: i64, node: i64,
+                          separate: bool = false) {
     if id < 0 || id >= p.types.len || p.types[id].kind == TY_VOID { return; }
     if cg_wire_is_flat_fixed(p, id) {
         let sz = cg_size(p, id);
@@ -6074,10 +6120,17 @@ recursive fn cg_wire_read(p: Program&, m: CgModule&, f: CgBody&, id: i64, dst: i
         let elem = p.types[id].element; let stride = cg_size(p, elem);
         if cg_wire_is_flat_fixed(p, elem) {
             cg_get(f, count); wa_const(f.code, stride); wa_op(f.code, 0x6c); let copy_bytes = cg_save(f, wa());
+            if separate {
+                cg_large_worker_array(f, copy_bytes);
+                cg_get(f, elem_ptr); cg_get(f, copy_bytes); wb_byte(f.code, 0xa7);
+                wb_op(f.code, 0x10, m.imp_thread_array);
+                cg_control(f, 0x05);
+            }
             cg_get(f, copy_bytes); wa_truth(f.code); cg_begin(f, 0x04, 0x40);
             cg_get(f, elem_ptr); cg_get(f, cursor); cg_get(f, copy_bytes); wb_copy(f.code);
             cg_get(f, cursor); cg_get(f, copy_bytes); wa_op(f.code, 0x6a); cg_set(f, cursor);
             cg_end(f);
+            if separate { cg_end(f); }
             cg_get(f, cap); wa_const(f.code, stride); wa_op(f.code, 0x6c); let cap_bytes = cg_save(f, wa());
             if p.types[id].array_kind == A_LIMITED && p.types[id].count < 0 {
                 cg_get(f, cap_bytes); cg_get(f, copy_bytes); wa_op(f.code, 0x4b); cg_begin(f, 0x04, 0x40);
@@ -6279,10 +6332,26 @@ recursive fn cg_thread_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         f.frame_used = true;
         wb_op(f.code, 0x23, 0); let scratch_mark = cg_save(f, wa());
         wb_i64(f.code, 0); let total = cg_save(f, 0x7e);
-        var wi = mark;
+        var wi = mark; var array_count = -1; var saved_bytes = -1;
         while wi < f.work.len {
             let fty = f.work[wi]; let val = f.work[wi + 1];
-            cg_wire_size(p, m, f, fty, val, cg_aggregate(p, fty), total, node);
+            if cg_worker_array(p, m, fty) {
+                if array_count < 0 {
+                    wb_i64(f.code, 0); array_count = cg_save(f, 0x7e);
+                    wb_i64(f.code, 0); saved_bytes = cg_save(f, 0x7e);
+                }
+                cg_get(f, val); cg_pack_view(p, m, f, fty, node); ws_count(f.code);
+                wb_i64(f.code, cg_size(p, p.types[fty].element)); wb_byte(f.code, 0x7e);
+                let bytes = cg_save(f, 0x7e);
+                cg_wire_add_i64(f, total, 8);
+                cg_get(f, total); cg_get(f, bytes); wb_byte(f.code, 0x7c); cg_set(f, total);
+                // Replace a large payload with a 16-byte source descriptor.
+                cg_large_worker_array(f, bytes);
+                cg_wire_add_i64(f, array_count, 1);
+                cg_get(f, saved_bytes); cg_get(f, bytes); wb_byte(f.code, 0x7c);
+                wb_i64(f.code, 16); wb_byte(f.code, 0x7d); cg_set(f, saved_bytes);
+                cg_end(f);
+            } else { cg_wire_size(p, m, f, fty, val, cg_aggregate(p, fty), total, node); }
             wi += 2;
         }
         for used, sym in globals {
@@ -6297,17 +6366,26 @@ recursive fn cg_thread_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64,
                 wb_byte(f.code, 0x7c); cg_set(f, total);
             }
         }
+        // Check the full logical packet before subtracting any saved bytes.
         cg_get(f, total); wb_i64(f.code, 2147483647); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "thread spawn packet exceeds 2 GiB");
+        if saved_bytes >= 0 { cg_get(f, total); cg_get(f, saved_bytes); wb_byte(f.code, 0x7d); cg_set(f, total); }
         cg_get(f, total); wa_wrap(f.code); let plen_a = cg_save(f, wa());
         cg_get(f, total); wb_byte(f.code, 0xa7); let plen32 = cg_save(f, 0x7f);
         wa_const(f.code, 0); let pptr = cg_save(f, wa());
         cg_get(f, plen32); cg_begin(f, 0x04, 0x40);
         cg_get(f, plen_a); let saved_sc = f.scratch; f.scratch = true; cg_allocate(p, m, f, node); f.scratch = saved_sc; cg_set(f, pptr);
         cg_get(f, pptr); let cursor = cg_save(f, wa());
+        var descriptor = -1;
+        if array_count >= 0 {
+            cg_get(f, pptr); descriptor = cg_save(f, wa());
+            cg_get(f, cursor); cg_get(f, array_count); wb_i64(f.code, 16); wb_byte(f.code, 0x7e);
+            wb_byte(f.code, 0x7c); cg_set(f, cursor);
+        }
         wi = mark;
         while wi < f.work.len {
             let fty = f.work[wi]; let val = f.work[wi + 1];
-            cg_wire_write(p, m, f, fty, val, cg_aggregate(p, fty), cursor, node);
+            let entry = if descriptor >= 0 && cg_worker_array(p, m, fty) { descriptor } else { -1 };
+            cg_wire_write(p, m, f, fty, val, cg_aggregate(p, fty), cursor, node, entry);
             wi += 2;
         }
         for used, sym in globals {
@@ -6328,8 +6406,16 @@ recursive fn cg_thread_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64,
         }
         cg_end(f);
         f.work.resize(mark);
+        if array_count >= 0 {
+            cg_get(f, array_count); wa_truth(f.code); cg_begin(f, 0x04, 0x7e);
+            wb_i32(f.code, worker_id); cg_get(f, pptr); cg_get(f, plen32); wb_i32(f.code, if builtin == 8 { 1 } else { 0 });
+            cg_get(f, array_count); wb_byte(f.code, 0xa7); wb_op(f.code, 0x10, m.imp_thread_spawnv);
+            cg_control(f, 0x05);
+        }
         wb_i32(f.code, worker_id); cg_get(f, pptr); cg_get(f, plen32); wb_i32(f.code, if builtin == 8 { 1 } else { 0 });
-        wb_op(f.code, 0x10, m.imp_thread_spawn); let tid = cg_save(f, 0x7e);
+        wb_op(f.code, 0x10, m.imp_thread_spawn);
+        if array_count >= 0 { cg_end(f); }
+        let tid = cg_save(f, 0x7e);
         cg_get(f, scratch_mark); wb_op(f.code, 0x24, 0);
         cg_get(f, tid);
         return;
@@ -6515,7 +6601,7 @@ fn cg_emit_worker_entry(p: Program&, m: CgModule&, bodies: u8[>..]&, out: u8[>..
                     cg_region_acquire(p, m, f, fty, slot, -1, fn_node);
                     existing = true;
                 }
-                cg_wire_read(p, m, f, fty, slot, existing, cursor, fn_node);
+                cg_wire_read(p, m, f, fty, slot, existing, cursor, fn_node, cg_worker_array(p, m, fty));
                 f.work.push(slot);
             } else {
                 cg_get(f, cursor);
@@ -9257,6 +9343,10 @@ fn cg_host_signature(m: CgModule&, host: i64) -> i64 {
     }
     else if host == CG_HARDWARE_THREADS { results.push(0x7e); }
     else if host == CG_THREAD_SPAWN { args.push(0x7f); args.push(wa() as u8); args.push(0x7f); args.push(0x7f); results.push(0x7e); }
+    else if host == CG_THREAD_SPAWNV {
+        args.push(0x7f); args.push(0x7e); args.push(0x7f); args.push(0x7f); args.push(0x7f); results.push(0x7e);
+    }
+    else if host == CG_THREAD_ARRAY { args.push(0x7e); args.push(0x7f); }
     else if host == CG_THREAD_WAIT { args.push(0x7e); args.push(0x7f); args.push(wa() as u8); results.push(0x7f); }
     else if host == CG_QPUT { args.push(0x7f); args.push(wa() as u8); args.push(0x7f); results.push(0x7f); }
     else if host == CG_QGET { args.push(0x7f); args.push(0x7f); args.push(0x7e); args.push(wa() as u8); results.push(0x7f); }
@@ -9270,6 +9360,8 @@ fn cg_host_name(host: i64) -> u8[:] {
     if host == CG_PRINT_F32 { return "print_f32"; } if host == CG_PRINT_BOOL { return "print_bool"; }
     if host == CG_FORMAT_F32 { return "format_f32"; } if host == CG_FORMAT_F64 { return "format_f64"; }
     if host == CG_HARDWARE_THREADS { return "hardware_threads"; }
+    if host == CG_THREAD_SPAWNV { return "thread_spawnv"; }
+    if host == CG_THREAD_ARRAY { return "thread_array"; }
     if host == CG_THREAD_SPAWN { return "thread_spawn"; } if host == CG_THREAD_WAIT { return "thread_wait"; }
     if host == CG_QPUT { return "qput"; } if host == CG_QGET { return "qget"; }
     if host == CG_QPOLL { return "qpoll"; } if host == CG_QLIMIT { return "qlimit"; }
@@ -10357,6 +10449,12 @@ fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
         m.imp_qget = m.imports.len; m.imports.push(CgImport { signature: cg_host_signature(m, CG_QGET), host: CG_QGET });
         m.imp_qpoll = m.imports.len; m.imports.push(CgImport { signature: cg_host_signature(m, CG_QPOLL), host: CG_QPOLL });
         m.imp_qlimit = m.imports.len; m.imports.push(CgImport { signature: cg_host_signature(m, CG_QLIMIT), host: CG_QLIMIT });
+        if p.worker_arrays && p.wide && m.pool_global < 0 && ps.region_ok && ps.region_owns && cg_needs_worker_arrays(p, m) {
+            m.imp_thread_spawnv = m.imports.len;
+            m.imports.push(CgImport { signature: cg_host_signature(m, CG_THREAD_SPAWNV), host: CG_THREAD_SPAWNV });
+            m.imp_thread_array = m.imports.len;
+            m.imports.push(CgImport { signature: cg_host_signature(m, CG_THREAD_ARRAY), host: CG_THREAD_ARRAY });
+        }
     }
     if m.pool_global >= 0 {
         for index in 0..ordinary_count { if ps.fn_reusable[index] { m.functions[index].arena_local = false; } }

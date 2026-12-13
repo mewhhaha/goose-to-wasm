@@ -24,7 +24,59 @@ pub enum WaitOutcome {
     InvalidHandle,
 }
 
-pub type WorkerRunner = Arc<dyn Fn(i64, i32, Vec<u8>, bool) -> WorkerOutcome + Send + Sync>;
+/// A launch owns a snapshot of the arguments. The ordinary packet contains
+/// the array counts. Only the spawning host reads the parent's descriptors.
+pub struct WorkerPacket {
+    pub bytes: Vec<u8>,
+    pub arrays: WorkerArrays,
+}
+
+#[derive(Default)]
+pub struct WorkerArrays(VecDeque<Vec<u8>>);
+
+impl WorkerPacket {
+    pub fn packed(bytes: Vec<u8>) -> Self {
+        Self { bytes, arrays: WorkerArrays::default() }
+    }
+
+    pub fn gather(
+        mut bytes: Vec<u8>,
+        count: usize,
+        mut read: impl FnMut(u64, usize) -> Result<Vec<u8>, String>,
+    ) -> Result<Self, String> {
+        // Each entry needs a 16-byte address/length pair and an 8-byte count.
+        if count == 0 || count > bytes.len() / 24 || bytes.len() > i32::MAX as usize {
+            return Err("invalid worker array descriptors".into());
+        }
+        let prefix = count * 16;
+        let mut available = (i32::MAX as usize) - (bytes.len() - prefix);
+        let mut arrays = WorkerArrays::default();
+        for entry in bytes[..prefix].chunks_exact(16) {
+            let start = u64::from_le_bytes(entry[..8].try_into().unwrap());
+            let len = u64::from_le_bytes(entry[8..].try_into().unwrap());
+            if len > available as u64 || start.checked_add(len).is_none() {
+                return Err("invalid worker array range".into());
+            }
+            available -= len as usize;
+            let data = if len == 0 { Vec::new() } else { read(start, len as usize)? };
+            arrays.0.push_back(data);
+        }
+        bytes.drain(..prefix);
+        Ok(Self { bytes, arrays })
+    }
+}
+
+impl WorkerArrays {
+    pub fn take(&mut self, len: usize) -> Result<Vec<u8>, &'static str> {
+        let data = self.0.pop_front().ok_or("missing worker array")?;
+        if data.len() != len {
+            return Err("wrong worker array length");
+        }
+        Ok(data)
+    }
+}
+
+pub type WorkerRunner = Arc<dyn Fn(i64, i32, WorkerPacket, bool) -> WorkerOutcome + Send + Sync>;
 
 struct QueueState {
     items: VecDeque<Vec<u8>>,
@@ -202,7 +254,7 @@ impl ThreadRuntime {
         self.wake_all_queues();
     }
 
-    pub fn spawn(self: &Arc<Self>, worker_id: i32, packet: Vec<u8>, contained: bool) -> Result<i64, String> {
+    pub fn spawn(self: &Arc<Self>, worker_id: i32, packet: WorkerPacket, contained: bool) -> Result<i64, String> {
         let runner = self
             .runner
             .lock()
@@ -315,5 +367,40 @@ impl ThreadRuntime {
             }
         }
         self.fatal.lock().unwrap().clone()
+    }
+}
+
+#[cfg(test)]
+mod array_tests {
+    use super::WorkerPacket;
+
+    #[test]
+    fn launch_copies_ranges_and_discards_parent_addresses() {
+        let mut input = [11u8, 12, 13, 14];
+        let mut header = vec![];
+        for word in [1u64, 2, 0, 0, 2, 2, 2, 0, 2] {
+            header.extend_from_slice(&word.to_le_bytes());
+        }
+        let mut packet = WorkerPacket::gather(header, 3, |pos, len| {
+            let at = pos as usize;
+            Ok(input[at..at + len].to_vec())
+        }).unwrap();
+        input.fill(0);
+        assert_eq!(packet.bytes.len(), 24);
+        assert_eq!(packet.arrays.take(2).unwrap(), [12, 13]);
+        assert!(packet.arrays.take(0).unwrap().is_empty());
+        assert_eq!(packet.arrays.take(2).unwrap(), [13, 14]);
+        assert!(packet.arrays.take(0).is_err());
+    }
+
+    #[test]
+    fn invalid_descriptors_fail_before_the_read() {
+        for (start, size, count) in [(0u64, 5u64, 2), (u64::MAX, 2, 1), (0, i32::MAX as u64, 1)] {
+            let mut header = Vec::new();
+            for word in [start, size, 1] {
+                header.extend_from_slice(&word.to_le_bytes());
+            }
+            assert!(WorkerPacket::gather(header, count, |_, _| unreachable!()).is_err());
+        }
     }
 }

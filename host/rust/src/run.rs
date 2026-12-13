@@ -366,7 +366,7 @@ fn run_worker_wasmtime(
     resource_dir: Option<Vec<u8>>,
     run_id: i64,
     worker_id: i32,
-    packet: Vec<u8>,
+    threads::WorkerPacket { bytes: packet, arrays }: threads::WorkerPacket,
     contained: bool,
 ) -> threads::WorkerOutcome {
     let outcome = (|| -> Result<()> {
@@ -374,6 +374,7 @@ fn run_worker_wasmtime(
         h.resource_dir = resource_dir;
         h.threads = Some(rt);
         h.self_thread_id = Some(run_id);
+        h.worker_arrays = arrays;
         h.shared_out = Some(shared_out);
         h.shared_err = Some(shared_err);
         h.contained = contained;

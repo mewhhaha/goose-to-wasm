@@ -334,7 +334,47 @@ errors), and returns where they go; the host copies them there. Control and
 count are addresses: i32, or i64 with 64-bit memory. A host needs to know
 nothing of controls or regions.
 
-`hardware_threads()` is 1: the direct host ABI runs one thread of Goose code.
+## Workers and private memory
+
+A module with thread support asks the host for `hardware_threads()`. Without
+thread support the expression returns 1. Each worker runs in a fresh instance
+with private memory. A spawn takes a snapshot of the arguments before returning
+to the parent. See [running threaded modules](WASM_EXAMPLES.md#run-the-same-wasm-module-with-different-thread-counts)
+for the supplied hosts.
+
+### Separate worker arrays
+
+With `--wasm-memory64 --wasm-worker-arrays`, the compiler can send a growable
+array argument directly to the worker's fixed region through the host.
+Only top-level growable arrays with fixed-size, byte-copyable elements
+qualify. The compiler sends an array separately when its live contents
+occupy at least 64 KiB, one Wasm page. Empty and smaller arrays stay in
+the packet, even when another argument crosses separately. Slices, globals,
+nested owners and queue messages keep their usual encoding. With no
+eligible parameters, or without fixed regions, the module
+uses the normal packet format.
+
+This option can add two imports from `goose`. Use a runner with both imports.
+The ordinary `thread_spawn` import still handles calls without separate arrays.
+
+| Import | Parameters | Result |
+| --- | --- | --- |
+| `thread_spawnv` | worker id (i32), packet address (i64), packet bytes (i32), contained (i32), array count (i32) | thread id (i64) |
+| `thread_array` | destination address (i64), byte count (i32) | none |
+
+The packet starts with one pair of little-endian u64 values per array in
+parameter order. Each pair gives a parent address and a byte length. The
+rest follows the ordinary encoding, with the u64 element count for each
+separate array in its usual place and its data omitted. Both the compact
+packet and the original logical packet must fit in 2,147,483,647 bytes.
+
+The host checks the ranges and copies each array before returning from
+`thread_spawnv`. It strips the descriptor prefix and gives the worker the
+remaining packet through `goose.packet_alloc` and `goose.worker`. The
+worker allocates each array in its own region and calls `thread_array` once
+for each separate array in parameter order. The host checks the requested byte length
+against the next saved array, copies into the worker memory and releases
+that copy. No address from the parent is used to access the worker's memory.
 
 ## 64-bit memory
 
@@ -478,7 +518,7 @@ edits to one program, `--watch` can also reuse compiler state.
 - Relative references (`T&<uN>`, `T&<uN in pool>`), reusable `slot_pool` /
   `slice_pool` pools (inline B+ span-tree helpers with zero extra host imports),
   and multi-instance threads/queues (`thread_fn`, `thread_spawn`, `thread_wait`,
-  `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`). Threaded modules emit
+  `qput`, `qget`, `qpoll`, `qlimit`, `hardware_threads`). By default threaded modules emit
   7 `"goose"` imports and 2 exports (`goose.packet_alloc`, `goose.worker`) with
   0-byte overhead on single-threaded modules; workers run in isolated private
   linear memories across `host/rust`, `host/wtime-aot`, `host/wtime`, Node, and

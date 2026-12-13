@@ -40,6 +40,7 @@ pub struct Host {
     pub(crate) shared_out: Option<Arc<Mutex<Vec<u8>>>>,
     pub(crate) shared_err: Option<Arc<Mutex<Vec<u8>>>>,
     pub(crate) threads: Option<Arc<threads::ThreadRuntime>>,
+    pub(crate) worker_arrays: threads::WorkerArrays,
     pub(crate) self_thread_id: Option<i64>,
     pub(crate) contained: bool,
     pub(crate) arguments: Vec<Vec<u8>>,
@@ -63,6 +64,7 @@ impl Host {
             shared_out: None,
             shared_err: None,
             threads: None,
+            worker_arrays: threads::WorkerArrays::default(),
             self_thread_id: None,
             contained: false,
             arguments,
@@ -192,6 +194,8 @@ fn handler_for(module: &str, name: &str) -> Option<Handler> {
         ("goose", "exit") | ("wasi_snapshot_preview1", "proc_exit") => |_, values| Err(Error::new(ProgramExit(integer(values, 0)?))),
         ("goose", "hardware_threads") => goose_hardware_threads,
         ("goose", "thread_spawn") => goose_thread_spawn,
+        ("goose", "thread_spawnv") => goose_thread_spawnv,
+        ("goose", "thread_array") => goose_thread_array,
         ("goose", "thread_wait") => goose_thread_wait,
         ("goose", "qput") => goose_qput,
         ("goose", "qget") => goose_qget,
@@ -535,8 +539,30 @@ fn goose_thread_spawn(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<O
     let contained = integer(values, 3)? != 0;
     let packet = if len > 0 { read_bytes(caller, address(ptr), i128::from(len))? } else { Vec::new() };
     let rt = thread_rt(caller)?;
-    let id = rt.spawn(worker_id, packet, contained).map_err(failure)?;
+    let id = rt.spawn(worker_id, threads::WorkerPacket::packed(packet), contained).map_err(failure)?;
     Ok(Out::Integer(id))
+}
+
+fn goose_thread_spawnv(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let worker_id = integer(values, 0)? as i32;
+    let ptr = integer(values, 1)?;
+    let len = integer(values, 2)?;
+    let contained = integer(values, 3)? != 0;
+    let count = integer(values, 4)? as usize;
+    let packet = read_bytes(caller, i128::from(ptr), i128::from(len))?;
+    let packet = threads::WorkerPacket::gather(packet, count, |start, size| {
+        read_bytes(caller, i128::from(start), size as i128).map_err(|e| e.to_string())
+    }).map_err(failure)?;
+    let id = thread_rt(caller)?.spawn(worker_id, packet, contained).map_err(failure)?;
+    Ok(Out::Integer(id))
+}
+
+fn goose_thread_array(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {
+    let ptr = integer(values, 0)?;
+    let len = integer(values, 1)? as usize;
+    let data = caller.data_mut().worker_arrays.take(len).map_err(failure)?;
+    if !data.is_empty() { write_bytes(caller, i128::from(ptr), &data)?; }
+    Ok(Out::Nothing)
 }
 
 fn goose_thread_wait(caller: &mut Caller<'_, Host>, values: &[Val]) -> Result<Out> {

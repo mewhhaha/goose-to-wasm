@@ -53,7 +53,9 @@ console.log(result.stdout); // threads=4 sum=338350
 
 Workers have separate Wasm memories. The [JavaScript host](../host/web/README.md) uses Web Workers and JSPI. It can pass messages through a shared queue where `SharedArrayBuffer` and `Atomics.waitAsync` are available. Otherwise it transfers buffers with `postMessage`. Both transports run the same module. Use `sharedQueue: false` to select transfers explicitly.
 
-For custom hosts see the [Rust](../host/threads.rs) and [JavaScript](../host/web/threads.js) implementations. Threaded modules import `hardware_threads`, `thread_spawn`, `thread_wait`, `qput`, `qget`, `qpoll` and `qlimit` from `goose` and export `goose.packet_alloc` and `goose.worker`.
+For custom hosts see the [Rust](../host/threads.rs) and [JavaScript](../host/web/threads.js) implementations. By default, threaded modules import `hardware_threads`, `thread_spawn`, `thread_wait`, `qput`, `qget`, `qpoll` and `qlimit` from `goose` and export `goose.packet_alloc` and `goose.worker`.
+
+For large growable arrays on Wasm64, try `--wasm-worker-arrays` with the supplied runners. The host copies eligible arrays directly into each worker's private regions, saving two intermediate copies. Arrays smaller than 64 KiB stay in the normal packet. Custom hosts need [two extra imports](TARGET.md#separate-worker-arrays) for this option.
 
 ## Call JavaScript from Goose
 

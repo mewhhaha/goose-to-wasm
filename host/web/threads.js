@@ -104,8 +104,14 @@ export function ensureOwnedBytes(bytes) {
   return new Uint8Array(bytes);
 }
 
-export function transferListFor(bytes) {
-  return isTransferableBytes(bytes) ? [bytes.buffer] : [];
+export function transferListFor(bytes, arrays = null) {
+  const transfers = isTransferableBytes(bytes) ? [bytes.buffer] : [];
+  if (arrays) {
+    for (const data of arrays) {
+      if (isTransferableBytes(data)) transfers.push(data.buffer);
+    }
+  }
+  return transfers;
 }
 
 export function defaultHardwareThreads(requested) {
@@ -885,7 +891,7 @@ export class GooseThreadCoordinator {
     this._wakeAllQueuesForFatal();
   }
 
-  spawn(workerId, packet, contained) {
+  spawn(workerId, packet, contained, arrays) {
     const id = this.nextId++;
     const slot = { done: false, ok: false, error: null, errorTaken: false, waiters: [] };
     this.workers.set(id, slot);
@@ -893,10 +899,10 @@ export class GooseThreadCoordinator {
     const payload = ensureOwnedBytes(packet);
 
     if (this.createWorker) {
-      this._dispatchToWorker(id, workerId, payload, Boolean(contained));
+      this._dispatchToWorker(id, workerId, payload, Boolean(contained), arrays);
     } else if (this.runLocalWorker) {
       Promise.resolve()
-        .then(() => this.runLocalWorker(id, workerId, payload, Boolean(contained)))
+        .then(() => this.runLocalWorker(id, workerId, payload, Boolean(contained), arrays))
         .then((res) => this._finishWorker(id, Boolean(contained), res))
         .catch((err) => this._finishWorker(id, Boolean(contained), { ok: false, error: normalizeWorkerTrap(err) }));
     } else {
@@ -905,7 +911,7 @@ export class GooseThreadCoordinator {
     return BigInt(id);
   }
 
-  _dispatchToWorker(runId, workerId, payload, contained) {
+  _dispatchToWorker(runId, workerId, payload, contained, arrays) {
     let handle = this.idleWorkers.pop();
     if (!handle) {
       handle = this.createWorker((msg) => this._handleWorkerMessage(handle, msg), (err) => {
@@ -921,7 +927,7 @@ export class GooseThreadCoordinator {
     }
     handle.currentRunId = runId;
     handle.currentContained = contained;
-    handle.run(runId, workerId, payload, contained);
+    handle.run(runId, workerId, payload, contained, arrays);
   }
 
   _handleWorkerMessage(handle, msg) {
@@ -956,7 +962,7 @@ export class GooseThreadCoordinator {
       if (op === "hardware_threads") {
         handle.reply({ type: "rpc_reply", reqId, value: this.hardwareThreads });
       } else if (op === "spawn") {
-        const id = this.spawn(msg.workerId, msg.packet, msg.contained);
+        const id = this.spawn(msg.workerId, msg.packet, msg.contained, msg.arrays);
         handle.reply({ type: "rpc_reply", reqId, id: Number(id) });
       } else if (op === "wait") {
         const res = await this.wait(BigInt(msg.id), Boolean(msg.wantErr), msg.selfRunId ?? null);
@@ -1079,9 +1085,9 @@ export function createWorkerRpcClient(postMessage, addListener, hardwareThreads,
     hardwareThreads,
     isRemote: true,
     sab,
-    spawn: async (workerId, packet, contained) => {
+    spawn: async (workerId, packet, contained, arrays) => {
       const owned = ensureOwnedBytes(packet);
-      const reply = await call({ op: "spawn", workerId, packet: owned, contained }, transferListFor(owned));
+      const reply = await call({ op: "spawn", workerId, packet: owned, contained, arrays }, transferListFor(owned, arrays));
       return BigInt(reply.id);
     },
     wait: async (id, wantErr, selfRunId = null) => {
@@ -1109,7 +1115,8 @@ export function createWorkerRpcClient(postMessage, addListener, hardwareThreads,
 }
 
 export function createThreadImports(client, hooks) {
-  const { getMemory, getPacketAlloc, onFatal, selfRunId = null } = hooks;
+  const { getMemory, getPacketAlloc, onFatal, selfRunId = null, arrays } = hooks;
+  let nextArray = 0;
   const addrNum = (v) => (typeof v === "bigint" ? Number(BigInt.asUintN(64, v)) : (v >>> 0));
   const viewBytes = (ptr, len) => {
     const n = Number(len);
@@ -1289,6 +1296,30 @@ export function createThreadImports(client, hooks) {
       const packet = readBytes(ptr, len);
       return client.spawn(Number(workerId), packet, Number(contained) !== 0);
     }),
+    thread_spawnv: maybeSuspend((workerId, ptr, len, contained, count) => {
+      // Snapshot each parent range before the guest resumes. Transfer only
+      // the private copies and the ordinary packet to the worker.
+      if (count < 1 || count * 24 > len) throw new Error("invalid worker array descriptors");
+      const prefix = count * 16;
+      const descriptors = new DataView(getMemory().buffer, addrNum(ptr), prefix);
+      const packet = readBytes(ptr + BigInt(prefix), len - prefix);
+      const copies = [];
+      let available = 0x7fffffff - packet.length;
+      for (let i = 0; i < prefix; i += 16) {
+        const base = descriptors.getBigUint64(i, true);
+        const size = Number(descriptors.getBigUint64(i + 8, true));
+        if (size > available) throw new Error("invalid worker array range");
+        available -= size;
+        copies.push(readBytes(base, size));
+      }
+      return client.spawn(Number(workerId), packet, Number(contained) !== 0, copies);
+    }),
+    thread_array: (dst, len) => {
+      const data = arrays?.[nextArray];
+      if (!data || len !== data.length) throw new Error("wrong worker array length");
+      if (len) viewBytes(dst, len).set(data);
+      arrays[nextArray++] = null;
+    },
     thread_wait: suspend(async (id, wantErr, metaPtr) => {
       const res = await client.wait(id, Number(wantErr) !== 0, selfRunId);
       if (res.status === 0 && res.errBytes && res.errBytes.length > 0) {

@@ -52,7 +52,7 @@ def compile_case(cwd, cmd, source, flags, error, jobs, worker):
 
 
 def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
-          runner=None, cache=True, bundled_host=False):
+          runner=None, cache=True, bundled_host=False, worker_arrays=False):
     stage_sources(tmp, pipeline=pipeline)
     (tmp / "message.txt").write_text("worker input\n")
     aot = [runner or ROOT / "host/wtime-aot/target/release/goose-wtime-aot",
@@ -68,6 +68,8 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
         flags = ["-O0"] if name == "sorting" else ["-O2"]
         if name != "proof" and name != "sorting":
             flags.extend(WIDE)
+        if worker_arrays:
+            flags.append("--wasm-worker-arrays")
         result = compile_case(tmp, [native], path, flags, error, "1", None)
         report[name] = result
         expected = None if name == "coro" else name != "proof"
@@ -105,6 +107,8 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
         build_flags.append("--wasm-outline")
     if bundled_host:
         build_flags.append("--wasm-bundled-host")
+    if worker_arrays:
+        build_flags.append("--wasm-worker-arrays")
     for engine, (host, guest) in hosts.items():
         cmd = [*host, "--threads", "8", guest, "--"]
         result = compile_case(tmp, cmd, "selfhost/main.goose", build_flags, "", "3" if pipeline else "auto", True)
@@ -125,6 +129,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--pipeline", action="store_true", help="check guests built with --pipeline")
     cli.add_argument("--bundled-host", action="store_true", help="use the bundled host contract for the compiler")
+    cli.add_argument("--worker-arrays", action="store_true", help="check guests built with --worker-arrays")
     cli.add_argument("--outline", action="store_true", help="check guests built with --outline")
     cli.add_argument("--runner", type=Path, help="path to a different goose-wtime-aot executable")
     cli.add_argument("--no-cache", action="store_true", help="translate the compiler on every invocation")
@@ -133,5 +138,5 @@ if __name__ == "__main__":
     native, aot, v8, out = [path.resolve() for path in args.paths]
     with TemporaryDirectory(dir=aot.parent) as temp:
         data = check(native, aot, v8, Path(temp), args.pipeline, args.outline,
-                     args.runner.resolve() if args.runner else None, not args.no_cache, args.bundled_host)
+                     args.runner.resolve() if args.runner else None, not args.no_cache, args.bundled_host, args.worker_arrays)
     out.write_text(json.dumps(data, indent=2) + "\n")

@@ -24,7 +24,7 @@ struct DriverOptions {
     emit_runtime_arg: i64 = -1, header_arg: i64 = -1,
     c_split_dir_arg: i64 = -1, c_units: i64 = 0,
     cache_dir_arg: i64 = -1, cache_dir_eq: bool = false,
-    region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false,
+    region_stats: bool = false, bundled_host: bool = false, wasm_outline: bool = false, worker_arrays: bool = false,
     target: i64 = 0, target_set: bool = false, runner: i64 = 0, optimization: i64 = 0, jobs: i64 = 0, initial_pages: i64 = 16, maximum_pages: i64 = 256, memory64: bool = false,
     check: bool = false, parse: bool = false, tokens: bool = false,
     dump: bool = false, dump_ir: bool = false, run: bool = false, debug: bool = false, library: bool = false, shared: bool = false, standalone: bool = false, reachable_program: bool = false, expansion_limit: i64 = 100000, stack_reserve: i64 = 0,
@@ -203,6 +203,7 @@ fn driver_options(o: DriverOptions&, arguments: u8[:][:]) {
         else if same_bytes(a, "--wasm-outline") { o.wasm_outline = true; }
         else if same_bytes(a, "--wasm-memory64") { o.memory64 = true; }
         else if same_bytes(a, "--wasm-bundled-host") { o.bundled_host = true; }
+        else if same_bytes(a, "--wasm-worker-arrays") { o.worker_arrays = true; }
         else if same_bytes(a, "--wasm-region-stats") { o.region_stats = true; }
         else if same_bytes(a, "--reachable-program") { o.reachable_program = true; }
         else if same_bytes(a, "--standalone") { o.standalone = true; }
@@ -1228,6 +1229,7 @@ fn driver_build_session_sig(out: u8[>..]&, arguments: u8[:][:], o: const DriverO
     out.push(if o.wasm_outline { '1' } else { '0' });
     out.push(if o.region_stats { '1' } else { '0' });
     out.push(if o.bundled_host { '1' } else { '0' });
+    out.push(if o.worker_arrays { '1' } else { '0' });
     out.push(0);
     driver_sig_arg(out, arguments, o.source_arg);
     driver_sig_arg(out, arguments, o.output_arg);
@@ -1788,7 +1790,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     if cache_compiler_identity(argv0, win, compiler_hex) {
                         let prof_slice: const u8[:] = if profile_hex.len > 0 { profile_hex } else { "NONE" };
                         cache_build_key(compiler_hex, cache_mode, cache_target, o.optimization, o.debug, o.library, o.memory64,
-                                        o.bundled_host, o.region_stats, o.wasm_outline, o.reachable_program,
+                                        o.bundled_host, o.region_stats, o.wasm_outline, o.worker_arrays, o.reachable_program,
                                         o.initial_pages, o.maximum_pages, o.expansion_limit, o.stack_reserve,
                                         paths[source_start..source_end], paths[stdlib_start..stdlib_end], prof_slice,
                                         o.error_format, driver_use_color(o), cache_key);
@@ -1829,7 +1831,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                 p.c_host = o.header_arg >= 0 || o.shared; p.shared = o.shared;
                 p.separate_runtime = o.header_arg >= 0 && !o.standalone && !link_shared;
                 p.check_only = o.check || o.parse; p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit; p.stack_reserve = o.stack_reserve;
-                p.wasm_outline = o.wasm_outline;
+                p.wasm_outline = o.wasm_outline; p.worker_arrays = o.worker_arrays;
                 p.initial_pages = o.initial_pages; p.maximum_pages = o.maximum_pages; p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
                 if o.target == 1 { p.pointer_bytes = 8; }
                 else if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }

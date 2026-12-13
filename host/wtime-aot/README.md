@@ -70,17 +70,22 @@ for resident memory and the difference between cold and precompiled runs.
 
 ### Experimental cold runner
 
-For one-off compiler rebuilds on Linux x86-64, try [FastCompile](../../bench/results/2026-12-12/cold-tiers/README.md). It lowers each function independently after validation, including Memory64 functions. This cuts the time before the program starts. The generated code can be slower, particularly inside tight loops. Keep the standard runner for long-running programs.
+For one-off compiler rebuilds on Linux x86-64, try [FastCompile](../../bench/results/2026-12-13/worker-arrays/README.md). It lowers each function independently after validation, including Memory64 functions. This cuts the time before the program starts. The generated code can be slower, particularly inside tight loops. Keep the standard runner for long-running programs.
 
 ```sh
 python3 -B host/wtime-aot/cold/build.py --quick --check
-python3 -B selfhost/wasm-jobs/build.py --compiler build/bin/goosew -o build/jobs.wasm
+python3 -B selfhost/wasm-jobs/build.py --compiler build/bin/goosew \
+  --pipeline --outline --bundled-host --worker-arrays -o build/jobs.wasm
 GOOSEW_DAEMON=0 host/wtime-aot/target/release/goose-wtime-aot-quick \
   --threads 8 --memory-limit-mib 262144 --timing-json build/cold.json build/jobs.wasm -- \
   selfhost/main.goose --stdlib stdlib --wasm-memory64 --wasm-max-pages 4194304 \
-  -O2 --jobs 2 --wasm-stats build/rebuild.json -o build/rebuilt.wasm
+  -O2 --jobs 3 --wasm-stats build/rebuild.json -o build/rebuilt.wasm
 ```
 
 The [builder](cold/build.py) reads the wtime revision from `Cargo.lock` and applies the [runner patch](cold/host.patch) in a temporary directory. With `--quick` it also applies the [engine patch](cold/quick.patch) with [FastCompile](https://github.com/mewhhaha/wtime/pull/4) and [disjoint memory copies](https://github.com/mewhhaha/wtime/pull/5). Without `--quick` it builds the earlier [ShortRun](../../bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) runner named `goose-wtime-aot-cold`. The main runner and the compiler's `-O2` setting stay unchanged.
+
+The [compiler builder](../../selfhost/wasm-jobs/README.md#transferring-compiler-tables)
+uses two additional imports to transfer large arrays. Rebuild the runner when
+upgrading from older versions. The output program uses the standard ABI by default.
 
 Use Git, tar, GNU patch and Rust 1.99.1. The optional `--check` runs the selected engine tests with Rust 1.99.0. Pass `--wtime /path/to/wtime` to read the pinned commit from an existing checkout, or `-o PATH` to select the binary location. The experimental modes apply only to eligible uncached modules. `--fast`, `--cache` and `--inc-cache` keep their usual optimization choices. Give each runner its own cache paths.

@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Sending compiler arrays to workers](results/2026-12-13/worker-arrays/README.md)
+
 - [Matching syntax node widths](results/2026-12-13/node-kinds/README.md)
 
 - [Recursive array checks and concurrent Wasm generation](results/2026-12-13/shrink-flow/README.md)
