@@ -1439,6 +1439,39 @@ fn main() {
                     observed = self.run_module(engine, small)
                     self.assertEqual((observed.returncode, observed.stdout), (0, b"42 7 3 abcabc\n"), observed.stderr)
 
+    def test_outlined_array_evaluation_order(self):
+        # Appending must read the owner after all elements have run.
+        # Indexing must still use its length from before the index runs.
+        program = """root struct Buffer { tag: i64 = 7, data: u8[>..] = [] }
+fn bump(buf: Buffer&, value: u8) -> u8 {
+    buf.data.push(value);
+    return buf.data[buf.data.len - 1] + 1;
+}
+fn position(buf: Buffer&) -> i64 {
+    buf.data.push(90);
+    return 0;
+}
+fn main() {
+    var buf = Buffer {};
+    buf.data.append([bump(buf, 65), bump(buf, 67), buf.data[0], buf.data[1]]);
+    let i = buf.data.len - 2;
+    print(buf.data[i + 1], " ", buf.data[position(buf)], " ", buf.data[..]);
+}
+"""
+        source = self.work / "order.goose"
+        for mutate in (False, True):
+            source.write_text(program.replace("return 0;", "return buf.data.len - 1;") if mutate else program)
+            for memory in ([], ["--wasm-memory64"]):
+                with self.subTest(memory=memory, mutate=mutate):
+                    module = self.work / "order.wasm"
+                    self.emit(source, module, *memory, "--wasm-outline")
+                    observed = self.run_module("v8", module)
+                    if mutate:
+                        self.assertNotEqual(observed.returncode, 0)
+                        self.assertIn(b"array index out of bounds", observed.stderr)
+                    else:
+                        self.assertEqual((observed.returncode, observed.stdout), (0, b"67 65 ACBDACZ\n"), observed.stderr)
+
     def test_region_profile(self):
         # Eight arrays live at once in 96 pages: an equal share is 699 KB, and
         # one array needs 2 MB. A profile of what each region held, taken where

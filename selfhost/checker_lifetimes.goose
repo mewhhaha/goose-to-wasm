@@ -252,6 +252,7 @@ let FH_SC2_SITE: u8 = 8;
 let MOD_OK: u8 = 1;
 let MOD_RET_REF: u8 = 2;
 let MOD_RET_STATIC: u8 = 4;
+let MOD_RET_LOADED: u8 = 8;
 
 let MOD_PROJ_NONE: u8 = 0;
 let MOD_PROJ_GROW: u8 = 1;
@@ -16239,9 +16240,39 @@ fn life_mod_record_prov(w: LifeModWorker&, sym: i64, v: ModVal) {
     w.prov_vals.push(prov as i32);
 }
 
-fn life_mod_record_ret(types: const Type[:], w: LifeModWorker&, v: ModVal, src_ty: i64, ret_ty: i64) {
+// A slice of a grow-only array reached through a parameter's reference
+// field can be consumed locally by a modular caller. Only admit a direct
+// path. The parser can insert a dereference before either field or slice.
+fn life_mod_unwrap_ref(nodes: const Node[:], id: i64) -> i64 {
+    if id >= 0 && nodes[id].kind == N_UNARY && nodes[id].integer == T_MUL { return nodes[id].left; }
+    return id;
+}
+fn life_mod_loaded_slice(ctx: const LifeBatchCtx&, child: i64, ret_ty: i64) -> bool {
+    let nodes = ctx.nodes; let types = ctx.types;
+    if ret_ty < 0 || types[ret_ty].kind != TY_SLICE || child < 0 || nodes[child].kind != N_SLICE { return false; }
+    let member = life_mod_unwrap_ref(nodes, nodes[child].left);
+    if member < 0 || nodes[member].kind != N_MEMBER { return false; }
+    let field: i64 = nodes[member].symbol;
+    if field < 0 || nodes[field].kind != N_FIELD { return false; }
+    let ref_ty: i64 = nodes[field].type_id;
+    if ref_ty < 0 || types[ref_ty].kind != TY_REF || (types[ref_ty].flags & TF_CONST) != 0 { return false; }
+    let array = types[ref_ty].element;
+    if array < 0 || types[array].kind != TY_ARRAY || types[array].array_kind != A_GROW ||
+       (types[array].flags & TF_CONST) != 0 { return false; }
+    let elem = types[array].element;
+    if elem < 0 || elem != types[ret_ty].element || (ctx.state[elem] & TF_L_SCALAR) == 0 { return false; }
+    let base = life_mod_unwrap_ref(nodes, nodes[member].left);
+    if base < 0 || nodes[base].kind != N_NAME || nodes[base].symbol < 0 { return false; }
+    return (ctx.symbols[nodes[base].symbol].flags & S_PARAMETER) != 0 &&
+           nodes[base].type_id >= 0 && types[nodes[base].type_id].kind == TY_REF;
+}
+fn life_mod_record_ret(ctx: const LifeBatchCtx&, w: LifeModWorker&, v: ModVal, src_ty: i64, ret_ty: i64, child: i64) {
+    let types = ctx.types;
     let cv = life_mod_coerce(types, v, src_ty, ret_ty);
-    if (cv.flags & (MV_LOCAL | MV_GLOBAL | MV_LOADED | MV_READONLY | MV_BYTEVIEW)) != 0 { w.ok = false; return; }
+    if (cv.flags & (MV_LOCAL | MV_GLOBAL | MV_READONLY | MV_BYTEVIEW)) != 0 ||
+       (cv.flags & MV_LOADED) != 0 && !life_mod_loaded_slice(ctx, child, ret_ty) {
+        w.ok = false; return;
+    }
     if cv.param_mask != 0 && cv.proj_kind == MOD_PROJ_COMPLEX { w.ok = false; return; }
     if !w.has_ret {
         w.ret_val = cv;
@@ -16586,6 +16617,12 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i
         }
         w.subexpr_depth -= 1;
         if is_ref_ret {
+            if (ms.flags & MOD_RET_LOADED) != 0 {
+                // Treat the result as a temporary with unknown origin. A
+                // binding, escape or readonly-sensitive write must fall back.
+                return ModVal { flags: MV_LOCAL | MV_LOADED | MV_GS, local_sym: -1, local_depth: 1000000,
+                                proj_kind: MOD_PROJ_COMPLEX, elem_arr: ms.ret_elem_arr };
+            }
             let pk = ms.ret_proj_kind;
             if pk == MOD_PROJ_GROW || pk == MOD_PROJ_MEMBER || pk == MOD_PROJ_INTERIOR || pk == MOD_PROJ_COMP {
                 let npk, ncomp = life_mod_apply_proj(ret_acc.proj_kind, ret_acc.proj_comp, pk, ms.ret_comp);
@@ -16786,7 +16823,7 @@ recursive fn life_mod_walk(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i
             if child < 0 || nodes[child].next >= 0 { w.ok = false; return ModVal {}; }
             let cv = life_mod_walk(ctx, w, fn_id, child, ret_ty, is_tier2b, cur_depth);
             if !w.ok { return ModVal {}; }
-            life_mod_record_ret(types, w, cv, nodes[child].type_id, ret_ty);
+            life_mod_record_ret(ctx, w, cv, nodes[child].type_id, ret_ty, child);
             return ModVal {};
         }
         while child >= 0 {
@@ -16839,7 +16876,7 @@ fn life_mod_verify_one(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64) 
         let has_tail = bty >= 0 && types[bty].kind != TY_VOID &&
             (nodes[body].kind != N_BLOCK || (nodes[body].last >= 0 && (nodes[nodes[body].last].flags & F_TAIL) != 0));
         if has_tail {
-            life_mod_record_ret(types, w, bv, bty, ret_ty);
+            life_mod_record_ret(ctx, w, bv, bty, ret_ty, body);
             if !w.ok { return LifeModSummary {}; }
         }
     }
@@ -16852,6 +16889,12 @@ fn life_mod_verify_one(ctx: const LifeBatchCtx&, w: LifeModWorker&, fn_id: i64) 
             sum.ret_comp = w.ret_val.proj_comp;
             sum.ret_elem_arr = w.ret_val.elem_arr;
             if (w.ret_val.flags & MV_STATIC) != 0 { sum.flags |= MOD_RET_STATIC; }
+            if (w.ret_val.flags & MV_LOADED) != 0 {
+                sum.flags |= MOD_RET_LOADED;
+                // Keep the ordinary, context-sensitive analysis and
+                // provenance for all calls that need the precise result.
+                w.prov_syms.clear(); w.prov_vals.clear();
+            }
         }
     }
     return sum;
@@ -23175,6 +23218,12 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     l.node_body.resize(p.nodes.len, -1);
     let bodies_ok = life_prepare_bodies(p, l, holder_glob_idx, type_canon, global_types, all_fns, full);
     life_prepare_modular(p, l, fn_mod_idx, mod_summaries, all_fns, fn_has_nested, full, omit_reads, bodies_ok);
+    // Discard proof-only summaries. Full analysis computes the exact result
+    // of every remaining call, preserving the original aliasing rules.
+    for fid in all_fns {
+        let ix = fn_mod_idx[fid];
+        if ix >= 0 && (mod_summaries[ix].flags & MOD_RET_LOADED) != 0 { fn_mod_idx[fid] = -1; }
+    }
     if !full && use_isl && p.coro.decls.len == 0 && p.record_cache_deps && p.cache_compiler_len == 64 && p.cache_dir_len > 0 {
         life_isl_prepare_and_load(p, l, all_fns, fn_has_nested, local_pool_refs, omit_reads, orig_type_count);
     }

@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Lifetime checks and short byte writes in a cold rebuild](results/2026-12-13/effects/README.md)
+
 - [Array growth, name lookup and full self-builds](results/2026-12-13/regions/README.md)
 
 ## December 12, 2026

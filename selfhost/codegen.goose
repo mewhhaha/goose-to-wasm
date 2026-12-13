@@ -1054,6 +1054,9 @@ fn cg_field_place(p: Program&, m: CgModule&, f: CgBody&, object_type: i64, node:
 fn cg_member_memory_offset(p: Program&, m: CgModule&, node: i64, id: i64) -> i64 {
     if p.optimization < 2 || !m.safe_refs || m.resolver >= 0 || m.prefix_helper >= 0 ||
        id < 0 || cg_aggregate(p, id) || cg_relative_type(p, id) || p.types[id].storage != 0 { return -1; }
+    return cg_plain_field_offset(p, node);
+}
+fn cg_plain_field_offset(p: Program&, node: i64) -> i64 {
     let n: const Node& = p.nodes[node];
     if n.symbol < 0 || n.symbol >= p.nodes.len || p.nodes[n.symbol].kind != N_FIELD { return -1; }
     var object: i64 = p.nodes[n.left].type_id;
@@ -1063,6 +1066,17 @@ fn cg_member_memory_offset(p: Program&, m: CgModule&, node: i64, id: i64) -> i64
     if offset <= 0 { return -1; }
     if !cg_wide && offset > 4294967295 - p.maximum_pages * 65536 { return -1; }
     return offset;
+}
+// Keep the pre-index snapshot whenever evaluation could change the array.
+recursive fn cg_index_readonly(p: Program&, node: i64) -> bool {
+    if node < 0 { return true; }
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_NAME || n.kind == N_INTEGER || n.kind == N_FLOAT || n.kind == N_BOOL { return true; }
+    if n.kind == N_MEMBER || n.kind == N_CAST { return cg_index_readonly(p, n.left); }
+    if n.kind == N_BINARY || n.kind == N_INDEX {
+        return cg_index_readonly(p, n.left) && cg_index_readonly(p, n.right);
+    }
+    return false;
 }
 recursive fn cg_member_object(p: Program&, m: CgModule&, f: CgBody&, node: i64) -> i64 {
     let left = p.nodes[node].left;
@@ -1164,21 +1178,35 @@ recursive fn cg_address(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
             cg_add_proven_index(p, m, f, n.right, elem_size); return;
         }
         if cg_wide && owner && m.ordinary_owners && (m.resolver < 0 || const_idx || simple_local >= 0) && !encoded {
-            cg_expr(p, m, f, n.left);
-            if is_ref { cg_load(p, m, f, id, 0); }
-            if const_idx || simple_local >= 0 {
+            // Fold a stored field's offset into both loads. Ordinary
+            // owners have a fixed layout and these offsets cannot wrap.
+            var extra = -1;
+            if p.wasm_outline && m.safe_refs && !is_ref && p.nodes[n.left].kind == N_MEMBER {
+                let field: i64 = p.nodes[n.left].symbol;
+                if field >= 0 && field < p.nodes.len && p.nodes[field].type_id == id {
+                    extra = cg_plain_field_offset(p, n.left);
+                }
+            }
+            if extra >= 0 {
+                cg_member_object(p, m, f, n.left);
+            } else {
+                extra = 0;
+                cg_expr(p, m, f, n.left);
+                if is_ref { cg_load(p, m, f, id, 0); }
+            }
+            if const_idx || simple_local >= 0 || p.wasm_outline && m.safe_refs && cg_index_readonly(p, n.right) {
                 let hdr = cg_save(f, wa());
                 if const_idx {
                     let kv = p.nodes[n.right].integer;
-                    wb_i64(f.code, kv); cg_get(f, hdr); wc_load(f.code, 1); cg_check_bounds(p, m, f, node);
-                    cg_get(f, hdr); wc_load(f.code, 0); wa_add(f.code, kv * elem_size); return;
+                    wb_i64(f.code, kv); cg_get(f, hdr); wa_load(f.code, extra + 8); cg_check_bounds(p, m, f, node);
+                    cg_get(f, hdr); wa_load(f.code, extra); wa_add(f.code, kv * elem_size); return;
                 }
-                cg_get(f, simple_local); cg_get(f, hdr); wc_load(f.code, 1); cg_check_bounds(p, m, f, node);
-                cg_get(f, hdr); wc_load(f.code, 0); cg_index_add_scaled(f, simple_local, elem_size); return;
+                let ix = cg_index_eval(p, m, f, n.right, simple_local); cg_get(f, hdr); wa_load(f.code, extra + 8); cg_check_bounds(p, m, f, node);
+                cg_get(f, hdr); wa_load(f.code, extra); cg_index_add_scaled(f, ix, elem_size); return;
             }
             let hdr = cg_tee(f, wa());
-            wc_load(f.code, 0); let ptr = cg_save(f, wa());
-            cg_get(f, hdr); wc_load(f.code, 1); let len = cg_save(f, 0x7e);
+            wa_load(f.code, extra); let ptr = cg_save(f, wa());
+            cg_get(f, hdr); wa_load(f.code, extra + 8); let len = cg_save(f, 0x7e);
             cg_to(p, m, f, n.right, TYPE_U64); let index = cg_tee(f, 0x7e);
             cg_get(f, len); cg_check_bounds(p, m, f, node);
             cg_get(f, ptr); cg_index_add_scaled(f, index, elem_size); return;
@@ -5226,6 +5254,8 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
         cg_convert(p, m, f, element, n.type_id, node); return;
     }
     if builtin == 25 {
+        if m.append_bytes >= 0 && p.optimization >= 2 && region_grow && cg_raw_append_type(p, id) && arg >= 0 &&
+           p.nodes[arg].kind == N_ARRAY && cg_append_small(p, m, f, id, base, arg, node) { return; }
         let saved_raw = f.raw_node; if !region || grow { f.raw_node = arg; } cg_expr(p, m, f, arg); f.raw_node = saved_raw;
         cg_pack_view(p, m, f, p.nodes[arg].type_id, node); let view = cg_save(f, ws());
         if m.append_bytes >= 0 && region_grow && cg_raw_append_type(p, id) && cg_append_literal(p, arg) {
@@ -5272,8 +5302,44 @@ recursive fn cg_array_builtin(p: Program&, m: CgModule&, f: CgBody&, node: i64, 
     }
     cg_end(f); cg_array_set_length(p, m, f, id, base, count, len_node);
 }
-// Follow inlined arguments for the size heuristic only. The caller still
-// evaluates the actual slice and passes it through the same checked append.
+// cg_append_literal follows inlined arguments only to choose the helper.
+// Whichever path it selects, check the combined length before adding bytes.
+// Two zero-extended lengths are on the stack. Match the regular region
+// append even when constructing the source bytes needs no storage.
+fn cg_checked_append_count(p: Program&, m: CgModule&, f: CgBody&, node: i64) -> i64 {
+    wb_byte(f.code, 0x7c); let wide = cg_save(f, 0x7e);
+    cg_get(f, wide); wb_i64(f.code, wn_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
+    cg_get(f, wide); wa_wrap(f.code); return cg_save(f, wa());
+}
+// Evaluate the complete literal before reading or mutating the owner.
+// A fixed array of bytes has neither a region of its own nor a prefix.
+fn cg_append_small(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, arg: i64, node: i64) -> bool {
+    let a: const Node& = p.nodes[arg];
+    if a.type_id < 0 || a.right >= 0 || a.third >= 0 { return false; }
+    let t: const Type& = p.types[a.type_id];
+    if t.kind != TY_ARRAY || t.array_kind != A_FIXED || t.element != TYPE_U8 || t.count < 2 || t.count > 4 { return false; }
+    var n = 0; var child = a.first;
+    while child >= 0 {
+        if p.nodes[child].type_id != TYPE_U8 || cg_diverges(p, child) { return false; }
+        n++; child = p.nodes[child].next;
+    }
+    if n != t.count { return false; }
+    var slots: i64[4] = [0; 4]; child = a.first;
+    for i in 0..n {
+        cg_to(p, m, f, child, TYPE_U8); slots[i] = cg_save(f, 0x7f);
+        child = p.nodes[child].next;
+    }
+    cg_array_length(p, m, f, id, base, node); wa_extend(f.code);
+    wb_i64(f.code, n); let count = cg_checked_append_count(p, m, f, node);
+    wb_i64(f.code, n); let bytes = cg_save(f, 0x7e);
+    let reserved = cg_region_reserve_at(p, m, f, base, bytes, node);
+    for i in 0..n {
+        cg_get(f, reserved.cursor); cg_get(f, slots[i]); wb_mem(f.code, 0x3a, 0, i);
+    }
+    cg_region_publish_at(f, reserved.limit, reserved.top);
+    cg_array_set_length(p, m, f, id, base, count, node);
+    return true;
+}
 fn cg_append_literal(p: Program&, arg: i64) -> bool {
     var at = arg;
     for _i in 0..8 {
@@ -5294,9 +5360,8 @@ fn cg_append_view(p: Program&, m: CgModule&, f: CgBody&, id: i64, base: i64, vie
     cg_array_length(p, m, f, id, base, len_node); let old = cg_save(f, wa());
     var count = -1;
     if region {
-        cg_get(f, old); wa_extend(f.code); cg_get(f, added); wa_extend(f.code); wb_byte(f.code, 0x7c); let wide = cg_save(f, 0x7e);
-        cg_get(f, wide); wb_i64(f.code, wn_limit()); wb_byte(f.code, 0x56); cg_trap_if(p, m, f, node, "data region exhausted");
-        cg_get(f, wide); wa_wrap(f.code); count = cg_save(f, wa());
+        cg_get(f, old); wa_extend(f.code); cg_get(f, added); wa_extend(f.code);
+        count = cg_checked_append_count(p, m, f, node);
     } else {
         cg_get(f, old); cg_get(f, added); wa_op(f.code, 0x6a); count = cg_save(f, wa());
         cg_get(f, count); cg_get(f, old); wa_op(f.code, 0x49); cg_trap_if(p, m, f, node, "array length overflow");

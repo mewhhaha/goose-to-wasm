@@ -81,12 +81,10 @@ inline fn wb_slice_s(out: u8[:], at: i64&, value: i64) {
 }
 
 inline fn wb_pair(out: u8[>..]&, first: u8, second: u8) {
-    let bytes: u8[2] = [first, second];
-    out.append(bytes);
+    out.append([first, second]);
 }
 inline fn wb_triplet(out: u8[>..]&, first: u8, second: u8, third: u8) {
-    let bytes: u8[3] = [first, second, third];
-    out.append(bytes);
+    out.append([first, second, third]);
 }
 inline fn wb_op(out: u8[>..]&, opcode: i64, argument: i64) {
     let op = (opcode & 255) as u8;
