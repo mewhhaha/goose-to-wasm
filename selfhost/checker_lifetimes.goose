@@ -198,6 +198,9 @@ struct LifeWalkMemo {
     grow_epoch: i64 = -1, island_act: i64 = -1, global_only: bool = false,
 }
 struct LifeShrinkClean {
+    // A repeat can also reuse the earlier offer to this frame up to
+    // the next store, kill, effect reset or change to the recursive chain.
+    barrier: i64 = -1, effect_epoch: i64 = -1, recursion_epoch: i64 = -1,
     place: i64 = -1, type_id: i64 = -1, epoch: i64 = -1, g_epoch: i64 = -1, act: i64 = -1,
     frame: i64 = -1, fhash: u64 = 0, outer_fhash: u64 = 0,
     top_seq: i64 = 0, top_step: i32 = 0, top_last: i64 = -1, top_frame: i64 = -1, top_scope: i64 = -1, top_loop: i64 = -1,
@@ -5768,6 +5771,22 @@ fn life_walk_plan(p: const Program&, l: Lifetimes&, first: i64, count: i64, list
     return plan;
 }
 
+// A holder's full field list includes everything a walk with killed
+// fields could inspect. For a single owner with no additional class
+// stores, rule out both a direct edge and any further hop. Byte views
+// still use the ordinary walk, which records any alias assumptions.
+fn life_shrink_excludes(p: const Program&, l: Lifetimes&, set: i64, holder: i64, element: i64) -> bool {
+    if !l.types_frozen || holder < 0 || holder >= l.holder_starts.len || l.sets[set].count != 1 { return false; }
+    let root: const LifeRoot& = l.roots[l.alts[l.sets[set].first].root];
+    if root.class_frame >= 0 && l.frames[root.class_frame].stored_first >= 0 { return false; }
+    if root.live_contents == 0 { return true; }
+    life_holder_list(p, l, holder);
+    let count = l.holder_counts[holder];
+    if count == 0 { return true; }
+    let plan = life_walk_plan(p, l, l.holder_starts[holder], count, true, element);
+    return plan.flags == 0 && !life_has_bytes(l, root.live_contents);
+}
+
 fn life_held_into(p: const Program&, l: Lifetimes&, owners: i64, holder_type: i64, target: i64, element: i64, slot_safe: bool, use_safe: bool = false, settled: bool = false) -> bool {
     l.last_walk_global = false;
     var slot: i64 = -1;
@@ -6663,16 +6682,50 @@ fn life_disjoint_ref(p: const Program&, l: Lifetimes&, ty: i64, refs: i64, array
     let t: const Type& = p.types[ty];
     if array.array_kind == A_GROWSHRINK {
         if t.kind == TY_REF && t.element >= 0 && p.types[t.element].kind == TY_SLICE { return false; }
-    } else if life_tf_holds(p, l, t.element) { return false; }
+    } else if life_tf_holds(p, l, t.element) && !life_shrink_excludes(p, l, refs, t.element, array.element) { return false; }
     if refs == l.roots[0].plain_set { return true; }
     if l.has_byteview && t.kind == TY_SLICE && t.element == TYPE_U8 { return false; }
     return !life_contains_memo(p, l, array.element, t.element) && !life_has_bytes(l, refs);
+}
+
+inline fn life_shrink_slot(l: Lifetimes&, place: i64, type_id: i64) -> i64 {
+    var sh: u64 = (place as! u64) * 11400714819323198485 ^ (type_id as! u64) * 14029467366897019727;
+    sh ^= sh >> 29;
+    return (sh & ((l.shrink_clean.len - 1) as! u64)) as i64;
+}
+
+// Validation replays the same shrink through different calls. Reuse an
+// all-holder proof only inside its activation, with unchanged growth
+// epochs and no enclosing expression holds. An isolated frame stops the
+// effect here and life_effect_indexed merges it across sites until the
+// next barrier. Leave every site-sensitive diagnostic to the full path.
+fn life_clean_repeat(p: const Program&, l: Lifetimes&, value: const LifeValue&) -> bool {
+    if l.shrink_clean.len == 0 || l.island <= 0 || l.frame != l.island || l.hold_count != l.hold_floor ||
+       l.ro.index_types.len != 0 || !l.types_frozen { return false; }
+    let slot = life_shrink_slot(l, value.place, value.type_id);
+    let entry: const LifeShrinkClean& = l.shrink_clean[slot];
+    if !entry.all || entry.place != value.place || entry.type_id != value.type_id || entry.frame != l.frame { return false; }
+    let frame: const LifeFrame& = l.frames[l.frame];
+    if entry.act != frame.activation || entry.epoch != frame.local_grow_epoch || entry.g_epoch != l.global_live_epoch ||
+       entry.recursion_epoch != l.recursion_epoch || entry.effect_epoch != frame.effect_epoch ||
+       entry.barrier != frame.last_shrink_barrier { return false; }
+    let places: const LifeSet& = l.sets[value.place];
+    if places.count != 1 { return false; }
+    let root: const LifeRoot& = l.roots[l.alts[places.first].root];
+    if root.frame > 0 && (root.frame != l.frame || frame.recursive_call) { return false; }
+    if root.symbol >= 0 {
+        let sym: const Symbol& = p.symbols[root.symbol];
+        if (sym.flags & S_GLOBAL) != 0 || sym.node >= 0 && (p.nodes[sym.node].flags & F_REUSABLE) != 0 { return false; }
+    }
+    let elem = p.types[value.type_id].element;
+    return elem >= 0 && life_cached_size_class(p, l, elem) == 0;
 }
 
 fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver: const LifeValue&, balanced: bool = false) {
     if given_receiver.type_id < 0 { return; }
     let array: const Type& = p.types[given_receiver.type_id];
     if array.kind != TY_ARRAY || array.array_kind == A_LIMITED { return; }
+    if !l.discovery && !balanced && life_clean_repeat(p, l, given_receiver) { l.offer_count += 1; return; }
     var receiver = given_receiver;
     receiver.place = life_shrink_places(p, l, given_receiver.place, given_receiver.type_id) as i32;
     if receiver.place == 0 { return; }
@@ -6748,9 +6801,7 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     let fh = if cacheable { life_future_hash(l) } else { LifeFutureHash {} };
     if cacheable {
         if l.shrink_clean.len == 0 { l.shrink_clean.resize(4096, LifeShrinkClean {}); }
-        var sh: u64 = (receiver.place as! u64) * 11400714819323198485 ^ (receiver.type_id as! u64) * 14029467366897019727;
-        sh ^= sh >> 29;
-        clean_slot = (sh & ((l.shrink_clean.len - 1) as! u64)) as i64;
+        clean_slot = life_shrink_slot(l, receiver.place, receiver.type_id);
         let entry: const LifeShrinkClean& = l.shrink_clean[clean_slot];
         if entry.place == receiver.place && entry.type_id == receiver.type_id && entry.epoch == cur_sh_ep && entry.g_epoch == cur_sh_gep {
             if !in_isl_sh {
@@ -6944,6 +6995,8 @@ fn life_shrink_array(p: const Program&, l: Lifetimes&, node: i64, given_receiver
     }
     if cacheable && !any_into {
         l.shrink_clean[clean_slot] = LifeShrinkClean {
+            barrier: l.frames[l.frame].last_shrink_barrier, effect_epoch: l.frames[l.frame].effect_epoch,
+            recursion_epoch: l.recursion_epoch,
             place: receiver.place, type_id: receiver.type_id, epoch: cur_sh_ep, g_epoch: cur_sh_gep, act: cur_sh_act,
             frame: l.frame, fhash: fh.fhash, outer_fhash: fh.outer_fhash,
             top_seq: fh.top_seq, top_step: fh.top_step, top_last: fh.top_last, top_frame: fh.top_frame, top_scope: fh.top_scope, top_loop: fh.top_loop,

@@ -237,12 +237,22 @@ fn validation_array_type(p: Program&, node: i64) -> i64 {
     if type_id >= 0 && (p.types[type_id].kind == TY_ARRAY || p.types[type_id].kind == TY_SLICE) { return type_id; }
     return -1;
 }
-fn validation_array_operation(p: Program&, node: i64) {
+// Element layouts are stable throughout this validation range. Reuse
+// the size classification across all indexing and pop sites of a type.
+fn validation_variable_elements(p: Program&, array: i64, cache: u8[:]) -> bool {
+    if array < 0 { return false; }
+    if array >= cache.len { return validation_size_class(p, p.types[array].element) > 0; }
+    if cache[array] == 0 {
+        cache[array] = if validation_size_class(p, p.types[array].element) > 0 { 2 } else { 1 };
+    }
+    return cache[array] == 2;
+}
+fn validation_array_operation(p: Program&, node: i64, cache: u8[:]) {
     let n: const Node& = p.nodes[node];
     if n.kind == N_INDEX {
         if (n.flags & F_SYNTHETIC) != 0 { return; }
         let array = validation_array_type(p, n.left);
-        if array >= 0 && validation_size_class(p, p.types[array].element) > 0 {
+        if validation_variable_elements(p, array, cache) {
             diagnose(p, n.token, "arrays of variable-size elements can only be iterated, not indexed");
         }
         return;
@@ -251,7 +261,7 @@ fn validation_array_operation(p: Program&, node: i64) {
     let builtin = p.symbols[n.symbol].index;
     if builtin == 26 || builtin == 27 {
         let array = validation_array_type(p, n.first);
-        if array >= 0 && validation_size_class(p, p.types[array].element) > 0 {
+        if validation_variable_elements(p, array, cache) {
             diagnose(p, n.token, "pop and pop_n require fixed-size elements");
         }
     } else if builtin == 24 || builtin == 30 || builtin == 31 {
@@ -679,6 +689,9 @@ fn check_validate_prepare_types(p: Program&, elem_bad: bool[>..]&, has_optional:
 }
 
 fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const bool[:], has_optional: bool, stop_on_diag: bool, has_export: bool&) -> bool {
+    // Keep a small incremental check independent of the total type count.
+    var size_cache: u8[>..] = [];
+    if end - first > 4096 { size_cache.resize(p.types.len, 0); }
     for node in first..end {
         if stop_on_diag && p.diagnostics.len != 0 { return false; }
         let n: const Node& = p.nodes[node];
@@ -701,11 +714,12 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
             diagnose(p, tok, "control-flow branches produce incompatible array types without a slice destination");
         }
         if tid < elem_bad.len && elem_bad[tid] { validation_element_layout(p, tid, tok); }
+        if kind == N_NAME || kind == N_INTEGER || kind == N_BOOL || kind == N_STRING { continue; }
         if (kind == N_BLOCK || kind == N_IF || kind == N_LOOP || kind == N_MATCH) &&
            p.types[tid].kind == TY_FN {
             diagnose(p, tok, "a function value must be a function name or block literal");
         }
-        if kind == N_INDEX || kind == N_CALL { validation_array_operation(p, node); }
+        if kind == N_INDEX || kind == N_CALL { validation_array_operation(p, node, size_cache[..]); }
         else if kind == N_ASSIGN { validation_assignment(p, node); }
         if kind == N_CALL {
             validation_thread_call(p, node);
