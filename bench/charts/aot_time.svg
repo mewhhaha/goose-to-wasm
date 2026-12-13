@@ -21,22 +21,22 @@
 <path d="M813.00 97.00 L813.00 271.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="813.00" y="297.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.0</text>
 <text x="224.00" y="132.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Regular · 3 jobs</text>
-<rect x="239.00" y="107.00" width="117.45" height="38.00" rx="2" fill="#4397f5"/>
-<text x="297.73" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.20</text>
-<rect x="356.45" y="107.00" width="393.51" height="38.00" rx="2" fill="#16c46b"/><rect x="356.45" y="107.00" width="393.51" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="553.21" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.69</text>
-<text x="759.97" y="132.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.890 s</text>
+<rect x="239.00" y="107.00" width="119.52" height="38.00" rx="2" fill="#4397f5"/>
+<text x="298.76" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.21</text>
+<rect x="358.52" y="107.00" width="391.18" height="38.00" rx="2" fill="#16c46b"/><rect x="358.52" y="107.00" width="391.18" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="554.12" y="132.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.68</text>
+<text x="759.71" y="132.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.890 s</text>
 <text x="224.00" y="190.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">FastCompile · 2 jobs</text>
-<rect x="239.00" y="165.00" width="59.22" height="38.00" rx="2" fill="#4397f5"/>
-<text x="268.61" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.10</text>
-<rect x="298.22" y="165.00" width="419.68" height="38.00" rx="2" fill="#16c46b"/><rect x="298.22" y="165.00" width="419.68" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="508.07" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.73</text>
-<text x="727.91" y="190.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.834 s</text>
+<rect x="239.00" y="165.00" width="60.12" height="38.00" rx="2" fill="#4397f5"/>
+<text x="269.06" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.10</text>
+<rect x="299.12" y="165.00" width="419.88" height="38.00" rx="2" fill="#16c46b"/><rect x="299.12" y="165.00" width="419.88" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="509.06" y="190.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.73</text>
+<text x="729.00" y="190.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.836 s</text>
 <text x="224.00" y="248.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">FastCompile · 3 jobs</text>
-<rect x="239.00" y="223.00" width="58.04" height="38.00" rx="2" fill="#4397f5"/>
-<text x="268.02" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.10</text>
-<rect x="297.04" y="223.00" width="384.26" height="38.00" rx="2" fill="#16c46b"/><rect x="297.04" y="223.00" width="384.26" height="38.00" rx="2" fill="url(#stripe)"/>
-<text x="489.17" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.67</text>
-<text x="691.30" y="248.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.771 s</text>
+<rect x="239.00" y="223.00" width="58.98" height="38.00" rx="2" fill="#4397f5"/>
+<text x="268.49" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.10</text>
+<rect x="297.98" y="223.00" width="383.60" height="38.00" rx="2" fill="#16c46b"/><rect x="297.98" y="223.00" width="383.60" height="38.00" rx="2" fill="url(#stripe)"/>
+<text x="489.78" y="248.00" text-anchor="middle" font-size="15" font-weight="700" fill="#061d30">0.67</text>
+<text x="691.58" y="248.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.771 s</text>
 </g>
 </svg>

@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Matching syntax node widths](results/2026-12-13/node-kinds/README.md)
+
 - [Recursive array checks and concurrent Wasm generation](results/2026-12-13/shrink-flow/README.md)
 
 - [Checking array lifetimes during a cold rebuild](results/2026-12-13/holders/README.md)
