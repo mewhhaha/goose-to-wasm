@@ -297,8 +297,10 @@ fresh empty growable arrays, append string literals to ordinary growable byte
 arrays and add memory pages. The caller still evaluates the source slice. The
 helper checks the region limit and reports failures at the caller's location.
 Existing destinations, published headers and nonempty initializers retain the
-usual setup. The compiler tests available memory inline and calls the memory
-helper only when the program needs more pages.
+usual setup. Opening a region can still grow memory. Once the region is open,
+reading the cursor at its limit proves that memory already extends that far.
+Reserving space checks the cursor and the remaining capacity without another
+memory-size test.
 
 This option also lets the compiler keep up to 16 fields of an eligible record
 in separate Wasm locals. The default limit is four. The existing checks for

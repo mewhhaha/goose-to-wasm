@@ -14250,7 +14250,9 @@ fn cg_region_reserve_at(p: Program&, m: CgModule&, f: CgBody&, header: i64, byte
     cg_get(f, bytes); cg_get(f, limit); cg_get(f, cursor); wa_op(f.code, 0x6b); wa_extend(f.code); wb_byte(f.code, 0x56); wb_byte(f.code, 0x72);
     cg_trap_if(p, m, f, node, "data region exhausted");
     cg_get(f, cursor); cg_get(f, bytes); wa_wrap(f.code); wa_op(f.code, 0x6a); let top = cg_save(f, wa());
-    if p.initial_pages != p.maximum_pages { cg_ensure_memory(p, m, f, top, node); }
+    // Loading the cursor at limit proved memory extends beyond it.
+    // The checked exclusive end cannot exceed limit.
+    if !p.wasm_outline && p.initial_pages != p.maximum_pages { cg_ensure_memory(p, m, f, top, node); }
     return CgReserved { cursor: cursor, limit: limit, top: top };
 }
 fn cg_region_reserve(p: Program&, m: CgModule&, f: CgBody&, header: i64, bytes: i64, node: i64) -> i64 {

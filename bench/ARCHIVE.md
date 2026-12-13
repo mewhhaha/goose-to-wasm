@@ -2,6 +2,10 @@
 
 [Current charts](RESULTS.md) · [Benchmark methods](README.md) · [All benchmark files](results/) · [All release files](../selfhost/results/)
 
+## December 13, 2026
+
+- [Array growth, name lookup and full self-builds](results/2026-12-13/regions/README.md)
+
 ## December 12, 2026
 
 - [Portable compiler field access, scaling and full self-builds](results/2026-12-12/fields/README.md)

@@ -8,49 +8,47 @@
 <text x="28.00" y="40.00" text-anchor="start" font-size="26" font-weight="700" fill="#11273f">Full Wasm64 rebuild · seconds</text>
 <path d="M239.00 60.00 L239.00 408.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="239.00" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.0</text>
-<path d="M382.50 60.00 L382.50 408.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="382.50" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
-<path d="M526.00 60.00 L526.00 408.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="526.00" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.0</text>
-<path d="M669.50 60.00 L669.50 408.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="669.50" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
+<path d="M430.33 60.00 L430.33 408.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="430.33" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">0.5</text>
+<path d="M621.67 60.00 L621.67 408.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="621.67" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.0</text>
 <path d="M813.00 60.00 L813.00 408.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="813.00" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">2.0</text>
+<text x="813.00" y="434.00" text-anchor="middle" font-size="16" font-weight="400" fill="#50647a">1.5</text>
 <text x="224.00" y="95.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Native · 1 job</text>
-<rect x="239.00" y="70.00" width="203.41" height="38.00" rx="2" fill="#16c46b"/>
-<path d="M438.70 89.00 L456.92 89.00" stroke="#11273f" stroke-width="2"/>
-<path d="M438.70 83.00 L438.70 95.00" stroke="#11273f" stroke-width="2"/>
-<path d="M456.92 83.00 L456.92 95.00" stroke="#11273f" stroke-width="2"/>
-<text x="466.92" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.709 s</text>
+<rect x="239.00" y="70.00" width="286.17" height="38.00" rx="2" fill="#16c46b"/>
+<path d="M513.31 89.00 L549.35 89.00" stroke="#11273f" stroke-width="2"/>
+<path d="M513.31 83.00 L513.31 95.00" stroke="#11273f" stroke-width="2"/>
+<path d="M549.35 83.00 L549.35 95.00" stroke="#11273f" stroke-width="2"/>
+<text x="559.35" y="95.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.748 s</text>
 <text x="224.00" y="153.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">Native · 8 jobs</text>
-<rect x="239.00" y="128.00" width="158.17" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="158.17" height="38.00" rx="2" fill="url(#stripe)"/>
-<path d="M390.94 147.00 L405.73 147.00" stroke="#11273f" stroke-width="2"/>
-<path d="M390.94 141.00 L390.94 153.00" stroke="#11273f" stroke-width="2"/>
-<path d="M405.73 141.00 L405.73 153.00" stroke="#11273f" stroke-width="2"/>
-<text x="415.73" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.551 s</text>
+<rect x="239.00" y="128.00" width="229.12" height="38.00" rx="2" fill="#16c46b"/><rect x="239.00" y="128.00" width="229.12" height="38.00" rx="2" fill="url(#stripe)"/>
+<path d="M450.50 147.00 L484.27 147.00" stroke="#11273f" stroke-width="2"/>
+<path d="M450.50 141.00 L450.50 153.00" stroke="#11273f" stroke-width="2"/>
+<path d="M484.27 141.00 L484.27 153.00" stroke="#11273f" stroke-width="2"/>
+<text x="494.27" y="153.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.599 s</text>
 <text x="224.00" y="211.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">V8 · cold</text>
-<rect x="239.00" y="186.00" width="360.13" height="38.00" rx="2" fill="#ffae32"/>
-<path d="M589.44 205.00 L723.74 205.00" stroke="#11273f" stroke-width="2"/>
-<path d="M589.44 199.00 L589.44 211.00" stroke="#11273f" stroke-width="2"/>
-<path d="M723.74 199.00 L723.74 211.00" stroke="#11273f" stroke-width="2"/>
-<text x="733.74" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.255 s</text>
+<rect x="239.00" y="186.00" width="471.43" height="38.00" rx="2" fill="#ffae32"/>
+<path d="M693.25 205.00 L757.85 205.00" stroke="#11273f" stroke-width="2"/>
+<path d="M693.25 199.00 L693.25 211.00" stroke="#11273f" stroke-width="2"/>
+<path d="M757.85 199.00 L757.85 211.00" stroke="#11273f" stroke-width="2"/>
+<text x="767.85" y="211.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.232 s</text>
 <text x="224.00" y="269.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · cold</text>
-<rect x="239.00" y="244.00" width="326.97" height="38.00" rx="2" fill="#4397f5"/>
-<path d="M561.09 263.00 L579.76 263.00" stroke="#11273f" stroke-width="2"/>
-<path d="M561.09 257.00 L561.09 269.00" stroke="#11273f" stroke-width="2"/>
-<path d="M579.76 257.00 L579.76 269.00" stroke="#11273f" stroke-width="2"/>
-<text x="589.76" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.139 s</text>
+<rect x="239.00" y="244.00" width="445.26" height="38.00" rx="2" fill="#4397f5"/>
+<path d="M660.05 263.00 L703.50 263.00" stroke="#11273f" stroke-width="2"/>
+<path d="M660.05 257.00 L660.05 269.00" stroke="#11273f" stroke-width="2"/>
+<path d="M703.50 257.00 L703.50 269.00" stroke="#11273f" stroke-width="2"/>
+<text x="713.50" y="269.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">1.164 s</text>
 <text x="224.00" y="327.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">FastCompile · cold</text>
-<rect x="239.00" y="302.00" width="260.86" height="38.00" rx="2" fill="#009c7a"/><rect x="239.00" y="302.00" width="260.86" height="38.00" rx="2" fill="url(#stripe)"/>
-<path d="M489.09 321.00 L573.11 321.00" stroke="#11273f" stroke-width="2"/>
-<path d="M489.09 315.00 L489.09 327.00" stroke="#11273f" stroke-width="2"/>
-<path d="M573.11 315.00 L573.11 327.00" stroke="#11273f" stroke-width="2"/>
-<text x="583.11" y="327.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.909 s</text>
+<rect x="239.00" y="302.00" width="336.16" height="38.00" rx="2" fill="#009c7a"/><rect x="239.00" y="302.00" width="336.16" height="38.00" rx="2" fill="url(#stripe)"/>
+<path d="M568.93 321.00 L613.67 321.00" stroke="#11273f" stroke-width="2"/>
+<path d="M568.93 315.00 L568.93 327.00" stroke="#11273f" stroke-width="2"/>
+<path d="M613.67 315.00 L613.67 327.00" stroke="#11273f" stroke-width="2"/>
+<text x="623.67" y="327.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.878 s</text>
 <text x="224.00" y="385.00" text-anchor="end" font-size="17" font-weight="700" fill="#11273f">wtime-aot · cached</text>
-<rect x="239.00" y="360.00" width="264.72" height="38.00" rx="2" fill="#4397f5"/><rect x="239.00" y="360.00" width="264.72" height="38.00" rx="2" fill="url(#stripe)"/>
-<path d="M497.62 379.00 L522.18 379.00" stroke="#11273f" stroke-width="2"/>
-<path d="M497.62 373.00 L497.62 385.00" stroke="#11273f" stroke-width="2"/>
-<path d="M522.18 373.00 L522.18 385.00" stroke="#11273f" stroke-width="2"/>
-<text x="532.18" y="385.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.922 s</text>
+<rect x="239.00" y="360.00" width="353.58" height="38.00" rx="2" fill="#4397f5"/><rect x="239.00" y="360.00" width="353.58" height="38.00" rx="2" fill="url(#stripe)"/>
+<path d="M582.81 379.00 L609.27 379.00" stroke="#11273f" stroke-width="2"/>
+<path d="M582.81 373.00 L582.81 385.00" stroke="#11273f" stroke-width="2"/>
+<path d="M609.27 373.00 L609.27 385.00" stroke="#11273f" stroke-width="2"/>
+<text x="619.27" y="385.00" text-anchor="start" font-size="18" font-weight="700" fill="#11273f">0.924 s</text>
 </g>
 </svg>

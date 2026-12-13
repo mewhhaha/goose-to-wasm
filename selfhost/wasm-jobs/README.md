@@ -38,7 +38,7 @@ cmp build/aot-out.wasm build/v8-out.wasm
 
 Add `--outline` to the builder to share Wasm code for opening empty array regions, appending literal bytes and growing memory. It also lets the compiler keep more record fields in Wasm locals and omit unused array forwarding helpers. If the program uses forwarding, the compiler retries with those helpers enabled.
 
-Add `--bundled-host` when using the supplied runners. The compiler can then use simpler array accesses if the source has no special array layouts and every import meets the host contract. This changes how the **compiler itself** is built. Its output still uses the normal code generator unless you also pass `--wasm-outline` or `--wasm-bundled-host` when compiling your program. Smaller modules can reduce the time wtime-aot spends translating the compiler at startup. See the [time, size and output checks](../../bench/results/2026-12-12/fields/README.md).
+Add `--bundled-host` when using the supplied runners. The compiler can then use simpler array accesses if the source has no special array layouts and every import meets the host contract. This changes how the **compiler itself** is built. Its output still uses the normal code generator unless you also pass `--wasm-outline` or `--wasm-bundled-host` when compiling your program. Smaller modules can reduce the time wtime-aot spends translating the compiler at startup. See the [time, size and output checks](../../bench/results/2026-12-13/regions/README.md).
 
 ```sh
 python3 selfhost/wasm-jobs/build.py --pipeline --outline --bundled-host -o build/compact.wasm

@@ -4,9 +4,9 @@
 
 **[Try the browser demos](https://mewhhaha.github.io/goose-to-wasm/)** · [Download v2026.6-2](https://github.com/mewhhaha/goose-to-wasm/releases/tag/v2026.6-2) · [CLI guide](docs/GUIDE.md) · [Examples](examples/README.md) · [Benchmarks](#benchmarks)
 
-![Building goosew at -O2 took 0.56 s for Direct Wasm64 (524×), 1.02 s for native x64 via wtime-aot (288×) and 292.65 s with upstream Goose and Clang (1×)](bench/charts/selfhost_speed.svg)
+![Building goosew at -O2 took 0.59 s for Direct Wasm64 (492×), 1.05 s for native x64 via wtime-aot (280×) and 292.65 s with upstream Goose and Clang (1×)](bench/charts/selfhost_speed.svg)
 
-On this self-build, `goosew` produced a native Linux x64 executable through wtime-aot v0.14.0 **288× faster** than upstream Goose v2026.6 with Clang. Direct Wasm64 was **524× faster** than the same baseline. [Measurements and output checks](bench/results/2026-12-12/fields/README.md#building-from-the-same-source-with-upstream-goose) cover five builds per `goosew` target and one upstream run under similar CPU load.
+On this self-build, `goosew` produced a native Linux x64 executable through wtime-aot v0.14.0 **280× faster** than upstream Goose v2026.6 with Clang. A portable Wasm64 build was **492× faster** than the same baseline. [Measurements and output checks](bench/results/2026-12-13/regions/README.md#building-from-the-same-source-with-upstream-goose) cover five builds per `goosew` target and one upstream run under similar CPU load.
 
 ## Install
 
@@ -103,9 +103,9 @@ Each Goose worker has its own Wasm instance and private linear memory. Workers c
 
 ### Rebuilding the compiler
 
-Native `goosew` rebuilt the compiler as Wasm64 in **0.551 s** with eight jobs. With three jobs, the portable compiler took **0.909 s** on the experimental FastCompile runner, **1.139 s** on regular wtime-aot and **1.255 s** on V8. All [56 builds](bench/results/2026-12-12/fields/README.md#reference-runs) compiled the full source tree at `-O2` and wrote identical bytes.
+Native `goosew` rebuilt the compiler as Wasm64 in **0.599 s** with eight jobs. With three jobs, the portable compiler took **0.878 s** on the experimental FastCompile runner, **1.164 s** on regular wtime-aot and **1.232 s** on V8. All [56 builds](bench/results/2026-12-13/regions/README.md#reference-runs) compiled the full source tree at `-O2` and wrote identical bytes.
 
-![Full Wasm64 builds with native goosew, V8 and wtime-aot, including a 0.922 s prepared run](bench/charts/self_compile.svg)
+![Full Wasm64 builds with native goosew, V8 and wtime-aot, including a 0.924 s prepared run](bench/charts/self_compile.svg)
 
 Bars show medians and black lines span eight runs. The cached run reuses engine machine code. Every process still reads and checks the full source tree.
 
@@ -115,7 +115,7 @@ For smaller programs the optional compiler can skip worker startup and keep all 
 
 ### Cold startup on wtime-aot
 
-In [ten pairs of cold builds](bench/results/2026-12-12/fields/README.md), the portable compiler cut the median time on FastCompile from **1.000 s to 0.909 s**. More record fields stay in Wasm locals, and the compiler can fold field offsets into loads when arrays never forward updates to other headers. Median guest execution time fell from 0.850 s to 0.767 s. The output stayed byte-identical.
+In [20 pairs of cold builds under lighter load](bench/results/2026-12-13/regions/README.md), the portable compiler cut the median time on FastCompile from **0.914 s to 0.878 s**. The compiler now skips inner scopes that cannot bind a name and avoids repeating a memory check when arrays grow. Median guest execution time fell from 0.785 s to 0.758 s. All outputs matched byte for byte. The first ten pairs under heavier load split evenly on elapsed time.
 
 The chart splits engine translation from the rest of the 56-build comparison above. The [optional compiler](selfhost/wasm-jobs/README.md#smaller-compiler-modules) can finish functions on a third worker while another thread checks lifetimes. [FastCompile](host/wtime-aot/README.md#experimental-cold-runner) remains optional because it can slow down compute-heavy programs.
 
