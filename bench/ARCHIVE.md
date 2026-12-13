@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Checking fields and overlapping validation](results/2026-12-13/validation/README.md)
+
 - [Sending compiler arrays to workers](results/2026-12-13/worker-arrays/README.md)
 
 - [Matching syntax node widths](results/2026-12-13/node-kinds/README.md)

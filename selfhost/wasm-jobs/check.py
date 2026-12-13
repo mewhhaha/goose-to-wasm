@@ -85,6 +85,28 @@ def check(native, aot_guest, v8_guest, tmp, pipeline=False, outline=False,
         print(name, "ok", flush=True)
 
     if pipeline:
+        # These sources cross the large-input threshold before type checking.
+        # All three decisions use the same parent-side diagnostics and output
+        # as a serial compiler, including the empty extern name rewrite.
+        padding = "".join(f"fn unused_{i}(x: i64) -> i64 {{ return x + {i}; }}\n" for i in range(4096))
+        delayed = {
+            "invalid_symbol": ('extern fn value() -> i64 = "while";', "C symbol is a C keyword", False),
+            "empty_symbol": ('extern fn value() -> i64 = "";', "", False),
+            "checkfree": ("checkfree fn value() -> i64 { return 7; }", "", False),
+            "approved": ("fn value() -> i64 { return 7; }", "", True),
+        }
+        for name, (decl, error, used) in delayed.items():
+            source = name + ".goose"
+            (tmp / source).write_text(padding + decl + "\nfn main() { print(value()); }\n")
+            ref = compile_case(tmp, [native], source, ["-O2"], error, "1", None)
+            for engine, (host, guest) in hosts.items():
+                cmd = [*host, "--threads", "8", guest, "--"]
+                observed = compile_case(tmp, cmd, source, ["-O2"], error, "auto", used)
+                if observed != ref:
+                    raise ValueError(engine, name, ref, observed)
+            report[name] = ref
+            print(name, "ok", flush=True)
+
         # Exercise several batches and a partial tail in a wasm32 program.
         funcs = [f"fn plus_{i}(x: i64) -> i64 {{ return x + {i}; }}" for i in range(517)]
         calls = [f"    x = plus_{i}(x);" for i in range(517)]

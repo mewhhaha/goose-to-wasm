@@ -584,14 +584,15 @@ fn validation_thread_transfer(p: Program&, node: i64, type_id: i64) {
         diagnose(p, p.nodes[node].token, "index types cannot pass between threads: each program has its own copy of the named array");
     }
 }
-fn validation_thread_call(p: Program&, node: i64) {
+fn validation_thread_call(p: Program&, node: i64, builtin: i64) {
     let n: const Node& = p.nodes[node];
     validation_thread_call_target(p, node, n.symbol);
     if (n.flags & F_DISPATCH) != 0 {
         var arm = n.third;
         while arm >= 0 { validation_thread_call_target(p, node, p.nodes[arm].symbol); arm = p.nodes[arm].next; }
     }
-    if validation_builtin(p, node, 7) || validation_builtin(p, node, 8) {
+    if builtin < 0 { return; }
+    if builtin == 7 || builtin == 8 {
         let family = validation_thread_family(p, n.first);
         if family.count > 1 { diagnose(p, n.token, "ambiguous thread_spawn: more than one thread_fn has that name"); }
         else if family.worker < 0 { diagnose(p, n.token, "thread_spawn's first argument names a thread_fn"); }
@@ -599,9 +600,9 @@ fn validation_thread_call(p: Program&, node: i64) {
             var param = p.nodes[p.symbols[family.worker].node].first;
             while param >= 0 { validation_thread_transfer(p, node, p.nodes[param].type_id); param = p.nodes[param].next; }
         }
-    } else if validation_builtin(p, node, 10) && n.first >= 0 {
+    } else if builtin == 10 && n.first >= 0 {
         validation_thread_transfer(p, node, p.nodes[n.first].type_id);
-    } else if (validation_builtin(p, node, 11) || validation_builtin(p, node, 12) || validation_builtin(p, node, 13)) && n.left >= 0 {
+    } else if (builtin == 11 || builtin == 12 || builtin == 13) && n.left >= 0 {
         let argument = p.nodes[n.left].first;
         if argument >= 0 { validation_thread_transfer(p, node, p.nodes[argument].type_id); }
     }
@@ -719,11 +720,17 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
            p.types[tid].kind == TY_FN {
             diagnose(p, tok, "a function value must be a function name or block literal");
         }
-        if kind == N_INDEX || kind == N_CALL { validation_array_operation(p, node, size_cache[..]); }
-        else if kind == N_ASSIGN { validation_assignment(p, node); }
         if kind == N_CALL {
-            validation_thread_call(p, node);
-            if validation_builtin(p, node, 23) { validation_index_of(p, node); }
+            let sym = n.symbol;
+            let builtin = if sym >= 0 && (p.symbols[sym].flags & S_BUILTIN) != 0 { p.symbols[sym].index } else { -1 };
+            if builtin >= 0 { validation_array_operation(p, node, size_cache[..]); }
+            validation_thread_call(p, node, builtin);
+            if builtin == 23 { validation_index_of(p, node); }
+        } else if kind == N_INDEX {
+            validation_array_operation(p, node, size_cache[..]);
+            if has_optional && validation_optional(p, n.left) { diagnose(p, tok, "optional reference must be narrowed before access"); }
+        } else if kind == N_ASSIGN {
+            validation_assignment(p, node);
         } else if kind == N_VARIABLE {
             validation_value_type(p, tid, tok);
             var binding = n.first;
@@ -756,7 +763,7 @@ fn check_validate_nodes_range(p: Program&, first: i64, end: i64, elem_bad: const
                 n.integer == T_INC || n.integer == T_DEC) && validation_optional(p, n.left) {
                 diagnose(p, tok, "optional reference must be narrowed before dereferencing");
             }
-        } else if has_optional && (kind == N_MEMBER || kind == N_INDEX || kind == N_SLICE) {
+        } else if has_optional && (kind == N_MEMBER || kind == N_SLICE) {
             if validation_optional(p, n.left) { diagnose(p, tok, "optional reference must be narrowed before access"); }
         } else if kind == N_BLOCK {
             if n.last >= 0 && (p.nodes[n.last].flags & F_TAIL) != 0 && p.nodes[n.last].kind != N_RETURN {

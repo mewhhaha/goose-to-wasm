@@ -71,6 +71,8 @@ by default. To try the same transfer method for your own program, pass
 
 ## Parallel body finalization
 
+For programs with at least 32,768 syntax nodes, the pipeline starts copying tables into a private worker while the parent finishes validation. The worker waits for the parent's approval before touching the syntax tree. A second validation pass can rewrite a declaration, such as an empty external symbol. If that pass is needed, the parent discards the old copy. The same applies to a failed check, a checked `checkfree` function or a 5-second timeout. The parent still checks lifetimes and thread globals and only emits a valid program. See `worker_used` in the build statistics to tell whether the worker's result was accepted.
+
 Build with `--pipeline`, then request at least three jobs on a host reporting at least three threads. Automatic scheduling keeps the two-job policy. The third worker runs only when the emitter has at least 512 user functions to process. This cutoff is a heuristic. See the [full rebuild measurements and limits](../../bench/results/2026-12-12/online-emission/README.md).
 
 ```sh

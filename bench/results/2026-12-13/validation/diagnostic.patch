@@ -1,0 +1,86 @@
+--- a/host/wtime-aot/src/main.rs
++++ b/host/wtime-aot/src/main.rs
+@@ -862,6 +862,17 @@
+             let found = (0..data.len() - d)
+                 .find(|&i| first[usize::from(data[i])] != 0 && second[usize::from(data[i + d])] != 0);
+             Ok(Out::Int(found.map_or(-1, |i| i as i64)))
++        }
++        ("env", "bench_input") => {
++            thread_local! {
++                static INPUT: std::cell::RefCell<std::vec::IntoIter<i64>> = {
++                    let mut line = String::new();
++                    std::io::stdin().read_line(&mut line).unwrap();
++                    let values: Vec<i64> = line.split_whitespace().map(|n| n.parse().unwrap()).collect();
++                    std::cell::RefCell::new(values.into_iter())
++                };
++            }
++            Ok(Out::Int(INPUT.with(|v| v.borrow_mut().next().unwrap())))
+         }
+         ("env", "gs_os_clock_ns" | "bench_clock" | "squid_clock_ns" | "squid_thread_cpu_ns") => {
+             Ok(Out::Int(caller.data().start_instant.elapsed().as_nanos() as i64))
+@@ -1582,6 +1593,7 @@
+     } else {
+         Module::new(engine, &bytes).map_err(|e| format!("wtime-aot compile error: {e}"))?
+     };
++    if let Some(output) = std::env::var_os("WTIME_MACHINE") { fs::write(output, module.text()).unwrap(); }
+     let compile_ns = t0.elapsed().as_nanos() as u64;
+
+     let resource_dir = fs::canonicalize(path).ok().and_then(|p| {
+@@ -1641,6 +1653,8 @@
+         store.data_mut().packet_alloc_fn = Some(alloc_fn);
+     }
+
++    let start_cpu = thread_cpu_ns();
++    let start_retired = diag_instructions();
+     let t2 = Instant::now();
+     let mut exit_code: i32 = 0;
+
+@@ -1713,6 +1727,8 @@
+         return Err(err);
+     }
+     let run_ns = t2.elapsed().as_nanos() as u64;
++    let retired = diag_instructions() - start_retired;
++    let cpu_ns = thread_cpu_ns() - start_cpu;
+
+     let _ = io::stdout().flush();
+     let _ = io::stderr().flush();
+@@ -1722,7 +1738,7 @@
+         let compile_inst = compile_ns.saturating_add(instantiate_ns);
+         let total = compile_inst.saturating_add(run_ns);
+         let json = format!(
+-            "{{\"engine\":\"wtime-aot-host\",\"optimization\":\"{opt_str}\",\"compile_ns\":{compile_ns},\"instantiate_ns\":{instantiate_ns},\"run_ns\":{run_ns},\"compile_instantiate_ns\":{compile_inst},\"start_function_ns\":{run_ns},\"engine_total_ns\":{total}}}\n"
++            "{{\"engine\":\"wtime-aot-host\",\"optimization\":\"{opt_str}\",\"compile_ns\":{compile_ns},\"instantiate_ns\":{instantiate_ns},\"run_ns\":{run_ns},\"retired\":{retired},\"cpu_ns\":{cpu_ns},\"compile_instantiate_ns\":{compile_inst},\"start_function_ns\":{run_ns},\"engine_total_ns\":{total}}}\n"
+         );
+         if let Some(file) = timing {
+             file.write_all(json.as_bytes()).map_err(|e| format!("failed to write timings: {e}"))?;
+@@ -1914,3 +1930,30 @@
+         }
+     }
+ }
++
++fn thread_cpu_ns() -> u64 {
++    unsafe extern "C" {
++        fn clock_gettime(clock: i32, ts: *mut i64) -> i32;
++    }
++    let mut ts = [0i64; 2];
++    assert_eq!(unsafe { clock_gettime(3, ts.as_mut_ptr()) }, 0);
++    (ts[0] * 1_000_000_000 + ts[1]) as u64
++}
++fn diag_instructions() -> u64 {
++    use std::{fs::File, io::Read, os::fd::FromRawFd};
++    thread_local! {
++        static PERF_FD: std::cell::RefCell<File> = {
++            unsafe extern "C" { fn syscall(n:i64,...)->i64; }
++            let mut attr=[0u64;16];
++            attr[0]=128<<32; attr[1]=1; attr[5]=32|64;
++            let fd=unsafe{syscall(298,attr.as_ptr(),0i32,-1i32,-1i32,0i32)};
++            assert!(fd>=0);
++            std::cell::RefCell::new(unsafe{File::from_raw_fd(fd as i32)})
++        };
++    }
++    let mut buf = [0; 8];
++    PERF_FD
++        .with(|f| f.borrow_mut().read_exact(&mut buf))
++        .unwrap();
++    u64::from_ne_bytes(buf)
++}

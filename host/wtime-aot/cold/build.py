@@ -10,7 +10,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 HOST = HERE.parent
 REPO = 'https://github.com/mewhhaha/wtime'
-# Use the same engine as the normal runner. ShortRun is upstream now.
+# Use the same engine as the normal runner. ShortRun and FastCompile are both upstream.
 REV = (HOST / 'Cargo.lock').read_text().split(f'git+{REPO}?rev=', 1)[1].split('#', 1)[0]
 NAME = 'goose-wtime-aot-cold'
 

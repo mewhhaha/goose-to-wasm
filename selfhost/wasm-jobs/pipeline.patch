@@ -61,9 +61,45 @@
      } else if !packed {
          var patched: u8[>..] = []; var resolved: i64[>..] = [];
          for b in 0..buckets.len {
+--- a/selfhost/checker.goose
++++ b/selfhost/checker.goose
+@@ -17488,7 +17488,7 @@
+ // Type checking, with its work tables. They are released before lifetime
+ // analysis runs, which then reuses their storage.
+ fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
+-                            scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
++                            scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
+     if p.types.len == 0 { initialize_types(p); }
+     // One table per full check. A watch edit can change the member list in place.
+     if !watch_active && p.tokens.len >= 8192 { c.members.resize(2048, CheckMember {}); }
+@@ -17598,7 +17598,11 @@
+     }
+     check_finish_components(p, c);
+     check_validate_types(p);
+-    if !check_validate_parallel(p) { check_validate_program(p); }
++    // Only the one-shot pipeline can defer this pass. Report earlier errors
++    // using the usual serial path, even if a worker was requested.
++    if !defer_validation || p.diagnostics.len > 0 {
++        if !check_validate_parallel(p) { check_validate_program(p); }
++    }
+     let scope_count = c.scopes.len;
+     gp_grow_check_scope_column(scope_parents, scope_count);
+     gp_grow_check_scope_column(scope_depths, scope_count);
+@@ -17625,9 +17629,9 @@
+     return true;
+ }
+ fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
+-                       scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
++                       scope_functions: i64[>..]&, pool_references: i64[>..]&, defer_validation: bool = false) -> bool {
+     var c = Checker {};
+-    return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references);
++    return check_program_types_into(p, c, declarations_only, scope_parents, scope_depths, scope_functions, pool_references, defer_validation);
+ }
+ fn check_program(p: Program&, declarations_only: bool = false) {
+     var scope_parents: i64[>..] = []; var scope_depths: i64[>..] = []; var scope_functions: i64[>..] = [];
 --- a/selfhost/driver.goose
 +++ b/selfhost/driver.goose
-@@ -604,6 +604,7 @@
+@@ -606,6 +606,7 @@
          out.append(",\"reused_batch_bodies\":0");
          out.append(",\"reused_wasm_bodies\":"); out.format(watch_reused_wasm_bodies); }
      if emission.attempted {
@@ -71,7 +107,53 @@
          out.append(",\"worker_used\":"); out.append(if emission.used { "true" } else { "false" });
          out.append(",\"worker_send_ns\":"); out.format(emission.send);
          out.append(",\"worker_join_ns\":"); out.format(emission.wait);
-@@ -2127,7 +2128,7 @@
+@@ -1877,14 +1878,15 @@
+                 } else if !daemon_serve && !cache_active && emission_allowed(p, o) {
+                     var parents: i64[>..] = []; var depths: i64[>..] = [];
+                     var functions: i64[>..] = []; var refs: i64[>..] = [];
+-                    if check_program_types(p, false, parents, depths, functions, refs) && p.diagnostics.len == 0 {
++                    let early = p.nodes.len >= 32768;
++                    if check_program_types(p, false, parents, depths, functions, refs, early) && p.diagnostics.len == 0 {
+                         var tid: i64 = -1;
+                         if p.coro.decls.len == 0 && !p.has_checked_checkfree && !p.saw_inline_checkfree {
+-                            // One launch packet. Sending these tables as separate queue messages
+-                            // can leave a JS worker waiting for the main event loop at the join.
++                            // The launch itself takes a private snapshot. On large inputs
++                            // overlap its unpacking with the final validation pass.
+                             let sent = clock_ns();
+                             tid = thread_spawn_contained(emit_checked, o, EmitHeader {
+-                                entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
++                                early: early, entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
+                                 type_indexed: p.type_indexed, type_scan_stamp: p.type_scan_stamp
+                             }, text, messages, sources, tokens, nodes, types, symbols, type_properties,
+                             builtin_symbols, type_buckets, type_links, type_scan_marks, type_holds, enum_fixed_cache,
+@@ -1892,10 +1894,21 @@
+                             emission.send = clock_ns() - sent;
+                             emission.attempted = true;
+                         }
+-                        let start = clock_ns();
+-                        check_lifetimes(p, parents, depths, functions, refs);
+-                        p.lifetime_ns = clock_ns() - start;
+-                        if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
++                        if early {
++                            let clean = check_validate_parallel(p);
++                            if !clean { check_validate_program(p); }
++                            // The fallback can normalize an empty extern name. The
++                            // snapshot predates that rewrite and must be discarded.
++                            if tid >= 0 {
++                                qput(EmitDecision { valid: clean && p.diagnostics.len == 0 && !p.has_checked_checkfree });
++                            }
++                        }
++                        if p.diagnostics.len == 0 {
++                            let start = clock_ns();
++                            check_lifetimes(p, parents, depths, functions, refs);
++                            p.lifetime_ns = clock_ns() - start;
++                            if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
++                        }
+                         if tid >= 0 { finish_emission(tid); }
+                     }
+                 } else {
+@@ -2132,7 +2145,7 @@
 
  // Part of the optional Wasm driver. Each instance has its own globals.
  struct EmissionStats {
@@ -80,7 +162,13 @@
      send: i64 = 0, wait: i64 = 0, optimize: i64 = 0, backend: i64 = 0
  }
  var emission = EmissionStats {};
-@@ -2144,7 +2145,7 @@
+@@ -2145,11 +2158,13 @@
+            !o.check && !o.dump_ir && !o.run;
+ }
+
++struct EmitDecision { valid: bool }
+ struct EmitHeader {
++    early: bool,
      entry: i64, first_source: i64, node_extra_neg: i64,
      type_indexed: i64, type_scan_stamp: i64
  }
@@ -89,7 +177,23 @@
 
  // The owner arrays are copied by thread_spawn. All cross-table links are IDs.
  // Only the main instance may issue diagnostics or publish files.
-@@ -2181,6 +2182,7 @@
+@@ -2161,6 +2176,15 @@
+                        type_scan_marks: i64[>..], type_holds: i64[>..], enum_fixed_cache: i8[>..],
+                        node_extra_slots: i32[>..], node_extra_direct: i32[>..],
+                        node_extras: NodeExtra[>..], token_columns: TokenColumn[>..], inline_sites: InlineSite[>..]) {
++    // Do not touch the syntax tree until the parent accepts this snapshot.
++    // On timeout the parent will emit from its checked copy instead.
++    if h.early {
++        let reply, got = qget<EmitDecision>(5000);
++        if !got || !reply.valid {
++            qput(EmitResult { valid: false, finalized: 0, optimize: 0, backend: 0 });
++            return;
++        }
++    }
+     var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
+     var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
+     var ident_table: i32[>..] = [];
+@@ -2187,6 +2211,7 @@
      p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
 
      var bytes: u8[>..] = [];
@@ -97,7 +201,7 @@
      emission_needs_proof = false;
      let start = clock_ns();
      optimize_program(p);
-@@ -2189,7 +2191,7 @@
+@@ -2195,7 +2220,7 @@
      let valid = !emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0;
      let generated = clock_ns();
      if valid { qput(bytes); }
@@ -106,7 +210,7 @@
  }
 
  // A contained trap or a missing proof leaves the fully checked parent intact.
-@@ -2200,6 +2202,7 @@
+@@ -2206,6 +2231,7 @@
      if thread_wait(tid, err) {
          let v = qget<EmitResult>();
          emission.used = v.valid;

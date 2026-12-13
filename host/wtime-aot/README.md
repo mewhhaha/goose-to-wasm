@@ -4,7 +4,7 @@
 
 ## Build
 
-The runner and the optional in-process compiler library both use [wtime `21fc8ba`](https://github.com/mewhhaha/wtime/commit/21fc8ba65be8f953cdace7b0bdcf545c9b168df7). Build with Rust 1.99 or later.
+The runner and the optional in-process compiler library both use [wtime v0.14.0 at `d318013`](https://github.com/mewhhaha/wtime/commit/d318013ea4863676addffbe58f77108d2a53c314). Build with Rust 1.99 or later.
 
 ```sh
 cargo +1.99.1 build --locked --release --manifest-path host/wtime-aot/Cargo.toml
@@ -82,7 +82,7 @@ GOOSEW_DAEMON=0 host/wtime-aot/target/release/goose-wtime-aot-quick \
   -O2 --jobs 3 --wasm-stats build/rebuild.json -o build/rebuilt.wasm
 ```
 
-The [builder](cold/build.py) reads the wtime revision from `Cargo.lock` and applies the [runner patch](cold/host.patch) in a temporary directory. With `--quick` it also applies the [engine patch](cold/quick.patch) with [FastCompile](https://github.com/mewhhaha/wtime/pull/4) and [disjoint memory copies](https://github.com/mewhhaha/wtime/pull/5). Without `--quick` it builds the earlier [ShortRun](../../bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) runner named `goose-wtime-aot-cold`. The main runner and the compiler's `-O2` setting stay unchanged.
+The [builder](cold/build.py) reads the wtime revision from `Cargo.lock` and applies the [runner patch](cold/host.patch) in a temporary directory. With `--quick` it selects [FastCompile](https://github.com/mewhhaha/wtime/pull/4), now part of wtime, and applies the [experimental engine patch](cold/quick.patch) for [disjoint memory copies](https://github.com/mewhhaha/wtime/pull/5). Without `--quick` it builds the earlier [ShortRun](../../bench/results/2026-12-12/wtime-013/README.md#running-the-portable-compiler) runner named `goose-wtime-aot-cold`. The main runner and the compiler's `-O2` setting stay unchanged.
 
 The [compiler builder](../../selfhost/wasm-jobs/README.md#transferring-compiler-tables)
 uses two additional imports to transfer large arrays. Rebuild the runner when

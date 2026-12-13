@@ -105,7 +105,13 @@ struct CheckLogicalKill { node: i64, symbol: i64 }
 struct CheckDefaultCapture { node: i64, function_node: i64, floor: i64 }
 struct CheckNamespaceAlias { source: i64, alias_token: i64, target_token: i64 }
 
+// Exact hits only. Declaration lists are linked once and their member names
+// and order are stable during a non-incremental type check.
+struct CheckMember {
+    first: i32 = -1, ident: i32 = 0, field: i32 = -1, ordinal: i32 = -1, skip_pad: bool = false,
+}
 root struct Checker {
+    members: CheckMember[>..] = [],
     backedges: bool[>..] = [],
     namespace_aliases: CheckNamespaceAlias[>..] = [],
     literal_comparison: bool = false, default_body: bool = false, render_reference: bool = false,
@@ -196,6 +202,7 @@ fn check_reset(c: Checker&) {
     c.backedges.clear(); c.namespace_aliases.clear();
     c.literal_comparison = false; c.default_body = false; c.render_reference = false;
     c.format_scan_end = 0; c.has_format_hooks = false;
+    c.members.clear();
     c.scopes.clear(); c.variables.clear(); c.variable_lookup.clear();
     c.roots.clear(); c.root_nodes.clear(); c.root_symbols.clear();
     c.effects.clear(); c.effect_lists.clear(); c.effect_table.clear(); c.effect_table_used = 0;
@@ -522,15 +529,31 @@ fn check_find_type_with_flags(p: Program&, t: const Type&, target_flags: i64) ->
     }
     return -1;
 }
-fn check_find_member(p: Program&, first: i64, tok: i64, skip_pad: bool = false) -> i64, i64 {
+fn check_find_member(p: Program&, c: Checker&, first: i64, tok: i64, skip_pad: bool = false) -> i64, i64 {
     let tok_canon = if tok >= 0 && tok < p.tokens.len && p.tokens[tok].kind == T_IDENT { p.tokens[tok].text_start } else { 0 };
+    var slot = -1;
+    if tok_canon > 0 && first >= 0 && c.members.len > 0 {
+        slot = (first ^ ((tok_canon as i64) * 31337)) & (c.members.len - 1);
+        let hit: const CheckMember& = c.members[slot];
+        if hit.first == first && hit.ident == tok_canon && hit.skip_pad == skip_pad {
+            return hit.field, hit.ordinal;
+        }
+    }
     var at = first; var ord = 0;
     while at >= 0 {
         let n: const Node& = p.nodes[at];
         if !skip_pad || (n.flags & F_PAD) == 0 {
             let ft = n.token;
             let eq = if tok_canon > 0 { ft >= 0 && p.tokens[ft].text_start == tok_canon && p.tokens[ft].kind == T_IDENT } else { same_name(p, ft, tok) };
-            if eq { return at, ord; }
+            if eq {
+                if slot >= 0 {
+                    c.members[slot] = CheckMember {
+                        first: first as i32, ident: tok_canon, field: at as i32,
+                        ordinal: ord as i32, skip_pad: skip_pad
+                    };
+                }
+                return at, ord;
+            }
         }
         at = n.next; ord += 1;
     }
@@ -1414,7 +1437,7 @@ recursive fn check_substitute(p: Program&, c: Checker&, ty: i64, bindings: Check
         if p.types[outer].size == -1 { check_prepare_variants(p, outer); }
         else if c.type_indirections > 0 && c.type_build_depth > 0 { check_prepare_variants(p, outer); }
         else { check_layout_nominal(p, c, outer); }
-        let variant, _ = check_find_member(p, p.types[outer].first, n_tok);
+        let variant, _ = check_find_member(p, c, p.types[outer].first, n_tok);
         if variant < 0 {
             var msg: u8[>..] = []; msg.append("unknown enum variant type: `"); msg.append(token_text(p, n_tok)); msg.push('`');
             msg.append(" on `"); diag_append_type(p, outer, msg); msg.push('`');
@@ -2003,7 +2026,7 @@ recursive fn check_resolve_type(p: Program&, c: Checker&, syntax: i64) -> i64 {
                 if p.types[outer].size == -1 { check_prepare_variants(p, outer); }
                 else if c.type_indirections > 0 && c.type_build_depth > 0 { check_prepare_variants(p, outer); }
                 else { check_layout_nominal(p, c, outer); }
-                let variant, _ = check_find_member(p, p.types[outer].first, n_tok);
+                let variant, _ = check_find_member(p, c, p.types[outer].first, n_tok);
                 if variant >= 0 {
                     result = p.nodes[variant].type_id;
                     if c.type_indirections == 0 { check_layout_variant(p, c, result); }
@@ -4536,7 +4559,7 @@ recursive fn check_record(p: Program&, c: Checker&, node: i64, expected: i64) ->
         if b_kind == N_EMPTY { binding = b_next; continue; }
         if b_tok >= 0 {
             if (b_flags & F_DEFAULT) == 0 { seen_named = true; }
-            field, ord = check_find_member(p, first, b_tok, true);
+            field, ord = check_find_member(p, c, first, b_tok, true);
             if field >= 0 && (p.nodes[field].flags & F_HIDDEN) != 0 && (b_flags & F_DEFAULT) == 0 {
                 diagnose(p, b_tok, "coroutine state field cannot be initialized in a frame literal");
                 field = -1;
@@ -8885,7 +8908,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
         }
         if enum_type >= 0 && p.types[enum_type].kind == TY_ENUM {
             check_layout_nominal(p, c, enum_type);
-            let variant, _ = check_find_member(p, p.types[enum_type].first, tok);
+            let variant, _ = check_find_member(p, c, p.types[enum_type].first, tok);
             if variant >= 0 {
                 if p.nodes[variant].first >= 0 { diagnose(p, tok, "enum variant payload requires a constructor"); }
                 p.nodes[node].kind = N_RECORD as i32; p.nodes[node].left = -1; p.nodes[node].symbol = variant as i32;
@@ -8912,7 +8935,7 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
                 result = check_builtin(p, c, node, builtin);
             } else if ty >= 0 && p.types[ty].kind == TY_STRUCT {
                 check_layout_nominal(p, c, ty);
-                let field, _ = check_find_member(p, p.types[ty].first, tok);
+                let field, _ = check_find_member(p, c, p.types[ty].first, tok);
                 if field >= 0 { result = p.nodes[field].type_id; p.nodes[node].symbol = field as i32; }
                 else { diag_missing_member(p, tok, "struct has no field of this name: `", ty, "field", tok, p.types[ty].first, "fields"); }
                 check_copy_roots(c, node, left);
@@ -9579,7 +9602,7 @@ recursive fn check_match(p: Program&, c: Checker&, node: i64, expected: i64) -> 
             if !enum_match && pat.type_id >= 0 && p.types[pat.type_id].kind == TY_STRUCT && p.types[pat.type_id].pool >= 0 { diagnose(p, pat.token, "const for variant pattern requires its enum as the scrutinee"); }
             if enum_match {
                 if pat.type_id >= 0 && p.types[pat.type_id].kind == TY_STRUCT && p.types[pat.type_id].pool >= 0 && p.types[p.types[pat.type_id].pool].declaration != p.types[source].declaration { diagnose(p, pat.token, "const for variant pattern belongs to a different enum type"); }
-                let variant, _ = check_find_member(p, p.types[source].first, pat.token);
+                let variant, _ = check_find_member(p, c, p.types[source].first, pat.token);
                 if variant < 0 {
                     diag_missing_member(p, pat.token, "match pattern names no variant of this enum: `", source, "variant", pat.token, p.types[source].first, "variants");
                 }
@@ -15025,7 +15048,7 @@ fn check_const_query(p: Program&, c: Checker&, node: i64, query: i64) -> i64 {
             message.append("> requires "); message.append(token_text(p, a.token)); message.append(" to be a fields<T> accessor binding in scope");
             diagnose(p, a.token, message); return -1;
         }
-        let field, _ = check_find_member(p, p.types[a.aux].first, a.token, true);
+        let field, _ = check_find_member(p, c, p.types[a.aux].first, a.token, true);
         if field >= 0 {
             if p.nodes[field].right >= 0 { return 1; }
             return 0;
@@ -16719,7 +16742,7 @@ recursive fn coro_check_yield(p: Program&, c: Checker&, node: i64) -> i64 {
             var item = n.first as i64;
             while item >= 0 {
                 let itok = p.nodes[item].token as i64;
-                let vnode, _ = check_find_member(p, p.types[rt].first, itok);
+                let vnode, _ = check_find_member(p, c, p.types[rt].first, itok);
                 if vnode < 0 {
                     var msg: u8[>..] = [];
                     msg.append("enum "); diag_append_type(p, rt, msg);
@@ -17467,6 +17490,8 @@ fn check_unlink_symbols_since(p: Program&, c: Checker&, w0_linked: i64, w0_name_
 fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
                             scope_functions: i64[>..]&, pool_references: i64[>..]&) -> bool {
     if p.types.len == 0 { initialize_types(p); }
+    // One table per full check. A watch edit can change the member list in place.
+    if !watch_active && p.tokens.len >= 8192 { c.members.resize(2048, CheckMember {}); }
     for i in TYPE_I8..TYPE_STRING {
         if p.types[i].size > 0 { p.types[i].align = p.types[i].size; }
     }
