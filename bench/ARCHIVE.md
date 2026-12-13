@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Fewer repeated walks in the compiler](results/2026-12-13/scans/README.md)
+
 - [Checking scalar expressions and arguments](results/2026-12-13/arguments/README.md)
 
 - [Faster lifetime checks, inlining and Wasm emission](results/2026-12-13/body-checks/README.md)

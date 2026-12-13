@@ -11,7 +11,7 @@ DEC8 = BENCH / "results/2026-12-08"
 PORTABLE = BENCH / "results/2026-12-11/readme"
 REBUILD = BENCH / "results/2026-12-12/self-compile"
 COLD = REBUILD.parent / "cold-tiers"
-CHECKS = BENCH / "results/2026-12-13/arguments"
+CHECKS = BENCH / "results/2026-12-13/scans"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"

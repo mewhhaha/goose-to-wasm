@@ -1,0 +1,11 @@
+{
+  "upstream_emission": {
+    "compared": 12472,
+    "differing": 0,
+    "seconds": {
+      "baseline": 71.271,
+      "candidate": 70.979
+    }
+  },
+  "spelling_results": "{('--tokens', 1): 205, ('--tokens', 0): 364, ('--parse', 0): 38, ('--parse', 1): 78, ('--check', 0): 88, ('--check', 1): 108} total 881 differences 0"
+}

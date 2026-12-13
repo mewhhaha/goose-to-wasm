@@ -322,7 +322,16 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
             var meta: u64 = 0;
             if at < raw_len && LEX_IDENT[raw[at]] != 0 {
                 // Only three reserved words are longer than eight bytes.
-                while at < raw_len && LEX_IDENT[raw[at]] != 0 { at += 1; }
+                // Hash the remaining bytes while scanning, with the same
+                // eight-byte seed used by ident_hash_pack.
+                let prod = packed * LEX_KW8_MUL;
+                var hash = ((prod >> 32) ^ (prod >> 48)) as! u32;
+                while at < raw_len {
+                    let d = raw[at];
+                    if LEX_IDENT[d] == 0 { break; }
+                    hash = (hash ^ (d as u32)) * 16777619;
+                    at += 1;
+                }
                 let length = at - start;
                 if length == 9 {
                     if c == 'r' && same_bytes(raw[start..at], "recursive") { kw = T_RECURSIVE; }
@@ -330,8 +339,7 @@ fn lex_tokens(p: Program&, start_cur: LexCursor) {
                     else if c == 't' && same_bytes(raw[start..at], "thread_fn") { kw = T_THREADFN; }
                 }
                 if kw == T_IDENT {
-                    h = 2166136261;
-                    for bi in start..at { h = (h ^ (raw[bi] as u32)) * 16777619; }
+                    h = hash;
                     if intern { meta = intern_ident_long(p, start, length, h); }
                     else { meta = (ident_classify_ctx(raw[start..at]) as u64) << 32; }
                 }

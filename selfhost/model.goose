@@ -581,16 +581,14 @@ fn ident_classify_builtin(name: const u8[:]) -> i8 {
     return -1;
 }
 inline fn ident_hash_pack(bytes: const u8[:]) -> u64, u32 {
-    if bytes.len <= 8 {
-        var packed: u64 = 0;
-        var shift: u64 = 0;
-        for b in bytes { packed |= (b as u64) << shift; shift += 8; }
-        let prod = packed * LEX_KW8_MUL;
-        let h = ((prod >> 32) ^ (prod >> 48)) as! u32;
-        return packed, h;
-    }
-    var h: u32 = 2166136261;
-    for b in bytes { h = (h ^ (b as u32)) * 16777619; }
+    var packed: u64 = 0;
+    var shift: u64 = 0;
+    var n = bytes.len; if n > 8 { n = 8; }
+    for i in 0..n { packed |= (bytes[i] as u64) << shift; shift += 8; }
+    let prod = packed * LEX_KW8_MUL;
+    var h = ((prod >> 32) ^ (prod >> 48)) as! u32;
+    if bytes.len <= 8 { return packed, h; }
+    for i in 8..bytes.len { h = (h ^ (bytes[i] as u32)) * 16777619; }
     return 0 as u64, h;
 }
 

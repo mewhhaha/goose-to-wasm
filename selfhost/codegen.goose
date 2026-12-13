@@ -1448,7 +1448,7 @@ recursive fn cg_to(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) {
         if !f.failed {
             let diverges = cg_diverges(p, node);
             let saved = f.raw_node;
-            cg_expr_body(p, m, f, node, id);
+            if !cg_emit_leaf(p, m, f, node, id) { cg_expr_body(p, m, f, node, id); }
             f.raw_node = saved;
             if diverges { wb_byte(f.code, 0x00); }
         }
@@ -7036,56 +7036,66 @@ recursive fn cg_project_result(p: Program&, m: CgModule&, f: CgBody&, node: i64,
 }
 recursive fn cg_expr(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if f.failed || node < 0 { return; }
-    let original = p.nodes[node].type_id; let diverges = cg_diverges(p, node); let kind = p.nodes[node].kind;
+    let original = p.nodes[node].type_id;
+    if cg_emit_leaf(p, m, f, node, original) { return; }
+    let diverges = cg_diverges(p, node); let kind = p.nodes[node].kind;
     if diverges && original < 0 && (kind == N_ARRAY || kind == N_FILL || kind == N_RECORD || kind == N_BINARY) {
         cg_bottom_prefix(p, m, f, node); wb_byte(f.code, 0x00); return;
     }
-    if m.regions_enabled && cg_region_value(p, original) && f.active_node != node &&
-       (kind == N_BLOCK || kind == N_IF || kind == N_GUARD || kind == N_LOOP || kind == N_WHILE || kind == N_MATCH) {
+    if m.regions_enabled && (kind == N_BLOCK || kind == N_IF || kind == N_GUARD || kind == N_LOOP || kind == N_WHILE || kind == N_MATCH) &&
+       cg_region_value(p, original) && f.active_node != node {
         let receiving = cg_temporary_destination(p, m, f, original, node);
         if cg_owner(p, original) && cg_raw_value(f, node) { f.construction_destinations[receiving].elements = true; }
         cg_construct_region(p, m, f, node, receiving); cg_get(f, f.construction_destinations[receiving].header);
     } else { cg_expr_body(p, m, f, node, cg_emit_type(p, node)); }
     if diverges { wb_byte(f.code, 0x00); }
 }
-recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type_id: i64) {
-    if node < 0 { return; } let n: const Node& = p.nodes[node]; let kind = n.kind;
-    if kind == N_NAME {
-        let sym = n.symbol;
-        if sym >= 0 {
-            if (p.symbols[sym].flags & S_FUNCTION) != 0 { cg_closure(p, m, f, sym, node); return; }
-            {
-                let sl: const CgSlot& = f.slots[cg_slot_at(f, sym)];
-                if sl.value { cg_get(f, sl.local); return; }
-                if sl.sroa_count > 0 { cg_sroa_materialize(p, f, sym); return; }
-                if sl.incoming >= 0 {
-                    let start = f.code.len;
-                    cg_get(f, sl.local); cg_load_fixed(p, f.code, p.symbols[sym].type_id, 0);
-                    cg_push_parameter_use(m, CgParameterUse { symbol: sym, start: start, end: f.code.len });
-                    return;
-                }
+recursive fn cg_expr_name(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
+    let n: const Node& = p.nodes[node];
+    let sym = n.symbol;
+    if sym >= 0 {
+        if (p.symbols[sym].flags & S_FUNCTION) != 0 { cg_closure(p, m, f, sym, node); return; }
+        {
+            let sl: const CgSlot& = f.slots[cg_slot_at(f, sym)];
+            if sl.value { cg_get(f, sl.local); return; }
+            if sl.sroa_count > 0 { cg_sroa_materialize(p, f, sym); return; }
+            if sl.incoming >= 0 {
+                let start = f.code.len;
+                cg_get(f, sl.local); cg_load_fixed(p, f.code, p.symbols[sym].type_id, 0);
+                cg_push_parameter_use(m, CgParameterUse { symbol: sym, start: start, end: f.code.len });
+                return;
             }
         }
-        if sym < 0 { cg_body_fail(p, f, node, "wasm: unresolved name symbol"); return; }
-        if (n.flags & F_LINEAR_MOVE) != 0 {
-            let stored = p.symbols[sym].type_id;
-            cg_symbol_address(p, m, f, sym, node);
-            let addr = cg_save(f, wa());
-            let snap = cg_temporary(p, f, stored);
-            cg_copy_ex(p, m, f, stored, snap, addr, node, false, true);
-            cg_emit_linear_empty(p, m, f, addr, stored, false);
-            cg_get(f, snap);
-            return;
-        }
-        cg_symbol_address(p, m, f, sym, node);
+    }
+    if sym < 0 { cg_body_fail(p, f, node, "wasm: unresolved name symbol"); return; }
+    if (n.flags & F_LINEAR_MOVE) != 0 {
         let stored = p.symbols[sym].type_id;
-        if stored >= 0 && p.types[stored].kind == TY_INT && p.types[stored].storage == 1 { cg_load_fixed(p, f.code, TYPE_I64, 0); return; }
-        if !cg_load_ex(p, m, f, stored, 0, false) { cg_body_fail(p, f, node, "wasm: unresolved name value type"); }
+        cg_symbol_address(p, m, f, sym, node);
+        let addr = cg_save(f, wa());
+        let snap = cg_temporary(p, f, stored);
+        cg_copy_ex(p, m, f, stored, snap, addr, node, false, true);
+        cg_emit_linear_empty(p, m, f, addr, stored, false);
+        cg_get(f, snap);
         return;
     }
+    cg_symbol_address(p, m, f, sym, node);
+    let stored = p.symbols[sym].type_id;
+    if stored >= 0 && p.types[stored].kind == TY_INT && p.types[stored].storage == 1 { cg_load_fixed(p, f.code, TYPE_I64, 0); return; }
+    if !cg_load_ex(p, m, f, stored, 0, false) { cg_body_fail(p, f, node, "wasm: unresolved name value type"); }
+}
+// A name or integer constant cannot diverge or require a destination.
+// Avoid setting up the full expression dispatcher for these leaves.
+inline fn cg_emit_leaf(p: Program&, m: CgModule&, f: CgBody&, node: i64, type_id: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    if n.kind == N_NAME { cg_expr_name(p, m, f, node); return true; }
+    if n.kind != N_INTEGER || type_id < TYPE_BOOL || type_id > TYPE_U64 { return false; }
+    if type_id == TYPE_I64 || type_id == TYPE_U64 { wb_i64(f.code, n.integer); }
+    else { wb_i32(f.code, n.integer); }
+    return true;
+}
+recursive fn cg_expr_body(p: Program&, m: CgModule&, f: CgBody&, node: i64, type_id: i64) {
+    let n: const Node& = p.nodes[node]; let kind = n.kind;
     if kind == N_INTEGER && type_id <= TYPE_F64 {
-        if type_id == TYPE_I64 || type_id == TYPE_U64 { wb_i64(f.code, n.integer); return; }
-        if type_id >= TYPE_BOOL && type_id <= TYPE_U32 { wb_i32(f.code, n.integer); return; }
         let w = cg_wasm_type(p, type_id);
         if w == 0x7e { wb_i64(f.code, n.integer); } else if w == 0x7d { wb_f32(f.code, n.integer); }
         else if w == 0x7c { wb_f64(f.code, n.integer); } else { wb_i32(f.code, n.integer); }
@@ -9719,6 +9729,10 @@ recursive fn cg_type_maps_header(p: Program&, id: i64) -> bool {
     if cg_frame_owner(p, id) { return true; }
     return cg_owner(p, id) && (p.types[id].array_kind == A_GROW || p.types[id].array_kind == A_GROWSHRINK || p.types[id].array_kind == A_VAR);
 }
+let CG_SCAN_LEAVES: u64 =
+    (1 as u64) << N_INTEGER | (1 as u64) << N_FLOAT | (1 as u64) << N_BOOL | (1 as u64) << N_NULL |
+    (1 as u64) << N_EMPTY | (1 as u64) << N_CONTINUE | (1 as u64) << N_PATTERN | (1 as u64) << N_STRUCT |
+    (1 as u64) << N_ENUM | (1 as u64) << N_ALIAS | (1 as u64) << N_IMPORT | (1 as u64) << N_FUNCTION;
 recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i64, mark_val: bool, primary: bool) -> i64 {
     if node < 0 || ps.overflow { return 0; }
     let n: const Node& = p.nodes[node];
@@ -9730,8 +9744,7 @@ recursive fn cg_prescan_node(p: Program&, m: CgModule&, ps: CgPrescan&, node: i6
         if kind == N_LOOP || kind == N_WHILE || kind == N_BLOCK && (n.flags & F_EARLY) != 0 { cg_scan_print_root(ps, node); }
         else if kind == N_FOR { cg_scan_print_root(ps, n.right); }
     }
-    if kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_EMPTY || kind == N_CONTINUE ||
-       kind == N_PATTERN || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_IMPORT || kind == N_FUNCTION {
+    if kind >= 0 && kind < 64 && ((CG_SCAN_LEAVES >> (kind as u64)) & 1) != 0 {
         if (n.left & n.right & n.third & n.first) >= 0 {
             if capture_edges && kind != N_PATTERN && kind != N_FUNCTION { cg_scan_pruned_capture_tree(p, ps, node); }
             if kind != N_PATTERN && kind != N_FUNCTION && kind != N_STRUCT && kind != N_ENUM && kind != N_ALIAS {

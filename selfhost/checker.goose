@@ -8738,6 +8738,32 @@ inline fn check_unwrap_ref(p: Program&, node: i64, ty: i64) -> i64 {
     return ty;
 }
 
+// A plain read in the current function needs no capture or environment
+// record. Only return a type here if the normal lookup and all flow facts
+// are known. A miss leaves the expression untouched for the full check.
+inline fn check_local_read(p: Program&, c: Checker&, node: i64, tok: i64) -> i64 {
+    if tok < 0 || tok >= p.tokens.len { return -1; }
+    let t: const Token& = p.tokens[tok]; let id = t.text_start as i64;
+    if t.kind != T_IDENT || id <= 0 || id >= c.active_names.len || c.active_names[id].stamp != c.active_stamp { return -1; }
+    let sym = c.active_names[id].symbol;
+    if sym < 0 { return -1; }
+    let info: const Symbol& = p.symbols[sym];
+    let ty = info.type_id;
+    if info.owner != c.function_node || (info.flags & (S_GLOBAL | S_FUNCTION | S_TYPE)) != 0 || ty < 0 { return -1; }
+    let vi = check_variable_index(c, sym);
+    if vi < 0 || !c.variables[vi].assigned || c.variables[vi].narrowed >= 0 { return -1; }
+    let kind = p.types[ty].kind;
+    if ty > TYPE_STRING && (p.types[ty].flags & TF_CONST) != 0 && kind != TY_REF && kind != TY_SLICE { return -1; }
+    p.nodes[node].symbol = sym as i32;
+    p.nodes[node].scope = c.scope as i32;
+    p.nodes[node].type_id = ty as i32;
+    p.nodes[node].flags |= F_CHECKED | F_REACHABLE;
+    check_copy_roots(c, node, -sym - 10);
+    check_nonnegative_set(c, node, if kind == TY_INT && c.variables[vi].nonnegative >= -1 { sym } else { -2 });
+    if ty > TYPE_STRING && type_holds_linear(p, ty) { lin_note_fresh(p, c, node, ty); }
+    return ty;
+}
+
 recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64) -> i64 {
     let path_base = c.path_base; c.path_base = false;
     if node < 0 { return TYPE_VOID; }
@@ -8760,6 +8786,12 @@ recursive fn check_expression(p: Program&, c: Checker&, node: i64, expected: i64
         if (kind == N_ARRAY || kind == N_FILL) && expected >= 0 { return check_array(p, c, node, expected); }
         if tid > TYPE_STRING && (check_addressable(p, node) || kind == N_CALL) { let loaded = check_plain_value_type(p, tid); p.nodes[node].type_id = loaded as i32; return loaded; }
         return tid;
+    }
+    if kind == N_NAME && n_sym < 0 && n.aux <= 1 && (flags & F_HAS_EXTRA) == 0 &&
+       c.active_scope == c.scope && c.scope > 0 && c.parameter_default_function < 0 &&
+       c.defer_bodies == 0 && !c.linear_used && c.reachable {
+        let local = check_local_read(p, c, node, tok);
+        if local >= 0 { return local; }
     }
     let left = n.left;
     let right = n.right;

@@ -129,6 +129,7 @@ struct Optimizer {
     // library nodes report at (opt_note_site); -1 otherwise.
     site: i64 = -1,
     full_exit_walk: bool = false,
+    flat_body: bool = false,
 }
 fn opt_fact(o: Optimizer&, symbol: i64) {
     while o.facts.len <= symbol { o.facts.push(OptFact {}); }
@@ -1073,6 +1074,13 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) ->
         opt_note_site(p, o, node, result);
     }
     if n.kind >= N_INTEGER && n.kind <= N_NULL || n.kind == N_NAME && first < 0 && left < 0 && right < 0 && third < 0 { return result; }
+    // A clone is in preorder. Retain the tree walk if any part of
+    // this order differs from the children opt_fix_inline visits.
+    if n.kind == N_RECORD || n.kind == N_NAME || n.kind == N_EMPTY || n.kind == N_PATTERN && first >= 0 ||
+       n.kind == N_CALL && third >= 0 && (n.flags & F_DISPATCH) == 0 ||
+       (n.kind == N_VARIABLE || n.kind == N_PARAM || n.kind == N_FIELD || n.kind == N_RETURN) && left >= 0 {
+        o.flat_body = false;
+    }
     if n.kind == N_BLOCK && (n.flags & F_EARLY) != 0 && node_origin(p, node) >= 0 { o.inlined_blocks.push(result); }
     if (n.kind == N_BINDING || n.kind == N_VARIABLE) && n.symbol >= 0 && n.symbol < p.symbols.len && p.symbols[n.symbol].node == node {
         var symbol = p.symbols[n.symbol]; let original = n.symbol;
@@ -1133,10 +1141,15 @@ fn opt_capture(p: Program&, o: Optimizer&, function_node: i64, symbol: i64) {
     else { opt_invalidate_dependencies(o, last); p.nodes[last].next = capture as i32; }
     p.nodes[function_node].flags |= F_CAPTURE; p.symbols[symbol].flags |= S_CAPTURE;
 }
-recursive fn opt_fix_inline(p: Program&, o: Optimizer&, node: i64, callee: i64, target: i64, map_start: i64, node_start: i64) {
-    if node < 0 { return; }
+// Only these node kinds can refer to a renamed symbol or a new jump target.
+let OPT_INLINE_REFS: u64 =
+    (1 as u64) << N_NAME | (1 as u64) << N_BINDING | (1 as u64) << N_VARIABLE |
+    (1 as u64) << N_RETURN | (1 as u64) << N_BREAK | (1 as u64) << N_CONTINUE;
+inline fn opt_fix_needed(kind: i64) -> bool {
+    return kind >= 0 && kind < 64 && ((OPT_INLINE_REFS >> (kind as u64)) & 1) != 0;
+}
+fn opt_fix_symbol(p: Program&, o: Optimizer&, node: i64, callee: i64, target: i64, map_start: i64, node_start: i64) {
     var kind: i64 = p.nodes[node].kind;
-    if kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING || kind == N_EMPTY || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
     let sym = p.nodes[node].symbol;
     if kind == N_NAME {
         let mapped = opt_mapped_symbol(o, sym, map_start);
@@ -1156,6 +1169,16 @@ recursive fn opt_fix_inline(p: Program&, o: Optimizer&, node: i64, callee: i64, 
         let cur_sym = p.nodes[node].symbol;
         for index in node_start..o.node_maps_len { let map: const OptNodeMap& = o.node_maps[index]; if cur_sym == map.from { p.nodes[node].symbol = map.to as i32; break; } }
         if kind == N_BREAK && o.track_bounds { opt_mark_break(o, p.nodes[node].symbol); }
+    }
+}
+recursive fn opt_fix_inline(p: Program&, o: Optimizer&, node: i64, callee: i64, target: i64, map_start: i64, node_start: i64) {
+    if node < 0 { return; }
+    var kind: i64 = p.nodes[node].kind;
+    if kind == N_INTEGER || kind == N_FLOAT || kind == N_BOOL || kind == N_NULL || kind == N_STRING || kind == N_EMPTY || kind == N_FUNCTION || kind == N_FUNCTION_VALUE { return; }
+    if opt_fix_needed(kind) {
+        opt_fix_symbol(p, o, node, callee, target, map_start, node_start);
+        if kind == N_NAME { return; }
+        kind = p.nodes[node].kind;
     }
     let first = p.nodes[node].first; let left = p.nodes[node].left;
     let right = p.nodes[node].right; let third = p.nodes[node].third;
@@ -1350,7 +1373,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         }
         formal = p.nodes[formal].next; argument = next;
     }
-    o.full_exit_walk = opt_ws_recording;
+    o.full_exit_walk = opt_ws_recording; o.flat_body = !opt_ws_recording;
     let body = opt_clone(p, o, callee_right, map_start); o.site = outer_site;
     // Only the returns rewritten by opt_fix_inline can target the new
     // wrapper. Send them directly to its final location when both walks
@@ -1358,7 +1381,18 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     // implicit arguments and lists that are not simple expression trees.
     let exits_ready = !o.full_exit_walk;
     let target = if exits_ready { node } else { inline_body };
-    opt_fix_inline(p, o, body, call_symbol, target, map_start, node_start);
+    if o.flat_body && body >= 0 {
+        // The entire map is ready now, even for forward references.
+        // Capture processing can append more nodes after this slice.
+        let end = p.nodes.len;
+        for at in body..end {
+            if opt_fix_needed(p.nodes[at].kind) {
+                opt_fix_symbol(p, o, at, call_symbol, target, map_start, node_start);
+            }
+        }
+    } else {
+        opt_fix_inline(p, o, body, call_symbol, target, map_start, node_start);
+    }
     var child = p.nodes[body].first;
     while child >= 0 { let next = p.nodes[child].next; p.nodes[child].next = -1; append_child(p, inline_body, child); child = next; }
     let proof_start = o.proof_len;
@@ -1450,18 +1484,28 @@ fn opt_fold_binary(p: Program&, o: Optimizer&, node: i64, n: const Node&) {
     }
 }
 
+inline fn opt_name(p: Program&, o: Optimizer&, node: i64, sym: i64) {
+    if sym >= 0 && sym < o.facts.len && (o.facts[sym].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 {
+        let literal = o.facts[sym].literal;
+        if literal >= 0 { opt_replace(p, o, node, literal, true); }
+    }
+}
+// Names can be folded immediately, before setting up recursion for
+// non-leaves. Apply the same depth limit as opt_node.
+inline fn opt_descend(p: Program&, o: Optimizer&, node: i64, depth: i64) -> bool {
+    let n: const Node& = p.nodes[node];
+    let k = n.kind;
+    if k == N_NAME {
+        if depth <= 512 { opt_name(p, o, node, n.symbol); }
+        return false;
+    }
+    return k != N_INTEGER && (k < N_STRING || k > N_NULL) && k != N_EMPTY && k != N_CONTINUE;
+}
 recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
     if node < 0 || depth > 512 { return; }
     let entry: const Node& = p.nodes[node];
     let kind = entry.kind;
-    if kind == N_NAME {
-        let sym = entry.symbol;
-        if sym >= 0 && sym < o.facts.len && (o.facts[sym].flags & (OPT_FACT_WRITTEN | OPT_FACT_ADDRESSED)) == 0 {
-            let literal = o.facts[sym].literal;
-            if literal >= 0 { opt_replace(p, o, node, literal, true); }
-        }
-        return;
-    }
+    if kind == N_NAME { opt_name(p, o, node, entry.symbol); return; }
     // Checked float literals keep their value when propagation widens their type.
     if kind == N_INTEGER || kind >= N_STRING && kind <= N_NULL || kind == N_EMPTY || kind == N_CONTINUE ||
        kind == N_FUNCTION || kind == N_FUNCTION_VALUE || kind == N_STRUCT || kind == N_ENUM || kind == N_ALIAS || kind == N_PATTERN { return; }
@@ -1503,8 +1547,8 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
     var child = first;
     while child >= 0 {
         let current: const Node& = p.nodes[child];
-        let next = current.next; let ck = current.kind;
-        if ck != N_INTEGER && (ck < N_STRING || ck > N_NULL) && ck != N_EMPTY && ck != N_CONTINUE {
+        let next = current.next;
+        if opt_descend(p, o, child, depth + 1) {
             opt_node(p, o, child, depth + 1);
         }
         child = next;
@@ -1512,8 +1556,7 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
     if kind == N_BREAK && o.track_bounds { opt_mark_break(o, p.nodes[node].symbol); }
     if !left_done && left >= 0 && kind != N_VARIABLE && kind != N_PARAM && kind != N_FIELD && kind != N_RECORD &&
        kind != N_ASSIGN && kind != N_MULTI_ASSIGN {
-        let lk = p.nodes[left].kind;
-        if lk != N_INTEGER && (lk < N_STRING || lk > N_NULL) && lk != N_EMPTY && lk != N_CONTINUE {
+        if opt_descend(p, o, left, depth + 1) {
             opt_node(p, o, left, depth + 1);
         }
     } else if kind == N_ASSIGN {
@@ -1528,8 +1571,7 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
     let right_cold = kind == N_IF && opt_branch_cold(p, right) && (third < 0 || !opt_branch_cold(p, third));
     let third_cold = kind == N_IF && third >= 0 && opt_branch_cold(p, third) && !opt_branch_cold(p, right);
     if right >= 0 {
-        let rk = p.nodes[right].kind;
-        if rk != N_INTEGER && (rk < N_STRING || rk > N_NULL) && rk != N_EMPTY && rk != N_CONTINUE {
+        if opt_descend(p, o, right, depth + 1) {
             if in_loop { o.loop_depth += 1; }
             if right_cold { o.cold_depth += 1; }
             opt_node(p, o, right, depth + 1);
@@ -1538,8 +1580,7 @@ recursive fn opt_node(p: Program&, o: Optimizer&, node: i64, depth: i64) {
         }
     }
     if third >= 0 && kind != N_CALL {
-        let tk = p.nodes[third].kind;
-        if tk != N_INTEGER && (tk < N_STRING || tk > N_NULL) && tk != N_EMPTY && tk != N_CONTINUE {
+        if opt_descend(p, o, third, depth + 1) {
             if third_cold { o.cold_depth += 1; }
             opt_node(p, o, third, depth + 1);
             if third_cold { o.cold_depth -= 1; }
