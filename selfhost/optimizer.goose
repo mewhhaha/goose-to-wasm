@@ -1279,17 +1279,19 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         if !p.has_checked_checkfree { return false; }
         if (p.nodes[callee_node].flags & F_INLINE) == 0 && validation_checkfree(p, callee_node) { return false; }
     }
-    var rec_pure_only = false;
-    if strict && (p.nodes[callee_node].flags & F_INLINE) == 0 {
-        if p.optimization < 2 || !opt_callee_rec_pure(p, callee_node) { return false; }
-        rec_pure_only = true;
+    let state: u8 = if callee_node < o.function_states.len { o.function_states[callee_node] } else { 0 };
+    if (state & OPT_ACTIVE) != 0 { return false; }
+    let rec_pure_only = strict && (p.nodes[callee_node].flags & F_INLINE) == 0;
+    if rec_pure_only && p.optimization < 2 { return false; }
+    // Preserve the visit order for new callees. Once a body is complete,
+    // the same purity test need only run once and only if the body fits.
+    if (state & OPT_DONE) == 0 {
+        if rec_pure_only && !opt_callee_rec_pure(p, callee_node) { return false; }
+        opt_function(p, o, callee_node);
     }
-    if callee_node < o.function_states.len && (o.function_states[callee_node] & OPT_ACTIVE) != 0 { return false; }
-    opt_function(p, o, callee_node);
     let callee_flags = p.nodes[callee_node].flags;
     let callee_right = p.nodes[callee_node].right;
     if (callee_flags & F_RECURSIVE) != 0 || callee_right < 0 { return false; }
-    if rec_pure_only && !opt_callee_rec_pure(p, callee_node) { return false; }
     let callee_first = p.nodes[callee_node].first;
     let call_first = p.nodes[node].first;
     if check_list_count(p, callee_first) != check_list_count(p, call_first) { return false; }
@@ -1309,7 +1311,9 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         }
     }
     let cost = opt_inline_cost_cached(p, o, callee_node, budget);
-    if cost > budget || opt_inline_dependencies_cached(p, o, callee_node, strict) { return false; }
+    if cost > budget { return false; }
+    if rec_pure_only && !opt_callee_rec_pure(p, callee_node) { return false; }
+    if opt_inline_dependencies_cached(p, o, callee_node, strict) { return false; }
     let call_tok = p.nodes[node].token; let call_ty = p.nodes[node].type_id; let call_scope = p.nodes[node].scope;
     let map_start = o.maps_len; let node_start = o.node_maps_len;
     // A library body copied into the program's code, but into a checkfree

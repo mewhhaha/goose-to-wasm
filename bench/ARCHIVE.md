@@ -4,6 +4,8 @@
 
 ## December 13, 2026
 
+- [Recursive array checks and concurrent Wasm generation](results/2026-12-13/shrink-flow/README.md)
+
 - [Checking array lifetimes during a cold rebuild](results/2026-12-13/holders/README.md)
 
 - [Lifetime checks and short byte writes in a cold rebuild](results/2026-12-13/effects/README.md)

@@ -322,6 +322,7 @@ struct LifeTypedSlot { parent: i32 = -1, pointee: i32 = -1, root: i32 = -1 }
 struct LifePairSlot { owner: i32 = -1, pointee_ans: i32 = 0 }
 struct LifeCallSigSlot { hash: i32 = 0, index: i32 = -1 }
 struct LifeCallSig {
+    shrink_edge: bool = false,
     frame: i32 = -1, island: i32 = 0, start: i32 = 0, active: bool = false, next_back_sig: i32 = -1,
     checked_assumes: i32 = -1, checked_epoch: i64 = -1, checked_stamp: i64 = -1, checked_island_act: i64 = -1, checked_island_stored: i64 = -1, checked_discovery: bool = false,
     checked_roots_first: i32 = 0, checked_roots_count: i32 = 0,
@@ -640,6 +641,7 @@ root struct Lifetimes {
     // Recent life_map_set results, 2-way set-associative; held_epoch tracks mutations
     // to root contents, live_contents, class_stored, stored_version, and discovery.
     map_memo: LifeMapped[>..] = [], map_memo_writes: i64 = 0, held_epoch: i64 = 0, type_work: i32[>..] = [],
+    defer_shrinks: bool = false, closing_shrinks: bool = false, retry_shrinks: bool = false, changed_shrink: i32 = -1,
     call_sigs: LifeCallSig[>..] = [], call_sig_slots: LifeCallSigSlot[>..] = [], call_sig_data: LifeMapEntry[>..] = [],
     // The owners of the captured bindings each body names (LifeBody.owners),
     // and per function node whether it is contained (life_contained): 0
@@ -941,6 +943,7 @@ fn life_effect_merge_hit(l: Lifetimes&, effect: const LifeEffect&, frame: i64, p
     let refs = life_join(l, old_refs, effect.value.refs); let contents = life_join(l, old_contents, effect.value.contents);
     let value_places = life_join(l, old_place, effect.value.place);
     if !life_equal(l, places, old_places) || !life_equal(l, refs, old_refs) || !life_equal(l, contents, old_contents) || !life_equal(l, value_places, old_place) {
+        l.changed_shrink = previous as i32;
         l.revision += 1; l.frames[frame].summary_version += 1;
     }
     l.effects[previous].places = places as i32; l.effects[previous].value.refs = refs as i32; l.effects[previous].value.contents = contents as i32; l.effects[previous].value.place = value_places as i32;
@@ -1222,6 +1225,7 @@ fn life_effect(p: const Program&, l: Lifetimes&, effect: const LifeEffect&) -> i
             l.effects.push(entry);
             if last >= 0 { l.effects[last].next = index as i32; if last < l.summaries.len { l.summaries[last].after = index as i32; } }
             else { l.frames[frame].first_summary = index; }
+            l.changed_shrink = index as i32;
             l.frames[frame].last_summary = index; l.revision += 1; l.frames[frame].summary_version += 1;
         }
         return if outside { 9223372036854775807 } else { 0 };
@@ -2836,6 +2840,9 @@ fn life_contents_plain(l: Lifetimes&, places: i64) -> i64 {
 // asked of the call (query 4).
 let LIFE_STORED_ROOTS: i64 = 256;
 fn life_class_stores(p: const Program&, l: Lifetimes&, root: i64) -> i64 {
+    // Reading through a stored class can ask an alias question of an
+    // active call. Only ordinary discovery has that call's enclosing map.
+    if l.closing_shrinks { l.retry_shrinks = true; return 0; }
     let owner = l.roots[root].class_frame; var out = 0;
     if !l.frames[owner].active || (l.roots[root].flags & RF_CLASS_EMPTY) != 0 { return 0; }
     // Past LIFE_STORED_ROOTS class roots stored through, every one is taken
@@ -8304,6 +8311,7 @@ fn life_reclaim_alts(l: Lifetimes&, standalone: const LifeStandalone[:]) {
         if e.places >= 0 && !life_set_kept(marked, e.places) { l.far_cache[i] = LifeFarMemo {}; }
     }
     l.map_memo.clear();
+    if l.defer_shrinks { l.retry_shrinks = true; }
     l.call_sigs.clear(); l.call_sig_slots.clear(); l.call_sig_data.clear(); l.chk_dep_roots.clear();
     for i in 0..l.frames.len { l.frames[i].first_call_parent = -1; l.frames[i].first_call_sig = -1; l.frames[i].first_back_sig = -1; }
     l.held_walks.clear();
@@ -10123,6 +10131,12 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
     }
     let back_edge = l.frames[target].active;
     let sig = life_call_sig(l, target, c.sets, back_edge);
+    if l.defer_shrinks {
+        // Only a class root has a stable caller map. Outside all islands,
+        // discovery discards shrinks unless a recursive frame needs them.
+        if l.island > 0 && l.island == l.frame { l.call_sigs[sig].shrink_edge = true; }
+        else if l.island != 0 || life_nearest_recursive(l, l.frame) > 0 { l.retry_shrinks = true; }
+    }
     if p.jobs > 1 && l.discovery && !back_edge && l.frames[target].first_call_sig < 0 {
         l.frames[target].first_call_parent = l.frame as i32;
         l.frames[target].first_call_sig = sig as i32;
@@ -12621,6 +12635,10 @@ fn life_replay(p: const Program&, l: Lifetimes&, frame: i64, summary: bool = fal
             }
         }
         let next: i64 = l.effects[at].next;
+        if l.defer_shrinks && l.island > 0 && l.island == l.frame && m.frame == frame &&
+           l.effects[at].kind == 1 && life_defer_shrink(p, l, l.effects[at].value.type_id) {
+            at = next; continue;
+        }
         if l.effects[at].kind == 0 { at = next; continue; }
         var leaf: i64 = -1;
         if m.count == 0 {
@@ -23173,6 +23191,119 @@ fn life_par_validate(p: const Program&, l: Lifetimes&) -> i64 {
     }
     return total_merged;
 }
+
+// Discovery joins shrink sites by array type. For arrays with fixed-size
+// elements and no tracked indices, a shrink only adds places to that join.
+// It never stores a reference or removes elements from the analysis state.
+// Compute these joins after the ordinary references settle. Validation still
+// walks the body, checks live holders and replays effects in program order.
+// Variable-size elements need the original whole-owner assignment site.
+inline fn life_defer_shrink(p: const Program&, l: Lifetimes&, ty: i64) -> bool {
+    return ty >= 0 && p.types[ty].kind == TY_ARRAY && p.types[ty].element >= 0 &&
+           life_cached_size_class(p, l, p.types[ty].element) == 0;
+}
+
+// A call signature gives the callee, the caller's island and the full
+// mapping of the callee's argument classes. Link the signatures backwards
+// so a change only visits callers of that frame.
+struct LifeShrinkWork {
+    caller: i32 = -1, changed: i32 = -1, next: i32 = -1, queued: bool = false,
+}
+
+fn life_propagate_shrinks(p: const Program&, l: Lifetimes&) -> bool {
+    let frame = l.frame; let island = l.island;
+    let sets = l.map_entries.len;
+    let assumptions = l.assumes.len;
+    let roots = l.dep_root_stack.len; let globals = l.dep_groot_ty_stack.len;
+    var work: LifeShrinkWork[>..] = []; work.resize(l.frames.len, LifeShrinkWork {});
+    var links: i32[>..] = []; links.resize(l.call_sigs.len, -1);
+    for cs, i in l.call_sigs {
+        if cs.shrink_edge {
+            links[i] = work[cs.frame].caller;
+            work[cs.frame].caller = i as i32;
+        }
+    }
+
+    // -2 means absent and -1 ends the list. Detach the batch before
+    // traversing the edges so a self-call can queue another change to it.
+    var batch: i32[>..] = [];
+    var pending: i32[>..] = []; pending.resize(l.effects.len, -2);
+    var head: i32 = -1; var tail: i32 = -1;
+    for f, i in l.frames {
+        if work[i].caller < 0 { continue; }
+        var e = f.first_summary;
+        while e >= 0 {
+            if l.effects[e].kind == 1 && life_defer_shrink(p, l, l.effects[e].value.type_id) {
+                pending[e] = work[i].changed;
+                work[i].changed = e as i32;
+            }
+            e = l.effects[e].next;
+        }
+        if work[i].changed < 0 { continue; }
+        work[i].queued = true; work[i].next = head; head = i as i32;
+        if tail < 0 { tail = head; }
+    }
+
+    l.closing_shrinks = true;
+    while head >= 0 && !l.retry_shrinks {
+        let source = head as i64; head = work[source].next;
+        if head < 0 { tail = -1; }
+        work[source].next = -1; work[source].queued = false;
+        batch.clear();
+        var changed = work[source].changed; work[source].changed = -1;
+        while changed >= 0 {
+            batch.push(changed);
+            let next = pending[changed]; pending[changed] = -2; changed = next;
+        }
+        var edge = work[source].caller;
+        while edge >= 0 && !l.retry_shrinks {
+            let sig = edge as i64; edge = links[edge];
+            let cs = l.call_sigs[sig]; let caller = cs.island as i64;
+            let callee: const LifeFrame& = l.frames[source];
+            let base = callee.class_base;
+            let m = LifeMap { frame: source, classes: callee.classes, count: callee.class_count,
+                              base: base, sets: sets, serial: sig, start_epoch: l.held_epoch };
+            l.map_entries.append(l.call_sig_data[cs.start..cs.start + base]);
+            l.map_entries.resize(sets + 5 * base, LifeMapEntry {});
+            l.frame = caller; l.island = caller; l.frames[caller].active = true;
+            for index in batch {
+                let effect = l.effects[index];
+                var places = effect.places as i64;
+                if m.count > 0 {
+                    var reached = effect.reached_places as i64;
+                    if reached < 0 {
+                        reached = life_reached_places(l, places, effect.value.type_id);
+                        l.effects[index].reached_places = reached as i32;
+                    }
+                    places = life_map_set(p, l, reached, m);
+                }
+                if places == 0 { continue; }
+                let arg = LifeValue { type_id: effect.value.type_id, place: places as i32 };
+                // One array shrink offers at most one entry to this island.
+                l.changed_shrink = -1;
+                life_shrink(p, l, effect.node, arg);
+                let ix = l.changed_shrink;
+                if ix < 0 { continue; }
+                if ix >= pending.len { pending.resize(ix + 1, -2); }
+                if pending[ix] == -2 {
+                    pending[ix] = work[caller].changed;
+                    work[caller].changed = ix;
+                }
+            }
+            l.frames[caller].active = false;
+            l.map_entries.resize(sets);
+            if work[caller].changed >= 0 && !work[caller].queued && work[caller].caller >= 0 {
+                work[caller].queued = true;
+                if tail < 0 { head = cs.island; } else { work[tail].next = cs.island; }
+                tail = cs.island;
+            }
+        }
+    }
+    l.frame = frame; l.island = island; l.closing_shrinks = false;
+    return !l.retry_shrinks && l.assumes.len == assumptions &&
+           l.dep_root_stack.len == roots && l.dep_groot_ty_stack.len == globals;
+}
+
 fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: const i64[>..]&, scope_functions: const i64[>..]&, pool_references: const i64[:], full: bool, use_isl: bool, allow_par_val: bool,
                       fp_hex: u8[>..]&, canon_to_sym: i64[>..]&, sym_to_canon: i32[>..]&) -> i64 {
     var scope_ranges: LifeScopeRange[>..] = [];
@@ -23307,6 +23438,11 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     }
     // All equations only add alternatives or weaken exactness. A changed
     // invocation feeds its caller and loops on the following discovery pass.
+    // Use the ordinary uncached retry (result 1) if an edge cannot be
+    // replayed independently or a diagnostic needs its original site.
+    let separate_shrinks = large_l1 && use_isl && !full && !l.isl.enabled && !ws_life_want_capture &&
+                           p.coro.decls.len == 0 && l.types_frozen && l.ro.index_types.len == 0;
+    l.defer_shrinks = separate_shrinks;
     var reclaim_at: i64 = 28000000;
     loop {
         l.pass += 1;
@@ -23314,6 +23450,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
         if !life_check_roots(p, l, standalone, omit_reads) {
             l.types_frozen = false;
             return if l.isl.hits > 0 { 1 } else { 2 };
+        }
+        if separate_shrinks && (l.retry_shrinks || l.failures.len > 0 || p.diagnostics.len > 0) {
+            l.types_frozen = false; return 1;
         }
         if l.failures.len > 0 {
             if l.isl.hits > 0 {
@@ -23340,6 +23479,10 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
             if vres == 1 { settled = false; }
         }
         if settled { break; }
+    }
+    l.defer_shrinks = false;
+    if separate_shrinks && (l.retry_shrinks || !life_propagate_shrinks(p, l)) {
+        l.types_frozen = false; return 1;
     }
     l.settled_global_epoch = l.global_epoch; l.settled_global_refs = l.global_refs_epoch; l.settled_global_live = l.global_live_count;
     l.discovery = false; l.held_epoch += 1;
@@ -23368,6 +23511,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     life_check_link_reuse(p, l);
     if l.any_defer { life_check_defer_named_results(p, l, all_fns[..]); }
     life_check_named_result_conversions(p, l);
+    if separate_shrinks && (l.val_errors.len > 0 || p.diagnostics.len > 0) {
+        l.types_frozen = false; return 1;
+    }
     if par_val_merged > 0 && l.val_errors.len > 0 {
         l.types_frozen = false;
         return 3;

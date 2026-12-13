@@ -1,0 +1,40 @@
+{
+  "before": {
+    "frames": 3143,
+    "roots": 49090,
+    "effects": 16962,
+    "kinds": {
+      "1": 16922,
+      "4": 40
+    },
+    "alternatives": {
+      "0": 24111,
+      "1": 24071,
+      "3": 32,
+      "2": 16
+    },
+    "sha256": "941d1aef1830d586e8d1560670fc2cad80c976e10debfef970239dc05d42555a"
+  },
+  "after": {
+    "frames": 3143,
+    "roots": 49090,
+    "effects": 16962,
+    "kinds": {
+      "1": 16922,
+      "4": 40
+    },
+    "alternatives": {
+      "0": 24213,
+      "1": 24173,
+      "3": 32,
+      "2": 16
+    },
+    "sha256": "941d1aef1830d586e8d1560670fc2cad80c976e10debfef970239dc05d42555a"
+  },
+  "frames_changed": 0,
+  "raw_only_before": 410,
+  "raw_only_after": 410,
+  "only_before": 0,
+  "only_after": 0,
+  "site_changes": 4282
+}
