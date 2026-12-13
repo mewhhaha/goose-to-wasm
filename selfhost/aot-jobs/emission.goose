@@ -17,7 +17,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
                        node_extras: NodeExtra[>..], token_columns: TokenColumn[>..], inline_sites: InlineSite[>..]) {
     var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
     var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
-    var ident_table: i32[>..] = [];
+    var idents = IdentPool {};
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
     var p = Program {
@@ -28,7 +28,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
         inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
-        ident_table: ident_table, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
+        idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     p.entry = h.entry; p.first_decl_source = h.first_source;
     p.node_extra_neg = h.node_extra_neg; p.type_indexed = h.type_indexed;

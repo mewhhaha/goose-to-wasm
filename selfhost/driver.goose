@@ -1340,7 +1340,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
     var type_properties: i8[>..] = []; var builtin_symbols: i64[>..] = [];
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = []; var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = [];
     var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
-    var ident_table: i32[>..] = [];
+    var idents = IdentPool {};
     var node_extra_slots: i32[>..] = []; var node_extra_direct: i32[>..] = []; var node_extras: NodeExtra[>..] = [];
     var token_columns: TokenColumn[>..] = [];
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
@@ -1351,7 +1351,7 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
         token_columns: token_columns, symbols: symbols, diagnostics: diagnostics, warnings: warnings,
         type_properties: type_properties, builtin_symbols: builtin_symbols,
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks, type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
-        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile, ident_table: ident_table,
+        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile, idents: idents,
         cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     var ws_chk = Checker {};

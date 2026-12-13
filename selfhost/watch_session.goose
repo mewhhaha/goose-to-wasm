@@ -26,7 +26,7 @@ fn ws_program_clear(p: Program&) {
     p.type_buckets.clear(); p.type_links.clear(); p.type_indexed = 0;
     p.type_scan_marks.clear(); p.type_scan_stamp = 0; p.type_holds.clear(); p.enum_fixed_cache.clear();
     p.inline_sites.clear(); p.instantiation_stack.clear(); p.instantiation_depth = 0;
-    p.region_profile.clear(); p.ident_table.clear(); p.ident_count = 0;
+    p.region_profile.clear(); ident_pool_reset(p.idents); p.ident_count = 0;
     p.cache_probes.clear(); p.cache_probe_text.clear();
     p.entry = -1; p.first_decl_source = -1;
     p.saw_inline_checkfree = false; p.has_checked_checkfree = false;
@@ -94,7 +94,7 @@ root struct WatchSession {
     w0_type_props: i64 = 0,
     w0_type_holds: i64 = 0,
     w0_ident_count: i64 = 0,
-    w0_ident_table: i32[>..] = [],
+    w0_ident_slots: IdentHashSlot[>..] = [],
     w0_scopes: i64 = 0,
     w0_vars: i64 = 0,
     w0_var_lookup: i64 = 0,
@@ -203,7 +203,7 @@ root struct WatchSession {
 fn ws_reset(ws: WatchSession&, cg_store: CgWsModuleStore&) {
     ws.active = false; ws.has_patch = false; ws.patch_sid = -1;
     ws.initial_nodes = 0; ws.declarations = 0; ws.total_checked_fns = 0;
-    ws.w0_ident_table.clear();
+    ws.w0_ident_slots.clear();
     ws.w0_warnings = 0;
     ws.cg_sym_ids.clear(); ws.cg_sym_pre.clear(); ws.cg_sym_post.clear();
     ws.cg_node_ids.clear(); ws.cg_node_pre.clear(); ws.cg_node_post.clear();
@@ -274,8 +274,8 @@ fn ws_record_watermark(p: const Program&, c: const Checker&, ws: WatchSession&,
     ws.w0_type_props = p.type_properties.len;
     ws.w0_type_holds = p.type_holds.len;
     ws.w0_ident_count = p.ident_count;
-    ws.w0_ident_table.clear();
-    ws.w0_ident_table.append(p.ident_table);
+    ws.w0_ident_slots.clear();
+    ws.w0_ident_slots.append(p.idents.slots);
     ws.w0_scopes = c.scopes.len;
     ws.w0_vars = c.variables.len;
     ws.w0_var_lookup = if c.variable_lookup.len < p.symbols.len { c.variable_lookup.len } else { p.symbols.len };
@@ -518,7 +518,8 @@ fn ws_rollback(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWsModule
     p.type_properties.resize(ws.w0_type_props, 0);
     p.type_holds.resize(ws.w0_type_holds, 0);
     if p.ident_count != ws.w0_ident_count {
-        p.ident_table.clear(); p.ident_table.append(ws.w0_ident_table);
+        p.idents.slots.clear(); p.idents.slots.append(ws.w0_ident_slots);
+        p.idents.entries.resize(ws.w0_ident_count, IdentEntry {});
         p.ident_count = ws.w0_ident_count;
     }
     while c.scopes.len > ws.w0_scopes { c.scopes.pop(); }
@@ -608,7 +609,7 @@ fn ws_parse_skeleton(raw: const u8[:], out_tokens: Token[>..]&, out_lazy_idx: i3
     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
     var type_scan_marks: i64[>..] = []; var type_holds: i64[>..] = []; var enum_fixed_cache: i8[>..] = [];
     var inline_sites: InlineSite[>..] = []; var instantiation_stack: InstantiationSite[>..] = [];
-    var region_profile: i64[>..] = []; var ident_table: i32[>..] = [];
+    var region_profile: i64[>..] = []; var idents = IdentPool {};
     var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
     var coro_data = CoroData {};
     text.append(raw);
@@ -621,7 +622,7 @@ fn ws_parse_skeleton(raw: const u8[:], out_tokens: Token[>..]&, out_lazy_idx: i3
         type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
         type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
         inline_sites: inline_sites, instantiation_stack: instantiation_stack,
-        region_profile: region_profile, ident_table: ident_table,
+        region_profile: region_profile, idents: idents,
         cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
     };
     lex_source(sp, 0, true, false);
@@ -1032,7 +1033,7 @@ fn ws_try_apply_edit(p: Program&, c: Checker&, ws: WatchSession&, cg_store: CgWs
     var cur_line_delta: i64 = 0;
     for tid in ws.undo_src.token_start..tok_end {
         let t = p.tokens[tid];
-        // Skip dead tokens from earlier committed bodies (their bytes stay intact in p.text for ident_table).
+        // Skip old bodies. Their text stays in place for long identifier comparisons.
         if t.start < old_text_start || t.start >= old_text_end { continue; }
         let rel_start = t.start - old_text_start;
         while ef_pos < edited_fi.len && rel_start > ws.skel_fns[edited_fi[ef_pos]].body_close {

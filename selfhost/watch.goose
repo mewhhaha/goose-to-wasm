@@ -223,7 +223,7 @@ fn watch_parse(p: Program&, sid: i64) -> i64, bool {
         for spelling in watch_spellings[m.spellings..m.spellings + m.spelling_count] {
             let id = tb + spelling.first;
             let old = p.tokens[id].text_start;
-            intern_ident(p, id, p.tokens[id].integer as u32);
+            intern_ident_token(p, id);
             let canonical = p.tokens[id].text_start;
             if canonical == old { continue; }
             var next = watch_next_ident[m.tokens + spelling.first];

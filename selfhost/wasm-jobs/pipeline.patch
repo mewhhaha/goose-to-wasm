@@ -192,7 +192,7 @@
 +    }
      var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
      var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
-     var ident_table: i32[>..] = [];
+     var idents = IdentPool {};
 @@ -2187,6 +2211,7 @@
      p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
 
