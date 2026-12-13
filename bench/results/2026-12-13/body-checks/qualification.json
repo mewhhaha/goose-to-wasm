@@ -1,0 +1,98 @@
+{
+  "head": "48912878b04e0b906b8a88bbd62b991e722c3470",
+  "status": "passed",
+  "seconds": 692.6,
+  "units_pass": true,
+  "failed": [],
+  "stages": [
+    {
+      "stage": "bootstrap",
+      "exit": 0,
+      "seconds": 149.3
+    },
+    {
+      "stage": "conformance",
+      "exit": 0,
+      "seconds": 515.7,
+      "summary": "{'selected': 11719, 'passed': 11717, 'failed': 2}",
+      "gaps": "{'open_gaps': 2, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3822, 'cache_hits': 1512}"
+    },
+    {
+      "stage": "native-checks",
+      "exit": 0,
+      "seconds": 20.4,
+      "summary": "54 steps ok"
+    },
+    {
+      "stage": "conformance-native-units-3",
+      "exit": 0,
+      "seconds": 543.1,
+      "summary": "{'selected': 6940, 'passed': 6940, 'failed': 0}",
+      "gaps": "{'open_gaps': 0, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 3850, 'cache_hits': 1540}"
+    },
+    {
+      "stage": "conformance-memory64",
+      "exit": 0,
+      "seconds": 96.4,
+      "summary": "{'selected': 4779, 'passed': 4773, 'failed': 6}",
+      "gaps": "{'open_gaps': 6, 'unexpected_failures': 0, 'fixed_gaps': 0}",
+      "native_cache": "{'native_builds': 0, 'cache_hits': 0}"
+    },
+    {
+      "stage": "equivalence",
+      "exit": 0,
+      "seconds": 112.4,
+      "summary": "{\"compared\": 10721, \"differing\": 0, \"seconds\": {\"baseline\": 54.421, \"candidate\": 53.752}}"
+    },
+    {
+      "stage": "unit-tests",
+      "exit": 0,
+      "seconds": 135.8
+    }
+  ],
+  "bootstrap": {
+    "fixed_point": true,
+    "profile_used": false,
+    "cc_sha256": "45460daef8546755e061d5bdbcbe3e0c2bfdf37f5d3cf240cca8e442e7f585f7",
+    "executable_c_sha256": "ab7e3a4e4b24d3e7d0245756bd2aac752b7dba320d8a86f3bf84e3b7595553e8",
+    "seed_c_sha256": "3b355f158f27ec39bc903dbbeb362570d4fe795a68d451a73f079834d45057a3"
+  },
+  "executable": "3c2e566d562d9c82694fa4de6635dcb9de7e39bdf3dbc5aa225d60792b163640",
+  "unit_tests": [
+    "Ran 251 tests in 135.467s",
+    "OK (skipped=1)"
+  ],
+  "plain_goose_check": {
+    "source": "selfhost/main.goose",
+    "compiler": "v2026.6",
+    "exit": 0
+  },
+  "watch_flags": [
+    "--wasm-outline",
+    "--wasm-bundled-host",
+    "--wasm-worker-arrays"
+  ],
+  "current37-watch": [
+    "test_watch_recovers_and_reuses_unchanged_modules (tests.test_incremental_cache.IncrementalCache.test_watch_recovers_and_reuses_unchanged_modules) ... ok",
+    "test_watch_adds_and_removes_header_publication (tests.test_incremental_cache.IncrementalCache.test_watch_adds_and_removes_header_publication) ... ok",
+    "test_watch_session_inplace_soundness_and_bit_exactness (tests.test_incremental_cache.IncrementalCache.test_watch_session_inplace_soundness_and_bit_exactness)",
+    "Persistent WatchSession stays SHA-256 bit-exact across edits, shifts, src_line, reachability, globals, and error rollbacks. ... ok",
+    "test_watch_hot_splice_soundness_and_bit_exactness (tests.test_incremental_cache.IncrementalCache.test_watch_hot_splice_soundness_and_bit_exactness)",
+    "Batch 1B: CgWatchImage pwrite/writev hot-splice, CG_ENC_LINE, external default lines, ... ok",
+    "test_escapes_closures_enums_and_tuples (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_escapes_closures_enums_and_tuples) ... ok",
+    "test_multivalue_and_frame_free_codegen (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_multivalue_and_frame_free_codegen) ... ok",
+    "test_outlined_wide_record_preserves_old_fields (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_outlined_wide_record_preserves_old_fields) ... ok",
+    "test_push_and_array_element_assign_sroa (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_push_and_array_element_assign_sroa) ... ok",
+    "test_slice_and_ref_fields_sroa (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_slice_and_ref_fields_sroa) ... ok",
+    "test_swap_compound_narrow_and_padding (tests.test_wasm_sroa_multivalue.WasmSroaAndMultiValue.test_swap_compound_narrow_and_padding) ... ok",
+    "Ran 10 tests in 2.423s",
+    "OK"
+  ],
+  "thread_tests": [
+    "Ran 10 tests in 2.765s",
+    "",
+    "OK"
+  ]
+}

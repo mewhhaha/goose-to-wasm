@@ -128,6 +128,7 @@ struct Optimizer {
     // While a library body is copied into the program's code, the call its
     // library nodes report at (opt_note_site); -1 otherwise.
     site: i64 = -1,
+    full_exit_walk: bool = false,
 }
 fn opt_fact(o: Optimizer&, symbol: i64) {
     while o.facts.len <= symbol { o.facts.push(OptFact {}); }
@@ -251,7 +252,7 @@ recursive fn opt_ws_note_retarget_walk(p: const Program&, node: i64, previous: i
     }
 }
 
-fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preserve_type: bool = false) {
+fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preserve_type: bool = false, exits_ready: bool = false) {
     opt_ws_note_node(p, destination);
     let old: const Node& = p.nodes[destination];
     var replacement = p.nodes[source];
@@ -270,7 +271,7 @@ fn opt_replace(p: Program&, o: Optimizer&, destination: i64, source: i64, preser
             replacement.flags |= F_HAS_EXTRA;
         }
     }
-    let retarget = destination != source && (replacement.kind == N_BLOCK && (replacement.flags & F_EARLY) != 0 ||
+    let retarget = !exits_ready && destination != source && (replacement.kind == N_BLOCK && (replacement.flags & F_EARLY) != 0 ||
                    replacement.kind == N_LOOP || replacement.kind == N_FOR || replacement.kind == N_WHILE);
     if opt_ws_recording && retarget { opt_ws_note_retarget_walk(p, source, source); }
     let inlined = replacement.kind == N_BLOCK && (replacement.flags & F_EARLY) != 0 && node_origin(p, source) >= 0;
@@ -1063,7 +1064,8 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) ->
     if n.kind == N_FUNCTION || n.kind == N_FUNCTION_VALUE {
         let empty = new_node(p, N_EMPTY, n.token); p.nodes[empty].flags = F_CHECKED; p.nodes[empty].type_id = TYPE_VOID as i32; return empty;
     }
-    let result = p.nodes.len; p.nodes.push(n); node_copy_extra(p, result, node, n.flags);
+    let result = p.nodes.len; p.nodes.push(n);
+    node_copy_extra(p, result, node, n.flags);
     if n.kind == N_BLOCK || n.kind == N_LOOP || n.kind == N_WHILE || n.kind == N_FOR {
         opt_push_node_map(o, node, result);
     }
@@ -1080,7 +1082,17 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) ->
         opt_push_map(o, original, id); opt_copy_fact(o, original, id);
     }
     var child = first;
-    while child >= 0 { append_child(p, result, opt_clone(p, o, child, map_start)); child = p.nodes[child].next; }
+    // Each clone has next == -1. Link the children in source order.
+    if child >= 0 {
+        var head: i32 = -1; var previous: i64 = -1;
+        while child >= 0 {
+            let copy = opt_clone(p, o, child, map_start);
+            if previous < 0 { head = copy as i32; } else { p.nodes[previous].next = copy as i32; }
+            previous = copy;
+            child = p.nodes[child].next;
+        }
+        p.nodes[result].first = head; p.nodes[result].last = previous as i32;
+    }
     if left >= 0 {
         p.nodes[result].left = opt_clone(p, o, left, map_start) as i32;
         if n.kind == N_BREAK {
@@ -1093,6 +1105,7 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) ->
         p.nodes[result].right = opt_clone(p, o, right, map_start) as i32;
         if n.kind == N_VARIABLE {
             var previous: i64 = p.nodes[result].right; var old = p.nodes[right].next;
+            if old >= 0 { o.full_exit_walk = true; }
             while old >= 0 { let copy = opt_clone(p, o, old, map_start); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
         }
     }
@@ -1100,11 +1113,12 @@ recursive fn opt_clone(p: Program&, o: Optimizer&, node: i64, map_start: i64) ->
         p.nodes[result].third = opt_clone(p, o, third, map_start) as i32;
         if n.kind == N_CALL && (n.flags & F_DISPATCH) != 0 {
             var previous: i64 = p.nodes[result].third; var old = p.nodes[third].next;
+            if old >= 0 { o.full_exit_walk = true; }
             while old >= 0 { let copy = opt_clone(p, o, old, map_start); p.nodes[previous].next = copy as i32; previous = copy; old = p.nodes[old].next; }
         }
     }
     let def_node = opt_call_default(p, n);
-    if def_node >= 0 { p.nodes[result].aux = opt_clone(p, o, def_node, map_start) as i32; }
+    if def_node >= 0 { o.full_exit_walk = true; p.nodes[result].aux = opt_clone(p, o, def_node, map_start) as i32; }
     return result;
 }
 fn opt_capture(p: Program&, o: Optimizer&, function_node: i64, symbol: i64) {
@@ -1336,8 +1350,15 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
         }
         formal = p.nodes[formal].next; argument = next;
     }
+    o.full_exit_walk = opt_ws_recording;
     let body = opt_clone(p, o, callee_right, map_start); o.site = outer_site;
-    opt_fix_inline(p, o, body, call_symbol, inline_body, map_start, node_start);
+    // Only the returns rewritten by opt_fix_inline can target the new
+    // wrapper. Send them directly to its final location when both walks
+    // cover the same returns. Preserve the full walk for watch rollback,
+    // implicit arguments and lists that are not simple expression trees.
+    let exits_ready = !o.full_exit_walk;
+    let target = if exits_ready { node } else { inline_body };
+    opt_fix_inline(p, o, body, call_symbol, target, map_start, node_start);
     var child = p.nodes[body].first;
     while child >= 0 { let next = p.nodes[child].next; p.nodes[child].next = -1; append_child(p, inline_body, child); child = next; }
     let proof_start = o.proof_len;
@@ -1349,7 +1370,7 @@ recursive fn opt_try_inline(p: Program&, o: Optimizer&, node: i64) -> bool {
     }
     life_clone_provenance(p, o.proof_old[proof_start..o.proof_len], o.proof_new[proof_start..o.proof_len]);
     o.maps_len = map_start; o.node_maps_len = node_start; o.proof_len = proof_start;
-    opt_replace(p, o, node, inline_body);
+    opt_replace(p, o, node, inline_body, false, exits_ready);
     opt_node(p, o, node, 1); return true;
 }
 

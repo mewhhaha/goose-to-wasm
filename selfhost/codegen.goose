@@ -85,6 +85,7 @@ struct CgModule {
     symbol_next: i64[>..]&, start_binding: i64 = -1, start_binding_count: i64 = 0,
     ref_cast_scan: i64 = 0,
     global_regions: i64[>..]&, region_functions: RegionFunction[>..]&, region_calls: RegionCall[>..]&,
+    recent_segments: i64[64] = [0; 64],
     region_memo: u8[>..]&, abort_helpers: CgAbortHelper[>..]&, thread_workers: i64[>..]&,
     next_data: i64 = 1024, stack_limit: i64 = 0, thunk_count: i64 = 0, abort_base: i64 = -1,
     region_count: i64 = 0, global_region_count: i64 = 0, regions_enabled: bool = false,
@@ -192,6 +193,20 @@ fn cg_body_fail(p: Program&, f: CgBody&, node: i64, message: const u8[:]) {
     if f.parallel { f.failed = true; return; }
     cg_fail(p, node, message);
 }
+// Derived from the checked layout once per emission attempt. All workers
+// read the same table. Splices outside an attempt use the original queries.
+struct CgTypeInfo { size: i64, wasm: u8, relative: bool, aggregate: bool }
+var cg_types: CgTypeInfo[>..] = [];
+fn cg_cache_types(p: Program&) {
+    for id in 0..p.types.len {
+        cg_types.push(CgTypeInfo {
+            size: cg_size(p, id),
+            wasm: cg_wasm_type(p, id) as u8,
+            relative: cg_relative_type(p, id),
+            aggregate: cg_aggregate(p, id)
+        });
+    }
+}
 inline fn cg_type_kind(p: Program&, id: i64) -> i64 {
     if id < 0 || id >= p.types.len { return TY_UNKNOWN; }
     return p.types[id].kind;
@@ -217,6 +232,7 @@ fn cg_frame_owner(p: Program&, id: i64) -> bool {
 }
 fn cg_image_owner(p: Program&, id: i64) -> bool { return cg_byte_record(p, id) || cg_record_image(p, id); }
 fn cg_region_value(p: Program&, id: i64) -> bool {
+    if id <= TYPE_STRING || id < cg_types.len && !cg_types[id].aggregate { return false; }
     let kind = cg_type_kind(p, id);
     if kind == TY_ARRAY { return cg_owner(p, id); }
     if kind == TY_ENUM { return cg_enum_image(p, id); }
@@ -238,6 +254,7 @@ fn cg_unsigned(p: Program&, id: i64) -> bool {
     return (p.types[id].flags & TF_UNSIGNED) != 0;
 }
 fn cg_wasm_type(p: Program&, id: i64) -> i64 {
+    if id >= 0 && id < cg_types.len { return cg_types[id].wasm as i64; }
     let kind = cg_type_kind(p, id);
     if kind == TY_VOID { return 0x40; }
     if kind == TY_SLICE { return ws(); }
@@ -249,6 +266,7 @@ fn cg_wasm_type(p: Program&, id: i64) -> i64 {
     return 0x7f;
 }
 fn cg_size(p: Program&, id: i64) -> i64 {
+    if id >= 0 && id < cg_types.len { return cg_types[id].size; }
     if id < 0 || id >= p.types.len { return 0; }
     let t: const Type& = p.types[id];
     let kind = t.kind;
@@ -532,10 +550,24 @@ fn cg_data(m: CgModule&, bytes: u8[:]) -> i64 {
             m.segment_slots[slot] = index + 1;
         }
     }
+    // Bypass the full hash for common messages. Always compare the bytes.
+    var recent: i64 = 0;
+    if bytes.len > 0 { recent = ((bytes.len * 31) ^ (bytes[0] as i64) ^ ((bytes[bytes.len - 1] as i64) << 3)) & 63; }
+    let cached = m.recent_segments[recent];
+    if cached > 0 {
+        let segment: const CgSegment& = m.segments[cached - 1];
+        if segment.count == bytes.len && same_bytes(bytes, m.data[segment.start..segment.start + bytes.len]) {
+            return segment.address;
+        }
+    }
     let slot = cg_data_slot(m, bytes);
     let found = m.segment_slots[slot];
-    if found > 0 { return m.segments[found - 1].address; }
+    if found > 0 {
+        m.recent_segments[recent] = found;
+        return m.segments[found - 1].address;
+    }
     m.segment_slots[slot] = m.segments.len + 1;
+    m.recent_segments[recent] = m.segments.len + 1;
     let address = m.next_data;
     let at = m.data.len;
     m.data.append(bytes); m.next_data += bytes.len;
@@ -1411,6 +1443,17 @@ fn cg_callback_expression(p: Program&, node: i64) -> bool {
 recursive fn cg_to(p: Program&, m: CgModule&, f: CgBody&, node: i64, id: i64) {
     if node < 0 { cg_body_fail(p, f, node, "wasm: missing value expression"); return; }
     let from = p.nodes[node].type_id;
+    // Primitive types need neither reference conversion nor a region destination.
+    if from == id && id >= 0 && id <= TYPE_STRING {
+        if !f.failed {
+            let diverges = cg_diverges(p, node);
+            let saved = f.raw_node;
+            cg_expr_body(p, m, f, node, id);
+            f.raw_node = saved;
+            if diverges { wb_byte(f.code, 0x00); }
+        }
+        return;
+    }
     if cg_type_kind(p, id) == TY_REF && cg_type_kind(p, from) != TY_REF && !cg_diverges(p, node) { cg_address(p, m, f, node); return; }
     let saved_raw = f.raw_node;
     if cg_type_kind(p, id) == TY_ARRAY && cg_type_kind(p, from) == TY_ARRAY && p.types[from].array_kind == A_VAR && !cg_callback_expression(p, node) {
@@ -1430,8 +1473,13 @@ recursive fn cg_truth_scope(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
 }
 recursive fn cg_truth(p: Program&, m: CgModule&, f: CgBody&, node: i64) { cg_to(p, m, f, node, TYPE_BOOL); }
 fn cg_drop_type(p: Program&, f: CgBody&, id: i64) {
-    var types: i64[>..] = []; cg_result_types(p, id, types);
-    for item in types { wb_byte(f.code, 0x1a); }
+    // Match cg_result_types, including the unknown result after a divergent expression.
+    let kind = cg_type_kind(p, id);
+    if kind == TY_VOID { return; }
+    if kind != TY_TUPLE { wb_byte(f.code, 0x1a); return; }
+    var part = p.types[id].first;
+    while part >= 0 { wb_byte(f.code, 0x1a); part = p.nodes[part].next; }
+
 }
 recursive fn cg_discard(p: Program&, m: CgModule&, f: CgBody&, node: i64) {
     if node < 0 { return; }
@@ -10272,6 +10320,7 @@ fn cg_check_region_inputs(p: Program&, m: CgModule&, ps: CgPrescan&) {
 }
 fn cg_collect(p: Program&, m: CgModule&, allow_publications: bool) {
     cg_root_layouts(p);
+    if p.nodes.len >= 4096 { cg_cache_types(p); }
     for host in 0..9 { m.imports.push(CgImport { signature: cg_host_signature(m, host), host: host }); }
     var checked_fns: i64[>..] = [];
     var loc_candidates = false; var may_capture = false; var components = false;
@@ -11803,6 +11852,7 @@ fn generate_wasm(p: Program&, out: u8[>..]&, ws_store: CgWsModuleStore&? = null)
             signatures: signatures, signature_bytes: signature_bytes, signature_slots: signature_slots, segments: segments, segment_slots: segment_slots, data: data, globals: globals, global_symbols: global_symbols, symbol_next: binding_next, global_regions: global_regions, region_functions: region_functions, region_calls: region_calls, region_memo: region_memo, abort_helpers: abort_helpers,
             thread_workers: thread_workers,
             stack_limit: (p.maximum_pages * 65536 / 2) & -8 };
+        defer { cg_types.clear(); }
         cg_collect(p, m, allow_publications); if p.diagnostics.len > 0 { return; }
         cg_compute_header_pure(p, m);
         var body_count = m.functions.len + m.thunk_count + 3; if m.resolver >= 0 { body_count += 2; } if m.copy_both_helper >= 0 { body_count += 3; } if m.resolve_slice_helper >= 0 { body_count += 1; } if m.header_helper >= 0 { body_count++; } if m.prefix_helper >= 0 { body_count++; }
@@ -13458,6 +13508,7 @@ fn cg_load(p: Program&, m: CgModule&, f: CgBody&, id: i64, offset: i64) -> bool 
     return cg_load_ex(p, m, f, id, offset, true);
 }
 fn cg_relative_type(p: Program&, id: i64) -> bool {
+    if id >= 0 && id < cg_types.len { return cg_types[id].relative; }
     return cg_type_kind(p, id) == TY_REF && p.types[id].length_storage >= 0;
 }
 fn cg_relative_origin(p: Program&, m: CgModule&, f: CgBody&, id: i64, slot: i64, node: i64) -> i64 {
