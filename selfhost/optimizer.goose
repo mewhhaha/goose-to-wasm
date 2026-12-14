@@ -4659,6 +4659,15 @@ fn opt_prove_bounds_program(p: Program&, o: Optimizer&, count: i64) -> i64 {
         }
     }
     if tasks.len == 0 { return 0; }
+    if opt_defer_bounds_allowed && !p.has_checked_checkfree && p.coro.decls.len == 0 &&
+       p.optimization >= 2 && p.nodes.len >= 32768 && tasks.len >= 256 && !watch_active {
+        opt_deferred_clear();
+        opt_deferred_facts.append(o.facts);
+        opt_deferred_states.append(o.function_states);
+        opt_deferred_tasks.append(tasks);
+        opt_deferred_active = true;
+        return 0;
+    }
     // Size-class queries can fill the checker's type cache. Precompute the
     // ones used by checkfree length stability before publishing the snapshot.
     var variable_elements: bool[>..] = [];
@@ -4865,6 +4874,52 @@ fn optimize_program(p: Program&) {
     if p.has_checked_checkfree && inline_calls { opt_remove_inlined_checkfree(p, count); }
     if p.optimization >= 2 || p.has_checked_checkfree { opt_prove_bounds_program(p, o, count); }
     life_refresh_named_results_for(p, o.inlined_blocks[..]);
+}
+
+// Staged worker-path handoff: allows codegen to prove bounds lazily per-function
+// or inside streaming compact worker batches without copying the full Program.
+var opt_defer_bounds_allowed: bool = false;
+var opt_deferred_active: bool = false;
+var opt_deferred_facts: OptFact[>..] = [];
+var opt_deferred_states: u8[>..] = [];
+var opt_deferred_tasks: i64[>..] = [];
+
+fn opt_deferred_clear() {
+    opt_deferred_active = false;
+    opt_deferred_facts.clear();
+    opt_deferred_states.clear();
+    opt_deferred_tasks.clear();
+}
+
+fn opt_build_variable_elements(p: Program&, out: bool[>..]&) {
+    out.clear();
+    while out.len < p.types.len { out.push(false); }
+    for ty in 0..p.types.len {
+        if p.types[ty].kind == TY_ARRAY {
+            out[ty] = check_size_class(p, p.types[ty].element, 0) > 0;
+        }
+    }
+}
+
+fn opt_prove_tasks_inplace(p: Program&, facts_arr: const OptFact[:], states_arr: const u8[:],
+                           var_elems: const bool[:], tasks_arr: const i64[:]) {
+    if tasks_arr.len == 0 { return; }
+    var empty_cf: i32[0] = [];
+    let facts = OptBoundsFacts {
+        facts: facts_arr, function_states: states_arr,
+        variable_elements: var_elems, checkfree_prev: empty_cf[..],
+    };
+    var empty_results: OptBodyResult[0] = [];
+    var empty_proofs: i64[0] = [];
+    opt_run_bounds(p, facts, tasks_arr, empty_results[..], empty_proofs[..], false);
+}
+
+fn opt_finish_deferred_bounds_serial(p: Program&) {
+    if !opt_deferred_active { return; }
+    var variable_elements: bool[>..] = [];
+    opt_build_variable_elements(p, variable_elements);
+    opt_prove_tasks_inplace(p, opt_deferred_facts[..], opt_deferred_states[..], variable_elements[..], opt_deferred_tasks[..]);
+    opt_deferred_clear();
 }
 
 fn opt_ws_collect_tree_sparse(p: Program&, root: i64, entries: OptFactDelta[>..]&, used: i64&) -> bool {

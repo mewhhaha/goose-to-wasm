@@ -1,6 +1,6 @@
 --- a/selfhost/codegen.goose
 +++ b/selfhost/codegen.goose
-@@ -164,6 +164,7 @@
+@@ -174,6 +174,7 @@
      coro_spans: CgYieldSpan[>..] = [],
  }
  struct CgEmitScratch {
@@ -8,7 +8,7 @@
      events: WbEvent[>..]&,
      code: u8[>..]&, body: u8[>..]&, locals: i64[>..]&, addresses: CgFrameAddress[>..]&,
      labels: i64[>..]&, exits: CgExit[>..]&, results: i64[>..]&, destinations: i64[>..]&,
-@@ -9605,6 +9606,13 @@
+@@ -9830,6 +9831,13 @@
          scratch.code.append(scratch.body); scratch.body.clear();
      }
      // Both branches above already merged scratch.body into scratch.code.
@@ -22,48 +22,58 @@
      wb_reuse_body(scratch.body, scratch.locals, scratch.code, f.params, scratch.events, body_event_count, prelude_bytes, m.regions_enabled && f.acquisitions == 0, scratch.reuse, m.batch.fixups[..m.batch.fixups_len]);
  }
  // Hand-assembled runtime helpers: array/host helpers plus the unified 512-byte
-@@ -11250,11 +11258,36 @@
+@@ -13344,11 +13352,44 @@
      };
      let body: u8[>..]& = emit_scratch.body;
      if !packed && buckets.len == 0 {
-+        let tid = if cg_pipeline_allowed && m.functions.len >= 512 {
-+            thread_spawn_contained(cg_finalize_bodies, CG_BODY_BATCH)
-+        } else { -1 };
-+        emit_scratch.pipeline = tid >= 0;
-+        var received = 0;
-         for item, index in m.functions {
-             cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
+-        for item, index in m.functions {
+-            cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
 -            if m.publication_required { return; }
 -            wb_u(bodies, body.len); wb_raw(bodies, body);
-+            if m.publication_required { break; }
-+            if tid < 0 { wb_u(bodies, body.len); wb_raw(bodies, body); }
-+            else if emit_scratch.sent - received >= 2 * CG_BODY_BATCH {
-+                cg_receive_bodies(bodies, CG_BODY_BATCH);
-+                received += CG_BODY_BATCH;
++        if !cg_cur_allow_publications && !m.nonlocal_returns && !m.has_threads && cg_split_budget >= 1 && m.functions.len >= 512 && p.nodes.len >= 32768 &&
++           p.coro.decls.len == 0 && !watch_active && !cg_ws_want_capture && p.jobs == 1 {
++            cg_cs_emit_bodies(p, m, bodies, slots, emit_scratch);
++            if m.publication_required { return; }
++        } else {
++            if opt_deferred_active { opt_finish_deferred_bounds_serial(p); }
++            let tid = if cg_pipeline_allowed && m.functions.len >= 512 {
++                cg_spawn_fin0()
++            } else { -1 };
++            emit_scratch.pipeline = tid >= 0;
++            cg_fin_clear();
++            var received = 0;
++            for item, index in m.functions {
++                cg_emit_function(p, m, item.node, index, item.elements, slots, emit_scratch);
++                if m.publication_required { break; }
++                if tid < 0 { wb_u(bodies, body.len); wb_raw(bodies, body); }
++                else if cg_fin_inflight >= 2 {
++                    received += cg_receive_bodies(bodies);
++                    cg_fin_inflight -= 1;
++                }
 +            }
-+        }
-+        if tid >= 0 {
-+            emit_scratch.pipeline = false;
-+            assert(qput(CgBodyJob {}));
-+            var err: u8[>..] = [];
-+            assert(thread_wait(tid, err));
-+            while received < emit_scratch.sent {
-+                let count = min(CG_BODY_BATCH, emit_scratch.sent - received);
-+                cg_receive_bodies(bodies, count);
-+                received += count;
++            if tid >= 0 {
++                emit_scratch.pipeline = false;
++                cg_fin_flush();
++                assert(qput(CgFinBatch {}));
++                var err: u8[>..] = [];
++                assert(thread_wait(tid, err));
++                while cg_fin_inflight > 0 {
++                    received += cg_receive_bodies(bodies);
++                    cg_fin_inflight -= 1;
++                }
++                if !m.publication_required {
++                    assert(received == m.functions.len);
++                    cg_finalized = received;
++                }
 +            }
-+            if !m.publication_required {
-+                assert(received == m.functions.len);
-+                cg_finalized = received;
-+            }
++            if m.publication_required { return; }
          }
-+        if m.publication_required { return; }
      } else if !packed {
          var patched: u8[>..] = []; var resolved: i64[>..] = [];
          for b in 0..buckets.len {
 --- a/selfhost/checker.goose
 +++ b/selfhost/checker.goose
-@@ -17488,7 +17488,7 @@
+@@ -17812,7 +17812,7 @@
  // Type checking, with its work tables. They are released before lifetime
  // analysis runs, which then reuses their storage.
  fn check_program_types_into(p: Program&, c: Checker&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
@@ -72,7 +82,7 @@
      if p.types.len == 0 { initialize_types(p); }
      // One table per full check. A watch edit can change the member list in place.
      if !watch_active && p.tokens.len >= 8192 { c.members.resize(8192, CheckMember {}); }
-@@ -17598,7 +17598,11 @@
+@@ -17924,7 +17924,11 @@
      }
      check_finish_components(p, c);
      check_validate_types(p);
@@ -85,7 +95,7 @@
      let scope_count = c.scopes.len;
      gp_grow_check_scope_column(scope_parents, scope_count);
      gp_grow_check_scope_column(scope_depths, scope_count);
-@@ -17625,9 +17629,9 @@
+@@ -17951,9 +17955,9 @@
      return true;
  }
  fn check_program_types(p: Program&, declarations_only: bool, scope_parents: i64[>..]&, scope_depths: i64[>..]&,
@@ -107,7 +117,7 @@
          out.append(",\"worker_used\":"); out.append(if emission.used { "true" } else { "false" });
          out.append(",\"worker_send_ns\":"); out.format(emission.send);
          out.append(",\"worker_join_ns\":"); out.format(emission.wait);
-@@ -1877,15 +1878,16 @@
+@@ -1926,14 +1927,15 @@
                  } else if !daemon_serve && !cache_active && emission_allowed(p, o) {
                      var parents: i64[>..] = []; var depths: i64[>..] = [];
                      var functions: i64[>..] = []; var refs: i64[>..] = [];
@@ -116,19 +126,16 @@
 +                    if check_program_types(p, false, parents, depths, functions, refs, early) && p.diagnostics.len == 0 {
                          var tid: i64 = -1;
                          if p.coro.decls.len == 0 && !p.has_checked_checkfree && !p.saw_inline_checkfree {
--                            // One launch packet. Sending these tables as separate queue messages
--                            // can leave a JS worker waiting for the main event loop at the join.
-+                            // The launch itself takes a private snapshot. On large inputs
-+                            // overlap its unpacking with the final validation pass.
+                             // Omit unused checker hash tables and sparse node_extra_direct
+                             // (reconstructed from node_extras on the worker).
                              let sent = clock_ns();
                              tid = thread_spawn_contained(emit_checked, o, EmitHeader {
 -                                entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
 +                                early: early, entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
-                                 type_indexed: p.type_indexed, type_scan_stamp: p.type_scan_stamp,
+                                 node_extra_direct_len: node_extra_direct.len, type_scan_stamp: p.type_scan_stamp,
                                  any_linear_type: p.any_linear_type
-                             }, text, messages, sources, tokens, nodes, types, symbols, type_properties,
-                             builtin_symbols, type_buckets, type_links, type_scan_marks, type_holds, enum_fixed_cache,
-@@ -1892,10 +1894,21 @@
+                             }, text, sources, tokens, nodes, types, symbols, type_properties,
+@@ -1941,10 +1943,21 @@
                              emission.send = clock_ns() - sent;
                              emission.attempted = true;
                          }
@@ -154,8 +161,8 @@
                          if tid >= 0 { finish_emission(tid); }
                      }
                  } else {
-@@ -2132,7 +2145,7 @@
-
+@@ -2340,7 +2353,7 @@
+ 
  // Part of the optional Wasm driver. Each instance has its own globals.
  struct EmissionStats {
 -    attempted: bool = false, used: bool = false,
@@ -163,25 +170,25 @@
      send: i64 = 0, wait: i64 = 0, optimize: i64 = 0, backend: i64 = 0
  }
  var emission = EmissionStats {};
-@@ -2145,11 +2158,13 @@
+@@ -2353,11 +2366,13 @@
             !o.check && !o.dump_ir && !o.run;
  }
-
+ 
 +struct EmitDecision { valid: bool }
  struct EmitHeader {
 +    early: bool,
      entry: i64, first_source: i64, node_extra_neg: i64,
-     type_indexed: i64, type_scan_stamp: i64, any_linear_type: bool
+     node_extra_direct_len: i64, type_scan_stamp: i64, any_linear_type: bool
  }
 -struct EmitResult { valid: bool, optimize: i64, backend: i64 }
 +struct EmitResult { valid: bool, finalized: i64, optimize: i64, backend: i64 }
-
+ 
  // The owner arrays are copied by thread_spawn. All cross-table links are IDs.
  // Only the main instance may issue diagnostics or publish files.
-@@ -2161,6 +2176,15 @@
-                        type_scan_marks: i64[>..], type_holds: i64[>..], enum_fixed_cache: i8[>..],
-                        node_extra_slots: i32[>..], node_extra_direct: i32[>..],
-                        node_extras: NodeExtra[>..], token_columns: TokenColumn[>..], inline_sites: InlineSite[>..]) {
+@@ -2367,6 +2382,15 @@
+                        type_properties: i8[>..], builtin_symbols: i64[>..],
+                        type_holds: i64[>..], enum_fixed_cache: i8[>..],
+                        node_extras: NodeExtra[>..], inline_sites: InlineSite[>..]) {
 +    // Do not touch the syntax tree until the parent accepts this snapshot.
 +    // On timeout the parent will emit from its checked copy instead.
 +    if h.early {
@@ -191,27 +198,34 @@
 +            return;
 +        }
 +    }
-     var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
-     var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
-     var idents = IdentPool {};
-@@ -2187,6 +2211,7 @@
+     var messages: u8[>..] = [];
+     var type_buckets: TypeBucket[>..] = []; var type_links: TypeLink[>..] = [];
+     var type_scan_marks: i64[>..] = []; var token_columns: TokenColumn[>..] = [];
+@@ -2410,15 +2434,22 @@
      p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
-
+ 
      var bytes: u8[>..] = [];
-+    cg_pipeline_allowed = o.jobs >= 3 && hardware_threads() >= 3;
++    let hw = hardware_threads();
++    cg_pipeline_allowed = o.jobs >= 3 && hw >= 3;
++    cg_split_budget = if o.jobs >= 3 && hw >= 3 { min(o.jobs, hw) - 2 } else { 0 };
++    opt_defer_bounds_allowed = cg_split_budget >= 1;
      p.emission_needs_proof = false;
      let start = clock_ns();
      optimize_program(p);
-@@ -2195,7 +2220,7 @@
+     let optimized = clock_ns();
+     if p.diagnostics.len == 0 && !p.emission_needs_proof { generate_wasm(p, bytes); }
++    opt_deferred_clear();
++    cg_split_budget = 0;
++    opt_defer_bounds_allowed = false;
      let valid = !p.emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0;
      let generated = clock_ns();
      if valid { qput(bytes); }
 -    qput(EmitResult { valid: valid, optimize: optimized - start, backend: generated - optimized });
 +    qput(EmitResult { valid: valid, finalized: cg_finalized, optimize: optimized - start, backend: generated - optimized });
  }
-
+ 
  // A contained trap or a missing proof leaves the fully checked parent intact.
-@@ -2206,6 +2231,7 @@
+@@ -2428,6 +2459,7 @@
      if thread_wait(tid, err) {
          let v = qget<EmitResult>();
          emission.used = v.valid;
