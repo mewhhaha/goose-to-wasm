@@ -13636,7 +13636,7 @@ fn life_type_may_need_named_result(p: const Program&, ty: i64) -> bool {
     if t.kind == TY_REF { return t.length_storage >= 0; }
     return false;
 }
-fn life_may_reach_local_with(p: const Program&, node: i64, candidate: i64, work: i64[>..]&) -> bool {
+fn life_may_reach_local_with(p: const Program&, node: i64, candidate: i64, work: i64[>..]&, needs_proof: bool&) -> bool {
     if (p.symbols[candidate].flags & S_CAPTURE) != 0 { return true; }
     work.clear(); work.push(node); var at = 0;
     while at < work.len {
@@ -13646,6 +13646,7 @@ fn life_may_reach_local_with(p: const Program&, node: i64, candidate: i64, work:
             if n.symbol == candidate { return true; }
             let symbol: const Symbol& = p.symbols[n.symbol];
             if (symbol.flags & (S_GLOBAL | S_PARAMETER | S_FUNCTION | S_BUILTIN | S_TYPE)) == 0 && (life_is_ref(p, symbol.type_id) || life_holds(p, symbol.type_id)) {
+                needs_proof = true;
                 var proof = symbol.provenance; if proof == -1 { return true; }
                 while proof >= 0 { if p.nodes[proof].symbol == candidate { return true; } proof = p.nodes[proof].next; }
             }
@@ -13663,7 +13664,8 @@ fn life_may_reach_local_with(p: const Program&, node: i64, candidate: i64, work:
 }
 fn life_may_reach_local(p: const Program&, node: i64, candidate: i64) -> bool {
     var work: i64[>..] = [];
-    return life_may_reach_local_with(p, node, candidate, work);
+    var ignored = false;
+    return life_may_reach_local_with(p, node, candidate, work, ignored);
 }
 inline fn life_type_may_need_named_result_cached(p: const Program&, ty: i64, memo: u8[>..]&) -> bool {
     if ty < 0 { return false; }
@@ -13686,7 +13688,7 @@ inline fn life_named_result_push(p: const Program&, work: i64[>..]&, id: i64) {
 }
 fn life_named_results_into(p: const Program&, function_node: i64, inline_body: bool, symbols: i64[>..]&, ordinals: i64[>..]&,
                            locals: i64[>..]&, returns: i64[>..]&, work: i64[>..]&, others: i64[>..]&, bound: i64[>..]&, reach_work: i64[>..]&,
-                           ty_memo: u8[>..]&) {
+                           ty_memo: u8[>..]&, needs_proof: bool&) {
     let fn_node: const Node& = p.nodes[function_node];
     if fn_node.type_id < 0 { return; }
     var body_node: i64 = fn_node.right; var result_type = p.types[fn_node.type_id].element;
@@ -13759,7 +13761,7 @@ fn life_named_results_into(p: const Program&, function_node: i64, inline_body: b
         }
         if candidate < 0 || blocked { continue; }
         for symbol in bound { if symbol == candidate { blocked = true; } }
-        for value in others { if life_may_reach_local_with(p, value, candidate, reach_work) { blocked = true; } }
+        for value in others { if life_may_reach_local_with(p, value, candidate, reach_work, needs_proof) { blocked = true; } }
         if blocked { continue; }
         symbols.push(candidate); ordinals.push(ordinal); bound.push(candidate);
     }
@@ -13770,6 +13772,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
     var work: i64[>..] = []; var others: i64[>..] = [];
     var bound: i64[>..] = []; var reach_work: i64[>..] = [];
     var ty_memo: u8[>..] = []; ty_memo.resize(p.types.len, 0);
+    var needs_proof = false;
     let sym_count = p.symbols.len;
     for s_id in 0..sym_count {
         let sym: const Symbol& = p.symbols[s_id];
@@ -13779,7 +13782,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
         if fn_n.kind != N_FUNCTION || fn_n.symbol != s_id || fn_n.type_id < 0 || fn_n.right < 0 || (fn_n.flags & F_CHECKED) == 0 { continue; }
         set_node_named_results(p, function_node, -1);
         symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, false, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
+        life_named_results_into(p, function_node, false, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, needs_proof);
         for candidate, index in symbols {
             let binding = p.nodes.len;
             p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
@@ -13796,7 +13799,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
         if origin < 0 || (p.nodes[origin].kind != N_FUNCTION && p.nodes[origin].kind != N_FUNCTION_VALUE) { continue; }
         set_node_named_results(p, function_node, -1);
         symbols.clear(); ordinals.clear();
-        life_named_results_into(p, function_node, true, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
+        life_named_results_into(p, function_node, true, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, needs_proof);
         for candidate, index in symbols {
             let binding = p.nodes.len;
             p.nodes.push(Node { integer: ordinals[index], kind: N_BINDING as i32, next: node_named_results(p, function_node),
@@ -13804,6 +13807,7 @@ fn life_refresh_named_results_for(p: Program&, inlined_blocks: const i64[:]) {
             set_node_named_results(p, function_node, binding);
         }
     }
+    if needs_proof { p.emission_needs_proof = true; }
 }
 // The locals a function, or an inlined body, returns by name (upstream
 // NamedResultOf): each result ordinal's top-level local that every return
@@ -13813,7 +13817,8 @@ fn life_named_results_of(p: const Program&, function_node: i64, inline_body: boo
     var work: i64[>..] = []; var others: i64[>..] = [];
     var bound: i64[>..] = []; var reach_work: i64[>..] = [];
     var ty_memo: u8[>..] = [];
-    life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo);
+    var ignored = false;
+    life_named_results_into(p, function_node, inline_body, symbols, ordinals, locals, returns, work, others, bound, reach_work, ty_memo, ignored);
 }
 
 struct LifeStandalone { function_node: i64, arguments: i64 }
@@ -16164,6 +16169,10 @@ fn life_try_pure_fast_path(p: const Program&, pool_references: const i64[:]) -> 
 fn check_lifetimes(p: Program&, scope_parent: const i64[>..]&, scope_depth: const i64[>..]&, scope_functions: const i64[>..]&, pool_references: const i64[:]) {
     if p.diagnostics.len > 0 { return; }
     if p.coro.decls.len == 0 && life_try_pure_fast_path(p, pool_references) { return; }
+    check_lifetimes_full(p, scope_parent, scope_depth, scope_functions, pool_references);
+}
+fn check_lifetimes_full(p: Program&, scope_parent: const i64[>..]&, scope_depth: const i64[>..]&, scope_functions: const i64[>..]&, pool_references: const i64[:]) {
+    if p.diagnostics.len > 0 { return; }
     let nodes = p.nodes.len; let types = p.types.len; let holds = p.type_holds.len;
     let messages = p.messages.len;
     var fp_hex: u8[>..] = [];

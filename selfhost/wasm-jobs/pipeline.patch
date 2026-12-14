@@ -107,7 +107,7 @@
          out.append(",\"worker_used\":"); out.append(if emission.used { "true" } else { "false" });
          out.append(",\"worker_send_ns\":"); out.format(emission.send);
          out.append(",\"worker_join_ns\":"); out.format(emission.wait);
-@@ -1877,14 +1878,15 @@
+@@ -1877,15 +1878,16 @@
                  } else if !daemon_serve && !cache_active && emission_allowed(p, o) {
                      var parents: i64[>..] = []; var depths: i64[>..] = [];
                      var functions: i64[>..] = []; var refs: i64[>..] = [];
@@ -124,7 +124,8 @@
                              tid = thread_spawn_contained(emit_checked, o, EmitHeader {
 -                                entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
 +                                early: early, entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
-                                 type_indexed: p.type_indexed, type_scan_stamp: p.type_scan_stamp
+                                 type_indexed: p.type_indexed, type_scan_stamp: p.type_scan_stamp,
+                                 any_linear_type: p.any_linear_type
                              }, text, messages, sources, tokens, nodes, types, symbols, type_properties,
                              builtin_symbols, type_buckets, type_links, type_scan_marks, type_holds, enum_fixed_cache,
 @@ -1892,10 +1894,21 @@
@@ -170,7 +171,7 @@
  struct EmitHeader {
 +    early: bool,
      entry: i64, first_source: i64, node_extra_neg: i64,
-     type_indexed: i64, type_scan_stamp: i64
+     type_indexed: i64, type_scan_stamp: i64, any_linear_type: bool
  }
 -struct EmitResult { valid: bool, optimize: i64, backend: i64 }
 +struct EmitResult { valid: bool, finalized: i64, optimize: i64, backend: i64 }
@@ -198,11 +199,11 @@
 
      var bytes: u8[>..] = [];
 +    cg_pipeline_allowed = o.jobs >= 3 && hardware_threads() >= 3;
-     emission_needs_proof = false;
+     p.emission_needs_proof = false;
      let start = clock_ns();
      optimize_program(p);
 @@ -2195,7 +2220,7 @@
-     let valid = !emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0;
+     let valid = !p.emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0;
      let generated = clock_ns();
      if valid { qput(bytes); }
 -    qput(EmitResult { valid: valid, optimize: optimized - start, backend: generated - optimized });

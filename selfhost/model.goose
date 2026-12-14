@@ -651,6 +651,8 @@ struct Program {
     check_only: bool = false, reachable_program: bool = false,
     dump_ir: bool = false,
     saw_inline_checkfree: bool = false, has_checked_checkfree: bool = false, any_linear_type: bool = false,
+    // Set during speculative emission if named-result analysis reads symbol.provenance.
+    emission_needs_proof: bool = false,
     // Time the lifetime pass took, reported apart from type checking.
     lifetime_ns: i64 = 0,
     // The program's total const for expansion size (upstream ExpansionClone,

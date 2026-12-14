@@ -25,6 +25,8 @@ root struct CcSplitUnitState {
     globs: i32[>..] = [],
     thunk_seen: bool[>..] = [],    // indexed by p.nodes id
     thunks: i32[>..] = [],
+    ov_thunk_seen: bool[>..] = [], // indexed by p.nodes id
+    ov_thunks: i32[>..] = [],
     po_seen: bool[>..] = [],       // indexed by p.symbols id
     pool_origins: i32[>..] = [],
     ib_seen: bool[>..] = [],       // indexed by p.symbols id
@@ -374,6 +376,7 @@ fn cc_split_unit_init(st: CcSplitUnitState&, node_count: i64, sym_count: i64, ty
     st.need.resize(type_count, 0);
     st.fn_seen.resize(node_count, false);
     st.thunk_seen.resize(node_count, false);
+    st.ov_thunk_seen.resize(node_count, false);
     st.glob_seen.resize(sym_count, false);
     st.po_seen.resize(sym_count, false);
     st.ib_seen.resize(sym_count, false);
@@ -387,6 +390,8 @@ fn cc_split_unit_reset(st: CcSplitUnitState&) {
     st.fns.clear();
     for nid in st.thunks { st.thunk_seen[nid] = false; }
     st.thunks.clear();
+    for nid in st.ov_thunks { st.ov_thunk_seen[nid] = false; }
+    st.ov_thunks.clear();
     for sid in st.globs { st.glob_seen[sid] = false; }
     st.globs.clear();
     for sid in st.pool_origins { st.po_seen[sid] = false; }
@@ -698,6 +703,17 @@ fn cc_split_rewrite(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnitState&
                     if !st.thunk_seen[nid] { st.thunk_seen[nid] = true; st.thunks.push(nid as i32); }
                     if i > copy_from_at { out.append(buf[copy_from_at..i]); }
                     out.append("g_cpool_thunk_"); cc_split_hex12(out, tbl.fn_stable[nid]);
+                    i = end_d; copy_from_at = i; continue;
+                }
+            } else if cc_split_match(buf, p2, to, "cpool_ov_thunk_") {
+                var end_d: i64 = 0;
+                let nid = cc_split_digits(buf, p2 + 15, to, n_lim, end_d);
+                if nid >= 0 && tbl.fn_stable[nid] != 0 {
+                    st.has_cpool = true;
+                    cc_split_mark_fn(st, nid);
+                    if !st.ov_thunk_seen[nid] { st.ov_thunk_seen[nid] = true; st.ov_thunks.push(nid as i32); }
+                    if i > copy_from_at { out.append(buf[copy_from_at..i]); }
+                    out.append("g_cpool_ov_thunk_"); cc_split_hex12(out, tbl.fn_stable[nid]);
                     i = end_d; copy_from_at = i; continue;
                 }
             } else if cc_split_match(buf, p2, to, "cpool_") {

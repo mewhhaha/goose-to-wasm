@@ -5308,7 +5308,19 @@ fn cc_parallel_builtin_kind(p: Program&, function: i64, needs_env: const bool[:]
         if same_bytes(name, "gp_default_jobs") && cc_kind(p, result) == TY_INT && p.types[result].count == 64 && (p.types[result].flags & TF_UNSIGNED) == 0 { return 2; }
         if same_bytes(name, "gp_barrier") && cc_kind(p, result) == TY_VOID { return 3; }
         if same_bytes(name, "gp_watch_daemon_check") && result == TYPE_BOOL { return 11; }
+        if same_bytes(name, "gp_overlap_copied") && cc_kind(p, result) == TY_VOID { return 16; }
+        if same_bytes(name, "gp_overlap_wait") && result == TYPE_BOOL { return 17; }
+        if same_bytes(name, "gp_overlap_drop_stashed") && cc_kind(p, result) == TY_VOID { return 21; }
         return 0;
+    }
+    if result == TYPE_BOOL && p.nodes[n.first].next < 0 {
+        let a = p.nodes[n.first].type_id;
+        if same_bytes(name, "gp_overlap_stash_bytes") && cc_kind(p, a) == TY_SLICE && p.types[a].element == TYPE_U8 { return 18; }
+        if same_bytes(name, "gp_overlap_write_stashed") && cc_kind(p, a) == TY_SLICE && p.types[a].element == TYPE_U8 { return 19; }
+        if same_bytes(name, "gp_overlap_take_stashed") && cc_kind(p, a) == TY_REF && !cc_relative_cell(p, a) && !cc_flat_image_reference(p, a) && !cc_run_reference(p, a) {
+            let arr_ty = p.types[a].element;
+            if cc_kind(p, arr_ty) == TY_ARRAY && p.types[arr_ty].array_kind == A_GROW && p.types[arr_ty].element == TYPE_U8 { return 20; }
+        }
     }
     if result == TYPE_BOOL && same_bytes(name, "gp_watch_output_matches") {
         let a = p.nodes[n.first].type_id;
@@ -5432,6 +5444,12 @@ fn cc_parallel_is_spmd(p: Program&, function: i64) -> bool {
     let tok = p.symbols[n.symbol].name_token;
     return tok >= 0 && tok < p.tokens.len && same_bytes(token_text(p, tok), "gp_parse_spmd_dispatch");
 }
+fn cc_parallel_is_overlap(p: Program&, function: i64) -> bool {
+    let n: const Node& = p.nodes[function];
+    if n.symbol < 0 { return false; }
+    let tok = p.symbols[n.symbol].name_token;
+    return tok >= 0 && tok < p.tokens.len && same_bytes(token_text(p, tok), "gp_overlap_start");
+}
 fn cc_parallel_find_range(p: Program&, emittable: const i32[:], needs_env: const bool[:], dispatch_node: i64) -> i64 {
     let dn: const Node& = p.nodes[dispatch_node];
     if dn.kind != N_FUNCTION || dn.symbol < 0 || needs_env[dispatch_node] { return -1; }
@@ -5441,6 +5459,26 @@ fn cc_parallel_find_range(p: Program&, emittable: const i32[:], needs_env: const
     let dname = token_text(p, tok);
     if dname.len < 15 || dname[0] != 'g' || dname[1] != 'p' || dname[2] != '_' { return -1; }
     if cc_kind(p, cc_function_result(p, dispatch_node)) != TY_BOOL { return -1; }
+    if same_bytes(dname, "gp_overlap_start") {
+        let p0 = dn.first; if p0 < 0 { return -1; }
+        let p1 = p.nodes[p0].next; if p1 < 0 || p.nodes[p1].next >= 0 { return -1; }
+        let t0 = p.nodes[p0].type_id; let t1 = p.nodes[p1].type_id;
+        if cc_kind(p, t0) != TY_REF || cc_relative_cell(p, t0) || cc_flat_image_reference(p, t0) || cc_run_reference(p, t0) { return -1; }
+        if cc_kind(p, t1) != TY_REF || cc_relative_cell(p, t1) || cc_flat_image_reference(p, t1) || cc_run_reference(p, t1) { return -1; }
+        for candidate in emittable {
+            let rn: const Node& = p.nodes[candidate];
+            if rn.kind != N_FUNCTION || rn.symbol < 0 || needs_env[candidate] { continue; }
+            if (rn.flags & (F_EXTERN | F_EXPORT | F_LOCATED | F_NONLOCAL)) != 0 { continue; }
+            if cc_kind(p, cc_function_result(p, candidate)) != TY_VOID { continue; }
+            let rtok = p.symbols[rn.symbol].name_token;
+            if rtok < 0 || rtok >= p.tokens.len || !same_bytes(token_text(p, rtok), "gp_overlap_worker") { continue; }
+            let r0 = rn.first; if r0 < 0 { continue; }
+            let r1 = p.nodes[r0].next; if r1 < 0 || p.nodes[r1].next >= 0 { continue; }
+            if p.nodes[r0].type_id != t0 || p.nodes[r1].type_id != t1 { continue; }
+            return candidate;
+        }
+        return -1;
+    }
     let want = cc_parallel_range_name(dname);
     if want.len == 0 { return -1; }
     let p0 = dn.first; if p0 < 0 { return -1; }
@@ -5503,6 +5541,12 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             else if pb == 5 { cc_text(out, "return g_editor_tool();"); }
             else if pb == 11 { cc_text(out, "return g_watch_daemon_check();"); }
             else if pb == 15 { cc_text(out, "g_daemon_serve_finish("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 16 { cc_text(out, "g_cpool_overlap_copied();"); }
+            else if pb == 17 { cc_text(out, "return g_cpool_overlap_wait();"); }
+            else if pb == 18 { cc_text(out, "return g_cpool_overlap_stash("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 19 { cc_text(out, "return g_cpool_overlap_write("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 20 { cc_text(out, "return g_cpool_overlap_take("); cc_param(p, out, function, 0); cc_text(out, ");"); }
+            else if pb == 21 { cc_text(out, "g_cpool_overlap_drop();"); }
             else {
                 let cname = if pb == 6 { "g_sha256_blocks" } else if pb == 7 { "g_watch_events" } else if pb == 9 { "g_wtime_aot_emit" } else if pb == 10 { "g_watch_write_spliced" } else if pb == 12 { "g_watch_output_matches" } else if pb == 13 { "g_daemon_client" } else if pb == 14 { "g_daemon_serve_next" } else { "g_os_write_atomic" };
                 let argc = if pb == 6 || pb == 13 { 3 } else if pb == 9 { 6 } else if pb == 10 { 8 } else if pb == 12 { 1 } else if pb == 14 { 5 } else { 2 };
@@ -5513,13 +5557,20 @@ fn cc_emit_function(program: Program, out: u8[>..]&, function: i64, function_ind
             cc_text(out, "\n}\n"); cc_parameter_aliases(p, out, function, true); return cc_finish_emission(p, out, function, needs_env, 0, sink);
         }
         if parallel_range >= 0 {
-            let p0 = n.first; let p1 = p.nodes[p0].next; let p2 = p.nodes[p1].next;
-            cc_text(out, "if("); cc_id(out, "g_s", p.nodes[p0].symbol); cc_text(out, " > 1 && "); cc_id(out, "g_s", p.nodes[p2].symbol);
-            cc_text(out, ".len > 1){GPoolCall2 g_pkt={"); cc_id(out, "g_s", p.nodes[p1].symbol); cc_text(out, ","); cc_id(out, "g_s", p.nodes[p2].symbol);
-            if cc_parallel_is_spmd(p, function) { cc_text(out, "};if(g_cpool_run_spmd("); }
-            else { cc_text(out, "};if(g_cpool_run("); }
-            cc_id(out, "g_s", p.nodes[p0].symbol); cc_text(out, ","); cc_id(out, "g_s", p.nodes[p2].symbol);
-            cc_text(out, ".len,g_base,g_cpool_thunk_"); cc_number(out, parallel_range); cc_text(out, ",&g_pkt))return 1;}\n");
+            if cc_parallel_is_overlap(p, function) {
+                let p0 = n.first; let p1 = p.nodes[p0].next;
+                cc_text(out, "if(g_cpool_overlap_start(g_cpool_ov_thunk_"); cc_number(out, parallel_range);
+                cc_text(out, ","); cc_id(out, "g_s", p.nodes[p0].symbol);
+                cc_text(out, ","); cc_id(out, "g_s", p.nodes[p1].symbol); cc_text(out, "))return 1;\n");
+            } else {
+                let p0 = n.first; let p1 = p.nodes[p0].next; let p2 = p.nodes[p1].next;
+                cc_text(out, "if("); cc_id(out, "g_s", p.nodes[p0].symbol); cc_text(out, " > 1 && "); cc_id(out, "g_s", p.nodes[p2].symbol);
+                cc_text(out, ".len > 1){GPoolCall2 g_pkt={"); cc_id(out, "g_s", p.nodes[p1].symbol); cc_text(out, ","); cc_id(out, "g_s", p.nodes[p2].symbol);
+                if cc_parallel_is_spmd(p, function) { cc_text(out, "};if(g_cpool_run_spmd("); }
+                else { cc_text(out, "};if(g_cpool_run("); }
+                cc_id(out, "g_s", p.nodes[p0].symbol); cc_text(out, ","); cc_id(out, "g_s", p.nodes[p2].symbol);
+                cc_text(out, ".len,g_base,g_cpool_thunk_"); cc_number(out, parallel_range); cc_text(out, ",&g_pkt))return 1;}\n");
+            }
         }
     }
     if (n.flags & (F_EXTERN | F_EXPORT | F_THREAD)) != 0 {
@@ -6168,6 +6219,14 @@ fn cc_split_assemble_unit(p: Program&, tbl: const CcSplitTable&, st: CcSplitUnit
         cc_number(raw, target); cc_text(raw, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
         cc_split_rewrite(p, tbl, st, raw, 0, raw.len, thunks_out, false);
     }
+    cc_split_sort_by_u64(st.ov_thunks, tbl.fn_stable, sort_tmp);
+    for target in st.ov_thunks {
+        raw.clear();
+        cc_text(raw, "static void g_cpool_ov_thunk_"); cc_number(raw, target);
+        cc_text(raw, "(int64_t g_base,GRef g_ctx,GRef g_out){g_fn");
+        cc_number(raw, target); cc_text(raw, "(g_base,g_ctx,g_out);}\n");
+        cc_split_rewrite(p, tbl, st, raw, 0, raw.len, thunks_out, false);
+    }
 
     // 2. Transitive demanded helper closure (in deterministic unit type order).
     var work: i64[>..] = [];
@@ -6619,9 +6678,15 @@ fn generate_c_impl(p: Program&, out: u8[>..]&, split_dir: const u8[:], requested
             for seen in emitted_thunks { if seen == target { dup = true; break; } }
             if !dup {
                 emitted_thunks.push(target);
-                cc_text(mid_out, "static void g_cpool_thunk_"); cc_number(mid_out, target);
-                cc_text(mid_out, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
-                cc_number(mid_out, target); cc_text(mid_out, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
+                if cc_parallel_is_overlap(p, node) {
+                    cc_text(mid_out, "static void g_cpool_ov_thunk_"); cc_number(mid_out, target);
+                    cc_text(mid_out, "(int64_t g_base,GRef g_ctx,GRef g_out){g_fn");
+                    cc_number(mid_out, target); cc_text(mid_out, "(g_base,g_ctx,g_out);}\n");
+                } else {
+                    cc_text(mid_out, "static void g_cpool_thunk_"); cc_number(mid_out, target);
+                    cc_text(mid_out, "(int64_t g_base,const void *g_raw,int64_t g_begin,int64_t g_end){const GPoolCall2 *g_call=(const GPoolCall2*)g_raw;g_fn");
+                    cc_number(mid_out, target); cc_text(mid_out, "(g_base,g_call->ctx,g_call->out,g_begin,g_end);}\n");
+                }
             }
         }
     }

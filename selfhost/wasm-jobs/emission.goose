@@ -15,7 +15,7 @@ fn emission_allowed(p: const Program&, o: const DriverOptions&) -> bool {
 
 struct EmitHeader {
     entry: i64, first_source: i64, node_extra_neg: i64,
-    type_indexed: i64, type_scan_stamp: i64
+    type_indexed: i64, type_scan_stamp: i64, any_linear_type: bool
 }
 struct EmitResult { valid: bool, optimize: i64, backend: i64 }
 
@@ -46,7 +46,7 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     };
     p.entry = h.entry; p.first_decl_source = h.first_source;
     p.node_extra_neg = h.node_extra_neg; p.type_indexed = h.type_indexed;
-    p.type_scan_stamp = h.type_scan_stamp;
+    p.type_scan_stamp = h.type_scan_stamp; p.any_linear_type = h.any_linear_type;
     p.optimization = o.optimization; p.debug = o.debug; p.library = o.library;
     p.reachable_program = o.reachable_program; p.expansion_limit = o.expansion_limit;
     if o.memory64 { p.pointer_bytes = 8; p.wide = true; p.control_bytes = 48; p.control_align = 8; }
@@ -55,12 +55,12 @@ thread_fn emit_checked(o: DriverOptions, h: EmitHeader,
     p.region_stats = o.region_stats; p.bundled_host = o.bundled_host;
 
     var bytes: u8[>..] = [];
-    emission_needs_proof = false;
+    p.emission_needs_proof = false;
     let start = clock_ns();
     optimize_program(p);
     let optimized = clock_ns();
-    if p.diagnostics.len == 0 && !emission_needs_proof { generate_wasm(p, bytes); }
-    let valid = !emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0;
+    if p.diagnostics.len == 0 && !p.emission_needs_proof { generate_wasm(p, bytes); }
+    let valid = !p.emission_needs_proof && p.diagnostics.len == 0 && p.warnings.len == 0;
     let generated = clock_ns();
     if valid { qput(bytes); }
     qput(EmitResult { valid: valid, optimize: optimized - start, backend: generated - optimized });

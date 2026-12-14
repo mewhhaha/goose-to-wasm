@@ -205,7 +205,6 @@ static void g_cpool_worker_release(void) {
 static void g_cpool_worker_entry(uint8_t *arg) {
     int64_t slot = 0;
     memcpy(&slot, arg, sizeof slot);
-    gs_gl = g_cpool.main_gl;
     g_stack_check_init();
     g_region_pool_begin(g_cpool.worker_regions);
     uint64_t seen_gen = 0;
@@ -222,6 +221,7 @@ static void g_cpool_worker_entry(uint8_t *arg) {
             break;
         }
         seen_gen = g_cpool.generation;
+        gs_gl = g_cpool.main_gl;
         GPoolRangeFn fn = g_cpool.fn;
         const void *pkt = g_cpool.pkt;
         int spmd = g_cpool.spmd_mode;
@@ -289,7 +289,8 @@ static void g_cpool_shutdown(void) {
 }
 
 static void g_cpool_ensure_workers_locked(int64_t want_workers) {
-    if (!g_cpool.main_gl) g_cpool.main_gl = gs_gl;
+    // Publish the current dispatch owner's globals along with its work.
+    g_cpool.main_gl = gs_gl;
     if (!g_cpool.shutdown_registered) {
         g_cpool.shutdown_registered = 1;
         atexit(g_cpool_shutdown);
@@ -399,6 +400,118 @@ static uint8_t g_cpool_run_spmd(int64_t jobs, int64_t max_threads, int64_t main_
     g_cpool.max_workers = 0;
     if (g_cpool.spmd_discard) g_cp_cond_broadcast(&g_cpool.work_cv);
     g_cp_mutex_unlock(&g_cpool.lock);
+    return 1;
+}
+
+typedef void (*GOverlapWorkerFn)(int64_t g_base, GRef ctx, GRef out);
+
+typedef struct {
+    GPoolMutex lock;
+    GPoolCond cv;
+    int initialized;
+    int active;
+    int copied;
+    int64_t tid;
+    GOverlapWorkerFn fn;
+    GRef ctx;
+    GRef out;
+    uint8_t *stash;
+    size_t stash_len;
+} GOverlapState;
+
+G_SHARED GOverlapState g_cpool_overlap;
+
+static void g_cpool_overlap_copied(void) {
+    if (!g_cpool_overlap.initialized) return;
+    g_cp_mutex_lock(&g_cpool_overlap.lock);
+    g_cpool_overlap.copied = 1;
+    g_cp_cond_broadcast(&g_cpool_overlap.cv);
+    g_cp_mutex_unlock(&g_cpool_overlap.lock);
+}
+
+static void g_cpool_overlap_release(void) {
+    g_in_goose = 0;
+    g_cpool_overlap_copied();
+    g_transfer_drop();
+    g_region_pool_release();
+}
+
+static void g_cpool_overlap_entry(uint8_t *arg) {
+    (void)arg;
+    g_stack_check_init();
+    g_region_pool_begin(g_cpool.worker_regions);
+    g_in_goose = 1;
+    g_cpool_overlap.fn(0, g_cpool_overlap.ctx, g_cpool_overlap.out);
+    g_in_goose = 0;
+}
+
+static void g_cpool_overlap_drop(void) {
+    free(g_cpool_overlap.stash);
+    g_cpool_overlap.stash = NULL;
+    g_cpool_overlap.stash_len = 0;
+}
+
+static uint8_t g_cpool_overlap_start(GOverlapWorkerFn fn, GRef ctx, GRef out) {
+    if (!g_cpool.initialized || g_cpool_overlap.active) return 0;
+    if (!g_cpool_overlap.initialized) {
+        g_cp_mutex_init(&g_cpool_overlap.lock);
+        g_cp_cond_init(&g_cpool_overlap.cv);
+        g_cpool_overlap.initialized = 1;
+    }
+    g_cpool_overlap_drop();
+    g_cpool_overlap.active = 1;
+    g_cpool_overlap.copied = 0;
+    g_cpool_overlap.fn = fn;
+    g_cpool_overlap.ctx = ctx;
+    g_cpool_overlap.out = out;
+    int dummy = 0;
+    g_cpool_overlap.tid = gs_thread_start(
+        g_worker_run, g_cpool_overlap_release, g_cpool_overlap_entry,
+        &dummy, (int64_t)sizeof dummy, 1);
+    g_cp_mutex_lock(&g_cpool_overlap.lock);
+    while (!g_cpool_overlap.copied) {
+        g_cp_cond_wait(&g_cpool_overlap.cv, &g_cpool_overlap.lock);
+    }
+    g_cp_mutex_unlock(&g_cpool_overlap.lock);
+    return 1;
+}
+
+static uint8_t g_cpool_overlap_wait(void) {
+    if (!g_cpool_overlap.active) return 0;
+    int64_t tid = g_cpool_overlap.tid;
+    g_cpool_overlap.active = 0;
+    g_cpool_overlap.tid = -1;
+    return gs_thread_wait(tid, NULL, NULL, "<overlap>", 0);
+}
+
+static uint8_t g_cpool_overlap_stash(GSlice bytes) {
+    g_cpool_overlap_drop();
+    if (bytes.len <= 0) return 0;
+    uint8_t *buf = (uint8_t *)malloc((size_t)bytes.len);
+    if (!buf) return 0;
+    memcpy(buf, g_address(bytes.base), (size_t)bytes.len);
+    g_cpool_overlap.stash = buf;
+    g_cpool_overlap.stash_len = (size_t)bytes.len;
+    return 1;
+}
+
+static uint8_t g_cpool_overlap_write(GSlice path) {
+    if (!g_cpool_overlap.stash || g_cpool_overlap.stash_len == 0) return 0;
+    GSlice d = { g_ref(g_cpool_overlap.stash), (int64_t)g_cpool_overlap.stash_len };
+    uint8_t ok = g_os_write_file(path, d) ? 1 : 0;
+    g_cpool_overlap_drop();
+    return ok;
+}
+
+static uint8_t g_cpool_overlap_take(GRef dst) {
+    if (!g_cpool_overlap.stash || g_cpool_overlap.stash_len == 0) return 0;
+    int64_t n = (int64_t)g_cpool_overlap.stash_len;
+    g_reserve(dst, 3, -1, 0, 1, n);
+    g_set_len(dst, 3, -1, 0, n);
+    GArray a;
+    memcpy(&a, g_address(dst), sizeof a);
+    memcpy(a.data, g_cpool_overlap.stash, (size_t)n);
+    g_cpool_overlap_drop();
     return 1;
 }
 

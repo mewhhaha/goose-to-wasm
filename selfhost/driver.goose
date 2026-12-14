@@ -1848,6 +1848,9 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
                     code = 0; break;
                 }
+                var native_ov_used = false;
+                var native_ov_aot = false;
+                var native_ov_out = NativeOverlapOut {};
                 if seed_ws {
                     if check_program_types_into(p, ws_chk, false, ws_scope_parents, ws_scope_depths, ws_scope_functions, ws_pool_references) {
                         let lifetimes_started = clock_ns();
@@ -1863,6 +1866,52 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                         if watch_active && p.diagnostics.len > 0 {
                             if watch_chk_was_priming { watch_chk_clear(); }
                             else if watch_chk_was_replaying { watch_chk_rollback_replay(); }
+                        }
+                    }
+                } else if native_overlap_allowed(p, o, daemon_serve, session_mode) {
+                    var sp: i64[>..] = []; var sd: i64[>..] = [];
+                    var sf: i64[>..] = []; var pr: i64[>..] = [];
+                    if check_program_types(p, false, sp, sd, sf, pr) && p.diagnostics.len == 0 {
+                        let pure = p.coro.decls.len == 0 && life_try_pure_fast_path(p, pr);
+                        var ov_started = false;
+                        if !pure && p.coro.decls.len == 0 && !p.has_checked_checkfree && !p.saw_inline_checkfree {
+                            let can_aot_prepare = o.target == 2 && !cache_active && gp_wtime_aot_emit(-1, 0, 0, "", "", "") == 1;
+                            {
+                                let ov_ctx = NativeOverlapCtx {
+                                    o: o, jobs: p.jobs - 1, do_aot: can_aot_prepare,
+                                    entry: p.entry, first_source: p.first_decl_source, node_extra_neg: p.node_extra_neg,
+                                    type_indexed: p.type_indexed, type_scan_stamp: p.type_scan_stamp,
+                                    any_linear_type: p.any_linear_type,
+                                    text: text[..], messages: messages[..], sources: sources[..],
+                                    tokens: tokens[..], nodes: nodes[..], types: types[..], symbols: symbols[..],
+                                    type_properties: type_properties[..], builtin_symbols: builtin_symbols[..],
+                                    type_buckets: type_buckets[..], type_links: type_links[..],
+                                    type_scan_marks: type_scan_marks[..], type_holds: type_holds[..],
+                                    enum_fixed_cache: enum_fixed_cache[..],
+                                    node_extra_slots: node_extra_slots[..], node_extra_direct: node_extra_direct[..],
+                                    node_extras: node_extras[..], token_columns: token_columns[..],
+                                    inline_sites: inline_sites[..],
+                                };
+                                ov_started = gp_overlap_start(ov_ctx, native_ov_out);
+                            }
+                        }
+                        let orig_jobs = p.jobs;
+                        if ov_started { p.jobs = 1; }
+                        if !pure {
+                            let lt_start = clock_ns();
+                            check_lifetimes_full(p, sp, sd, sf, pr);
+                            p.lifetime_ns = clock_ns() - lt_start;
+                        }
+                        if p.diagnostics.len == 0 { check_validate_thread_globals(p); }
+                        p.jobs = orig_jobs;
+                        if ov_started {
+                            let ov_ok = gp_overlap_wait();
+                            native_ov_used = ov_ok && native_ov_out.valid && p.diagnostics.len == 0;
+                            native_ov_aot = native_ov_used && native_ov_out.aot_prepared;
+                            if !native_ov_used {
+                                if ov_ok && native_ov_out.aot_prepared { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                                else { gp_overlap_drop_stashed(); }
+                            }
                         }
                     }
                 } else {
@@ -1902,7 +1951,8 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     }
                     code = 0; break;
                 }
-                optimize_program(p); let optimized = clock_ns();
+                if !native_ov_used { optimize_program(p); }
+                let optimized = clock_ns();
                 if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
                 var pre_sym_flags: i64[>..] = [];
                 var pre_node_flags: i64[>..] = [];
@@ -1933,6 +1983,14 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     } else {
                         generate_c(p, output);
                     }
+                } else if native_ov_used {
+                    if cache_active || (is_aot && !native_ov_aot) {
+                        if !gp_overlap_take_stashed(output) {
+                            native_ov_used = false;
+                            optimize_program(p);
+                            if p.diagnostics.len == 0 { generate_wasm(p, output, cg_store); }
+                        }
+                    }
                 } else {
                     if seed_ws && p.optimization == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree {
                         cg_ws_want_capture = true;
@@ -1941,10 +1999,18 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     cg_ws_want_capture = false;
                 }
                 let generated = clock_ns();
-                if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
+                if p.diagnostics.len > 0 {
+                    if native_ov_aot { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                    else if native_ov_used { gp_overlap_drop_stashed(); }
+                    driver_diagnostics(p, o); code = 1; break;
+                }
                 var c_path: u8[>..] = [];
                 if link_shared { c_path.append(paths[output_start..output_end]); c_path.append(".goose.c"); }
-                if !driver_outputs_distinct(p, paths[output_start..output_end], paths[stats_start..stats_end], paths[dependency_start..dependency_end], paths[header_start..header_end], paths[runtime_start..runtime_end], c_path, run_binary, aot_wasm_path) { code = 1; break; }
+                if !driver_outputs_distinct(p, paths[output_start..output_end], paths[stats_start..stats_end], paths[dependency_start..dependency_end], paths[header_start..header_end], paths[runtime_start..runtime_end], c_path, run_binary, aot_wasm_path) {
+                    if native_ov_aot { gp_wtime_aot_emit(-3, 0, 0, "", "", ""); }
+                    else if native_ov_used { gp_overlap_drop_stashed(); }
+                    code = 1; break;
+                }
                 if runtime_end > runtime_start {
                     var runtime_out: u8[>..] = [];
                     generate_c_runtime(runtime_out);
@@ -1984,10 +2050,17 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                     delete_file(c_path);
                     if scode != 0 { code = scode; break; }
                 } else if is_aot {
-                    let acode = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
-                    if acode != 0 { code = acode; break; }
+                    if native_ov_aot {
+                        let acode = gp_wtime_aot_emit(-3, 0, 0, "", "", paths[output_start..output_end]);
+                        if acode != 0 { code = acode; break; }
+                    } else {
+                        let acode = driver_aot_build(o, output, aot_wasm_path, paths[output_start..output_end], paths[cache_start..cache_end], win);
+                        if acode != 0 { code = acode; break; }
+                    }
                 } else if !did_c_split {
-                    if seed_ws && o.target == 0 && output.len > 0 {
+                    if native_ov_used && !cache_active {
+                        if !gp_overlap_write_stashed(paths[output_start..output_end]) { driver_error("cannot write output"); code = 1; break; }
+                    } else if seed_ws && o.target == 0 && output.len > 0 {
                         var empty_b: u8[0] = [];
                         var k1: u8[1] = [0]; var o1: i64[1] = [0]; var l1: i64[1] = [output.len];
                         if !gp_watch_write_spliced(paths[output_start..output_end], output[..], empty_b[..], empty_b[..], k1[..], o1[..], l1[..], false) {
@@ -2008,12 +2081,15 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
                                         p.cache_probe_text[p.life_isl_data_start..p.life_isl_data_start + p.life_isl_data_len], win);
                     stored_artifact = driver_store_entry(p, o, cdir, cache_key, cache_mode, output);
                 }
-                if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], output.len, parsed - started, checked - parsed, optimized - checked, generated - optimized, stored_artifact, false) {
+                let final_bytes = if native_ov_used { native_ov_out.wasm_len } else { output.len };
+                let final_opt_ns = if native_ov_used { native_ov_out.optimize_ns } else { optimized - checked };
+                let final_bck_ns = if native_ov_used { native_ov_out.backend_ns } else { generated - optimized };
+                if stats_end > stats_start && !driver_stats(p, paths[stats_start..stats_end], final_bytes, parsed - started, checked - parsed, final_opt_ns, final_bck_ns, stored_artifact, false) {
                     driver_error("cannot write statistics"); code = 1; break;
                 }
                 if dependency_end > dependency_start && !driver_dependencies(p, paths[dependency_start..dependency_end]) { driver_error("cannot write dependency manifest"); code = 1; break; }
                 if p.warnings.len > 0 { driver_diagnostics(p, o); }
-                daemon_last_out_bytes = output.len;
+                daemon_last_out_bytes = final_bytes;
                 if seed_ws { ws_seed_baseline(p, ws_chk, ws, pre_sym_flags[..], pre_node_flags[..], ws_scope_parents.len, ws_pool_references.len, false); }
                 if !o.run || link_shared { code = 0; break; }
                 var command: u8[>..] = [];
@@ -2091,4 +2167,126 @@ fn driver_run_session(arguments_in: u8[:][:], o_in: const DriverOptions&, daemon
             watch_wait_dirty(events, dirty_probes, dirty_bytes, dirty_starts, dirty_lens);
         }
     }
+}
+
+struct NativeOverlapCtx {
+    o: DriverOptions,
+    jobs: i64,
+    do_aot: bool,
+    entry: i64, first_source: i64, node_extra_neg: i64,
+    type_indexed: i64, type_scan_stamp: i64, any_linear_type: bool,
+    text: const u8[:], messages: const u8[:], sources: const Source[:],
+    tokens: const Token[:], nodes: const Node[:], types: const Type[:], symbols: const Symbol[:],
+    type_properties: const i8[:], builtin_symbols: const i64[:],
+    type_buckets: const TypeBucket[:], type_links: const TypeLink[:],
+    type_scan_marks: const i64[:], type_holds: const i64[:], enum_fixed_cache: const i8[:],
+    node_extra_slots: const i32[:], node_extra_direct: const i32[:],
+    node_extras: const NodeExtra[:], token_columns: const TokenColumn[:], inline_sites: const InlineSite[:],
+}
+struct NativeOverlapOut {
+    valid: bool = false,
+    aot_prepared: bool = false,
+    optimize_ns: i64 = 0,
+    backend_ns: i64 = 0,
+    aot_ns: i64 = 0,
+    wasm_len: i64 = 0,
+}
+
+fn native_overlap_allowed(p: const Program&, o: const DriverOptions&, daemon_serve: bool, session_mode: bool) -> bool {
+    return gp_native_available() && p.jobs >= 3 && p.nodes.len >= 32768 &&
+           !daemon_serve && !session_mode && !o.watch && !o.check && !o.dump_ir &&
+           !o.shared && !o.library && !o.debug && !o.region_stats &&
+           o.profile_arg < 0 && o.header_arg < 0 && o.emit_runtime_arg < 0 &&
+           o.c_split_dir_arg < 0 && (o.target == 0 || o.target == 2);
+}
+
+fn gp_overlap_copied() {}
+fn gp_overlap_wait() -> bool { return false; }
+fn gp_overlap_stash_bytes(bytes: const u8[:]) -> bool { return false; }
+fn gp_overlap_write_stashed(path: const u8[:]) -> bool { return false; }
+fn gp_overlap_take_stashed(dst: u8[>..]&) -> bool { return false; }
+fn gp_overlap_drop_stashed() {}
+
+fn gp_overlap_worker(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) {
+    let o = ctx.o;
+    let jobs = ctx.jobs;
+    let do_aot = ctx.do_aot;
+    let h_entry = ctx.entry;
+    let h_first_source = ctx.first_source;
+    let h_node_extra_neg = ctx.node_extra_neg;
+    let h_type_indexed = ctx.type_indexed;
+    let h_type_scan_stamp = ctx.type_scan_stamp;
+    let h_any_linear_type = ctx.any_linear_type;
+    var text: u8[>..] = []; text.append(ctx.text);
+    var messages: u8[>..] = []; messages.append(ctx.messages);
+    var sources: Source[>..] = []; sources.append(ctx.sources);
+    var tokens: Token[>..] = []; tokens.append(ctx.tokens);
+    var nodes: Node[>..] = []; nodes.append(ctx.nodes);
+    var types: Type[>..] = []; types.append(ctx.types);
+    var symbols: Symbol[>..] = []; symbols.append(ctx.symbols);
+    var type_properties: i8[>..] = []; type_properties.append(ctx.type_properties);
+    var builtin_symbols: i64[>..] = []; builtin_symbols.append(ctx.builtin_symbols);
+    var type_buckets: TypeBucket[>..] = []; type_buckets.append(ctx.type_buckets);
+    var type_links: TypeLink[>..] = []; type_links.append(ctx.type_links);
+    var type_scan_marks: i64[>..] = []; type_scan_marks.append(ctx.type_scan_marks);
+    var type_holds: i64[>..] = []; type_holds.append(ctx.type_holds);
+    var enum_fixed_cache: i8[>..] = []; enum_fixed_cache.append(ctx.enum_fixed_cache);
+    var node_extra_slots: i32[>..] = []; node_extra_slots.append(ctx.node_extra_slots);
+    var node_extra_direct: i32[>..] = []; node_extra_direct.append(ctx.node_extra_direct);
+    var node_extras: NodeExtra[>..] = []; node_extras.append(ctx.node_extras);
+    var token_columns: TokenColumn[>..] = []; token_columns.append(ctx.token_columns);
+    var inline_sites: InlineSite[>..] = []; inline_sites.append(ctx.inline_sites);
+    gp_overlap_copied();
+
+    var diagnostics: Diagnostic[>..] = []; var warnings: Diagnostic[>..] = [];
+    var instantiation_stack: InstantiationSite[>..] = []; var region_profile: i64[>..] = [];
+    var idents = IdentPool {};
+    var cache_probes: CacheProbe[>..] = []; var cache_probe_text: u8[>..] = [];
+    var coro_data = CoroData {};
+    var wp = Program {
+        text: text, messages: messages, sources: sources, tokens: tokens,
+        nodes: nodes, types: types, node_extra_slots: node_extra_slots, node_extra_direct: node_extra_direct,
+        node_extras: node_extras, token_columns: token_columns, symbols: symbols,
+        diagnostics: diagnostics, warnings: warnings, type_properties: type_properties, builtin_symbols: builtin_symbols,
+        type_buckets: type_buckets, type_links: type_links, type_scan_marks: type_scan_marks,
+        type_holds: type_holds, enum_fixed_cache: enum_fixed_cache,
+        inline_sites: inline_sites, instantiation_stack: instantiation_stack, region_profile: region_profile,
+        idents: idents, cache_probes: cache_probes, cache_probe_text: cache_probe_text, coro: coro_data,
+    };
+    wp.entry = h_entry; wp.first_decl_source = h_first_source;
+    wp.node_extra_neg = h_node_extra_neg; wp.type_indexed = h_type_indexed;
+    wp.type_scan_stamp = h_type_scan_stamp; wp.any_linear_type = h_any_linear_type;
+    wp.jobs = jobs; wp.stack_reserve = o.stack_reserve;
+    wp.optimization = o.optimization; wp.debug = o.debug; wp.library = o.library;
+    wp.reachable_program = o.reachable_program; wp.expansion_limit = o.expansion_limit;
+    if o.memory64 { wp.pointer_bytes = 8; wp.wide = true; wp.control_bytes = 48; wp.control_align = 8; }
+    wp.wasm_outline = o.wasm_outline; wp.worker_arrays = o.worker_arrays;
+    wp.initial_pages = o.initial_pages; wp.maximum_pages = o.maximum_pages;
+    wp.region_stats = o.region_stats; wp.bundled_host = o.bundled_host;
+    wp.emission_needs_proof = false;
+
+    var bytes: u8[>..] = [];
+    let t0 = clock_ns();
+    optimize_program(wp);
+    let t1 = clock_ns();
+    if wp.diagnostics.len == 0 && !wp.emission_needs_proof { generate_wasm(wp, bytes); }
+    let t2 = clock_ns();
+    let ok = !wp.emission_needs_proof && wp.diagnostics.len == 0 && wp.warnings.len == 0 && bytes.len > 0;
+    out.optimize_ns = t1 - t0;
+    out.backend_ns = t2 - t1;
+    out.wasm_len = bytes.len;
+    if ok && do_aot {
+        let prepared = gp_wtime_aot_emit(-2, o.optimization, jobs, "", bytes, "") == 0;
+        out.aot_ns = clock_ns() - t2;
+        out.aot_prepared = prepared;
+        out.valid = prepared;
+    } else if ok {
+        out.aot_prepared = false;
+        out.valid = gp_overlap_stash_bytes(bytes[..]);
+    }
+}
+
+fn gp_overlap_start(ctx: const NativeOverlapCtx&, out: NativeOverlapOut&) -> bool {
+    if out.wasm_len == -999999 { gp_overlap_worker(ctx, out); }
+    return false;
 }
