@@ -12,23 +12,25 @@
 <text x="210.50" y="77.00" text-anchor="start" font-size="17" font-weight="700" fill="#11273f">FastCompile</text>
 <path d="M68.00 409.00 L938.00 409.00" stroke="#d9e2ec" stroke-width="1"/>
 <text x="58.00" y="415.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">0</text>
-<path d="M68.00 334.75 L938.00 334.75" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="58.00" y="340.75" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">10</text>
-<path d="M68.00 260.50 L938.00 260.50" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="58.00" y="266.50" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">20</text>
-<path d="M68.00 186.25 L938.00 186.25" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="58.00" y="192.25" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">30</text>
+<path d="M68.00 349.60 L938.00 349.60" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="355.60" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">5</text>
+<path d="M68.00 290.20 L938.00 290.20" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="296.20" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">10</text>
+<path d="M68.00 230.80 L938.00 230.80" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="236.80" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">15</text>
+<path d="M68.00 171.40 L938.00 171.40" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="58.00" y="177.40" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">20</text>
 <path d="M68.00 112.00 L938.00 112.00" stroke="#d9e2ec" stroke-width="1" stroke-dasharray="4 4"/>
-<text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">40</text>
+<text x="58.00" y="118.00" text-anchor="end" font-size="16" font-weight="400" fill="#50647a">25</text>
 <text x="285.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Startup with --help</text>
-<rect x="213.50" y="305.75" width="70.00" height="103.25" rx="2" fill="#4397f5"/>
-<text x="248.50" y="296.75" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">13.91</text>
-<rect x="287.50" y="347.65" width="70.00" height="61.35" rx="2" fill="#16c46b"/><rect x="287.50" y="347.65" width="70.00" height="61.35" rx="2" fill="url(#stripe)"/>
-<text x="322.50" y="338.65" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">8.26</text>
+<rect x="213.50" y="269.71" width="70.00" height="139.29" rx="2" fill="#4397f5"/>
+<text x="248.50" y="260.71" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">11.72</text>
+<rect x="287.50" y="325.04" width="70.00" height="83.96" rx="2" fill="#16c46b"/><rect x="287.50" y="325.04" width="70.00" height="83.96" rx="2" fill="url(#stripe)"/>
+<text x="322.50" y="316.04" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">7.07</text>
 <text x="720.50" y="438.00" text-anchor="middle" font-size="17" font-weight="700" fill="#11273f">Full compiler rebuild</text>
-<rect x="648.50" y="243.71" width="70.00" height="165.29" rx="2" fill="#4397f5"/>
-<text x="683.50" y="234.71" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">22.26</text>
-<rect x="722.50" y="279.97" width="70.00" height="129.03" rx="2" fill="#16c46b"/><rect x="722.50" y="279.97" width="70.00" height="129.03" rx="2" fill="url(#stripe)"/>
-<text x="757.50" y="270.97" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">17.38</text>
+<rect x="648.50" y="170.04" width="70.00" height="238.96" rx="2" fill="#4397f5"/>
+<text x="683.50" y="161.04" text-anchor="middle" font-size="16" font-weight="700" fill="#155cae">20.11</text>
+<rect x="722.50" y="216.44" width="70.00" height="192.56" rx="2" fill="#16c46b"/><rect x="722.50" y="216.44" width="70.00" height="192.56" rx="2" fill="url(#stripe)"/>
+<text x="757.50" y="207.44" text-anchor="middle" font-size="16" font-weight="700" fill="#00723f">16.21</text>
 </g>
 </svg>

@@ -1,0 +1,28 @@
+{
+  "goosew_v2026_6_4": {
+    "bytes": 9309800,
+    "sha256": "b25f158604b473248e548857d6be3661ad71e3a2d8d8bbff103765cbd8b2537c"
+  },
+  "guest_slim_wasm": {
+    "bytes": 4788212,
+    "sha256": "9711a70bfb2f6fb1cc89cc4cb10e3e0ee09608e2d4d2e652f067ca8684da7f64"
+  },
+  "v8_slim_wasm": {
+    "bytes": 4788134,
+    "sha256": "44d27891ebc64c0bd6555300f8ee9ed45da159e2f2e0a359d353ccf11d65189c"
+  },
+  "stock20": {
+    "bytes": 8020272,
+    "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8"
+  },
+  "aquick20": {
+    "bytes": 8020448,
+    "sha256": "50ff523f9b51ec4a8a85558e1ac3d3642ff32728724732d98658cb3322b028f9"
+  },
+  "libgoose_wtime_aot": {
+    "bytes": 8831008,
+    "sha256": "54b10aed0be6de346cf77bc87040f58524a66d337fecd74b6dd303d3a8e1aae4"
+  },
+  "node": "v26.13.1",
+  "reference_wasm_sha256": "7b6e9c100c0cf634d025ab118c3882e2d2d9d6362ea9477739b01da0a94d559a"
+}

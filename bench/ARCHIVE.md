@@ -4,6 +4,7 @@
 
 ## December 14, 2026
 
+- [Release `v2026.6-4` (Snapshot 93) self-build & 80-run reference benchmarks (`0.269 s` / `967×` Direct Wasm64, `0.555 s` / `470×` native x64, `0.493 s` cold FastCompile `--jobs auto`)](results/2026-12-14/v2026.6-4/README.md)
 - [Higher-concurrency compilation scaling: dual native pools, 16-core `auto`, `--target c` & `aot-aarch64` overlap, deferred validation, and multi-worker portable Wasm64 emission](results/2026-12-14/higher-concurrency/README.md)
 - [Next-wave compilation speedups: native overlap, speculative AOT, `opt7`, `safecheck7`, portable `overlap8`/`--slim`, and resident `-O2` daemon](results/2026-12-14/next-wave/README.md)
 

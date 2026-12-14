@@ -11,7 +11,8 @@ DEC8 = BENCH / "results/2026-12-08"
 PORTABLE = BENCH / "results/2026-12-11/readme"
 REBUILD = BENCH / "results/2026-12-12/self-compile"
 COLD = REBUILD.parent / "cold-tiers"
-CHECKS = BENCH / "results/2026-12-13/frame-dispatch"
+CHECKS = BENCH / "results/2026-12-14/v2026.6-4"
+CONC = BENCH / "results/2026-12-14/higher-concurrency"
 INK, MUTED, GRID = "#11273f", "#50647a", "#d9e2ec"
 # Green identifies goosew across toolchain comparisons, even where it takes longer.
 GREEN, JADE, LIME = "#16c46b", "#009c7a", "#97d638"
@@ -231,11 +232,11 @@ def self_builds():
     controls = read(CHECKS / "controls.json")["runs"]
     modes = [
         ("Native · 1 job", "native-1", (GREEN, False)),
-        ("Native · 8 jobs", "native-8", (GREEN, True)),
+        ("Native · auto", "native-auto", (GREEN, True)),
         ("V8 · cold", "v8-3", (MANGO, False)),
         ("wtime-aot · cold", "regular-3", (BLUE, False)),
-        ("FastCompile · cold", "quick-3", (JADE, True)),
-        ("wtime-aot · cached", "prepared-3", (BLUE, True)),
+        ("FastCompile · auto", "quick-auto", (JADE, True)),
+        ("wtime-aot · cached", "prepared-auto", (BLUE, True)),
     ]
     samples = [[r["wall"] for r in controls if r["mode"] == key] for _, key, _ in modes]
     half_seconds = ceil(2 * max(max(sample) for sample in samples))
@@ -244,6 +245,28 @@ def self_builds():
         [(label, median(times), style) for (label, _, style), times in zip(modes, samples, strict=True)],
         [tick / 2 for tick in range(half_seconds + 1)], "{:.3f} s",
         ranges=[(min(times), max(times)) for times in samples])
+
+    # Higher-concurrency PR #21 matched PGO scaling (origin/main e6ace93 vs v2026.6-4)
+    nat = read(CONC / "native.json")
+    aot = read(CONC / "aot.json")
+    port = read(CONC / "portable.json")
+    conc_rows = [
+        ("Wasm64 · auto", [nat["wasm_direct"]["auto"]["before"]["median_wall_ms"],
+                           nat["wasm_direct"]["auto"]["after"]["median_wall_ms"]]),
+        ("C codegen · j=4", [nat["target_c"]["4"]["before"]["median_wall_ms"],
+                             nat["target_c"]["4"]["after"]["median_wall_ms"]]),
+        ("C codegen · auto", [nat["target_c"]["auto"]["before"]["median_wall_ms"],
+                              nat["target_c"]["auto"]["after"]["median_wall_ms"]]),
+        ("aot-x64 · auto", [aot["aot_x64"]["auto"]["before"]["median_wall_ms"],
+                            aot["aot_x64"]["auto"]["after"]["median_wall_ms"]]),
+        ("Portable · auto", [port["wtime_aot_cached_slim"]["auto"]["before"]["median_wall_ms"],
+                             port["wtime_aot_cached_slim"]["auto"]["after"]["median_wall_ms"]]),
+    ]
+    yield "concurrency_scaling", grouped(
+        "Higher-concurrency self-build scaling (ms, matched PGO)",
+        conc_rows,
+        [("Before (e6ace93)", (BLUE, False)), ("v2026.6-4", (GREEN, True))],
+        range(0, 901, 150), "{:.0f}")
 
     # Keep worker results with their own same-run serial control.
     data = read(REBUILD / "workers.json")
@@ -288,17 +311,18 @@ def cold_builds():
         [("Startup with --help", counts(startup, "host", hosts.values())),
          ("Full compiler rebuild", counts(builds["runs"], "mode", hosts))],
         [("Regular", (BLUE, False)), ("FastCompile", (GREEN, True))],
-        range(0, 41, 10), "{:.2f}")
+        range(0, 26, 5), "{:.2f}")
 
     # Keep translation and total time from the same two middle trials.
     rows = []
     for mode, name in [("regular-3", "Regular · 3 jobs"), ("quick-2", "FastCompile · 2 jobs"),
-                       ("quick-3", "FastCompile · 3 jobs")]:
+                       ("quick-3", "FastCompile · 3 jobs"), ("quick-auto", "FastCompile · auto")]:
         runs = sorted((r for r in builds["runs"] if r["mode"] == mode), key=lambda r: r["wall"])
         if sorted(r["round"] for r in runs) != list(range(1, 9)):
             raise ValueError(f"Incomplete or duplicate {mode} trials")
-        if any(r["jobs"] != (3 if mode.endswith("-3") else 2) or
-               r["finalized"] != (2913 if mode.endswith("-3") else 0) for r in runs):
+        expected_jobs = 0 if mode.endswith("-auto") else (3 if mode.endswith("-3") else 2)
+        if any(r["jobs"] != expected_jobs or
+               (r["finalized"] == 0 if mode.endswith(("-3", "-auto")) else r["finalized"] != 0) for r in runs):
             raise ValueError(f"Unexpected worker selection for {mode}")
         engine = median(r["compile_ns"] for r in runs[3:5]) / 1e9
         rows.append((name, (engine, median(r["wall"] for r in runs) - engine), None))

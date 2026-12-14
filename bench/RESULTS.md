@@ -10,11 +10,19 @@ Times are medians unless noted. Paired diagonal cuts mark a skipped range on an 
 
 ### Build speed against upstream Goose
 
-The native Linux x64 build through the wtime-aot v0.14.0 CLI took **0.84 s** including Wasm generation, compared with **260.51 s** for upstream Goose v2026.6 and Clang. Direct Wasm64 took **0.39 s**. All three outputs rebuilt the same Wasm64 compiler byte for byte.
+With profiled `v2026.6-4` `goosew` (`--jobs auto`, dual native thread pools and in-process `wtime-aot` speculative overlap), the native Linux x64 build took **0.555 s** including Wasm generation, compared with **260.51 s** for the pinned upstream Goose v2026.6 + Clang baseline. Direct Wasm64 took **0.269 s**. All three outputs rebuilt the exact same 9,892,635-byte Wasm64 compiler byte for byte.
 
-![Building goosew at -O2 took 0.39 s for Direct Wasm64 (664×), 0.84 s for native x64 via wtime-aot (311×) and 260.51 s with upstream Goose and Clang (1×)](charts/selfhost_speed.svg)
+![Building goosew at -O2 took 0.27 s for Direct Wasm64 (967×), 0.55 s for native x64 via wtime-aot (470×) and 260.51 s with upstream Goose and Clang (1×)](charts/selfhost_speed.svg)
 
-Longer bars mean faster builds. The [comparison](results/2026-12-13/frame-dispatch/README.md#building-from-the-same-source-with-upstream-goose) uses one upstream run and five runs per `goosew` target matched for background CPU use.
+Longer bars mean faster builds. The [comparison](results/2026-12-14/v2026.6-4/README.md#building-from-the-same-source-with-upstream-goose) compares five quiet profiled `goosew` runs per target (`0.0–0.5` background CPUs) against the separate pinned upstream run (`1.8` background CPUs; earlier unprofiled `v2026.6-3` runs took `0.393 s` / `664×` and `0.838 s` / `311×`).
+
+### Higher-concurrency scaling
+
+In matched Clang-23 PGO benchmarks (`origin/main` `e6ace93` vs `v2026.6-4`), dual independent native pools (`g_cpools[2]`), 16-core `--jobs auto`, deferred validation with zero-copy text/tokens, `--target c` / `aot-aarch64` overlap, and multi-worker work-stealing portable Wasm64 emission improved scaling across every concurrent target while reducing `wasm-direct` peak RSS by `32–50 MiB`.
+
+![Matched PGO higher-concurrency self-build scaling across Wasm64, C codegen, aot-x64, and portable Wasm64](charts/concurrency_scaling.svg)
+
+[Matched PGO scaling tables, AArch64 AOT, Node V8, and rejected experiments](results/2026-12-14/higher-concurrency/README.md) · [Next-wave & resident `-O2` daemon results](results/2026-12-14/next-wave/README.md)
 
 ### Overlapping checks and native code generation
 
@@ -26,23 +34,23 @@ The black lines show the fastest and slowest runs. Shorter bars mean faster buil
 
 ### Running the compiler natively or in wtime-aot
 
-Each process compiled the same full source tree to Wasm64 at `-O2`. Native `goosew` took **0.455 s** with eight jobs. With three jobs and `--worker-arrays`, the portable compiler took **0.628 s** on the experimental FastCompile runner, **0.719 s** on regular wtime-aot and **0.898 s** on V8.
+Each process compiled the same frozen `aeb051c` source tree to Wasm64 at `-O2` (`9,810,934 B` identical output). Profiled native `goosew` took **0.271 s** with `--jobs auto` (**0.280 s** with eight jobs, **0.437 s** with one job). On the **4.79 MB** `--slim` portable compiler (`--pipeline --outline --bundled-host --worker-arrays --slim`), cold full rebuilds took **0.493 s** on FastCompile with `--jobs auto` (`0.532 s` with three jobs), **0.626 s** on regular `wtime-aot`, **0.814 s** on V8, and **0.421 s** with cached `wtime-aot` machine code.
 
 ![Full compiler rebuilds in fresh processes, with and without cached engine code](charts/self_compile.svg)
 
-Bars show medians of eight runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [Reference runs](results/2026-12-13/frame-dispatch/README.md#reference-runs) · [Earlier low-contention test](results/2026-12-12/self-compile/README.md) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
+Bars show medians of eight runs. The black line spans the fastest and slowest runs. Only the cached run reuses engine machine code. [`v2026.6-4` reference runs](results/2026-12-14/v2026.6-4/README.md#reference-runs-80-fresh-builds-8-rounds--10-modes) · [Earlier `v2026.6-3` runs](results/2026-12-13/frame-dispatch/README.md#reference-runs) · [Memory limits](../host/wtime-aot/README.md#rebuild-the-compiler-inside-wtime-aot)
 
 ### Cold startup on wtime-aot
 
-The portable compiler checks array lifetimes while a worker generates Wasm. With three jobs on FastCompile, the [eight cold reference rebuilds](results/2026-12-13/frame-dispatch/README.md#reference-runs) took **0.628 s** at the median. Lifetime checks took **240 ms**. The host took **11 ms** to launch the worker with its own copy of the compiler tables.
+The portable compiler checks array lifetimes while up to four work-stealing streaming workers optimize and generate Wasm. With `--jobs auto` on FastCompile, the [eight cold reference rebuilds](results/2026-12-14/v2026.6-4/README.md#reference-runs-80-fresh-builds-8-rounds--10-modes) took **0.493 s** at the median (`0.532 s` with three jobs). Lifetime checks took **238 ms**, worker launch took **9.6 ms**, engine translation took **78 ms**, and the parent waited **0.0 ms** on worker join.
 
-![Regular at 0.719 s, FastCompile at 0.653 s with two jobs and 0.628 s with three](charts/aot_time.svg)
+![Regular at 0.626 s, FastCompile at 0.570 s with two jobs, 0.532 s with three, and 0.493 s with auto](charts/aot_time.svg)
 
-The chart uses the full comparison above. Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. The [third job](../selfhost/wasm-jobs/README.md#parallel-body-finalization) finishes functions during emission. It helps when emission holds up the build.
+The chart uses the full comparison above. Each stack averages the two middle trials by elapsed time. The green segment includes guest execution, file I/O and process overhead. With `--jobs auto` on Wasmtime AOT, up to four streaming workers finalize functions during emission so emission never holds up the parent.
 
-FastCompile used **41% fewer instructions** than regular wtime-aot at startup with `--help` and **22% fewer** for a full rebuild including startup.
+FastCompile used **40% fewer instructions** than regular wtime-aot at startup with `--help` (`7.07 B` vs `11.72 B`) and **19% fewer** for a full three-job rebuild (`16.21 B` vs `20.11 B`).
 
-![Startup used 13.91 and 8.26 billion instructions. A full build used 22.26 and 17.38 billion](charts/aot_instructions.svg)
+![Startup used 11.72 and 7.07 billion instructions. A full build used 20.11 and 16.21 billion](charts/aot_instructions.svg)
 
 ### Compiler validation
 
