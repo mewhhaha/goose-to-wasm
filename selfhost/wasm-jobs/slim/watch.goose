@@ -8,6 +8,7 @@ import parser;
 // checker, lifetime analyzer, optimizer, and Wasm backend.
 
 let watch_active = false;
+fn watch_set_active(active: bool) {}
 struct WatchProbe { path: i64, length: i64, kind: i64, present: bool, data: i64, size: i64, source_id: i32 = -1 }
 var watch_probes: WatchProbe[>..] = [];
 var watch_probe_bytes: u8[>..] = [];

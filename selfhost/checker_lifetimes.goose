@@ -732,6 +732,7 @@ root struct Lifetimes {
     live_contents_memo: LifeContents[>..] = [],
     future_seq_gen: i64 = 0,
     par_val_worker: bool = false, par_typed_pressure: bool = false, par_child_tainted: bool = false,
+    track_par_val: bool = false,
     par_groot_mutated: i64 = 0, par_had_miss: i64 = 0,
     par_sub_work: i64 = 0,
     gcell_settled_gen: i64[>..] = [],
@@ -9891,7 +9892,7 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
     let saved_sub_work = l.par_sub_work;
     var disc_w0: i64 = 0;
     var outer_dw0: i64 = 0;
-    if track_cls && p.jobs > 1 {
+    if track_cls && l.track_par_val {
         disc_w0 = l.sets.len + l.effects.len + l.assumes.len + l.activations;
         outer_dw0 = disc_w0;
         l.par_sub_work = 0;
@@ -10020,7 +10021,7 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
                     assume0: l.frames[target].assume_count, res0: res0,
                 };
                 l.cls_dep_tainted = false; l.cls_min_back = 9223372036854775807; l.cls_child_rev = 0; l.cls_saw_scc_dep = false; l.dep_root_floor = r_start;
-                if p.jobs > 1 {
+                if l.track_par_val {
                     disc_w0 = l.sets.len + l.effects.len + l.assumes.len + l.activations;
                     l.par_sub_work = 0;
                 }
@@ -10154,7 +10155,7 @@ recursive fn life_class_eval(p: const Program&, l: Lifetimes&, target: i64, sets
         l.par_child_tainted = pv_child_taint0 || l.frames[target].par_tainted;
     }
     if track_cls {
-        if p.jobs > 1 {
+        if l.track_par_val {
             let now_dw = l.sets.len + l.effects.len + l.assumes.len + l.activations;
             var own_dw = (now_dw - disc_w0) - l.par_sub_work;
             if own_dw < 1 { own_dw = 1; }
@@ -10587,7 +10588,7 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
         if l.island > 0 && l.island == l.frame { l.call_sigs[sig].shrink_edge = true; }
         else if l.island != 0 || life_nearest_recursive(l, l.frame) > 0 { l.retry_shrinks = true; }
     }
-    if p.jobs > 1 && l.discovery && !back_edge && l.frames[target].first_call_sig < 0 {
+    if l.track_par_val && l.discovery && !back_edge && l.frames[target].first_call_sig < 0 {
         l.frames[target].first_call_parent = l.frame as i32;
         l.frames[target].first_call_sig = sig as i32;
     }
@@ -10780,7 +10781,7 @@ recursive fn life_class_call(p: const Program&, l: Lifetimes&, function_node: i6
     if evaluate { life_class_eval(p, l, target, c.sets); }
     if l.par_val_worker && l.frames[target].par_tainted { l.par_child_tainted = true; }
     if l.discovery && (l.island > 0 || l.frame > 0) {
-        if p.jobs > 1 && l.island > 0 && l.frames[l.island].classes >= 0 { life_edge_add(l.par_e_from, l.par_e_to, l.par_e_slots, l.island, target); }
+        if l.track_par_val && l.island > 0 && l.frames[l.island].classes >= 0 { life_edge_add(l.par_e_from, l.par_e_to, l.par_e_slots, l.island, target); }
         l.dep_callee_stack.push(target);
         l.dep_callee_stamp_stack.push(l.frames[target].dep_change_stamp);
         if l.island > 0 {
@@ -25421,6 +25422,9 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     let separate_shrinks = large_l1 && use_isl && !full && !l.isl.enabled && !ws_life_want_capture &&
                            p.coro.decls.len == 0 && l.types_frozen && l.ro.index_types.len == 0;
     l.defer_shrinks = separate_shrinks;
+    // When separate_shrinks + warm validation caches (or watch capture) are active, serial validation
+    // beats 6-wave cold parallel buckets on wall time, CPU (-35%), insns (-1.2B), and RSS (-95 MiB).
+    l.track_par_val = allow_par_val && !separate_shrinks && !ws_life_want_capture && p.jobs > 1 && !l.isl.loaded;
     var reclaim_at: i64 = 28000000;
     loop {
         l.pass += 1;
@@ -25471,7 +25475,7 @@ fn life_check_attempt(p: Program&, scope_parent: const i64[>..]&, scope_depth: c
     for index in 0..l.cells.len { life_set_live(l, index, false); }
     l.live_epoch += 1; l.holder_grow_epoch += 1; l.global_live_epoch = 1; l.static_refs_epoch = -1; l.gcell_any_val_epoch = 1; l.held_epoch += 1;
     var par_val_merged: i64 = 0;
-    if allow_par_val && p.jobs > 1 && l.class_list.len >= 128 && !l.isl.loaded {
+    if l.track_par_val && l.class_list.len >= 128 {
         par_val_merged = life_par_validate(p, l);
     }
     if !life_check_roots(p, l, standalone, omit_reads) {

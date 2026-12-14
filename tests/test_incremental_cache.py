@@ -3032,6 +3032,134 @@ class IncrementalCache(unittest.TestCase):
         finally:
             run_cli(["--daemon-stop", "--daemon-sock", str(sock)])
 
+    def test_daemon_o2_resident_bit_exactness_and_recovery(self):
+        """Resident --daemon -O2 (and -O2 --check) keeps Program clean across edits,
+        re-optimizes on a cloned snapshot, and matches cold -O2 output bit-for-bit."""
+        if sys.platform != "linux":
+            self.skipTest("Unix-socket daemon tests target Linux")
+
+        proj = self.work / "d_o2_proj"
+        proj.mkdir()
+        sock = self.work / "test_daemon_o2.sock"
+        mod_a = proj / "o2_a.goose"
+        mod_b = proj / "o2_b.goose"
+        main_src = proj / "o2_main.goose"
+        base_a = (
+            "inline fn tiny_add(x: i64) -> i64 { return x + 1; }\n"
+            "fn work_a(x: i64) -> i64 {\n"
+            "    var xs: i64[>..] = [1, 2, 3, 4];\n"
+            "    var s: i64 = 0;\n"
+            "    for i in 0..xs.len { s += xs[i] + tiny_add(x); }\n"
+            "    return s;\n"
+            "}\n"
+        )
+        base_b = "fn work_b(x: i64) -> i64 { return x * 3 + 5; }\n"
+        main_src.write_text(
+            "import o2_a;\nimport o2_b;\n"
+            "fn main() { print(work_a(7) + work_b(11)); }\n"
+        )
+        mod_a.write_text(base_a)
+        mod_b.write_text(base_b)
+        out_d = proj / "out_d.wasm"
+        out_c = proj / "out_c.wasm"
+        st_d = proj / "stats_d.json"
+
+        def run_cli(args):
+            env = {k: v for k, v in os.environ.items() if k not in ("GOOSEW_DAEMON", "GOOSEW_DAEMON_SOCK")}
+            env["GOOSEW_DAEMON_IDLE_SECS"] = "30"
+            return subprocess.run(
+                [COMPILER, *args], cwd=str(proj), env=env,
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+            )
+
+        def assert_exact(tag):
+            rc = run_cli([str(main_src), "--stdlib", STDLIB, "--no-daemon", "-O2", "-o", str(out_c)])
+            self.assertEqual(rc.returncode, 0, f"{tag} cold: {rc.stderr}")
+            self.assertEqual(out_d.read_bytes(), out_c.read_bytes(), f"{tag}: daemon -O2 != cold -O2 SHA-256")
+
+        try:
+            # 1. Cold -O2 seed
+            r1 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            assert_exact("o2_cold")
+
+            # 2. Zero-change repeat
+            r2 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            assert_exact("o2_zero_change")
+            self.assertGreater(json.loads(st_d.read_text())["module_bytes"], 0)
+
+            # 3. Deleted output recovery
+            out_d.unlink()
+            r3 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d)])
+            self.assertEqual(r3.returncode, 0, r3.stderr)
+            assert_exact("o2_after_unlink")
+
+            # 4. Edit inline fn body (affects caller after -O2 inlining!) -> bit-exact
+            mod_a.write_text(base_a.replace("return x + 1;", "return x * 2 + 9;"))
+            r4 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d), "--wasm-stats", str(st_d)])
+            self.assertEqual(r4.returncode, 0, r4.stderr)
+            assert_exact("o2_inline_callee_edit")
+
+            # 5. Revert mod_a back to baseline (status == 2) -> bit-exact
+            mod_a.write_text(base_a)
+            r5 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d)])
+            self.assertEqual(r5.returncode, 0, r5.stderr)
+            assert_exact("o2_revert_base")
+
+            # 6. Multiline edit in mod_a + rotate to mod_b -> bit-exact
+            mod_a.write_text(base_a.replace("return s;", "\n    var extra: i64 = s * 2;\n    return extra + 3;\n"))
+            r6 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d)])
+            self.assertEqual(r6.returncode, 0, r6.stderr)
+            assert_exact("o2_multiline_mod_a")
+
+            mod_b.write_text(base_b.replace("return x * 3 + 5;", "return x * 7 + 1;"))
+            r7 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d)])
+            self.assertEqual(r7.returncode, 0, r7.stderr)
+            assert_exact("o2_rotate_mod_b")
+
+            # 7. Type error + lifetime error rollback & recovery
+            mod_a.write_text(base_a.replace("return s;", 'let bad: i64 = "nope"; return bad;'))
+            re1 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                           "-O2", "-o", str(out_d)])
+            self.assertEqual(re1.returncode, 1)
+            re2 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                           "-O2", "-o", str(out_d)])
+            self.assertEqual(re2.returncode, 1, "repeated broken -O2 build must still fail")
+
+            mod_a.write_text(base_a)
+            mod_b.write_text(base_b)
+            r8 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                          "-O2", "-o", str(out_d)])
+            self.assertEqual(r8.returncode, 0, r8.stderr)
+            assert_exact("o2_error_recovery")
+
+            # 8. --check -O2 mode (cold, repeat, body edit, error, recovery)
+            rc1 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                           "-O2", "--check"])
+            self.assertEqual(rc1.returncode, 0, rc1.stderr)
+            mod_b.write_text(base_b.replace("return x * 3 + 5;", "return x * 11;"))
+            rc2 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                           "-O2", "--check"])
+            self.assertEqual(rc2.returncode, 0, rc2.stderr)
+            mod_b.write_text(base_b.replace("return x * 3 + 5;", 'return "bad";'))
+            rc3 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                           "-O2", "--check"])
+            self.assertEqual(rc3.returncode, 1)
+            mod_b.write_text(base_b)
+            rc4 = run_cli(["--daemon", "--daemon-sock", str(sock), str(main_src), "--stdlib", STDLIB,
+                           "-O2", "--check"])
+            self.assertEqual(rc4.returncode, 0, rc4.stderr)
+        finally:
+            run_cli(["--daemon-stop", "--daemon-sock", str(sock)])
+
 
 if __name__ == "__main__":
     unittest.main()

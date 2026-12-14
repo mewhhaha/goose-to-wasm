@@ -7,6 +7,7 @@ import expansion_bind;
 import os;
 
 var watch_active = false;
+fn watch_set_active(active: bool) { watch_active = active; }
 struct WatchProbe { path: i64, length: i64, kind: i64, present: bool, data: i64, size: i64, source_id: i32 = -1 }
 var watch_probes: WatchProbe[>..] = [];
 var watch_probe_bytes: u8[>..] = [];

@@ -99,6 +99,8 @@ def _slim_driver(path):
     src = src[:s_i] + "                if false {\n" + src[s_j:]
     src = src.replace("if seed_ws {\n                        var empty_i64: i64[0] = [];\n                        ws_seed_baseline(p, ws_chk, ws, empty_i64[..], empty_i64[..], ws_scope_parents.len, ws_pool_references.len, true);\n                    }", "")
     src = src.replace("if seed_ws { ws_seed_baseline(p, ws_chk, ws, pre_sym_flags[..], pre_node_flags[..], ws_scope_parents.len, ws_pool_references.len, false); }", "")
+    src = src.replace("let use_cloned_opt = seed_ws && p.optimization > 0 && p.coro.decls.len == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree;",
+                      "let use_cloned_opt = false;")
     # 3. Terminate driver_run_session immediately after the single-shot pass.
     tail_marker = "            if session_mode {\n                // Compact superseded module versions"
     t_i = src.index(tail_marker)

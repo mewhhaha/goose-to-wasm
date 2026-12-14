@@ -61,12 +61,12 @@
                  } else {
                      check_program(p);
                  }
-@@ -1951,7 +1984,7 @@
-                     }
-                     code = 0; break;
-                 }
--                if !native_ov_used { optimize_program(p); }
-+                if !native_ov_used && !emission.used { optimize_program(p); }
+@@ -2002,7 +2035,7 @@
+                 let use_cloned_opt = seed_ws && p.optimization > 0 && p.coro.decls.len == 0 && !p.saw_inline_checkfree && !p.has_checked_checkfree;
+                 var cloned_opt_ns: i64 = 0;
+                 var cloned_gen_ns: i64 = 0;
+-                if !native_ov_used && !use_cloned_opt { optimize_program(p); }
++                if !native_ov_used && !use_cloned_opt && !emission.used { optimize_program(p); }
                  let optimized = clock_ns();
                  if p.diagnostics.len > 0 { driver_diagnostics(p, o); code = 1; break; }
                  var pre_sym_flags: i64[>..] = [];
