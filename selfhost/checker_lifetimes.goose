@@ -3760,7 +3760,7 @@ fn life_stmt_has_local_sym(p: const Program&, l: Lifetimes&, stmt: i64, sym: i64
             if l.visited.len < p.nodes.len { l.visited.resize(p.nodes.len, 0); }
             l.visit += 1; let wbase = l.body_work.len; let rn: const Node& = p.nodes[stmt];
             if rn.kind == N_NAME {
-                if rn.symbol >= 0 && (p.symbols[rn.symbol].flags & (S_GLOBAL | S_CAPTURE | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 {
+                if rn.symbol >= 0 && rn.symbol < p.symbols.len && (p.symbols[rn.symbol].flags & (S_GLOBAL | S_CAPTURE | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 {
                     l.stmt_sym_data.push(rn.symbol as i32);
                 }
             } else if rn.kind != N_FUNCTION && rn.kind != N_FUNCTION_VALUE && rn.kind != N_IMPORT {
@@ -3769,7 +3769,7 @@ fn life_stmt_has_local_sym(p: const Program&, l: Lifetimes&, stmt: i64, sym: i64
                 var at = wbase;
                 while at < l.body_work.len {
                     let cur = l.body_work[at]; at += 1; let cn: const Node& = p.nodes[cur]; let ck = cn.kind;
-                    if ck == N_NAME && cn.symbol >= 0 && (p.symbols[cn.symbol].flags & (S_GLOBAL | S_CAPTURE | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 {
+                    if ck == N_NAME && cn.symbol >= 0 && cn.symbol < p.symbols.len && (p.symbols[cn.symbol].flags & (S_GLOBAL | S_CAPTURE | S_FUNCTION | S_TYPE | S_BUILTIN)) == 0 {
                         l.stmt_sym_data.push(cn.symbol as i32);
                     }
                     life_read_child(l, cn.next);
