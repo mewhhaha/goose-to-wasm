@@ -1,0 +1,42 @@
+{
+  "date_utc": "2026-12-14T14:56:23Z",
+  "host": {
+    "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+    "cpu_model": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "logical_cpus": 16
+  },
+  "commits": {
+    "before": "e6ace931fb4f5e302fa61ec52c8ca4db8d4b2003",
+    "after": "dee443206187fe438e2bf6465f34659c1df44a63",
+    "branch": "perf/higher-concurrency"
+  },
+  "toolchains": {
+    "clang": "clang version 23.1.5",
+    "node": "v26.13.1",
+    "rustc": "rustc 1.96.0-nightly (3645249d7 2026-03-16)"
+  },
+  "binaries": {
+    "before_pgo_goosew": {
+      "bytes": 9215400,
+      "sha256": "4ede693196bad0ecb966f66468af0c4b3260c87cdcf05690e717f34dfe645f15"
+    },
+    "after_pgo_goosew": {
+      "bytes": 9297544,
+      "sha256": "2766fa8a1a8404e711dfee6a2e0e3ccaa96e1c9f6f389905c72910192d204b68"
+    },
+    "libgoose_wtime_aot": {
+      "bytes": 8831008,
+      "sha256": "54b10aed0be6de346cf77bc87040f58524a66d337fecd74b6dd303d3a8e1aae4"
+    },
+    "goose_wtime_aot": {
+      "bytes": 8020272,
+      "sha256": "c371343ef183d12a83c9902236923836ce318bb605556f82b038681055664bc8"
+    }
+  },
+  "workloads": {
+    "frozen_main_commit": "e6ace931fb4f5e302fa61ec52c8ca4db8d4b2003",
+    "reference_wasm64_sha256": "470b6748f9370ce94d15316c6031ebc331061d291555cd8cc7192dee66ad596a",
+    "frozen_a64_bytes": 772918,
+    "frozen_a64_sha256": "8be17d81735c37ee5b84b12999c51b02c094784928caa1577e314c0ef6060c01"
+  }
+}
